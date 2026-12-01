@@ -1,0 +1,18 @@
+description = "Pure-fluid thermodynamic properties from multiparameter Helmholtz equations of state in Rust: pressure, enthalpy, entropy, heat capacities, sound speed, density, saturation, flash and virial coefficients. Caller-supplied fluid coefficients; f32, f64 and no_std."
+topics = [
+    "thermodynamics", "helmholtz", "equation-of-state", "fluid-properties",
+    "pure-fluids", "vapor-liquid-equilibrium", "saturation-pressure", "molar-density",
+    "enthalpy", "entropy", "heat-capacity", "speed-of-sound", "flash-calculation",
+    "virial-coefficients", "boyle-temperature", "planck-einstein", "akasaka",
+    "rust", "no-std", "scientific-computing",
+]
+search_phrases = [
+    "Rust Helmholtz equation of state", "pure fluid thermodynamic properties",
+    "pressure from temperature and molar density", "density from pressure and temperature Rust",
+    "enthalpy and entropy Helmholtz derivatives", "constant pressure and volume heat capacity",
+    "speed of sound equation of state", "vapor liquid saturation temperature pressure",
+    "Akasaka saturation Newton method", "ancillary vapor pressure equation",
+    "saturated liquid and vapor density", "second and third virial coefficients",
+    "Boyle temperature from virial coefficient", "pressure temperature flash calculation",
+    "Planck Einstein ideal gas Helmholtz energy", "no_std f32 f64 thermodynamics",
+]
