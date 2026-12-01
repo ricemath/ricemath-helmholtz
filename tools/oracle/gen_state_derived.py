@@ -120,7 +120,7 @@ def rows(date: str, typename: str) -> list[str]:
     records.extend([([1,mp.mpf(0),mp.mpf(1),0],"InvalidInput:t",None,None,None,0),
                     ([1,mp.mpf(1),mp.mpf(0),0],"InvalidInput:rho",None,None,None,0),
                     ([1,mp.mpf("0.8")*F.fluid(1)["t_red"], F.fluid(1)["rho_crit"],0],"NoValue",None,None,None,0)])
-    ks={j:max(16,2**math.ceil(math.log2(max(1,4*max(abs(float(r[5])) for r in records if r[1] is None and r[0][3]==j)))) for j in range(6)}
+    ks={j:max(16,2**math.ceil(math.log2(max(1,4*max(abs(float(r[5])) for r in records if r[1] is None and r[0][3]==j))))) for j in range(6)}
     lines=[]
     for args,err,o,scale,x,_ in records:
         fields=[str(v) for v in args]+["-"]*3
