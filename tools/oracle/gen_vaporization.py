@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-import math
 import pathlib
 import sys
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -22,7 +22,8 @@ OUT = ROOT / "tests" / "data"
 COLUMNS = "function\tfluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\tx"
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
+    """Load an oracle module from this directory."""
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
@@ -40,10 +41,12 @@ K = 256
 
 
 def fmt(value: object) -> str:
+    """Format one reference value as a round-trippable decimal."""
     return f"{float(value):.17g}"
 
 
 def main() -> None:
+    """Generate f64 and f32 vaporization fixture tables."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
@@ -68,24 +71,27 @@ def main() -> None:
                 rl, rv = vals[1], vals[2]
                 _, nl, nv = noise
                 rl0, rv0 = F.f32(rl + (rl - rv) / 20), F.f32(rv * (1 - (rl - rv) / rl / 10))
-                l = F.state_o(fl, t, rl)
-                v = F.state_o(fl, t, rv)
-                dh, ds = v[3] - l[3], v[4] - l[4]
+                liquid = F.state_o(fl, t, rl)
+                vapor = F.state_o(fl, t, rv)
+                dh, ds = vapor[3] - liquid[3], vapor[4] - liquid[4]
                 dp = dh / (t * (1 / rv - 1 / rl))
                 props = (dh, ds, dp)
                 # Propagate the saturation solver's density noise through each property.
                 # The ideal density terms cancel in dh and ds; derivatives are evaluated
                 # independently from the route O Helmholtz formulas.
-                h_l = mp.diff(lambda rho: F.state_o(fl, t, rho)[3], rl)
-                h_v = mp.diff(lambda rho: F.state_o(fl, t, rho)[3], rv)
-                s_l = mp.diff(lambda rho: F.state_o(fl, t, rho)[4], rl)
-                s_v = mp.diff(lambda rho: F.state_o(fl, t, rho)[4], rv)
+                h_l = mp.diff(lambda rho, fluid=fl, temp=t: F.state_o(fluid, temp, rho)[3], rl)
+                h_v = mp.diff(lambda rho, fluid=fl, temp=t: F.state_o(fluid, temp, rho)[3], rv)
+                s_l = mp.diff(lambda rho, fluid=fl, temp=t: F.state_o(fluid, temp, rho)[4], rl)
+                s_v = mp.diff(lambda rho, fluid=fl, temp=t: F.state_o(fluid, temp, rho)[4], rv)
                 dh_noise = abs(h_l) * nl + abs(h_v) * nv
                 ds_noise = abs(s_l) * nl + abs(s_v) * nv
                 volume = t * (1 / rv - 1 / rl)
                 volume_noise = t * (nv / (rv * rv) + nl / (rl * rl))
                 dp_noise = dh_noise / abs(volume) + abs(dh) * volume_noise / (volume * volume)
-                scales = tuple(max(1.0, abs(x) + n) for x, n in zip(props, (dh_noise, ds_noise, dp_noise)))
+                scales = tuple(
+                    max(1.0, abs(x) + n)
+                    for x, n in zip(props, (dh_noise, ds_noise, dp_noise), strict=True)
+                )
             with mp.workdps(110):
                 # Central difference of the saturation pressure (mp.diff returned 0 here).
                 step = mp.mpf("1e-8") * t
@@ -93,8 +99,9 @@ def main() -> None:
                     F.saturation_o(fl, t + step)[0][0] - F.saturation_o(fl, t - step)[0][0]
                 ) / (2 * step)
                 if abs(slope - dp) > mp.mpf("1e-12") * max(1, abs(dp)):
-                    raise RuntimeError(f"route S dp_dt mismatch: diff {slope} clapeyron {dp}")
-            for out, (value, scale) in enumerate(zip(props, scales)):
+                    message = f"route S dp_dt mismatch: diff {slope} clapeyron {dp}"
+                    raise RuntimeError(message)
+            for out, (value, scale) in enumerate(zip(props, scales, strict=True)):
                 prefix = f"vaporization\t{code}\t{ratio}\t{fmt(t)}\t{fmt(rl0)}\t{fmt(rv0)}\t{out}"
                 lines.append(f"{prefix}\t-\t{fmt(value)}\t{fmt(scale)}\t{K}\t-\n")
         # Error rows: a non-positive temperature is an invalid input.
