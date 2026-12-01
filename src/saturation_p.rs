@@ -1,8 +1,7 @@
 //! The saturation state at a given pressure: the saturation temperature and the two densities.
 //!
-//! Status: planned. Row `SATURATION-AT-P` writes this module and its test file
+//! Status: implemented. Row `SATURATION-AT-P` writes this module and its test file
 //! `tests/saturation_p.rs`, and sets `status: implemented` in `spec/saturation_p.yaml`.
-//! Nothing else is in this file yet.
 //!
 //! Type and function to write (keep each signature exactly; the spec file holds the formula,
 //! the input rules, the citations and the routes). `p` in Pa; temperatures in K; densities in
@@ -44,3 +43,207 @@
 //!     e <= 4 eps, or (e <= 1024 eps and e >= prev): return x;  prev = e
 //! 100 steps: Error::NoConvergence
 //! ```
+
+use crate::error::{Error, check_positive, check_rule};
+use crate::float::Float;
+use crate::fluid::Fluid;
+use crate::residual::alphar;
+
+/// Saturation solution of `p_l = p_v = p` and `K_l = K_v`, where
+/// `K = delta alphar_d + alphar + ln(delta)`.
+///
+/// Inputs to [`saturation_p`] must satisfy the rules in the module doc.
+///
+/// # Errors
+///
+/// Construction by [`saturation_p`] reports invalid inputs or failure to converge.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::saturation_p::SaturationP;
+/// let s = SaturationP { t: 0.7_f64, rho_l: 2.0, rho_v: 0.1, iterations: 1 };
+/// assert!(s.rho_l > s.rho_v);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SaturationP<T> {
+    /// Saturation temperature in K.
+    pub t: T,
+    /// Saturated liquid density in mol/m^3.
+    pub rho_l: T,
+    /// Saturated vapor density in mol/m^3.
+    pub rho_v: T,
+    /// Number of Newton steps, from 1 to 100.
+    pub iterations: u32,
+}
+
+struct Parts<T> {
+    pp: T,
+    pr: T,
+    pt: T,
+    k: T,
+    kr: T,
+    kt: T,
+}
+
+fn parts<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<Parts<T>, Error> {
+    let delta = rho / fluid.rho_red;
+    let tau = fluid.t_red / t;
+    let r = alphar(&fluid.residual, delta, tau)?;
+    let rt = fluid.r * t;
+    let x1 = delta * r.a_d;
+    Ok(Parts {
+        pp: rho * rt * (T::ONE + x1),
+        pr: rt * (T::ONE + T::TWO * x1 + delta * delta * r.a_dd),
+        pt: rho * fluid.r * (T::ONE + x1 - delta * tau * r.a_dt),
+        k: x1 + r.a + delta.ln(),
+        kr: (T::TWO * r.a_d + delta * r.a_dd + T::ONE / delta) / fluid.rho_red,
+        kt: -(tau / t) * (delta * r.a_dt + r.a_t),
+    })
+}
+
+fn det3<T: Float>([[a, b, c], [d, e, f], [g, h, i]]: [[T; 3]; 3]) -> T {
+    a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
+}
+
+fn newton_step<T: Float>(a: &Parts<T>, b: &Parts<T>, p: T) -> [T; 3] {
+    let [u, v, w] = [-(a.pp / p - T::ONE), -(b.pp / p - T::ONE), -(a.k - b.k)];
+    let [[a, b, c], [d, e, f], [g, h, i]] = [
+        [a.pt / p, a.pr / p, T::ZERO],
+        [b.pt / p, T::ZERO, b.pr / p],
+        [a.kt - b.kt, a.kr, -b.kr],
+    ];
+    let det = det3([[a, b, c], [d, e, f], [g, h, i]]);
+    [
+        det3([[u, b, c], [v, e, f], [w, h, i]]) / det,
+        det3([[a, u, c], [d, v, f], [g, w, i]]) / det,
+        det3([[a, b, u], [d, e, v], [g, h, w]]) / det,
+    ]
+}
+
+fn halve_step<T: Float>(x: [T; 3], s: [T; 3], tc: T) -> Result<([T; 3], T), Error> {
+    let [t, rl, rv] = x;
+    let [st, sl, sv] = s;
+    let mut lam = T::ONE;
+    for _ in 0..30 {
+        let new = [t + lam * st, rl + lam * sl, rv + lam * sv];
+        let [nt, nl, nv] = new;
+        if nt > T::ZERO
+            && nt < tc
+            && nl > nv
+            && nv > T::ZERO
+            && new.into_iter().all(Float::is_finite)
+        {
+            let mut e = T::ZERO;
+            for (step, value) in s.into_iter().zip(new) {
+                let relative = (lam * step).abs() / value;
+                if relative > e {
+                    e = relative;
+                }
+            }
+            return Ok((new, e));
+        }
+        lam = lam / T::TWO;
+    }
+    Err(Error::NoConvergence {
+        reason: "saturation pressure step halving exhausted",
+    })
+}
+
+/// Solve `p_l = p_v = p` and `K_l = K_v` by Newton's method (module doc).
+///
+/// Checks [`Fluid::check`], then finite positive `p < p_crit`, finite positive
+/// `t0 < t_crit`, finite positive `rho_l0`, and finite `0 < rho_v0 < rho_l0`,
+/// in that order. Units are molar SI.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid field or argument;
+/// [`Error::NoValue`] reports a nonfinite residual evaluation;
+/// [`Error::NoConvergence`] reports exhausted step halving or 100 Newton steps.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, saturation_p::saturation_p};
+/// // Made-up polynomial fluid: alphar = -delta tau + delta^2 / 6.
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+///     t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let s = saturation_p(&fluid, 0.1, 0.8, 2.5, 0.15).unwrap();
+/// assert!(s.t > 0.5 && s.t < 1.0 && s.rho_l > s.rho_v);
+/// ```
+pub fn saturation_p<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    t0: T,
+    rho_l0: T,
+    vapor_start: T,
+) -> Result<SaturationP<T>, Error> {
+    fluid.check()?;
+    check_positive("p", p)?;
+    check_rule("p", p < fluid.p_crit, "must be below p_crit")?;
+    check_positive("t0", t0)?;
+    check_rule("t0", t0 < fluid.t_crit, "must be below t_crit")?;
+    check_positive("rho_l0", rho_l0)?;
+    check_positive("rho_v0", vapor_start)?;
+    check_rule("rho_v0", vapor_start < rho_l0, "must be below rho_l0")?;
+    let mut x = [t0, rho_l0, vapor_start];
+    let mut prev = T::from_f64(f64::INFINITY);
+    for iterations in 1..=100 {
+        let [t, rl, rv] = x;
+        let s = newton_step(&parts(fluid, t, rl)?, &parts(fluid, t, rv)?, p);
+        let (new, e) = halve_step(x, s, fluid.t_crit)?;
+        x = new;
+        if e <= T::from_f64(4.0) * T::EPSILON
+            || (e <= T::from_f64(1024.0) * T::EPSILON && e >= prev)
+        {
+            let [t, rho_l, rho_v] = x;
+            return Ok(SaturationP {
+                t,
+                rho_l,
+                rho_v,
+                iterations,
+            });
+        }
+        prev = e;
+    }
+    Err(Error::NoConvergence {
+        reason: "saturation pressure iteration exhausted",
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{det3, halve_step};
+    use crate::error::Error;
+
+    #[test]
+    fn determinant_with_zero_diagonal_and_singular_matrix() {
+        let m = [[0.0_f64, 2.0, 3.0], [4.0, 0.0, 6.0], [7.0, 8.0, 0.0]];
+        assert_eq!(det3(m).to_bits(), 180.0_f64.to_bits());
+        let singular = [[1.0_f32, 2.0, 3.0], [2.0, 4.0, 6.0], [3.0, 6.0, 9.0]];
+        assert_eq!(det3(singular).to_bits(), 0.0_f32.to_bits());
+    }
+
+    #[test]
+    fn step_halving_preserves_the_domain() {
+        let (new, e) = halve_step([0.5_f64, 3.0, 1.0], [0.0, -3.0, 1.0], 1.0).unwrap();
+        assert_eq!(
+            new.map(f64::to_bits),
+            [0.5_f64, 2.25, 1.25].map(f64::to_bits)
+        );
+        assert_eq!(e.to_bits(), (1.0_f64 / 3.0).to_bits());
+        assert!(matches!(
+            halve_step([0.5_f32, 3.0, 1.0], [f32::NAN, 0.0, 0.0], 1.0),
+            Err(Error::NoConvergence { .. })
+        ));
+    }
+}
