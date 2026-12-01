@@ -16,9 +16,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 try:
-from typing import Any
-
-import mpmath as mp
+    import mpmath as mp
     import numpy as np
     import scipy
 except ImportError as exc:
