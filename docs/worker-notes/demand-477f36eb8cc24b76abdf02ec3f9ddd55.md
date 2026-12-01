@@ -9,3 +9,4 @@ Library clippy and the new Python generator lint pass. Independent density scans
 Replaced repeated dense oracle scans with high-precision pressure refinement from float starts; references still use independent defining equations and never call Rust.
 The focused test and gate currently stop because generation has not written the new TSV files yet; source and generator lint are green.
 Added generator progress messages for future runs; no fixture values were hand-written. Continuing validation once both precision files exist.
+Both generated precision replays pass (18 seconds). Corrected the endpoint test to use existing oracle saturation starting inputs rather than an unsuccessful guessed start.

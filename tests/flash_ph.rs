@@ -85,10 +85,14 @@ fn coexistence_endpoints_and_interior() {
     for code in [1.0, 2.0] {
         let data = fluid_data::<f64>(code);
         let f = data.fluid();
-        let t = 0.8 * f.t_crit;
+        let rows = common::rows::<f64>();
+        let row = rows
+            .iter()
+            .find(|r| r.function == "saturation_t" && r.args[0] == code && r.error.is_none())
+            .unwrap();
+        let t = row.args[1];
         let sat =
-            ricemath_helmholtz::saturation::saturation_t(&f, t, 2.5 * f.rho_crit, 0.1 * f.rho_crit)
-                .unwrap();
+            ricemath_helmholtz::saturation::saturation_t(&f, t, row.args[2], row.args[3]).unwrap();
         let l = state(&f, t, sat.rho_l).unwrap();
         let v = state(&f, t, sat.rho_v).unwrap();
         for q in [0.0, 0.1, 0.5, 0.9, 1.0] {
