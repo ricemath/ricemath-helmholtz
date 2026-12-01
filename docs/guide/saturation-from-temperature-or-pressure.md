@@ -1,7 +1,6 @@
 # Compute vapor-liquid saturation at temperature or pressure
 
 Use `saturation_t` to compute saturation (vapor) pressure (Pa) and saturated liquid and vapor densities (mol/m³) at temperature T (K). Use `saturation_p` to compute the saturation temperature (boiling point, K) and both densities at pressure p (Pa). This is the pure-fluid vapor-liquid equilibrium (VLE) of a Helmholtz equation of state: `saturation_t` uses the Newton form of Akasaka (2008).
-
 ## Run the calculation
 ```rust
 use ricemath_helmholtz::{Error, Fluid, Ideal, PowerTerm, Residual, saturation_p, saturation_t};
@@ -21,7 +20,6 @@ println!("T = {} K after {} steps", at_p.t, at_p.iterations);
 assert!(at_t.rho_l > at_t.rho_v && at_p.t < fluid.t_crit);
 Ok::<(), Error>(())
 ```
-
 ## Inputs, units and ranges
 | Input | Unit | Valid range | Outside the range |
 |---|---|---|---|
@@ -30,12 +28,10 @@ Ok::<(), Error>(())
 | `p` (`saturation_p`) | Pa | `0 < p < p_crit` | `InvalidInput` (`p`) |
 | `t0` (start) | K | `0 < t0 < t_crit` | `InvalidInput` (`t0`) |
 | `rho_l0`, `rho_v0` (starts) | mol/m³ | `0 < rho_v0 < rho_l0` | `InvalidInput` |
-
 ## Handle the errors
 - `Error::InvalidInput { name, reason }`: correct the named argument or coefficient.
 - `Error::NoConvergence`: 100 steps without convergence; `saturation_t`: left its region or trivial solution; `saturation_p`: step halving exhausted. Give closer starts.
 - `Error::NoValue`: a non-finite evaluation or output.
-
 ## Check the accuracy
 | Function | f64 worst / k | f32 worst / k |
 |---|---|---|
@@ -43,13 +39,11 @@ Ok::<(), Error>(())
 | `saturation_p` | 1.788e-1 / 16 | 1.507e-1 / 16 |
 
 From the [validation report](../validation-report.json): the unit is `eps * scale`, as [PLAN.md](../../PLAN.md) defines it, not a relative error. The measurements use made-up coefficients and establish no real-fluid accuracy.
-
 ## Avoid these pitfalls
 - There is no automatic start. Take starts from a previous solution or from ancillary fits.
 - Near the critical point the start must be close. Reference rows go to T/Tc = 0.995.
 - Reference starts are close to the solution; convergence from far starts is not tested.
 - The critical point itself is excluded; there is no critical-point solver.
-
 ## Related
 - [`saturation_t`](../../src/saturation.rs) and its [spec](../../spec/saturation.yaml)
 - [`saturation_p`](../../src/saturation_p.rs) and its [spec](../../spec/saturation_p.yaml)
