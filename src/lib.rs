@@ -10,10 +10,9 @@
 //! pressure, the ancillary equations, the virial coefficients and the `(p, T)` flash. Every
 //! function is generic over the sealed trait [`Float`] and returns a value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`ideal`] and [`residual`] are written. Each other module holds the
-//! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_helmholtz::residual::alphar`.
+//! Functions and result types are available at the crate root and through their modules,
+//! for example [`alphar`] and [`residual::alphar`]. `PLAN.md` describes the release scope
+//! and validation routes.
 //!
 //! Units: SI, molar. `T` in K, `rho` in mol/m^3, `p` in Pa, energies in J/mol, entropy and
 //! heat capacities in J/(mol K), the speed of sound in m/s (the molar mass in kg/mol).
@@ -21,6 +20,17 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: the
 //! coefficients are borrowed slices. All transcendental math goes through `libm`, so results
 //! are the same bits on every platform.
+//!
+//! Given the crate, these functions and result types are available at the crate root:
+//!
+//! ```
+//! use ricemath_helmholtz::{
+//!     alpha0, alphar, state, State, density_pt, saturation_t, Saturation,
+//!     saturation_p, SaturationP, ancillary_pressure, virial_b, boyle_temperature,
+//!     flash_pt, PtFlash, FlashPhase, power_terms, gauss_terms, nonanalytic_terms,
+//!     ancillary_liquid_density, ancillary_vapor_density, virial_c,
+//! };
+//! ```
 //!
 //! ```
 //! use ricemath_helmholtz::{PowerTerm, Residual, residual::alphar};
@@ -58,10 +68,15 @@ pub use fluid::{
     PlanckEinstein, PowerTerm, Residual,
 };
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density};
+pub use density::density_pt;
+pub use flash::{FlashPhase, PtFlash, flash_pt};
 pub use ideal::alpha0;
 pub use residual::{alphar, gauss_terms, nonanalytic_terms, power_terms};
+pub use saturation::{Saturation, saturation_t};
+pub use saturation_p::{SaturationP, saturation_p};
+pub use state::{State, state};
+pub use virial::{boyle_temperature, virial_b, virial_c};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
