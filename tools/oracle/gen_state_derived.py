@@ -107,7 +107,6 @@ def rows(date: str, typename: str) -> list[str]:
         vals = F.state_o(fl, t, rho)
         if vals == "NoValue":
             continue
-            continue
         os = derived(vals,t,rho,fl["molar_mass"])
         ss = route_s(fl,t,rho)
         for j,(o,s) in enumerate(zip(os,ss,strict=True)):
@@ -115,14 +114,37 @@ def rows(date: str, typename: str) -> list[str]:
             if abs(o-s)>mp.mpf("1e-30")*scale:
                 raise RuntimeError(f"route S mismatch {code} {t} {rho} {j}")
             xs=X.state(fl,float(t),float(rho))
-            x=None if not all(math.isfinite(v) for v in xs) else derived(xs,float(t),float(rho),float(fl["molar_mass"]))[j]
+            x = (
+                None
+                if not all(math.isfinite(v) for v in xs)
+                else derived(xs, float(t), float(rho), float(fl["molar_mass"]))[j]
+            )
             mir=mirrors[code].state(fl,mirrors[code].c(t),mirrors[code].c(rho))
             mval=None if mir is None else derived(mir,mirrors[code].c(t),mirrors[code].c(rho),mirrors[code].c(fl["molar_mass"]))[j]
             records.append(([code,t,rho,j],None,o,scale,x,(mval-o)/(eps*scale)))
     records.extend([([1,mp.mpf(0),mp.mpf(1),0],"InvalidInput:t",None,None,None,0),
                     ([1,mp.mpf(1),mp.mpf(0),0],"InvalidInput:rho",None,None,None,0),
                     ([1,mp.mpf("0.8")*F.fluid(1)["t_red"], F.fluid(1)["rho_red"],0],"NoValue",None,None,None,0)])
-    ks={j:max(16,2**math.ceil(math.log2(max(1,4*max(abs(float(r[5])) for r in records if r[1] is None and r[0][3]==j))))) for j in range(6)}
+    ks = {
+        j: max(
+            16,
+            2
+            ** math.ceil(
+                math.log2(
+                    max(
+                        1,
+                        4
+                        * max(
+                            abs(float(record[5]))
+                            for record in records
+                            if record[1] is None and record[0][3] == j
+                        ),
+                    )
+                )
+            ),
+        )
+        for j in range(6)
+    }
     lines=[]
     for args,err,o,scale,x,_ in records:
         fields=[str(v) for v in args]+["-"]*3

@@ -6,7 +6,7 @@ functions: [state_derived]
 signatures: |
   pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<StateDerived<T>, Error>
 summary: "derived response properties from the state at (T, rho)"
-fixture: values.tsv state
+fixture: ../data/state_derived.tsv state_derived
 formula: "kappa_t = 1/(rho dp_drho); alpha_p = dp_dt/(rho dp_drho); mu_jt = (T alpha_p - 1)/(rho cp); kappa_s = 1/(rho M w^2); gamma = cp/cv; kappa_isentropic = rho M w^2/p"
 range_note: "same input and error rules as state; any nonfinite derived result gives NoValue"
 citations:
