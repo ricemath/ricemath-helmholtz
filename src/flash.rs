@@ -131,7 +131,6 @@ pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>
         state: props,
     })
 }
-
 /// A pressure/enthalpy or pressure/entropy flash in molar SI units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PxFlash<T> {
@@ -260,8 +259,7 @@ fn flash_px<T: Float>(
         reason: "flash temperature iteration exhausted",
     })
 }
-/// Flash at pressure `p` and molar enthalpy `h`, within `[t_lo, t_hi]`.
-/// Checks the fluid, positive finite `p`, finite `h`, and `0 < t_lo < t_hi`.
+/// Flash at pressure `p` and molar enthalpy `h`; checks the fluid, finite positive `p`, finite `h`, and finite `0 < t_lo < t_hi`.
 ///
 /// # Errors
 /// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
@@ -274,8 +272,7 @@ pub fn flash_ph<T: Float>(
 ) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, h, t_lo, t_hi, false)
 }
-/// Flash at pressure `p` and molar entropy `s`, within `[t_lo, t_hi]`.
-/// Checks the fluid, positive finite `p`, finite `s`, and `0 < t_lo < t_hi`.
+/// Flash at pressure `p` and molar entropy `s`; checks the fluid, finite positive `p`, finite `s`, and finite `0 < t_lo < t_hi`.
 ///
 /// # Errors
 /// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.

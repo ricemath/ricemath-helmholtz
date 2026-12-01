@@ -14,3 +14,4 @@ Endpoint and interior quality tests now pass for both fluids; the selected satur
 Fixed a strict float comparison in test selection; the gate is rerunning with fixture replay, lint, no_std, documentation, and report checks.
 All default-feature Rust tests pass, including the PH/PS replay in 16 seconds. The gate is completing its no_std and documentation checks.
 Default and no_std PH/PS tests pass. Final review checks the row file set and generated data before hand-in.
+Consolidated single-phase round trips into the required PT fixture replay; behavior and coverage remain, while trimming the row size. Revalidating the final files.

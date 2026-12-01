@@ -1,15 +1,13 @@
 """Generate PH/PS references without calling the crate; run with --date YYYY-MM-DD."""
-import importlib
 import sys
 from pathlib import Path
 
 import mpmath as mp
-import numpy as np
 from scipy.optimize import brentq
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-G = importlib.import_module("gen_fixtures")
+G = __import__("gen_fixtures")
 F = G.F
 def sat_start(fl: dict, p: object, lo: object, hi: object, m: object) -> list | None:
     """Mirror the bounded search for a nontrivial coexistence solution."""
@@ -49,8 +47,7 @@ def pressure_rows(code: int, fl: dict, ratio: str) -> list:
     """Ten single-phase temperatures and three qualities per subcritical pressure."""
     p, lo, hi = [F.f32(x) for x in
                  (mp.mpf(ratio)*fl["p_crit"], .6*fl["t_crit"], 1.4*fl["t_crit"])]
-    sats = {name: sat_start(fl, m.c(p), m.c(lo), m.c(hi), m)
-            for name, m in G.TYPES.items()}
+    sats = {n: sat_start(fl, m.c(p), m.c(lo), m.c(hi), m) for n, m in G.TYPES.items()}
     sat = sats["f64"]
     exact = F.saturation_p_o(fl, p, mp.mpf(float(sat[0])),
                             tuple(mp.mpf(float(x)) for x in sat[1:]))[0] if sat else None
@@ -60,8 +57,7 @@ def pressure_rows(code: int, fl: dict, ratio: str) -> list:
         start = G.TYPES["f64"].density(fl, float(p), float(t), 2)
         rho = mp.findroot(lambda rr, t=t: F.pressure_parts(fl, t, rr)[0]-p, start)
         states.append((t, rho, None))
-    if exact:
-        states += [(exact[0], None, mp.mpf(q)) for q in ("0.1", "0.5", "0.9")]
+    states += [(exact[0], None, mp.mpf(q)) for q in ("0.1", "0.5", "0.9")] if exact else []
     rows = []
     for t, rho, q in states:
         for fn, j in (("flash_ph", 3), ("flash_ps", 4)):
@@ -89,7 +85,7 @@ def pressure_rows(code: int, fl: dict, ratio: str) -> list:
                 rows.append(G.Row(fn, [*args, k], o=o, scale=abs(o)*2,
                     x=G.x_value(xs[k], o, abs(o)*2), out=k,
                     mirror=lambda m, a=args, j=j, k=k: mirror(
-                        fl, a, j, sats["f64" if m.f == np.float64 else "f32"], m)[k]))
+                        fl, a, j, sats["f64" if m is G.TYPES["f64"] else "f32"], m)[k]))
     return rows
 if __name__ == "__main__":
     date = sys.argv[sys.argv.index("--date")+1]
@@ -112,5 +108,5 @@ if __name__ == "__main__":
         header = G.header(name, date, stats, len(body))
         header[0] = header[0].replace("gen_fixtures.py", "gen_flash_ph.py")
         header[2] = "# O: 60-digit pressure/property or coexistence findroot; a6: T, rho, q"
-        header[4] = header[4].replace("tools/oracle/mirror.py", "tools/oracle/gen_flash_ph.py")
+        header[4] = header[4].replace("mirror.py", "gen_flash_ph.py")
         G.write(folder / f"flash_ph{suffix}.tsv", header + body)
