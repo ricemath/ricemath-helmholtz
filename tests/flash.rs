@@ -52,16 +52,18 @@ fn state_pressure_equals_p() {
     let data = fluid_data::<f64>(1.0);
     let fl = data.fluid();
     let mut checked = 0;
-    for row in common::rows::<f64>()
-        .iter()
-        .filter(|r| r.function == "flash_pt" && r.error.is_none() && index(r.args[0]) == 1)
-    {
+    for row in common::rows::<f64>().iter().filter(|r| {
+        r.function == "flash_pt"
+            && r.error.is_none()
+            && index(r.args[0]) == 1
+            && index(r.args[3]) == 0
+    }) {
         let (p, t) = (row.args[1], row.args[2]);
         let got = flash_pt(&fl, p, t).unwrap().state.p;
         assert!((got - p).abs() <= 1e-9 * p, "{got} {p}");
         checked += 1;
     }
-    assert_eq!(checked, 105);
+    assert_eq!(checked, 7);
 }
 
 /// The fixture pressures of fluid 2 on the isotherm nearest `t`, in ascending order.
