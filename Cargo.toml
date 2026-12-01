@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-helmholtz"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A generic multiparameter Helmholtz equation-of-state engine for pure fluids, f32 and f64: ideal and residual terms (polynomial, exponential, Gaussian, non-analytic) with derivatives, the state from (T, rho), the density from (p, T), saturation by Newton on equal pressure and Gibbs energy, ancillary equations, virial coefficients; fluid coefficients are caller data; no_std, no allocation, bit-identical on every platform through libm."

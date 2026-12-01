@@ -1,14 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error`, and the caller data types of a fluid
-  (`Fluid`, `Ideal`, `Residual` and the term types) with their input checks; `Derivs`, `Phase`,
-  `AncillaryTerm`.
-- `ideal`: `alpha0`, the ideal-gas part and its derivatives with the stable Planck-Einstein forms.
-- `residual`: `power_terms`, `gauss_terms`, `nonanalytic_terms`, `alphar`, valid at `delta = 0`.
-- Unit tests and the replay of every fixture row of the seed functions (f64 and f32).
-- Stub modules and specs for the other 11 functions; fixtures for all of them from an mpmath oracle, a
-  second mpmath route (`mpmath.diff`) and numpy/scipy values; fixture and spec checks in the gate.
-- No fluid coefficients: fluids are caller data; the test sets are made up.
+- Shared API: sealed `Float` trait (`f32`, `f64`, `libm`), typed `Error`, caller fluid and term types,
+  input checks, `Derivs`, `Phase`, `State`, `Saturation`, `SaturationP`, `PtFlash` and `FlashPhase`.
+- `ideal`: `alpha0`, with stable Planck-Einstein evaluation and first and second derivatives.
+- `residual`: `power_terms`, `gauss_terms`, `nonanalytic_terms`, `alphar`, including delta = 0 limits.
+- `state`: `state`, properties from temperature and molar density.
+- `density`: `density_pt`, vapor, liquid and stable roots from pressure and temperature.
+- `saturation`: `saturation_t`; `saturation_p`: `saturation_p`, with caller start densities.
+- `ancillary`: `ancillary_pressure`, `ancillary_liquid_density`, `ancillary_vapor_density`.
+- `virial`: `virial_b`, `virial_c`, `boyle_temperature`.
+- `flash`: `flash_pt`, stable density, phase label and state from pressure and temperature.
+- Numerical functions and result types re-exported at the crate root.
+- [Validation report](docs/validation-report.json) records route O worst errors and route X row counts
+  for all 16 functions in both precisions; the gate checks its reproducibility. Rust tests replay the
+  generated fixtures and check properties, including in host `no_std` mode.
+- Pure Rust, no allocation, no unsafe code, `no_std` without the default `std` feature; only `libm`.
+- No fluid coefficients: fluids are caller data; the test coefficient sets are made up.
+- Release metadata and [owner checklist](docs/release-checklist-0.1.md); publishing remains disabled.
