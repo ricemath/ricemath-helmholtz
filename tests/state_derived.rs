@@ -13,7 +13,7 @@ fn one<T: Float>(a: &[T]) -> Result<T, Error> {
 }
 
 fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
-    let text = if T::MANTISSA_DIGITS == 53 {
+    let text: &str = if T::MANTISSA_DIGITS == 53 {
         include_str!("data/state_derived.tsv")
     } else {
         include_str!("data/state_derived_f32.tsv")
