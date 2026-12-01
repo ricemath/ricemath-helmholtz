@@ -78,7 +78,7 @@ def check(root: Path) -> tuple[list[str], int]:
         lines = path.read_text(encoding="utf-8").splitlines()
         for number, name, doc in public_functions(lines):
             count += 1
-            required = list(REQUIRED)
+            required: list[str] = list(REQUIRED)
             if returns_result(lines[number - 1 :]):
                 required.append("Errors")
             found = headings(doc)
