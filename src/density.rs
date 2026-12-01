@@ -90,15 +90,24 @@ fn branch<T: Float>(fluid: &Fluid<'_, T>, p: T, rt: T, tau: T, rho0: T) -> Optio
 /// fails, the other is used. [`Phase::Stable`] selects the least Gibbs energy, with the
 /// vapor root on a tie. The method and stop rules are in the module doc.
 ///
+/// # Usage
+///
+/// Use for molar density in mol/m^3 at finite `p > 0` Pa and `t > 0` K.
+/// Fluid data must pass [`Fluid::check`]; roots lie in `(0, rho_max]`.
+/// Choose liquid, vapor, or least-Gibbs-energy stable root with `phase`.
+/// Use [`crate::flash_pt`] when you also need state properties and a phase label.
+/// Use molar density, not mass density; a requested branch can fall back to the other.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid fluid field, `p`, or `t`.
-/// [`Error::NoValue`] means neither branch returns a finite root within 200 steps.
+/// [`Error::NoValue`] means neither branch returns a finite root within 200 steps,
+/// or the Gibbs energy used to select a stable root is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, Phase, PowerTerm, Residual, density::density_pt};
+/// use ricemath_helmholtz::{Fluid, Ideal, Phase, PowerTerm, Residual, density_pt};
 /// // A made-up repulsive fluid: p = rho R T (1 + 0.1 delta).
 /// let power = [PowerTerm { n: 0.1_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
 /// let fluid = Fluid {
@@ -110,6 +119,11 @@ fn branch<T: Float>(fluid: &Fluid<'_, T>, p: T, rt: T, tau: T, rho0: T) -> Optio
 /// let rho = density_pt(&fluid, 10.0, 10.0, Phase::Stable).unwrap();
 /// assert!(rho > 0.9 && rho < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::flash_pt`] returns the stable density and full state.
+/// [`crate::state()`] evaluates properties when temperature and density are known.
 pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error> {
     fluid.check()?;
     check_positive("p", p)?;

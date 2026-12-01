@@ -156,6 +156,15 @@ fn halve_step<T: Float>(x: [T; 3], s: [T; 3], tc: T) -> Result<([T; 3], T), Erro
 /// `t0 < t_crit`, finite positive `rho_l0`, and finite `0 < rho_v0 < rho_l0`,
 /// in that order. Units are molar SI.
 ///
+/// # Usage
+///
+/// Use for coexistence temperature (K) and both molar densities (mol/m^3).
+/// Use [`crate::saturation_t`] when temperature is known instead of pressure.
+/// Fluid data must pass [`Fluid::check`]; finite pressure satisfies `0 < p < p_crit` Pa.
+/// Supply finite starts `0 < t0 < t_crit` K and `0 < rho_v0 < rho_l0` mol/m^3.
+/// Starts must be close enough to converge; use fits or a previous solution.
+/// Do not pass mass density or start at the critical temperature or pressure.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid field or argument;
@@ -165,7 +174,7 @@ fn halve_step<T: Float>(x: [T; 3], s: [T; 3], tc: T) -> Result<([T; 3], T), Erro
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, saturation_p::saturation_p};
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, saturation_p};
 /// // Made-up polynomial fluid: alphar = -delta tau + delta^2 / 6.
 /// let power = [
 ///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
@@ -180,6 +189,11 @@ fn halve_step<T: Float>(x: [T; 3], s: [T; 3], tc: T) -> Result<([T; 3], T), Erro
 /// let s = saturation_p(&fluid, 0.1, 0.8, 2.5, 0.15).unwrap();
 /// assert!(s.t > 0.5 && s.t < 1.0 && s.rho_l > s.rho_v);
 /// ```
+///
+/// # See also
+///
+/// [`crate::saturation_t`] solves at fixed temperature.
+/// [`crate::ancillary_pressure`] estimates pressure from a fit.
 pub fn saturation_p<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
