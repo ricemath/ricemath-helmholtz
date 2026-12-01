@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: saturation
 module: saturation
-status: planned
+status: implemented
 row: SATURATION-AT-T
 functions: [saturation_t]
 signatures: |
