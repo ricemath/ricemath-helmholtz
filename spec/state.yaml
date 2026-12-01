@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: state
 module: state
-status: planned
+status: implemented
 row: STATE-PROPERTIES-FROM-T-RHO
 functions: [state]
 signatures: |

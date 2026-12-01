@@ -1,9 +1,8 @@
 //! The thermodynamic state from `(T, rho)`: pressure, energies, entropy, heat capacities,
 //! speed of sound, pressure derivatives and the fugacity coefficient.
 //!
-//! Status: planned. Row `STATE-PROPERTIES-FROM-T-RHO` writes this module and its test file
-//! `tests/state.rs`, and sets `status: implemented` in `spec/state.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Row `STATE-PROPERTIES-FROM-T-RHO`; spec `spec/state.yaml`,
+//! tests `tests/state.rs`.
 //!
 //! Type and function to write (keep each signature exactly; the spec file holds the formula,
 //! the input rules, the citations and the routes). Molar SI units: `t` in K, `rho` in
@@ -45,3 +44,164 @@
 //!
 //! `ln_1p(x1)` keeps `ln_phi` accurate near the ideal gas (small `x1`), where `ln(z)` loses
 //! the digits.
+
+use crate::error::{Error, check_positive};
+use crate::float::Float;
+use crate::fluid::Fluid;
+use crate::ideal::alpha0;
+use crate::residual::alphar;
+
+/// Thermodynamic properties from `alpha = alpha0 + alphar`, in molar SI units.
+///
+/// Construct with [`state`], which checks the fluid and positive finite temperature and
+/// density. For example, `h = u + p / rho` and `g = h - t s`.
+///
+/// # Errors
+///
+/// This value stores fields without validation; [`state`] reports invalid inputs and
+/// unavailable properties.
+///
+/// # Examples
+///
+/// See [`state`] for a made-up fluid and a bound on `cp - cv`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct State<T> {
+    /// Pressure, `rho R T z`, in Pa.
+    pub p: T,
+    /// Compressibility factor, `1 + delta alphar_d`.
+    pub z: T,
+    /// Internal energy, `R T tau alpha_t`, in J/mol.
+    pub u: T,
+    /// Enthalpy, `R T (z + tau alpha_t)`, in J/mol.
+    pub h: T,
+    /// Entropy, `R (tau alpha_t - alpha)`, in J/(mol K).
+    pub s: T,
+    /// Helmholtz energy, `R T alpha`, in J/mol.
+    pub a: T,
+    /// Gibbs energy, `R T (alpha + z)`, in J/mol.
+    pub g: T,
+    /// Isochoric heat capacity, `-R tau^2 alpha_tt`, in J/(mol K).
+    pub cv: T,
+    /// Isobaric heat capacity, `cv + R y^2 / dpr`, in J/(mol K).
+    pub cp: T,
+    /// Speed of sound, `sqrt(R T / M (dpr - y^2 / ctt))`, in m/s.
+    pub w: T,
+    /// Isothermal pressure derivative, `R T dpr`.
+    pub dp_drho: T,
+    /// Isochoric pressure derivative, `rho R y`, in Pa/K.
+    pub dp_dt: T,
+    /// Log fugacity coefficient, `alphar + x1 - ln_1p(x1)`.
+    pub ln_phi: T,
+}
+
+impl<T: Float> State<T> {
+    /// The thirteen fields in fixture order: `p, z, u, h, s, a, g, cv, cp, w,
+    /// dp_drho, dp_dt, ln_phi`. Values are copied without checks or arithmetic.
+    ///
+    /// # Errors
+    ///
+    /// This conversion cannot fail and accepts every stored value.
+    ///
+    /// # Examples
+    ///
+    /// See [`state`], which converts the result for a made-up fluid to an array.
+    #[must_use]
+    pub fn to_array(self) -> [T; 13] {
+        [
+            self.p,
+            self.z,
+            self.u,
+            self.h,
+            self.s,
+            self.a,
+            self.g,
+            self.cv,
+            self.cp,
+            self.w,
+            self.dp_drho,
+            self.dp_dt,
+            self.ln_phi,
+        ]
+    }
+}
+
+/// Evaluate the state at temperature `t` (K) and molar density `rho` (mol/m^3).
+///
+/// Uses the Helmholtz relations in the module doc, including `p = rho R T z` and
+/// `ln_phi = alphar + x1 - ln_1p(x1)`. Checks [`Fluid::check`] first, then finite,
+/// positive `t` and `rho`, in that order.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad fluid field or argument;
+/// [`Error::NoValue`] reports unavailable derivatives, nonpositive `dpr`, `z` or `w^2`,
+/// or any nonfinite output.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, state::state};
+/// let terms = [PowerTerm { n: 0.05_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+/// let fluid = Fluid {
+///     t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.03,
+///     t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 4000.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 2.5, power: &[], planck: &[] },
+///     residual: Residual { power: &terms, gauss: &[], nonanalytic: &[] },
+/// };
+/// let s = state(&fluid, 450.0, 100.0).unwrap();
+/// assert!(s.cp > s.cv && s.cp - s.cv < 2.0 * fluid.r);
+/// assert!(s.to_array().iter().all(|v| v.is_finite()));
+/// ```
+pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    check_positive("rho", rho)?;
+    let delta = rho / fluid.rho_red;
+    let tau = fluid.t_red / t;
+    let i = alpha0(&fluid.ideal, delta, tau)?;
+    let r = alphar(&fluid.residual, delta, tau)?;
+    let rt = fluid.r * t;
+    let x1 = delta * r.a_d;
+    let x2 = delta * delta * r.a_dd;
+    let x3 = delta * tau * r.a_dt;
+    let dpr = T::ONE + T::TWO * x1 + x2;
+    let z = T::ONE + x1;
+    if dpr <= T::ZERO || z <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "mechanically unstable state or nonpositive pressure",
+        });
+    }
+    let tat = tau * (i.a_t + r.a_t);
+    let ctt = tau * tau * (i.a_tt + r.a_tt);
+    let y = T::ONE + x1 - x3;
+    let w2 = rt / fluid.molar_mass * (dpr - y * y / ctt);
+    if w2 <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "nonpositive squared speed of sound",
+        });
+    }
+    let ar = i.a + r.a;
+    let cv = -fluid.r * ctt;
+    let result = State {
+        p: rho * rt * z,
+        z,
+        u: rt * tat,
+        h: rt * (z + tat),
+        s: fluid.r * (tat - ar),
+        a: rt * ar,
+        g: rt * (ar + z),
+        cv,
+        cp: cv + fluid.r * (y * y / dpr),
+        w: w2.sqrt(),
+        dp_drho: rt * dpr,
+        dp_dt: rho * fluid.r * y,
+        ln_phi: r.a + x1 - x1.ln_1p(),
+    };
+    if result.to_array().iter().all(|v| v.is_finite()) {
+        Ok(result)
+    } else {
+        Err(Error::NoValue {
+            reason: "a state property is not a finite value of the type",
+        })
+    }
+}
