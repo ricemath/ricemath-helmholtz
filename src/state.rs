@@ -195,7 +195,7 @@ impl<T: Float> State<T> {
 /// - [`density_pt`](crate::density_pt()): the inverse in density, `rho` from `(p, T)`.
 /// - [`flash_pt`](crate::flash_pt()): from `(p, T)`, also finds the phase.
 /// - [`saturation_t`](crate::saturation_t()): the two phases in equilibrium at `T`.
-/// - [`alphar`](crate::alphar()): only the residual Helmholtz derivatives that this uses.
+/// - [`alphar`]: only the residual Helmholtz derivatives that this uses.
 /// - [`State::to_array`]: the thirteen properties as an array.
 pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error> {
     fluid.check()?;
