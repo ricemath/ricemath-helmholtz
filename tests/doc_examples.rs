@@ -111,22 +111,14 @@ fn density_and_flash_from_pressure_and_temperature_block_1() -> Result<(), ricem
         Error, Fluid, Ideal, Phase, PowerTerm, Residual, density_pt, flash_pt,
     };
     // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
-    let power = [
-        PowerTerm {
-            n: -1.0_f64,
-            d: 1,
-            t: 1.0,
-            l: 0,
-            gamma: 0.0,
-        },
-        PowerTerm {
-            n: 1.0 / 6.0,
-            d: 2,
-            t: 0.0,
-            l: 0,
-            gamma: 0.0,
-        },
-    ];
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
     let fluid = Fluid {
         t_red: 300.0,
         rho_red: 1000.0,
@@ -158,63 +150,19 @@ fn density_and_flash_from_pressure_and_temperature_block_1() -> Result<(), ricem
 }
 
 #[test]
-fn helmholtz_energy_and_derivatives_block_1() -> Result<(), ricemath_helmholtz::Error> {
-    use ricemath_helmholtz::{Error, Ideal, PlanckEinstein, PowerTerm, Residual, alpha0, alphar};
-    // Made-up coefficients, not a real fluid. All values are dimensionless.
-    let planck = [PlanckEinstein {
-        v: 1.0_f64,
-        theta: 2.0,
-    }];
-    let ideal = Ideal {
-        a1: 0.0,
-        a2: 0.0,
-        c: 2.5,
-        power: &[],
-        planck: &planck,
-    };
-    let power = [PowerTerm {
-        n: -1.0,
-        d: 1,
-        t: 1.0,
-        l: 0,
-        gamma: 0.0,
-    }];
-    let residual = Residual {
-        power: &power,
-        gauss: &[],
-        nonanalytic: &[],
-    };
-    let (delta, tau) = (0.5, 1.2);
-    let i = alpha0(&ideal, delta, tau)?;
-    let r = alphar(&residual, delta, tau)?;
-    println!("alpha = {}, Z = {}", i.a + r.a, 1.0 + delta * r.a_d);
-    println!("d alphar / d tau = {}", r.a_t);
-    assert!((r.a_d + tau).abs() < 1e-12);
-    Ok::<(), Error>(())
-}
-
-#[test]
 fn saturation_from_temperature_or_pressure_block_1() -> Result<(), ricemath_helmholtz::Error> {
     use ricemath_helmholtz::{
         Error, Fluid, Ideal, PowerTerm, Residual, saturation_p, saturation_t,
     };
     // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
-    let power = [
-        PowerTerm {
-            n: -1.0_f64,
-            d: 1,
-            t: 1.0,
-            l: 0,
-            gamma: 0.0,
-        },
-        PowerTerm {
-            n: 1.0 / 6.0,
-            d: 2,
-            t: 0.0,
-            l: 0,
-            gamma: 0.0,
-        },
-    ];
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
     let fluid = Fluid {
         t_red: 300.0,
         rho_red: 1000.0,
@@ -252,22 +200,14 @@ fn saturation_from_temperature_or_pressure_block_1() -> Result<(), ricemath_helm
 fn state_from_temperature_and_density_block_1() -> Result<(), ricemath_helmholtz::Error> {
     use ricemath_helmholtz::{Error, Fluid, Ideal, PowerTerm, Residual, state};
     // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
-    let power = [
-        PowerTerm {
-            n: -1.0_f64,
-            d: 1,
-            t: 1.0,
-            l: 0,
-            gamma: 0.0,
-        },
-        PowerTerm {
-            n: 1.0 / 6.0,
-            d: 2,
-            t: 0.0,
-            l: 0,
-            gamma: 0.0,
-        },
-    ];
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
     let fluid = Fluid {
         t_red: 300.0,
         rho_red: 1000.0,
@@ -321,65 +261,6 @@ fn vapor_pressure_and_saturated_densities_block_1() -> Result<(), ricemath_helmh
 }
 
 #[test]
-fn virial_coefficients_and_boyle_temperature_block_1() -> Result<(), ricemath_helmholtz::Error> {
-    use ricemath_helmholtz::{
-        Error, Fluid, Ideal, PowerTerm, Residual, boyle_temperature, virial_b, virial_c,
-    };
-    // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
-    let power = [
-        PowerTerm {
-            n: -1.0_f64,
-            d: 1,
-            t: 1.0,
-            l: 0,
-            gamma: 0.0,
-        },
-        PowerTerm {
-            n: 0.5,
-            d: 1,
-            t: 0.0,
-            l: 0,
-            gamma: 0.0,
-        },
-        PowerTerm {
-            n: 1.0 / 6.0,
-            d: 2,
-            t: 0.0,
-            l: 0,
-            gamma: 0.0,
-        },
-    ];
-    let fluid = Fluid {
-        t_red: 300.0,
-        rho_red: 1000.0,
-        r: 8.314,
-        molar_mass: 0.03,
-        t_crit: 300.0,
-        p_crit: 831_400.0,
-        rho_crit: 1000.0,
-        rho_max: 4000.0,
-        ideal: Ideal {
-            a1: 0.0,
-            a2: 0.0,
-            c: 2.5,
-            power: &[],
-            planck: &[],
-        },
-        residual: Residual {
-            power: &power,
-            gauss: &[],
-            nonanalytic: &[],
-        },
-    };
-    let b = virial_b(&fluid, 300.0)?;
-    let c = virial_c(&fluid, 300.0)?;
-    let boyle = boyle_temperature(&fluid, 400.0, 900.0)?;
-    println!("B = {b} m^3/mol, C = {c} m^6/mol^2, Boyle T = {boyle} K");
-    assert!((b + 0.0005).abs() < 1e-12 && (boyle - 600.0).abs() < 1e-6);
-    Ok::<(), Error>(())
-}
-
-#[test]
 fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
     // Given the guide pages, then each has the listed sections and each Rust block is a test here.
     let squash = |text: &str| text.replace(|c: char| c.is_whitespace() || c == ',', "");
@@ -404,6 +285,6 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
             assert!(tests.contains(&squash(body)), "untested block: {body}");
         }
     }
-    assert!((4..=6).contains(&pages));
+    assert_eq!(pages, 4);
     Ok(())
 }
