@@ -276,8 +276,42 @@ fn flash_px<T: Float>(
 }
 /// Flash at pressure `p` and molar enthalpy `h`; checks the fluid, finite positive `p`, finite `h`, and finite `0 < t_lo < t_hi`.
 ///
+/// # Usage
+///
+/// Use it to recover temperature and density from pressure and molar enthalpy.
+/// Supply pressure in Pa, enthalpy in J/mol, and a temperature bracket in K
+/// with `0 < t_lo < t_hi`, in either `f32` or `f64`. The bracket must cover the
+/// target on the stable branch or the coexistence temperature for a mixture.
+/// The returned [`PxFlash`] contains temperature in K, density in mol/m^3, and
+/// a molar vapor quality for a two-phase result (`None` for a single phase).
+///
 /// # Errors
 /// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::flash::flash_ph;
+/// use ricemath_helmholtz::{state, Fluid, Ideal, Residual};
+/// // A made-up ideal gas with no residual terms.
+/// let fluid = Fluid {
+///     t_red: 100.0_f64, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+/// };
+/// let initial = state(&fluid, 300.0, 1.0).unwrap();
+/// let result = flash_ph(&fluid, initial.p, initial.h, 200.0, 400.0).unwrap();
+/// assert!((result.t - 300.0).abs() <= 1e-10);
+/// assert!((result.rho - 1.0).abs() <= 1e-10);
+/// assert!(result.quality.is_none());
+/// ```
+///
+/// # See also
+///
+/// - [`flash_ps`]: flash from pressure and molar entropy.
+/// - [`flash_pt`]: flash from pressure and temperature.
+/// - [`state`]: evaluate properties at a known temperature and density.
 pub fn flash_ph<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -289,8 +323,42 @@ pub fn flash_ph<T: Float>(
 }
 /// Flash at pressure `p` and molar entropy `s`; checks the fluid, finite positive `p`, finite `s`, and finite `0 < t_lo < t_hi`.
 ///
+/// # Usage
+///
+/// Use it to recover temperature and density from pressure and molar entropy.
+/// Supply pressure in Pa, entropy in J/(mol K), and a temperature bracket in K
+/// with `0 < t_lo < t_hi`, in either `f32` or `f64`. The bracket must cover the
+/// target on the stable branch or the coexistence temperature for a mixture.
+/// The returned [`PxFlash`] contains temperature in K, density in mol/m^3, and
+/// a molar vapor quality for a two-phase result (`None` for a single phase).
+///
 /// # Errors
 /// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::flash::flash_ps;
+/// use ricemath_helmholtz::{state, Fluid, Ideal, Residual};
+/// // A made-up ideal gas with no residual terms.
+/// let fluid = Fluid {
+///     t_red: 100.0_f64, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+/// };
+/// let initial = state(&fluid, 300.0, 1.0).unwrap();
+/// let result = flash_ps(&fluid, initial.p, initial.s, 200.0, 400.0).unwrap();
+/// assert!((result.t - 300.0).abs() <= 1e-10);
+/// assert!((result.rho - 1.0).abs() <= 1e-10);
+/// assert!(result.quality.is_none());
+/// ```
+///
+/// # See also
+///
+/// - [`flash_ph`]: flash from pressure and molar enthalpy.
+/// - [`flash_pt`]: flash from pressure and temperature.
+/// - [`state`]: evaluate properties at a known temperature and density.
 pub fn flash_ps<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
