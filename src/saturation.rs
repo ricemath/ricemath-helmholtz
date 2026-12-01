@@ -1,8 +1,7 @@
 //! The saturation state at a given temperature (vapor-liquid equilibrium of a pure fluid).
 //!
-//! Status: planned. Row `SATURATION-AT-T` writes this module and its test file
-//! `tests/saturation.rs`, and sets `status: implemented` in `spec/saturation.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `SATURATION-AT-T`, spec `spec/saturation.yaml`, tests
+//! `tests/saturation.rs`.
 //!
 //! Type and function to write (keep each signature exactly; the spec file holds the formula,
 //! the input rules, the citations and the routes). `t` in K; the start densities and the
@@ -46,3 +45,155 @@
 //! The start densities come from the caller (for example from the ancillary equations of the
 //! module `ancillary`). Near the critical temperature the start must be close: the fixture
 //! starts are 5 % of the density gap outside the solution.
+
+use crate::error::{Error, check_positive, check_rule};
+use crate::float::Float;
+use crate::fluid::{Fluid, Residual};
+use crate::residual::alphar;
+
+/// A saturation state with equal phase pressures and Gibbs energies.
+///
+/// The pressure is `rho_v R t (1 + delta_v alphar_d)`; densities satisfy
+/// `rho_l > rho_v > 0`. The solver takes valid fluid data and `0 < t < t_crit`.
+///
+/// # Errors
+///
+/// Construction does not validate fields. [`saturation_t`] reports invalid inputs,
+/// non-finite evaluations, and failure to converge to distinct densities.
+///
+/// # Examples
+///
+/// The example of [`saturation_t`] constructs this type from a made-up fluid and
+/// checks the density ordering and a positive pressure bound.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Saturation<T> {
+    /// Saturation pressure in Pa.
+    pub p: T,
+    /// Saturated liquid molar density in mol/m^3.
+    pub rho_l: T,
+    /// Saturated vapor molar density in mol/m^3.
+    pub rho_v: T,
+    /// Number of Newton steps (1 through 100).
+    pub iterations: u32,
+}
+
+struct Equilibrium<T> {
+    j: T,
+    k: T,
+    jd: T,
+    kd: T,
+}
+
+fn equilibrium<T: Float>(
+    residual: &Residual<'_, T>,
+    delta: T,
+    tau: T,
+) -> Result<Equilibrium<T>, Error> {
+    let r = alphar(residual, delta, tau)?;
+    let x1 = delta * r.a_d;
+    Ok(Equilibrium {
+        j: delta * (T::ONE + x1),
+        k: x1 + r.a + delta.ln(),
+        jd: T::ONE + T::TWO * x1 + delta * delta * r.a_dd,
+        kd: T::TWO * r.a_d + delta * r.a_dd + T::ONE / delta,
+    })
+}
+
+/// Finds equal pressure and Gibbs energy by Newton iteration on reduced densities.
+///
+/// Uses `J = delta (1 + delta alphar_d)` and
+/// `K = delta alphar_d + alphar + ln(delta)`, with the steps in the module doc.
+/// Input checks, in order: [`Fluid::check`]; finite `0 < t < t_crit`;
+/// finite `rho_l0 > 0`; finite `0 < rho_v0 < rho_l0`.
+/// Caller starts must be close enough to reach distinct phases.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid field or argument.
+/// [`Error::NoValue`] reports non-finite residual evaluations or output.
+/// [`Error::NoConvergence`] reports invalid Newton densities, a trivial solution
+/// (`delta_l - delta_v <= 2^-20 delta_l`), or failure within 100 steps.
+///
+/// # Examples
+///
+/// A made-up polynomial fluid (no real fluid coefficients):
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// use ricemath_helmholtz::saturation::{Saturation, saturation_t};
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+///     t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let s: Saturation<f64> = saturation_t(&fluid, 0.9, 1.9, 0.3).unwrap();
+/// assert!(s.p > 0.0 && s.rho_l > s.rho_v && s.rho_v > 0.0);
+/// ```
+pub fn saturation_t<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho_l0: T,
+    rho_v0: T,
+) -> Result<Saturation<T>, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    check_rule("t", t < fluid.t_crit, "must be less than t_crit")?;
+    check_positive("rho_l0", rho_l0)?;
+    check_positive("rho_v0", rho_v0)?;
+    check_rule("rho_v0", rho_v0 < rho_l0, "must be less than rho_l0")?;
+    let tau = fluid.t_red / t;
+    let mut dl = rho_l0 / fluid.rho_red;
+    let mut dv = rho_v0 / fluid.rho_red;
+    let mut prev = T::from_f64(f64::INFINITY);
+    for iterations in 1..=100 {
+        let l = equilibrium(&fluid.residual, dl, tau)?;
+        let v = equilibrium(&fluid.residual, dv, tau)?;
+        let det = v.jd * l.kd - l.jd * v.kd;
+        let dk = v.k - l.k;
+        let dj = v.j - l.j;
+        let sl = (dk * v.jd - dj * v.kd) / det;
+        let sv = (dk * l.jd - dj * l.kd) / det;
+        dl = dl + sl;
+        dv = dv + sv;
+        if !(dl.is_finite() && dv.is_finite() && dl > dv && dv > T::ZERO) {
+            return Err(Error::NoConvergence {
+                reason: "Newton densities must be finite and satisfy delta_l > delta_v > 0",
+            });
+        }
+        let el = sl.abs() / dl;
+        let ev = sv.abs() / dv;
+        let e = if el > ev { el } else { ev };
+        if e <= T::from_f64(4.0) * T::EPSILON
+            || (e <= T::from_f64(1024.0) * T::EPSILON && e >= prev)
+        {
+            if dl - dv <= T::from_f64(0.000_000_953_674_316_406_25) * dl {
+                return Err(Error::NoConvergence {
+                    reason: "saturation iteration reached the trivial solution",
+                });
+            }
+            let rho_l = dl * fluid.rho_red;
+            let rho_v = dv * fluid.rho_red;
+            let r = alphar(&fluid.residual, dv, tau)?;
+            let p = rho_v * fluid.r * t * (T::ONE + dv * r.a_d);
+            if !(p.is_finite() && rho_l.is_finite() && rho_v.is_finite()) {
+                return Err(Error::NoValue {
+                    reason: "saturation output is not finite",
+                });
+            }
+            return Ok(Saturation {
+                p,
+                rho_l,
+                rho_v,
+                iterations,
+            });
+        }
+        prev = e;
+    }
+    Err(Error::NoConvergence {
+        reason: "saturation iteration exceeded 100 steps",
+    })
+}
