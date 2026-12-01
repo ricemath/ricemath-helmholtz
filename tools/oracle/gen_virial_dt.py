@@ -28,6 +28,7 @@ def load_module(name: str) -> ModuleType:
     return module
 
 
+load_module("mirror")
 F = load_module("formulas")
 X = load_module("routex")
 

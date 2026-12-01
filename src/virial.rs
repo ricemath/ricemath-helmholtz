@@ -211,6 +211,11 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
 ///
 /// Input rules match [`virial_b`]. The method uses the mixed derivative of `alphar` at
 /// zero density. See the module doc.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fluid data or `t`, and [`Error::NoValue`]
+/// when the derivative is not finite.
 pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -223,6 +228,11 @@ pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 ///
 /// Input rules match [`virial_b`]. The ideal isobaric heat capacity is
 /// `R (1 - tau^2 alpha0_tt)`. See the module doc.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fluid data or `t`, and [`Error::NoValue`]
+/// when a required value is not finite.
 pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -238,6 +248,11 @@ pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Resul
 ///
 /// Input rules and stopping method match [`boyle_temperature`]. A bracket without a sign
 /// change returns [`Error::NoValue`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fluid data or bracket endpoints, and
+/// [`Error::NoValue`] when the root is not bracketed or a required value is not finite.
 pub fn joule_thomson_inversion_zero_density<T: Float>(
     fluid: &Fluid<'_, T>,
     t_lo: T,
