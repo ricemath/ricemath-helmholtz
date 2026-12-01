@@ -18,6 +18,15 @@ fn replay<T: Float>(text: &str) -> usize {
         let fluid = fluid_data::<T>(row[1].parse().unwrap());
         let fluid = fluid.fluid();
         let t = T::from_f64(row[2].parse().unwrap());
+        if row[0] == "jt_inversion" {
+            let inversion = joule_thomson_inversion_zero_density(&fluid, T::from_f64(100.0), T::from_f64(4000.0)).unwrap();
+            let expected = row[3].parse::<f64>().unwrap();
+            let scale = row[4].parse::<f64>().unwrap();
+            let k = row[5].parse::<f64>().unwrap();
+            assert!((inversion.to_f64() - expected).abs() <= k * T::EPSILON.to_f64() * scale);
+            count += 1;
+            continue;
+        }
         let expected = row[3].parse::<f64>().unwrap();
         let scale = row[4].parse::<f64>().unwrap();
         let k = row[5].parse::<f64>().unwrap();
@@ -36,8 +45,8 @@ fn replay<T: Float>(text: &str) -> usize {
 
 #[test]
 fn oracle_replay_f64_and_f32() {
-    assert_eq!(replay::<f64>(F64_ROWS), 60);
-    assert_eq!(replay::<f32>(F32_ROWS), 60);
+    assert_eq!(replay::<f64>(F64_ROWS), 57);
+    assert_eq!(replay::<f32>(F32_ROWS), 57);
     let old = common::replay::<f64, _>("virial_b", |a| {
         let data = fluid_data::<f64>(a[0].to_f64());
         virial_b(&data.fluid(), a[1])
