@@ -35,6 +35,7 @@ use crate::density::density_pt;
 use crate::error::{Error, check_positive};
 use crate::float::Float;
 use crate::fluid::{Fluid, Phase};
+use crate::saturation_p::{SaturationP, saturation_p};
 use crate::state::{State, state};
 
 /// The phase label of a `(p, T)` flash.
@@ -144,4 +145,158 @@ pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>
         rho,
         state: props,
     })
+}
+/// A pressure/enthalpy or pressure/entropy flash in molar SI units.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PxFlash<T> {
+    /// Temperature in K.
+    pub t: T,
+    /// Bulk molar density, including the mixture specific volume.
+    pub rho: T,
+    /// Vapor mole fraction on coexistence, including the endpoints.
+    pub quality: Option<T>,
+}
+fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Result<T, Error> {
+    let st = state(fluid, t, rho)?;
+    Ok(if entropy { st.s } else { st.h })
+}
+fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<SaturationP<T>> {
+    if p >= fluid.p_crit || lo >= fluid.t_crit {
+        return None;
+    }
+    let top = if hi < fluid.t_crit { hi } else { fluid.t_crit };
+    for i in 0..64 {
+        let t = lo + (top - lo) * T::from_f64(f64::from(i) / 64.0);
+        let Ok(l) = density_pt(fluid, p, t, Phase::Liquid) else {
+            continue;
+        };
+        let Ok(v) = density_pt(fluid, p, t, Phase::Vapor) else {
+            continue;
+        };
+        if l - v <= T::from_f64(1024.0) * T::EPSILON * l {
+            continue;
+        }
+        if let Ok(sat) = saturation_p(fluid, p, t, l, v) {
+            if sat.t >= lo
+                && sat.t <= hi
+                && sat.rho_l <= fluid.rho_max
+                && sat.rho_l - sat.rho_v > T::from_f64(1024.0) * T::EPSILON * sat.rho_l
+            {
+                return Some(sat);
+            }
+        }
+    }
+    None
+}
+fn mixture<T: Float>(
+    fluid: &Fluid<'_, T>,
+    sat: SaturationP<T>,
+    target: T,
+    entropy: bool,
+) -> Result<Option<PxFlash<T>>, Error> {
+    let l = property(fluid, sat.t, sat.rho_l, entropy)?;
+    let v = property(fluid, sat.t, sat.rho_v, entropy)?;
+    let span = v - l;
+    let tol = T::from_f64(1024.0) * T::EPSILON * (l.abs() + v.abs());
+    if span <= T::ZERO || target < l - tol || target > v + tol {
+        return Ok(None);
+    }
+    let q = if target <= l {
+        T::ZERO
+    } else if target >= v {
+        T::ONE
+    } else {
+        (target - l) / span
+    };
+    Ok(Some(PxFlash {
+        t: sat.t,
+        rho: T::ONE / ((T::ONE - q) / sat.rho_l + q / sat.rho_v),
+        quality: Some(q),
+    }))
+}
+fn flash_px<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    target: T,
+    mut lo: T,
+    mut hi: T,
+    entropy: bool,
+) -> Result<PxFlash<T>, Error> {
+    fluid.check()?;
+    check_positive("p", p)?;
+    crate::error::check_finite(if entropy { "s" } else { "h" }, target)?;
+    check_positive("t_lo", lo)?;
+    crate::error::check_finite("t_hi", hi)?;
+    crate::error::check_rule("t_hi", hi > lo, "must be above t_lo")?;
+    if let Some(sat) = coexistence(fluid, p, lo, hi) {
+        if let Some(result) = mixture(fluid, sat, target, entropy)? {
+            return Ok(result);
+        }
+    }
+    let evaluate = |t| {
+        let rho = density_pt(fluid, p, t, Phase::Stable)?;
+        Ok::<_, Error>((property(fluid, t, rho, entropy)? - target, rho))
+    };
+    let (mut a, rho_lo) = evaluate(lo)?;
+    let (b, rho_hi) = evaluate(hi)?;
+    for (g, t, rho) in [(a, lo, rho_lo), (b, hi, rho_hi)] {
+        if g == T::ZERO {
+            return Ok(PxFlash {
+                t,
+                rho,
+                quality: None,
+            });
+        }
+    }
+    if (a > T::ZERO) == (b > T::ZERO) {
+        return Err(Error::NoValue {
+            reason: "no temperature sign change",
+        });
+    }
+    for _ in 0..200 {
+        let t = lo + T::HALF * (hi - lo);
+        let (g, rho) = evaluate(t)?;
+        if g == T::ZERO || t <= lo || t >= hi {
+            return Ok(PxFlash {
+                t,
+                rho,
+                quality: None,
+            });
+        }
+        if (g > T::ZERO) == (a > T::ZERO) {
+            lo = t;
+            a = g;
+        } else {
+            hi = t;
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "flash temperature iteration exhausted",
+    })
+}
+/// Flash at pressure `p` and molar enthalpy `h`; checks the fluid, finite positive `p`, finite `h`, and finite `0 < t_lo < t_hi`.
+///
+/// # Errors
+/// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
+pub fn flash_ph<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    h: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<PxFlash<T>, Error> {
+    flash_px(fluid, p, h, t_lo, t_hi, false)
+}
+/// Flash at pressure `p` and molar entropy `s`; checks the fluid, finite positive `p`, finite `s`, and finite `0 < t_lo < t_hi`.
+///
+/// # Errors
+/// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
+pub fn flash_ps<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    s: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<PxFlash<T>, Error> {
+    flash_px(fluid, p, s, t_lo, t_hi, true)
 }

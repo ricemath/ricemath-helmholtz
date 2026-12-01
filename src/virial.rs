@@ -1,4 +1,4 @@
-//! The second and third virial coefficients and the Boyle temperature.
+//! The second and third virial coefficients, Boyle temperature and dilute-gas JT functions.
 //!
 //! Status: implemented. Row `VIRIAL-COEFFICIENTS` writes this module and its test file
 //! `tests/virial.rs`, and sets `status: implemented` in `spec/virial.yaml`.
@@ -34,10 +34,21 @@
 //!         (bm > 0) == (b_lo > 0): lo = m, b_lo = bm; else hi = m
 //!     return m
 //! ```
+//!
+//! For the temperature derivative and zero-density Joule-Thomson coefficient:
+//!
+//! ```text
+//! tau = t_red / t; r = alphar(residual, 0, tau)
+//! dB/dT = -(tau / t) r.a_dt / rho_red
+//! cp0 = R (1 - tau tau alpha0(ideal, 1, tau).a_tt)
+//! mu_jt0 = (t dB/dT - B) / cp0
+//! inversion temperature: bisect t dB/dT - B over (t_lo, t_hi]
+//! ```
 
 use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
 use crate::fluid::Fluid;
+use crate::ideal::alpha0;
 use crate::residual::alphar;
 
 /// `B` and `C` from the limits of [`alphar`] at `delta = 0`, before the finite check.
@@ -242,6 +253,102 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
         if (b_mid > T::ZERO) == (b_lo > T::ZERO) {
             lo = mid;
             b_lo = b_mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(mid)
+}
+
+/// Temperature derivative of the second virial coefficient, in m^3/(mol K).
+///
+/// Input rules match [`virial_b`]. The method uses the mixed derivative of `alphar` at
+/// zero density. See the module doc.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fluid data or `t`, and [`Error::NoValue`]
+/// when the derivative is not finite.
+pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    let tau = fluid.t_red / t;
+    let r = alphar(&fluid.residual, T::ZERO, tau)?;
+    finite_value(-(tau / t) * r.a_dt / fluid.rho_red)
+}
+
+/// Zero-density Joule-Thomson coefficient, in K/Pa.
+///
+/// Input rules match [`virial_b`]. The ideal isobaric heat capacity is
+/// `R (1 - tau^2 alpha0_tt)`. See the module doc.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fluid data or `t`, and [`Error::NoValue`]
+/// when a required value is not finite.
+pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    let tau = fluid.t_red / t;
+    let b = virial_b(fluid, t)?;
+    let db = virial_b_dt(fluid, t)?;
+    let ideal = alpha0(&fluid.ideal, T::ONE, tau)?;
+    let cp0 = fluid.r * (T::ONE - tau * tau * ideal.a_tt);
+    finite_value((t * db - b) / cp0)
+}
+
+/// Temperature where the zero-density Joule-Thomson coefficient is zero, by bisection.
+///
+/// Input rules and stopping method match [`boyle_temperature`]. A bracket without a sign
+/// change returns [`Error::NoValue`].
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid fluid data or bracket endpoints, and
+/// [`Error::NoValue`] when the root is not bracketed or a required value is not finite.
+pub fn joule_thomson_inversion_zero_density<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t_lo: T,
+    t_hi: T,
+) -> Result<T, Error> {
+    fluid.check()?;
+    check_positive("t_lo", t_lo)?;
+    check_rule(
+        "t_hi",
+        t_hi.is_finite() && t_hi > t_lo,
+        "must be finite and greater than t_lo",
+    )?;
+    let residual = |t: T| -> Result<T, Error> {
+        finite_value(t * virial_b_dt(fluid, t)? - virial_b(fluid, t)?)
+    };
+    let mut lo = t_lo;
+    let mut hi = t_hi;
+    let mut f_lo = residual(lo)?;
+    let f_hi = residual(hi)?;
+    if f_lo == T::ZERO {
+        return Ok(lo);
+    }
+    if f_hi == T::ZERO {
+        return Ok(hi);
+    }
+    if (f_lo > T::ZERO) == (f_hi > T::ZERO) {
+        return Err(Error::NoValue {
+            reason: "zero-density Joule-Thomson numerator does not change sign on interval",
+        });
+    }
+    let mut mid = lo;
+    for _ in 0..200 {
+        mid = lo + T::HALF * (hi - lo);
+        if mid <= lo || mid >= hi {
+            return Ok(mid);
+        }
+        let f_mid = residual(mid)?;
+        if f_mid == T::ZERO {
+            return Ok(mid);
+        }
+        if (f_mid > T::ZERO) == (f_lo > T::ZERO) {
+            lo = mid;
+            f_lo = f_mid;
         } else {
             hi = mid;
         }

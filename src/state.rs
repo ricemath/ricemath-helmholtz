@@ -94,6 +94,68 @@ pub struct State<T> {
     pub ln_phi: T,
 }
 
+/// Derived response properties from a mechanically stable thermodynamic state.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StateDerived<T> {
+    /// Isothermal compressibility, in 1/Pa.
+    pub kappa_t: T,
+    /// Isobaric thermal expansion coefficient, in 1/K.
+    pub alpha_p: T,
+    /// Joule-Thomson coefficient, in K/Pa.
+    pub mu_jt: T,
+    /// Isentropic compressibility, in 1/Pa.
+    pub kappa_s: T,
+    /// Heat capacity ratio, `cp / cv`.
+    pub gamma: T,
+    /// Isentropic exponent, `rho M w^2 / p`.
+    pub kappa_isentropic: T,
+}
+
+impl<T: Float> StateDerived<T> {
+    /// The six fields in fixture order.
+    #[must_use]
+    pub fn to_array(self) -> [T; 6] {
+        [
+            self.kappa_t,
+            self.alpha_p,
+            self.mu_jt,
+            self.kappa_s,
+            self.gamma,
+            self.kappa_isentropic,
+        ]
+    }
+}
+
+/// Evaluate derived state properties from the checked state at `(t, rho)`.
+///
+/// # Errors
+///
+/// Returns the input or state error from [`state`], or [`Error::NoValue`] if a derived
+/// property is not finite.
+pub fn state_derived<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho: T,
+) -> Result<StateDerived<T>, Error> {
+    let s = state(fluid, t, rho)?;
+    let m = fluid.molar_mass;
+    let result = StateDerived {
+        kappa_t: T::ONE / (rho * s.dp_drho),
+        alpha_p: s.dp_dt / (rho * s.dp_drho),
+        mu_jt: (t * (s.dp_dt / (rho * s.dp_drho)) - T::ONE) / (rho * s.cp),
+        kappa_s: T::ONE / (rho * m * s.w * s.w),
+        gamma: s.cp / s.cv,
+        kappa_isentropic: rho * m * s.w * s.w / s.p,
+    };
+    if result.to_array().iter().all(|v| v.is_finite()) {
+        Ok(result)
+    } else {
+        Err(Error::NoValue {
+            reason: "a derived state property is not finite",
+        })
+    }
+}
+
 impl<T: Float> State<T> {
     /// The thirteen fields in fixture order: `p, z, u, h, s, a, g, cv, cp, w,
     /// dp_drho, dp_dt, ln_phi`. Values are copied without checks or arithmetic.
