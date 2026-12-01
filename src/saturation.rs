@@ -99,6 +99,15 @@ pub struct Vaporization<T> {
 /// Uses `dh = h_v - h_l`, `ds = s_v - s_l`, and
 /// `dp_dt = dh / (t (1/rho_v - 1/rho_l))`.
 ///
+/// # Usage
+///
+/// Use it to compute latent heat, entropy change and the saturation pressure slope
+/// at a given temperature. Supply finite `0 < t < fluid.t_crit` in K and finite
+/// starting densities `0 < rho_v0 < rho_l0` in mol/m^3, in either `f32` or `f64`.
+/// The caller supplies starts close enough for [`saturation_t`] to converge to
+/// distinct phases. Results include the saturation state, `dh` in J/mol, `ds` in
+/// J/(mol K), and `dp_dt` in Pa/K.
+///
 /// # Errors
 ///
 /// Returns the input or convergence errors of [`saturation_t`], state calculation errors,
@@ -107,6 +116,12 @@ pub struct Vaporization<T> {
 /// # Examples
 ///
 /// See [`Vaporization`] for a made-up fluid example.
+///
+/// # See also
+///
+/// - [`saturation_t`]: the coexistence solver used before evaluating properties.
+/// - [`Vaporization`]: the returned properties and a runnable example.
+/// - [`state`]: the phase enthalpy and entropy calculations.
 #[expect(
     clippy::similar_names,
     reason = "the public inputs follow saturation_t's required signature"

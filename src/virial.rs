@@ -265,10 +265,42 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
 /// Input rules match [`virial_b`]. The method uses the mixed derivative of `alphar` at
 /// zero density. See the module doc.
 ///
+/// # Usage
+///
+/// Use it to measure how the low-density correction changes with temperature, or to
+/// form the zero-density Joule-Thomson numerator `t * B'(t) - B(t)`.
+/// Supply `t` in K, finite and positive, in either `f32` or `f64`. The result uses
+/// molar units, m^3/(mol K).
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid fluid data or `t`, and [`Error::NoValue`]
 /// when the derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::virial::virial_b_dt;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// // Made-up terms: B = (0.5 - tau) / rho_red.
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 0.5, d: 1, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 100.0, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let derivative = virial_b_dt(&fluid, 200.0).unwrap();
+/// assert!((derivative - 0.0003125).abs() <= 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`virial_b`]: the second virial coefficient being differentiated.
+/// - [`joule_thomson_zero_density`]: the coefficient computed from `B` and its derivative.
 pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -282,10 +314,42 @@ pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// Input rules match [`virial_b`]. The ideal isobaric heat capacity is
 /// `R (1 - tau^2 alpha0_tt)`. See the module doc.
 ///
+/// # Usage
+///
+/// Use it for the limiting temperature response to an isenthalpic pressure change
+/// as density tends to zero. Supply `t` in K, finite and positive, in either `f32`
+/// or `f64`; the result is in K/Pa. This limit does not describe a finite-density
+/// state. The caller's ideal terms determine the ideal isobaric heat capacity.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid fluid data or `t`, and [`Error::NoValue`]
 /// when a required value is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::virial::joule_thomson_zero_density;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// // Made-up terms: B = (0.5 - tau) / rho_red.
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 0.5, d: 1, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 100.0, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let mu = joule_thomson_zero_density(&fluid, 200.0).unwrap();
+/// assert!((mu - 0.025).abs() <= 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`virial_b_dt`]: the temperature derivative used in the numerator.
+/// - [`joule_thomson_inversion_zero_density`]: a temperature where the numerator is zero.
 pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -302,10 +366,42 @@ pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Resul
 /// Input rules and stopping method match [`boyle_temperature`]. A bracket without a sign
 /// change returns [`Error::NoValue`].
 ///
+/// # Usage
+///
+/// Use it to locate a zero of `t * B'(t) - B(t)` in a caller-supplied bracket.
+/// Supply finite temperatures in K with `0 < t_lo < t_hi`, in either `f32` or
+/// `f64`. The numerator must change sign across the interval or be zero at an
+/// endpoint. The result is a temperature in K; a bracket can contain multiple roots.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid fluid data or bracket endpoints, and
 /// [`Error::NoValue`] when the root is not bracketed or a required value is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::virial::joule_thomson_inversion_zero_density;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// // Made-up terms: B = (0.5 - tau) / rho_red.
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 0.5, d: 1, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 100.0, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let t = joule_thomson_inversion_zero_density(&fluid, 200.0, 600.0).unwrap();
+/// assert!((t - 400.0).abs() <= 1e-10);
+/// ```
+///
+/// # See also
+///
+/// - [`joule_thomson_zero_density`]: evaluate the limiting coefficient at a known temperature.
+/// - [`boyle_temperature`]: find a zero of `B`, rather than of `t * B'(t) - B(t)`.
 pub fn joule_thomson_inversion_zero_density<T: Float>(
     fluid: &Fluid<'_, T>,
     t_lo: T,

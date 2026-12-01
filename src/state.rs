@@ -113,6 +113,30 @@ pub struct StateDerived<T> {
 
 impl<T: Float> StateDerived<T> {
     /// The six fields in fixture order.
+    ///
+    /// # Usage
+    ///
+    /// Use it to iterate over the response properties as `f32` or `f64`, in the order
+    /// `kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic`. Values retain the
+    /// molar SI units documented on [`StateDerived`]; the conversion copies them
+    /// without validation or arithmetic.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::state::StateDerived;
+    /// // Made-up values to demonstrate the field order.
+    /// let response = StateDerived {
+    ///     kappa_t: 0.0_f64, alpha_p: 1.0, mu_jt: 2.0,
+    ///     kappa_s: 3.0, gamma: 4.0, kappa_isentropic: 5.0,
+    /// };
+    /// assert_eq!(response.to_array(), [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`state_derived`]: computes the response properties.
+    /// - [`State::to_array`]: converts the underlying thermodynamic properties.
     #[must_use]
     pub fn to_array(self) -> [T; 6] {
         [
@@ -128,10 +152,43 @@ impl<T: Float> StateDerived<T> {
 
 /// Evaluate derived state properties from the checked state at `(t, rho)`.
 ///
+/// # Usage
+///
+/// Use it to compute compressibilities, thermal expansion, the Joule-Thomson
+/// coefficient and heat capacity ratios from a temperature and molar density.
+/// Supply finite, positive `t` in K and `rho` in mol/m^3, in either `f32` or `f64`.
+/// The function calls [`state`] to check the fluid and evaluate the underlying
+/// properties. Results use the units documented on [`StateDerived`].
+///
 /// # Errors
 ///
 /// Returns the input or state error from [`state`], or [`Error::NoValue`] if a derived
 /// property is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::state::state_derived;
+/// use ricemath_helmholtz::{Fluid, Ideal, Residual};
+/// // A made-up ideal gas with constant heat capacities.
+/// let fluid = Fluid {
+///     t_red: 300.0_f64, rho_red: 1000.0, r: 8.314, molar_mass: 0.03,
+///     t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 4000.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 2.5, power: &[], planck: &[] },
+///     residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+/// };
+/// let response = state_derived(&fluid, 450.0, 100.0).unwrap();
+/// assert!((response.gamma - 1.4).abs() <= 1e-12);
+/// assert!((450.0 * response.alpha_p - 1.0).abs() <= 1e-12);
+/// assert!(response.to_array().iter().all(|v| v.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`state`]: the underlying thermodynamic properties at `(t, rho)`.
+/// - [`StateDerived::to_array`]: the six response properties as an array.
+/// - [`joule_thomson_zero_density`](crate::virial::joule_thomson_zero_density):
+///   the limiting Joule-Thomson coefficient at zero density.
 pub fn state_derived<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
