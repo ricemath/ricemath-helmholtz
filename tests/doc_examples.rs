@@ -271,7 +271,7 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
         if path.file_name().is_some_and(|name| name == "index.md") {
             continue;
         }
-        let page = std::fs::read_to_string(path)?;
+        let page = std::fs::read_to_string(&path)?;
         pages += 1;
         assert!(page.lines().count() <= 70);
         for heading in [
@@ -284,7 +284,17 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
         ] {
             assert!(page.contains(heading), "missing {heading}");
         }
-        for block in page.split("```rust\n").skip(1) {
+        assert!(page.contains("```rust\n"), "guide needs a runnable example");
+        for (number, block) in page.split("```rust\n").skip(1).enumerate() {
+            let stem = path
+                .file_stem()
+                .and_then(|name| name.to_str())
+                .unwrap_or_default();
+            let name = format!("fn {}_block_{}()", stem.replace('-', "_"), number + 1);
+            assert!(
+                tests.contains(&squash(&name)),
+                "missing example test: {name}"
+            );
             let body = block.split("```").next().unwrap_or_default();
             assert!(tests.contains(&squash(body)), "untested block: {body}");
         }
@@ -329,7 +339,9 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), std::io::Error>
     let readme = include_str!("../README.md");
     for task in readme.split("](docs/guide/").skip(1) {
         let file = task.split(')').next().unwrap_or_default();
-        assert!(index.contains(&format!("]({file})")), "missing {file}");
+        if file != "index.md" {
+            assert!(index.contains(&format!("]({file})")), "missing {file}");
+        }
     }
     for question in [
         "enthalpy",
