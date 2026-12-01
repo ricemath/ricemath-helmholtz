@@ -1,0 +1,27 @@
+name: flash_ph
+module: flash
+status: implemented
+row: HELM-PH-AND-PS-FLASH
+functions: [flash_ph, flash_ps]
+signatures: |
+  pub fn flash_ph<T: Float>(fluid: &Fluid<'_, T>, p: T, h: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+  pub fn flash_ps<T: Float>(fluid: &Fluid<'_, T>, p: T, s: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+summary: "pressure and enthalpy/entropy flashes with coexistence quality"
+fixture: ../data/flash_ph.tsv flash_ph
+formula: "Find coexistence using distinct density branches at 64 temperatures in [t_lo, min(t_hi,t_crit)); Newton saturation_p; q=(target-l)/(v-l), rho=1/((1-q)/rho_l+q/rho_v). Otherwise bisect stable-state property minus target for at most 200 steps, stopping on zero or adjacent floats."
+range_note: "fluid.check(); positive finite p; finite h/s; finite 0 < t_lo < t_hi; coexistence must lie within the supplied bracket; endpoints within 1024 eps (abs(l)+abs(v)) are clamped to quality 0 or 1"
+citations:
+  - source: "thermodynamic coexistence and lever rule; no external source read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath findroot; float mirror bounds; reference_rows"
+    test: tests/flash_ph.rs
+  - route: X
+    what: "numpy properties, scipy brentq and coexistence solve; reference_rows"
+    test: tests/flash_ph.rs
+  - route: P
+    what: "single_phase_round_trip; coexistence_endpoints_and_interior"
+    test: tests/flash_ph.rs
+types: [f32, f64]

@@ -148,21 +148,33 @@ fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Resu
 }
 
 // Try distinct stable branches on a bounded temperature grid as Newton starts.
-fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<crate::saturation_p::SaturationP<T>> {
+fn coexistence<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    lo: T,
+    hi: T,
+) -> Option<crate::saturation_p::SaturationP<T>> {
     if p >= fluid.p_crit || lo >= fluid.t_crit {
         return None;
     }
     let top = if hi < fluid.t_crit { hi } else { fluid.t_crit };
     for i in 0..64 {
         let t = lo + (top - lo) * T::from_f64(f64::from(i) / 64.0);
-        let Ok(l) = density_pt(fluid, p, t, Phase::Liquid) else { continue };
-        let Ok(v) = density_pt(fluid, p, t, Phase::Vapor) else { continue };
+        let Ok(l) = density_pt(fluid, p, t, Phase::Liquid) else {
+            continue;
+        };
+        let Ok(v) = density_pt(fluid, p, t, Phase::Vapor) else {
+            continue;
+        };
         if l - v <= T::from_f64(1024.0) * T::EPSILON * l {
             continue;
         }
         if let Ok(sat) = crate::saturation_p::saturation_p(fluid, p, t, l, v) {
-            if sat.t >= lo && sat.t <= hi && sat.rho_l <= fluid.rho_max
-                && sat.rho_l - sat.rho_v > T::from_f64(1024.0) * T::EPSILON * sat.rho_l {
+            if sat.t >= lo
+                && sat.t <= hi
+                && sat.rho_l <= fluid.rho_max
+                && sat.rho_l - sat.rho_v > T::from_f64(1024.0) * T::EPSILON * sat.rho_l
+            {
                 return Some(sat);
             }
         }
@@ -170,7 +182,12 @@ fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<cra
     None
 }
 
-fn mixture<T: Float>(fluid: &Fluid<'_, T>, sat: crate::saturation_p::SaturationP<T>, target: T, entropy: bool) -> Result<Option<PxFlash<T>>, Error> {
+fn mixture<T: Float>(
+    fluid: &Fluid<'_, T>,
+    sat: crate::saturation_p::SaturationP<T>,
+    target: T,
+    entropy: bool,
+) -> Result<Option<PxFlash<T>>, Error> {
     let l = property(fluid, sat.t, sat.rho_l, entropy)?;
     let v = property(fluid, sat.t, sat.rho_v, entropy)?;
     let span = v - l;
@@ -178,7 +195,13 @@ fn mixture<T: Float>(fluid: &Fluid<'_, T>, sat: crate::saturation_p::SaturationP
     if span <= T::ZERO || target < l - tol || target > v + tol {
         return Ok(None);
     }
-    let q = if target <= l { T::ZERO } else if target >= v { T::ONE } else { (target - l) / span };
+    let q = if target <= l {
+        T::ZERO
+    } else if target >= v {
+        T::ONE
+    } else {
+        (target - l) / span
+    };
     Ok(Some(PxFlash {
         t: sat.t,
         rho: T::ONE / ((T::ONE - q) / sat.rho_l + q / sat.rho_v),
@@ -186,7 +209,14 @@ fn mixture<T: Float>(fluid: &Fluid<'_, T>, sat: crate::saturation_p::SaturationP
     }))
 }
 
-fn flash_px<T: Float>(fluid: &Fluid<'_, T>, p: T, target: T, mut lo: T, mut hi: T, entropy: bool) -> Result<PxFlash<T>, Error> {
+fn flash_px<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    target: T,
+    mut lo: T,
+    mut hi: T,
+    entropy: bool,
+) -> Result<PxFlash<T>, Error> {
     fluid.check()?;
     check_positive("p", p)?;
     crate::error::check_finite(if entropy { "s" } else { "h" }, target)?;
@@ -206,17 +236,27 @@ fn flash_px<T: Float>(fluid: &Fluid<'_, T>, p: T, target: T, mut lo: T, mut hi: 
     let (b, rho_hi) = evaluate(hi)?;
     for (g, t, rho) in [(a, lo, rho_lo), (b, hi, rho_hi)] {
         if g == T::ZERO {
-            return Ok(PxFlash { t, rho, quality: None });
+            return Ok(PxFlash {
+                t,
+                rho,
+                quality: None,
+            });
         }
     }
     if (a > T::ZERO) == (b > T::ZERO) {
-        return Err(Error::NoValue { reason: "no temperature sign change" });
+        return Err(Error::NoValue {
+            reason: "no temperature sign change",
+        });
     }
     for _ in 0..200 {
         let t = lo + T::HALF * (hi - lo);
         let (g, rho) = evaluate(t)?;
         if g == T::ZERO || t <= lo || t >= hi {
-            return Ok(PxFlash { t, rho, quality: None });
+            return Ok(PxFlash {
+                t,
+                rho,
+                quality: None,
+            });
         }
         if (g > T::ZERO) == (a > T::ZERO) {
             lo = t;
@@ -225,7 +265,9 @@ fn flash_px<T: Float>(fluid: &Fluid<'_, T>, p: T, target: T, mut lo: T, mut hi: 
             hi = t;
         }
     }
-    Err(Error::NoConvergence { reason: "flash temperature iteration exhausted" })
+    Err(Error::NoConvergence {
+        reason: "flash temperature iteration exhausted",
+    })
 }
 
 /// Flash at pressure `p` and molar enthalpy `h`, within `[t_lo, t_hi]`.
@@ -235,7 +277,13 @@ fn flash_px<T: Float>(fluid: &Fluid<'_, T>, p: T, target: T, mut lo: T, mut hi: 
 /// # Errors
 /// Invalid inputs name the first argument; no bracket gives [`Error::NoValue`].
 /// Density, state and convergence errors propagate.
-pub fn flash_ph<T: Float>(fluid: &Fluid<'_, T>, p: T, h: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error> {
+pub fn flash_ph<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    h: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, h, t_lo, t_hi, false)
 }
 
@@ -246,6 +294,12 @@ pub fn flash_ph<T: Float>(fluid: &Fluid<'_, T>, p: T, h: T, t_lo: T, t_hi: T) ->
 /// # Errors
 /// Invalid inputs name the first argument; no bracket gives [`Error::NoValue`].
 /// Density, state and convergence errors propagate.
-pub fn flash_ps<T: Float>(fluid: &Fluid<'_, T>, p: T, s: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error> {
+pub fn flash_ps<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    s: T,
+    t_lo: T,
+    t_hi: T,
+) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, s, t_lo, t_hi, true)
 }
