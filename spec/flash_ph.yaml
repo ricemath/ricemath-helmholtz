@@ -16,12 +16,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit mpmath findroot; float mirror bounds; reference_rows"
     test: tests/flash_ph.rs
   - route: X
-    what: "numpy properties, scipy brentq and coexistence solve; reference_rows"
     test: tests/flash_ph.rs
   - route: P
-    what: "single_phase_round_trip; coexistence_endpoints_and_interior"
     test: tests/flash_ph.rs
 types: [f32, f64]

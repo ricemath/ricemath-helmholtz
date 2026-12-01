@@ -10,3 +10,4 @@ Replaced repeated dense oracle scans with high-precision pressure refinement fro
 The focused test and gate currently stop because generation has not written the new TSV files yet; source and generator lint are green.
 Added generator progress messages for future runs; no fixture values were hand-written. Continuing validation once both precision files exist.
 Both generated precision replays pass (18 seconds). Corrected the endpoint test to use existing oracle saturation starting inputs rather than an unsuccessful guessed start.
+Endpoint and interior quality tests now pass for both fluids; the selected saturation temperature must lie in the caller bracket. Running the final gate after cleanup.

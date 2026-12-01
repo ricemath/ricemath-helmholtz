@@ -3,9 +3,11 @@ import argparse
 import importlib.util
 import sys
 from pathlib import Path
+
 import mpmath as mp
 import numpy as np
 from scipy.optimize import brentq
+
 HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("gen_fixtures", HERE / "gen_fixtures.py")
 assert SPEC is not None
