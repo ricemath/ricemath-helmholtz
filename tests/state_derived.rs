@@ -9,7 +9,19 @@ fn one<T: Float>(a: &[T]) -> Result<T, Error> {
     let f = fluid_data::<T>(a[0].to_f64());
     let fl = f.fluid();
     let values = state_derived(&fl, a[1], a[2])?.to_array();
-    let index = usize::try_from(a[3].to_f64() as u8).unwrap();
+    let index = match a[3].to_f64() {
+        0.0 => 0,
+        1.0 => 1,
+        2.0 => 2,
+        3.0 => 3,
+        4.0 => 4,
+        5.0 => 5,
+        _ => {
+            return Err(Error::NoValue {
+                reason: "invalid output index",
+            });
+        }
+    };
     Ok(values[index])
 }
 
