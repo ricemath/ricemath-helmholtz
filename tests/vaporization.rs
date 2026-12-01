@@ -46,9 +46,9 @@ fn replay_f64() {
         let fl = f.fluid();
         let sat = ricemath_helmholtz::saturation::saturation_t(
             &fl,
-            row.args[1] as f32,
-            row.args[2] as f32,
-            row.args[3] as f32,
+            row.args[1],
+            row.args[2],
+            row.args[3],
         )
         .unwrap();
         assert!(sat.p.is_finite());
@@ -71,9 +71,9 @@ fn replay_f32() {
         let fl = f.fluid();
         let sat = ricemath_helmholtz::saturation::saturation_t(
             &fl,
-            row.args[1],
-            row.args[2],
-            row.args[3],
+            row.args[1] as f32,
+            row.args[2] as f32,
+            row.args[3] as f32,
         )
         .unwrap();
         assert!(sat.p.is_finite());
