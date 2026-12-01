@@ -81,6 +81,14 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// than 0; `t_crit` finite and greater than 0; `p_crit` finite and greater than 0; `t`
 /// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use a caller-supplied fit for pressure in Pa, often as a saturation start.
+/// Use [`crate::saturation_t`] for equilibrium from the equation of state instead.
+/// Temperatures are in K: finite `0 < t <= t_crit`; finite `p_crit > 0`
+/// is in Pa. Each dimensionless term has finite `n` and finite exponent `t > 0`.
+/// Do not confuse a term's exponent `t` with temperature; do not extrapolate above `t_crit`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first bad field (`n`, `t`, `t_crit` or `p_crit`);
@@ -89,7 +97,7 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_pressure};
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary_pressure};
 /// // a made-up one-term fit (no real fluid)
 /// let terms = [AncillaryTerm { n: -4.0_f64, t: 1.5 }];
 /// let p = ancillary_pressure(&terms, 250.0, 2.0e6, 250.0).unwrap();
@@ -97,6 +105,10 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// let below = ancillary_pressure(&terms, 250.0, 2.0e6, 180.0).unwrap();
 /// assert!(below > 0.0 && below < 2.0e6);
 /// ```
+///
+/// # See also
+///
+/// [`crate::saturation_t`] solves the EOS for pressure and both densities.
 pub fn ancillary_pressure<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -115,6 +127,14 @@ pub fn ancillary_pressure<T: Float>(
 /// than 0; `t_crit` finite and greater than 0; `rho_crit` finite and greater than 0; `t`
 /// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use a caller-supplied fit for liquid density in mol/m^3, often as a saturation start.
+/// Use [`crate::saturation_t`] for equilibrium from the equation of state instead.
+/// Temperatures are in K: finite `0 < t <= t_crit`; finite `rho_crit > 0`
+/// is in mol/m^3. Each dimensionless term has finite `n` and finite exponent `t > 0`.
+/// Do not confuse a term's exponent `t` with temperature; do not extrapolate above `t_crit`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first bad field (`n`, `t`, `t_crit` or `rho_crit`);
@@ -123,13 +143,17 @@ pub fn ancillary_pressure<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_liquid_density};
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary_liquid_density};
 /// // a made-up one-term fit (no real fluid): n = 1, t = 1 is rho_crit * (2 - t / t_crit)
 /// let terms = [AncillaryTerm { n: 1.0_f64, t: 1.0 }];
 /// let rho = ancillary_liquid_density(&terms, 250.0, 800.0, 125.0).unwrap();
 /// let want = 800.0_f64 * (2.0 - 125.0 / 250.0);
 /// assert!((rho - want).abs() <= 4.0 * f64::EPSILON * want);
 /// ```
+///
+/// # See also
+///
+/// [`crate::ancillary_vapor_density`] fits the vapor density.
 pub fn ancillary_liquid_density<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -149,6 +173,14 @@ pub fn ancillary_liquid_density<T: Float>(
 /// than 0; `t_crit` finite and greater than 0; `rho_crit` finite and greater than 0; `t`
 /// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use a caller-supplied fit for vapor density in mol/m^3, often as a saturation start.
+/// Use [`crate::saturation_t`] for equilibrium from the equation of state instead.
+/// Temperatures are in K: finite `0 < t <= t_crit`; finite `rho_crit > 0`
+/// is in mol/m^3. Each dimensionless term has finite `n` and finite exponent `t > 0`.
+/// Do not confuse a term's exponent `t` with temperature; do not extrapolate above `t_crit`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first bad field (`n`, `t`, `t_crit` or `rho_crit`);
@@ -157,7 +189,7 @@ pub fn ancillary_liquid_density<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_vapor_density};
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary_vapor_density};
 /// // a made-up one-term fit (no real fluid)
 /// let terms = [AncillaryTerm { n: -2.0_f64, t: 1.0 }];
 /// let rho = ancillary_vapor_density(&terms, 250.0, 800.0, 250.0).unwrap();
@@ -165,6 +197,10 @@ pub fn ancillary_liquid_density<T: Float>(
 /// let below = ancillary_vapor_density(&terms, 250.0, 800.0, 180.0).unwrap();
 /// assert!(below > 0.0 && below < 800.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::ancillary_liquid_density`] fits the liquid density.
 pub fn ancillary_vapor_density<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,

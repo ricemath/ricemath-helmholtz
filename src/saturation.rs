@@ -183,6 +183,15 @@ fn equilibrium<T: Float>(
 /// finite `rho_l0 > 0`; finite `0 < rho_v0 < rho_l0`.
 /// Caller starts must be close enough to reach distinct phases.
 ///
+/// # Usage
+///
+/// Use for EOS coexistence pressure (Pa) and liquid/vapor densities (mol/m^3).
+/// Use [`crate::saturation_p()`] when pressure, rather than temperature, is known.
+/// Fluid data must pass [`Fluid::check`]; finite temperature satisfies `0 < t < t_crit` K.
+/// Supply finite starts `0 < rho_v0 < rho_l0` in mol/m^3, close to coexistence.
+/// Ancillary fits or a previous solution can supply starts; equal starts are invalid.
+/// Near criticality convergence is sensitive to starts; `t = t_crit` is excluded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid field or argument.
@@ -195,7 +204,7 @@ fn equilibrium<T: Float>(
 /// A made-up polynomial fluid (no real fluid coefficients):
 /// ```
 /// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
-/// use ricemath_helmholtz::saturation::{Saturation, saturation_t};
+/// use ricemath_helmholtz::{Saturation, saturation_t};
 /// let power = [
 ///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
 ///     PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
@@ -209,6 +218,11 @@ fn equilibrium<T: Float>(
 /// let s: Saturation<f64> = saturation_t(&fluid, 0.9, 1.9, 0.3).unwrap();
 /// assert!(s.p > 0.0 && s.rho_l > s.rho_v && s.rho_v > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::saturation_p()`] solves at fixed pressure.
+/// [`crate::ancillary_liquid_density`] and [`crate::ancillary_vapor_density`] give fitted starts.
 pub fn saturation_t<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
