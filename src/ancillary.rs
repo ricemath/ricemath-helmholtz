@@ -2,13 +2,8 @@
 //! sums of powers of `theta = 1 - T / t_crit`. They give start values for the saturation
 //! solvers; they are fits, not the equation of state.
 //!
-//! Status: planned. Row `ANCILLARY-EQUATIONS` writes this module and its test file
-//! `tests/ancillary.rs`, and sets `status: implemented` in `spec/ancillary.yaml`. Nothing
-//! else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes). `t`, `t_crit` in K; `p_crit` in Pa;
-//! `rho_crit` in mol/m^3.
+//! Status: implemented. Row `ANCILLARY-EQUATIONS`. Spec `spec/ancillary.yaml`, tests
+//! `tests/ancillary.rs`. `t`, `t_crit` in K; `p_crit` in Pa; `rho_crit` in mol/m^3.
 //!
 //! ```text
 //! pub fn ancillary_pressure<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
@@ -35,3 +30,167 @@
 //! ancillary_liquid_density:  rho_crit (1 + s)
 //! ancillary_vapor_density:   rho_crit exp(s)
 //! ```
+
+use crate::error::{Error, check_finite, check_positive, check_rule};
+use crate::float::Float;
+use crate::fluid::AncillaryTerm;
+
+// Checks in the module-doc order, then `s = sum n powf(theta, term.t)`.
+fn sum_of_powers<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    x_crit: T,
+    x_name: &'static str,
+    t: T,
+) -> Result<T, Error> {
+    for term in terms {
+        check_finite("n", term.n)?;
+        check_positive("t", term.t)?;
+    }
+    check_positive("t_crit", t_crit)?;
+    check_positive(x_name, x_crit)?;
+    check_rule(
+        "t",
+        t.is_finite() && t > T::ZERO && t <= t_crit,
+        "must be finite, greater than 0 and at most t_crit",
+    )?;
+    let theta = (t_crit - t) / t_crit;
+    let mut s = T::ZERO;
+    for term in terms {
+        s = s + term.n * theta.powf(term.t);
+    }
+    Ok(s)
+}
+
+fn finite_value<T: Float>(value: T) -> Result<T, Error> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(Error::NoValue {
+            reason: "the ancillary value is not a finite value of the type",
+        })
+    }
+}
+
+/// The vapor pressure from the ancillary equation.
+///
+/// `ln(p / p_crit) = (t_crit / t) * sum n theta^t` with
+/// `theta = (t_crit - t) / t_crit`, so `p = p_crit exp((t_crit / t) s)`.
+///
+/// Input rules (checked in this order): each term, `n` finite and `t` finite and greater
+/// than 0; `t_crit` finite and greater than 0; `p_crit` finite and greater than 0; `t`
+/// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad field (`n`, `t`, `t_crit` or `p_crit`);
+/// [`Error::NoValue`] when the pressure is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_pressure};
+/// // a made-up one-term fit (no real fluid)
+/// let terms = [AncillaryTerm { n: -4.0_f64, t: 1.5 }];
+/// let p = ancillary_pressure(&terms, 250.0, 2.0e6, 250.0).unwrap();
+/// assert_eq!(p.to_bits(), 2.0e6_f64.to_bits());
+/// let below = ancillary_pressure(&terms, 250.0, 2.0e6, 180.0).unwrap();
+/// assert!(below > 0.0 && below < 2.0e6);
+/// ```
+pub fn ancillary_pressure<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    p_crit: T,
+    t: T,
+) -> Result<T, Error> {
+    let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t)?;
+    finite_value(p_crit * (t_crit / t * s).exp())
+}
+
+/// The saturated liquid density from the ancillary equation.
+///
+/// `rho_l / rho_crit = 1 + sum n theta^t` with `theta = (t_crit - t) / t_crit`.
+///
+/// Input rules (checked in this order): each term, `n` finite and `t` finite and greater
+/// than 0; `t_crit` finite and greater than 0; `rho_crit` finite and greater than 0; `t`
+/// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad field (`n`, `t`, `t_crit` or `rho_crit`);
+/// [`Error::NoValue`] when the density is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_liquid_density};
+/// // a made-up one-term fit (no real fluid): n = 1, t = 1 is rho_crit * (2 - t / t_crit)
+/// let terms = [AncillaryTerm { n: 1.0_f64, t: 1.0 }];
+/// let rho = ancillary_liquid_density(&terms, 250.0, 800.0, 125.0).unwrap();
+/// let want = 800.0_f64 * (2.0 - 125.0 / 250.0);
+/// assert!((rho - want).abs() <= 4.0 * f64::EPSILON * want);
+/// ```
+pub fn ancillary_liquid_density<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    rho_crit: T,
+    t: T,
+) -> Result<T, Error> {
+    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
+    finite_value(rho_crit * (T::ONE + s))
+}
+
+/// The saturated vapor density from the ancillary equation.
+///
+/// `ln(rho_v / rho_crit) = sum n theta^t` with `theta = (t_crit - t) / t_crit`, so
+/// `rho_v = rho_crit exp(s)`.
+///
+/// Input rules (checked in this order): each term, `n` finite and `t` finite and greater
+/// than 0; `t_crit` finite and greater than 0; `rho_crit` finite and greater than 0; `t`
+/// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad field (`n`, `t`, `t_crit` or `rho_crit`);
+/// [`Error::NoValue`] when the density is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_vapor_density};
+/// // a made-up one-term fit (no real fluid)
+/// let terms = [AncillaryTerm { n: -2.0_f64, t: 1.0 }];
+/// let rho = ancillary_vapor_density(&terms, 250.0, 800.0, 250.0).unwrap();
+/// assert_eq!(rho.to_bits(), 800.0_f64.to_bits());
+/// let below = ancillary_vapor_density(&terms, 250.0, 800.0, 180.0).unwrap();
+/// assert!(below > 0.0 && below < 800.0);
+/// ```
+pub fn ancillary_vapor_density<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    rho_crit: T,
+    t: T,
+) -> Result<T, Error> {
+    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
+    finite_value(rho_crit * s.exp())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sum_of_powers;
+    use crate::fluid::AncillaryTerm;
+
+    /// At `t = t_crit`, `theta` is 0, so each positive power is 0 and the sum is 0.
+    #[test]
+    fn sum_at_the_critical_temperature_is_zero() {
+        let terms = [
+            AncillaryTerm {
+                n: 1.5_f64,
+                t: 1.25,
+            },
+            AncillaryTerm { n: -0.4, t: 2.5 },
+        ];
+        let s = sum_of_powers(&terms, 4.0, 2.0, "p_crit", 4.0).unwrap();
+        assert_eq!(s.to_bits(), 0.0_f64.to_bits());
+    }
+}

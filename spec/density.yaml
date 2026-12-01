@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: density
 module: density
-status: planned
+status: implemented
 row: DENSITY-FROM-P-T
 functions: [density_pt]
 signatures: |

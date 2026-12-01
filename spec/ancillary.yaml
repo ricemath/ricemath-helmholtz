@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: ancillary
 module: ancillary
-status: planned
+status: implemented
 row: ANCILLARY-EQUATIONS
 functions: [ancillary_pressure, ancillary_liquid_density, ancillary_vapor_density]
 signatures: |
