@@ -45,7 +45,9 @@ ROUTES = ["O", "P", "X"]
 
 def keys_of(fixture_file: str) -> set[str] | None:
     """Return the function names of a fixture file, or None when it is missing."""
-    path = ROOT / "tests" / "fixtures" / fixture_file
+    path = (ROOT / "tests" / "fixtures" / fixture_file).resolve()
+    if not path.is_file() and fixture_file.startswith("../data/"):
+        path = (ROOT / "tests" / fixture_file.removeprefix("../")).resolve()
     if not path.is_file():
         return None
     lines = path.read_text(encoding="utf-8").splitlines()

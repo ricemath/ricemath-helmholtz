@@ -241,11 +241,11 @@ pub fn saturation_t<T: Float>(
     let mut prev = T::from_f64(f64::INFINITY);
     for iterations in 1..=100 {
         let l = equilibrium(&fluid.residual, dl, tau)?;
-        let v = equilibrium(&fluid.residual, dv, tau)?;
-        let det = v.jd * l.kd - l.jd * v.kd;
-        let dk = v.k - l.k;
-        let dj = v.j - l.j;
-        let sl = (dk * v.jd - dj * v.kd) / det;
+        let vapor = equilibrium(&fluid.residual, dv, tau)?;
+        let det = vapor.jd * l.kd - l.jd * vapor.kd;
+        let dk = vapor.k - l.k;
+        let dj = vapor.j - l.j;
+        let sl = (dk * vapor.jd - dj * vapor.kd) / det;
         let sv = (dk * l.jd - dj * l.kd) / det;
         dl = dl + sl;
         dv = dv + sv;
