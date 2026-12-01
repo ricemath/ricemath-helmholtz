@@ -3,3 +3,5 @@ Plan: inspect the checker and both affected functions; add the required usage, e
 Keep runtime behavior, fixtures, dependencies and public signatures unchanged.
 Validate with the existing failing check, affected Rust tests and the declared project gate.
 Inspection: merged virial inversion docs already have all required sections; state_derived and StateDerived::to_array still need sections. CodeGraph reports the checkout path but has no indexed symbols; inspected the named files directly.
+Reproduced failure: fn_docs_check had 9 passes and one failure naming state_derived and StateDerived::to_array. Added their missing rustdoc sections with executable examples; focused Rust and documentation tests are running.
+Focused validation passed: 10 documentation-check tests, 6 state tests, 3 derived-state tests, 2 virial derivative tests and 4 state doctests. Full declared gate is running; fixture, spec, rustdoc-section and formatting checks passed.
