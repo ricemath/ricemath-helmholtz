@@ -1,0 +1,2 @@
+I'm implementing virial temperature derivatives and dilute-gas Joule-Thomson functions within the packet's file set.
+I will add focused Rust replay and property tests, generate fixtures through the specified oracle, then run focused tests and gate.
