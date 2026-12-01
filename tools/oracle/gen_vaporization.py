@@ -10,13 +10,15 @@ import argparse
 import importlib.util
 import pathlib
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from types import ModuleType
 
 try:
-    import mpmath as mp
+from typing import Any
+
+import mpmath as mp
     import numpy as np
     import scipy
 except ImportError as exc:
@@ -50,7 +52,7 @@ K = 256
 
 def fmt(value: object) -> str:
     """Format one reference value as a round-trippable decimal."""
-    return f"{float(cast(float | str, value)):.17g}"
+    return f"{float(value):.17g}"  # type: ignore[arg-type]
 
 
 def main() -> None:
