@@ -9,9 +9,9 @@ import platform
 import sys
 from pathlib import Path
 
-import mpmath as mp
-import numpy as np
-import scipy
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -150,9 +150,9 @@ def rows(date: str, typename: str) -> list[str]:
         fields=[str(v) for v in args]+["-"]*3
         if err:
             lines.append(
-                "\t".join(
-                    ["state_derived", *fields, err, "-", "-", "-", "-", "-", "-"]
-                )
+            "\t".join(
+                ["state_derived", *fields, err, "-", "-", "-", "-", "-", "-"]
+            )
             )
         else:
             j=int(args[3]); lines.append("\t".join(["state_derived",*fields[:7],"-",mp.nstr(o,30),mp.nstr(scale,30),str(ks[j]),"-" if x is None or abs(x-float(o))>1e-9*float(scale) else repr(float(x)),"-","-"]))
