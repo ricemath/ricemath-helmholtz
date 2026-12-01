@@ -63,10 +63,7 @@ fn at_critical_temperature_the_value_is_the_critical_value() {
             n: 1.5_f64,
             t: 1.25,
         },
-        AncillaryTerm {
-            n: -0.4,
-            t: 2.5,
-        },
+        AncillaryTerm { n: -0.4, t: 2.5 },
     ];
     let t_crit = 400.0_f64;
     let p_crit = 4.0e6_f64;
@@ -94,10 +91,7 @@ fn at_critical_temperature_the_value_is_the_critical_value() {
 /// Route P: one term `n = 1`, `t = 1` makes the liquid density `rho_crit (2 - t / t_crit)`.
 #[test]
 fn one_term_liquid_density_is_the_linear_form() {
-    let terms = [AncillaryTerm {
-        n: 1.0_f64,
-        t: 1.0,
-    }];
+    let terms = [AncillaryTerm { n: 1.0_f64, t: 1.0 }];
     let t_crit = 400.0_f64;
     let rho_crit = 5_000.0_f64;
     let t = 300.0_f64;
@@ -112,10 +106,7 @@ fn one_term_liquid_density_is_the_linear_form() {
 /// The input checks name the first bad argument, in the order of the module doc.
 #[test]
 fn input_checks() {
-    let bad_t = [AncillaryTerm {
-        n: 1.0_f64,
-        t: 0.0,
-    }];
+    let bad_t = [AncillaryTerm { n: 1.0_f64, t: 0.0 }];
     assert!(matches!(
         ancillary_pressure(&bad_t, 400.0, 1.0e6, 300.0),
         Err(Error::InvalidInput { name: "t", .. })
@@ -128,10 +119,7 @@ fn input_checks() {
         ancillary_liquid_density(&bad_n, 400.0, 5_000.0, 300.0),
         Err(Error::InvalidInput { name: "n", .. })
     ));
-    let terms = [AncillaryTerm {
-        n: 1.0_f64,
-        t: 1.0,
-    }];
+    let terms = [AncillaryTerm { n: 1.0_f64, t: 1.0 }];
     assert!(matches!(
         ancillary_vapor_density(&terms, 400.0, 5_000.0, 401.0),
         Err(Error::InvalidInput { name: "t", .. })
@@ -142,10 +130,16 @@ fn input_checks() {
     ));
     assert!(matches!(
         ancillary_liquid_density(&terms, 400.0, -1.0, 300.0),
-        Err(Error::InvalidInput { name: "rho_crit", .. })
+        Err(Error::InvalidInput {
+            name: "rho_crit",
+            ..
+        })
     ));
     assert!(matches!(
         ancillary_vapor_density(&terms, 400.0, -1.0, 300.0),
-        Err(Error::InvalidInput { name: "rho_crit", .. })
+        Err(Error::InvalidInput {
+            name: "rho_crit",
+            ..
+        })
     ));
 }
