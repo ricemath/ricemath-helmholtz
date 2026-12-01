@@ -178,7 +178,6 @@ pub fn ancillary_vapor_density<T: Float>(
 #[cfg(test)]
 mod tests {
     use super::sum_of_powers;
-    use crate::float::Float;
     use crate::fluid::AncillaryTerm;
 
     /// At `t = t_crit`, `theta` is 0, so each positive power is 0 and the sum is 0.
