@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 PUB_FN = re.compile(r'\s*pub\s+(?:(?:const|async|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)')
-SIGNATURE_TOKEN = re.compile(r"->|[()\[\]<>{};]|\bwhere\b")
+SIGNATURE_MARK = re.compile(r"->|[()\[\]<>{};]|\bwhere\b")
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 REQUIRED = ("Usage", "Examples", "See also")
 
@@ -22,16 +22,16 @@ def returns_result(lines: list[str]) -> bool:
     """Tell whether the signature starting at the first line returns a `Result`."""
     text = " ".join(line.split("//", 1)[0] for line in lines)
     depth, start, end = 0, None, len(text)
-    for match in SIGNATURE_TOKEN.finditer(text):
-        token = match.group()
-        if depth == 0 and token in {"{", ";", "where"}:
+    for match in SIGNATURE_MARK.finditer(text):
+        mark = match.group()
+        if depth == 0 and mark in {"{", ";", "where"}:
             end = match.start()
             break
-        if depth == 0 and token == "->":
+        if depth == 0 and mark == "->":
             start = match.end()
-        elif token in {"(", "[", "<", "{"}:
+        elif mark in {"(", "[", "<", "{"}:
             depth += 1
-        elif token in {")", "]", ">", "}"}:
+        elif mark in {")", "]", ">", "}"}:
             depth -= 1
     return start is not None and re.search(r"\bResult\b", text[start:end]) is not None
 
