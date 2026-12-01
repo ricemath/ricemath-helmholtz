@@ -1,32 +1,43 @@
-//! Replay vaporization fixture rows and check the Clapeyron identities.
+//! Replay vaporization fixture rows (routes O and P) and the saturation rows once through common.
 mod common;
 
 use common::{fluid_data, index};
-use ricemath_helmholtz::saturation::vaporization;
+use ricemath_helmholtz::saturation::{saturation_t, vaporization};
 use ricemath_helmholtz::{Error, Float};
 
+/// Parse the rows of a vaporization file: `function fluid t_ratio t rho_l0 rho_v0 out error o scale k x`.
 fn replay<T: Float>(text: &str) -> (usize, usize) {
     let mut rows = 0;
     let mut errors = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<&str> = line.split('\t').collect();
-        let numbers: Vec<T> = fields[1..5]
-            .iter()
-            .map(|value| T::from_f64(value.parse().unwrap()))
-            .collect();
-        let fluid = fluid_data::<T>(numbers[0].to_f64());
-        let f = fluid.fluid();
-        let result = vaporization(&f, numbers[1], numbers[2], numbers[3]);
-        if fields[5] != "-" {
+        assert_eq!(fields.len(), 12, "row has 12 columns: {line}");
+        assert_eq!(fields[0], "vaporization");
+        let code: f64 = fields[1].parse().unwrap();
+        let num = |i: usize| T::from_f64(fields[i].parse::<f64>().unwrap());
+        let (t, rho_l0, rho_v0) = (num(3), num(4), num(5));
+        let f = fluid_data::<T>(code);
+        let fl = f.fluid();
+        let result = vaporization(&fl, t, rho_l0, rho_v0);
+        if fields[7] != "-" {
             errors += 1;
-            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert!(
+                matches!(result, Err(Error::InvalidInput { .. })),
+                "expected {} for {line}",
+                fields[7]
+            );
         } else {
             let value = result.unwrap();
-            let got = [value.dh, value.ds, value.dp_dt][index(numbers[4].to_f64())];
-            let expected: f64 = fields[6].parse().unwrap();
-            let scale: f64 = fields[7].parse().unwrap();
-            let k: f64 = fields[8].parse().unwrap();
-            assert!((got.to_f64() - expected).abs() <= k * T::EPSILON.to_f64() * scale);
+            let out: f64 = fields[6].parse().unwrap();
+            let got = [value.dh, value.ds, value.dp_dt][index(out)];
+            let expected: f64 = fields[8].parse().unwrap();
+            let scale: f64 = fields[9].parse().unwrap();
+            let k: f64 = fields[10].parse().unwrap();
+            let bound = k * T::EPSILON.to_f64() * scale;
+            assert!(
+                (got.to_f64() - expected).abs() <= bound,
+                "{line}: got {got:e}, bound {bound:e}"
+            );
         }
         rows += 1;
     }
@@ -35,49 +46,23 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (0, 0));
-    let rows = common::rows::<f64>();
-    let saturation_rows = rows.iter().filter(|row| row.function == "saturation_t");
-    for row in saturation_rows {
-        if row.error.is_some() {
-            continue;
-        }
-        let f = fluid_data::<f64>(row.args[0]);
+    assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (32, 4));
+    let counts = common::replay::<f64, _>("saturation_t", |a| {
+        let f = fluid_data::<f64>(a[0].to_f64());
         let fl = f.fluid();
-        let sat = ricemath_helmholtz::saturation::saturation_t(
-            &fl,
-            row.args[1],
-            row.args[2],
-            row.args[3],
-        )
-        .unwrap();
-        assert!(sat.p.is_finite());
-    }
+        let s = saturation_t(&fl, a[1], a[2], a[3])?;
+        Ok([s.p, s.rho_l, s.rho_v][index(a[4].to_f64())])
+    })
+    .counts();
+    assert!(counts.0 > 0);
 }
 
 #[test]
 fn replay_f32() {
     assert_eq!(
         replay::<f32>(include_str!("data/vaporization_f32.tsv")),
-        (0, 0)
+        (32, 4)
     );
-    let rows = common::rows::<f32>();
-    let saturation_rows = rows.iter().filter(|row| row.function == "saturation_t");
-    for row in saturation_rows {
-        if row.error.is_some() {
-            continue;
-        }
-        let f = fluid_data::<f32>(row.args[0]);
-        let fl = f.fluid();
-        let sat = ricemath_helmholtz::saturation::saturation_t(
-            &fl,
-            row.args[1] as f32,
-            row.args[2] as f32,
-            row.args[3] as f32,
-        )
-        .unwrap();
-        assert!(sat.p.is_finite());
-    }
 }
 
 #[test]
