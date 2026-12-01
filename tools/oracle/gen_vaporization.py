@@ -10,7 +10,10 @@ import argparse
 import importlib.util
 import pathlib
 import sys
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 import mpmath as mp
 import numpy as np
