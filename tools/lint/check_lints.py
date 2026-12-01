@@ -319,7 +319,12 @@ def self_test() -> list[str]:
     with tempfile.TemporaryDirectory(prefix="helmholtz-lint-") as directory:
         root = Path(directory) / "repo"
         shutil.copytree(
-            ROOT, root, ignore=shutil.ignore_patterns(*SKIP, "__pycache__", ".ruff_cache")
+            ROOT,
+            root,
+            # Local metadata can contain unavailable links and is not a self-test input.
+            ignore=shutil.ignore_patterns(
+                *SKIP, "__pycache__", ".ruff_cache", ".agents", ".aws", ".codegraph", ".codex"
+            ),
         )
         faults = check(root)
         if faults:

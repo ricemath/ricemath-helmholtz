@@ -136,3 +136,56 @@ fn the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors() {
             && line.contains("--no-deps")
     }));
 }
+
+#[cfg(unix)]
+#[test]
+fn lint_self_test_ignores_unavailable_checkout_metadata() {
+    fn copy_tree(source: &Path, destination: &Path) {
+        fs::create_dir_all(destination).unwrap();
+        for entry in fs::read_dir(source).unwrap() {
+            let entry = entry.unwrap();
+            let path = entry.path();
+            let target = destination.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy_tree(&path, &target);
+            } else {
+                fs::copy(path, target).unwrap();
+            }
+        }
+    }
+
+    // Given a valid source copy with unavailable links in checkout-local metadata.
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("lint_metadata")
+        .join(std::process::id().to_string());
+    fs::create_dir_all(&root).unwrap();
+    fs::copy(Path::new(ROOT).join("Cargo.toml"), root.join("Cargo.toml")).unwrap();
+    for name in [".cargo", "src", "tests", "tools", "examples"] {
+        copy_tree(&Path::new(ROOT).join(name), &root.join(name));
+    }
+    for name in [".agents", ".aws", ".codegraph", ".codex"] {
+        let directory = root.join(name);
+        fs::create_dir_all(&directory).unwrap();
+        let link = directory.join("unavailable");
+        if fs::symlink_metadata(&link).is_err() {
+            std::os::unix::fs::symlink(root.join("missing_metadata_target"), link).unwrap();
+        }
+    }
+
+    // When the gate's lint self-test copies the source and runs its mutations.
+    let output = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/lint/check_lints.py"))
+        .arg("--self-test")
+        .output()
+        .unwrap();
+
+    // Then metadata links do not break copying and all mutation checks pass.
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("lint standard v1: ok"));
+}
