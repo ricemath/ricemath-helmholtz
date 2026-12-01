@@ -19,7 +19,12 @@ fn replay<T: Float>(text: &str) -> usize {
         let fluid = fluid.fluid();
         let t = T::from_f64(row[2].parse().unwrap());
         if row[0] == "jt_inversion" {
-            let inversion = joule_thomson_inversion_zero_density(&fluid, T::from_f64(100.0), T::from_f64(4000.0)).unwrap();
+            let inversion = joule_thomson_inversion_zero_density(
+                &fluid,
+                T::from_f64(100.0),
+                T::from_f64(4000.0),
+            )
+            .unwrap();
             let expected = row[3].parse::<f64>().unwrap();
             let scale = row[4].parse::<f64>().unwrap();
             let k = row[5].parse::<f64>().unwrap();
@@ -62,8 +67,7 @@ fn derivative_matches_central_difference_and_inversion_zeroes_mu() {
         for t in [300.0, 1000.0, 3000.0] {
             let h = 1e-5 * t;
             let difference =
-                (virial_b(&fluid, t + h).unwrap() - virial_b(&fluid, t - h).unwrap())
-                    / (2.0 * h);
+                (virial_b(&fluid, t + h).unwrap() - virial_b(&fluid, t - h).unwrap()) / (2.0 * h);
             let derivative = virial_b_dt(&fluid, t).unwrap();
             assert!((difference - derivative).abs() <= 1e-8 * derivative.abs().max(1e-12));
         }
