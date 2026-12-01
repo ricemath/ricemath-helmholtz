@@ -3,3 +3,4 @@ Read the plan and permitted sources; keep changes within the named row files.
 Start with failing Rust tests, generate reference data, then validate focused tests and the gate.
 Record numerical or environment limitations as they arise.
 The first Rust test failed on missing PH/PS imports; implementing coexistence discovery and stable-temperature bisection next.
+The initial single-phase round trip passes; generating independent O/X values and float-mirror bounds, then extending quality and invalid-input coverage.
