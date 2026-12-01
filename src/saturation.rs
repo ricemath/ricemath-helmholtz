@@ -137,17 +137,17 @@ pub fn saturation_t<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
     rho_l0: T,
-    rho_v0: T,
+    vapor_start: T,
 ) -> Result<Saturation<T>, Error> {
     fluid.check()?;
     check_positive("t", t)?;
     check_rule("t", t < fluid.t_crit, "must be less than t_crit")?;
     check_positive("rho_l0", rho_l0)?;
-    check_positive("rho_v0", rho_v0)?;
-    check_rule("rho_v0", rho_v0 < rho_l0, "must be less than rho_l0")?;
+    check_positive("rho_v0", vapor_start)?;
+    check_rule("rho_v0", vapor_start < rho_l0, "must be less than rho_l0")?;
     let tau = fluid.t_red / t;
     let mut dl = rho_l0 / fluid.rho_red;
-    let mut dv = rho_v0 / fluid.rho_red;
+    let mut dv = vapor_start / fluid.rho_red;
     let mut prev = T::from_f64(f64::INFINITY);
     for iterations in 1..=100 {
         let l = equilibrium(&fluid.residual, dl, tau)?;
