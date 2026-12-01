@@ -155,8 +155,8 @@ impl<T: Float> State<T> {
 ///
 /// # Usage
 ///
-/// Use it when you know temperature and density. From `(p, T)`, use [`density_pt`](crate::density_pt())
-/// or [`flash_pt`](crate::flash_pt()); on the saturation curve, use [`saturation_t`](crate::saturation_t()).
+/// Use it when you know `t` and `rho`. From `(p, T)`, use [`density_pt`](crate::density_pt()) or
+/// [`flash_pt`](crate::flash_pt()); for saturation, use [`saturation_t`](crate::saturation_t()).
 /// Inputs: `t` in K and molar density `rho` in mol/m^3, both finite and greater than 0.
 /// The fixtures cover `T / Tc` 0.5 to 3 and `rho / rho_c` 1e-4 to 2.5, in `f32` and `f64`.
 /// Common mistakes: a temperature in °C, or a mass density in kg/m^3 as `rho` (divide it by
