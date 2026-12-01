@@ -15,14 +15,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from types import ModuleType
 
-try:
-    import mpmath as mp
-    import numpy as np
-    import scipy
-except ImportError as exc:
-    raise SystemExit(
-        "fixture generation requires the oracle environment with mpmath, numpy and scipy"
-    ) from exc
+import mpmath as mp
+import numpy as np
+import scipy
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
