@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ancillary
+module: ancillary
+status: planned
+row: ANCILLARY-EQUATIONS
+functions: [ancillary_pressure, ancillary_liquid_density, ancillary_vapor_density]
+signatures: |
+  pub fn ancillary_pressure<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_liquid_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_vapor_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+summary: "ancillary equations of the vapor pressure and the saturated densities in powers of theta = 1 - T / Tc"
+fixture: values.tsv ancillary_pressure
+formula: "ln(p / pc) = (Tc / T) sum n theta^t; rho_l / rho_c = 1 + sum n theta^t; ln(rho_v / rho_c) = sum n theta^t (module doc of src/ancillary.rs)"
+range_note: "term t > 0; 0 < t <= t_crit; fixtures: three made-up sets, T from 0.1 Tc to Tc"
+citations:
+  - source: "Ancillary equation forms of multiparameter equation-of-state papers (as recalled by the seed author); no paper read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/ancillary.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/ancillary.rs
+  - route: P
+    what: "the value at t = t_crit is the critical value; pressure and vapor density rise and liquid density falls with T for the test sets (the mono column)"
+    test: tests/ancillary.rs
+types: [f32, f64]

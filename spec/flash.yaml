@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: flash
+module: flash
+status: planned
+row: PT-FLASH
+functions: [flash_pt]
+signatures: |
+  pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>, Error>
+summary: "the (p, T) flash: the stable density, the phase label and the full state"
+fixture: values.tsv flash_pt
+formula: "rho = density_pt(.., Stable); state(t, rho); phase from t_crit, p_crit, rho_crit (module doc of src/flash.rs)"
+range_note: "p, t finite and > 0; fixtures: two fluids, liquid and vapor states at T/Tc 0.7 and 0.9 and supercritical states"
+citations:
+  - source: "The pure-fluid (p, T) flash by the least Gibbs energy (textbook thermodynamics); no source read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/flash.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/flash.rs
+  - route: P
+    what: "the state pressure equals p; the phase label agrees with the density and the critical values"
+    test: tests/flash.rs
+types: [f32, f64]

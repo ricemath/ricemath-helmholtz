@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ideal
+module: ideal
+status: implemented
+row: seed
+functions: [alpha0]
+signatures: |
+  pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+summary: "the ideal-gas part alpha0(delta, tau) of the reduced Helmholtz energy and its first and second derivatives"
+fixture: values.tsv alpha0
+formula: "alpha0 = ln(delta) + a1 + a2 tau + c ln(tau) + sum n tau^t + sum v ln(1 - exp(-theta tau)); the Planck-Einstein terms in the forms with q = exp(-x), m = exp_m1(-x) (module doc of src/ideal.rs)"
+range_note: "delta, tau finite and > 0; theta > 0; fixtures: three made-up ideal sets, delta 1e-6 to 2.5, tau 0.05 to 20 (theta tau from 0.0125 to 800)"
+citations:
+  - source: "Planck-Einstein form of the ideal-gas heat capacity in multiparameter equations of state (Span, R., Multiparameter Equations of State, Springer 2000, named as background); book not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/ideal.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/ideal.rs
+  - route: P
+    what: "a_dt is exactly 0; a_d = 1/delta; a central difference of a(tau) agrees with a_t; the Planck-Einstein term tends to 0 for large theta tau and to v ln(theta tau) for small theta tau"
+    test: tests/ideal.rs
+types: [f32, f64]

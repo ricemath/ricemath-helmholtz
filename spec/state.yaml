@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: state
+module: state
+status: planned
+row: STATE-PROPERTIES-FROM-T-RHO
+functions: [state]
+signatures: |
+  pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error>
+summary: "the state from (T, rho): p, z, u, h, s, a, g, cv, cp, w, dp/drho, dp/dT and ln phi"
+fixture: values.tsv state
+formula: "p = rho R T (1 + delta alphar_d); h = R T (1 + tau (alpha0_t + alphar_t) + delta alphar_d); ... (module doc of src/state.rs)"
+range_note: "t, rho finite and > 0; dp/drho <= 0, p <= 0 or w^2 <= 0 give NoValue; fixtures: two made-up fluids, T/Tc 0.5 to 3, rho/rho_c 1e-4 to 2.5"
+citations:
+  - source: "The relations of the thermodynamic properties to the reduced Helmholtz energy (Span, R., Multiparameter Equations of State, Springer 2000, named as background); book not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/state.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/state.rs
+  - route: P
+    what: "h = u + p / rho; g = h - T s; cp >= cv; dp/dT and dp/drho agree with central differences of p"
+    test: tests/state.rs
+types: [f32, f64]

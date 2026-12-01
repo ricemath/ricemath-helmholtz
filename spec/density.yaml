@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: density
+module: density
+status: planned
+row: DENSITY-FROM-P-T
+functions: [density_pt]
+signatures: |
+  pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error>
+summary: "the density of the liquid, vapor or stable root of p(T, rho) = p"
+fixture: values.tsv density_pt
+formula: "Newton on p(T, rho) - p from the ideal-gas density (vapor branch) and from rho_max (liquid branch); the stable root by the Gibbs energy (module doc of src/density.rs)"
+range_note: "p, t finite and > 0; no root in (0, rho_max]: NoValue; fixtures: two fluids, T/Tc 0.7 and 0.9 at 0.3 to 3 times the saturation pressure, T/Tc 1.1 and 2 at 0.1 to 5 times p_c"
+citations:
+  - source: "Newton's method on the pressure equation (textbook numerics); no source read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/density.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/density.rs
+  - route: P
+    what: "p(T, rho) = p at the result; the liquid root is not below the vapor root; the stable root has the least Gibbs energy"
+    test: tests/density.rs
+types: [f32, f64]

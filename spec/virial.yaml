@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: virial
+module: virial
+status: planned
+row: VIRIAL-COEFFICIENTS
+functions: [virial_b, virial_c, boyle_temperature]
+signatures: |
+  pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+summary: "the second and third virial coefficients from the limits of alphar at delta = 0, and the Boyle temperature (B = 0) by bisection"
+fixture: values.tsv virial_b
+formula: "B = alphar_d(0, tau) / rho_red; C = alphar_dd(0, tau) / rho_red^2; Boyle: bisection on B(T) (module doc of src/virial.rs)"
+range_note: "t > 0; 0 < t_lo < t_hi, B changes sign (else NoValue); fixtures: two fluids, T from 100 K to 4000 K"
+citations:
+  - source: "The virial expansion of the compressibility factor (textbook thermodynamics); no source read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/virial.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/virial.rs
+  - route: P
+    what: "Z = 1 + B rho + C rho^2 + O(rho^3) at small rho against alphar; B rises with T (the mono column); B = 0 at the Boyle temperature"
+    test: tests/virial.rs
+types: [f32, f64]

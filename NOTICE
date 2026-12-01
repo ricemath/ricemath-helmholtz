@@ -1,0 +1,29 @@
+ricemath-helmholtz
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code and no
+third-party data are in this repository: the Rust code is written new from the formulas.
+
+1. The formulas are the reduced Helmholtz energy of multiparameter equations of state: the
+   ideal-gas part with Planck-Einstein terms, the polynomial, exponential, Gaussian bell-shaped
+   and non-analytic residual terms and their derivatives, the property relations, the Akasaka
+   saturation method and the ancillary equation forms, as the seed author recalls them. No
+   book or paper was read for the seed (every citation is read: none). No fluid coefficient
+   set of a paper, of CoolProp or of any database is in this repository; the coefficient sets
+   of the tests are made up.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors, and the route X values. No code of it is in this repository.
+
+4. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Used only by the generator for the route X values (brentq, fsolve). No code of it is in
+   this repository.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).

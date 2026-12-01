@@ -1,0 +1,338 @@
+//! The residual part `alphar(delta, tau)` of the reduced Helmholtz energy and its
+//! derivatives: power (polynomial and exponential) terms, Gaussian bell-shaped terms and
+//! non-analytic terms.
+//!
+//! Status: implemented (seed). Spec `spec/residual.yaml`, tests `tests/residual.rs`.
+//!
+//! Every function here accepts `delta = 0` (the limit values; the virial coefficients use
+//! them) and needs `tau > 0`. A sum over a slice runs in slice order from 0; `alphar` is
+//! `(power + gauss) + nonanalytic`, field by field. The order of operations below is the one
+//! that the fixture tolerances were measured for (`tools/oracle/mirror.py`).
+//!
+//! Power term `(n, d, t, l, gamma)`, the expanded form that is valid at `delta = 0`:
+//!
+//! ```text
+//! l = 0: g = 0, h = 0, e = 1;  l >= 1: dl = gamma powi(delta, l); g = l dl;
+//!        h = l gamma powi(delta, l - 1); e = exp(-dl)
+//! c = n powf(tau, t) e;  dd = powi(delta, d);  dd1 = powi(delta, d - 1)
+//! a = c dd;  a_d = c (d dd1 - dd h)
+//! a_dd = c (d2 + dd1 h (g - (2d - 1 + l)))   with d2 = d (d - 1) powi(delta, d - 2) for d >= 2, else 0
+//! a_t = t a / tau;  a_dt = t a_d / tau;  a_tt = t (t - 1) a / (tau tau)
+//! ```
+//!
+//! Gaussian term `(n, d, t, eta, beta, gamma, epsilon)`:
+//!
+//! ```text
+//! de = delta - epsilon;  tg = tau - gamma;  c = n powf(tau, t) exp(-(eta de de) - beta tg tg)
+//! dd = powi(delta, d);  dd1 = powi(delta, d - 1);  d2 as for the power term
+//! a = c dd;  a_d = c (d dd1 - 2 eta de dd)
+//! a_dd = c (d2 - 4 eta d de dd1 + (4 eta eta de de - 2 eta) dd)
+//! f = t / tau - 2 beta tg;  a_t = a f;  a_dt = a_d f;  a_tt = a (f f - t / (tau tau) - 2 beta)
+//! ```
+//!
+//! Non-analytic term `(n, a, b, beta, A, B, C, D)`; `u = (delta - 1)^2`, `e1 = 1 / (2 beta)`:
+//!
+//! ```text
+//! dm = delta - 1; u = dm dm; tm = tau - 1; e1 = 0.5 / beta
+//! ue1 = powf(u, e1); ue1m1 = powf(u, e1 - 1); ua1 = powf(u, a - 1)
+//! theta = (1 - tau) + A ue1;  Dl = theta theta + B u ua1        (Dl = 0: Error::NoValue)
+//! psi = exp(-(C u) - D tm tm)
+//! P = A theta (2 / beta) ue1m1 + 2 B a ua1;  Dl_d = dm P
+//! Dl_dd = P + 4 B a (a - 1) ua1 + 2 A A / (beta beta) powf(u, 2 e1 - 1) + A theta (4 / beta) (e1 - 1) ue1m1
+//! db = powf(Dl, b); db1 = db / Dl; db2 = db1 / Dl
+//! b_d = b db1 Dl_d;  b_dd = b (db1 Dl_dd + (b - 1) db2 Dl_d Dl_d)
+//! b_t = -2 theta b db1;  b_tt = 2 b db1 + 4 theta theta b (b - 1) db2
+//! b_dt = -(A b (2 / beta) db1 dm ue1m1) - 2 theta b (b - 1) db2 Dl_d
+//! psi_d = -2 C dm psi;  psi_dd = (2 C u - 1) 2 C psi;  psi_t = -2 D tm psi
+//! psi_tt = (2 D tm tm - 1) 2 D psi;  psi_mix = 4 C D dm tm psi
+//! a    = n db delta psi
+//! a_d  = n (db (psi + delta psi_d) + b_d delta psi)
+//! a_t  = n delta (b_t psi + db psi_t)
+//! a_dd = n (db (2 psi_d + delta psi_dd) + 2 b_d (psi + delta psi_d) + b_dd delta psi)
+//! a_dt = n (db (psi_t + delta psi_mix) + delta b_d psi_t + b_t (psi + delta psi_d) + b_dt delta psi)
+//! a_tt = n delta (b_tt psi + 2 b_t psi_t + db psi_tt)
+//! ```
+//!
+//! The rules `a >= 1` and `beta <= 1/2` keep every power of `u` non-negative, so the forms are
+//! finite at `delta = 1`. `Dl = 0` happens only at `delta = 1` and `tau = 1` exactly, where
+//! the second derivatives are infinite: the term gives `Error::NoValue` there.
+
+use crate::error::{Error, check_non_negative, check_positive};
+use crate::float::Float;
+use crate::fluid::{
+    Derivs, GaussTerm, NonAnalyticTerm, PowerTerm, Residual, check_gauss_terms,
+    check_nonanalytic_terms, check_power_terms,
+};
+
+fn check_point<T: Float>(delta: T, tau: T) -> Result<(), Error> {
+    check_non_negative("delta", delta)?;
+    check_positive("tau", tau)
+}
+
+/// `d (d - 1) delta^(d - 2)` for `d >= 2`, else 0.
+fn second_power<T: Float>(d: u32, delta: T) -> T {
+    if d >= 2 {
+        T::from_u32(d) * T::from_u32(d - 1) * delta.powi(d - 2)
+    } else {
+        T::ZERO
+    }
+}
+
+fn power_one<T: Float>(term: &PowerTerm<T>, delta: T, tau: T) -> Derivs<T> {
+    let (g, h, e) = if term.l == 0 {
+        (T::ZERO, T::ZERO, T::ONE)
+    } else {
+        let l = T::from_u32(term.l);
+        let dl = term.gamma * delta.powi(term.l);
+        (l * dl, l * term.gamma * delta.powi(term.l - 1), (-dl).exp())
+    };
+    let d = T::from_u32(term.d);
+    let c = term.n * tau.powf(term.t) * e;
+    let dd = delta.powi(term.d);
+    let dd1 = delta.powi(term.d - 1);
+    let a = c * dd;
+    let a_d = c * (d * dd1 - dd * h);
+    let shift = T::TWO * d - T::ONE + T::from_u32(term.l);
+    let a_dd = c * (second_power(term.d, delta) + dd1 * h * (g - shift));
+    let t = term.t;
+    Derivs {
+        a,
+        a_d,
+        a_t: t * a / tau,
+        a_dd,
+        a_dt: t * a_d / tau,
+        a_tt: t * (t - T::ONE) * a / (tau * tau),
+    }
+}
+
+fn gauss_one<T: Float>(term: &GaussTerm<T>, delta: T, tau: T) -> Derivs<T> {
+    let de = delta - term.epsilon;
+    let tg = tau - term.gamma;
+    let eta = term.eta;
+    let c = term.n * tau.powf(term.t) * (-(eta * de * de) - term.beta * tg * tg).exp();
+    let d = T::from_u32(term.d);
+    let dd = delta.powi(term.d);
+    let dd1 = delta.powi(term.d - 1);
+    let two = T::TWO;
+    let four = T::from_f64(4.0);
+    let a = c * dd;
+    let a_d = c * (d * dd1 - two * eta * de * dd);
+    let a_dd = c
+        * (second_power(term.d, delta) - four * eta * d * de * dd1
+            + (four * eta * eta * de * de - two * eta) * dd);
+    let f = term.t / tau - two * term.beta * tg;
+    Derivs {
+        a,
+        a_d,
+        a_t: a * f,
+        a_dd,
+        a_dt: a_d * f,
+        a_tt: a * (f * f - term.t / (tau * tau) - two * term.beta),
+    }
+}
+
+/// The derivatives of `Delta^b` of a non-analytic term.
+struct DeltaB<T> {
+    db: T,
+    b_d: T,
+    b_dd: T,
+    b_t: T,
+    b_tt: T,
+    b_dt: T,
+}
+
+fn delta_b<T: Float>(term: &NonAnalyticTerm<T>, delta: T, tau: T) -> Result<DeltaB<T>, Error> {
+    let (two, four) = (T::TWO, T::from_f64(4.0));
+    let (a, b, beta, big_a, big_b) = (term.a, term.b, term.beta, term.big_a, term.big_b);
+    let dm = delta - T::ONE;
+    let u = dm * dm;
+    let e1 = T::HALF / beta;
+    let ue1 = u.powf(e1);
+    let ue1m1 = u.powf(e1 - T::ONE);
+    let ua1 = u.powf(a - T::ONE);
+    let theta = (T::ONE - tau) + big_a * ue1;
+    let dl = theta * theta + big_b * u * ua1;
+    if dl <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "Delta = 0 (delta = 1 and tau = 1): the second derivatives are infinite",
+        });
+    }
+    let p = big_a * theta * (two / beta) * ue1m1 + two * big_b * a * ua1;
+    let dl_d = dm * p;
+    let dl_dd = p
+        + four * big_b * a * (a - T::ONE) * ua1
+        + two * big_a * big_a / (beta * beta) * u.powf(two * e1 - T::ONE)
+        + big_a * theta * (four / beta) * (e1 - T::ONE) * ue1m1;
+    let db = dl.powf(b);
+    let db1 = db / dl;
+    let db2 = db1 / dl;
+    let bm1 = b - T::ONE;
+    Ok(DeltaB {
+        db,
+        b_d: b * db1 * dl_d,
+        b_dd: b * (db1 * dl_dd + bm1 * db2 * dl_d * dl_d),
+        b_t: -two * theta * b * db1,
+        b_tt: two * b * db1 + four * theta * theta * b * bm1 * db2,
+        b_dt: -(big_a * b * (two / beta) * db1 * dm * ue1m1) - two * theta * b * bm1 * db2 * dl_d,
+    })
+}
+
+fn nonanalytic_one<T: Float>(
+    term: &NonAnalyticTerm<T>,
+    delta: T,
+    tau: T,
+) -> Result<Derivs<T>, Error> {
+    let x = delta_b(term, delta, tau)?;
+    let (two, four) = (T::TWO, T::from_f64(4.0));
+    let (c, d, n) = (term.big_c, term.big_d, term.n);
+    let dm = delta - T::ONE;
+    let u = dm * dm;
+    let tm = tau - T::ONE;
+    let psi = (-(c * u) - d * tm * tm).exp();
+    let psi_d = -two * c * dm * psi;
+    let psi_dd = (two * c * u - T::ONE) * two * c * psi;
+    let psi_t = -two * d * tm * psi;
+    let psi_tt = (two * d * tm * tm - T::ONE) * two * d * psi;
+    let psi_mix = four * c * d * dm * tm * psi;
+    let db = x.db;
+    Ok(Derivs {
+        a: n * db * delta * psi,
+        a_d: n * (db * (psi + delta * psi_d) + x.b_d * delta * psi),
+        a_t: n * delta * (x.b_t * psi + db * psi_t),
+        a_dd: n
+            * (db * (two * psi_d + delta * psi_dd)
+                + two * x.b_d * (psi + delta * psi_d)
+                + x.b_dd * delta * psi),
+        a_dt: n
+            * (db * (psi_t + delta * psi_mix)
+                + delta * x.b_d * psi_t
+                + x.b_t * (psi + delta * psi_d)
+                + x.b_dt * delta * psi),
+        a_tt: n * delta * (x.b_tt * psi + two * x.b_t * psi_t + db * psi_tt),
+    })
+}
+
+/// The sum of the power (polynomial and exponential) terms and its derivatives.
+///
+/// Input rules (in this order): the term rules of [`PowerTerm`]; `delta` finite and at least 0;
+/// `tau` finite and greater than 0. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (the field name of the first bad term, or `delta`, `tau`);
+/// [`Error::NoValue`] when a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{PowerTerm, residual::power_terms};
+/// let terms = [PowerTerm { n: 2.0_f64, d: 2, t: 1.0, l: 0, gamma: 0.0 }];
+/// let r = power_terms(&terms, 0.5, 2.0).unwrap(); // 2 delta^2 tau
+/// assert_eq!(r.a, 1.0);
+/// assert_eq!(r.a_d, 4.0);
+/// assert_eq!(r.a_dd, 8.0);
+/// assert_eq!(r.a_tt, 0.0);
+/// ```
+pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
+    check_power_terms(terms)?;
+    check_point(delta, tau)?;
+    terms
+        .iter()
+        .fold(Derivs::zero(), |s, term| {
+            s.plus(power_one(term, delta, tau))
+        })
+        .finite()
+}
+
+/// The sum of the Gaussian bell-shaped terms and its derivatives.
+///
+/// Input rules (in this order): the term rules of [`GaussTerm`]; `delta` finite and at least
+/// 0; `tau` finite and greater than 0. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (the field name of the first bad term, or `delta`, `tau`);
+/// [`Error::NoValue`] when a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{GaussTerm, residual::gauss_terms};
+/// let terms = [GaussTerm { n: 1.0_f64, d: 1, t: 0.0, eta: 1.0, beta: 1.0, gamma: 1.0, epsilon: 1.0 }];
+/// let r = gauss_terms(&terms, 1.0, 1.0).unwrap(); // at the center of the bell
+/// assert_eq!(r.a, 1.0);
+/// assert_eq!(r.a_t, 0.0);
+/// ```
+pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
+    check_gauss_terms(terms)?;
+    check_point(delta, tau)?;
+    terms
+        .iter()
+        .fold(Derivs::zero(), |s, term| {
+            s.plus(gauss_one(term, delta, tau))
+        })
+        .finite()
+}
+
+/// The sum of the non-analytic terms and its derivatives.
+///
+/// Input rules (in this order): the term rules of [`NonAnalyticTerm`]; `delta` finite and at
+/// least 0; `tau` finite and greater than 0. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (the field name of the first bad term, or `delta`, `tau`);
+/// [`Error::NoValue`] at `delta = 1` and `tau = 1` exactly (`Delta = 0`), or when a result
+/// is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{NonAnalyticTerm, residual::nonanalytic_terms};
+/// let terms = [NonAnalyticTerm {
+///     n: -0.01_f64, a: 3.5, b: 0.9, beta: 0.3, big_a: 0.3, big_b: 0.2, big_c: 30.0, big_d: 600.0,
+/// }];
+/// assert!(nonanalytic_terms(&terms, 1.0, 1.0).is_err()); // the critical point of the term
+/// let r = nonanalytic_terms(&terms, 0.0, 1.0).unwrap();
+/// assert_eq!(r.a, 0.0); // the factor delta
+/// ```
+pub fn nonanalytic_terms<T: Float>(
+    terms: &[NonAnalyticTerm<T>],
+    delta: T,
+    tau: T,
+) -> Result<Derivs<T>, Error> {
+    check_nonanalytic_terms(terms)?;
+    check_point(delta, tau)?;
+    let mut sum = Derivs::zero();
+    for term in terms {
+        sum = sum.plus(nonanalytic_one(term, delta, tau)?);
+    }
+    sum.finite()
+}
+
+/// The residual part `alphar` and its derivatives: `(power + gauss) + nonanalytic`.
+///
+/// Input rules (in this order): [`Residual::check`]; `delta` finite and at least 0; `tau`
+/// finite and greater than 0.
+///
+/// # Errors
+///
+/// As [`power_terms`], [`gauss_terms`] and [`nonanalytic_terms`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{PowerTerm, Residual, residual::alphar};
+/// let power = [PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 }];
+/// let res = Residual { power: &power, gauss: &[], nonanalytic: &[] };
+/// // the second virial coefficient times rho_red is alphar_delta at delta = 0
+/// assert_eq!(alphar(&res, 0.0, 2.0).unwrap().a_d, -2.0);
+/// ```
+pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error> {
+    res.check()?;
+    check_point(delta, tau)?;
+    let p = power_terms(res.power, delta, tau)?;
+    let g = gauss_terms(res.gauss, delta, tau)?;
+    let n = nonanalytic_terms(res.nonanalytic, delta, tau)?;
+    p.plus(g).plus(n).finite()
+}

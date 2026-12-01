@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: saturation_p
+module: saturation_p
+status: planned
+row: SATURATION-AT-P
+functions: [saturation_p]
+signatures: |
+  pub fn saturation_p<T: Float>(fluid: &Fluid<'_, T>, p: T, t0: T, rho_l0: T, rho_v0: T) -> Result<SaturationP<T>, Error>
+summary: "the saturation temperature and the saturated densities at a pressure below the critical pressure"
+fixture: values.tsv saturation_p
+formula: "Newton on (T, rho_l, rho_v) for p_l = p, p_v = p and equal Gibbs energy, Cramer's rule, step halving (module doc of src/saturation_p.rs)"
+range_note: "0 < p < p_crit; 0 < t0 < t_crit; 0 < rho_v0 < rho_l0; fixtures: two fluids at the saturation pressures of T/Tc 0.5 to 0.97"
+citations:
+  - source: "Newton's method on the saturation equations (textbook numerics); no source read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/saturation_p.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/saturation_p.rs
+  - route: P
+    what: "saturation_t at the result gives back p; p_l = p_v = p"
+    test: tests/saturation_p.rs
+types: [f32, f64]

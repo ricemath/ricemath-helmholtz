@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: residual
+module: residual
+status: implemented
+row: seed
+functions: [power_terms, gauss_terms, nonanalytic_terms, alphar]
+signatures: |
+  pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn nonanalytic_terms<T: Float>(terms: &[NonAnalyticTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+summary: "the residual part alphar(delta, tau) and its first and second derivatives: polynomial and exponential terms, Gaussian bell-shaped terms and non-analytic terms of the critical region"
+fixture: values.tsv alphar
+formula: "n delta^d tau^t [exp(-gamma delta^l)]; n delta^d tau^t exp(-eta (delta - epsilon)^2 - beta (tau - gamma)^2); n Delta^b delta psi (module doc of src/residual.rs, the expanded forms valid at delta = 0)"
+range_note: "delta finite and >= 0 (delta = 0 gives the limits), tau finite and > 0; term rules in src/fluid.rs; Delta = 0 (delta = tau = 1 exactly) gives NoValue; fixtures: delta 0 to 3.5, tau 0.3 to 3, and delta, tau within 1e-7 of 1 for the non-analytic terms"
+citations:
+  - source: "Span, R. and Wagner, W. (2003), Equations of state for technical applications I-III, Int. J. Thermophys.; the term forms as recalled by the seed author; papers not read"
+    locator: "missing"
+    read: none
+  - source: "Wagner, W. and Pruss, A. (2002), the IAPWS-95 formulation, J. Phys. Chem. Ref. Data; the non-analytic term form and its derivatives as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/residual.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/residual.rs
+  - route: P
+    what: "delta = 0 gives a = 0 and the virial limits; a central difference of a agrees with a_d and a_t; alphar is the sum of the three kinds; Delta = 0 gives NoValue"
+    test: tests/residual.rs
+types: [f32, f64]

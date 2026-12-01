@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: saturation
+module: saturation
+status: planned
+row: SATURATION-AT-T
+functions: [saturation_t]
+signatures: |
+  pub fn saturation_t<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, rho_v0: T) -> Result<Saturation<T>, Error>
+summary: "the saturation pressure and the saturated liquid and vapor densities at a temperature below the critical temperature"
+fixture: values.tsv saturation_t
+formula: "equal pressure and equal Gibbs energy by Newton on (delta_l, delta_v) with J = delta (1 + delta alphar_d), K = delta alphar_d + alphar + ln delta (module doc of src/saturation.rs)"
+range_note: "0 < t < t_crit; 0 < rho_v0 < rho_l0; fixtures: two fluids, T/Tc 0.5 to 0.995, starts 5 % of the gap outside"
+citations:
+  - source: "Akasaka, R. (2008), A reliable and useful method to determine the saturation state from Helmholtz energy equations of state, J. Therm. Sci. Technol.; the method as recalled; paper not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the method formulas; route S (mpmath.diff of the value-only Helmholtz functions at 110 digits, or the defining equations of a solver) agrees within 1e-30 of the scale; values.tsv and its _f32 twin; the error rows"
+    test: tests/saturation.rs
+  - route: X
+    what: "numpy float64 textbook forms and scipy brentq/fsolve, the x column, where within 1e-9 of the scale"
+    test: tests/saturation.rs
+  - route: P
+    what: "p_l = p_v and g_l = g_v at the result; p rises and rho_l falls with T (the mono column)"
+    test: tests/saturation.rs
+types: [f32, f64]
