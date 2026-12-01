@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: virial
 module: virial
-status: planned
+status: implemented
 row: VIRIAL-COEFFICIENTS
 functions: [virial_b, virial_c, boyle_temperature]
 signatures: |

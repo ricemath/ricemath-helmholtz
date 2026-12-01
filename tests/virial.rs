@@ -99,4 +99,12 @@ fn input_checks_and_no_sign_change() {
         boyle_temperature(&fl, 100.0, 200.0),
         Err(Error::NoValue { .. })
     ));
+    assert!(matches!(
+        virial_b(&fl, f64::NAN),
+        Err(Error::InvalidInput { name: "t", .. })
+    ));
+    assert!(matches!(
+        boyle_temperature(&fl, f64::NAN, 300.0),
+        Err(Error::InvalidInput { name: "t_lo", .. })
+    ));
 }

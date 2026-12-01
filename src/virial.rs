@@ -1,8 +1,7 @@
 //! The second and third virial coefficients and the Boyle temperature.
 //!
-//! Status: planned. Row `VIRIAL-COEFFICIENTS` writes this module and its test file
-//! `tests/virial.rs`, and sets `status: implemented` in `spec/virial.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `VIRIAL-COEFFICIENTS` writes this module and its test file
+//! `tests/virial.rs`, and sets `status: implemented` in `spec/virial.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). `t` in K; `B` in m^3/mol; `C` in m^6/mol^2.
@@ -35,3 +34,164 @@
 //!         (bm > 0) == (b_lo > 0): lo = m, b_lo = bm; else hi = m
 //!     return m
 //! ```
+
+use crate::error::{Error, check_positive, check_rule};
+use crate::float::Float;
+use crate::fluid::Fluid;
+use crate::residual::alphar;
+
+/// `B` and `C` from the limits of [`alphar`] at `delta = 0`, before the finite check.
+fn coefficients<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<(T, T), Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    let r = alphar(&fluid.residual, T::ZERO, fluid.t_red / t)?;
+    let rho = fluid.rho_red;
+    Ok((r.a_d / rho, r.a_dd / (rho * rho)))
+}
+
+/// `Ok(value)` when it is finite, otherwise [`Error::NoValue`].
+fn finite_value<T: Float>(value: T) -> Result<T, Error> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(Error::NoValue {
+            reason: "the result is not a finite value of the type",
+        })
+    }
+}
+
+/// The second virial coefficient `B = alphar_delta(0, tau) / rho_red`, in m^3/mol.
+///
+/// `tau = t_red / t`. Input rules (checked in this order): [`Fluid::check`]; `t` finite and
+/// greater than 0. The value is the limit of [`alphar`] at `delta = 0`. The method is in
+/// the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad field of `fluid` or a bad `t` (named `t`);
+/// [`Error::NoValue`] when [`alphar`] has no finite value, or when `B` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::virial_b};
+/// // one made-up term: at delta = 0, alphar_delta = n, so B = n / rho_red = -1/8
+/// let power = [PowerTerm { n: -1.0_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+/// let fluid = Fluid {
+///     t_red: 100.0, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let b = virial_b(&fluid, 250.0).unwrap();
+/// assert!((b + 0.125).abs() <= 1e-12);
+/// ```
+pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
+    finite_value(coefficients(fluid, t)?.0)
+}
+
+/// The third virial coefficient `C = alphar_delta_delta(0, tau) / rho_red^2`, in m^6/mol^2.
+///
+/// `tau = t_red / t`. Input rules (checked in this order): [`Fluid::check`]; `t` finite and
+/// greater than 0. The value is the second derivative limit of [`alphar`] at `delta = 0`.
+/// The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad field of `fluid` or a bad `t` (named `t`);
+/// [`Error::NoValue`] when [`alphar`] has no finite value, or when `C` is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::virial_c};
+/// // one made-up term with d = 2: at delta = 0, alphar_delta_delta = 2 n, so C = 2/64
+/// let power = [PowerTerm { n: 1.0_f64, d: 2, t: 0.0, l: 0, gamma: 0.0 }];
+/// let fluid = Fluid {
+///     t_red: 100.0, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let c = virial_c(&fluid, 250.0).unwrap();
+/// assert!((c - 0.03125).abs() <= 1e-12);
+/// ```
+pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
+    finite_value(coefficients(fluid, t)?.1)
+}
+
+/// The Boyle temperature in `(t_lo, t_hi]`: the root of [`virial_b`] by bisection, in K.
+///
+/// Input rules (checked in this order): [`Fluid::check`]; `t_lo` finite and greater than 0;
+/// `t_hi` finite and greater than `t_lo`. Up to 200 steps, `m = lo + (1/2) (hi - lo)`. A
+/// zero of `B` at an end or at `m` returns that temperature. The same sign at both ends is
+/// [`Error::NoValue`]. The method is in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad field of `fluid`, a bad `t_lo`, or a bad `t_hi`;
+/// [`Error::NoValue`] when `B` does not change sign, or when [`virial_b`] has no finite value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::boyle_temperature};
+/// // made-up terms: B is 0 when tau = 1/2, so T = 2 t_red = 200 K
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 0.5, d: 1, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 100.0, rho_red: 8.0, r: 1.0, molar_mass: 0.125,
+///     t_crit: 100.0, p_crit: 1.0, rho_crit: 4.0, rho_max: 20.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let t = boyle_temperature(&fluid, 100.0, 300.0).unwrap();
+/// assert!((t - 200.0).abs() <= 1e-6);
+/// ```
+pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error> {
+    fluid.check()?;
+    check_positive("t_lo", t_lo)?;
+    check_rule(
+        "t_hi",
+        t_hi.is_finite() && t_hi > t_lo,
+        "must be finite and greater than t_lo",
+    )?;
+    let mut lo = t_lo;
+    let mut hi = t_hi;
+    let mut b_lo = virial_b(fluid, lo)?;
+    let b_hi = virial_b(fluid, hi)?;
+    if b_lo.abs() <= T::ZERO {
+        return Ok(lo);
+    }
+    if b_hi.abs() <= T::ZERO {
+        return Ok(hi);
+    }
+    if (b_lo > T::ZERO) == (b_hi > T::ZERO) {
+        return Err(Error::NoValue {
+            reason: "B does not change sign on the interval",
+        });
+    }
+    // Separate multiply and add: the fixture mirror uses `lo + HALF * (hi - lo)`, not `fma`.
+    let mut mid = lo;
+    for _ in 0..200 {
+        let span = hi - lo;
+        let half_span = T::HALF * span;
+        mid = lo + half_span;
+        if mid <= lo || mid >= hi {
+            return Ok(mid);
+        }
+        let b_mid = virial_b(fluid, mid)?;
+        if b_mid.abs() <= T::ZERO {
+            return Ok(mid);
+        }
+        if (b_mid > T::ZERO) == (b_lo > T::ZERO) {
+            lo = mid;
+            b_lo = b_mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(mid)
+}
