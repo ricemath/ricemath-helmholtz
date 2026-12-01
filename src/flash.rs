@@ -178,7 +178,7 @@ fn mixture<T: Float>(fluid: &Fluid<'_, T>, sat: crate::saturation_p::SaturationP
     if span <= T::ZERO || target < l - tol || target > v + tol {
         return Ok(None);
     }
-    let q = ((target - l) / span).max(T::ZERO).min(T::ONE);
+    let q = if target <= l { T::ZERO } else if target >= v { T::ONE } else { (target - l) / span };
     Ok(Some(PxFlash {
         t: sat.t,
         rho: T::ONE / ((T::ONE - q) / sat.rho_l + q / sat.rho_v),

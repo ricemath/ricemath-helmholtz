@@ -20,6 +20,7 @@ fn single_phase_round_trip() {
     common::replay::<f64, _>("flash_pt", |a| {
         let d = fluid_data::<f64>(a[0]);
         let r = ricemath_helmholtz::flash::flash_pt(&d.fluid(), a[1], a[2])?;
-        Ok([r.rho, 0.0].into_iter().chain(r.state.to_array()).nth(common::index(a[3])).unwrap())
+        let phase = match r.phase { ricemath_helmholtz::flash::FlashPhase::Liquid => 0.0, ricemath_helmholtz::flash::FlashPhase::Vapor => 1.0, _ => 2.0 };
+        Ok([r.rho, phase].into_iter().chain(r.state.to_array()).nth(common::index(a[3])).unwrap())
     });
 }
