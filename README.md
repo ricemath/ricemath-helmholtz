@@ -31,10 +31,10 @@ The body runs in `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/d
 
 ```rust
 use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
-let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
-let residual = Residual { power: &[], gauss: &[], nonanalytic: &[] };
+let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[], };
+let residual = Residual { power: &[], gauss: &[], nonanalytic: &[], };
 let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.028,
-    t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual };
+    t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual, };
 let point = state(&fluid, 300.0, 1.0)?;
 assert!((point.p - 1.0 * fluid.r * 300.0).abs() < 1e-10); // Pa
 assert!(point.cp > point.cv); // J/(mol K)

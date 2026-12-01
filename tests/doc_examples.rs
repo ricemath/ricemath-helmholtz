@@ -31,7 +31,7 @@ fn readme_sections_and_root_function_index() {
 }
 
 #[test]
-fn package_metadata_is_search_ready() -> Result<(), Box<dyn std::error::Error>> {
+fn package_metadata_is_search_ready() -> Result<(), Box<dyn core::error::Error>> {
     // Given package and repository metadata, when inspected, then search fields meet their limits.
     assert!(env!("CARGO_PKG_DESCRIPTION").len() <= 200);
     let package = include_str!("../Cargo.toml");
