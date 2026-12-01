@@ -59,7 +59,8 @@ def route_s(fl: dict, t: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     """Independent derivative route using mpmath.diff of B(T)."""
     with mp.workdps(F.DPS_S):
         def bfun(x: mp.mpf) -> mp.mpf:
-            return F.virial_s(fl, x)[0]
+            tau = fl["t_red"] / x
+            return mp.diff(lambda d: F.alphar_value(fl, d, tau), mp.mpf(0), 1) / fl["rho_red"]
 
         b = bfun(t)
         return mp.diff(bfun, t), b
@@ -105,7 +106,7 @@ def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
             b, db, cp, sc = data(fl, t)
             db_s, b_s = route_s(fl, t)
             if max(abs(db - db_s), abs(b - b_s)) > mp.mpf("1e-30") * max(sc, 1):
-                raise GeneratorError
+                raise GeneratorError(f"route S mismatch at fluid {code}, T={t}: {db} vs {db_s}; B {b} vs {b_s}")
             mu = (t * db - b) / cp
             o_values = (
                 ("virial_b_dt", db, abs(db) + abs((t * db) / t)),
