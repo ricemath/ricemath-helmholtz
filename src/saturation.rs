@@ -120,7 +120,9 @@ pub fn vaporization<T: Float>(
     let ds = v.s - l.s;
     let dp_dt = dh / (t * (T::ONE / sat.rho_v - T::ONE / sat.rho_l));
     if !(dh.is_finite() && ds.is_finite() && dp_dt.is_finite()) {
-        return Err(Error::NoValue { reason: "vaporization output is not finite" });
+        return Err(Error::NoValue {
+            reason: "vaporization output is not finite",
+        });
     }
     Ok(Vaporization { sat, dh, ds, dp_dt })
 }
