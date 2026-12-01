@@ -7,12 +7,15 @@ import importlib.util
 import math
 import platform
 import sys
-from types import ModuleType
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np  # pyright: ignore[reportMissingImports]
 import scipy  # pyright: ignore[reportMissingImports]
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -20,6 +23,7 @@ OUT = ROOT / "tests" / "data"
 
 
 def load(name: str) -> ModuleType:
+    """Load an oracle module from the sibling tools directory."""
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
@@ -39,17 +43,26 @@ COLUMNS = "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgr
 
 
 def derived(vals: list, t: mp.mpf, rho: mp.mpf, mass: mp.mpf) -> list:
+    """Compute six derived properties from dimensional state values."""
     p, _, _, _, _, _, _, cv, cp, w, dp_rho, dp_t, _ = vals
     kt = 1 / (rho * dp_rho)
     ap = dp_t / (rho * dp_rho)
-    return [kt, ap, (t * ap - 1) / (rho * cp), 1 / (rho * mass * w * w), cp / cv, rho * mass * w * w / p]
+    return [
+        kt,
+        ap,
+        (t * ap - 1) / (rho * cp),
+        1 / (rho * mass * w * w),
+        cp / cv,
+        rho * mass * w * w / p,
+    ]
 
 
 def route_s(fl: dict, t: mp.mpf, rho: mp.mpf) -> list:
+    """Compute independent properties from numerical Helmholtz derivatives."""
     with mp.workdps(F.DPS_S):
-        def a(tt, rr):
+        def a(tt: mp.mpf, rr: mp.mpf) -> mp.mpf:
             return F.helmholtz_value(fl, tt, rr)
-        at = mp.diff(a, (t, rho), (1, 0))
+        mp.diff(a, (t, rho), (1, 0))
         ar = mp.diff(a, (t, rho), (0, 1))
         att = mp.diff(a, (t, rho), (2, 0))
         atr = mp.diff(a, (t, rho), (1, 1))
@@ -65,6 +78,7 @@ def route_s(fl: dict, t: mp.mpf, rho: mp.mpf) -> list:
 
 
 def state_scale(fl: dict, t: mp.mpf, rho: mp.mpf, j: int, o: mp.mpf) -> mp.mpf:
+    """Propagate route O state scales into each derived property."""
     # The state formulas' component scales are evaluated from route O, then propagated
     # through each derived-property expression using the sum of absolute terms.
     dl, tau = rho / fl["rho_red"], fl["t_red"] / t
@@ -90,6 +104,7 @@ def state_scale(fl: dict, t: mp.mpf, rho: mp.mpf, j: int, o: mp.mpf) -> mp.mpf:
 
 
 def rows(date: str, typename: str) -> list[str]:
+    """Build output rows for one floating-point type."""
     typ = np.float64 if typename == "f64" else np.float32
     eps = float(np.finfo(typ).eps)
     mirrors = {}
