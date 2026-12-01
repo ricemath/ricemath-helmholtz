@@ -107,6 +107,10 @@ pub struct Vaporization<T> {
 /// # Examples
 ///
 /// See [`Vaporization`] for a made-up fluid example.
+#[expect(
+    clippy::similar_names,
+    reason = "the public inputs follow saturation_t's required signature"
+)]
 pub fn vaporization<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,

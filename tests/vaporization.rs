@@ -15,18 +15,11 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         assert_eq!(fields[0], "vaporization");
         let code: f64 = fields[1].parse().unwrap();
         let num = |i: usize| T::from_f64(fields[i].parse::<f64>().unwrap());
-        let (t, rho_l0, rho_v0) = (num(3), num(4), num(5));
+        let (t, liquid_start, vapor_start) = (num(3), num(4), num(5));
         let f = fluid_data::<T>(code);
         let fl = f.fluid();
-        let result = vaporization(&fl, t, rho_l0, rho_v0);
-        if fields[7] != "-" {
-            errors += 1;
-            assert!(
-                matches!(result, Err(Error::InvalidInput { .. })),
-                "expected {} for {line}",
-                fields[7]
-            );
-        } else {
+        let result = vaporization(&fl, t, liquid_start, vapor_start);
+        if fields[7] == "-" {
             let value = result.unwrap();
             let out: f64 = fields[6].parse().unwrap();
             let got = [value.dh, value.ds, value.dp_dt][index(out)];
@@ -38,6 +31,13 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
                 (got.to_f64() - expected).abs() <= bound,
                 "{line}: got {}, bound {bound:e}",
                 got.to_f64()
+            );
+        } else {
+            errors += 1;
+            assert!(
+                matches!(result, Err(Error::InvalidInput { .. })),
+                "expected {} for {line}",
+                fields[7]
             );
         }
         rows += 1;
