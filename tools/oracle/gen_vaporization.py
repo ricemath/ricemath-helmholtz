@@ -10,14 +10,19 @@ import argparse
 import importlib.util
 import pathlib
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from types import ModuleType
 
-import mpmath as mp
-import numpy as np
-import scipy
+try:
+    import mpmath as mp
+    import numpy as np
+    import scipy
+except ImportError as exc:
+    raise SystemExit(
+        "fixture generation requires the oracle environment with mpmath, numpy and scipy"
+    ) from exc
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -45,7 +50,7 @@ K = 256
 
 def fmt(value: object) -> str:
     """Format one reference value as a round-trippable decimal."""
-    return f"{float(value):.17g}"
+    return f"{float(cast(float | str, value)):.17g}"
 
 
 def main() -> None:
