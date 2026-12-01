@@ -35,6 +35,7 @@ use crate::density::density_pt;
 use crate::error::{Error, check_positive};
 use crate::float::Float;
 use crate::fluid::{Fluid, Phase};
+use crate::saturation_p::{SaturationP, saturation_p};
 use crate::state::{State, state};
 
 /// The phase label of a `(p, T)` flash.
@@ -148,12 +149,7 @@ fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Resu
 }
 
 // Try distinct stable branches on a bounded temperature grid as Newton starts.
-fn coexistence<T: Float>(
-    fluid: &Fluid<'_, T>,
-    p: T,
-    lo: T,
-    hi: T,
-) -> Option<crate::saturation_p::SaturationP<T>> {
+fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<SaturationP<T>> {
     if p >= fluid.p_crit || lo >= fluid.t_crit {
         return None;
     }
@@ -169,7 +165,7 @@ fn coexistence<T: Float>(
         if l - v <= T::from_f64(1024.0) * T::EPSILON * l {
             continue;
         }
-        if let Ok(sat) = crate::saturation_p::saturation_p(fluid, p, t, l, v) {
+        if let Ok(sat) = saturation_p(fluid, p, t, l, v) {
             if sat.t >= lo
                 && sat.t <= hi
                 && sat.rho_l <= fluid.rho_max
@@ -184,7 +180,7 @@ fn coexistence<T: Float>(
 
 fn mixture<T: Float>(
     fluid: &Fluid<'_, T>,
-    sat: crate::saturation_p::SaturationP<T>,
+    sat: SaturationP<T>,
     target: T,
     entropy: bool,
 ) -> Result<Option<PxFlash<T>>, Error> {
