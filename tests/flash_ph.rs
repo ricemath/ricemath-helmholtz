@@ -2,27 +2,24 @@
 mod common;
 use common::fluid_data;
 use ricemath_helmholtz::flash::{flash_ph, flash_ps};
-use ricemath_helmholtz::{Phase, density::density_pt, state::state};
+use ricemath_helmholtz::state::state;
 /// Given a supercritical state, when either flash runs, then it returns its temperature.
 #[test]
 fn single_phase_round_trip() {
-    let data = fluid_data::<f64>(1.0);
-    let f = data.fluid();
-    let (p, t) = (1.5 * f.p_crit, 1.2 * f.t_crit);
-    let rho = density_pt(&f, p, t, Phase::Stable).unwrap();
-    let st = state(&f, t, rho).unwrap();
-    for r in [
-        flash_ph(&f, p, st.h, 0.7 * t, 1.3 * t),
-        flash_ps(&f, p, st.s, 0.7 * t, 1.3 * t),
-    ] {
-        let r = r.unwrap();
-        assert!((r.t - t).abs() < 1e-10 * t);
-        assert!(r.quality.is_none());
-    }
     let counts = common::replay::<f64, _>("flash_pt", |a| {
         let d = fluid_data::<f64>(a[0]);
         let f = d.fluid();
         let r = ricemath_helmholtz::flash::flash_pt(&f, a[1], a[2])?;
+        if a[1] > f.p_crit {
+            let (lo, hi) = (0.7 * a[2], 1.3 * a[2]);
+            for px in [
+                flash_ph(&f, a[1], r.state.h, lo, hi),
+                flash_ps(&f, a[1], r.state.s, lo, hi),
+            ] {
+                let px = px.unwrap();
+                assert!((px.t - a[2]).abs() < 1e-10 * a[2] && px.quality.is_none());
+            }
+        }
         let ph = if a[2] > f.t_crit && a[1] > f.p_crit {
             2.0
         } else {
@@ -82,9 +79,8 @@ fn coexistence_endpoints_and_interior() {
     for code in [1.0, 2.0] {
         let data = fluid_data::<f64>(code);
         let f = data.fluid();
-        let rows = common::rows::<f64>();
-        let row = rows
-            .iter()
+        let row = common::rows::<f64>()
+            .into_iter()
             .find(|r| {
                 r.function == "saturation_t"
                     && r.args[0].to_bits() == code.to_bits()

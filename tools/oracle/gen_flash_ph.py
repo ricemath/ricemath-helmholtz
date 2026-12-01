@@ -1,5 +1,4 @@
 """Generate PH/PS references without calling the crate; run with --date YYYY-MM-DD."""
-import argparse
 import importlib
 import sys
 from pathlib import Path
@@ -92,11 +91,8 @@ def pressure_rows(code: int, fl: dict, ratio: str) -> list:
                     mirror=lambda m, a=args, j=j, k=k: mirror(
                         fl, a, j, sats["f64" if m.f == np.float64 else "f32"], m)[k]))
     return rows
-def main() -> None:
-    """Write only the new data files, using the shared bound calculation."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+if __name__ == "__main__":
+    date = sys.argv[sys.argv.index("--date")+1]
     mp.mp.dps = 60
     rows = []
     for code, fl in G.fluids().items():
@@ -118,5 +114,3 @@ def main() -> None:
         header[2] = "# O: 60-digit pressure/property or coexistence findroot; a6: T, rho, q"
         header[4] = header[4].replace("tools/oracle/mirror.py", "tools/oracle/gen_flash_ph.py")
         G.write(folder / f"flash_ph{suffix}.tsv", header + body)
-if __name__ == "__main__":
-    main()

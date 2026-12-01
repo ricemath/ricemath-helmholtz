@@ -146,7 +146,6 @@ fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Resu
     let st = state(fluid, t, rho)?;
     Ok(if entropy { st.s } else { st.h })
 }
-// Try distinct stable branches on a bounded temperature grid as Newton starts.
 fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<SaturationP<T>> {
     if p >= fluid.p_crit || lo >= fluid.t_crit {
         return None;
@@ -262,12 +261,10 @@ fn flash_px<T: Float>(
     })
 }
 /// Flash at pressure `p` and molar enthalpy `h`, within `[t_lo, t_hi]`.
-/// Coexistence is solved first; otherwise stable-density temperature bisection is used.
 /// Checks the fluid, positive finite `p`, finite `h`, and `0 < t_lo < t_hi`.
 ///
 /// # Errors
-/// Invalid inputs name the first argument; no bracket gives [`Error::NoValue`].
-/// Density, state and convergence errors propagate.
+/// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
 pub fn flash_ph<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -278,12 +275,10 @@ pub fn flash_ph<T: Float>(
     flash_px(fluid, p, h, t_lo, t_hi, false)
 }
 /// Flash at pressure `p` and molar entropy `s`, within `[t_lo, t_hi]`.
-/// Coexistence quality uses entropy; otherwise stable-density bisection is used.
 /// Checks the fluid, positive finite `p`, finite `s`, and `0 < t_lo < t_hi`.
 ///
 /// # Errors
-/// Invalid inputs name the first argument; no bracket gives [`Error::NoValue`].
-/// Density, state and convergence errors propagate.
+/// Invalid inputs, missing brackets, or failed density/state/convergence checks return errors.
 pub fn flash_ps<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
