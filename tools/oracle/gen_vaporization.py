@@ -51,7 +51,7 @@ def main() -> None:
         f"# generator: tools/oracle/gen_vaporization.py 1.0; date {args.date}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}; "
         f"numpy {np.__version__}; scipy {scipy.__version__}\n"
-        "# bound: |y - o| <= k eps scale; k=256, scale=max(1, |o|); "
+        "# bound: |y - o| <= k eps scale; scale=|o| plus propagated solver density noise; k=256; "
         "route O mpmath findroot; route S mpmath.diff; route X scipy fsolve (rho columns)\n"
         + COLUMNS
         + "\n"
