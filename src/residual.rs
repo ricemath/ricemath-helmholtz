@@ -217,6 +217,15 @@ fn nonanalytic_one<T: Float>(
 /// Input rules (in this order): the term rules of [`PowerTerm`]; `delta` finite and at least 0;
 /// `tau` finite and greater than 0. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use for this term kind alone and plain dimensionless partial derivatives.
+/// Use [`alphar`] to include every residual term kind instead when needed.
+/// Supply finite dimensionless `delta = rho / rho_red >= 0`, `tau = t_red / T > 0`.
+/// Zero density gives the virial limit; do not substitute temperature for `tau`.
+/// Power terms need finite `n, t`, `1 <= d <= 64`, `l <= 64`,
+/// and finite `gamma > 0` when `l > 0` (unused when `l = 0`).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (the field name of the first bad term, or `delta`, `tau`);
@@ -225,7 +234,7 @@ fn nonanalytic_one<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{PowerTerm, residual::power_terms};
+/// use ricemath_helmholtz::{PowerTerm, power_terms};
 /// let terms = [PowerTerm { n: 2.0_f64, d: 2, t: 1.0, l: 0, gamma: 0.0 }];
 /// let r = power_terms(&terms, 0.5, 2.0).unwrap(); // 2 delta^2 tau
 /// assert_eq!(r.a, 1.0);
@@ -233,6 +242,10 @@ fn nonanalytic_one<T: Float>(
 /// assert_eq!(r.a_dd, 8.0);
 /// assert_eq!(r.a_tt, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`gauss_terms`] evaluates bell-shaped terms; [`alphar`] sums all term kinds.
 pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
     check_power_terms(terms)?;
     check_point(delta, tau)?;
@@ -249,6 +262,15 @@ pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result
 /// Input rules (in this order): the term rules of [`GaussTerm`]; `delta` finite and at least
 /// 0; `tau` finite and greater than 0. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use for this term kind alone and plain dimensionless partial derivatives.
+/// Use [`alphar`] to include every residual term kind instead when needed.
+/// Supply finite dimensionless `delta = rho / rho_red >= 0`, `tau = t_red / T > 0`.
+/// Zero density gives the virial limit; do not substitute temperature for `tau`.
+/// Gaussian terms need finite fields, `1 <= d <= 64`, and `eta, beta >= 0`.
+/// For very small bell tails, prefer `f64`: some `f32` reference rows underflow.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (the field name of the first bad term, or `delta`, `tau`);
@@ -257,12 +279,16 @@ pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{GaussTerm, residual::gauss_terms};
+/// use ricemath_helmholtz::{GaussTerm, gauss_terms};
 /// let terms = [GaussTerm { n: 1.0_f64, d: 1, t: 0.0, eta: 1.0, beta: 1.0, gamma: 1.0, epsilon: 1.0 }];
 /// let r = gauss_terms(&terms, 1.0, 1.0).unwrap(); // at the center of the bell
 /// assert_eq!(r.a, 1.0);
 /// assert_eq!(r.a_t, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`power_terms`] evaluates polynomial/exponential terms; [`alphar`] sums all kinds.
 pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
     check_gauss_terms(terms)?;
     check_point(delta, tau)?;
@@ -279,6 +305,15 @@ pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result
 /// Input rules (in this order): the term rules of [`NonAnalyticTerm`]; `delta` finite and at
 /// least 0; `tau` finite and greater than 0. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use for this term kind alone and plain dimensionless partial derivatives.
+/// Use [`alphar`] to include every residual term kind instead when needed.
+/// Supply finite dimensionless `delta = rho / rho_red >= 0`, `tau = t_red / T > 0`.
+/// Zero density gives the virial limit; do not substitute temperature for `tau`.
+/// Terms need finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and `A,B,C,D > 0`.
+/// Avoid `delta = tau = 1` (`Delta = 0`); prefer `f64` for small tails lost in `f32`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (the field name of the first bad term, or `delta`, `tau`);
@@ -288,7 +323,7 @@ pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{NonAnalyticTerm, residual::nonanalytic_terms};
+/// use ricemath_helmholtz::{NonAnalyticTerm, nonanalytic_terms};
 /// let terms = [NonAnalyticTerm {
 ///     n: -0.01_f64, a: 3.5, b: 0.9, beta: 0.3, big_a: 0.3, big_b: 0.2, big_c: 30.0, big_d: 600.0,
 /// }];
@@ -296,6 +331,10 @@ pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result
 /// let r = nonanalytic_terms(&terms, 0.0, 1.0).unwrap();
 /// assert_eq!(r.a, 0.0); // the factor delta
 /// ```
+///
+/// # See also
+///
+/// [`gauss_terms`] evaluates smooth bell terms; [`alphar`] sums all term kinds.
 pub fn nonanalytic_terms<T: Float>(
     terms: &[NonAnalyticTerm<T>],
     delta: T,
@@ -315,19 +354,34 @@ pub fn nonanalytic_terms<T: Float>(
 /// Input rules (in this order): [`Residual::check`]; `delta` finite and at least 0; `tau`
 /// finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for the complete residual part and plain dimensionless partial derivatives.
+/// Use [`crate::state`] for dimensional thermodynamic properties instead when needed.
+/// Supply finite dimensionless `delta = rho / rho_red >= 0`, `tau = t_red / T > 0`.
+/// Zero density gives the virial limit; do not substitute temperature for `tau`.
+/// Coefficients must pass [`Residual::check`]. With non-analytic terms, avoid
+/// `delta = tau = 1`; prefer `f64` for small tails lost in `f32`.
+///
 /// # Errors
 ///
-/// As [`power_terms`], [`gauss_terms`] and [`nonanalytic_terms`].
+/// [`Error::InvalidInput`] for a coefficient outside [`Residual::check`] rules,
+/// non-finite or negative `delta`, or non-finite or non-positive `tau`.
+/// [`Error::NoValue`] for non-finite results or `Delta = 0` in a non-analytic term.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{PowerTerm, Residual, residual::alphar};
+/// use ricemath_helmholtz::{PowerTerm, Residual, alphar};
 /// let power = [PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 }];
 /// let res = Residual { power: &power, gauss: &[], nonanalytic: &[] };
 /// // the second virial coefficient times rho_red is alphar_delta at delta = 0
 /// assert_eq!(alphar(&res, 0.0, 2.0).unwrap().a_d, -2.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::alpha0`] supplies the ideal contribution; [`crate::state`] gives SI properties.
 pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error> {
     res.check()?;
     check_point(delta, tau)?;

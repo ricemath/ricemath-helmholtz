@@ -30,6 +30,14 @@ use crate::fluid::{Derivs, Ideal};
 /// Input rules (checked in this order): [`Ideal::check`]; `delta` and `tau` finite and
 /// greater than 0. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use for the dimensionless ideal Helmholtz part and plain partial derivatives.
+/// Use [`crate::alphar`] for the residual part or [`crate::state`] for SI properties.
+/// Supply dimensionless, finite `delta = rho / rho_red > 0` and `tau = t_red / T > 0`;
+/// [`Ideal::check`] validates coefficients (finite, with Planck-Einstein `theta > 0`).
+/// Do not pass temperature as `tau`; unlike the residual part, `delta = 0` is invalid.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a bad field of `ideal` or a bad `delta` or `tau`;
@@ -38,13 +46,18 @@ use crate::fluid::{Derivs, Ideal};
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Ideal, ideal::alpha0};
+/// use ricemath_helmholtz::{Ideal, alpha0};
 /// let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
 /// let d = alpha0(&ideal, 1.0, 1.0).unwrap();
 /// assert_eq!(d.a, 0.0); // ln 1 + 2.5 ln 1
 /// assert_eq!(d.a_t, 2.5);
 /// assert_eq!(d.a_dd, -1.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::alphar`] evaluates the residual contribution.
+/// [`crate::state`] combines both parts into dimensional properties.
 pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error> {
     ideal.check()?;
     check_positive("delta", delta)?;
