@@ -36,7 +36,8 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
             let bound = k * T::EPSILON.to_f64() * scale;
             assert!(
                 (got.to_f64() - expected).abs() <= bound,
-                "{line}: got {got:e}, bound {bound:e}"
+                "{line}: got {}, bound {bound:e}",
+                got.to_f64()
             );
         }
         rows += 1;
@@ -46,7 +47,7 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (32, 4));
+    assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (52, 4));
     let counts = common::replay::<f64, _>("saturation_t", |a| {
         let f = fluid_data::<f64>(a[0].to_f64());
         let fl = f.fluid();
@@ -61,7 +62,7 @@ fn replay_f64() {
 fn replay_f32() {
     assert_eq!(
         replay::<f32>(include_str!("data/vaporization_f32.tsv")),
-        (32, 4)
+        (52, 4)
     );
 }
 
