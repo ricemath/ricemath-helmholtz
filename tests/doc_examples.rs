@@ -308,7 +308,11 @@ fn readme_and_guide_links_resolve() -> Result<(), std::io::Error> {
             let target = target.split('#').next().unwrap_or_default();
             assert!(!target.contains(':'), "non-repository link: {target}");
             let resolved = path.parent().unwrap_or(root).join(target);
-            assert!(resolved.exists(), "{}: broken link {target}", path.display());
+            assert!(
+                resolved.exists(),
+                "{}: broken link {target}",
+                path.display()
+            );
             assert!(resolved.canonicalize()?.starts_with(root.canonicalize()?));
         }
     }
@@ -327,8 +331,111 @@ fn guide_index_covers_readme_tasks_and_questions() -> Result<(), std::io::Error>
         let file = task.split(')').next().unwrap_or_default();
         assert!(index.contains(&format!("]({file})")), "missing {file}");
     }
-    for question in ["enthalpy", "PT flash", "boiling point", "vapor pressure", "Boyle", "Planck-Einstein"] {
+    for question in [
+        "enthalpy",
+        "PT flash",
+        "boiling point",
+        "vapor pressure",
+        "Boyle",
+        "Planck-Einstein",
+    ] {
         assert!(index.contains(question), "missing synonym: {question}");
     }
     Ok(())
+}
+
+#[test]
+fn virial_coefficients_and_boyle_temperature_block_1() -> Result<(), ricemath_helmholtz::Error> {
+    use ricemath_helmholtz::{
+        Error, Fluid, Ideal, PowerTerm, Residual, boyle_temperature, virial_b, virial_c,
+    };
+    // Made-up coefficients, not a real fluid. B changes sign at t_red.
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [
+        term(1.0_f64, 1, 0.0),
+        term(-1.0, 1, 1.0),
+        term(1.0 / 6.0, 2, 0.0),
+    ];
+    let fluid = Fluid {
+        t_red: 300.0,
+        rho_red: 1000.0,
+        r: 8.314,
+        molar_mass: 0.03,
+        t_crit: 300.0,
+        p_crit: 831_400.0,
+        rho_crit: 1000.0,
+        rho_max: 4000.0,
+        ideal: Ideal {
+            a1: 0.0,
+            a2: 0.0,
+            c: 2.5,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power: &power,
+            gauss: &[],
+            nonanalytic: &[],
+        },
+    };
+    let b = virial_b(&fluid, 600.0)?;
+    let c = virial_c(&fluid, 600.0)?;
+    let boyle = boyle_temperature(&fluid, 150.0, 600.0)?;
+    assert!(b > 0.0 && c > 0.0);
+    assert!(virial_b(&fluid, boyle)?.abs() < 1e-12);
+    assert!(matches!(
+        boyle_temperature(&fluid, 400.0, 600.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        virial_b(&fluid, 0.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn helmholtz_energy_and_derivatives_block_1() -> Result<(), ricemath_helmholtz::Error> {
+    use ricemath_helmholtz::{Error, Ideal, PlanckEinstein, PowerTerm, Residual, alpha0, alphar};
+    // Made-up coefficients, not a real fluid. All reduced inputs are dimensionless.
+    let planck = [PlanckEinstein {
+        v: 1.0_f64,
+        theta: 2.0,
+    }];
+    let ideal = Ideal {
+        a1: 0.0,
+        a2: 0.0,
+        c: 2.5,
+        power: &[],
+        planck: &planck,
+    };
+    let power = [PowerTerm {
+        n: -1.0,
+        d: 1,
+        t: 1.0,
+        l: 0,
+        gamma: 0.0,
+    }];
+    let residual = Residual {
+        power: &power,
+        gauss: &[],
+        nonanalytic: &[],
+    };
+    let delta = 100.0 / 1000.0; // rho / rho_red, both in mol/m^3
+    let tau = 300.0 / 350.0; // t_red / T, both in K
+    let total = alpha0(&ideal, delta, tau)?.plus(alphar(&residual, delta, tau)?);
+    let molar_energy = 8.314 * 350.0 * total.a; // R T alpha, J/mol
+    assert!(molar_energy.is_finite() && total.a_dd.is_finite());
+    assert_eq!(alphar(&residual, 0.0, tau)?.a, 0.0); // zero-density limit
+    assert!(matches!(
+        alpha0(&ideal, 0.0, tau),
+        Err(Error::InvalidInput { .. })
+    ));
+    Ok::<(), Error>(())
 }

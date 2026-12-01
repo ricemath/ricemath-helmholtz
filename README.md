@@ -6,7 +6,7 @@ Fluid coefficients are caller inputs. This crate ships no water, CO2, refrigeran
 
 ## What you can compute
 
-These guide pages are planned for the next documentation rows; the links name their destinations.
+Browse the [how-to guide index](docs/guide/index.md), including “Which function do I need?”, or choose a task below.
 
 - [Compute pressure, energy and heat capacities from temperature and density](docs/guide/state-from-temperature-and-density.md).
 - [Compute density and flash from pressure and temperature](docs/guide/density-and-flash-from-pressure-and-temperature.md).
