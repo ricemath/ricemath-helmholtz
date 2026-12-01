@@ -64,14 +64,28 @@ def main() -> None:
         for ratio in ("0.5", "0.6", "0.7", "0.8", "0.9", "0.95", "0.99", "0.995"):
             t = F.f32(fl["t_crit"] * mp.mpf(ratio))
             with mp.workdps(60):
-                vals, _ = F.saturation_o(fl, t)
+                vals, noise = F.saturation_o(fl, t)
                 rl, rv = vals[1], vals[2]
+                _, nl, nv = noise
                 rl0, rv0 = F.f32(rl + (rl - rv) / 20), F.f32(rv * (1 - (rl - rv) / rl / 10))
                 l = F.state_o(fl, t, rl)
                 v = F.state_o(fl, t, rv)
                 dh, ds = v[3] - l[3], v[4] - l[4]
                 dp = dh / (t * (1 / rv - 1 / rl))
                 props = (dh, ds, dp)
+                # Propagate the saturation solver's density noise through each property.
+                # The ideal density terms cancel in dh and ds; derivatives are evaluated
+                # independently from the route O Helmholtz formulas.
+                h_l = mp.diff(lambda rho: F.state_o(fl, t, rho)[3], rl)
+                h_v = mp.diff(lambda rho: F.state_o(fl, t, rho)[3], rv)
+                s_l = mp.diff(lambda rho: F.state_o(fl, t, rho)[4], rl)
+                s_v = mp.diff(lambda rho: F.state_o(fl, t, rho)[4], rv)
+                dh_noise = abs(h_l) * nl + abs(h_v) * nv
+                ds_noise = abs(s_l) * nl + abs(s_v) * nv
+                volume = t * (1 / rv - 1 / rl)
+                volume_noise = t * (nv / (rv * rv) + nl / (rl * rl))
+                dp_noise = dh_noise / abs(volume) + abs(dh) * volume_noise / (volume * volume)
+                scales = tuple(max(1.0, abs(x) + n) for x, n in zip(props, (dh_noise, ds_noise, dp_noise)))
             with mp.workdps(110):
                 # Central difference of the saturation pressure (mp.diff returned 0 here).
                 step = mp.mpf("1e-8") * t
@@ -80,8 +94,7 @@ def main() -> None:
                 ) / (2 * step)
                 if abs(slope - dp) > mp.mpf("1e-12") * max(1, abs(dp)):
                     raise RuntimeError(f"route S dp_dt mismatch: diff {slope} clapeyron {dp}")
-            for out, value in enumerate(props):
-                scale = max(1.0, abs(float(value)))
+            for out, (value, scale) in enumerate(zip(props, scales)):
                 prefix = f"vaporization\t{code}\t{ratio}\t{fmt(t)}\t{fmt(rl0)}\t{fmt(rv0)}\t{out}"
                 lines.append(f"{prefix}\t-\t{fmt(value)}\t{fmt(scale)}\t{K}\t-\n")
         # Error rows: a non-positive temperature is an invalid input.
