@@ -22,6 +22,16 @@
 //! coefficients are borrowed slices. All transcendental math goes through `libm`, so results
 //! are the same bits on every platform.
 //!
+//! Given the crate, these functions and result types are available at the crate root:
+//!
+//! ```
+//! use ricemath_helmholtz::{
+//!     alpha0, alphar, state, State, density_pt, saturation_t, Saturation,
+//!     saturation_p, SaturationP, ancillary_pressure, virial_b, boyle_temperature,
+//!     flash_pt, PtFlash, FlashPhase,
+//! };
+//! ```
+//!
 //! ```
 //! use ricemath_helmholtz::{PowerTerm, Residual, residual::alphar};
 //! // a made-up two-term residual part (no real fluid)
