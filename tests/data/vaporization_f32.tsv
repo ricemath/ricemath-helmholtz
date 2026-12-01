@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_vaporization.py 1.0; date 2026-12-01; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# bound: |y - o| <= k eps scale; k=256, scale=max(1, |o|); route O mpmath findroot; route S mpmath.diff; route X scipy fsolve (rho columns)
+# bound: |y - o| <= k eps scale; scale=|o| plus propagated solver density noise; k=256; route O mpmath findroot; route S mpmath.diff; route X scipy fsolve (rho columns)
 function	fluid	t_ratio	t	rho_l0	rho_v0	out	error	o	scale	k	x
 vaporization	1	0.5	202.22665405273438	10859.751953125	12.384559631347656	0	-	19754.716004206948	52706.525319761844	256	-
 vaporization	1	0.5	202.22665405273438	10859.751953125	12.384559631347656	1	-	97.686015212690691	789.85861774501393	256	-

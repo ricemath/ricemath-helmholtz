@@ -47,7 +47,10 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (52, 4));
+    assert_eq!(
+        replay::<f64>(include_str!("data/vaporization.tsv")),
+        (52, 4)
+    );
     let counts = common::replay::<f64, _>("saturation_t", |a| {
         let f = fluid_data::<f64>(a[0].to_f64());
         let fl = f.fluid();
