@@ -103,3 +103,188 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_helmholtz::Error> {
     assert!(point.w > 0.0); // m/s
     Ok::<(), Error>(())
 }
+
+#[test]
+fn density_and_flash_from_pressure_and_temperature_block_1() -> Result<(), ricemath_helmholtz::Error>
+{
+    use ricemath_helmholtz::{
+        Error, Fluid, Ideal, Phase, PowerTerm, Residual, density_pt, flash_pt,
+    };
+    // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+    let fluid = Fluid {
+        t_red: 300.0,
+        rho_red: 1000.0,
+        r: 8.314,
+        molar_mass: 0.03,
+        t_crit: 300.0,
+        p_crit: 831_400.0,
+        rho_crit: 1000.0,
+        rho_max: 4000.0,
+        ideal: Ideal {
+            a1: 0.0,
+            a2: 0.0,
+            c: 2.5,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power: &power,
+            gauss: &[],
+            nonanalytic: &[],
+        },
+    };
+    let rho = density_pt(&fluid, 100_000.0, 350.0, Phase::Vapor)?;
+    let flash = flash_pt(&fluid, 100_000.0, 350.0)?;
+    println!("rho = {rho} mol/m^3, phase = {:?}", flash.phase);
+    println!("h = {} J/mol", flash.state.h);
+    assert!((flash.state.p - 100_000.0).abs() < 1e-6 && rho > 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn saturation_from_temperature_or_pressure_block_1() -> Result<(), ricemath_helmholtz::Error> {
+    use ricemath_helmholtz::{
+        Error, Fluid, Ideal, PowerTerm, Residual, saturation_p, saturation_t,
+    };
+    // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+    let fluid = Fluid {
+        t_red: 300.0,
+        rho_red: 1000.0,
+        r: 8.314,
+        molar_mass: 0.03,
+        t_crit: 300.0,
+        p_crit: 831_400.0,
+        rho_crit: 1000.0,
+        rho_max: 4000.0,
+        ideal: Ideal {
+            a1: 0.0,
+            a2: 0.0,
+            c: 2.5,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power: &power,
+            gauss: &[],
+            nonanalytic: &[],
+        },
+    };
+    let at_t = saturation_t(&fluid, 270.0, 1900.0, 300.0)?;
+    println!(
+        "p = {} Pa, liquid {}, vapor {} mol/m^3",
+        at_t.p, at_t.rho_l, at_t.rho_v
+    );
+    let at_p = saturation_p(&fluid, 249_420.0, 240.0, 2500.0, 150.0)?;
+    println!("T = {} K after {} steps", at_p.t, at_p.iterations);
+    assert!(at_t.rho_l > at_t.rho_v && at_p.t < fluid.t_crit);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn state_from_temperature_and_density_block_1() -> Result<(), ricemath_helmholtz::Error> {
+    use ricemath_helmholtz::{Error, Fluid, Ideal, PowerTerm, Residual, state};
+    // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
+    let term = |n, d, t| PowerTerm {
+        n,
+        d,
+        t,
+        l: 0,
+        gamma: 0.0,
+    };
+    let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+    let fluid = Fluid {
+        t_red: 300.0,
+        rho_red: 1000.0,
+        r: 8.314,
+        molar_mass: 0.03,
+        t_crit: 300.0,
+        p_crit: 831_400.0,
+        rho_crit: 1000.0,
+        rho_max: 4000.0,
+        ideal: Ideal {
+            a1: 0.0,
+            a2: 0.0,
+            c: 2.5,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power: &power,
+            gauss: &[],
+            nonanalytic: &[],
+        },
+    };
+    let s = state(&fluid, 350.0, 100.0)?;
+    println!("p = {} Pa, Z = {}, h = {} J/mol", s.p, s.z, s.h);
+    println!("cv = {}, cp = {} J/(mol K), w = {} m/s", s.cv, s.cp, s.w);
+    assert!(s.p > 0.0 && s.cp > s.cv && s.w > 0.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn vapor_pressure_and_saturated_densities_block_1() -> Result<(), ricemath_helmholtz::Error> {
+    use ricemath_helmholtz::{
+        AncillaryTerm, Error, ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density,
+    };
+    // Made-up fit coefficients, not a real fluid. Tc = 300 K, pc = 831400 Pa, rhoc = 1000 mol/m^3.
+    let p_terms = [AncillaryTerm {
+        n: -4.0_f64,
+        t: 1.0,
+    }];
+    let l_terms = [AncillaryTerm { n: 2.0_f64, t: 0.5 }];
+    let v_terms = [AncillaryTerm {
+        n: -3.0_f64,
+        t: 0.5,
+    }];
+    let p = ancillary_pressure(&p_terms, 300.0, 831_400.0, 270.0)?;
+    let rho_l = ancillary_liquid_density(&l_terms, 300.0, 1000.0, 270.0)?;
+    let rho_v = ancillary_vapor_density(&v_terms, 300.0, 1000.0, 270.0)?;
+    println!("p = {p} Pa, liquid {rho_l}, vapor {rho_v} mol/m^3");
+    assert!(p < 831_400.0 && rho_l > 1000.0 && rho_v < 1000.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
+    // Given the guide pages, then each has the listed sections and each Rust block is a test here.
+    let squash = |text: &str| text.replace(|c: char| c.is_whitespace() || c == ',', "");
+    let tests = squash(include_str!("doc_examples.rs"));
+    let mut pages = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/guide"))? {
+        let page = std::fs::read_to_string(entry?.path())?;
+        pages += 1;
+        assert!(page.lines().count() <= 70);
+        for heading in [
+            "## Run the calculation",
+            "## Inputs, units and ranges",
+            "## Handle the errors",
+            "## Check the accuracy",
+            "## Avoid these pitfalls",
+            "## Related",
+        ] {
+            assert!(page.contains(heading), "missing {heading}");
+        }
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split("```").next().unwrap_or_default();
+            assert!(tests.contains(&squash(body)), "untested block: {body}");
+        }
+    }
+    assert_eq!(pages, 4);
+    Ok(())
+}
