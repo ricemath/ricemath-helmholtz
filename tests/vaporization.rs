@@ -1,6 +1,8 @@
+//! Replay vaporization fixture rows and check the Clapeyron identities.
 mod common;
 
 use common::{fluid_data, index};
+use common::replay as fixture_replay;
 use ricemath_helmholtz::saturation::vaporization;
 use ricemath_helmholtz::{Error, Float};
 
@@ -35,11 +37,23 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 #[test]
 fn replay_f64() {
     assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (48, 0));
+    assert_eq!(fixture_replay::<f64, _>("vaporization", |a| {
+        let f = fluid_data::<f64>(a[0].to_f64());
+        let fl = f.fluid();
+        let v = vaporization(&fl, a[1], a[2], a[3])?;
+        Ok([v.dh, v.ds, v.dp_dt][index(a[4].to_f64())])
+    }).counts(), (48, 0, 48));
 }
 
 #[test]
 fn replay_f32() {
     assert_eq!(replay::<f32>(include_str!("data/vaporization_f32.tsv")), (48, 0));
+    assert_eq!(fixture_replay::<f32, _>("vaporization", |a| {
+        let f = fluid_data::<f32>(a[0].to_f64());
+        let fl = f.fluid();
+        let v = vaporization(&fl, a[1], a[2], a[3])?;
+        Ok([v.dh, v.ds, v.dp_dt][index(a[4].to_f64())])
+    }).counts(), (48, 0, 48));
 }
 
 #[test]
