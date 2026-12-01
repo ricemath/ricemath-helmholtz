@@ -47,7 +47,7 @@ def data(fl: dict, t: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf]:
     """Return O B, dB/dT, cp0, and propagated term scale."""
     tau = fl["t_red"] / t
     r, _ = F.alphar_o(fl, mp.mpf(0), tau)
-    i = F.alpha0_o(fl["ideal"], mp.mpf(1), tau)
+    i, _ = F.alpha0_o(fl["ideal"], mp.mpf(1), tau)
     b = r[1] / fl["rho_red"]
     db = -(tau / t) * r[4] / fl["rho_red"]
     cp = fl["r"] * (1 - tau**2 * i[5])
