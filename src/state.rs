@@ -98,13 +98,35 @@ impl<T: Float> State<T> {
     /// The thirteen fields in fixture order: `p, z, u, h, s, a, g, cv, cp, w,
     /// dp_drho, dp_dt, ln_phi`. Values are copied without checks or arithmetic.
     ///
+    /// # Usage
+    ///
+    /// Use it to loop over all properties or to compare them by position; for one property,
+    /// read the named field. The input is the [`State`] itself, in molar SI units (the field
+    /// docs give them), as `f32` or `f64`. A common mistake is to count the output from 1:
+    /// index 0 is `p` and index 12 is `ln_phi`.
+    ///
     /// # Errors
     ///
     /// This conversion cannot fail and accepts every stored value.
     ///
     /// # Examples
     ///
-    /// See [`state`], which converts the result for a made-up fluid to an array.
+    /// ```
+    /// use ricemath_helmholtz::State;
+    /// // made-up values 0, 1, ..., 12, to show the order
+    /// let s = State {
+    ///     p: 0.0_f64, z: 1.0, u: 2.0, h: 3.0, s: 4.0, a: 5.0, g: 6.0,
+    ///     cv: 7.0, cp: 8.0, w: 9.0, dp_drho: 10.0, dp_dt: 11.0, ln_phi: 12.0,
+    /// };
+    /// let v = s.to_array();
+    /// assert_eq!(v, [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`state`]: computes the [`State`] that this method converts.
+    /// - [`Derivs::to_array`](crate::Derivs::to_array): the same for the six derivatives of
+    ///   a Helmholtz part.
     #[must_use]
     pub fn to_array(self) -> [T; 13] {
         [
@@ -131,16 +153,31 @@ impl<T: Float> State<T> {
 /// `ln_phi = alphar + x1 - ln_1p(x1)`. Checks [`Fluid::check`] first, then finite,
 /// positive `t` and `rho`, in that order.
 ///
+/// # Usage
+///
+/// Use it when you know temperature and density. From `(p, T)`, use [`density_pt`](crate::density_pt())
+/// or [`flash_pt`](crate::flash_pt()); on the saturation curve, use [`saturation_t`](crate::saturation_t()).
+/// Inputs: `t` in K and molar density `rho` in mol/m^3, both finite and greater than 0.
+/// The fixtures cover `T / Tc` 0.5 to 3 and `rho / rho_c` 1e-4 to 2.5, in `f32` and `f64`.
+/// Common mistakes: a temperature in °C, or a mass density in kg/m^3 as `rho` (divide it by
+/// `molar_mass` first). A two-phase `(t, rho)` is not detected: a metastable point still
+/// gives values.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad fluid field or argument;
-/// [`Error::NoValue`] reports unavailable derivatives, nonpositive `dpr`, `z` or `w^2`,
-/// or any nonfinite output.
+/// - [`Error::InvalidInput`]: a bad field of `fluid` (named); `t` or `rho` not finite or
+///   not greater than 0; or `delta = rho / rho_red` or `tau = t_red / t` leaves the range
+///   of the type (named `delta` or `tau`).
+/// - [`Error::NoValue`]: the state is mechanically unstable (`dp/drho <= 0`), `p <= 0` or
+///   `w^2 <= 0`; a derivative has no finite value (for example `delta = 1` and `tau = 1`
+///   exactly with a non-analytic term); or a property is not finite in the type.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, state::state};
+/// use ricemath_helmholtz::state;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// // a made-up fluid (no real fluid)
 /// let terms = [PowerTerm { n: 0.05_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
 /// let fluid = Fluid {
 ///     t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.03,
@@ -152,6 +189,14 @@ impl<T: Float> State<T> {
 /// assert!(s.cp > s.cv && s.cp - s.cv < 2.0 * fluid.r);
 /// assert!(s.to_array().iter().all(|v| v.is_finite()));
 /// ```
+///
+/// # See also
+///
+/// - [`density_pt`](crate::density_pt()): the inverse in density, `rho` from `(p, T)`.
+/// - [`flash_pt`](crate::flash_pt()): from `(p, T)`, also finds the phase.
+/// - [`saturation_t`](crate::saturation_t()): the two phases in equilibrium at `T`.
+/// - [`alphar`](crate::alphar()): only the residual Helmholtz derivatives that this uses.
+/// - [`State::to_array`]: the thirteen properties as an array.
 pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error> {
     fluid.check()?;
     check_positive("t", t)?;
