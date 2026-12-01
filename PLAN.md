@@ -1,9 +1,7 @@
 # PLAN: ricemath-helmholtz
 
-Status: seeded. The seed holds the shared API (the fluid data types, the float trait, the error type), the
-ideal-gas part and the residual part of the reduced Helmholtz energy with their derivatives (complete, with
-tests), the oracle fixtures of every planned function, the specs, the stubs and the gate. The SkyBuild factory
-writes the other modules row by row (section "Rows"). Nothing is published; the crate has `publish = false`.
+Status: all rows of release 0.1 are done. The owner publishes the first release. Nothing is published;
+the crate keeps `publish = false`.
 
 Plan row: THERMO-3 (`ricemathplan/domains/thermo-thermo-chem.md`): "Generic multiparameter Helmholtz EOS
 engine (pure fluids): state from (T,rho), flash (p,T), (p,h), (p,s), saturation, ancillaries; fluid files from
@@ -137,7 +135,28 @@ and stored rounded to f32.
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+Largest route O errors from `docs/validation-report.json`, in units of `eps * scale` as defined above.
+These are measurements on made-up coefficient sets, not real-fluid accuracy claims. The report's `k`
+is the largest fixture tolerance factor for each function and precision; each row uses its own bound.
+
+| Function | f64 worst | f32 worst | k (f64) | k (f32) |
+|---|---:|---:|---:|---:|
+| `alpha0` | 1.636e+00 | 1.078e+00 | 1.600e+01 | 1.600e+01 |
+| `power_terms` | 1.898e+00 | 1.464e+00 | 1.600e+01 | 1.600e+01 |
+| `gauss_terms` | 4.924e+00 | 1.127e+01 | 3.200e+01 | 6.400e+01 |
+| `nonanalytic_terms` | 3.178e+01 | 2.514e+01 | 1.280e+02 | 2.560e+02 |
+| `alphar` | 2.138e+00 | 1.309e+00 | 1.600e+01 | 1.600e+01 |
+| `state` | 2.233e+01 | 3.144e+01 | 1.280e+02 | 2.560e+02 |
+| `density_pt` | 4.389e-01 | 3.864e-01 | 1.600e+01 | 1.600e+01 |
+| `saturation_t` | 2.749e-01 | 3.192e-01 | 1.600e+01 | 1.600e+01 |
+| `saturation_p` | 1.788e-01 | 1.507e-01 | 1.600e+01 | 1.600e+01 |
+| `ancillary_pressure` | 6.702e-01 | 6.916e-01 | 1.600e+01 | 1.600e+01 |
+| `ancillary_liquid_density` | 6.853e-01 | 6.205e-01 | 1.600e+01 | 1.600e+01 |
+| `ancillary_vapor_density` | 8.200e-01 | 4.960e-01 | 1.600e+01 | 1.600e+01 |
+| `virial_b` | 3.368e-01 | 5.028e-01 | 1.600e+01 | 1.600e+01 |
+| `virial_c` | 7.024e-01 | 9.414e-01 | 1.600e+01 | 1.600e+01 |
+| `boyle_temperature` | 0.000e+00 | 4.032e-01 | 1.600e+01 | 1.600e+01 |
+| `flash_pt` | 2.411e+00 | 1.827e+00 | 1.600e+01 | 1.600e+01 |
 
 ## Fixture rule for the rows
 
