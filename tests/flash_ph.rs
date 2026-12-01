@@ -88,7 +88,13 @@ fn coexistence_endpoints_and_interior() {
         let rows = common::rows::<f64>();
         let row = rows
             .iter()
-            .find(|r| r.function == "saturation_t" && r.args[0] == code && r.error.is_none())
+            .find(|r| {
+                r.function == "saturation_t"
+                    && r.args[0] == code
+                    && r.args[1] > 0.6 * f.t_crit
+                    && r.args[1] < 0.9 * f.t_crit
+                    && r.error.is_none()
+            })
             .unwrap();
         let t = row.args[1];
         let sat =

@@ -1,14 +1,11 @@
 """Generate PH/PS references without calling the crate; run with --date YYYY-MM-DD."""
-
 import argparse
 import importlib.util
 import sys
 from pathlib import Path
-
 import mpmath as mp
 import numpy as np
 from scipy.optimize import brentq
-
 HERE = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("gen_fixtures", HERE / "gen_fixtures.py")
 assert SPEC is not None
@@ -17,8 +14,6 @@ G = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = G
 SPEC.loader.exec_module(G)
 F = G.F
-
-
 def sat_start(fl: dict, p: object, lo: object, hi: object, m: object) -> list | None:
     """Mirror the bounded search for a nontrivial coexistence solution."""
     if p >= m.c(fl["p_crit"]):
@@ -32,8 +27,6 @@ def sat_start(fl: dict, p: object, lo: object, hi: object, m: object) -> list | 
         if s is not None and lo <= s[0] <= hi and s[1]-s[2] > 1024*m.eps*s[1]:
             return s
     return None
-
-
 def mirror(fl: dict, args: list, j: int, sat: list | None, m: object) -> list:
     """Mirror quality or stable-density bisection in the requested precision."""
     _, p, target, lo, hi = [m.c(a) for a in args]
@@ -55,8 +48,6 @@ def mirror(fl: dict, args: list, j: int, sat: list | None, m: object) -> list:
         else:
             hi = t
     return [t, rho]
-
-
 def pressure_rows(code: int, fl: dict, ratio: str) -> list:
     """Ten single-phase temperatures and three qualities per subcritical pressure."""
     p, lo, hi = [F.f32(x) for x in
@@ -103,8 +94,6 @@ def pressure_rows(code: int, fl: dict, ratio: str) -> list:
                     mirror=lambda m, a=args, j=j, k=k: mirror(
                         fl, a, j, sats["f64" if m.f == np.float64 else "f32"], m)[k]))
     return rows
-
-
 def main() -> None:
     """Write only the new data files, using the shared bound calculation."""
     ap = argparse.ArgumentParser()
@@ -133,7 +122,5 @@ def main() -> None:
         header[2] = "# O: 60-digit pressure/property or coexistence findroot; a6: T, rho, q"
         header[4] = header[4].replace("tools/oracle/mirror.py", "tools/oracle/gen_flash_ph.py")
         G.write(folder / f"flash_ph{suffix}.tsv", header + body)
-
-
 if __name__ == "__main__":
     main()
