@@ -5,3 +5,4 @@ Record numerical or environment limitations as they arise.
 The first Rust test failed on missing PH/PS imports; implementing coexistence discovery and stable-temperature bisection next.
 The initial single-phase round trip passes; generating independent O/X values and float-mirror bounds, then extending quality and invalid-input coverage.
 Added reference replay, coexistence endpoint/interior tests, and the PH/PS spec. The oracle generator is running; lint checks are next.
+Library clippy and the new Python generator lint pass. Independent density scans dominate oracle runtime; waiting for generated rows before the full focused replay.

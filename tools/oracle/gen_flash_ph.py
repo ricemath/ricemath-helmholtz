@@ -69,7 +69,8 @@ def pressure_rows(code: int, fl: dict, ratio: str) -> list:
     states = []
     for i in range(10):
         t = F.f32(fl["t_crit"]*(mp.mpf("0.7")+mp.mpf("0.6")*i/9))
-        rho = F.density_o(fl, p, t, 2)[0]
+        start = G.TYPES["f64"].density(fl, float(p), float(t), 2)
+        rho = mp.findroot(lambda rr, t=t: F.pressure_parts(fl, t, rr)[0]-p, start)
         states.append((t, rho, None))
     if exact:
         states += [(exact[0], None, mp.mpf(q)) for q in ("0.1", "0.5", "0.9")]
