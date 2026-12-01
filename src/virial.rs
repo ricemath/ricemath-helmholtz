@@ -195,3 +195,26 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
     }
     Ok(mid)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::finite_value;
+    use crate::error::Error;
+    use crate::float::Float;
+
+    /// Overflow and NaN are not a coefficient. No fixture row hits this branch.
+    #[test]
+    fn a_non_finite_coefficient_is_no_value() {
+        assert!(matches!(
+            finite_value(f64::MAX * 2.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            finite_value(f32::MAX * 2.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(finite_value(f64::NAN).is_err());
+        let zero = finite_value(-0.0_f64).unwrap();
+        assert!(Float::abs(zero) <= Float::ZERO);
+    }
+}
