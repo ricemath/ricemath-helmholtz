@@ -357,7 +357,7 @@ pub fn nonanalytic_terms<T: Float>(
 /// # Usage
 ///
 /// Use for the complete residual part and plain dimensionless partial derivatives.
-/// Use [`crate::state`] for dimensional thermodynamic properties instead when needed.
+/// Use [`crate::state()`] for dimensional thermodynamic properties instead when needed.
 /// Supply finite dimensionless `delta = rho / rho_red >= 0`, `tau = t_red / T > 0`.
 /// Zero density gives the virial limit; do not substitute temperature for `tau`.
 /// Coefficients must pass [`Residual::check`]. With non-analytic terms, avoid
@@ -381,7 +381,7 @@ pub fn nonanalytic_terms<T: Float>(
 ///
 /// # See also
 ///
-/// [`crate::alpha0`] supplies the ideal contribution; [`crate::state`] gives SI properties.
+/// [`crate::alpha0`] supplies the ideal contribution; [`crate::state()`] gives SI properties.
 pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error> {
     res.check()?;
     check_point(delta, tau)?;

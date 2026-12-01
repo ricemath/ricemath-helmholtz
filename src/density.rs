@@ -123,7 +123,7 @@ fn branch<T: Float>(fluid: &Fluid<'_, T>, p: T, rt: T, tau: T, rho0: T) -> Optio
 /// # See also
 ///
 /// [`crate::flash_pt`] returns the stable density and full state.
-/// [`crate::state`] evaluates properties when temperature and density are known.
+/// [`crate::state()`] evaluates properties when temperature and density are known.
 pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error> {
     fluid.check()?;
     check_positive("p", p)?;

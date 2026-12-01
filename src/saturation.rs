@@ -110,7 +110,7 @@ fn equilibrium<T: Float>(
 /// # Usage
 ///
 /// Use for EOS coexistence pressure (Pa) and liquid/vapor densities (mol/m^3).
-/// Use [`crate::saturation_p`] when pressure, rather than temperature, is known.
+/// Use [`crate::saturation_p()`] when pressure, rather than temperature, is known.
 /// Fluid data must pass [`Fluid::check`]; finite temperature satisfies `0 < t < t_crit` K.
 /// Supply finite starts `0 < rho_v0 < rho_l0` in mol/m^3, close to coexistence.
 /// Ancillary fits or a previous solution can supply starts; equal starts are invalid.
@@ -145,7 +145,7 @@ fn equilibrium<T: Float>(
 ///
 /// # See also
 ///
-/// [`crate::saturation_p`] solves at fixed pressure.
+/// [`crate::saturation_p()`] solves at fixed pressure.
 /// [`crate::ancillary_liquid_density`] and [`crate::ancillary_vapor_density`] give fitted starts.
 pub fn saturation_t<T: Float>(
     fluid: &Fluid<'_, T>,
