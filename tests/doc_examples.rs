@@ -1,4 +1,4 @@
-//! Executable README examples and checks of the documentation acceptance criteria.
+//! Executable README and guide examples and checks of the documentation acceptance criteria.
 
 #[test]
 fn readme_sections_and_root_function_index() {
@@ -267,7 +267,11 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
     let tests = squash(include_str!("doc_examples.rs"));
     let mut pages = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/guide"))? {
-        let page = std::fs::read_to_string(entry?.path())?;
+        let path = entry?.path();
+        if path.file_name().is_some_and(|name| name == "index.md") {
+            continue;
+        }
+        let page = std::fs::read_to_string(path)?;
         pages += 1;
         assert!(page.lines().count() <= 70);
         for heading in [
@@ -285,6 +289,46 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
             assert!(tests.contains(&squash(body)), "untested block: {body}");
         }
     }
-    assert_eq!(pages, 4);
+    assert_eq!(pages, 6);
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), std::io::Error> {
+    // Given README and guides, when following each Markdown link, then its repository target exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        paths.push(entry?.path());
+    }
+    for path in paths {
+        let text = std::fs::read_to_string(&path)?;
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap_or_default();
+            let target = target.split('#').next().unwrap_or_default();
+            assert!(!target.contains(':'), "non-repository link: {target}");
+            let resolved = path.parent().unwrap_or(root).join(target);
+            assert!(resolved.exists(), "{}: broken link {target}", path.display());
+            assert!(resolved.canonicalize()?.starts_with(root.canonicalize()?));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_questions() -> Result<(), std::io::Error> {
+    // Given README task groups, when using the index, then every group and its synonyms have a destination.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    assert!(index.contains("## What you can compute"));
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    for task in readme.split("](docs/guide/").skip(1) {
+        let file = task.split(')').next().unwrap_or_default();
+        assert!(index.contains(&format!("]({file})")), "missing {file}");
+    }
+    for question in ["enthalpy", "PT flash", "boiling point", "vapor pressure", "Boyle", "Planck-Einstein"] {
+        assert!(index.contains(question), "missing synonym: {question}");
+    }
     Ok(())
 }
