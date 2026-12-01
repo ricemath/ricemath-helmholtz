@@ -18,16 +18,16 @@ fn replay<T: Float>(text: &str) -> usize {
         let fluid = fluid_data::<T>(row[1].parse().unwrap());
         let fluid = fluid.fluid();
         let t = T::from_f64(row[2].parse().unwrap());
-        if row[0] == "jt_inversion" {
+        if row[0] == "joule_thomson_inversion_zero_density" {
             let inversion = joule_thomson_inversion_zero_density(
                 &fluid,
                 T::from_f64(100.0),
                 T::from_f64(4000.0),
             )
             .unwrap();
-            let expected = row[3].parse::<f64>().unwrap();
-            let scale = row[4].parse::<f64>().unwrap();
-            let k = row[5].parse::<f64>().unwrap();
+            let expected = row[9].parse::<f64>().unwrap();
+            let scale = row[10].parse::<f64>().unwrap();
+            let k = row[11].parse::<f64>().unwrap();
             assert!((inversion.to_f64() - expected).abs() <= k * T::EPSILON.to_f64() * scale);
             count += 1;
             continue;

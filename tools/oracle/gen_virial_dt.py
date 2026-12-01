@@ -132,7 +132,7 @@ def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
             continue
         rows.append(
             (
-                "jt_inversion",
+                "joule_thomson_inversion_zero_density",
                 [float(code), 100.0, 4000.0],
                 float(bracket),
                 float(abs(bracket)),
