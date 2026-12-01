@@ -54,17 +54,29 @@ fn replay_file<T: Float>(text: &str) -> (usize, usize) {
 
 #[test]
 fn replay_f64() {
-    assert!(common::replay::<f64, _>("state", |a| {
-        let f = fluid_data::<f64>(a[0].to_f64());
-        let s = ricemath_helmholtz::state::state(&f.fluid(), a[1], a[2])?;
-        Ok(s.p)
-    }).counts().0 > 0);
-    assert_eq!(replay_file::<f64>(include_str!("data/state_derived.tsv")).1, 3);
+    assert!(
+        common::replay::<f64, _>("state", |a| {
+            let f = fluid_data::<f64>(a[0].to_f64());
+            Ok(
+                ricemath_helmholtz::state::state(&f.fluid(), a[1], a[2])?.to_array()
+                    [index(a[3].to_f64())],
+            )
+        })
+        .counts()
+        .0 > 0
+    );
+    assert_eq!(
+        replay_file::<f64>(include_str!("data/state_derived.tsv")).1,
+        3
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_file::<f32>(include_str!("data/state_derived_f32.tsv")).1, 3);
+    assert_eq!(
+        replay_file::<f32>(include_str!("data/state_derived_f32.tsv")).1,
+        3
+    );
 }
 
 #[test]
