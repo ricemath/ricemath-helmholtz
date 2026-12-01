@@ -9,19 +9,29 @@ import platform
 import sys
 from datetime import date as date_type
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
 import scipy
 
+if TYPE_CHECKING:
+    from types import ModuleType
+
+
+class GeneratorError(RuntimeError):
+    """Raised when oracle fixture validation fails."""
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+
+
 def load_module(name: str) -> ModuleType:
     """Load an oracle module from this directory."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load {name}")
+        raise GeneratorError(name)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -36,7 +46,7 @@ X = load_module("routex")
 def data(fl: dict, t: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf]:
     """Return O B, dB/dT, cp0, and propagated term scale."""
     tau = fl["t_red"] / t
-    r, rs = F.alphar_o(fl, mp.mpf(0), tau)
+    r, _ = F.alphar_o(fl, mp.mpf(0), tau)
     i = F.alpha0_o(fl["ideal"], mp.mpf(1), tau)
     b = r[1] / fl["rho_red"]
     db = -(tau / t) * r[4] / fl["rho_red"]
@@ -48,13 +58,19 @@ def data(fl: dict, t: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf]:
 def route_s(fl: dict, t: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     """Independent derivative route using mpmath.diff of B(T)."""
     with mp.workdps(F.DPS_S):
-        bfun = lambda x: F.virial_s(fl, x)[0]
+        def bfun(x: mp.mpf) -> mp.mpf:
+            return F.virial_s(fl, x)[0]
+
         b = bfun(t)
         return mp.diff(bfun, t), b
 
 
 def bisect(fl: dict, lo: mp.mpf, hi: mp.mpf) -> mp.mpf | None:
-    f = lambda x: x * data(fl, x)[1] - data(fl, x)[0]
+    """Bisect the zero-density JT numerator or return None when unbracketed."""
+
+    def f(x: mp.mpf) -> mp.mpf:
+        return x * data(fl, x)[1] - data(fl, x)[0]
+
     flo, fhi = f(lo), f(hi)
     if flo == 0:
         return lo
@@ -64,7 +80,7 @@ def bisect(fl: dict, lo: mp.mpf, hi: mp.mpf) -> mp.mpf | None:
         return None
     for _ in range(400):
         mid = (lo + hi) / 2
-        if mid == lo or mid == hi:
+        if mid in (lo, hi):
             return mid
         fm = f(mid)
         if fm == 0:
@@ -77,6 +93,7 @@ def bisect(fl: dict, lo: mp.mpf, hi: mp.mpf) -> mp.mpf | None:
 
 
 def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
+    """Write one precision's route fixture."""
     eps = np.finfo(typ).eps
     rows = []
     for code in (1, 2):
@@ -87,11 +104,17 @@ def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
                 t = mp.mpf(4000)
             b, db, cp, sc = data(fl, t)
             db_s, b_s = route_s(fl, t)
-            if abs(db - db_s) > mp.mpf("1e-30") * max(sc, 1):
-                raise RuntimeError(f"route S derivative mismatch {code} {t}")
+            if max(abs(db - db_s), abs(b - b_s)) > mp.mpf("1e-30") * max(sc, 1):
+                raise GeneratorError
             mu = (t * db - b) / cp
-            o_values = (("virial_b_dt", db, abs(db) + abs((t * db) / t)),
-                        ("joule_thomson_zero_density", mu, abs(mu) + (abs(t * db) + abs(b)) / abs(cp)))
+            o_values = (
+                ("virial_b_dt", db, abs(db) + abs((t * db) / t)),
+                (
+                    "joule_thomson_zero_density",
+                    mu,
+                    abs(mu) + (abs(t * db) + abs(b)) / abs(cp),
+                ),
+            )
             for function, o, scale in o_values:
                 # Route X: numpy central difference of textbook B(T) at a small step.
                 h = float(t) * 1e-5
@@ -102,27 +125,44 @@ def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
                     x = (float(t) * x - float(b)) / float(cp)
                 k = 128
                 rows.append((function, [float(code), float(t)], float(o), float(scale), k, x))
-        # inversion route O by high precision bisection; fixtures record inversion zero by bound.
     inversion = bisect(F.fluid(1), mp.mpf(100), mp.mpf(4000))
     for code, bracket in ((1, inversion), (2, bisect(F.fluid(2), mp.mpf(100), mp.mpf(4000)))):
         if bracket is None:
             continue
-        rows.append(("jt_inversion", [float(code), 100.0, 4000.0], float(bracket), float(abs(bracket)), 256, float("nan")))
+        rows.append(
+            (
+                "jt_inversion",
+                [float(code), 100.0, 4000.0],
+                float(bracket),
+                float(abs(bracket)),
+                256,
+                float("nan"),
+            )
+        )
     header = [
-        f"# generator: tools/oracle/gen_virial_dt.py 1.0; date {day}; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-        f"# type: {label}; eps={eps:.17g}; routes O formulas 60 digits, S mpmath.diff 110 digits, X numpy central difference; bound |y-o| <= k eps scale",
+        (
+            "# generator: tools/oracle/gen_virial_dt.py 1.0; date "
+            f"{day}; python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
+        ),
+        (
+            f"# type: {label}; eps={eps:.17g}; routes O formulas 60 digits, "
+            "S mpmath.diff 110 digits, X numpy central difference; bound |y-o| <= k eps scale"
+        ),
         "# columns: function a1 a2 a3 a4 a5 a6 a7 error o scale k x mono group",
         "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup",
     ]
     for function, args, o, scale, k, x in rows:
         xstr = "-" if not math.isfinite(x) else repr(x)
         fields = [repr(v) for v in args] + ["-"] * (7 - len(args))
-        header.append("\t".join([function, *fields, "-", f"{o:.17g}", f"{scale:.17g}", str(k), xstr, "-", "-"]))
+        columns = [function, *fields, "-", f"{o:.17g}", f"{scale:.17g}", str(k), xstr, "-", "-"]
+        header.append("\t".join(columns))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(header) + "\n", encoding="utf-8")
 
 
 def main() -> int:
+    """Generate f64 and f32 fixtures."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     day = date_type.fromisoformat(parser.parse_args().date).isoformat()
