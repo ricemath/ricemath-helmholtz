@@ -88,16 +88,25 @@ pub struct PtFlash<T> {
 /// `state(fluid, t, rho)`, then the label of [`FlashPhase`]. Input rules, checked in order:
 /// [`Fluid::check`], then finite, positive `p` and `t`. No two-phase state is formed.
 ///
+/// # Usage
+///
+/// Use for stable single-phase properties at finite `p > 0` Pa and `t > 0` K.
+/// Fluid data must pass [`Fluid::check`]; the density search ends at `rho_max`.
+/// Use [`density_pt`] if only density is needed, or [`state`] for known molar density.
+/// On the saturation line this returns the vapor root, not a two-phase mixture.
+/// Use kelvin and pascals; the returned density is mol/m^3, not kg/m^3.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid fluid field, `p`, or `t`.
-/// [`Error::NoValue`] and the other errors of [`density_pt`] and [`state`] pass on.
+/// [`Error::NoValue`] reports no density root, non-finite evaluations or properties,
+/// or a mechanically unstable state (`dp/drho <= 0`).
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
-/// use ricemath_helmholtz::flash::{FlashPhase, flash_pt};
+/// use ricemath_helmholtz::{FlashPhase, flash_pt};
 /// // A made-up repulsive fluid: p = rho R T (1 + 0.1 delta).
 /// let power = [PowerTerm { n: 0.1_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
 /// let fluid = Fluid {
@@ -111,6 +120,12 @@ pub struct PtFlash<T> {
 /// assert!(r.rho > 0.9 && r.rho < 1.0);
 /// assert!((r.state.p - 10.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`density_pt`] also permits explicit liquid or vapor branch selection.
+/// [`state`] starts from temperature and molar density.
+/// [`crate::saturation_t`] computes both coexisting phases.
 pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>, Error> {
     fluid.check()?;
     check_positive("p", p)?;

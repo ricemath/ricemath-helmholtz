@@ -77,15 +77,25 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// greater than 0. The value is the limit of [`alphar`] at `delta = 0`. The method is in
 /// the module doc.
 ///
+/// # Usage
+///
+/// Use it for the first density correction to the ideal gas, `z = 1 + B rho + ...`. For a
+/// finite density, use [`state`](crate::state()); for the next term, [`virial_c`].
+/// Input: `t` in K, finite and greater than 0 (fixtures: 100 K to 4000 K), `f32` or `f64`.
+/// The result is molar, in m^3/mol, and is often negative.
+/// Common mistakes: a temperature in °C, or reading the result as cm^3/mol or m^3/kg.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad field of `fluid` or a bad `t` (named `t`);
-/// [`Error::NoValue`] when [`alphar`] has no finite value, or when `B` is not finite.
+/// - [`Error::InvalidInput`]: a bad field of `fluid` (named); `t` not finite or not greater
+///   than 0 (named `t`); or `t_red / t` leaves the range of the type (named `tau`).
+/// - [`Error::NoValue`]: [`alphar`] has no finite value, or `B` is not finite in the type.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::virial_b};
+/// use ricemath_helmholtz::virial_b;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
 /// // one made-up term: at delta = 0, alphar_delta = n, so B = n / rho_red = -1/8
 /// let power = [PowerTerm { n: -1.0_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
 /// let fluid = Fluid {
@@ -97,6 +107,13 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// let b = virial_b(&fluid, 250.0).unwrap();
 /// assert!((b + 0.125).abs() <= 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`virial_c`]: the third virial coefficient, the next term in density.
+/// - [`boyle_temperature`]: the temperature at which `B` is 0.
+/// - [`state`](crate::state()): `z` and the other properties at a finite density.
+/// - [`alphar`]: the residual derivatives whose limit at `delta = 0` gives `B`.
 pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(coefficients(fluid, t)?.0)
 }
@@ -107,15 +124,25 @@ pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// greater than 0. The value is the second derivative limit of [`alphar`] at `delta = 0`.
 /// The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use it with [`virial_b`] for the second density correction, `z = 1 + B rho + C rho^2`.
+/// The series is for low density; at a finite density, use [`state`](crate::state()).
+/// Input: `t` in K, finite and greater than 0 (fixtures: 100 K to 4000 K), `f32` or `f64`.
+/// The result is molar, in m^6/mol^2.
+/// Common mistakes: a temperature in °C, or reading the result as cm^6/mol^2.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad field of `fluid` or a bad `t` (named `t`);
-/// [`Error::NoValue`] when [`alphar`] has no finite value, or when `C` is not finite.
+/// - [`Error::InvalidInput`]: a bad field of `fluid` (named); `t` not finite or not greater
+///   than 0 (named `t`); or `t_red / t` leaves the range of the type (named `tau`).
+/// - [`Error::NoValue`]: [`alphar`] has no finite value, or `C` is not finite in the type.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::virial_c};
+/// use ricemath_helmholtz::virial_c;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
 /// // one made-up term with d = 2: at delta = 0, alphar_delta_delta = 2 n, so C = 2/64
 /// let power = [PowerTerm { n: 1.0_f64, d: 2, t: 0.0, l: 0, gamma: 0.0 }];
 /// let fluid = Fluid {
@@ -127,6 +154,13 @@ pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// let c = virial_c(&fluid, 250.0).unwrap();
 /// assert!((c - 0.03125).abs() <= 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`virial_b`]: the second virial coefficient, the first term in density.
+/// - [`boyle_temperature`]: the temperature at which `B` (not `C`) is 0.
+/// - [`state`](crate::state()): `z` and the other properties at a finite density.
+/// - [`alphar`]: the residual derivatives whose limit at `delta = 0` gives `C`.
 pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(coefficients(fluid, t)?.1)
 }
@@ -138,15 +172,28 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// zero of `B` at an end or at `m` returns that temperature. The same sign at both ends is
 /// [`Error::NoValue`]. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use it to find where a gas is closest to ideal at low density (`B = 0`). For `B` at a
+/// known temperature, use [`virial_b`].
+/// Inputs: `t_lo` and `t_hi` in K, finite, with `0 < t_lo < t_hi`; `f32` or `f64`.
+/// The interval must bracket the root: `B` needs opposite signs at the two ends (or a zero
+/// at an end). With two roots inside, the signs can agree and the call fails.
+/// Common mistakes: limits in °C, or `t_lo` and `t_hi` swapped.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad field of `fluid`, a bad `t_lo`, or a bad `t_hi`;
-/// [`Error::NoValue`] when `B` does not change sign, or when [`virial_b`] has no finite value.
+/// - [`Error::InvalidInput`]: a bad field of `fluid` (named); `t_lo` not finite or not
+///   greater than 0; `t_hi` not finite or not greater than `t_lo`; or `t_red / T` leaves
+///   the range of the type (named `tau`).
+/// - [`Error::NoValue`]: `B` does not change sign on the interval, or [`virial_b`] has no
+///   finite value at a temperature that the search evaluates.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::boyle_temperature};
+/// use ricemath_helmholtz::boyle_temperature;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
 /// // made-up terms: B is 0 when tau = 1/2, so T = 2 t_red = 200 K
 /// let power = [
 ///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
@@ -161,6 +208,12 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// let t = boyle_temperature(&fluid, 100.0, 300.0).unwrap();
 /// assert!((t - 200.0).abs() <= 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`virial_b`]: the function whose root this finds.
+/// - [`virial_c`]: the third virial coefficient, which can be non-zero at this temperature.
+/// - [`state`](crate::state()): `z` at a finite density and this temperature.
 pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t_lo", t_lo)?;
