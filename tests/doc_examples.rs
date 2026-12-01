@@ -341,6 +341,13 @@ fn virial_coefficients_and_boyle_temperature_block_1() -> Result<(), ricemath_he
             l: 0,
             gamma: 0.0,
         },
+        PowerTerm {
+            n: 1.0 / 6.0,
+            d: 2,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        },
     ];
     let fluid = Fluid {
         t_red: 300.0,
