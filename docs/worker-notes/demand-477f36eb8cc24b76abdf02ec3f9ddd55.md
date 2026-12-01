@@ -15,3 +15,5 @@ Fixed a strict float comparison in test selection; the gate is rerunning with fi
 All default-feature Rust tests pass, including the PH/PS replay in 16 seconds. The gate is completing its no_std and documentation checks.
 Default and no_std PH/PS tests pass. Final review checks the row file set and generated data before hand-in.
 Consolidated single-phase round trips into the required PT fixture replay; behavior and coverage remain, while trimming the row size. Revalidating the final files.
+Final row code, tests, spec, and generator total 400 added lines excluding generated TSV data and this required progress journal. Full validation remains green through the repeated PH/PS tests.
+Finished: generated f64/f32 reference rows, input errors, single-phase round trips, and coexistence endpoint/interior tests pass; the complete project gate ends GATE GREEN. No push or publish performed.
