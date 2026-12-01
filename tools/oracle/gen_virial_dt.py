@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import math
 import platform
 import sys
 from datetime import date as date_type
 from pathlib import Path
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -15,9 +17,19 @@ import scipy
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-sys.path.insert(0, str(HERE))
-import formulas as F  # noqa: E402
-import routex as X  # noqa: E402
+def load_module(name: str) -> ModuleType:
+    """Load an oracle module from this directory."""
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {name}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+F = load_module("formulas")
+X = load_module("routex")
 
 
 def data(fl: dict, t: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf, mp.mpf]:
@@ -88,22 +100,23 @@ def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
                 if function == "joule_thomson_zero_density":
                     x = (float(t) * x - float(b)) / float(cp)
                 k = 128
-                rows.append((function, code, t, float(o), float(scale), k, x))
+                rows.append((function, [float(code), float(t)], float(o), float(scale), k, x))
         # inversion route O by high precision bisection; fixtures record inversion zero by bound.
     inversion = bisect(F.fluid(1), mp.mpf(100), mp.mpf(4000))
     for code, bracket in ((1, inversion), (2, bisect(F.fluid(2), mp.mpf(100), mp.mpf(4000)))):
         if bracket is None:
             continue
-        rows.append(("jt_inversion", code, bracket, float(bracket), float(abs(bracket)), 256, float("nan")))
+        rows.append(("jt_inversion", [float(code), 100.0, 4000.0], float(bracket), float(abs(bracket)), 256, float("nan")))
     header = [
         f"# generator: tools/oracle/gen_virial_dt.py 1.0; date {day}; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
         f"# type: {label}; eps={eps:.17g}; routes O formulas 60 digits, S mpmath.diff 110 digits, X numpy central difference; bound |y-o| <= k eps scale",
-        "# columns: function fluid t o scale k x",
-        "function\tfluid\tt\to\tscale\tk\tx",
+        "# columns: function a1 a2 a3 a4 a5 a6 a7 error o scale k x mono group",
+        "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup",
     ]
-    for function, code, t, o, scale, k, x in rows:
+    for function, args, o, scale, k, x in rows:
         xstr = "-" if not math.isfinite(x) else repr(x)
-        header.append(f"{function}\t{code}\t{float(t):.17g}\t{o:.17g}\t{scale:.17g}\t{k}\t{xstr}")
+        fields = [repr(v) for v in args] + ["-"] * (7 - len(args))
+        header.append("\t".join([function, *fields, "-", f"{o:.17g}", f"{scale:.17g}", str(k), xstr, "-", "-"]))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(header) + "\n", encoding="utf-8")
 
