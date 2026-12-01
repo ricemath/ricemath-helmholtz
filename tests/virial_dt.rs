@@ -3,8 +3,7 @@ mod common;
 
 use common::fluid_data;
 use ricemath_helmholtz::virial::{
-    boyle_temperature, joule_thomson_inversion_zero_density, joule_thomson_zero_density,
-    virial_b, virial_b_dt,
+    joule_thomson_inversion_zero_density, joule_thomson_zero_density, virial_b, virial_b_dt,
 };
 use ricemath_helmholtz::{Error, Float};
 
@@ -37,8 +36,8 @@ fn replay<T: Float>(text: &str) -> usize {
 
 #[test]
 fn oracle_replay_f64_and_f32() {
-    assert_eq!(replay::<f64>(F64_ROWS), 56);
-    assert_eq!(replay::<f32>(F32_ROWS), 56);
+    assert_eq!(replay::<f64>(F64_ROWS), 60);
+    assert_eq!(replay::<f32>(F32_ROWS), 60);
     let old = common::replay::<f64, _>("virial_b", |a| {
         let data = fluid_data::<f64>(a[0].to_f64());
         virial_b(&data.fluid(), a[1])
@@ -53,7 +52,9 @@ fn derivative_matches_central_difference_and_inversion_zeroes_mu() {
         let fluid = data.fluid();
         for t in [300.0, 1000.0, 3000.0] {
             let h = 1e-5 * t;
-            let difference = (virial_b(&fluid, t + h).unwrap() - virial_b(&fluid, t - h).unwrap()) / (2.0 * h);
+            let difference =
+                (virial_b(&fluid, t + h).unwrap() - virial_b(&fluid, t - h).unwrap())
+                    / (2.0 * h);
             let derivative = virial_b_dt(&fluid, t).unwrap();
             assert!((difference - derivative).abs() <= 1e-8 * derivative.abs().max(1e-12));
         }
@@ -66,5 +67,4 @@ fn derivative_matches_central_difference_and_inversion_zeroes_mu() {
         joule_thomson_inversion_zero_density(&fluid, 100.0, 200.0),
         Err(Error::NoValue { .. })
     ));
-    let _ = boyle_temperature(&fluid, 100.0, 4000.0);
 }
