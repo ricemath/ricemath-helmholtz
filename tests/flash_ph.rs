@@ -19,25 +19,20 @@ fn single_phase_round_trip() {
         assert!((r.t - t).abs() < 1e-10 * t);
         assert!(r.quality.is_none());
     }
-    assert_eq!(
-        common::replay::<f64, _>("flash_pt", |a| {
-            let d = fluid_data::<f64>(a[0]);
-            let f = d.fluid();
-            let r = ricemath_helmholtz::flash::flash_pt(&f, a[1], a[2])?;
-            let ph = if a[2] > f.t_crit && a[1] > f.p_crit {
-                2.0
-            } else {
-                f64::from(r.rho <= f.rho_crit)
-            };
-            Ok([r.rho, ph]
-                .into_iter()
-                .chain(r.state.to_array())
-                .nth(common::index(a[3]))
-                .unwrap())
-        })
-        .counts(),
-        (212, 2, 0)
-    );
+    let counts = common::replay::<f64, _>("flash_pt", |a| {
+        let d = fluid_data::<f64>(a[0]);
+        let f = d.fluid();
+        let r = ricemath_helmholtz::flash::flash_pt(&f, a[1], a[2])?;
+        let ph = if a[2] > f.t_crit && a[1] > f.p_crit {
+            2.0
+        } else {
+            f64::from(r.rho <= f.rho_crit)
+        };
+        let mut outputs = [r.rho, ph].into_iter().chain(r.state.to_array());
+        Ok(outputs.nth(common::index(a[3])).unwrap())
+    })
+    .counts();
+    assert_eq!(counts, (212, 2, 0));
 }
 fn replay<T: ricemath_helmholtz::Float>(text: &str) {
     let mut values = 0;
@@ -92,7 +87,7 @@ fn coexistence_endpoints_and_interior() {
             .iter()
             .find(|r| {
                 r.function == "saturation_t"
-                    && r.args[0] == code
+                    && r.args[0].to_bits() == code.to_bits()
                     && r.args[1] > 0.6 * f.t_crit
                     && r.error.is_none()
             })

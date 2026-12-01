@@ -1,6 +1,6 @@
 """Generate PH/PS references without calling the crate; run with --date YYYY-MM-DD."""
 import argparse
-import importlib.util
+import importlib
 import sys
 from pathlib import Path
 
@@ -9,12 +9,8 @@ import numpy as np
 from scipy.optimize import brentq
 
 HERE = Path(__file__).resolve().parent
-SPEC = importlib.util.spec_from_file_location("gen_fixtures", HERE / "gen_fixtures.py")
-assert SPEC is not None
-assert SPEC.loader is not None
-G = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = G
-SPEC.loader.exec_module(G)
+sys.path.insert(0, str(HERE))
+G = importlib.import_module("gen_fixtures")
 F = G.F
 def sat_start(fl: dict, p: object, lo: object, hi: object, m: object) -> list | None:
     """Mirror the bounded search for a nontrivial coexistence solution."""
@@ -103,10 +99,8 @@ def main() -> None:
     date = ap.parse_args().date
     mp.mp.dps = 60
     rows = []
-    print("computing fluid critical points", flush=True)
     for code, fl in G.fluids().items():
         for ratio in ("0.2", "0.5", "0.9", "1.5"):
-            print("pressure rows", code, ratio, flush=True)
             rows += pressure_rows(code, fl, ratio)
     for fn, name in (("flash_ph", "h"), ("flash_ps", "s")):
         for args, error in (([1, 0, 0, 200, 600, 0], "p"),
