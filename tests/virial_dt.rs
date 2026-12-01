@@ -32,9 +32,9 @@ fn replay<T: Float>(text: &str) -> usize {
             count += 1;
             continue;
         }
-        let expected = row[3].parse::<f64>().unwrap();
-        let scale = row[4].parse::<f64>().unwrap();
-        let k = row[5].parse::<f64>().unwrap();
+        let expected = row[9].parse::<f64>().unwrap();
+        let scale = row[10].parse::<f64>().unwrap();
+        let k = row[11].parse::<f64>().unwrap();
         let got = match function {
             "virial_b_dt" => virial_b_dt(&fluid, t),
             "joule_thomson_zero_density" => joule_thomson_zero_density(&fluid, t),
