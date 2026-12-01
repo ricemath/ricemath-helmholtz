@@ -19,6 +19,8 @@ OUT = ROOT / "tests" / "data"
 
 
 def load(name: str):
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
         raise RuntimeError(name)
