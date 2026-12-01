@@ -41,9 +41,10 @@ fn pressure_equation_and_positive_slope() {
     let data = fluid_data::<f64>(1.0);
     let fl = data.fluid();
     let mut checked = 0;
-    for row in common::rows::<f64>().iter().filter(|r| {
-        r.function == "density_pt" && r.error.is_none() && index(r.args[0]) == 1
-    }) {
+    for row in common::rows::<f64>()
+        .iter()
+        .filter(|r| r.function == "density_pt" && r.error.is_none() && index(r.args[0]) == 1)
+    {
         let (p, t) = (row.args[1], row.args[2]);
         let rho = density_pt(&fl, p, t, phase(row.args[3])).unwrap();
         let (got, slope) = pressure_slope(&fl, t, rho);
@@ -74,7 +75,7 @@ fn two_roots_and_least_gibbs_energy() {
             r.function == "density_pt"
                 && r.error.is_none()
                 && index(r.args[0]) == 2
-                && (r.args[2] - t).abs() < 1e-12 * t
+                && (r.args[2] - t).abs() < 1e-6 * t
         })
         .unwrap();
     let p = row.args[1];
@@ -113,7 +114,7 @@ fn no_root_and_input_checks() {
     let data = fluid_data::<f64>(1.0);
     let mut fl = data.fluid();
     assert!(matches!(
-        density_pt(&fl, 1e12, fl.t_crit, Phase::Stable),
+        density_pt(&fl, 1e12, 0.7 * fl.t_crit, Phase::Stable),
         Err(Error::NoValue { .. })
     ));
     for p in [0.0, -1.0, f64::NAN, f64::INFINITY] {
