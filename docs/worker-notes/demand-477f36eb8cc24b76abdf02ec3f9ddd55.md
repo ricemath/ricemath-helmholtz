@@ -7,3 +7,4 @@ The initial single-phase round trip passes; generating independent O/X values an
 Added reference replay, coexistence endpoint/interior tests, and the PH/PS spec. The oracle generator is running; lint checks are next.
 Library clippy and the new Python generator lint pass. Independent density scans dominate oracle runtime; waiting for generated rows before the full focused replay.
 Replaced repeated dense oracle scans with high-precision pressure refinement from float starts; references still use independent defining equations and never call Rust.
+The focused test and gate currently stop because generation has not written the new TSV files yet; source and generator lint are green.

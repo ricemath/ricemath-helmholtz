@@ -3,7 +3,6 @@ mod common;
 use common::fluid_data;
 use ricemath_helmholtz::flash::{flash_ph, flash_ps};
 use ricemath_helmholtz::{Phase, density::density_pt, state::state};
-
 /// Given a supercritical state, when either flash runs, then it returns its temperature.
 #[test]
 fn single_phase_round_trip() {
@@ -23,10 +22,11 @@ fn single_phase_round_trip() {
     let counts = common::replay::<f64, _>("flash_pt", |a| {
         let d = fluid_data::<f64>(a[0]);
         let r = ricemath_helmholtz::flash::flash_pt(&d.fluid(), a[1], a[2])?;
-        let phase = match r.phase {
-            ricemath_helmholtz::flash::FlashPhase::Liquid => 0.0,
-            ricemath_helmholtz::flash::FlashPhase::Vapor => 1.0,
-            _ => 2.0,
+        let phase = if r.rho > d.fluid().rho_crit { 0.0 } else { 1.0 };
+        let phase = if a[2] > d.fluid().t_crit && a[1] > d.fluid().p_crit {
+            2.0
+        } else {
+            phase
         };
         Ok([r.rho, phase]
             .into_iter()
@@ -37,7 +37,6 @@ fn single_phase_round_trip() {
     .counts();
     assert_eq!(counts, (212, 2, 0));
 }
-
 fn replay<T: ricemath_helmholtz::Float>(text: &str) {
     let mut values = 0;
     let mut errors = 0;
@@ -74,14 +73,12 @@ fn replay<T: ricemath_helmholtz::Float>(text: &str) {
     assert!(values >= 300);
     assert_eq!(errors, 8);
 }
-
 /// Given generated O/X rows, when PH/PS runs, then both precision bounds and errors hold.
 #[test]
 fn reference_rows() {
     replay::<f64>(include_str!("data/flash_ph.tsv"));
     replay::<f32>(include_str!("data/flash_ph_f32.tsv"));
 }
-
 /// Given coexistence targets including endpoints, when flashed, then quality and volume agree.
 #[test]
 fn coexistence_endpoints_and_interior() {

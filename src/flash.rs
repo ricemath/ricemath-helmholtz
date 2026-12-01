@@ -142,12 +142,10 @@ pub struct PxFlash<T> {
     /// Vapor mole fraction on coexistence, including the endpoints.
     pub quality: Option<T>,
 }
-
 fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Result<T, Error> {
     let st = state(fluid, t, rho)?;
     Ok(if entropy { st.s } else { st.h })
 }
-
 // Try distinct stable branches on a bounded temperature grid as Newton starts.
 fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<SaturationP<T>> {
     if p >= fluid.p_crit || lo >= fluid.t_crit {
@@ -177,7 +175,6 @@ fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<Sat
     }
     None
 }
-
 fn mixture<T: Float>(
     fluid: &Fluid<'_, T>,
     sat: SaturationP<T>,
@@ -204,7 +201,6 @@ fn mixture<T: Float>(
         quality: Some(q),
     }))
 }
-
 fn flash_px<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -265,7 +261,6 @@ fn flash_px<T: Float>(
         reason: "flash temperature iteration exhausted",
     })
 }
-
 /// Flash at pressure `p` and molar enthalpy `h`, within `[t_lo, t_hi]`.
 /// Coexistence is solved first; otherwise stable-density temperature bisection is used.
 /// Checks the fluid, positive finite `p`, finite `h`, and `0 < t_lo < t_hi`.
@@ -282,7 +277,6 @@ pub fn flash_ph<T: Float>(
 ) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, h, t_lo, t_hi, false)
 }
-
 /// Flash at pressure `p` and molar entropy `s`, within `[t_lo, t_hi]`.
 /// Coexistence quality uses entropy; otherwise stable-density bisection is used.
 /// Checks the fluid, positive finite `p`, finite `s`, and `0 < t_lo < t_hi`.
