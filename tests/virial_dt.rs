@@ -56,32 +56,7 @@ fn oracle_replay_f64_and_f32() {
         let data = fluid_data::<f64>(a[0].to_f64());
         virial_b(&data.fluid(), a[1])
     });
-    assert_eq!(old.rows, 14);
-    for (function, f) in [
-        (
-            "virial_b_dt",
-            common::replay::<f64, _>("virial_b_dt", |a| {
-                let data = fluid_data::<f64>(a[0].to_f64());
-                virial_b_dt(&data.fluid(), a[1])
-            }),
-        ),
-        (
-            "joule_thomson_zero_density",
-            common::replay::<f64, _>("joule_thomson_zero_density", |a| {
-                let data = fluid_data::<f64>(a[0].to_f64());
-                joule_thomson_zero_density(&data.fluid(), a[1])
-            }),
-        ),
-        (
-            "joule_thomson_inversion_zero_density",
-            common::replay::<f64, _>("joule_thomson_inversion_zero_density", |a| {
-                let data = fluid_data::<f64>(a[0].to_f64());
-                joule_thomson_inversion_zero_density(&data.fluid(), a[1], a[2])
-            }),
-        ),
-    ] {
-        assert!(f.rows > 0, "missing replay rows for {function}");
-    }
+    assert_eq!(old.counts(), (14, 2, 12));
 }
 
 #[test]

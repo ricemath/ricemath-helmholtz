@@ -106,7 +106,7 @@ def write_fixture(path: Path, typ: type, label: str, day: str) -> None:
             b, db, cp, sc = data(fl, t)
             db_s, b_s = route_s(fl, t)
             if max(abs(db - db_s), abs(b - b_s)) > mp.mpf("1e-30") * max(sc, 1):
-                raise GeneratorError(f"route S mismatch at fluid {code}, T={t}: {db} vs {db_s}; B {b} vs {b_s}")
+                raise GeneratorError
             mu = (t * db - b) / cp
             o_values = (
                 ("virial_b_dt", db, abs(db) + abs((t * db) / t)),
