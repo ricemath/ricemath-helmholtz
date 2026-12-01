@@ -7,7 +7,7 @@ functions: [vaporization]
 signatures: |
   pub fn vaporization<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, rho_v0: T) -> Result<Vaporization<T>, Error>
 summary: "the enthalpy and entropy of vaporization and the Clapeyron slope at saturation"
-fixture: vaporization.tsv vaporization
+fixture: ../data/vaporization.tsv vaporization
 formula: "call saturation_t first; compute liquid and vapor state; dh=h_v-h_l; ds=s_v-s_l; dp_dt=dh/(t (1/rho_v-1/rho_l))"
 range_note: "input rules and errors follow saturation_t; fixtures cover two test fluids and T/Tc 0.5 through 0.995"
 citations:
