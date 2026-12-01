@@ -27,7 +27,8 @@
 //! use ricemath_helmholtz::{
 //!     alpha0, alphar, state, State, density_pt, saturation_t, Saturation,
 //!     saturation_p, SaturationP, ancillary_pressure, virial_b, boyle_temperature,
-//!     flash_pt, PtFlash, FlashPhase,
+//!     flash_pt, PtFlash, FlashPhase, power_terms, gauss_terms, nonanalytic_terms,
+//!     ancillary_liquid_density, ancillary_vapor_density, virial_c,
 //! };
 //! ```
 //!
