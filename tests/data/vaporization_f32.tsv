@@ -1,0 +1,3 @@
+# generator: tools/oracle/gen_vaporization.py 1.0; date 2026-12-01; python 3.14; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# Route O mpmath at 60 digits; Route S mpmath.diff at 110 digits; Route X scipy fsolve; bound |y-o| <= k eps scale
+fluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\tx

@@ -50,9 +50,37 @@ use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
 use crate::fluid::{Fluid, Residual};
 use crate::residual::alphar;
-use crate::state::{State, state};
+use crate::state::state;
 
 /// Saturated liquid-to-vapor enthalpy and entropy changes and pressure slope.
+///
+/// Construct with [`vaporization`]. The embedded saturation state is computed first.
+/// The fields use J/mol, J/(mol K), and Pa/K, respectively.
+///
+/// # Errors
+///
+/// This type stores fields without validation. [`vaporization`] returns `NoValue` for
+/// non-finite property calculations.
+///
+/// # Examples
+///
+/// A made-up polynomial fluid:
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// use ricemath_helmholtz::saturation::vaporization;
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+///     t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let v = vaporization(&fluid, 0.9, 1.9, 0.3).unwrap();
+/// assert!(v.dh > 0.0 && v.dp_dt > 0.0);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Vaporization<T> {
     /// Saturation state used for the properties.
@@ -68,6 +96,17 @@ pub struct Vaporization<T> {
 /// Computes vaporization properties at saturation, using the saturation solver first.
 ///
 /// Input checks and errors follow [`saturation_t`]. Any non-finite property is `NoValue`.
+/// Uses `dh = h_v - h_l`, `ds = s_v - s_l`, and
+/// `dp_dt = dh / (t (1/rho_v - 1/rho_l))`.
+///
+/// # Errors
+///
+/// Returns the input or convergence errors of [`saturation_t`], state calculation errors,
+/// or `NoValue` when an output is not finite.
+///
+/// # Examples
+///
+/// See [`Vaporization`] for a made-up fluid example.
 pub fn vaporization<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
