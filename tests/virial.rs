@@ -52,7 +52,8 @@ fn dilute_limit_matches_the_virial_expansion() {
             let rho = 1e-3 * fl.rho_red;
             let delta = rho / fl.rho_red;
             let z = 1.0 + delta * alphar(&fl.residual, delta, fl.t_red / t).unwrap().a_d;
-            let series = 1.0 + virial_b(&fl, t).unwrap() * rho + virial_c(&fl, t).unwrap() * rho * rho;
+            let series =
+                1.0 + virial_b(&fl, t).unwrap() * rho + virial_c(&fl, t).unwrap() * rho * rho;
             assert!(
                 (z - series).abs() <= 1e-8,
                 "fluid {code} at {t} K: {z} vs {series}"
