@@ -50,6 +50,41 @@ use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
 use crate::fluid::{Fluid, Residual};
 use crate::residual::alphar;
+use crate::state::{State, state};
+
+/// Saturated liquid-to-vapor enthalpy and entropy changes and pressure slope.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Vaporization<T> {
+    /// Saturation state used for the properties.
+    pub sat: Saturation<T>,
+    /// Enthalpy of vaporization, in J/mol.
+    pub dh: T,
+    /// Entropy of vaporization, in J/(mol K).
+    pub ds: T,
+    /// Clapeyron slope, in Pa/K.
+    pub dp_dt: T,
+}
+
+/// Computes vaporization properties at saturation, using the saturation solver first.
+///
+/// Input checks and errors follow [`saturation_t`]. Any non-finite property is `NoValue`.
+pub fn vaporization<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho_l0: T,
+    rho_v0: T,
+) -> Result<Vaporization<T>, Error> {
+    let sat = saturation_t(fluid, t, rho_l0, rho_v0)?;
+    let l = state(fluid, t, sat.rho_l)?;
+    let v = state(fluid, t, sat.rho_v)?;
+    let dh = v.h - l.h;
+    let ds = v.s - l.s;
+    let dp_dt = dh / (t * (T::ONE / sat.rho_v - T::ONE / sat.rho_l));
+    if !(dh.is_finite() && ds.is_finite() && dp_dt.is_finite()) {
+        return Err(Error::NoValue { reason: "vaporization output is not finite" });
+    }
+    Ok(Vaporization { sat, dh, ds, dp_dt })
+}
 
 /// A saturation state with equal phase pressures and Gibbs energies.
 ///
