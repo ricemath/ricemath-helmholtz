@@ -30,9 +30,10 @@ fn replay_f32() {
 #[test]
 fn phase_equilibrium_and_iteration_bounds() {
     let mut cases = 0;
-    for row in common::rows::<f64>().iter().filter(|r| {
-        r.function == "saturation_p" && r.error.is_none() && index(r.args[5]) == 0
-    }) {
+    for row in common::rows::<f64>()
+        .iter()
+        .filter(|r| r.function == "saturation_p" && r.error.is_none() && index(r.args[5]) == 0)
+    {
         let a = &row.args;
         let data = fluid_data::<f64>(a[0]);
         let fluid = data.fluid();
@@ -63,29 +64,45 @@ fn input_checks_in_signature_order() {
     let rl = fluid.rho_crit * 2.0;
     let rv = fluid.rho_crit * 0.1;
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, fluid.p_crit] {
-        assert!(matches!(saturation_p(&fluid, bad, t, rl, rv),
-            Err(Error::InvalidInput { name: "p", .. })));
+        assert!(matches!(
+            saturation_p(&fluid, bad, t, rl, rv),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
     }
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, fluid.t_crit] {
-        assert!(matches!(saturation_p(&fluid, p, bad, rl, rv),
-            Err(Error::InvalidInput { name: "t0", .. })));
+        assert!(matches!(
+            saturation_p(&fluid, p, bad, rl, rv),
+            Err(Error::InvalidInput { name: "t0", .. })
+        ));
     }
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(saturation_p(&fluid, p, t, bad, rv),
-            Err(Error::InvalidInput { name: "rho_l0", .. })));
+        assert!(matches!(
+            saturation_p(&fluid, p, t, bad, rv),
+            Err(Error::InvalidInput { name: "rho_l0", .. })
+        ));
     }
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, rl, rl * 2.0] {
-        assert!(matches!(saturation_p(&fluid, p, t, rl, bad),
-            Err(Error::InvalidInput { name: "rho_v0", .. })));
+        assert!(matches!(
+            saturation_p(&fluid, p, t, rl, bad),
+            Err(Error::InvalidInput { name: "rho_v0", .. })
+        ));
     }
     let mut bad_fluid = fluid;
     bad_fluid.r = 0.0;
-    assert!(matches!(saturation_p(&bad_fluid, 0.0, 0.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "r", .. })));
-    assert!(matches!(saturation_p(&fluid, 0.0, 0.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "p", .. })));
-    assert!(matches!(saturation_p(&fluid, p, 0.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "t0", .. })));
-    assert!(matches!(saturation_p(&fluid, p, t, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "rho_l0", .. })));
+    assert!(matches!(
+        saturation_p(&bad_fluid, 0.0, 0.0, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+    assert!(matches!(
+        saturation_p(&fluid, 0.0, 0.0, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "p", .. })
+    ));
+    assert!(matches!(
+        saturation_p(&fluid, p, 0.0, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "t0", .. })
+    ));
+    assert!(matches!(
+        saturation_p(&fluid, p, t, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "rho_l0", .. })
+    ));
 }
