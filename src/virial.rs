@@ -161,15 +161,28 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// zero of `B` at an end or at `m` returns that temperature. The same sign at both ends is
 /// [`Error::NoValue`]. The method is in the module doc.
 ///
+/// # Usage
+///
+/// Use it to find where a gas is closest to ideal at low density (`B = 0`). For `B` at a
+/// known temperature, use [`virial_b`].
+/// Inputs: `t_lo` and `t_hi` in K, finite, with `0 < t_lo < t_hi`; `f32` or `f64`.
+/// The interval must bracket the root: `B` needs opposite signs at the two ends (or a zero
+/// at an end). With two roots inside, the signs can agree and the call fails.
+/// Common mistakes: limits in °C, or `t_lo` and `t_hi` swapped.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad field of `fluid`, a bad `t_lo`, or a bad `t_hi`;
-/// [`Error::NoValue`] when `B` does not change sign, or when [`virial_b`] has no finite value.
+/// - [`Error::InvalidInput`]: a bad field of `fluid` (named); `t_lo` not finite or not
+///   greater than 0; `t_hi` not finite or not greater than `t_lo`; or `t_red / T` leaves
+///   the range of the type (named `tau`).
+/// - [`Error::NoValue`]: `B` does not change sign on the interval, or [`virial_b`] has no
+///   finite value at a temperature that the search evaluates.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual, virial::boyle_temperature};
+/// use ricemath_helmholtz::boyle_temperature;
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
 /// // made-up terms: B is 0 when tau = 1/2, so T = 2 t_red = 200 K
 /// let power = [
 ///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
@@ -184,6 +197,12 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// let t = boyle_temperature(&fluid, 100.0, 300.0).unwrap();
 /// assert!((t - 200.0).abs() <= 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`virial_b`]: the function whose root this finds.
+/// - [`virial_c`]: the third virial coefficient, which can be non-zero at this temperature.
+/// - [`state`](crate::state()): `z` at a finite density and this temperature.
 pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t_lo", t_lo)?;
