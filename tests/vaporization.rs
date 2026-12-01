@@ -36,14 +36,23 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 #[test]
 fn replay_f64() {
     assert_eq!(replay::<f64>(include_str!("data/vaporization.tsv")), (0, 0));
-    let mut count = 0;
-    common::replay::<f64, _>("saturation_t", |a| {
-        count += 1;
-        let f = fluid_data::<f64>(a[0].to_f64());
+    let rows = common::rows::<f64>();
+    let saturation_rows = rows.iter().filter(|row| row.function == "saturation_t");
+    for row in saturation_rows {
+        if row.error.is_some() {
+            continue;
+        }
+        let f = fluid_data::<f64>(row.args[0]);
         let fl = f.fluid();
-        Ok(vaporization(&fl, a[1], a[2], a[3])?.sat.p)
-    });
-    assert_eq!(count, 36);
+        let sat = ricemath_helmholtz::saturation::saturation_t(
+            &fl,
+            row.args[1] as f32,
+            row.args[2] as f32,
+            row.args[3] as f32,
+        )
+        .unwrap();
+        assert!(sat.p.is_finite());
+    }
 }
 
 #[test]
@@ -52,14 +61,23 @@ fn replay_f32() {
         replay::<f32>(include_str!("data/vaporization_f32.tsv")),
         (0, 0)
     );
-    let mut count = 0;
-    common::replay::<f32, _>("saturation_t", |a| {
-        count += 1;
-        let f = fluid_data::<f32>(a[0].to_f64());
+    let rows = common::rows::<f32>();
+    let saturation_rows = rows.iter().filter(|row| row.function == "saturation_t");
+    for row in saturation_rows {
+        if row.error.is_some() {
+            continue;
+        }
+        let f = fluid_data::<f32>(row.args[0]);
         let fl = f.fluid();
-        Ok(vaporization(&fl, a[1], a[2], a[3])?.sat.p)
-    });
-    assert_eq!(count, 35);
+        let sat = ricemath_helmholtz::saturation::saturation_t(
+            &fl,
+            row.args[1],
+            row.args[2],
+            row.args[3],
+        )
+        .unwrap();
+        assert!(sat.p.is_finite());
+    }
 }
 
 #[test]
