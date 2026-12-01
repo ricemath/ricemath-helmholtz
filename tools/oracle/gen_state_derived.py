@@ -128,7 +128,8 @@ def rows(date: str, typename: str) -> list[str]:
         for j,(o,s) in enumerate(zip(os,ss,strict=True)):
             scale=state_scale(fl,t,rho,j,o)
             if abs(o-s)>mp.mpf("1e-30")*scale:
-                raise RuntimeError(f"route S mismatch {code} {t} {rho} {j}")
+                message = f"route S mismatch {code} {t} {rho} {j}"
+                raise RuntimeError(message)
             xs=X.state(fl,float(t),float(rho))
             x = (
                 None
@@ -136,11 +137,31 @@ def rows(date: str, typename: str) -> list[str]:
                 else derived(xs, float(t), float(rho), float(fl["molar_mass"]))[j]
             )
             mir=mirrors[code].state(fl,mirrors[code].c(t),mirrors[code].c(rho))
-            mval=None if mir is None else derived(mir,mirrors[code].c(t),mirrors[code].c(rho),mirrors[code].c(fl["molar_mass"]))[j]
+            mval = (
+                None
+                if mir is None
+                else derived(
+                    mir,
+                    mirrors[code].c(t),
+                    mirrors[code].c(rho),
+                    mirrors[code].c(fl["molar_mass"]),
+                )[j]
+            )
             records.append(([code,t,rho,j],None,o,scale,x,(mval-o)/(eps*scale)))
-    records.extend([([1,mp.mpf(0),mp.mpf(1),0],"InvalidInput:t",None,None,None,0),
-                    ([1,mp.mpf(1),mp.mpf(0),0],"InvalidInput:rho",None,None,None,0),
-                    ([1,mp.mpf("0.8")*F.fluid(1)["t_red"], F.fluid(1)["rho_red"],0],"NoValue",None,None,None,0)])
+    records.extend(
+        [
+            ([1, mp.mpf(0), mp.mpf(1), 0], "InvalidInput:t", None, None, None, 0),
+            ([1, mp.mpf(1), mp.mpf(0), 0], "InvalidInput:rho", None, None, None, 0),
+            (
+                [1, mp.mpf("0.8") * F.fluid(1)["t_red"], F.fluid(1)["rho_red"], 0],
+                "NoValue",
+                None,
+                None,
+                None,
+                0,
+            ),
+        ]
+    )
     ks = {
         j: max(
             16,
@@ -166,23 +187,53 @@ def rows(date: str, typename: str) -> list[str]:
         fields=[str(v) for v in args]+["-"]*3
         if err:
             lines.append(
-            "\t".join(
-                ["state_derived", *fields, err, "-", "-", "-", "-", "-", "-"]
-            )
+                "\t".join(
+                    ["state_derived", *fields, err, "-", "-", "-", "-", "-", "-"]
+                )
             )
         else:
-            j=int(args[3]); lines.append("\t".join(["state_derived",*fields[:7],"-",mp.nstr(o,30),mp.nstr(scale,30),str(ks[j]),"-" if x is None or abs(x-float(o))>1e-9*float(scale) else repr(float(x)),"-","-"]))
-    return [f"# generator: tools/oracle/gen_state_derived.py 1.0; date {date}; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-            f"# type: {typename}; routes O formulas at 60 digits, S mpmath.diff at 110 digits, X numpy float64; bound k eps scale",
-            "# route P: dilute limits and kappa_t/kappa_s = gamma are checked in tests/state_derived.rs",
-            COLUMNS,*lines]
+            j = int(args[3])
+            x_text = (
+                "-"
+                if x is None or abs(x - float(o)) > 1e-9 * float(scale)
+                else repr(float(x))
+            )
+            values = [
+                "state_derived",
+                *fields[:7],
+                "-",
+                mp.nstr(o, 30),
+                mp.nstr(scale, 30),
+                str(ks[j]),
+                x_text,
+                "-",
+                "-",
+            ]
+            lines.append("\t".join(values))
+    header = (
+        f"# generator: tools/oracle/gen_state_derived.py 1.0; date {date}; "
+        f"python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {scipy.__version__}"
+    )
+    return [
+        header,
+        f"# type: {typename}; routes O formulas at 60 digits, S mpmath.diff at 110 digits, "
+        "X numpy float64; bound k eps scale",
+        "# route P: dilute limits and kappa_t/kappa_s = gamma are checked in tests/state_derived.rs",
+        COLUMNS,
+        *lines,
+    ]
 
 
 def main() -> int:
-    parser=argparse.ArgumentParser(); parser.add_argument("--date",required=True); date=parser.parse_args().date
-    mp.mp.dps=F.DPS_O; OUT.mkdir(parents=True,exist_ok=True)
-    for kind,name in [("f64","state_derived.tsv"),("f32","state_derived_f32.tsv")]:
-        (OUT/name).write_text("\n".join(rows(date,kind))+"\n",encoding="utf-8")
+    """Generate the f64 and f32 derived-state fixtures."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    mp.mp.dps = F.DPS_O
+    OUT.mkdir(parents=True, exist_ok=True)
+    for kind, name in [("f64", "state_derived.tsv"), ("f32", "state_derived_f32.tsv")]:
+        (OUT / name).write_text("\n".join(rows(date, kind)) + "\n", encoding="utf-8")
     return 0
 
 
