@@ -12,3 +12,4 @@ Added generator progress messages for future runs; no fixture values were hand-w
 Both generated precision replays pass (18 seconds). Corrected the endpoint test to use existing oracle saturation starting inputs rather than an unsuccessful guessed start.
 Endpoint and interior quality tests now pass for both fluids; the selected saturation temperature must lie in the caller bracket. Running the final gate after cleanup.
 Fixed a strict float comparison in test selection; the gate is rerunning with fixture replay, lint, no_std, documentation, and report checks.
+All default-feature Rust tests pass, including the PH/PS replay in 16 seconds. The gate is completing its no_std and documentation checks.
