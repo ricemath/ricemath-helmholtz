@@ -8,3 +8,4 @@ Added reference replay, coexistence endpoint/interior tests, and the PH/PS spec.
 Library clippy and the new Python generator lint pass. Independent density scans dominate oracle runtime; waiting for generated rows before the full focused replay.
 Replaced repeated dense oracle scans with high-precision pressure refinement from float starts; references still use independent defining equations and never call Rust.
 The focused test and gate currently stop because generation has not written the new TSV files yet; source and generator lint are green.
+Added generator progress messages for future runs; no fixture values were hand-written. Continuing validation once both precision files exist.

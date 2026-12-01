@@ -112,8 +112,10 @@ def main() -> None:
     date = ap.parse_args().date
     mp.mp.dps = 60
     rows = []
+    print("computing fluid critical points", flush=True)
     for code, fl in G.fluids().items():
         for ratio in ("0.2", "0.5", "0.9", "1.5"):
+            print("pressure rows", code, ratio, flush=True)
             rows += pressure_rows(code, fl, ratio)
     for fn, name in (("flash_ph", "h"), ("flash_ps", "s")):
         for args, error in (([1, 0, 0, 200, 600, 0], "p"),
