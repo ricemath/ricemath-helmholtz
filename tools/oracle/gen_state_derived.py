@@ -7,6 +7,7 @@ import importlib.util
 import math
 import platform
 import sys
+from types import ModuleType
 from pathlib import Path
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
@@ -18,7 +19,7 @@ ROOT = HERE.parent.parent
 OUT = ROOT / "tests" / "data"
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     if str(HERE) not in sys.path:
         sys.path.insert(0, str(HERE))
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
@@ -91,7 +92,7 @@ def state_scale(fl: dict, t: mp.mpf, rho: mp.mpf, j: int, o: mp.mpf) -> mp.mpf:
 def rows(date: str, typename: str) -> list[str]:
     typ = np.float64 if typename == "f64" else np.float32
     eps = float(np.finfo(typ).eps)
-    mirrors: dict[int, M.Mirror] = {}
+    mirrors = {}
     records = []
     points = []
     for code in F.FLUID:
