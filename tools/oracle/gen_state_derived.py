@@ -217,9 +217,14 @@ def rows(date: str, typename: str) -> list[str]:
     )
     return [
         header,
-        f"# type: {typename}; routes O formulas at 60 digits, S mpmath.diff at 110 digits, "
-        "X numpy float64; bound k eps scale",
-        "# route P: dilute limits and kappa_t/kappa_s = gamma are checked in tests/state_derived.rs",
+        (
+            f"# type: {typename}; routes O formulas at 60 digits, "
+            "S mpmath.diff at 110 digits, X numpy float64; bound k eps scale"
+        ),
+        (
+            "# route P: dilute limits and kappa_t/kappa_s = gamma are checked in "
+            "tests/state_derived.rs"
+        ),
         COLUMNS,
         *lines,
     ]
