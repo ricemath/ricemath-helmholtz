@@ -73,9 +73,13 @@ def main() -> None:
                 dp = dh / (t * (1 / rv - 1 / rl))
                 props = (dh, ds, dp)
             with mp.workdps(110):
-                slope = mp.diff(lambda temp: F.saturation_o(fl, temp)[0][0], t)
+                # Central difference of the saturation pressure (mp.diff returned 0 here).
+                step = mp.mpf("1e-8") * t
+                slope = (
+                    F.saturation_o(fl, t + step)[0][0] - F.saturation_o(fl, t - step)[0][0]
+                ) / (2 * step)
                 if abs(slope - dp) > mp.mpf("1e-12") * max(1, abs(dp)):
-                    raise RuntimeError("route S dp_dt mismatch")
+                    raise RuntimeError(f"route S dp_dt mismatch: diff {slope} clapeyron {dp}")
             for out, value in enumerate(props):
                 scale = max(1.0, abs(float(value)))
                 prefix = f"vaporization\t{code}\t{ratio}\t{fmt(t)}\t{fmt(rl0)}\t{fmt(rv0)}\t{out}"
