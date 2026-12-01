@@ -31,6 +31,24 @@ pub struct Derivs<T> {
 
 impl<T: Float> Derivs<T> {
     /// All six values 0.
+    ///
+    /// # Usage
+    ///
+    /// Use as a dimensionless derivative accumulator before adding contributions.
+    /// No inputs or validation; use [`crate::alpha0`] or [`crate::alphar`] to evaluate a model.
+    /// Zero derivatives alone do not describe a complete thermodynamic state.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::Derivs;
+    /// let d = Derivs::<f64>::zero();
+    /// assert_eq!(d.to_array(), [0.0; 6]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::plus`] adds contributions; [`Self::to_array`] exposes the six fields.
     #[must_use]
     pub fn zero() -> Self {
         Self {
@@ -44,6 +62,25 @@ impl<T: Float> Derivs<T> {
     }
 
     /// The sum, field by field (`self + other`).
+    ///
+    /// # Usage
+    ///
+    /// Use to combine plain dimensionless partial derivatives at the same `(delta, tau)`.
+    /// Use [`crate::alphar`] for its prescribed residual summation order.
+    /// No finiteness checks: NaN and overflow propagate; do not mix scaled derivatives.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::{Derivs, Ideal, alpha0};
+    /// let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
+    /// let d = alpha0(&ideal, 1.0, 1.0).unwrap();
+    /// assert_eq!(Derivs::zero().plus(d).to_array(), d.to_array());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::zero`] starts an accumulator; [`crate::alphar`] sums residual term kinds.
     #[must_use]
     pub fn plus(self, other: Self) -> Self {
         Self {
@@ -58,6 +95,25 @@ impl<T: Float> Derivs<T> {
 
     /// The fields in the order of the fixture output codes: 0 `a`, 1 `a_d`, 2 `a_t`, 3 `a_dd`,
     /// 4 `a_dt`, 5 `a_tt`.
+    ///
+    /// # Usage
+    ///
+    /// Use for a fixed array of dimensionless values in documented field order.
+    /// Use named fields for individual derivatives to avoid confusing `a_dt` with `a_tt`.
+    /// No scaling or finiteness validation is performed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::{Derivs, Ideal, alpha0};
+    /// let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
+    /// let d: Derivs<f64> = alpha0(&ideal, 1.0, 1.0).unwrap();
+    /// assert_eq!(d.to_array(), [0.0, 1.0, 2.5, -1.0, 0.0, -2.5]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Self::plus`] combines derivative sets; [`crate::alpha0`] evaluates ideal derivatives.
     #[must_use]
     pub fn to_array(self) -> [T; 6] {
         [self.a, self.a_d, self.a_t, self.a_dd, self.a_dt, self.a_tt]
@@ -112,10 +168,29 @@ pub struct Ideal<'a, T> {
 impl<T: Float> Ideal<'_, T> {
     /// Checks the input rules: every value finite, every `theta > 0`.
     ///
+    /// # Usage
+    ///
+    /// Use to validate caller-supplied dimensionless ideal coefficients before evaluation.
+    /// Every field must be finite; Planck-Einstein `theta > 0`; other exponents may be negative.
+    /// Use [`Fluid::check`] for a whole fluid; [`crate::alpha0`] also checks `delta, tau`.
+    /// Passing this check does not guarantee finite derivatives at every evaluation point.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] with the name of the first bad field (`a1`, `a2`, `c`, `n`,
     /// `t`, `v`, `theta`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::Ideal;
+    /// let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
+    /// assert!(ideal.check().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Fluid::check`] validates all fluid data; [`crate::alpha0`] evaluates the ideal part.
     pub fn check(&self) -> Result<(), Error> {
         check_finite("a1", self.a1)?;
         check_finite("a2", self.a2)?;
@@ -266,10 +341,32 @@ pub(crate) fn check_nonanalytic_terms<T: Float>(terms: &[NonAnalyticTerm<T>]) ->
 impl<T: Float> Residual<'_, T> {
     /// Checks the input rules of every term (the field docs of the term types).
     ///
+    /// # Usage
+    ///
+    /// Use to validate dimensionless residual coefficients without evaluating them.
+    /// Power: finite `n,t`, `1 <= d <= 64`, `l <= 64`; finite `gamma > 0` if `l > 0`.
+    /// Gaussian: finite fields, `1 <= d <= 64`, `eta,beta >= 0`.
+    /// Non-analytic: finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, `A,B,C,D > 0`.
+    /// Use [`Fluid::check`] for a whole fluid; [`crate::alphar`] also checks `delta, tau`.
+    /// Valid coefficients can still give undefined derivatives at `delta = tau = 1`.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] with the name of the first bad field, in the order power,
     /// Gaussian, non-analytic terms.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::{PowerTerm, Residual};
+    /// let power = [PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 }];
+    /// let residual = Residual { power: &power, gauss: &[], nonanalytic: &[] };
+    /// assert!(residual.check().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Fluid::check`] validates the full fluid; [`crate::alphar`] evaluates all residual terms.
     pub fn check(&self) -> Result<(), Error> {
         check_power_terms(self.power)?;
         check_gauss_terms(self.gauss)?;
@@ -307,9 +404,37 @@ impl<T: Float> Fluid<'_, T> {
     /// Checks the input rules: the eight values finite and greater than 0, `rho_max >
     /// rho_crit`, then [`Ideal::check`] and [`Residual::check`].
     ///
+    /// # Usage
+    ///
+    /// Use to validate complete caller data before evaluating states or solving roots.
+    /// All eight constants must be finite and positive, with `rho_max > rho_crit`.
+    /// Temperatures are K, densities mol/m^3, pressure Pa, `r` J/(mol K), mass kg/mol.
+    /// [`Ideal::check`] and [`Residual::check`] define dimensionless coefficient ranges.
+    /// Use those checks for isolated coefficient sets. Do not supply mass density or g/mol.
+    /// This checks the mathematical domain, not physical accuracy or EOS validity ranges.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] with the name of the first bad field.
+    /// [`Error::InvalidInput`] names the first non-finite or non-positive constant,
+    /// `rho_max` when it is not above `rho_crit`, or an invalid ideal/residual field.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::{Fluid, Ideal, Residual};
+    /// // Synthetic ideal-gas model; constants are illustrative caller data.
+    /// let fluid = Fluid {
+    ///     t_red: 1.0_f64, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+    ///     t_crit: 1.0, p_crit: 1.0, rho_crit: 1.0, rho_max: 10.0,
+    ///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+    ///     residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+    /// };
+    /// assert!(fluid.check().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Ideal::check`] and [`Residual::check`] validate the two coefficient sets separately.
     pub fn check(&self) -> Result<(), Error> {
         check_positive("t_red", self.t_red)?;
         check_positive("rho_red", self.rho_red)?;
