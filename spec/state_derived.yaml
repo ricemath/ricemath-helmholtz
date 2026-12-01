@@ -1,0 +1,26 @@
+name: state_derived
+module: state
+status: implemented
+row: HELM-STATE-DERIVED-PROPERTIES
+functions: [state_derived]
+signatures: |
+  pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<StateDerived<T>, Error>
+summary: "derived response properties from the state at (T, rho)"
+fixture: ../data/state_derived.tsv state_derived
+formula: "kappa_t = 1/(rho dp_drho); alpha_p = dp_dt/(rho dp_drho); mu_jt = (T alpha_p - 1)/(rho cp); kappa_s = 1/(rho M w^2); gamma = cp/cv; kappa_isentropic = rho M w^2/p"
+range_note: "same input and error rules as state; any nonfinite derived result gives NoValue"
+citations:
+  - source: "No source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60 digit formulas applied to route O state values; fixture bound k eps scale"
+    test: tests/state_derived.rs
+  - route: X
+    what: "numpy float64 state forms and derived formulas"
+    test: tests/state_derived.rs
+  - route: P
+    what: "dilute ideal-gas limits and kappa_t/kappa_s = gamma"
+    test: tests/state_derived.rs
+types: [f32, f64]
