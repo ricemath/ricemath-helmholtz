@@ -106,7 +106,7 @@ fn det3<T: Float>([[a, b, c], [d, e, f], [g, h, i]]: [[T; 3]; 3]) -> T {
     a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
 }
 
-fn newton_step<T: Float>(a: Parts<T>, b: Parts<T>, p: T) -> [T; 3] {
+fn newton_step<T: Float>(a: &Parts<T>, b: &Parts<T>, p: T) -> [T; 3] {
     let [u, v, w] = [-(a.pp / p - T::ONE), -(b.pp / p - T::ONE), -(a.k - b.k)];
     let [[a, b, c], [d, e, f], [g, h, i]] = [
         [a.pt / p, a.pr / p, T::ZERO],
@@ -185,7 +185,7 @@ pub fn saturation_p<T: Float>(
     p: T,
     t0: T,
     rho_l0: T,
-    rho_v0: T,
+    vapor_start: T,
 ) -> Result<SaturationP<T>, Error> {
     fluid.check()?;
     check_positive("p", p)?;
@@ -193,13 +193,13 @@ pub fn saturation_p<T: Float>(
     check_positive("t0", t0)?;
     check_rule("t0", t0 < fluid.t_crit, "must be below t_crit")?;
     check_positive("rho_l0", rho_l0)?;
-    check_positive("rho_v0", rho_v0)?;
-    check_rule("rho_v0", rho_v0 < rho_l0, "must be below rho_l0")?;
-    let mut x = [t0, rho_l0, rho_v0];
+    check_positive("rho_v0", vapor_start)?;
+    check_rule("rho_v0", vapor_start < rho_l0, "must be below rho_l0")?;
+    let mut x = [t0, rho_l0, vapor_start];
     let mut prev = T::from_f64(f64::INFINITY);
     for iterations in 1..=100 {
         let [t, rl, rv] = x;
-        let s = newton_step(parts(fluid, t, rl)?, parts(fluid, t, rv)?, p);
+        let s = newton_step(&parts(fluid, t, rl)?, &parts(fluid, t, rv)?, p);
         let (new, e) = halve_step(x, s, fluid.t_crit)?;
         x = new;
         if e <= T::from_f64(4.0) * T::EPSILON
