@@ -24,14 +24,22 @@ fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 15, "bad fixture row: {line}");
-        if f[0] != name { continue; }
+        if f[0] != name {
+            continue;
+        }
         rows += 1;
-        let args: Vec<T> = f[1..8].iter().filter(|&&v| v != "-")
-            .map(|v| T::from_f64(f64::from_str(v).unwrap())).collect();
+        let args: Vec<T> = f[1..8]
+            .iter()
+            .filter(|&&v| v != "-")
+            .map(|v| T::from_f64(f64::from_str(v).unwrap()))
+            .collect();
         let got = one(&args).map(Float::to_f64);
         if f[8] != "-" {
             errors += 1;
-            assert!(matches!(got, Err(Error::NoValue { .. } | Error::NoConvergence { .. })));
+            assert!(matches!(
+                got,
+                Err(Error::NoValue { .. } | Error::NoConvergence { .. })
+            ));
             continue;
         }
         let y = got.unwrap();
@@ -39,11 +47,14 @@ fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
         let scale = f64::from_str(f[10]).unwrap();
         let k = f64::from_str(f[11]).unwrap();
         let eps = T::EPSILON.to_f64();
-        assert!((y-o).abs() <= k * eps * scale, "{line}: got {y:e}");
+        assert!((y - o).abs() <= k * eps * scale, "{line}: got {y:e}");
         if f[12] != "-" {
             xs += 1;
             let x = f64::from_str(f[12]).unwrap();
-            assert!((y-x).abs() <= k * eps * scale + (x-o).abs(), "route X: {line}");
+            assert!(
+                (y - x).abs() <= k * eps * scale + (x - o).abs(),
+                "route X: {line}"
+            );
         }
     }
     assert!(rows > 0, "no rows for {name}");
@@ -53,7 +64,9 @@ fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
 #[test]
 fn replay_f64() {
     let counts = replay_file::<f64>("state_derived");
-    let _ = common::replay::<f64, _>("state", |a| Ok(state_derived(&fluid_data::<f64>(a[0].to_f64()).fluid(), a[1], a[2])?.kappa_t));
+    let _ = common::replay::<f64, _>("state", |a| {
+        Ok(state_derived(&fluid_data::<f64>(a[0].to_f64()).fluid(), a[1], a[2])?.kappa_t)
+    });
     assert!(counts.0 > 0);
 }
 

@@ -115,12 +115,23 @@ impl<T: Float> StateDerived<T> {
     /// The six fields in fixture order.
     #[must_use]
     pub fn to_array(self) -> [T; 6] {
-        [self.kappa_t, self.alpha_p, self.mu_jt, self.kappa_s, self.gamma, self.kappa_isentropic]
+        [
+            self.kappa_t,
+            self.alpha_p,
+            self.mu_jt,
+            self.kappa_s,
+            self.gamma,
+            self.kappa_isentropic,
+        ]
     }
 }
 
 /// Evaluate derived state properties from the checked state at `(t, rho)`.
-pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<StateDerived<T>, Error> {
+pub fn state_derived<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho: T,
+) -> Result<StateDerived<T>, Error> {
     let s = state(fluid, t, rho)?;
     let m = fluid.molar_mass;
     let result = StateDerived {
@@ -134,7 +145,9 @@ pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<Sta
     if result.to_array().iter().all(|v| v.is_finite()) {
         Ok(result)
     } else {
-        Err(Error::NoValue { reason: "a derived state property is not finite" })
+        Err(Error::NoValue {
+            reason: "a derived state property is not finite",
+        })
     }
 }
 
