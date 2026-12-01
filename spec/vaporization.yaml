@@ -1,0 +1,30 @@
+# Spec of the saturation-line vaporization properties.
+name: vaporization
+module: saturation
+status: implemented
+row: HELM-VAPORIZATION-ENTHALPY-CLAPEYRON
+functions: [vaporization]
+signatures: |
+  pub fn vaporization<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, rho_v0: T) -> Result<Vaporization<T>, Error>
+summary: "the enthalpy and entropy of vaporization and the Clapeyron slope at saturation"
+fixture: ../data/vaporization.tsv vaporization
+formula: "call saturation_t first; compute liquid and vapor state; dh=h_v-h_l; ds=s_v-s_l; dp_dt=dh/(t (1/rho_v-1/rho_l))"
+range_note: "input rules and errors follow saturation_t; fixtures cover two test fluids and T/Tc 0.5 through 0.995"
+citations:
+  - source: "Clapeyron relation, recalled; source text not read"
+    locator: "missing"
+    read: none
+  - source: "mpmath, numpy and scipy oracle dependencies; reference values only"
+    locator: "route O, S and X values only"
+    read: none
+validation:
+  - route: O
+    what: "60 digit mpmath state differences from saturation roots; vaporization.tsv and vaporization_f32.tsv"
+    test: tests/vaporization.rs
+  - route: X
+    what: "scipy fsolve saturation roots and numpy float64 property calculations"
+    test: tests/vaporization.rs
+  - route: P
+    what: "dh=t ds and dp_dt agrees with a central difference of saturation pressure"
+    test: tests/vaporization.rs
+types: [f32, f64]

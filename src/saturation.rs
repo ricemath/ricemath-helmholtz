@@ -50,6 +50,86 @@ use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
 use crate::fluid::{Fluid, Residual};
 use crate::residual::alphar;
+use crate::state::state;
+
+/// Saturated liquid-to-vapor enthalpy and entropy changes and pressure slope.
+///
+/// Construct with [`vaporization`]. The embedded saturation state is computed first.
+/// The fields use J/mol, J/(mol K), and Pa/K, respectively.
+///
+/// # Errors
+///
+/// This type stores fields without validation. [`vaporization`] returns `NoValue` for
+/// non-finite property calculations.
+///
+/// # Examples
+///
+/// A made-up polynomial fluid:
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// use ricemath_helmholtz::saturation::vaporization;
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+///     t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let v = vaporization(&fluid, 0.9, 1.9, 0.3).unwrap();
+/// assert!(v.dh > 0.0 && v.dp_dt > 0.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Vaporization<T> {
+    /// Saturation state used for the properties.
+    pub sat: Saturation<T>,
+    /// Enthalpy of vaporization, in J/mol.
+    pub dh: T,
+    /// Entropy of vaporization, in J/(mol K).
+    pub ds: T,
+    /// Clapeyron slope, in Pa/K.
+    pub dp_dt: T,
+}
+
+/// Computes vaporization properties at saturation, using the saturation solver first.
+///
+/// Input checks and errors follow [`saturation_t`]. Any non-finite property is `NoValue`.
+/// Uses `dh = h_v - h_l`, `ds = s_v - s_l`, and
+/// `dp_dt = dh / (t (1/rho_v - 1/rho_l))`.
+///
+/// # Errors
+///
+/// Returns the input or convergence errors of [`saturation_t`], state calculation errors,
+/// or `NoValue` when an output is not finite.
+///
+/// # Examples
+///
+/// See [`Vaporization`] for a made-up fluid example.
+#[expect(
+    clippy::similar_names,
+    reason = "the public inputs follow saturation_t's required signature"
+)]
+pub fn vaporization<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho_l0: T,
+    rho_v0: T,
+) -> Result<Vaporization<T>, Error> {
+    let sat = saturation_t(fluid, t, rho_l0, rho_v0)?;
+    let l = state(fluid, t, sat.rho_l)?;
+    let v = state(fluid, t, sat.rho_v)?;
+    let dh = v.h - l.h;
+    let ds = v.s - l.s;
+    let dp_dt = dh / (t * (T::ONE / sat.rho_v - T::ONE / sat.rho_l));
+    if !(dh.is_finite() && ds.is_finite() && dp_dt.is_finite()) {
+        return Err(Error::NoValue {
+            reason: "vaporization output is not finite",
+        });
+    }
+    Ok(Vaporization { sat, dh, ds, dp_dt })
+}
 
 /// A saturation state with equal phase pressures and Gibbs energies.
 ///
@@ -165,11 +245,11 @@ pub fn saturation_t<T: Float>(
     let mut prev = T::from_f64(f64::INFINITY);
     for iterations in 1..=100 {
         let l = equilibrium(&fluid.residual, dl, tau)?;
-        let v = equilibrium(&fluid.residual, dv, tau)?;
-        let det = v.jd * l.kd - l.jd * v.kd;
-        let dk = v.k - l.k;
-        let dj = v.j - l.j;
-        let sl = (dk * v.jd - dj * v.kd) / det;
+        let vapor = equilibrium(&fluid.residual, dv, tau)?;
+        let det = vapor.jd * l.kd - l.jd * vapor.kd;
+        let dk = vapor.k - l.k;
+        let dj = vapor.j - l.j;
+        let sl = (dk * vapor.jd - dj * vapor.kd) / det;
         let sv = (dk * l.jd - dj * l.kd) / det;
         dl = dl + sl;
         dv = dv + sv;
