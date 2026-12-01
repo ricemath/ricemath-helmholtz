@@ -1,0 +1,29 @@
+# Spec of the zero-density Joule-Thomson functions.
+name: virial_dt
+module: virial
+status: implemented
+row: HELM-VIRIAL-DERIVATIVE-AND-JT-INVERSION
+functions: [virial_b_dt, joule_thomson_zero_density, joule_thomson_inversion_zero_density]
+signatures: |
+  pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn joule_thomson_inversion_zero_density<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+summary: "temperature derivative of B, zero-density Joule-Thomson coefficient, and inversion temperature"
+fixture: ../data/virial_dt.tsv virial_b_dt
+formula: "tau=t_red/t; dB/dT=-(tau/t) alphar_dt(0,tau)/rho_red; cp0=R(1-tau^2 alpha0_tt); mu=(t dB/dT-B)/cp0; inversion bisects t dB/dT-B"
+range_note: "t > 0; 0 < t_lo < t_hi; absent sign change gives NoValue"
+citations:
+  - source: "No external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formulas; route S via mpmath.diff at 110 digits"
+    test: tests/virial_dt.rs
+  - route: X
+    what: "numpy central difference of B(T)"
+    test: tests/virial_dt.rs
+  - route: P
+    what: "central difference of virial_b and zero JT coefficient at inversion temperature"
+    test: tests/virial_dt.rs
+types: [f32, f64]
