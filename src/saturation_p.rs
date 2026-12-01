@@ -222,13 +222,28 @@ pub fn saturation_p<T: Float>(
 
 #[cfg(test)]
 mod tests {
-    use super::det3;
+    use super::{det3, halve_step};
+    use crate::error::Error;
 
     #[test]
     fn determinant_with_zero_diagonal_and_singular_matrix() {
         let m = [[0.0_f64, 2.0, 3.0], [4.0, 0.0, 6.0], [7.0, 8.0, 0.0]];
-        assert_eq!(det3(m).to_bits(), 276.0_f64.to_bits());
+        assert_eq!(det3(m).to_bits(), 180.0_f64.to_bits());
         let singular = [[1.0_f32, 2.0, 3.0], [2.0, 4.0, 6.0], [3.0, 6.0, 9.0]];
         assert_eq!(det3(singular).to_bits(), 0.0_f32.to_bits());
+    }
+
+    #[test]
+    fn step_halving_preserves_the_domain() {
+        let (new, e) = halve_step([0.5_f64, 3.0, 1.0], [0.0, -3.0, 1.0], 1.0).unwrap();
+        assert_eq!(
+            new.map(f64::to_bits),
+            [0.5_f64, 2.25, 1.25].map(f64::to_bits)
+        );
+        assert_eq!(e.to_bits(), (1.0_f64 / 3.0).to_bits());
+        assert!(matches!(
+            halve_step([0.5_f32, 3.0, 1.0], [f32::NAN, 0.0, 0.0], 1.0),
+            Err(Error::NoConvergence { .. })
+        ));
     }
 }

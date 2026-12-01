@@ -87,6 +87,15 @@ fn input_checks_in_signature_order() {
             Err(Error::InvalidInput { name: "rho_v0", .. })
         ));
     }
+}
+
+/// Given several invalid inputs, when checked, then signature order takes precedence.
+#[test]
+fn first_invalid_input_is_reported() {
+    let data = fluid_data::<f64>(2.0);
+    let fluid = data.fluid();
+    let p = fluid.p_crit * 0.5;
+    let t = fluid.t_crit * 0.7;
     let mut bad_fluid = fluid;
     bad_fluid.r = 0.0;
     assert!(matches!(
