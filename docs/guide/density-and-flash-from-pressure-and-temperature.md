@@ -7,7 +7,7 @@ Both use Newton iteration; the stable root has the least Gibbs energy.
 ## Run the calculation
 
 ```rust
-use ricemath_helmholtz::{Error, Fluid, Ideal, PowerTerm, Residual, Phase, density_pt, flash_pt};
+use ricemath_helmholtz::{Error, Fluid, Ideal, Phase, PowerTerm, Residual, density_pt, flash_pt};
 // Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
 let power = [
     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
