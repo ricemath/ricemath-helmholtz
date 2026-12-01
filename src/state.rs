@@ -127,6 +127,11 @@ impl<T: Float> StateDerived<T> {
 }
 
 /// Evaluate derived state properties from the checked state at `(t, rho)`.
+///
+/// # Errors
+///
+/// Returns the input or state error from [`state`], or [`Error::NoValue`] if a derived
+/// property is not finite.
 pub fn state_derived<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
