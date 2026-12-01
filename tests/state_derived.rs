@@ -58,21 +58,21 @@ fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
         }
     }
     assert!(rows > 0, "no rows for {name}");
+    assert!(errors > 0, "no error rows for {name}");
     (rows, errors, xs)
 }
 
 #[test]
 fn replay_f64() {
     let counts = replay_file::<f64>("state_derived");
-    let _ = common::replay::<f64, _>("state", |a| {
-        Ok(state_derived(&fluid_data::<f64>(a[0].to_f64()).fluid(), a[1], a[2])?.kappa_t)
-    });
+    let _ = common::replay::<f64, _>("state_derived", one);
     assert!(counts.0 > 0);
 }
 
 #[test]
 fn replay_f32() {
     let counts = replay_file::<f32>("state_derived");
+    let _ = common::replay::<f32, _>("state_derived", one);
     assert!(counts.0 > 0);
 }
 
