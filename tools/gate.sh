@@ -49,6 +49,7 @@ step "cargo test"
 cargo test --offline --locked $J --workspace
 
 step "validation report matches committed measurements"
+cargo test --offline --locked $J --example validation_report
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
 
