@@ -149,7 +149,11 @@ def rows(date: str, typename: str) -> list[str]:
     for args,err,o,scale,x,_ in records:
         fields=[str(v) for v in args]+["-"]*3
         if err:
-            lines.append("\t".join(["state_derived",*fields,err,"-","-","-","-","-"]))
+            lines.append(
+                "\t".join(
+                    ["state_derived", *fields, err, "-", "-", "-", "-", "-", "-"]
+                )
+            )
         else:
             j=int(args[3]); lines.append("\t".join(["state_derived",*fields[:7],"-",mp.nstr(o,30),mp.nstr(scale,30),str(ks[j]),"-" if x is None or abs(x-float(o))>1e-9*float(scale) else repr(float(x)),"-","-"]))
     return [f"# generator: tools/oracle/gen_state_derived.py 1.0; date {date}; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",

@@ -3,13 +3,14 @@ mod common;
 
 use common::fluid_data;
 use ricemath_helmholtz::{Error, Float, state::state_derived};
-use std::str::FromStr;
+use core::str::FromStr;
 
 fn one<T: Float>(a: &[T]) -> Result<T, Error> {
     let f = fluid_data::<T>(a[0].to_f64());
     let fl = f.fluid();
     let values = state_derived(&fl, a[1], a[2])?.to_array();
-    Ok(values[a[3].to_f64() as usize])
+    let index = usize::try_from(a[3].to_f64() as u8).unwrap();
+    Ok(values[index])
 }
 
 fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
@@ -65,14 +66,16 @@ fn replay_file<T: Float>(name: &str) -> (usize, usize, usize) {
 #[test]
 fn replay_f64() {
     let counts = replay_file::<f64>("state_derived");
-    let _ = common::replay::<f64, _>("state_derived", one);
+    let report = common::replay::<f64, _>("state_derived", one);
+    assert!(report.counts().0 > 0);
     assert!(counts.0 > 0);
 }
 
 #[test]
 fn replay_f32() {
     let counts = replay_file::<f32>("state_derived");
-    let _ = common::replay::<f32, _>("state_derived", one);
+    let report = common::replay::<f32, _>("state_derived", one);
+    assert!(report.counts().0 > 0);
     assert!(counts.0 > 0);
 }
 
