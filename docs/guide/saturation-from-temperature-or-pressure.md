@@ -40,7 +40,7 @@ Ok::<(), Error>(())
 ## Handle the errors
 
 - `Error::InvalidInput { name, reason }`: correct the named argument or coefficient.
-- `Error::NoConvergence`: no convergence within 100 steps, or the iteration left its region or hit the trivial solution. Give closer starts.
+- `Error::NoConvergence`: 100 steps without convergence; `saturation_t`: left its region or trivial solution; `saturation_p`: step halving exhausted. Give closer starts.
 - `Error::NoValue`: a non-finite evaluation or output.
 
 ## Check the accuracy
