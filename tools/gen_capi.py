@@ -4,6 +4,7 @@ import argparse
 import re
 import sys
 from itertools import groupby
+from operator import itemgetter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -127,7 +128,7 @@ def exports(source: str) -> list[str]:
                        signature(parts[0], args, ret)])
     grouped = []
     pairs = zip(result[::2], result[1::2], strict=True)
-    for comment, group in groupby(pairs, key=lambda pair: pair[0]):
+    for comment, group in groupby(pairs, key=itemgetter(0)):
         grouped += [comment] + [decl for _, decl in group]
     return grouped
 
