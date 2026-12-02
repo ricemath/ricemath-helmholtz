@@ -83,9 +83,61 @@ static void JOIN(run,S)(void) { \
 }
 RUN(,double,1e-14)
 RUN(_f32,float,1e-6)
+static void check_detail(void) {
+    const rm_helmholtz_planck_einstein planck[] = {{1.2000000476837158, 1.7999999523162842}, {0.6000000238418579, 4.699999809265137}};
+    const rm_helmholtz_planck_einstein_f32 planck_f32[] = {{(float)1.2000000476837158, (float)1.7999999523162842}, {(float)0.6000000238418579, (float)4.699999809265137}};
+    const rm_helmholtz_ideal ideal = {-3.0, 4.5, 2.5, NULL, 0, planck, 2};
+    const rm_helmholtz_ideal_f32 ideal_f32 = {-3.0f, 4.5f, 2.5f, NULL, 0, planck_f32, 2};
+    static rm_helmholtz_power_term power[65];
+    const rm_helmholtz_residual residual = {power, 65, NULL, 0, NULL, 0};
+    rm_helmholtz_derivs out = {0};
+    rm_helmholtz_derivs_f32 out_f32 = {0};
+    rm_helmholtz_error_detail d;
+    rm_helmholtz_error_detail zero;
+    for (size_t i = 0; i < sizeof(power)/sizeof(power[0]); ++i) {
+        power[i] = (rm_helmholtz_power_term){0.0, 1, 0.0, 0, 0.0};
+    }
+    CHECK(sizeof(rm_helmholtz_error_detail) == 208);
+    CHECK(offsetof(rm_helmholtz_error_detail, code) == 0);
+    CHECK(offsetof(rm_helmholtz_error_detail, set) == 4);
+    CHECK(offsetof(rm_helmholtz_error_detail, expected) == 8);
+    CHECK(offsetof(rm_helmholtz_error_detail, found) == 16);
+    CHECK(offsetof(rm_helmholtz_error_detail, index) == 24);
+    CHECK(offsetof(rm_helmholtz_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_helmholtz_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_helmholtz_error_detail, field) == 48);
+    CHECK(offsetof(rm_helmholtz_error_detail, reason) == 80);
+    memset(&d, 0x5a, sizeof(d));
+    CHECK(rm_helmholtz_alpha0(&ideal, 0.0, 1.0, &out, &d) == 513);
+    CHECK(d.code == 513);
+    CHECK(strcmp(d.field, "delta") == 0);
+    CHECK(strcmp(d.reason, "must be finite and greater than 0") == 0);
+    CHECK(d.set == 0u);
+    memset(&d, 0x5a, sizeof(d));
+    CHECK(rm_helmholtz_alpha0_f32(&ideal_f32, 0.0f, 1.0f, &out_f32, &d) == 513);
+    CHECK(d.code == 513);
+    CHECK(strcmp(d.field, "delta") == 0);
+    CHECK(strcmp(d.reason, "must be finite and greater than 0") == 0);
+    CHECK(d.set == 0u);
+    CHECK(rm_helmholtz_alphar(&residual, 1.0, 1.0, &out, &d) == 257);
+    CHECK(d.code == 257);
+    CHECK(strcmp(d.field, "power") == 0);
+    CHECK(d.set == (RM_HELMHOLTZ_DETAIL_EXPECTED | RM_HELMHOLTZ_DETAIL_FOUND));
+    CHECK(d.expected == 64u);
+    CHECK(d.found == 65u);
+    CHECK(rm_helmholtz_alpha0(&ideal, 1.0, 1.0, NULL, &d) == 1028);
+    CHECK(d.code == 1028);
+    CHECK(strcmp(d.field, "out") == 0);
+    CHECK(strcmp(d.reason, "the pointer is null") == 0);
+    CHECK(rm_helmholtz_alpha0(&ideal, 0.0, 1.0, &out, NULL) == 513);
+    CHECK(rm_helmholtz_alpha0(&ideal, 1.0, 1.0, &out, &d) == 0);
+    memset(&zero, 0, sizeof(zero));
+    CHECK(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0);
+}
 int main(void) {
     const char *const names[] = {"ok","invalid_input","no_value","no_convergence","null_pointer","panic","unknown_error"};
     run(); run_f32();
+    check_detail();
     CHECK(rm_helmholtz_error_kind(260)==4);
     for (size_t i=0; i<sizeof(names)/sizeof(names[0]); ++i) { CHECK(strcmp(rm_helmholtz_error_kind_name((int32_t)i),names[i])==0); }
     CHECK(strcmp(rm_helmholtz_error_kind_name(99),"unknown")==0);
