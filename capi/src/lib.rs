@@ -7,8 +7,9 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_helmholtz::{
-    Derivs, Error, Float, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, PlanckEinstein, PowerTerm,
-    Residual,
+    AncillaryTerm, Derivs, Error, FlashPhase, Float, Fluid, GaussTerm, Ideal, IdealPower,
+    NonAnalyticTerm, Phase, PlanckEinstein, PowerTerm, PtFlash, Residual, Saturation, SaturationP,
+    State,
 };
 // Core functions return errors and do not panic; the final Rust firmware artifact holds the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -182,7 +183,7 @@ c_struct!(RmHelmholtzDerivs from Derivs {
 });
 macro_rules! buffers {
     ($($field:ident: $core:ident { $($f:ident: $value:expr),* });*) => {
-        /// Fixed stack storage for all five core term types.
+        /// Fixed stack storage for all six core term types.
         #[derive(Debug)]
         pub struct RmHelmholtzTerms<T> { $($field: [$core<T>; RM_HELMHOLTZ_MAX_TERMS],)* }
         impl<T: Float> Default for RmHelmholtzTerms<T> { fn default() -> Self { Self::new() } }
@@ -193,7 +194,8 @@ macro_rules! buffers {
         }
     };
 }
-buffers!(ideal: IdealPower { n: T::ZERO, t: T::ZERO };
+buffers!(ancillary: AncillaryTerm { n: T::ZERO, t: T::ONE };
+    ideal: IdealPower { n: T::ZERO, t: T::ZERO };
     planck: PlanckEinstein { v: T::ZERO, theta: T::ONE };
     power: PowerTerm { n: T::ZERO, d: 1, t: T::ZERO, l: 0, gamma: T::ZERO };
     gauss: GaussTerm { n: T::ZERO, d: 1, t: T::ZERO, eta: T::ZERO, beta: T::ZERO, gamma: T::ZERO, epsilon: T::ZERO };
@@ -231,21 +233,25 @@ unsafe fn copy_terms<'a, C: Copy, R: From<C>>(
     Ok(filled)
 }
 macro_rules! builder {
-    ($fn:ident; $input:ident; $core:ident; $($field:ident: $len:ident => $buf:ident),*; $($scalar:ident),*) => {
+    ($fn:ident, $parts:ident; $input:ident; $core:ident; $($field:ident: $len:ident => $buf:ident: $term:ident),*; $($scalar:ident),*) => {
         /// Copies caller arrays into the fixed buffer.
         /// # Errors
         /// Returns a fault for excessive length or a required null array.
         /// # Safety
         /// Nonempty arrays of at most 64 entries must be aligned, initialized, and readable.
         pub unsafe fn $fn<'a, T: Float>(p: &$input<T>, buf: &'a mut RmHelmholtzTerms<T>) -> Result<$core<'a, T>, Fault> {
+            // SAFETY: caller guarantees validity of all nested coefficient arrays.
+            unsafe { $parts(p, $(&mut buf.$buf),*) }
+        }
+        unsafe fn $parts<'a, T: Float>(p: &$input<T>, $($buf: &'a mut [$term<T>]),*) -> Result<$core<'a, T>, Fault> {
             $(// SAFETY: caller guarantees validity of this nested coefficient array.
-            let $field = unsafe { copy_terms(p.$field, p.$len, &mut buf.$buf, stringify!($field)) }?;)*
+            let $field = unsafe { copy_terms(p.$field, p.$len, $buf, stringify!($field)) }?;)*
             Ok($core { $($scalar: p.$scalar,)* $($field,)* })
         }
     };
 }
-builder!(build_ideal; RmHelmholtzIdeal; Ideal; power: power_len => ideal, planck: planck_len => planck; a1, a2, c);
-builder!(build_residual; RmHelmholtzResidual; Residual; power: power_len => power, gauss: gauss_len => gauss, nonanalytic: nonanalytic_len => nonanalytic; );
+builder!(build_ideal, build_ideal_parts; RmHelmholtzIdeal; Ideal; power: power_len => ideal: IdealPower, planck: planck_len => planck: PlanckEinstein; a1, a2, c);
+builder!(build_residual, build_residual_parts; RmHelmholtzResidual; Residual; power: power_len => power: PowerTerm, gauss: gauss_len => gauss: GaussTerm, nonanalytic: nonanalytic_len => nonanalytic: NonAnalyticTerm; );
 /// Converts core derivatives without changing any bits.
 #[must_use]
 pub fn derivs_of<T: Float>(d: Derivs<T>) -> RmHelmholtzDerivs<T> {
@@ -386,6 +392,167 @@ pub extern "C" fn rm_helmholtz_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
+
+codes!(RM_HELMHOLTZ_PHASE_LIQUID = 0 => "Liquid density root.";
+    RM_HELMHOLTZ_PHASE_VAPOR = 1 => "Vapor density root.";
+    RM_HELMHOLTZ_PHASE_STABLE = 2 => "Stable density root.";
+    RM_HELMHOLTZ_FLASH_LIQUID = 0 => "Liquid flash result.";
+    RM_HELMHOLTZ_FLASH_VAPOR = 1 => "Vapor flash result.";
+    RM_HELMHOLTZ_FLASH_SUPERCRITICAL = 2 => "Supercritical flash result.");
+term!(RmHelmholtzAncillaryTerm; AncillaryTerm { n: T, t: T });
+c_struct!(RmHelmholtzFluid { t_red: T, rho_red: T, r: T, molar_mass: T, t_crit: T, p_crit: T, rho_crit: T, rho_max: T, ideal: RmHelmholtzIdeal<T>, residual: RmHelmholtzResidual<T> });
+c_struct!(RmHelmholtzState from State { p: T, z: T, u: T, h: T, s: T, a: T, g: T, cv: T, cp: T, w: T, dp_drho: T, dp_dt: T, ln_phi: T });
+c_struct!(RmHelmholtzSaturation from Saturation { p: T, rho_l: T, rho_v: T, iterations: u32 });
+c_struct!(RmHelmholtzSaturationP from SaturationP { t: T, rho_l: T, rho_v: T, iterations: u32 });
+c_struct!(RmHelmholtzFlash { phase: i32, rho: T, state: RmHelmholtzState<T> });
+/// Copies a caller fluid into borrowed, fixed stack storage.
+/// # Errors
+/// Returns a fault for excessive lengths or required null coefficient arrays.
+/// # Safety
+/// Nonempty coefficient arrays must be aligned, initialized, and readable for their lengths.
+pub unsafe fn build_fluid<'a, T: Float>(
+    p: &RmHelmholtzFluid<T>,
+    buf: &'a mut RmHelmholtzTerms<T>,
+) -> Result<Fluid<'a, T>, Fault> {
+    // SAFETY: caller guarantees validity of the ideal coefficient arrays.
+    let ideal = unsafe { build_ideal_parts(&p.ideal, &mut buf.ideal, &mut buf.planck) }?;
+    // SAFETY: caller guarantees validity of the residual coefficient arrays.
+    let residual = unsafe {
+        build_residual_parts(
+            &p.residual,
+            &mut buf.power,
+            &mut buf.gauss,
+            &mut buf.nonanalytic,
+        )
+    }?;
+    Ok(Fluid {
+        t_red: p.t_red,
+        rho_red: p.rho_red,
+        r: p.r,
+        molar_mass: p.molar_mass,
+        t_crit: p.t_crit,
+        p_crit: p.p_crit,
+        rho_crit: p.rho_crit,
+        rho_max: p.rho_max,
+        ideal,
+        residual,
+    })
+}
+/// Converts a state without changing any bits (Pa, J/mol, J/(mol K), m/s).
+#[must_use]
+pub fn state_of<T: Float>(s: State<T>) -> RmHelmholtzState<T> {
+    s.into()
+}
+fn flash_of<T: Float>(f: PtFlash<T>) -> Result<RmHelmholtzFlash<T>, Fault> {
+    let phase = match f.phase {
+        FlashPhase::Liquid => RM_HELMHOLTZ_FLASH_LIQUID,
+        FlashPhase::Vapor => RM_HELMHOLTZ_FLASH_VAPOR,
+        FlashPhase::Supercritical => RM_HELMHOLTZ_FLASH_SUPERCRITICAL,
+        _ => {
+            return Err(Fault::new(
+                6,
+                "",
+                "the flash phase is not known to this version",
+            ));
+        }
+    };
+    Ok(RmHelmholtzFlash {
+        phase,
+        rho: f.rho,
+        state: state_of(f.state),
+    })
+}
+fn phase_of(phase: i32) -> Result<Phase, Fault> {
+    match phase {
+        RM_HELMHOLTZ_PHASE_LIQUID => Ok(Phase::Liquid),
+        RM_HELMHOLTZ_PHASE_VAPOR => Ok(Phase::Vapor),
+        RM_HELMHOLTZ_PHASE_STABLE => Ok(Phase::Stable),
+        _ => Err(Fault::new(1, "phase", "the code is not 0, 1 or 2").at(3)),
+    }
+}
+macro_rules! fluid_export {
+    ($name:ident; $t:ty; $out:ty; $core:ident; $convert:expr; $($arg:ident: $ty:ty => $field:literal),*) => {
+        #[doc = concat!("Evaluates `", stringify!($core), "` through the core. SI molar units: K, mol/m^3, Pa, J/mol, J/(mol K), m/s; virials m^3/mol and m^6/mol^2.
+# Safety
+Non-null pointers must be aligned and valid; fluid coefficient arrays must be readable for their lengths.
+Output must be writable and disjoint from inputs. Detail is null or writable, disjoint from all other arguments, and exclusive to this call.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(fluid: *const RmHelmholtzFluid<$t>, $($arg: $ty,)* out: *mut $out, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let inputs = &["fluid", $($field,)* "out"];
+            let result = run(|| {
+                if fluid.is_null() { return Err(Fault::new(4,"fluid","the pointer is null").at(0)); }
+                if out.is_null() { return Err(Fault::new(4,"out","the pointer is null").at(inputs.len()-1)); }
+                // SAFETY: caller guarantees a readable, aligned fluid struct.
+                let fluid = unsafe { &*fluid };
+                let mut buf = RmHelmholtzTerms::new();
+                // SAFETY: caller guarantees validity of nested arrays.
+                let fluid = unsafe { build_fluid(fluid, &mut buf) }.map_err(|f| f.at(0))?;
+                fluid.check().map_err(|e| fault_of(&e,&[]).at(0))?;
+                let value = fluid_export!(@call $core; fluid; inputs; $($arg),*)?;
+                let value: $out = ($convert)(value)?;
+                // SAFETY: caller guarantees aligned, writable output disjoint from inputs.
+                unsafe { out.write(value); }
+                Ok(())
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result,detail) }
+        }
+    };
+    (@call density_pt; $f:ident; $inputs:ident; $p:ident,$t:ident,$phase:ident) => {
+        ricemath_helmholtz::density_pt(&$f,$p,$t,phase_of($phase)?).map_err(|e| fault_of(&e,$inputs))
+    };
+    (@call $core:ident; $f:ident; $inputs:ident; $($arg:ident),*) => {
+        ricemath_helmholtz::$core(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
+    };
+}
+macro_rules! ancillary_export {
+    ($name:ident; $t:ty; $core:ident; $crit:ident) => {
+        #[doc = concat!("Evaluates `", stringify!($core), "` through the core; temperatures in K, pressure in Pa, densities in mol/m^3.
+# Safety
+Non-null pointers must be aligned and valid for their arrays. Output must be writable and disjoint from inputs.
+Detail is null or writable, disjoint from all other arguments, and exclusive to this call.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(terms: *const RmHelmholtzAncillaryTerm<$t>, terms_len: usize, t_crit: $t, $crit: $t, t: $t, out: *mut $t, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let result = run(|| {
+                if terms.is_null() { return Err(Fault::new(4,"terms","the pointer is null").at(0)); }
+                if out.is_null() { return Err(Fault::new(4,"out","the pointer is null").at(5)); }
+                let mut buf = RmHelmholtzTerms::new();
+                // SAFETY: caller guarantees validity of the coefficient array.
+                let terms = unsafe { copy_terms(terms,terms_len,&mut buf.ancillary,"terms") }.map_err(|f| f.at(0))?;
+                if let Err(e @ Error::InvalidInput { .. }) = ricemath_helmholtz::$core(terms,1.0,1.0,0.5) { return Err(fault_of(&e,&[]).at(0)); }
+                let value = ricemath_helmholtz::$core(terms,t_crit,$crit,t).map_err(|e| fault_of(&e,&["terms","terms_len","t_crit",stringify!($crit),"t","out"]))?;
+                // SAFETY: caller guarantees aligned, writable output disjoint from inputs.
+                unsafe { out.write(value); }
+                Ok(())
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result,detail) }
+        }
+    };
+}
+ancillary_export!(rm_helmholtz_ancillary_pressure; f64; ancillary_pressure; p_crit);
+ancillary_export!(rm_helmholtz_ancillary_liquid_density; f64; ancillary_liquid_density; rho_crit);
+ancillary_export!(rm_helmholtz_ancillary_vapor_density; f64; ancillary_vapor_density; rho_crit);
+fluid_export!(rm_helmholtz_state; f64; RmHelmholtzState<f64>; state; |v| Ok(state_of(v)); t: f64 => "t", rho: f64 => "rho");
+fluid_export!(rm_helmholtz_density_pt; f64; f64; density_pt; Ok; p: f64 => "p", t: f64 => "t", phase: i32 => "phase");
+fluid_export!(rm_helmholtz_flash_pt; f64; RmHelmholtzFlash<f64>; flash_pt; flash_of; p: f64 => "p", t: f64 => "t");
+fluid_export!(rm_helmholtz_saturation_t; f64; RmHelmholtzSaturation<f64>; saturation_t; |v| Ok(RmHelmholtzSaturation::from(v)); t: f64 => "t", rho_l0: f64 => "rho_l0", vapor_start: f64 => "rho_v0");
+fluid_export!(rm_helmholtz_saturation_p; f64; RmHelmholtzSaturationP<f64>; saturation_p; |v| Ok(RmHelmholtzSaturationP::from(v)); p: f64 => "p", t0: f64 => "t0", rho_l0: f64 => "rho_l0", vapor_start: f64 => "rho_v0");
+fluid_export!(rm_helmholtz_virial_b; f64; f64; virial_b; Ok; t: f64 => "t");
+fluid_export!(rm_helmholtz_virial_c; f64; f64; virial_c; Ok; t: f64 => "t");
+fluid_export!(rm_helmholtz_boyle_temperature; f64; f64; boyle_temperature; Ok; t_lo: f64 => "t_lo", t_hi: f64 => "t_hi");
+ancillary_export!(rm_helmholtz_ancillary_pressure_f32; f32; ancillary_pressure; p_crit);
+ancillary_export!(rm_helmholtz_ancillary_liquid_density_f32; f32; ancillary_liquid_density; rho_crit);
+ancillary_export!(rm_helmholtz_ancillary_vapor_density_f32; f32; ancillary_vapor_density; rho_crit);
+fluid_export!(rm_helmholtz_state_f32; f32; RmHelmholtzState<f32>; state; |v| Ok(state_of(v)); t: f32 => "t", rho: f32 => "rho");
+fluid_export!(rm_helmholtz_density_pt_f32; f32; f32; density_pt; Ok; p: f32 => "p", t: f32 => "t", phase: i32 => "phase");
+fluid_export!(rm_helmholtz_flash_pt_f32; f32; RmHelmholtzFlash<f32>; flash_pt; flash_of; p: f32 => "p", t: f32 => "t");
+fluid_export!(rm_helmholtz_saturation_t_f32; f32; RmHelmholtzSaturation<f32>; saturation_t; |v| Ok(RmHelmholtzSaturation::from(v)); t: f32 => "t", rho_l0: f32 => "rho_l0", vapor_start: f32 => "rho_v0");
+fluid_export!(rm_helmholtz_saturation_p_f32; f32; RmHelmholtzSaturationP<f32>; saturation_p; |v| Ok(RmHelmholtzSaturationP::from(v)); p: f32 => "p", t0: f32 => "t0", rho_l0: f32 => "rho_l0", vapor_start: f32 => "rho_v0");
+fluid_export!(rm_helmholtz_virial_b_f32; f32; f32; virial_b; Ok; t: f32 => "t");
+fluid_export!(rm_helmholtz_virial_c_f32; f32; f32; virial_c; Ok; t: f32 => "t");
+fluid_export!(rm_helmholtz_boyle_temperature_f32; f32; f32; boyle_temperature; Ok; t_lo: f32 => "t_lo", t_hi: f32 => "t_hi");
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -682,4 +849,171 @@ mod tests {
     layout!(derivs_layout; RmHelmholtzDerivs; 48, 24; a_tt:40,20);
     layout!(#[cfg(target_pointer_width = "64")] ideal_layout; RmHelmholtzIdeal; 56, 48; power:24,16; planck:40,32);
     layout!(#[cfg(target_pointer_width = "64")] residual_layout; RmHelmholtzResidual; 48, 48; gauss:16,16; nonanalytic:32,32);
+
+    fn case_fields(kind: &str, code: &str, field: &str) -> Vec<Vec<&'static str>> {
+        let line = include_str!("../../tests/fixtures/cases.tsv")
+            .lines()
+            .find(|line| {
+                let f: Vec<_> = line.split('\t').collect();
+                f.len() == 4 && f[0] == kind && f[1] == code && f[2] == field
+            })
+            .unwrap();
+        let value = line.split('\t').nth(3).unwrap();
+        if value == "-" {
+            Vec::new()
+        } else {
+            value.split(';').map(|v| v.split(',').collect()).collect()
+        }
+    }
+    fn number<T: Float>(s: &str) -> T {
+        T::from_f64(s.parse().unwrap())
+    }
+    fn integer(s: &str) -> u32 {
+        s.split('.').next().unwrap().parse().unwrap()
+    }
+    fn fixture_inputs<T: Float>(function: &str, fluid: &str) -> Vec<Vec<T>> {
+        let text = if T::MANTISSA_DIGITS == 53 {
+            include_str!("../../tests/fixtures/values.tsv")
+        } else {
+            include_str!("../../tests/fixtures/values_f32.tsv")
+        };
+        text.lines()
+            .filter_map(|line| {
+                let f: Vec<_> = line.split('\t').collect();
+                (f.len() == 15
+                    && f[0] == function
+                    && f[1].split('.').next() == Some(fluid)
+                    && f[8] == "-")
+                    .then(|| {
+                        f[2..8]
+                            .iter()
+                            .filter(|v| **v != "-")
+                            .map(|v| number(v))
+                            .collect()
+                    })
+            })
+            .collect()
+    }
+    macro_rules! fluid_precision {
+        ($d:tt; $test:ident; $t:ty; $ap:ident, $al:ident, $av:ident, $st:ident, $den:ident, $fl:ident, $sat:ident, $sp:ident, $vb:ident, $vc:ident, $bt:ident) => {
+            mod $test {
+            use super::*;
+            #[test]
+            fn outputs_and_errors() {
+                macro_rules! bits { ($d a:expr, $d b:expr) => { assert_eq!(($d a).to_bits(), ($d b).to_bits()); }; }
+                macro_rules! scalar {
+                    ($d f:ident, $d expected:expr; $d ($d arg:expr),*) => {{
+                        let mut out: $t = -99.0;
+                        assert_eq!(detail_call!(ptr::null_mut(); $d f, $d ($d arg,)* &raw mut out), 0);
+                        bits!(out, $d expected.unwrap());
+                    }};
+                }
+                macro_rules! state_bits { ($d a:expr, $d b:expr) => {{
+                    let a = $d a; let b = $d b;
+                    for (a,b) in [a.p,a.z,a.u,a.h,a.s,a.a,a.g,a.cv,a.cp,a.w,a.dp_drho,a.dp_dt,a.ln_phi].into_iter().zip(b.to_array()) { bits!(a,b); }
+                }}; }
+                for code in ["1", "2"] {
+                    let ideal_code = code;
+                    let c = case_fields("ideal", ideal_code, "const");
+                    let ip: Vec<_> = case_fields("ideal", ideal_code, "power").iter().map(|v| RmHelmholtzIdealPower { n: number::<$t>(v[0]), t: number(v[1]) }).collect();
+                    let pe: Vec<_> = case_fields("ideal", ideal_code, "planck").iter().map(|v| RmHelmholtzPlanckEinstein { v: number::<$t>(v[0]), theta: number(v[1]) }).collect();
+                    let power: Vec<_> = case_fields("power", "2", "terms").iter().map(|v| RmHelmholtzPowerTerm { n: number::<$t>(v[0]), d: integer(v[1]), t: number(v[2]), l: integer(v[3]), gamma: number(v[4]) }).collect();
+                    let gauss: Vec<_> = case_fields("gauss", "1", "terms").iter().map(|v| RmHelmholtzGaussTerm { n: number::<$t>(v[0]), d: integer(v[1]), t: number(v[2]), eta: number(v[3]), beta: number(v[4]), gamma: number(v[5]), epsilon: number(v[6]) }).collect();
+                    let non: Vec<_> = case_fields("nonanalytic", "1", "terms").iter().map(|v| RmHelmholtzNonAnalyticTerm { n: number::<$t>(v[0]), a: number(v[1]), b: number(v[2]), beta: number(v[3]), big_a: number(v[4]), big_b: number(v[5]), big_c: number(v[6]), big_d: number(v[7]) }).collect();
+                    let ideal = RmHelmholtzIdeal { a1: number(c[0][0]), a2: number(c[0][1]), c: number(c[0][2]), power: ip.as_ptr(), power_len: ip.len(), planck: pe.as_ptr(), planck_len: pe.len() };
+                    let residual = RmHelmholtzResidual { power: power.as_ptr(), power_len: power.len(), gauss: gauss.as_ptr(), gauss_len: if code == "1" {0} else {gauss.len()}, nonanalytic: non.as_ptr(), nonanalytic_len: usize::from(code == "2") };
+                    let value = |field| number::<$t>(case_fields("fluid", code, field)[0][0]);
+                    let fluid = RmHelmholtzFluid { t_red: value("t_red"), rho_red: value("rho_red"), r: value("r"), molar_mass: value("molar_mass"), t_crit: value("t_crit"), p_crit: value("p_crit"), rho_crit: value("rho_crit"), rho_max: value("rho_max"), ideal, residual };
+                    let ci: Vec<_> = ip.iter().copied().map(Into::into).collect();
+                    let cp: Vec<_> = pe.iter().copied().map(Into::into).collect();
+                    let cr: Vec<_> = power.iter().copied().map(Into::into).collect();
+                    let cg: Vec<_> = gauss.iter().copied().map(Into::into).collect();
+                    let cn: Vec<_> = non.iter().copied().map(Into::into).collect();
+                    let core = Fluid { t_red: value("t_red"), rho_red: value("rho_red"), r: value("r"), molar_mass: value("molar_mass"), t_crit: value("t_crit"), p_crit: value("p_crit"), rho_crit: value("rho_crit"), rho_max: value("rho_max"), ideal: Ideal { a1: ideal.a1, a2: ideal.a2, c: ideal.c, power: &ci, planck: &cp }, residual: Residual { power: &cr, gauss: &cg[..residual.gauss_len], nonanalytic: &cn[..residual.nonanalytic_len] } };
+                    let a: Vec<_> = case_fields("ancillary", "1", "terms").iter().map(|v| RmHelmholtzAncillaryTerm { n: number::<$t>(v[0]), t: number(v[1]) }).collect();
+                    let ca: Vec<_> = a.iter().copied().map(Into::into).collect();
+                    for t in [0.7 * fluid.t_crit, fluid.t_crit] {
+                        scalar!($ap, ricemath_helmholtz::ancillary_pressure(&ca,core.t_crit,core.p_crit,t); a.as_ptr(),a.len(),fluid.t_crit,fluid.p_crit,t);
+                        scalar!($al, ricemath_helmholtz::ancillary_liquid_density(&ca,core.t_crit,core.rho_crit,t); a.as_ptr(),a.len(),fluid.t_crit,fluid.rho_crit,t);
+                        scalar!($av, ricemath_helmholtz::ancillary_vapor_density(&ca,core.t_crit,core.rho_crit,t); a.as_ptr(),a.len(),fluid.t_crit,fluid.rho_crit,t);
+                    }
+                    let states = fixture_inputs::<$t>("state",code);
+                    for v in states.iter().filter(|v| v[2] == 0.0).take(2) {
+                        let expected = ricemath_helmholtz::state(&core,v[0],v[1]).unwrap();
+                        let mut out = state_of(State { p: -99.0, z: -99.0, u: -99.0, h: -99.0, s: -99.0, a: -99.0, g: -99.0, cv: -99.0, cp: -99.0, w: -99.0, dp_drho: -99.0, dp_dt: -99.0, ln_phi: -99.0 });
+                        assert_eq!(detail_call!(ptr::null_mut(); $st, &raw const fluid,v[0],v[1],&raw mut out),0);
+                        state_bits!(out,expected);
+                    }
+                    let v = &fixture_inputs::<$t>("density_pt",code)[0];
+                    for (phase,kind) in [(0,Phase::Liquid),(1,Phase::Vapor),(2,Phase::Stable)] {
+                        scalar!($den, ricemath_helmholtz::density_pt(&core,v[0],v[1],kind); &raw const fluid,v[0],v[1],phase);
+                    }
+                    let v = &fixture_inputs::<$t>("flash_pt",code)[0];
+                    let expected = ricemath_helmholtz::flash_pt(&core,v[0],v[1]).unwrap();
+                    let mut out = RmHelmholtzFlash { phase: -1, rho: -1.0, state: state_of(State { p: -99.0, z: -99.0, u: -99.0, h: -99.0, s: -99.0, a: -99.0, g: -99.0, cv: -99.0, cp: -99.0, w: -99.0, dp_drho: -99.0, dp_dt: -99.0, ln_phi: -99.0 }) };
+                    assert_eq!(detail_call!(ptr::null_mut(); $fl,&raw const fluid,v[0],v[1],&raw mut out),0);
+                    assert_eq!(out.phase, match expected.phase { FlashPhase::Liquid => 0, FlashPhase::Vapor => 1, FlashPhase::Supercritical => 2, _ => -1 });
+                    bits!(out.rho,expected.rho); state_bits!(out.state,expected.state);
+                    let v = &fixture_inputs::<$t>("saturation_t",code)[0];
+                    let e = ricemath_helmholtz::saturation_t(&core,v[0],v[1],v[2]).unwrap();
+                    let mut out = RmHelmholtzSaturation { p: -1.0, rho_l: -1.0, rho_v: -1.0, iterations: 0 };
+                    assert_eq!(detail_call!(ptr::null_mut(); $sat,&raw const fluid,v[0],v[1],v[2],&raw mut out),0);
+                    bits!(out.p,e.p); bits!(out.rho_l,e.rho_l); bits!(out.rho_v,e.rho_v); assert_eq!(out.iterations,e.iterations);
+                    let v = &fixture_inputs::<$t>("saturation_p",code)[0];
+                    let e = ricemath_helmholtz::saturation_p(&core,v[0],v[1],v[2],v[3]).unwrap();
+                    let mut out = RmHelmholtzSaturationP { t: -1.0, rho_l: -1.0, rho_v: -1.0, iterations: 0 };
+                    assert_eq!(detail_call!(ptr::null_mut(); $sp,&raw const fluid,v[0],v[1],v[2],v[3],&raw mut out),0);
+                    bits!(out.t,e.t); bits!(out.rho_l,e.rho_l); bits!(out.rho_v,e.rho_v); assert_eq!(out.iterations,e.iterations);
+                    let v = &fixture_inputs::<$t>("virial_b",code)[0]; scalar!($vb,ricemath_helmholtz::virial_b(&core,v[0]); &raw const fluid,v[0]);
+                    let v = &fixture_inputs::<$t>("virial_c",code)[0]; scalar!($vc,ricemath_helmholtz::virial_c(&core,v[0]); &raw const fluid,v[0]);
+                    let v = &fixture_inputs::<$t>("boyle_temperature",code)[0]; scalar!($bt,ricemath_helmholtz::boyle_temperature(&core,v[0],v[1]); &raw const fluid,v[0],v[1]);
+                    let marker = state_of(ricemath_helmholtz::state(&core,core.t_crit*2.0,1.0).unwrap());
+                    check_errors(fluid, &power, &a, marker);
+                }
+            }
+            fn check_errors(fluid: RmHelmholtzFluid<$t>, power: &[RmHelmholtzPowerTerm<$t>], a: &[RmHelmholtzAncillaryTerm<$t>], marker: RmHelmholtzState<$t>) {
+                let residual = fluid.residual;
+                    for null_detail in [false,true] {
+                        let mut d = dirty_detail(); let dp = if null_detail {ptr::null_mut()} else {&raw mut d};
+                        let mut out = marker;
+                        assert_eq!(detail_call!(dp; $st,&raw const fluid,300.0,-1.0,&raw mut out),769);
+                        assert_eq!(out,marker);
+                        if !null_detail { text_is(&d.field,"rho"); text_is(&d.reason,"must be finite and greater than 0"); }
+                        assert_eq!(detail_call!(dp; $st,ptr::null(),300.0,1.0,&raw mut out),260);
+                        if !null_detail { text_is(&d.field,"fluid"); text_is(&d.reason,"the pointer is null"); }
+                        let bad = RmHelmholtzFluid { t_red: 0.0, ..fluid };
+                        assert_eq!(detail_call!(dp; $st,&raw const bad,300.0,1.0,&raw mut out),257);
+                        let bad_term = RmHelmholtzPowerTerm { t: <$t>::NAN, ..power[0] };
+                        let bad = RmHelmholtzFluid { residual: RmHelmholtzResidual { power: &raw const bad_term, power_len: 1, ..residual }, ..fluid };
+                        assert_eq!(detail_call!(dp; $st,&raw const bad,300.0,1.0,&raw mut out),257);
+                        let bad = RmHelmholtzFluid { residual: RmHelmholtzResidual { gauss_len: 65, ..residual }, ..fluid };
+                        assert_eq!(detail_call!(dp; $st,&raw const bad,300.0,1.0,&raw mut out),257);
+                        assert_eq!(out,marker);
+                        let mut scalar: $t = -99.0;
+                        assert_eq!(detail_call!(dp; $den,&raw const fluid,1.0,300.0,3,&raw mut scalar),1025);
+                        if !null_detail { text_is(&d.field,"phase"); text_is(&d.reason,"the code is not 0, 1 or 2"); }
+                        for (terms,tc,t,want) in [(a.as_ptr(),fluid.t_crit,2.0*fluid.t_crit,1281),(a.as_ptr(),0.0,1.0,769)] {
+                            assert_eq!(detail_call!(dp; $ap,terms,a.len(),tc,fluid.p_crit,t,&raw mut scalar),want);
+                        }
+                        let bad = RmHelmholtzAncillaryTerm { n: 1.0, t: 0.0 };
+                        assert_eq!(detail_call!(dp; $ap,&raw const bad,1,fluid.t_crit,fluid.p_crit,300.0,&raw mut scalar),257);
+                        assert_eq!(scalar.to_bits(),<$t>::from_f64(-99.0).to_bits());
+                        let marker = RmHelmholtzSaturation { p: -1.0, rho_l: -1.0, rho_v: -1.0, iterations: 0 }; let mut out = marker;
+                        assert_eq!(detail_call!(dp; $sat,&raw const fluid,300.0,10.0,10.0,&raw mut out),1025);
+                        assert_eq!(out,marker);
+                        if !null_detail { text_is(&d.field,"rho_v0"); text_is(&d.reason,"must be less than rho_l0"); }
+                        assert_eq!(detail_call!(dp; $sp,&raw const fluid,1.0,300.0,10.0,1.0,ptr::null_mut()),1540);
+                    }
+            }
+            }
+        };
+    }
+    fluid_precision!($; fluid_double; f64; rm_helmholtz_ancillary_pressure,rm_helmholtz_ancillary_liquid_density,rm_helmholtz_ancillary_vapor_density,rm_helmholtz_state,rm_helmholtz_density_pt,rm_helmholtz_flash_pt,rm_helmholtz_saturation_t,rm_helmholtz_saturation_p,rm_helmholtz_virial_b,rm_helmholtz_virial_c,rm_helmholtz_boyle_temperature);
+    fluid_precision!($; fluid_single; f32; rm_helmholtz_ancillary_pressure_f32,rm_helmholtz_ancillary_liquid_density_f32,rm_helmholtz_ancillary_vapor_density_f32,rm_helmholtz_state_f32,rm_helmholtz_density_pt_f32,rm_helmholtz_flash_pt_f32,rm_helmholtz_saturation_t_f32,rm_helmholtz_saturation_p_f32,rm_helmholtz_virial_b_f32,rm_helmholtz_virial_c_f32,rm_helmholtz_boyle_temperature_f32);
+    layout!(ancillary_layout; RmHelmholtzAncillaryTerm; 16,8; t:8,4);
+    layout!(state_layout; RmHelmholtzState; 104,52; ln_phi:96,48);
+    layout!(saturation_layout; RmHelmholtzSaturation; 32,16; iterations:24,12);
+    layout!(saturation_p_layout; RmHelmholtzSaturationP; 32,16; iterations:24,12);
+    layout!(flash_layout; RmHelmholtzFlash; 120,60; rho:8,4; state:16,8);
+    layout!(#[cfg(target_pointer_width = "64")] fluid_layout; RmHelmholtzFluid; 168,128; ideal:64,32; residual:120,80);
 }
