@@ -9,9 +9,15 @@ func replayOutput[T Float](e error, field T, out ...T) (T, error) {
 	return out[int(field)], nil
 }
 
-func flashOutput[T Float](name string, a []T) (T, error) {
+func portOutput[T Float](name string, a []T) (T, error) {
 	f := fluidData[T](float64(a[0]))
 	switch name {
+	case "virial_b", "virial_c", "virial_b_dt", "joule_thomson_zero_density":
+		return map[string]func(*Fluid[T], T) (T, error){"virial_b": VirialB[T], "virial_c": VirialC[T], "virial_b_dt": VirialBDt[T], "joule_thomson_zero_density": JouleThomsonZeroDensity[T]}[name](&f, a[1])
+	case "boyle_temperature":
+		return BoyleTemperature(&f, a[1], a[2])
+	case "joule_thomson_inversion_zero_density":
+		return JouleThomsonInversionZeroDensity(&f, 100, 4000)
 	case "flash_pt":
 		r, e := FlashPt(&f, a[1], a[2])
 		state := r.State.ToArray()
@@ -41,9 +47,9 @@ func flashOutput[T Float](name string, a []T) (T, error) {
 	}
 }
 
-func flashReplays[T Float](t *testing.T) {
-	for n, file := range map[string]string{"flash_pt": "", "flash_ph": "flash_ph", "flash_ps": "flash_ph", "flash_tq": "flash_quality", "flash_pq": "flash_quality", "flash_trho": "flash_trho"} {
-		runReplay[T](t, file, n, func(a []T) (T, error) { return flashOutput(n, a) })
+func portReplays[T Float](t *testing.T) {
+	for n, file := range map[string]string{"virial_b": "", "virial_c": "", "boyle_temperature": "", "virial_b_dt": "virial_dt", "joule_thomson_zero_density": "virial_dt", "joule_thomson_inversion_zero_density": "virial_dt", "flash_pt": "", "flash_ph": "flash_ph", "flash_ps": "flash_ph", "flash_tq": "flash_quality", "flash_pq": "flash_quality", "flash_trho": "flash_trho"} {
+		runReplay[T](t, file, n, func(a []T) (T, error) { return portOutput(n, a) })
 	}
 }
 
@@ -56,10 +62,10 @@ func runReplay[T Float](t *testing.T, file, name string, fn func([]T) (T, error)
 	t.Logf("%s %s: %+v", path, name, report)
 }
 
-// Given generated references, when all six flashes run, then O/X/P bounds and named errors hold.
-func TestFlashPtFlashPhFlashPsFlashTqFlashPqDensityFlashReplay(t *testing.T) {
-	flashReplays[float64](t)
-	flashReplays[float32](t)
+// Given generated references, when all twelve ports run, then O/X/P bounds and named errors hold.
+func TestFlashPtFlashPhFlashPsFlashTqFlashPqDensityFlashBoyleTemperatureVirialReplay(t *testing.T) {
+	portReplays[float64](t)
+	portReplays[float32](t)
 }
 
 // Given phase variants, when formatted, then their labels match Rust.

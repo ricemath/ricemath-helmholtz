@@ -8,24 +8,6 @@ import (
 	"testing"
 )
 
-func virialReplays[T Float](t *testing.T) {
-	for n, fn := range map[string]func(*Fluid[T], T) (T, error){"virial_b": VirialB[T], "virial_c": VirialC[T], "virial_b_dt": VirialBDt[T], "joule_thomson_zero_density": JouleThomsonZeroDensity[T]} {
-		file := map[string]string{"virial_b_dt": "virial_dt", "joule_thomson_zero_density": "virial_dt"}[n]
-		runReplay[T](t, file, n, func(a []T) (T, error) { f := fluidData[T](float64(a[0])); return fn(&f, a[1]) })
-	}
-	runReplay[T](t, "", "boyle_temperature", func(a []T) (T, error) { f := fluidData[T](float64(a[0])); return BoyleTemperature(&f, a[1], a[2]) })
-	runReplay[T](t, "virial_dt", "joule_thomson_inversion_zero_density", func(a []T) (T, error) {
-		f := fluidData[T](float64(a[0]))
-		return JouleThomsonInversionZeroDensity(&f, 100, 4000)
-	})
-}
-
-// Given generated references, when virial functions run in both types, then all retained rows pass.
-func TestBoyleTemperatureVirialReplay(t *testing.T) {
-	virialReplays[float64](t)
-	virialReplays[float32](t)
-}
-
 // Given public Rust modules, when names are collected, then every function has a typed Go port.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -43,15 +25,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		b := must(os.ReadFile("../src/" + m + ".rs"))
 		code, _, _ := strings.Cut(string(b), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(code, -1) {
-			if ports[match[1]] == nil {
-				t.Errorf("missing Go port: %s", match[1])
-			}
+			requireFluid(t, ports[match[1]] != nil)
 			delete(ports, match[1])
 		}
 	}
-	for n := range ports {
-		t.Errorf("no public Rust function: %s", n)
-	}
+	requireFluid(t, len(ports) == 0)
 }
 
 // Given nonfinite coefficients, when validated, then NoValue is returned and signed zero survives.

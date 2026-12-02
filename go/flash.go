@@ -75,11 +75,8 @@ func FlashPt[T Float](fluid *Fluid[T], p, t T) (PtFlash[T], error) {
 }
 
 func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
-	if p >= f.PCrit || lo >= f.TCrit {
-		return nil
-	}
 	top := min(hi, f.TCrit)
-	for i := 0; i < 64; i++ {
+	for i := 0; i < 64 && p < f.PCrit && lo < f.TCrit; i++ {
 		t := lo + T(T(top-lo)*T(float64(i)/64))
 		var e error
 		l := evaluateNext(&e, func() (T, error) { return DensityPt(f, p, t, PhaseLiquid) })
