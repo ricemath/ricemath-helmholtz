@@ -122,13 +122,21 @@ builder!(build_residual; RmHelmholtzResidual; Residual; power: power_len => powe
 /// Converts core derivatives without changing any bits.
 #[must_use]
 pub fn derivs_of<T: Float>(d: Derivs<T>) -> RmHelmholtzDerivs<T> {
+    let Derivs {
+        a,
+        a_d,
+        a_t,
+        a_dd,
+        a_dt,
+        a_tt,
+    } = d;
     RmHelmholtzDerivs {
-        a: d.a,
-        a_d: d.a_d,
-        a_t: d.a_t,
-        a_dd: d.a_dd,
-        a_dt: d.a_dt,
-        a_tt: d.a_tt,
+        a,
+        a_d,
+        a_t,
+        a_dd,
+        a_dt,
+        a_tt,
     }
 }
 /// Maps a core error to its kind and optional named input position.
@@ -253,7 +261,7 @@ pub extern "C" fn rm_helmholtz_version() -> *const c_char {
     static VERSION: [u8; ricemath_helmholtz::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_helmholtz::VERSION.len() + 1];
         let mut input = ricemath_helmholtz::VERSION.as_bytes();
-        let mut output = bytes.as_mut_slice();
+        let mut output: &mut [u8] = &mut bytes;
         while let (Some((src, tail)), Some((dst, rest))) =
             (input.split_first(), output.split_first_mut())
         {
@@ -337,63 +345,43 @@ mod tests {
     precision!($; single; f32; rm_helmholtz_alpha0_f32; rm_helmholtz_alphar_f32; rm_helmholtz_power_terms_f32; rm_helmholtz_gauss_terms_f32; rm_helmholtz_nonanalytic_terms_f32);
     #[test]
     fn codes_and_version() {
-        assert_eq!(error_code(&Error::NoConvergence { reason: "test" }, &[]), 3);
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "tau",
-                    reason: "test"
-                },
-                &["ideal", "delta", "tau", "out"]
-            ),
-            769
-        );
+        let convergence = Error::NoConvergence { reason: "test" };
+        let invalid = Error::InvalidInput {
+            name: "tau",
+            reason: "test",
+        };
+        assert_eq!(error_code(&convergence, &[]), 3);
+        assert_eq!(error_code(&invalid, &["ideal", "delta", "tau", "out"]), 769);
         assert_eq!(rm_helmholtz_error_kind(1028), 4);
-        for (code, name) in [
-            (0, "ok"),
-            (1, "invalid_input"),
-            (2, "no_value"),
-            (3, "no_convergence"),
-            (4, "null_pointer"),
-            (5, "panic"),
-            (6, "unknown_error"),
-            (99, "unknown"),
-        ] {
-            // SAFETY: kind names are static NUL-terminated strings.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_helmholtz_error_kind_name(code)) }.to_bytes(),
-                name.as_bytes()
-            );
+        macro_rules! names {
+            ($($code:expr => $name:literal),*) => { $(
+                // SAFETY: kind names are static NUL-terminated strings.
+                let text = unsafe { CStr::from_ptr(rm_helmholtz_error_kind_name($code)) };
+                assert_eq!(text.to_bytes(), $name.as_bytes());
+            )* };
         }
+        names!(0 => "ok", 1 => "invalid_input", 2 => "no_value", 3 => "no_convergence", 4 => "null_pointer", 5 => "panic", 6 => "unknown_error", 99 => "unknown");
         // SAFETY: version is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_helmholtz_version()) }.to_bytes(),
-            ricemath_helmholtz::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_helmholtz_version()) };
+        assert_eq!(version.to_bytes(), ricemath_helmholtz::VERSION.as_bytes());
     }
-    #[test]
-    fn layouts() {
-        macro_rules! layout {
-            ($s:ident, $t:ty, $size:expr, $($field:ident: $off:expr),* $(,)?) => { assert_eq!(size_of::<$s<$t>>(), $size); $(assert_eq!(offset_of!($s<$t>, $field), $off);)* };
-        }
-        layout!(RmHelmholtzIdealPower, f64, 16, n:0,t:8);
-        layout!(RmHelmholtzIdealPower, f32, 8, n:0,t:4);
-        layout!(RmHelmholtzPlanckEinstein, f64, 16, v:0,theta:8);
-        layout!(RmHelmholtzPlanckEinstein, f32, 8, v:0,theta:4);
-        layout!(RmHelmholtzPowerTerm, f64, 40, n:0,d:8,t:16,l:24,gamma:32);
-        layout!(RmHelmholtzPowerTerm, f32, 20, n:0,d:4,t:8,l:12,gamma:16);
-        layout!(RmHelmholtzGaussTerm, f64, 56, d:8,t:16,epsilon:48);
-        layout!(RmHelmholtzGaussTerm, f32, 28, epsilon:24);
-        layout!(RmHelmholtzNonAnalyticTerm, f64, 64, big_d:56);
-        layout!(RmHelmholtzNonAnalyticTerm, f32, 32, big_d:28);
-        layout!(RmHelmholtzDerivs, f64, 48, a_tt:40);
-        layout!(RmHelmholtzDerivs, f32, 24, a_tt:20);
-        #[cfg(target_pointer_width = "64")]
-        {
-            layout!(RmHelmholtzIdeal, f64, 56, power:24,planck:40);
-            layout!(RmHelmholtzIdeal, f32, 48, power:16,planck:32);
-            layout!(RmHelmholtzResidual, f64, 48, gauss:16,nonanalytic:32);
-            layout!(RmHelmholtzResidual, f32, 48, gauss:16,nonanalytic:32);
-        }
+    macro_rules! layout {
+        ($(#[$attr:meta])* $test:ident; $s:ident; $s64:expr, $s32:expr; $($field:ident: $o64:expr, $o32:expr);* ) => {
+            $(#[$attr])* #[test]
+            fn $test() {
+                assert_eq!(size_of::<$s<f64>>(), $s64);
+                assert_eq!(size_of::<$s<f32>>(), $s32);
+                $(assert_eq!(offset_of!($s<f64>, $field), $o64);
+                assert_eq!(offset_of!($s<f32>, $field), $o32);)*
+            }
+        };
     }
+    layout!(ideal_power_layout; RmHelmholtzIdealPower; 16, 8; n:0,0; t:8,4);
+    layout!(planck_layout; RmHelmholtzPlanckEinstein; 16, 8; v:0,0; theta:8,4);
+    layout!(power_layout; RmHelmholtzPowerTerm; 40, 20; n:0,0; d:8,4; t:16,8; l:24,12; gamma:32,16);
+    layout!(gauss_layout; RmHelmholtzGaussTerm; 56, 28; d:8,4; t:16,8; epsilon:48,24);
+    layout!(nonanalytic_layout; RmHelmholtzNonAnalyticTerm; 64, 32; big_d:56,28);
+    layout!(derivs_layout; RmHelmholtzDerivs; 48, 24; a_tt:40,20);
+    layout!(#[cfg(target_pointer_width = "64")] ideal_layout; RmHelmholtzIdeal; 56, 48; power:24,16; planck:40,32);
+    layout!(#[cfg(target_pointer_width = "64")] residual_layout; RmHelmholtzResidual; 48, 48; gauss:16,16; nonanalytic:32,32);
 }
