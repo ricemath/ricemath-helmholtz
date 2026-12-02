@@ -35,40 +35,35 @@ func TestVersionAndModule(t *testing.T) {
 
 func TestErrors(t *testing.T) {
 	cases := []struct {
-		err, sentinel error
-		text          string
+		err  error
+		text string
 	}{
-		{&InvalidInputError{Name: "t", Reason: "r"}, ErrInvalidInput, "invalid input t: r"},
-		{&NoValueError{Reason: "r"}, ErrNoValue, "no value: r"},
-		{&NoConvergenceError{Reason: "r"}, ErrNoConvergence, "no convergence: r"},
+		{&InvalidInputError{Name: "t", Reason: "r"}, "invalid input t: r"},
+		{&NoValueError{Reason: "r"}, "no value: r"},
+		{&NoConvergenceError{Reason: "r"}, "no convergence: r"},
 	}
-	for _, tc := range cases {
+	for index, tc := range cases {
 		if tc.err.Error() != tc.text {
 			t.Fatalf("error text: %s", tc.err)
 		}
 		wrapped := fmt.Errorf("wrapped: %w", tc.err)
-		for _, target := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence, errors.New("other")} {
-			if errors.Is(wrapped, target) != (target == tc.sentinel) {
+		for targetIndex, target := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence, errors.New("other")} {
+			if errors.Is(wrapped, target) != (targetIndex == index) {
 				t.Fatalf("Is(%v, %v)", wrapped, target)
 			}
 		}
-		switch original := tc.err.(type) {
-		case *InvalidInputError:
-			var got *InvalidInputError
-			if !errors.As(wrapped, &got) || *got != *original {
-				t.Fatal("InvalidInputError fields lost")
-			}
-		case *NoValueError:
-			var got *NoValueError
-			if !errors.As(wrapped, &got) || *got != *original {
-				t.Fatal("NoValueError fields lost")
-			}
-		case *NoConvergenceError:
-			var got *NoConvergenceError
-			if !errors.As(wrapped, &got) || *got != *original {
-				t.Fatal("NoConvergenceError fields lost")
-			}
-		}
+	}
+	var invalid *InvalidInputError
+	var noValue *NoValueError
+	var noConvergence *NoConvergenceError
+	if !errors.As(fmt.Errorf("wrapped: %w", cases[0].err), &invalid) || invalid.Name != "t" || invalid.Reason != "r" {
+		t.Fatal("InvalidInputError fields lost")
+	}
+	if !errors.As(fmt.Errorf("wrapped: %w", cases[1].err), &noValue) || noValue.Reason != "r" {
+		t.Fatal("NoValueError fields lost")
+	}
+	if !errors.As(fmt.Errorf("wrapped: %w", cases[2].err), &noConvergence) || noConvergence.Reason != "r" {
+		t.Fatal("NoConvergenceError fields lost")
 	}
 }
 
@@ -82,7 +77,7 @@ func TestFixtureTables(t *testing.T) {
 		if len(table.Rows) != count {
 			t.Fatalf("%s: %d rows, want %d", name, len(table.Rows), count)
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(path) //nolint:gosec // Path selects a checked-in fixture from the fixed list above.
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -153,6 +148,9 @@ func TestFixtureNumbers(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	for _, sep := range []string{",", ";"} {
 		got, err := fixture.Floats("1"+sep+"2", sep)
 		if err != nil || !reflect.DeepEqual(got, []float64{1, 2}) {
