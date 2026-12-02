@@ -1,9 +1,10 @@
 package helmholtz
 
 import (
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
 )
 
 func idealResidualReplay[T Float](t *testing.T) {

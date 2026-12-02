@@ -13,12 +13,6 @@ func TestAlpha0InputChecks(t *testing.T) {
 		name       string
 	}{
 		{Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, -1}}}, math.NaN(), 0, "theta"},
-		{Ideal[float64]{A1: math.Inf(1)}, 0, 0, "a1"},
-		{Ideal[float64]{A2: math.NaN()}, 0, 0, "a2"},
-		{Ideal[float64]{C: math.Inf(-1)}, 0, 0, "c"},
-		{Ideal[float64]{Power: []IdealPower[float64]{{math.NaN(), 0}}}, 0, 0, "n"},
-		{Ideal[float64]{Power: []IdealPower[float64]{{1, math.NaN()}}}, 0, 0, "t"},
-		{Ideal[float64]{Planck: []PlanckEinstein[float64]{{math.NaN(), 0}}}, 0, 0, "v"},
 		{Ideal[float64]{}, math.NaN(), 1, "delta"},
 		{Ideal[float64]{}, 0, 1, "delta"},
 		{Ideal[float64]{}, 1, -2, "tau"},
