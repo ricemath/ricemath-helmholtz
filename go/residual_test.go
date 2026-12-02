@@ -124,8 +124,10 @@ func TestAlpharLimitsAndDifferences(t *testing.T) {
 		dp, dm := must(Alphar(&res, delta+h, tau)), must(Alphar(&res, delta-h, tau))
 		tp, tm := must(Alphar(&res, delta, tau+h)), must(Alphar(&res, delta, tau-h))
 		for _, pair := range [][2]float64{
-			{(dp.A - dm.A) / (2 * h), d.AD}, {(tp.A - tm.A) / (2 * h), d.AT},
-			{(dp.AD - dm.AD) / (2 * h), d.ADd}, {(tp.AD - tm.AD) / (2 * h), d.ADt},
+			{(dp.A - dm.A) / (2 * h), d.AD},
+			{(tp.A - tm.A) / (2 * h), d.AT},
+			{(dp.AD - dm.AD) / (2 * h), d.ADd},
+			{(tp.AD - tm.AD) / (2 * h), d.ADt},
 			{(tp.AT - tm.AT) / (2 * h), d.ATt},
 		} {
 			requireFluid(t, abs(pair[0]-pair[1]) <= 1e-6*(1+abs(pair[1])))
@@ -207,8 +209,10 @@ func TestDoubleExpTermsPointBoundaries(t *testing.T) {
 		delta, tau float64
 		field      string
 	}{
-		{-1, 1, "delta"}, {math.NaN(), 1, "delta"},
-		{1, 0, "tau"}, {1, math.Inf(1), "tau"},
+		{-1, 1, "delta"},
+		{math.NaN(), 1, "delta"},
+		{1, 0, "tau"},
+		{1, math.Inf(1), "tau"},
 	} {
 		_, err := DoubleExpTerms(doubleTerms[float64](), c.delta, c.tau)
 		requireFluid(t, errorMatches("InvalidInput:"+c.field, err))
