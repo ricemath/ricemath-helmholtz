@@ -18,7 +18,6 @@ type State[T Float] struct {
 }
 
 // ToArray copies the thirteen properties in field order, preserving molar SI units.
-// This conversion performs no arithmetic and cannot fail.
 func (s State[T]) ToArray() [13]T {
 	return [13]T{s.P, s.Z, s.U, s.H, s.S, s.A, s.G, s.Cv, s.Cp, s.W, s.DpDrho, s.DpDt, s.LnPhi}
 }
@@ -34,7 +33,6 @@ type StateDerived[T Float] struct {
 }
 
 // ToArray copies the six response properties in field order with their documented units.
-// This conversion performs no arithmetic and cannot fail.
 func (s StateDerived[T]) ToArray() [6]T {
 	return [6]T{s.KappaT, s.AlphaP, s.MuJt, s.KappaS, s.Gamma, s.KappaIsentropic}
 }
