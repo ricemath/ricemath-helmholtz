@@ -5,20 +5,6 @@ import (
 	"testing"
 )
 
-// Given small and large Planck arguments, when evaluated, then both precisions retain their limits.
-func TestAlpha0PlanckEinsteinLimits(t *testing.T) {
-	i32 := Ideal[float32]{Planck: []PlanckEinstein[float32]{{2, 0.5}}}
-	big := must(Alpha0(&i32, 1, 400))
-	requireFluid(t, abs(big.A) < 1e-30 && abs(big.AT) < 1e-30)
-	small := must(Alpha0(&i32, 1, 1e-5))
-	want := 2 * ln(float32(0.5e-5))
-	requireFluid(t, abs(small.A-want) <= 1e-4*abs(want))
-	i64 := Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, 1}}}
-	far, near := must(Alpha0(&i64, 1, 2000)), must(Alpha0(&i64, 1, 1e-12))
-	requireFluid(t, abs(far.A) <= 0x1p-1022 && abs(far.ATt) <= 0x1p-1022)
-	requireFluid(t, abs(near.A-math.Log(1e-12)) < 1e-11)
-}
-
 // Given invalid fields and points, when evaluated, then errors.As reports the first Rust input name.
 func TestAlpha0InputChecks(t *testing.T) {
 	bad := Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, -1}}}

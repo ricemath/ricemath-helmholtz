@@ -34,10 +34,8 @@ func Alpha0[T Float](ideal *Ideal[T], delta, tau T) (Derivs[T], error) {
 // SinhCoshTerms returns dimensionless sum V*ln(sinh(Theta*tau))-sum V*ln(cosh(Theta*tau)) and partials. InvalidInputError names the first bad V or positive Theta (sinh before cosh), then positive finite tau; NoValueError means nonfinite output.
 func SinhCoshTerms[T Float](sinh, cosh []PlanckEinstein[T], tau T) (Derivs[T], error) {
 	for _, terms := range [][]PlanckEinstein[T]{sinh, cosh} {
-		for _, term := range terms {
-			if err := firstError(checkFinite("v", term.V), checkPositive("theta", term.Theta)); err != nil {
-				return Derivs[T]{}, err
-			}
+		if err := (Ideal[T]{Planck: terms}).Check(); err != nil {
+			return Derivs[T]{}, err
 		}
 	}
 	if err := checkPositive("tau", tau); err != nil {

@@ -1,7 +1,5 @@
 package helmholtz
 
-// Explicit T conversions at product/sum boundaries preserve rounding without fused operations.
-
 func checkPoint[T Float](delta, tau T) error {
 	return firstError(checkNonNegative("delta", delta), checkPositive("tau", tau))
 }
@@ -124,24 +122,15 @@ func NonanalyticTerms[T Float](terms []NonAnalyticTerm[T], delta, tau T) (Derivs
 	return sumTerms(terms, delta, tau, checkNonanalyticTerms[T], nonanalyticOne[T])
 }
 
+type residualKind[T Float] func(T, T) (Derivs[T], error)
+
 // Alphar returns dimensionless (PowerTerms+GaussTerms)+NonanalyticTerms and partials. InvalidInputError names the first bad Residual field, then delta>=0 or tau>0; NoValueError means Delta=0 or nonfinite output.
 func Alphar[T Float](res *Residual[T], delta, tau T) (Derivs[T], error) {
-	if err := firstError(res.Check(), checkPoint(delta, tau)); err != nil {
-		return Derivs[T]{}, err
-	}
-	var sum Derivs[T]
-	for _, call := range []func() (Derivs[T], error){
-		func() (Derivs[T], error) { return PowerTerms(res.Power, delta, tau) },
-		func() (Derivs[T], error) { return GaussTerms(res.Gauss, delta, tau) },
-		func() (Derivs[T], error) { return NonanalyticTerms(res.Nonanalytic, delta, tau) },
-	} {
-		d, err := call()
-		if err != nil {
-			return Derivs[T]{}, err
-		}
-		sum = sum.Plus(d)
-	}
-	return sum.finite()
+	return sumTerms([]residualKind[T]{
+		func(d, t T) (Derivs[T], error) { return PowerTerms(res.Power, d, t) },
+		func(d, t T) (Derivs[T], error) { return GaussTerms(res.Gauss, d, t) },
+		func(d, t T) (Derivs[T], error) { return NonanalyticTerms(res.Nonanalytic, d, t) },
+	}, delta, tau, func([]residualKind[T]) error { return res.Check() }, func(call residualKind[T], d, t T) (Derivs[T], error) { return call(d, t) })
 }
 
 // DoubleExpTerm represents dimensionless N*delta^D*tau^T*exp(-Gd*delta^Ld-Gt*tau^Lt).
