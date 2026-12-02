@@ -27,22 +27,17 @@ fn properties<T: Float>() {
                 })
                 .unwrap();
             let t = T::from_f64(row.args[1]);
-            let sat =
-                saturation_t(&f, t, T::from_f64(row.args[2]), T::from_f64(row.args[3])).unwrap();
+            let (rl0, rv0) = (T::from_f64(row.args[2]), T::from_f64(row.args[3]));
+            let sat = saturation_t(&f, t, rl0, rv0).unwrap();
             let l = state(&f, t, sat.rho_l).unwrap();
             let v = state(&f, t, sat.rho_v).unwrap();
             let mut previous = T::ZERO;
             for q in [0.2, 0.5, 0.8] {
                 let q = T::from_f64(q);
                 let rho = T::ONE / ((T::ONE - q) / sat.rho_l + q / sat.rho_v);
-                let DensityFlash::TwoPhase { quality, flash } = flash_trho(
-                    &f,
-                    t,
-                    rho,
-                    T::from_f64(row.args[2]),
-                    T::from_f64(row.args[3]),
-                )
-                .unwrap() else {
+                let DensityFlash::TwoPhase { quality, flash } =
+                    flash_trho(&f, t, rho, rl0, rv0).unwrap()
+                else {
                     panic!("interior must split")
                 };
                 assert!(quality > previous && quality < T::ONE);
@@ -64,14 +59,7 @@ fn properties<T: Float>() {
                 sat.rho_v * T::from_f64(0.99),
             ] {
                 assert_eq!(
-                    flash_trho(
-                        &f,
-                        t,
-                        rho,
-                        T::from_f64(row.args[2]),
-                        T::from_f64(row.args[3])
-                    )
-                    .unwrap(),
+                    flash_trho(&f, t, rho, rl0, rv0).unwrap(),
                     DensityFlash::Single(state(&f, t, rho).unwrap())
                 );
             }
