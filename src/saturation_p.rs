@@ -338,8 +338,8 @@ pub fn saturation_p_from_ancillary<T: Float>(
 ) -> Result<SaturationP<T>, Error> {
     let t0 = ancillary_temperature(pressure, fluid.t_crit, fluid.p_crit, t_min, p)?;
     let rho_l0 = ancillary_liquid_density(liquid, fluid.t_crit, fluid.rho_crit, t0)?;
-    let rho_v0 = ancillary_vapor_density(vapor, fluid.t_crit, fluid.rho_crit, t0)?;
-    saturation_p(fluid, p, t0, rho_l0, rho_v0)
+    let vapor_start = ancillary_vapor_density(vapor, fluid.t_crit, fluid.rho_crit, t0)?;
+    saturation_p(fluid, p, t0, rho_l0, vapor_start)
 }
 
 #[cfg(test)]

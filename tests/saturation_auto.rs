@@ -27,7 +27,12 @@ fn replay<T: Float>(text: &str) {
         fits[1] = ancillary_set::<T>(2.0);
         for term in &mut fits[1] {
             // Generated caller-fit coefficients are rounded to f32 for both precisions.
-            term.n = T::from_f64(f64::from((term.n.to_f64() * num(5)).to_string().parse::<f32>().unwrap()));
+            term.n = T::from_f64(f64::from(
+                (term.n.to_f64() * num(5))
+                    .to_string()
+                    .parse::<f32>()
+                    .unwrap(),
+            ));
         }
         let data = fluid_data::<T>(num(1));
         let f = data.fluid();
