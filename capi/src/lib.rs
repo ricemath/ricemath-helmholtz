@@ -557,7 +557,10 @@ mod tests {
                 check_detail(case, &d);
                 let saved = d;
                 assert_eq!(detail_call!(detail; $ideal, &raw const ideal, 1.0, 1.0, &raw mut out), 0);
-                assert_eq!(d, Fault::new(0, "", "").detail());
+                assert_eq!(d, RmHelmholtzErrorDetail {
+                    code: 0, set: 0, expected: 0, found: 0, index: 0,
+                    expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128]
+                });
                 saved
             }
             #[test]
