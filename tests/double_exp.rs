@@ -55,12 +55,10 @@ fn replay<T: Float>(text: &str) {
             assert!((n(11) - n(8)).abs() <= 1e-9 * n(9), "route X: {line}");
             values += 1;
         } else {
-            match result {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[7], format!("InvalidInput:{name}"));
-                }
-                other => panic!("{line}: {other:?}"),
-            }
+            assert!(
+                matches!(&result, Err(Error::InvalidInput { name, .. }) if f[7] == format!("InvalidInput:{name}")),
+                "{line}: {result:?}"
+            );
             errors += 1;
         }
     }

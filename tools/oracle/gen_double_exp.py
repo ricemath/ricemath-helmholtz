@@ -92,12 +92,12 @@ def records(dtype: type) -> list:
     return pending
 
 
+@mp.workdps(60)
 def main() -> None:
     """Write both precisions with power-of-two bounds measured per output."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         pending = records(dtype)
         bounds = [
