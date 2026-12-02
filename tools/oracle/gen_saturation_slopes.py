@@ -35,7 +35,7 @@ def fmt(value: object) -> str:
 
 
 def slopes_o(fl: dict, t: mp.mpf, rl: mp.mpf, rv: mp.mpf) -> tuple:
-    """Return the six outputs (drho/dT, dh/dT, c_sat; liquid then vapor) at the saturated densities."""
+    """Return drho/dT, dh/dT and c_sat for liquid then vapor at saturation."""
     sts = [F.state_o(fl, t, rho) for rho in (rl, rv)]
     d = (sts[1][3] - sts[0][3]) / (t * (1 / rv - 1 / rl))
     out = [[], [], []]
