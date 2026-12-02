@@ -12,10 +12,7 @@ func virialCoefficients[T Float](fluid *Fluid[T], t T) (T, T, error) {
 		return 0, 0, e
 	}
 	r, e := Alphar(&fluid.Residual, T(0), fluid.TRed/t)
-	if e != nil {
-		return 0, 0, e
-	}
-	return r.AD / fluid.RhoRed, r.ADd / T(fluid.RhoRed*fluid.RhoRed), nil
+	return r.AD / fluid.RhoRed, r.ADd / T(fluid.RhoRed*fluid.RhoRed), e
 }
 
 // VirialB returns B=alphar_delta(0,tau)/rho_red in m^3/mol at t in K.

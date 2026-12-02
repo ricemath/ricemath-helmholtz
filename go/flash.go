@@ -101,13 +101,10 @@ func FlashPt[T Float](fluid *Fluid[T], p, t T) (PtFlash[T], error) {
 
 func flashProperty[T Float](f *Fluid[T], t, rho T, entropy bool) (T, error) {
 	s, e := NewState(f, t, rho)
-	if e != nil {
-		return 0, e
-	}
 	if entropy {
-		return s.S, nil
+		return s.S, e
 	}
-	return s.H, nil
+	return s.H, e
 }
 
 func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
@@ -163,15 +160,13 @@ func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, entropy boo
 }
 
 // FlashPh solves h(t,rho(p,t))=h or the coexistence lever rule, p in Pa, h in J/mol, bracket in K.
-// Errors: InvalidInputError for fluid,p,h,t_lo,t_hi; NoValueError for no bracket;
-// NoConvergenceError after 200 steps; density, saturation and state errors propagate.
+// Errors: InvalidInputError for fluid,p,h,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPh[T Float](fluid *Fluid[T], p, h, tLo, tHi T) (PxFlash[T], error) {
 	return flashPx(fluid, p, h, tLo, tHi, false)
 }
 
 // FlashPs solves s(t,rho(p,t))=s or the coexistence lever rule, p in Pa, s in J/(mol K), bracket in K.
-// Errors: InvalidInputError for fluid,p,s,t_lo,t_hi; NoValueError for no bracket;
-// NoConvergenceError after 200 steps; density, saturation and state errors propagate.
+// Errors: InvalidInputError for fluid,p,s,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPs[T Float](fluid *Fluid[T], p, s, tLo, tHi T) (PxFlash[T], error) {
 	return flashPx(fluid, p, s, tLo, tHi, true)
 }
