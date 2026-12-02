@@ -36,27 +36,11 @@ func doubleTerms[T Float]() []DoubleExpTerm[T] {
 
 func doubleRow[T Float](r []string) (Derivs[T], error) {
 	ts := doubleTerms[T]()
-	for _, v := range []struct {
-		code  string
-		p     *T
-		value T
-	}{
-		{"n", &ts[0].N, T(math.NaN())}, {"gd", &ts[0].Gd, 0}, {"gt", &ts[0].Gt, 0},
-	} {
-		if r[2] == v.code {
-			*v.p = v.value
-		}
+	if p := map[string]*T{"n": &ts[0].N, "gd": &ts[0].Gd, "gt": &ts[0].Gt}[r[2]]; p != nil {
+		*p = map[string]T{"n": T(math.NaN()), "gd": 0, "gt": 0}[r[2]]
 	}
-	for _, v := range []struct {
-		code  string
-		p     *uint32
-		value uint32
-	}{
-		{"d", &ts[0].D, 0}, {"ld", &ts[0].Ld, 65}, {"lt", &ts[0].Lt, 0},
-	} {
-		if r[2] == v.code {
-			*v.p = v.value
-		}
+	if p := map[string]*uint32{"d": &ts[0].D, "ld": &ts[0].Ld, "lt": &ts[0].Lt}[r[2]]; p != nil {
+		*p = map[string]uint32{"d": 0, "ld": 65, "lt": 0}[r[2]]
 	}
 	ts = map[string][]DoubleExpTerm[T]{"1": ts[:1], "2": ts[1:], "3": ts}[r[1]]
 	return DoubleExpTerms(ts, T(number(r[3])), T(number(r[4])))

@@ -14,8 +14,7 @@ func secondPower[T Float](d uint32, delta T) T {
 }
 
 func powerOne[T Float](term PowerTerm[T], delta, tau T) Derivs[T] {
-	var g, h T
-	e := T(1)
+	g, h, e := T(0), T(0), T(1)
 	if term.L != 0 {
 		l := T(term.L)
 		dl := term.Gamma * powi(delta, term.L)
@@ -23,8 +22,7 @@ func powerOne[T Float](term PowerTerm[T], delta, tau T) Derivs[T] {
 		h = l * term.Gamma * powi(delta, term.L-1)
 		e = exp(-dl)
 	}
-	d := T(term.D)
-	c := term.N * powf(tau, term.T) * e
+	d, c := T(term.D), term.N*powf(tau, term.T)*e
 	dd, dd1 := powi(delta, term.D), powi(delta, term.D-1)
 	a := c * dd
 	ad := c * (T(d*dd1) - T(dd*h))
@@ -62,8 +60,7 @@ func deltaB[T Float](term NonAnalyticTerm[T], delta, tau T) (Derivs[T], error) {
 	dld := dm * p
 	dldd := T(T(T(p+T(4*bigB*a*(a-1)*ua1))+T(2*bigA*bigA/(beta*beta)*powf(u, T(2*e1)-1))) + T(bigA*theta*(4/beta)*(e1-1)*ue1m1))
 	db := powf(dl, b)
-	db1 := db / dl
-	db2 := db1 / dl
+	db1, db2 := db/dl, db/dl/dl
 	bm1 := b - 1
 	return Derivs[T]{
 		A: db, AD: b * db1 * dld,
@@ -80,14 +77,11 @@ func nonanalyticOne[T Float](term NonAnalyticTerm[T], delta, tau T) (Derivs[T], 
 		return Derivs[T]{}, err
 	}
 	c, d, n := term.BigC, term.BigD, term.N
-	dm := delta - 1
+	dm, tm := delta-1, tau-1
 	u := dm * dm
-	tm := tau - 1
 	psi := exp(T(-(c * u)) - T(d*tm*tm))
-	pd := -2 * c * dm * psi
-	pdd := T(T(2*c*u)-1) * 2 * c * psi
-	pt := -2 * d * tm * psi
-	ptt := T(T(2*d*tm*tm)-1) * 2 * d * psi
+	pd, pdd := -2*c*dm*psi, T(T(2*c*u)-1)*2*c*psi
+	pt, ptt := -2*d*tm*psi, T(T(2*d*tm*tm)-1)*2*d*psi
 	pm := 4 * c * d * dm * tm * psi
 	db := x.A
 	return Derivs[T]{

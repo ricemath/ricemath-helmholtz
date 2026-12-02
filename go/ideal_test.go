@@ -37,16 +37,8 @@ func sinhRow[T Float](r []string) (Derivs[T], error) {
 	if r[1] == "2" {
 		s, c = []PlanckEinstein[T]{{T(0.5), 40}, {2, T(0.25)}}, []PlanckEinstein[T]{{T(-0.5), T(0.01)}, {T(1.25), 2}}
 	}
-	for _, v := range []struct {
-		code  string
-		p     *T
-		value T
-	}{
-		{"3", &s[0].V, T(math.NaN())}, {"4", &s[0].Theta, 0}, {"5", &c[0].V, T(math.Inf(1))}, {"6", &c[0].Theta, -1}, {"7", &s[0].Theta, 40},
-	} {
-		if r[1] == v.code {
-			*v.p = v.value
-		}
+	if p := map[string]*T{"3": &s[0].V, "4": &s[0].Theta, "5": &c[0].V, "6": &c[0].Theta, "7": &s[0].Theta}[r[1]]; p != nil {
+		*p = map[string]T{"3": T(math.NaN()), "4": 0, "5": T(math.Inf(1)), "6": -1, "7": 40}[r[1]]
 	}
 	return SinhCoshTerms(s, c, T(number(r[3])))
 }
