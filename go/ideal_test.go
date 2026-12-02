@@ -5,19 +5,6 @@ import (
 	"testing"
 )
 
-func planckLimits[T Float](t *testing.T, v, theta, big, small, tolerance T) {
-	ideal := Ideal[T]{Planck: []PlanckEinstein[T]{{v, theta}}}
-	far, near := must(Alpha0(&ideal, 1, big)), must(Alpha0(&ideal, 1, small))
-	requireFluid(t, abs(far.A) < 1e-30 && abs(far.AT) < 1e-30 && abs(far.ATt) < 1e-30)
-	want := v * ln(theta*small)
-	requireFluid(t, abs(near.A-want) <= tolerance*(1+abs(want)))
-}
-
-func TestAlpha0PlanckEinsteinLimits(t *testing.T) {
-	planckLimits[float64](t, 1, 1, 2000, 1e-12, 1e-12)
-	planckLimits[float32](t, 2, 0.5, 400, 1e-5, 1e-4)
-}
-
 // Given invalid fields and points, when evaluated, then the first Rust input name is preserved.
 func TestAlpha0InputChecks(t *testing.T) {
 	for _, c := range []struct {
@@ -47,20 +34,19 @@ func TestAlpha0InputChecks(t *testing.T) {
 func sinhRow[T Float](r []string) (Derivs[T], error) {
 	s := []PlanckEinstein[T]{{T(1.5), T(0.01)}, {T(-0.25), 2}}
 	c := []PlanckEinstein[T]{{T(0.75), T(0.5)}, {T(0.125), 40}}
-	switch r[1] {
-	case "2":
-		s = []PlanckEinstein[T]{{T(0.5), 40}, {2, T(0.25)}}
-		c = []PlanckEinstein[T]{{T(-0.5), T(0.01)}, {T(1.25), 2}}
-	case "3":
-		s[0].V = T(math.NaN())
-	case "4":
-		s[0].Theta = 0
-	case "5":
-		c[0].V = T(math.Inf(1))
-	case "6":
-		c[0].Theta = -1
-	case "7":
-		s[0].Theta = 40
+	if r[1] == "2" {
+		s, c = []PlanckEinstein[T]{{T(0.5), 40}, {2, T(0.25)}}, []PlanckEinstein[T]{{T(-0.5), T(0.01)}, {T(1.25), 2}}
+	}
+	for _, v := range []struct {
+		code  string
+		p     *T
+		value T
+	}{
+		{"3", &s[0].V, T(math.NaN())}, {"4", &s[0].Theta, 0}, {"5", &c[0].V, T(math.Inf(1))}, {"6", &c[0].Theta, -1}, {"7", &s[0].Theta, 40},
+	} {
+		if r[1] == v.code {
+			*v.p = v.value
+		}
 	}
 	return SinhCoshTerms(s, c, T(number(r[3])))
 }

@@ -140,19 +140,19 @@ func Alphar[T Float](res *Residual[T], delta, tau T) (Derivs[T], error) {
 	if err := firstError(res.Check(), checkPoint(delta, tau)); err != nil {
 		return Derivs[T]{}, err
 	}
-	p, err := PowerTerms(res.Power, delta, tau)
-	if err != nil {
-		return Derivs[T]{}, err
+	var sum Derivs[T]
+	for _, call := range []func() (Derivs[T], error){
+		func() (Derivs[T], error) { return PowerTerms(res.Power, delta, tau) },
+		func() (Derivs[T], error) { return GaussTerms(res.Gauss, delta, tau) },
+		func() (Derivs[T], error) { return NonanalyticTerms(res.Nonanalytic, delta, tau) },
+	} {
+		d, err := call()
+		if err != nil {
+			return Derivs[T]{}, err
+		}
+		sum = sum.Plus(d)
 	}
-	g, err := GaussTerms(res.Gauss, delta, tau)
-	if err != nil {
-		return Derivs[T]{}, err
-	}
-	n, err := NonanalyticTerms(res.Nonanalytic, delta, tau)
-	if err != nil {
-		return Derivs[T]{}, err
-	}
-	return p.Plus(g).Plus(n).finite()
+	return sum.finite()
 }
 
 // DoubleExpTerm represents dimensionless N*delta^D*tau^T*exp(-Gd*delta^Ld-Gt*tau^Lt).
