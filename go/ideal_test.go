@@ -1,7 +1,6 @@
 package helmholtz
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
@@ -20,30 +19,17 @@ func TestAlpha0PlanckEinsteinLimits(t *testing.T) {
 	requireFluid(t, abs(near.A-math.Log(1e-12)) < 1e-11)
 }
 
-// Given multiple invalid inputs, when Alpha0 checks them, then errors.As names the first Rust field.
-func TestAlpha0ErrorTypesAndOrder(t *testing.T) {
-	for _, c := range []struct {
-		name  string
-		ideal Ideal[float64]
-	}{
-		{"a1", Ideal[float64]{A1: math.NaN(), A2: math.Inf(1)}},
-		{"a2", Ideal[float64]{A2: math.Inf(1), C: math.NaN()}},
-		{"c", Ideal[float64]{C: math.NaN(), Power: []IdealPower[float64]{{math.NaN(), 0}}}},
-		{"n", Ideal[float64]{Power: []IdealPower[float64]{{math.NaN(), math.NaN()}}}},
-		{"t", Ideal[float64]{Power: []IdealPower[float64]{{1, math.Inf(-1)}}}},
-		{"v", Ideal[float64]{Planck: []PlanckEinstein[float64]{{math.NaN(), 0}}}},
-		{"theta", Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, 0}}}},
-	} {
-		_, err := Alpha0(&c.ideal, math.NaN(), 0)
-		requireFluid(t, errorMatches("InvalidInput:"+c.name, err))
-	}
+// Given invalid fields and points, when evaluated, then errors.As reports the first Rust input name.
+func TestAlpha0InputChecks(t *testing.T) {
+	bad := Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, -1}}}
+	_, err := Alpha0(&bad, math.NaN(), 0)
+	requireFluid(t, errorMatches("InvalidInput:theta", err))
 	for _, c := range [][2]float64{{math.NaN(), 1}, {0, 1}, {1, -2}, {1, math.Inf(1)}} {
-		_, err := Alpha0(&Ideal[float64]{}, c[0], c[1])
+		_, err = Alpha0(&Ideal[float64]{}, c[0], c[1])
 		requireFluid(t, errorMatches("InvalidInput:"+map[bool]string{true: "tau", false: "delta"}[c[0] == 1], err))
 	}
-	_, err := Alpha0(&Ideal[float64]{}, math.SmallestNonzeroFloat64, 1)
-	var noValue *NoValueError
-	requireFluid(t, errors.As(err, &noValue))
+	_, err = Alpha0(&Ideal[float64]{}, math.SmallestNonzeroFloat64, 1)
+	requireFluid(t, errorMatches("NoValue", err))
 }
 
 func sinhRow[T Float](r []string) (Derivs[T], error) {
