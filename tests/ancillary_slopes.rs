@@ -85,40 +85,18 @@ fn oracle_and_route_x_f64_and_f32() {
                 counts[index] += 1;
             }
             assert!(counts.iter().all(|&count| count >= 40));
+            (terms, call)
         }};
     }
-    replay!(f64, include_str!("data/ancillary_slopes.tsv"));
-    replay!(f32, include_str!("data/ancillary_slopes_f32.tsv"));
-    type T = f64;
-    let terms = |code: f64| -> Vec<AncillaryTerm<T>> {
-        if code <= 3.0 {
-            return common::ancillary_set(code);
-        }
-        let pairs: &[(f64, f64)] = match code {
-            4.0 => &[(0.125, 1.25), (-0.03125, 2.5)],
-            5.0 => &[(0.25, 0.75)],
-            6.0 => &[(f64::NAN, 0.0)],
-            7.0 => &[(1.0, 0.0)],
-            _ => &[],
-        };
-        pairs
-            .iter()
-            .map(|&(n, t)| AncillaryTerm {
-                n: T::from_f64(n),
-                t: T::from_f64(t),
-            })
-            .collect()
-    };
-    let call = |kind: &str, terms: &[AncillaryTerm<T>], tc: T, xc: T, t: T| -> Result<T, Error> {
-        match kind {
-            "surface_tension" => surface_tension(terms, tc, t),
-            "surface_tension_dt" => surface_tension_dt(terms, tc, t),
-            "ancillary_pressure_dt" => ancillary_pressure_dt(terms, tc, xc, t),
-            "ancillary_liquid_density_dt" => ancillary_liquid_density_dt(terms, tc, xc, t),
-            "ancillary_vapor_density_dt" => ancillary_vapor_density_dt(terms, tc, xc, t),
-            _ => panic!("unknown function {kind}"),
-        }
-    };
+    let (terms, call) = replay!(f64, include_str!("data/ancillary_slopes.tsv"));
+    let _ = replay!(f32, include_str!("data/ancillary_slopes_f32.tsv"));
+    assert_eq!(
+        common::replay::<f64, _>("ancillary_pressure", |a| {
+            ancillary_pressure(&terms(a[0]), a[1], a[2], a[3])
+        })
+        .counts(),
+        (11, 3, 8)
+    );
     for code in 1..=5 {
         let ts = terms(f64::from(code));
         for t in [120.0, 250.0, 396.0] {
