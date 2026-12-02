@@ -487,8 +487,14 @@ mod tests {
         text_is(&d.field, field);
         text_is(&d.reason, reason);
     }
+    macro_rules! detail_call {
+        ($detail:expr; $f:ident, $($arg:expr),*) => {{
+            // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
+            unsafe { $f($($arg,)* $detail) }
+        }};
+    }
     macro_rules! detail_precision {
-        ($d:tt; $test:ident; $case:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $non:ident) => {
+        ($test:ident; $case:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $non:ident) => {
             fn $case(case: usize, null_detail: bool) -> RmHelmholtzErrorDetail {
                 let ideal = RmHelmholtzIdeal {
                     a1: 0.0,
@@ -535,16 +541,12 @@ mod tests {
                 } else {
                     &raw mut d
                 };
-                macro_rules! invoke { ($d f:ident, $d ($d arg:expr),*) => {{
-                                            // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
-                                            unsafe { $d f($d ($d arg,)* detail) }
-                                        }}; }
                 let got = match case {
-                    0 => invoke!($ideal, &raw const ideal, 0.0, 1.0, &raw mut out),
-                    1 => invoke!($power, &raw const power, 1, 1.0, 1.0, &raw mut out),
-                    2 => invoke!($non, &raw const non, 1, 1.0, 1.0, &raw mut out),
-                    3 => invoke!($ideal, &raw const ideal, 1.0, 1.0, ptr::null_mut()),
-                    _ => invoke!($res, &raw const res, 1.0, 1.0, &raw mut out),
+                    0 => detail_call!(detail; $ideal, &raw const ideal, 0.0, 1.0, &raw mut out),
+                    1 => detail_call!(detail; $power, &raw const power, 1, 1.0, 1.0, &raw mut out),
+                    2 => detail_call!(detail; $non, &raw const non, 1, 1.0, 1.0, &raw mut out),
+                    3 => detail_call!(detail; $ideal, &raw const ideal, 1.0, 1.0, ptr::null_mut()),
+                    _ => detail_call!(detail; $res, &raw const res, 1.0, 1.0, &raw mut out),
                 };
                 assert_eq!(got, expected_case(case).0);
                 assert_eq!(out, marker);
@@ -554,7 +556,7 @@ mod tests {
                 }
                 check_detail(case, &d);
                 let saved = d;
-                assert_eq!(invoke!($ideal, &raw const ideal, 1.0, 1.0, &raw mut out), 0);
+                assert_eq!(detail_call!(detail; $ideal, &raw const ideal, 1.0, 1.0, &raw mut out), 0);
                 assert_eq!(d, Fault::new(0, "", "").detail());
                 saved
             }
@@ -567,8 +569,8 @@ mod tests {
             }
         };
     }
-    detail_precision!($; detail_double; double_case; f64; rm_helmholtz_alpha0; rm_helmholtz_alphar; rm_helmholtz_power_terms; rm_helmholtz_nonanalytic_terms);
-    detail_precision!($; detail_single; single_case; f32; rm_helmholtz_alpha0_f32; rm_helmholtz_alphar_f32; rm_helmholtz_power_terms_f32; rm_helmholtz_nonanalytic_terms_f32);
+    detail_precision!(detail_double; double_case; f64; rm_helmholtz_alpha0; rm_helmholtz_alphar; rm_helmholtz_power_terms; rm_helmholtz_nonanalytic_terms);
+    detail_precision!(detail_single; single_case; f32; rm_helmholtz_alpha0_f32; rm_helmholtz_alphar_f32; rm_helmholtz_power_terms_f32; rm_helmholtz_nonanalytic_terms_f32);
     #[cfg(feature = "std")]
     #[test]
     fn independent_threads() {
