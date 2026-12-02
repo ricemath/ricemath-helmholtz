@@ -24,17 +24,18 @@ func TestNewSaturationPReplay(t *testing.T) {
 func TestNewSaturationPInputChecksInSignatureOrder(t *testing.T) {
 	f := fluidData[float64](2)
 	p, tt, rl, rv := f.PCrit*0.5, f.TCrit*0.7, f.RhoCrit*2, f.RhoCrit*0.1
-	for _, c := range []struct {
-		name string
-		args [4]float64
-	}{
-		{"p", [4]float64{0, 0, 0, 0}}, {"p", [4]float64{f.PCrit, tt, rl, rv}}, {"p", [4]float64{math.NaN(), tt, rl, rv}},
-		{"t0", [4]float64{p, 0, 0, 0}}, {"t0", [4]float64{p, f.TCrit, rl, rv}},
-		{"rho_l0", [4]float64{p, tt, 0, 0}}, {"rho_v0", [4]float64{p, tt, rl, rl}}, {"rho_v0", [4]float64{p, tt, rl, -1}},
-	} {
-		_, err := NewSaturationP(&f, c.args[0], c.args[1], c.args[2], c.args[3])
-		requireFluid(t, errorMatches("InvalidInput:"+c.name, err))
+	bad := func(name string, a, b, c, d float64) {
+		_, err := NewSaturationP(&f, a, b, c, d)
+		requireFluid(t, errorMatches("InvalidInput:"+name, err))
 	}
+	bad("p", 0, 0, 0, 0)
+	bad("p", f.PCrit, tt, rl, rv)
+	bad("p", math.NaN(), tt, rl, rv)
+	bad("t0", p, 0, 0, 0)
+	bad("t0", p, f.TCrit, rl, rv)
+	bad("rho_l0", p, tt, 0, 0)
+	bad("rho_v0", p, tt, rl, rl)
+	bad("rho_v0", p, tt, rl, -1)
 }
 
 func TestDeterminantWithZeroDiagonalAndSingularMatrix(t *testing.T) {
