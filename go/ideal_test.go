@@ -7,21 +7,15 @@ import (
 
 // Given invalid fields and points, when evaluated, then the first Rust input name is preserved.
 func TestAlpha0InputChecks(t *testing.T) {
-	for _, c := range []struct {
-		data       Ideal[float64]
-		delta, tau float64
-		name       string
-	}{
-		{Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, -1}}}, math.NaN(), 0, "theta"},
-		{Ideal[float64]{}, math.NaN(), 1, "delta"},
-		{Ideal[float64]{}, 0, 1, "delta"},
-		{Ideal[float64]{}, 1, -2, "tau"},
-		{Ideal[float64]{}, 1, math.Inf(1), "tau"},
-	} {
-		_, err := Alpha0(&c.data, c.delta, c.tau)
-		requireFluid(t, errorMatches("InvalidInput:"+c.name, err))
+	bad := Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, -1}}}
+	_, err := Alpha0(&bad, math.NaN(), 0)
+	requireFluid(t, errorMatches("InvalidInput:theta", err))
+	for _, c := range [][2]float64{{math.NaN(), 1}, {0, 1}, {1, -2}, {1, math.Inf(1)}} {
+		_, err = Alpha0(&Ideal[float64]{}, c[0], c[1])
+		name := map[bool]string{true: "tau", false: "delta"}[c[0] == 1]
+		requireFluid(t, errorMatches("InvalidInput:"+name, err))
 	}
-	_, err := Alpha0(&Ideal[float64]{}, math.SmallestNonzeroFloat64, 1)
+	_, err = Alpha0(&Ideal[float64]{}, math.SmallestNonzeroFloat64, 1)
 	requireFluid(t, errorMatches("NoValue", err))
 }
 

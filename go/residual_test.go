@@ -83,3 +83,16 @@ func TestAlpharDoubleExpTermsReplay(t *testing.T) {
 	supplementReplay[float64](t, "double_exp", 78, 6, doubleRow[float64])
 	supplementReplay[float32](t, "double_exp", 78, 6, doubleRow[float32])
 }
+
+func TestDoubleExpTermsInputBoundariesAndNonfiniteResults(t *testing.T) {
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0, -1} {
+		for _, field := range []string{"n", "t", "gd", "gt"} {
+			v := doubleTerms[float64]()[0]
+			*map[string]*float64{"n": &v.N, "t": &v.T, "gd": &v.Gd, "gt": &v.Gt}[field] = bad
+			_, err := DoubleExpTerms([]DoubleExpTerm[float64]{v}, 1, 1)
+			requireFluid(t, (isFinite(bad) && (field == "n" || field == "t") && err == nil) || errorMatches("InvalidInput:"+field, err))
+		}
+	}
+	_, err := NonanalyticTerms(nonanalyticSet[float32](1), 1, 1)
+	requireFluid(t, errorMatches("NoValue", err))
+}
