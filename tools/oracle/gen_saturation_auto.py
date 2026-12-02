@@ -68,7 +68,9 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
         sat, _ = F.saturation_o(fl, t)
         p = mp.mpf(float(dtype(float(sat[0]))))
         t0 = mp.findroot(
-            lambda temp, target=p: mp.log(F.ancillary_o(0, F.ancillary_set(1), tc, pc, temp)[0] / target),
+            lambda temp, target=p: mp.log(
+                F.ancillary_o(0, F.ancillary_set(1), tc, pc, temp)[0] / target
+            ),
             (t, (t + tc) / 2),
         )
         with mp.workdps(110):
