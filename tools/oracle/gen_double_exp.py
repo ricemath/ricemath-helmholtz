@@ -17,7 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 M = importlib.import_module("mirror")
 Number = Any
-TERMS = [(0.75, 1, -0.5, 1, 0.5, 1, 0.25), (-0.25, 2, 1.5, 2, 0.25, 3, 0.5)]
+TERMS = [(0.75, 1, -0.5, 1, 0.5, 1, 0.25), (-0.25, 2, 1.25, 2, 0.25, 3, 0.5)]
 ORDERS = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]
 
 
@@ -84,9 +84,11 @@ def records(dtype: type) -> list:
                 err = abs(float(got) - float(o)) / (np.finfo(dtype).eps * scale) if scale else 0
                 xv = sum(p[out] for p in independent)
                 if abs(xv - float(o)) > 1e-9 * scale:
-                    message = "route X disagrees with oracle"
+                    message = f"route X disagrees: {code=} {x=} {y=} {out=} {o=} {xv=} {scale=}"
                     raise RuntimeError(message)
-                pending.append((["double_exp_terms", code, "-", x, y, 0, out, "-", float(o)], scale, err, xv))
+                pending.append(
+                    (["double_exp_terms", code, "-", x, y, 0, out, "-", float(o)], scale, err, xv)
+                )
     return pending
 
 
@@ -98,9 +100,15 @@ def main() -> None:
     mp.mp.dps = 60
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         pending = records(dtype)
-        bounds = [2 ** math.ceil(math.log2(max(16, 4 * max(p[2] for p in pending if p[0][6] == out)))) for out in range(6)]
+        bounds = [
+            2 ** math.ceil(math.log2(max(16, 4 * max(p[2] for p in pending if p[0][6] == out))))
+            for out in range(6)
+        ]
         rows = [[*row, scale, bounds[row[6]], xv] for row, scale, _, xv in pending]
-        rows.extend(["double_exp_terms", 1, field, 1, 1, 0, 0, f"InvalidInput:{field}", "-", "-", "-", "-"] for field in ("n", "d", "ld", "gd", "lt", "gt"))
+        rows.extend(
+            ["double_exp_terms", 1, field, 1, 1, 0, 0, f"InvalidInput:{field}", "-", "-", "-", "-"]
+            for field in ("n", "d", "ld", "gd", "lt", "gt")
+        )
         header = (
             f"# generator: gen_double_exp.py 1.0; date {args.date}; python {sys.version.split()[0]}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
@@ -109,8 +117,13 @@ def main() -> None:
             "scale=abs(o)+sum(abs(term derivative)); f32 skipped=0; made-up coefficients\n"
             "function\tfluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\tx\n"
         )
-        body = "".join("\t".join(v if isinstance(v, str) else f"{float(v):.17g}" for v in row) + "\n" for row in rows)
-        (HERE.parent.parent / "tests" / "data" / f"double_exp{suffix}.tsv").write_text(header + body, encoding="utf-8")
+        body = "".join(
+            "\t".join(v if isinstance(v, str) else f"{float(v):.17g}" for v in row) + "\n"
+            for row in rows
+        )
+        (HERE.parent.parent / "tests" / "data" / f"double_exp{suffix}.tsv").write_text(
+            header + body, encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":

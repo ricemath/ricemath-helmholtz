@@ -390,3 +390,98 @@ pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Deriv
     let n = nonanalytic_terms(res.nonanalytic, delta, tau)?;
     p.plus(g).plus(n).finite()
 }
+
+/// A residual term `n delta^d tau^t exp(-gd delta^ld) exp(-gt tau^lt)`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DoubleExpTerm<T> {
+    /// Finite coefficient.
+    pub n: T,
+    /// Density power in `1..=64`.
+    pub d: u32,
+    /// Finite temperature power.
+    pub t: T,
+    /// Density damping power in `1..=64`.
+    pub ld: u32,
+    /// Finite positive density damping coefficient.
+    pub gd: T,
+    /// Positive temperature damping power.
+    pub lt: u32,
+    /// Finite positive temperature damping coefficient.
+    pub gt: T,
+}
+
+/// Sum double-exponential terms and their six plain partial derivatives in slice order.
+///
+/// The density factor uses the expanded power-term method with temperature power zero.
+/// For `g = tau^t exp(-gt tau^lt)`, let `u = t/tau - gt lt tau^(lt-1)`;
+/// then `g_t = g u` and `g_tt = g (u^2 - t/tau^2 - gt lt (lt-1) tau^(lt-2))`.
+/// Multiply the independent factors to obtain each derivative, including at `delta = 0`.
+///
+/// # Usage
+///
+/// Supply finite `n, t`, `d, ld` in `1..=64`, positive `lt`, finite positive `gd, gt`,
+/// finite `delta >= 0` and finite `tau > 0`. An empty slice gives zero derivatives.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad term field, then `delta` or `tau`.
+/// [`Error::NoValue`] indicates a nonfinite result in the chosen precision.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::residual::{DoubleExpTerm, double_exp_terms};
+/// let term = DoubleExpTerm { n: 1.0_f64, d: 1, t: 0.0, ld: 1, gd: 1.0, lt: 1, gt: 1.0 };
+/// let r = double_exp_terms(&[term], 0.0, 1.0).unwrap();
+/// assert_eq!(r.a, 0.0);
+/// assert!(r.a_d > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`power_terms`] evaluates density-damped terms. [`alphar`] sums the original term kinds.
+pub fn double_exp_terms<T: Float>(
+    terms: &[DoubleExpTerm<T>],
+    delta: T,
+    tau: T,
+) -> Result<Derivs<T>, Error> {
+    for term in terms {
+        crate::error::check_finite("n", term.n)?;
+        crate::error::check_rule("d", (1..=64).contains(&term.d), "must be in 1..=64")?;
+        crate::error::check_finite("t", term.t)?;
+        crate::error::check_rule("ld", (1..=64).contains(&term.ld), "must be in 1..=64")?;
+        check_positive("gd", term.gd)?;
+        crate::error::check_rule("lt", term.lt > 0, "must be greater than 0")?;
+        check_positive("gt", term.gt)?;
+    }
+    check_point(delta, tau)?;
+    let mut sum = Derivs::zero();
+    for term in terms {
+        let p = power_one(
+            &PowerTerm {
+                n: term.n,
+                d: term.d,
+                t: T::ZERO,
+                l: term.ld,
+                gamma: term.gd,
+            },
+            delta,
+            tau,
+        );
+        let lt = T::from_u32(term.lt);
+        let g = tau.powf(term.t) * (-term.gt * tau.powf(lt)).exp();
+        let u = term.t / tau - term.gt * lt * tau.powf(lt - T::ONE);
+        let g_t = g * u;
+        let g_tt = g
+            * (u * u - term.t / (tau * tau) - term.gt * lt * (lt - T::ONE) * tau.powf(lt - T::TWO));
+        sum = sum.plus(Derivs {
+            a: p.a * g,
+            a_d: p.a_d * g,
+            a_t: p.a * g_t,
+            a_dd: p.a_dd * g,
+            a_dt: p.a_d * g_t,
+            a_tt: p.a * g_tt,
+        });
+    }
+    sum.finite()
+}
