@@ -56,19 +56,21 @@ mod tests {
             let one = |name: &str| field("fluid", if fluid { code } else { 1.0 }, name)[0][0];
             let ideal = one("ideal");
             macro_rules! scalars {
-                ($($name:literal),*) => { vec![$(T::from_f64(one($name))),*] };
+                () => {
+                    vec![
+                        T::from_f64(one("t_red")),
+                        T::from_f64(one("rho_red")),
+                        T::from_f64(one("r")),
+                        T::from_f64(one("molar_mass")),
+                        T::from_f64(one("t_crit")),
+                        T::from_f64(one("p_crit")),
+                        T::from_f64(one("rho_crit")),
+                        T::from_f64(one("rho_max")),
+                    ]
+                };
             }
             Self {
-                scalars: scalars!(
-                    "t_red",
-                    "rho_red",
-                    "r",
-                    "molar_mass",
-                    "t_crit",
-                    "p_crit",
-                    "rho_crit",
-                    "rho_max"
-                ),
+                scalars: scalars!(),
                 constants: field("ideal", ideal, "const")[0]
                     .iter()
                     .map(|&v| T::from_f64(v))

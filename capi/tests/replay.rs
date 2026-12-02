@@ -313,7 +313,7 @@ mod tests {
     macro_rules! shape {
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; model $m:ident $cm:ident) => {
         check(&$d.control, core_api::$core(&$d.$m(), $a[1], $a[2]), $d.$m().check(), &["model", "delta", "tau", "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input(&$d.$cm()), $a[1], $a[2]))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array(&$d.$cm()), $a[1], $a[2]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; terms $f:ident) => {
         check(&$d.control, core_api::$core(&$d.$f.1, $a[1], $a[2]), $d.residual().check(), &["terms", "terms_len", "delta", "tau", "out"], $error,
@@ -327,11 +327,11 @@ mod tests {
         let phase = integer($a[3].to_f64());
         let p = match phase { 0 => Phase::Liquid, 1 => Phase::Vapor, 2 => Phase::Stable, _ => panic!("unknown phase") };
         check(&$d.control, core_api::$core(&$d.fluid(), $a[1], $a[2], p), $d.fluid().check(), &["fluid", "p", "t", "phase", "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input(&$d.c_fluid()), $a[1], $a[2], $d.control.phase.unwrap_or(i32::try_from(phase).unwrap())))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array(&$d.c_fluid()), $a[1], $a[2], $d.control.phase.unwrap_or(i32::try_from(phase).unwrap())))
     }};
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; fluid $($i:literal => $name:literal),*) => {
         check(&$d.control, core_api::$core(&$d.fluid(), $($a[$i]),*), $d.fluid().check(), &["fluid", $($name,)* "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input(&$d.c_fluid()), $($a[$i]),*))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array(&$d.c_fluid()), $($a[$i]),*))
     };
 }
     macro_rules! functions {
@@ -400,9 +400,6 @@ mod tests {
         want: Option<RmHelmholtzErrorDetail>,
     }
     impl Control {
-        fn input<C>(&self, p: &C) -> *const C {
-            self.input_array(p)
-        }
         fn input_array<C>(&self, p: *const C) -> *const C {
             if self.null_input { ptr::null() } else { p }
         }
