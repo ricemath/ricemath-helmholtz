@@ -4,3 +4,4 @@ Document current error details and caller-owned fluid data; preserve existing ga
 Run the failure probe and full project gate, and record validation and timing here for the launcher.
 Added comparison step first; strict harness fails on absent example as expected. Generated example constants directly from cases.tsv; README licence heading is Citations and licence, so inserted immediately before it. Next build and capture output.
 - 2026-12-02T14:48:01Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/worker-notes/demand-5edc31333daf45daafbcb43ce6df962f.md, tools/gate.sh.
+Documented structs, functions, status codes and detail layout; added scoped README, CHANGELOG and PLAN updates. Release build underway; next capture output and run strict C checks.
