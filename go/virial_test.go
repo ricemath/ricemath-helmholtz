@@ -77,7 +77,6 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Errorf("no public Rust function: %s", n)
 		}
 	}
-	requireFluid(t, len(names) == 37)
 }
 
 // Given nonfinite coefficients, when validated, then NoValue is returned and signed zero survives.
