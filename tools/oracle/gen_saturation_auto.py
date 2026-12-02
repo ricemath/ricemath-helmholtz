@@ -38,25 +38,13 @@ def invert(m: Mirror, fl: dict, p: np.floating, low: object) -> np.floating:
     raise RuntimeError(message)
 
 
-def reference(fl: dict, p: object, t: object, start: tuple) -> tuple:
-    """Find route O roots and check pressure/Gibbs through route S mp.diff."""
-    values, noise = F.saturation_p_o(fl, p, t, start)
-    with mp.workdps(110):
-        temp, rl, rv = values
-        residual = F.saturation_s_residual(fl, temp, rl, rv)
-        pressure = rv**2 * mp.diff(lambda rho: F.helmholtz_value(fl, temp, rho), rv)
-        if max(abs(q) for q in (*residual, pressure / p - 1)) > mp.mpf("1e-30"):
-            message = "route S saturation mismatch"
-            raise RuntimeError(message)
-    return values, noise
-
-
 def rows_for(fl: dict, code: int, dtype: type) -> list:
     """Build exact-input rows and measure each output against its numpy mirror."""
     m = M.Mirror(dtype)
     tc, pc, rc = (fl[key] for key in ("t_crit", "p_crit", "rho_crit"))
     low = F.f32(tc * mp.mpf("0.3"))
     rows = []
+    pressure_fit = F.ancillary_set(1)
     # Rescale the made-up liquid ancillary to a caller fit near the low-T root.
     anchor = F.saturation_o(fl, tc / 2)[0][1]
     raw = F.ancillary_o(1, F.ancillary_set(2), tc, rc, tc / 2)[0]
@@ -68,16 +56,18 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
         sat, _ = F.saturation_o(fl, t)
         p = mp.mpf(float(dtype(float(sat[0]))))
         t0 = mp.findroot(
-            lambda temp, target=p: mp.log(
-                F.ancillary_o(0, F.ancillary_set(1), tc, pc, temp)[0] / target
-            ),
+            lambda temp, target=p: mp.log(F.ancillary_o(0, pressure_fit, tc, pc, temp)[0] / target),
             (t, (t + tc) / 2),
         )
+        values, noise = F.saturation_p_o(fl, p, t, (sat[1], sat[2]))
         with mp.workdps(110):
-            if abs(F.ancillary_s(0, F.ancillary_set(1), tc, pc, t0) / p - 1) > mp.mpf("1e-30"):
-                message = "route S ancillary mismatch"
+            temp, rl, rv = values
+            checks = (*F.saturation_s_residual(fl, temp, rl, rv),
+                      rv**2 * mp.diff(lambda rho: F.helmholtz_value(fl, temp, rho), rv) / p - 1,
+                      F.ancillary_s(0, pressure_fit, tc, pc, t0) / p - 1)
+            if max(abs(q) for q in checks) > mp.mpf("1e-30"):
+                message = "route S mismatch"
                 raise RuntimeError(message)
-        values, noise = reference(fl, p, t, (sat[1], sat[2]))
         tm = invert(m, fl, m.c(p), low)
         starts = [
             m.ancillary(i, (liquid if i == 1 else F.ancillary_set(3)), m.c(tc), m.c(rc), tm)
@@ -89,7 +79,7 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
             raise RuntimeError(message)
         xt = scipy.optimize.brentq(
             lambda temp, target=p: (
-                X.ancillary(0, F.ancillary_set(1), float(tc), float(pc), temp) / float(target) - 1
+                X.ancillary(0, pressure_fit, float(tc), float(pc), temp) / float(target) - 1
             ),
             float(low),
             float(tc),
@@ -120,7 +110,7 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
             (pc, low, "InvalidInput:p"),
             (pc * 2, low, "InvalidInput:p"),
             (pc / 2, tc, "InvalidInput:t_min"),
-            (F.ancillary_o(0, F.ancillary_set(1), tc, pc, low)[0] / 2, low, "NoValue"),
+            (F.ancillary_o(0, pressure_fit, tc, pc, low)[0] / 2, low, "NoValue"),
         ):
             rows.append([function, code, "-", p, lower, factor, 0, error, "-", "-", 0, "-"])
     return rows

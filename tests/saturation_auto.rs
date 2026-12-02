@@ -9,11 +9,7 @@ use ricemath_helmholtz::{
 };
 
 fn replay<T: Float>(text: &str) {
-    let mut fits = [
-        ancillary_set::<T>(1.0),
-        ancillary_set(2.0),
-        ancillary_set(3.0),
-    ];
+    let mut fits = [1.0, 2.0, 3.0].map(ancillary_set::<T>);
     let (mut rows, mut errors, mut x_rows) = (0, 0, 0);
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
@@ -42,10 +38,8 @@ fn replay<T: Float>(text: &str) {
                 (got - num(8)).abs() <= bound,
                 "{line}: got {got}, bound {bound}"
             );
-            if fields[11] != "-" {
-                x_rows += 1;
-                assert!((got - num(11)).abs() <= bound + (num(11) - num(8)).abs());
-            }
+            x_rows += 1;
+            assert!((got - num(11)).abs() <= bound + (num(11) - num(8)).abs());
             let t0 = ancillary_temperature(&fits[0], f.t_crit, f.p_crit, low, p).unwrap();
             let back = ancillary_pressure(&fits[0], f.t_crit, f.p_crit, t0).unwrap();
             assert!((back / p - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
