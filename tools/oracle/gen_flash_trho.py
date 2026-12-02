@@ -88,7 +88,7 @@ def rows_for(code: int, fl: dict, ratio: str) -> list:
             # Propagate coexistence evaluation noise through the inverse-density lever rule.
             for j in (1, 3, 4, 5):
                 dl = mp.diff(lambda r, j=j, v=vapor, fn=shifted: fn(r, v)[j], liquid)
-                dv = mp.diff(lambda r, j=j, l=liquid, fn=shifted: fn(l, r)[j], vapor)
+                dv = mp.diff(lambda r, j=j, liq=liquid, fn=shifted: fn(liq, r)[j], vapor)
                 scales[j] += abs(dl)*noise[1]+abs(dv)*noise[2]
             scales[2] += noise[0]
         for j, o in enumerate(out):
