@@ -83,10 +83,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 // Given nonfinite coefficients, when validated, then NoValue is returned and signed zero survives.
 func TestVirialNonfiniteCoefficient(t *testing.T) {
 	for _, v := range []float64{math.Inf(1), math.NaN()} {
-		_, e := virialFinite(v)
-		requireFluid(t, errorMatches("NoValue", e))
-		_, e = virialFinite(float32(v))
-		requireFluid(t, errorMatches("NoValue", e))
+		requireFluid(t, errorMatches("NoValue", resultError(virialFinite(v))))
+		requireFluid(t, errorMatches("NoValue", resultError(virialFinite(float32(v)))))
 	}
 	z := must(virialFinite(math.Copysign(0, -1)))
 	requireFluid(t, math.Signbit(z))
@@ -118,18 +116,14 @@ func TestBoyleTemperatureVirialProperties(t *testing.T) {
 	requireFluid(t, math.Abs(must(JouleThomsonZeroDensity(&f, inv))) <= 1e-10)
 	for _, fn := range []func(*Fluid[float64], float64, float64) (float64, error){BoyleTemperature[float64], JouleThomsonInversionZeroDensity[float64]} {
 		for _, a := range [][2]float64{{3000, 300}, {400, 400}, {300, math.NaN()}, {300, math.Inf(1)}} {
-			_, e := fn(&f, a[0], a[1])
-			requireFluid(t, errorMatches("InvalidInput:t_hi", e))
+			requireFluid(t, errorMatches("InvalidInput:t_hi", resultError(fn(&f, a[0], a[1]))))
 		}
-		_, e := fn(&f, math.NaN(), 300)
-		requireFluid(t, errorMatches("InvalidInput:t_lo", e))
-		_, e = fn(&f, 100, 200)
-		requireFluid(t, errorMatches("NoValue", e))
+		requireFluid(t, errorMatches("InvalidInput:t_lo", resultError(fn(&f, math.NaN(), 300))))
+		requireFluid(t, errorMatches("NoValue", resultError(fn(&f, 100, 200))))
 	}
 	for _, fn := range []func(*Fluid[float64], float64) (float64, error){VirialB[float64], VirialC[float64], VirialBDt[float64], JouleThomsonZeroDensity[float64]} {
 		for _, v := range []float64{0, math.NaN()} {
-			_, e := fn(&f, v)
-			requireFluid(t, errorMatches("InvalidInput:t", e))
+			requireFluid(t, errorMatches("InvalidInput:t", resultError(fn(&f, v))))
 		}
 	}
 }
