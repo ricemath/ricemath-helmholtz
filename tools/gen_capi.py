@@ -79,7 +79,11 @@ def structs(source: str) -> list[str]:
             typed = re.sub(r"\bT\b", precision or "", fields)
             cname = ctype(name + (f"<{precision}>" if precision else ""))
             members = "; ".join(declaration(f) for f in typed.split(",") if f.strip())
-            result.append(f"typedef struct {cname} {{ {members}; }} {cname};")
+            padding = (
+                " // NOLINT(clang-analyzer-optin.performance.Padding): "
+                "layout fixed by the Rust ABI of capi/src/lib.rs"
+                if cname == "rm_helmholtz_power_term" else "")
+            result.append(f"typedef struct {cname} {{ {members}; }} {cname};{padding}")
     return result
 
 

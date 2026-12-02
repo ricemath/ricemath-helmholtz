@@ -40,7 +40,7 @@ typedef struct rm_helmholtz_ideal_power { double n; double t; } rm_helmholtz_ide
 typedef struct rm_helmholtz_ideal_power_f32 { float n; float t; } rm_helmholtz_ideal_power_f32;
 typedef struct rm_helmholtz_planck_einstein { double v; double theta; } rm_helmholtz_planck_einstein;
 typedef struct rm_helmholtz_planck_einstein_f32 { float v; float theta; } rm_helmholtz_planck_einstein_f32;
-typedef struct rm_helmholtz_power_term { double n; uint32_t d; double t; uint32_t l; double gamma; } rm_helmholtz_power_term;
+typedef struct rm_helmholtz_power_term { double n; uint32_t d; double t; uint32_t l; double gamma; } rm_helmholtz_power_term; // NOLINT(clang-analyzer-optin.performance.Padding): layout fixed by the Rust ABI of capi/src/lib.rs
 typedef struct rm_helmholtz_power_term_f32 { float n; uint32_t d; float t; uint32_t l; float gamma; } rm_helmholtz_power_term_f32;
 typedef struct rm_helmholtz_gauss_term { double n; uint32_t d; double t; double eta; double beta; double gamma; double epsilon; } rm_helmholtz_gauss_term;
 typedef struct rm_helmholtz_gauss_term_f32 { float n; uint32_t d; float t; float eta; float beta; float gamma; float epsilon; } rm_helmholtz_gauss_term_f32;
