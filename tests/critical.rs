@@ -85,3 +85,46 @@ fn thermodynamic_identities() {
         }
     }
 }
+
+#[test]
+fn input_checks_and_absent_roots() {
+    let data = fluid_data::<f64>(1.0);
+    let mut f = data.fluid();
+    for t in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(
+            spinodal_densities(&f, t),
+            Err(Error::InvalidInput { name: "t", .. })
+        ));
+        assert!(matches!(
+            critical_point(&f, t, 500.0),
+            Err(Error::InvalidInput { name: "t_lo", .. })
+        ));
+        assert!(matches!(
+            critical_point(&f, 100.0, t),
+            Err(Error::InvalidInput { name: "t_hi", .. })
+        ));
+    }
+    f.r = 0.0;
+    assert!(matches!(
+        critical_point(&f, 0.0, 0.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+    assert!(matches!(
+        spinodal_densities(&f, 0.0),
+        Err(Error::InvalidInput { name: "r", .. })
+    ));
+    f = data.fluid();
+    f.residual = ricemath_helmholtz::Residual {
+        power: &[],
+        gauss: &[],
+        nonanalytic: &[],
+    };
+    assert!(matches!(
+        spinodal_densities(&f, 300.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        critical_point(&f, 100.0, 600.0),
+        Err(Error::NoValue { .. })
+    ));
+}
