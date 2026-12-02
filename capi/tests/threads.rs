@@ -53,19 +53,9 @@ mod tests {
 }
     impl<T: Float> Data<T> {
         fn new(function: &str, code: f64) -> Self {
-            let fluid = !matches!(
-                function,
-                "alpha0" | "power_terms" | "gauss_terms" | "nonanalytic_terms"
-            ) && !function.starts_with("ancillary_");
+            let fluid = !matches!(function, "power_terms" | "ancillary_pressure");
             let one = |name: &str| field("fluid", if fluid { code } else { 1.0 }, name)[0][0];
-            let select = |name: &str| {
-                if function == name || (name == "ideal" && function == "alpha0") {
-                    code
-                } else {
-                    one(name)
-                }
-            };
-            let ideal = select("ideal");
+            let ideal = one("ideal");
             Self {
                 scalars: [
                     "t_red",

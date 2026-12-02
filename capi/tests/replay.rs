@@ -438,6 +438,62 @@ mod tests {
         d
     }
     impl<T: Float> Data<T> {
+        fn group<C: Copy, R: Copy>(
+            &self,
+            name: &'static str,
+            nested: bool,
+            terms: impl Fn(&mut Self) -> &mut Terms<C, R>,
+            edits: &[fn(&mut Self)],
+        ) -> Vec<Self> {
+            let mut base = self.clone();
+            let (c, r) = terms(&mut base);
+            let (Some(&c), Some(&r)) = (c.first(), r.first()) else {
+                return vec![];
+            };
+            let mut result: Vec<_> = edits
+                .iter()
+                .map(|edit| {
+                    let mut d = self.clone();
+                    edit(&mut d);
+                    d
+                })
+                .collect();
+            let field = if nested {
+                if name == "ideal" { "power" } else { name }
+            } else {
+                "terms"
+            };
+            for len in [0, 1, 64, 65] {
+                let mut d = self.clone();
+                d.control.array = name;
+                let (cs, rs) = terms(&mut d);
+                if len >= 64 {
+                    cs.resize(len, c);
+                    rs.resize(len, r);
+                    if len == 65 {
+                        let mut want =
+                            boundary_detail(257, field, "the array has more than 64 terms");
+                        want.set = 3;
+                        want.expected = 64;
+                        want.found = 65;
+                        d.control.want = Some(want);
+                    }
+                } else if nested {
+                    if len == 0 {
+                        rs.clear();
+                    }
+                    d.control.null_array = true;
+                    d.control.length = Some(len);
+                    if len == 1 {
+                        d.control.want = Some(boundary_detail(260, field, "the pointer is null"));
+                    }
+                } else {
+                    continue;
+                }
+                result.push(d);
+            }
+            result
+        }
         fn variants(&self, function: &str) -> Vec<Self> {
             let mut result = Vec::new();
             let fluid = !matches!(
@@ -458,36 +514,19 @@ mod tests {
                     result.push(d);
                 }
             }
+            let nested = fluid || matches!(function, "alpha0" | "alphar");
             macro_rules! group {
                 ($g:ident, $used:expr; $($f:ident => $value:expr),*) => {
-                    if $used && !self.$g.0.is_empty() {
-                        $(let mut d = self.clone(); d.$g.0[0].$f = $value; d.$g.1[0].$f = $value; result.push(d);)*
-                        for len in [0, 1, 64, 65] {
-                            let mut d = self.clone();
-                            d.control.array = stringify!($g);
-                            if len == 64 || len == 65 {
-                                d.$g.0.resize(len, self.$g.0[0]); d.$g.1.resize(len, self.$g.1[0]);
-                                if len == 65 {
-                                    let mut want = boundary_detail(257, if fluid || function == "alpha0" || function == "alphar" { if stringify!($g) == "ideal" { "power" } else { stringify!($g) } } else { "terms" }, "the array has more than 64 terms");
-                                    want.set = 3; want.expected = 64; want.found = 65; d.control.want = Some(want);
-                                }
-                            } else if fluid || function == "alpha0" || function == "alphar" {
-                                d.control.null_array = true; d.control.length = Some(len);
-                                if len == 0 { d.$g.1.clear(); }
-                                else { d.control.want = Some(boundary_detail(260, if stringify!($g) == "ideal" { "power" } else { stringify!($g) }, "the pointer is null")); }
-                            } else { continue; }
-                            result.push(d);
-                        }
-                    }
+                    if $used { result.extend(self.group(stringify!($g), nested, |d| &mut d.$g,
+                        &[$(|d| { d.$g.0[0].$f = $value; d.$g.1[0].$f = $value; }),*])); }
                 };
             }
-            let nan = T::from_f64(f64::NAN);
-            group!(ideal, fluid || function == "alpha0"; n=>nan, t=>nan);
-            group!(planck, fluid || function == "alpha0"; v=>nan, theta=>nan, theta=>T::ZERO);
-            group!(power, fluid || matches!(function, "alphar" | "power_terms"); n=>nan, t=>nan, gamma=>nan, d=>0, d=>65, l=>65);
-            group!(gauss, fluid || matches!(function, "alphar" | "gauss_terms"); n=>nan, t=>nan, eta=>nan, beta=>nan, gamma=>nan, epsilon=>nan, d=>0, d=>65);
-            group!(nonanalytic, fluid || matches!(function, "alphar" | "nonanalytic_terms"); n=>nan, a=>nan, b=>nan, beta=>nan, big_a=>nan, big_b=>nan, big_c=>nan, big_d=>nan, beta=>T::from_f64(0.6));
-            group!(ancillary, function.starts_with("ancillary_"); n=>nan, t=>nan, t=>T::ZERO);
+            group!(ideal, fluid || function == "alpha0"; n=>T::from_f64(f64::NAN), t=>T::from_f64(f64::NAN));
+            group!(planck, fluid || function == "alpha0"; v=>T::from_f64(f64::NAN), theta=>T::from_f64(f64::NAN), theta=>T::ZERO);
+            group!(power, fluid || matches!(function, "alphar" | "power_terms"); n=>T::from_f64(f64::NAN), t=>T::from_f64(f64::NAN), gamma=>T::from_f64(f64::NAN), d=>0, d=>65, l=>65);
+            group!(gauss, fluid || matches!(function, "alphar" | "gauss_terms"); n=>T::from_f64(f64::NAN), t=>T::from_f64(f64::NAN), eta=>T::from_f64(f64::NAN), beta=>T::from_f64(f64::NAN), gamma=>T::from_f64(f64::NAN), epsilon=>T::from_f64(f64::NAN), d=>0, d=>65);
+            group!(nonanalytic, fluid || matches!(function, "alphar" | "nonanalytic_terms"); n=>T::from_f64(f64::NAN), a=>T::from_f64(f64::NAN), b=>T::from_f64(f64::NAN), beta=>T::from_f64(f64::NAN), big_a=>T::from_f64(f64::NAN), big_b=>T::from_f64(f64::NAN), big_c=>T::from_f64(f64::NAN), big_d=>T::from_f64(f64::NAN), beta=>T::from_f64(0.6));
+            group!(ancillary, function.starts_with("ancillary_"); n=>T::from_f64(f64::NAN), t=>T::from_f64(f64::NAN), t=>T::ZERO);
             result
         }
     }
