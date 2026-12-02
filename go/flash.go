@@ -1,7 +1,6 @@
 package helmholtz
 
-// FlashPhase labels a stable phase: supercritical if t>Tcrit and p>Pcrit,
-// otherwise liquid if rho>rhocrit, else vapor. Dimensionless; no errors.
+// FlashPhase labels a stable phase: supercritical if t>Tcrit and p>Pcrit, otherwise liquid if rho>rhocrit, else vapor. Dimensionless; no errors.
 type FlashPhase int
 
 const (
@@ -27,28 +26,25 @@ func (p FlashPhase) String() string {
 	}
 }
 
-// PtFlash holds the stable density (mol/m^3), phase and state in molar SI units.
-// Formula: rho=density_pt(p,t); State=state(t,rho). Storage has no errors.
+// PtFlash holds the stable density (mol/m^3), phase and state in molar SI units. Formula: rho=density_pt(p,t); State=state(t,rho). Storage has no errors.
 type PtFlash[T Float] struct {
 	Phase FlashPhase
 	Rho   T
 	State State[T]
 }
 
-// PxFlash holds temperature (K), bulk density (mol/m^3), and optional vapor mole fraction.
-// Formula: 1/rho=(1-q)/rhoL+q/rhoV on coexistence. Nil Quality means single phase; storage has no errors.
+// PxFlash holds temperature (K), bulk density (mol/m^3), and optional vapor mole fraction. Formula: 1/rho=(1-q)/rhoL+q/rhoV on coexistence. Nil Quality means single phase; storage has no errors.
 type PxFlash[T Float] struct {
 	T, Rho  T
 	Quality *T
 }
 
-// QualityFlash holds coexistence properties: T (K), P (Pa), densities (mol/m^3),
-// U/H (J/mol), S (J/(mol K)). Formula: y=yL+q*(yV-yL), 1/rho=(1-q)/rhoL+q/rhoV.
-// Storage has no errors.
-type QualityFlash[T Float] struct{ T, P, RhoL, RhoV, Rho, U, H, S T }
-
-// DensityFlashKind is a dimensionless variant tag; storage has no errors.
-type DensityFlashKind int
+// QualityFlash holds coexistence properties: T (K), P (Pa), densities (mol/m^3), U/H (J/mol), S (J/(mol K)). Formula: y=yL+q*(yV-yL), 1/rho=(1-q)/rhoL+q/rhoV. Storage has no errors.
+type (
+	QualityFlash[T Float] struct{ T, P, RhoL, RhoV, Rho, U, H, S T }
+	// DensityFlashKind is a dimensionless variant tag; storage has no errors.
+	DensityFlashKind int
+)
 
 const (
 	// DensityFlashSingle identifies a homogeneous state.
@@ -57,8 +53,7 @@ const (
 	DensityFlashTwoPhase
 )
 
-// DensityFlash holds a homogeneous State or Quality and Flash, selected by Kind.
-// Fields use molar SI units; the split follows the volume lever rule. Storage has no errors.
+// DensityFlash holds a homogeneous State or Quality and Flash, selected by Kind. Fields use molar SI units; the split follows the volume lever rule. Storage has no errors.
 type DensityFlash[T Float] struct {
 	Kind    DensityFlashKind
 	State   State[T]
@@ -76,8 +71,7 @@ func NewDensityFlashTwoPhase[T Float](quality T, f QualityFlash[T]) DensityFlash
 	return DensityFlash[T]{Kind: DensityFlashTwoPhase, Quality: quality, Flash: f}
 }
 
-// FlashPt evaluates rho=density_pt(p,t,Stable), then state(t,rho); p in Pa, t in K.
-// Errors: InvalidInputError for fluid, p, t in order; density and state errors propagate.
+// FlashPt evaluates rho=density_pt(p,t,Stable), then state(t,rho); p in Pa, t in K. Errors: InvalidInputError for fluid, p, t in order; density and state errors propagate.
 func FlashPt[T Float](fluid *Fluid[T], p, t T) (PtFlash[T], error) {
 	if e := firstError(fluid.Check(), checkPositive("p", p), checkPositive("t", t)); e != nil {
 		return PtFlash[T]{}, e
@@ -159,14 +153,12 @@ func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, entropy boo
 	return &PxFlash[T]{s.T, 1 / T(T(1-q)/s.RhoL+q/s.RhoV), &q}, nil
 }
 
-// FlashPh solves h(t,rho(p,t))=h or the coexistence lever rule, p in Pa, h in J/mol, bracket in K.
-// Errors: InvalidInputError for fluid,p,h,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
+// FlashPh solves h(t,rho(p,t))=h or the coexistence lever rule, p in Pa, h in J/mol, bracket in K. Errors: InvalidInputError for fluid,p,h,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPh[T Float](fluid *Fluid[T], p, h, tLo, tHi T) (PxFlash[T], error) {
 	return flashPx(fluid, p, h, tLo, tHi, false)
 }
 
-// FlashPs solves s(t,rho(p,t))=s or the coexistence lever rule, p in Pa, s in J/(mol K), bracket in K.
-// Errors: InvalidInputError for fluid,p,s,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
+// FlashPs solves s(t,rho(p,t))=s or the coexistence lever rule, p in Pa, s in J/(mol K), bracket in K. Errors: InvalidInputError for fluid,p,s,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPs[T Float](fluid *Fluid[T], p, s, tLo, tHi T) (PxFlash[T], error) {
 	return flashPx(fluid, p, s, tLo, tHi, true)
 }
@@ -216,8 +208,7 @@ func qualityState[T Float](f *Fluid[T], t, p, q, rl, rv T) (QualityFlash[T], err
 	return QualityFlash[T]{t, p, rl, rv, 1 / T(T(1-q)/rl+q/rv), l.U + T(q*T(v.U-l.U)), l.H + T(q*T(v.H-l.H)), l.S + T(q*T(v.S-l.S))}, nil
 }
 
-// FlashTq applies the volume and energy lever rules at saturation, t in K, quality in [0,1], starts in mol/m^3.
-// Errors: InvalidInputError for fluid,t,quality in order, then saturation and state errors.
+// FlashTq applies the volume and energy lever rules at saturation, t in K, quality in [0,1], starts in mol/m^3. Errors: InvalidInputError for fluid,t,quality in order, then saturation and state errors.
 func FlashTq[T Float](fluid *Fluid[T], t, quality, rhoL0, vaporStart T) (QualityFlash[T], error) {
 	if e := firstError(fluid.Check(), checkPositive("t", t), checkQuality(quality)); e != nil {
 		return QualityFlash[T]{}, e
@@ -229,8 +220,7 @@ func FlashTq[T Float](fluid *Fluid[T], t, quality, rhoL0, vaporStart T) (Quality
 	return qualityState(fluid, t, s.P, quality, s.RhoL, s.RhoV)
 }
 
-// FlashPq applies the volume and energy lever rules at saturation, p in Pa, quality in [0,1], t0 in K, starts in mol/m^3.
-// Errors: InvalidInputError for fluid,p,quality in order, then saturation and state errors.
+// FlashPq applies the volume and energy lever rules at saturation, p in Pa, quality in [0,1], t0 in K, starts in mol/m^3. Errors: InvalidInputError for fluid,p,quality in order, then saturation and state errors.
 func FlashPq[T Float](fluid *Fluid[T], p, quality, t0, rhoL0, vaporStart T) (QualityFlash[T], error) {
 	if e := firstError(fluid.Check(), checkPositive("p", p), checkQuality(quality)); e != nil {
 		return QualityFlash[T]{}, e
@@ -242,10 +232,7 @@ func FlashPq[T Float](fluid *Fluid[T], p, quality, t0, rhoL0, vaporStart T) (Qua
 	return qualityState(fluid, s.T, p, quality, s.RhoL, s.RhoV)
 }
 
-// FlashTrho splits the open coexistence dome with q=(1/rho-1/rhoL)/(1/rhoV-1/rhoL).
-// Inputs: t in K, rho and starts in mol/m^3. Endpoints and t>=TCrit give single states.
-// Errors: InvalidInputError for fluid,t,rho,rho_l0,rho_v0 in order, including start ordering;
-// saturation, state, and quality flash errors propagate.
+// FlashTrho splits the open coexistence dome with q=(1/rho-1/rhoL)/(1/rhoV-1/rhoL). Inputs: t in K, rho and starts in mol/m^3. Endpoints and t>=TCrit give single states. Errors: InvalidInputError for fluid,t,rho,rho_l0,rho_v0 in order, including start ordering; saturation, state, and quality flash errors propagate.
 func FlashTrho[T Float](fluid *Fluid[T], t, rho, rhoL0, vaporStart T) (DensityFlash[T], error) {
 	if e := firstError(fluid.Check(), checkPositive("t", t), checkPositive("rho", rho), checkPositive("rho_l0", rhoL0), checkPositive("rho_v0", vaporStart), checkRule("rho_v0", vaporStart < rhoL0, "must be less than rho_l0")); e != nil {
 		return DensityFlash[T]{}, e

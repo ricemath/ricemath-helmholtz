@@ -1,5 +1,27 @@
 package helmholtz
 
+// VirialB returns alphar_delta(0,tau)/rho_red in m^3/mol; invalid fluid/t/tau or nonfinite results return errors.
+func VirialB[T Float](f *Fluid[T], t T) (T, error) { return virialValue(f, t, 0) }
+
+// VirialC returns alphar_delta_delta(0,tau)/rho_red^2 in m^6/mol^2; errors as VirialB.
+func VirialC[T Float](f *Fluid[T], t T) (T, error) { return virialValue(f, t, 1) }
+
+// VirialBDt returns -(tau/t)*alphar_delta_tau/rho_red in m^3/(mol K); errors as VirialB.
+func VirialBDt[T Float](f *Fluid[T], t T) (T, error) { return virialValue(f, t, 2) }
+
+// JouleThomsonZeroDensity returns (t*B'-B)/cp0 in K/Pa; errors as VirialB and Alpha0.
+func JouleThomsonZeroDensity[T Float](f *Fluid[T], t T) (T, error) { return virialValue(f, t, 3) }
+
+// BoyleTemperature bisects B(t)=0 in K; invalid fluid/t_lo/t_hi or an absent bracket return errors.
+func BoyleTemperature[T Float](f *Fluid[T], lo, hi T) (T, error) {
+	return virialRoot(f, lo, hi, func(t T) (T, error) { return VirialB(f, t) }, "B does not change sign on the interval")
+}
+
+// JouleThomsonInversionZeroDensity bisects t*B'-B=0 in K; errors as BoyleTemperature.
+func JouleThomsonInversionZeroDensity[T Float](f *Fluid[T], lo, hi T) (T, error) {
+	return virialRoot(f, lo, hi, func(t T) (T, error) { return virialValue(f, t, 4) }, "zero-density Joule-Thomson numerator does not change sign on interval")
+}
+
 func virialFinite[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
@@ -7,91 +29,38 @@ func virialFinite[T Float](v T) (T, error) {
 	return v, nil
 }
 
-func virialCoefficients[T Float](fluid *Fluid[T], t T) (T, T, error) {
-	if e := firstError(fluid.Check(), checkPositive("t", t)); e != nil {
-		return 0, 0, e
+func virialValue[T Float](f *Fluid[T], t T, kind int) (T, error) {
+	if e := firstError(f.Check(), checkPositive("t", t)); e != nil {
+		return 0, e
 	}
-	r, e := Alphar(&fluid.Residual, T(0), fluid.TRed/t)
-	return r.AD / fluid.RhoRed, r.ADd / T(fluid.RhoRed*fluid.RhoRed), e
-}
-
-// VirialB returns B=alphar_delta(0,tau)/rho_red in m^3/mol at t in K.
-// Errors: InvalidInputError for fluid then t or tau; NoValueError for nonfinite results.
-func VirialB[T Float](fluid *Fluid[T], t T) (T, error) {
-	b, _, e := virialCoefficients(fluid, t)
+	tau := f.TRed / t
+	r, e := Alphar(&f.Residual, T(0), tau)
 	if e != nil {
 		return 0, e
 	}
-	return virialFinite(b)
-}
-
-// VirialC returns C=alphar_delta_delta(0,tau)/rho_red^2 in m^6/mol^2 at t in K.
-// Errors: InvalidInputError for fluid then t or tau; NoValueError for nonfinite results.
-func VirialC[T Float](fluid *Fluid[T], t T) (T, error) {
-	_, c, e := virialCoefficients(fluid, t)
+	if kind == 1 {
+		return virialFinite(r.ADd / T(f.RhoRed*f.RhoRed))
+	}
+	if kind == 2 {
+		return virialFinite(T(-T(tau/t)*r.ADt) / f.RhoRed)
+	}
+	b, e := virialFinite(r.AD / f.RhoRed)
+	if e != nil || kind == 0 {
+		return b, e
+	}
+	db, e := virialFinite(T(-T(tau/t)*r.ADt) / f.RhoRed)
 	if e != nil {
 		return 0, e
 	}
-	return virialFinite(c)
-}
-
-// BoyleTemperature bisects B(t)=0 in K on [tLo,tHi].
-// Errors: InvalidInputError for fluid, t_lo, t_hi; NoValueError for no sign change or nonfinite B.
-func BoyleTemperature[T Float](fluid *Fluid[T], tLo, tHi T) (T, error) {
-	return virialRoot(fluid, tLo, tHi, func(t T) (T, error) { return VirialB(fluid, t) }, "B does not change sign on the interval")
-}
-
-// VirialBDt returns B\x27(t)=-(tau/t)*alphar_delta_tau/rho_red in m^3/(mol K).
-// Errors: InvalidInputError for fluid then t or tau; NoValueError for nonfinite results.
-func VirialBDt[T Float](fluid *Fluid[T], t T) (T, error) {
-	if e := firstError(fluid.Check(), checkPositive("t", t)); e != nil {
-		return 0, e
-	}
-	tau := fluid.TRed / t
-	r, e := Alphar(&fluid.Residual, T(0), tau)
-	if e != nil {
-		return 0, e
-	}
-	return virialFinite(T(-T(tau/t)*r.ADt) / fluid.RhoRed)
-}
-
-// JouleThomsonZeroDensity returns (t*B\x27-B)/cp0 in K/Pa, cp0=R*(1-tau^2*alpha0_tt).
-// Errors: InvalidInputError for fluid then t or tau; NoValueError for nonfinite results.
-func JouleThomsonZeroDensity[T Float](fluid *Fluid[T], t T) (T, error) {
-	if e := firstError(fluid.Check(), checkPositive("t", t)); e != nil {
-		return 0, e
-	}
-	tau := fluid.TRed / t
-	b, e := VirialB(fluid, t)
-	if e != nil {
-		return 0, e
-	}
-	db, e := VirialBDt(fluid, t)
-	if e != nil {
-		return 0, e
-	}
-	ideal, e := Alpha0(&fluid.Ideal, T(1), tau)
-	if e != nil {
-		return 0, e
-	}
-	cp0 := T(fluid.R * T(1-T(T(tau*tau)*ideal.ATt)))
-	return virialFinite((T(t*db) - b) / cp0)
-}
-
-// JouleThomsonInversionZeroDensity bisects t*B\x27(t)-B(t)=0 and returns K.
-// Errors: InvalidInputError for fluid, t_lo, t_hi; NoValueError for no sign change or nonfinite evaluations.
-func JouleThomsonInversionZeroDensity[T Float](fluid *Fluid[T], tLo, tHi T) (T, error) {
-	return virialRoot(fluid, tLo, tHi, func(t T) (T, error) {
-		db, e := VirialBDt(fluid, t)
-		if e != nil {
-			return 0, e
-		}
-		b, e := VirialB(fluid, t)
-		if e != nil {
-			return 0, e
-		}
+	if kind == 4 {
 		return virialFinite(T(t*db) - b)
-	}, "zero-density Joule-Thomson numerator does not change sign on interval")
+	}
+	ideal, e := Alpha0(&f.Ideal, T(1), tau)
+	if e != nil {
+		return 0, e
+	}
+	cp0 := T(f.R * T(1-T(T(tau*tau)*ideal.ATt)))
+	return virialFinite((T(t*db) - b) / cp0)
 }
 
 func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reason string) (T, error) {
@@ -105,8 +74,7 @@ func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reaso
 	return t, e
 }
 
-// temperatureRoot carries a density payload for flashes. Virial roots stop before
-// evaluating a rounded endpoint; flashes evaluate it and report iteration exhaustion.
+// temperatureRoot carries a density payload for flashes. Virial roots stop before evaluating a rounded endpoint; flashes evaluate it and report iteration exhaustion.
 func temperatureRoot[T Float](lo, hi T, fn func(T) (T, T, error), reason string, flash bool) (T, T, error) {
 	a, rl, e := fn(lo)
 	if e != nil {

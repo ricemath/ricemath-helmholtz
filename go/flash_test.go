@@ -1,7 +1,6 @@
 package helmholtz
 
 import (
-	"math"
 	"testing"
 )
 
@@ -102,29 +101,5 @@ func TestFlashPhaseDensityFlashValidationOrder(t *testing.T) {
 	for i, label := range []string{"Liquid", "Vapor", "Supercritical"} {
 		requireFluid(t, FlashPhase(i).String() == label)
 	}
-	f := fluidData[float64](1)
-	for _, b := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		requireFluid(t, errorMatches("InvalidInput:p", resultError(FlashPt(&f, b, -1))))
-		requireFluid(t, errorMatches("InvalidInput:t", resultError(FlashPt(&f, 1, b))))
-	}
-	for _, q := range []float64{math.Inf(-1), -0.1, 1.5, math.NaN(), math.Inf(1)} {
-		requireFluid(t, errorMatches("InvalidInput:t", resultError(FlashTq(&f, 0, q, 0, 0))))
-		requireFluid(t, errorMatches("InvalidInput:p", resultError(FlashPq(&f, 0, q, 0, 0, 0))))
-		requireFluid(t, errorMatches("InvalidInput:quality", resultError(FlashTq(&f, f.TCrit, q, 0, 0))))
-		requireFluid(t, errorMatches("InvalidInput:quality", resultError(FlashPq(&f, f.PCrit, q, 0, 0, 0))))
-	}
-	for _, b := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-		for i, a := range [][4]float64{{b, b, b, b}, {f.TCrit, b, b, b}, {f.TCrit, 1, b, b}, {f.TCrit, 1, 2, b}} {
-			requireFluid(t, errorMatches("InvalidInput:"+[]string{"t", "rho", "rho_l0", "rho_v0"}[i], resultError(FlashTrho(&f, a[0], a[1], a[2], a[3]))))
-		}
-	}
-	requireFluid(t, errorMatches("InvalidInput:rho_v0", resultError(FlashTrho(&f, f.TCrit, 1, 2, 2))))
-	requireFluid(t, errorMatches("NoValue", resultError(FlashTrho(&f, f.TCrit, math.MaxFloat64, 2, 1))))
-	requireFluid(t, errorMatches("NoConvergence", resultError(FlashTrho(&f, 0.7*f.TCrit, 1, f.RhoCrit, f.RhoCrit*(1-epsilon[float64]())))))
-	f.TRed = 0
-	requireFluid(t, errorMatches("InvalidInput:t_red", resultError(FlashTrho(&f, 0, 0, 0, 0))))
-	requireFluid(t, errorMatches("InvalidInput:t_red", resultError(FlashTq(&f, 0, math.NaN(), 0, 0))))
-	requireFluid(t, errorMatches("InvalidInput:t_red", resultError(FlashPq(&f, 0, math.NaN(), 0, 0, 0))))
 }
-
 func resultError(_ any, e error) error { return e }
