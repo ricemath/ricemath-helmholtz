@@ -4,6 +4,10 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from mirror import Mirror
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -11,7 +15,7 @@ Q = __import__("gen_flash_quality")
 G, F, mp = Q.G, Q.F, Q.mp
 
 
-def outputs(t: object, rho: object, sat: tuple | None, states: tuple, one: object) -> list:
+def outputs(t: Any, rho: Any, sat: tuple | None, states: tuple, one: Any) -> list:
     """Classify and combine properties; states use the O/S/X property ordering."""
     if sat is None or rho >= sat[1] or rho <= sat[2]:
         st = states[0]
@@ -26,7 +30,7 @@ def references(fl: dict, args: list, sat: tuple | None) -> tuple:
     """Check analytic O against diff-based S, and solve saturation independently for X."""
     _, t, rho, _, _ = args
     split = sat is not None and sat[2] < rho < sat[1]
-    densities = (rho, sat[1], sat[2]) if split else (rho,)
+    densities = (rho, sat[1], sat[2]) if sat is not None and split else (rho,)
     # The homogeneous interior may be unstable; only its unused placeholder is needed.
     os = tuple(F.state_o(fl, t, r) if i or not split else None
                for i, r in enumerate(densities))
@@ -43,13 +47,13 @@ def references(fl: dict, args: list, sat: tuple | None) -> tuple:
         xsat = G.X.saturation_t(fl, float(t), float(sat[1])*(1+1e-7),
                                 float(sat[2])*(1-1e-7))
     xsplit = xsat is not None and xsat[2] < float(rho) < xsat[1]
-    xd = (float(rho), *xsat[1:]) if xsplit else (float(rho),)
+    xd = (float(rho), *xsat[1:]) if xsat is not None and xsplit else (float(rho),)
     states = tuple(G.X.state(fl, float(t), r) if i or not xsplit else None
                    for i, r in enumerate(xd))
     return out, outputs(float(t), float(rho), xsat, states, 1.0)
 
 
-def mirror(fl: dict, args: list, m: object) -> list | None:
+def mirror(fl: dict, args: list, m: Mirror) -> list | None:
     """Mirror the two saturation calls and lever rule in the target precision."""
     _, t, rho, rl0, rv0 = [m.c(v) for v in args]
     sat = None if t >= m.c(fl["t_crit"]) else m.saturation_t(fl, t, rl0, rv0)
@@ -80,9 +84,9 @@ def rows_for(code: int, fl: dict, ratio: str) -> list:
             if values is not None and values[0] != out[0]:
                 mirrors[name] = None
         scales = [max(1, 2*abs(o)) for o in out]
-        if sat is not None and out[0] == 1:
+        if sat is not None and noise is not None and out[0] == 1:
             p, liquid, vapor = sat
-            def shifted(rl: object, rv: object, rho: object = args[2], p: object = p) -> list:
+            def shifted(rl: Any, rv: Any, rho: Any = args[2], p: Any = p) -> list:
                 return outputs(t, rho, (p, rl, rv),
                                (None, F.state_o(fl, t, rl), F.state_o(fl, t, rv)), mp.mpf(1))
             # Propagate coexistence evaluation noise through the inverse-density lever rule.
