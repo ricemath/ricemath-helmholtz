@@ -1,0 +1,4 @@
+Implement the C library document and small C99 example within the six named task paths.
+Capture example output from the built library and compare static and shared builds in the gate.
+Document current error details and caller-owned fluid data; preserve existing gate steps.
+Run the failure probe and full project gate, and record validation and timing here for the launcher.
