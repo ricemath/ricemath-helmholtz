@@ -129,12 +129,36 @@ mod tests {
             }
         }
     }
-    trait Raw { fn raw(self) -> u64; }
-    impl Raw for f64 { fn raw(self) -> u64 { self.to_bits() } }
-    impl Raw for f32 { fn raw(self) -> u64 { u64::from(self.to_bits()) } }
-    impl Raw for u32 { fn raw(self) -> u64 { u64::from(self) } }
+    trait Raw {
+        fn raw(self) -> u64;
+    }
+    impl Raw for f64 {
+        fn raw(self) -> u64 {
+            self.to_bits()
+        }
+    }
+    impl Raw for f32 {
+        fn raw(self) -> u64 {
+            u64::from(self.to_bits())
+        }
+    }
+    impl Raw for u32 {
+        fn raw(self) -> u64 {
+            u64::from(self)
+        }
+    }
     fn dirty_detail() -> RmHelmholtzErrorDetail {
-        RmHelmholtzErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9, expected_value: 9.0, found_value: 9.0, field: [7; 32], reason: [7; 128] }
+        RmHelmholtzErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [7; 32],
+            reason: [7; 128],
+        }
     }
     macro_rules! threads {
     ($d:tt; $test:ident, $t:ty, $file:literal; $state:ident, $density:ident, $sat:ident, $power:ident, $ancillary:ident) => {

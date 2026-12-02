@@ -131,7 +131,9 @@ mod tests {
                 power_len: self.control.len("power", self.power.0.len()),
                 gauss: self.control.array("gauss", self.gauss.0.as_ptr()),
                 gauss_len: self.control.len("gauss", self.gauss.0.len()),
-                nonanalytic: self.control.array("nonanalytic", self.nonanalytic.0.as_ptr()),
+                nonanalytic: self
+                    .control
+                    .array("nonanalytic", self.nonanalytic.0.as_ptr()),
                 nonanalytic_len: self.control.len("nonanalytic", self.nonanalytic.0.len()),
             }
         }
@@ -281,7 +283,9 @@ mod tests {
             want = override_detail;
             bits = C::marker().bits();
         }
-        let fixture_code = if expected == "*" { want.code } else if expected == "-" {
+        let fixture_code = if expected == "*" {
+            want.code
+        } else if expected == "-" {
             0
         } else if expected == "NoValue" {
             2
@@ -297,8 +301,7 @@ mod tests {
             && out.bits() == bits;
         {
             let mut fresh = C::marker();
-            valid &=
-                call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == bits;
+            valid &= call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == bits;
         }
         valid
     }
@@ -399,24 +402,61 @@ mod tests {
         want: Option<RmHelmholtzErrorDetail>,
     }
     impl Control {
-        fn input<C>(&self, p: &C) -> *const C { self.input_array(p) }
-        fn input_array<C>(&self, p: *const C) -> *const C { if self.null_input { ptr::null() } else { p } }
-        fn output<C>(&self, p: &mut C) -> *mut C { if self.null_output { ptr::null_mut() } else { p } }
-        fn array<C>(&self, name: &str, p: *const C) -> *const C { if self.array == name && self.null_array { ptr::null() } else { p } }
-        fn len(&self, name: &str, len: usize) -> usize { if self.array == name { self.length.unwrap_or(len) } else { len } }
+        fn input<C>(&self, p: &C) -> *const C {
+            self.input_array(p)
+        }
+        fn input_array<C>(&self, p: *const C) -> *const C {
+            if self.null_input { ptr::null() } else { p }
+        }
+        fn output<C>(&self, p: &mut C) -> *mut C {
+            if self.null_output { ptr::null_mut() } else { p }
+        }
+        fn array<C>(&self, name: &str, p: *const C) -> *const C {
+            if self.array == name && self.null_array {
+                ptr::null()
+            } else {
+                p
+            }
+        }
+        fn len(&self, name: &str, len: usize) -> usize {
+            if self.array == name {
+                self.length.unwrap_or(len)
+            } else {
+                len
+            }
+        }
     }
     fn boundary_detail(code: i32, field: &str, reason: &str) -> RmHelmholtzErrorDetail {
         let mut d = detail(code);
-        for (dst, byte) in d.field.iter_mut().zip(field.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
-        for (dst, byte) in d.reason.iter_mut().zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+        for (dst, byte) in d.field.iter_mut().zip(field.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        for (dst, byte) in d.reason.iter_mut().zip(reason.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
         d
     }
     impl<T: Float> Data<T> {
         fn variants(&self, function: &str) -> Vec<Self> {
             let mut result = Vec::new();
-            let fluid = !matches!(function, "alpha0" | "alphar" | "power_terms" | "gauss_terms" | "nonanalytic_terms") && !function.starts_with("ancillary_");
-            if fluid { for i in 0..8 { let mut d = self.clone(); d.scalars[i] = T::from_f64(f64::NAN); result.push(d); } }
-            if fluid || function == "alpha0" { for i in 0..3 { let mut d = self.clone(); d.constants[i] = T::from_f64(f64::NAN); result.push(d); } }
+            let fluid = !matches!(
+                function,
+                "alpha0" | "alphar" | "power_terms" | "gauss_terms" | "nonanalytic_terms"
+            ) && !function.starts_with("ancillary_");
+            if fluid {
+                for i in 0..8 {
+                    let mut d = self.clone();
+                    d.scalars[i] = T::from_f64(f64::NAN);
+                    result.push(d);
+                }
+            }
+            if fluid || function == "alpha0" {
+                for i in 0..3 {
+                    let mut d = self.clone();
+                    d.constants[i] = T::from_f64(f64::NAN);
+                    result.push(d);
+                }
+            }
             macro_rules! group {
                 ($g:ident, $used:expr; $($f:ident => $value:expr),*) => {
                     if $used && !self.$g.0.is_empty() {
