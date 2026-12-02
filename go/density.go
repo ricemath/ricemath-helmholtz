@@ -76,10 +76,9 @@ func DensityPt[T Float](fluid *Fluid[T], p, t T, phase Phase) (T, error) {
 	}
 	switch {
 	case okl && okv:
-		switch phase {
-		case PhaseLiquid:
+		if phase == PhaseLiquid {
 			return l, nil
-		case PhaseVapor:
+		} else if phase == PhaseVapor {
 			return v, nil
 		}
 		return stableRoot(fluid, p, rt, tau, l, v)
