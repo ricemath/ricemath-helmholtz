@@ -34,10 +34,7 @@ func phase(code float64) Phase {
 }
 
 func fileOf[T Float]() string {
-	if is32[T]() {
-		return "values_f32.tsv"
-	}
-	return "values.tsv"
+	return map[bool]string{true: "values_f32.tsv", false: "values.tsv"}[is32[T]()]
 }
 
 func readTable(path string) *fixture.Table { return must(fixture.Read(path)) }

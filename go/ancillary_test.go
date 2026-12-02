@@ -18,19 +18,15 @@ func ancillaryCalls[T Float]() map[string]func([]AncillaryTerm[T], T, T, T) (T, 
 
 func ancillaryReplay[T Float](t *testing.T) {
 	for name, call := range ancillaryCalls[T]() {
-		path := "../tests/fixtures/" + fileOf[T]()
-		want := 11
-		if name == "surface_tension" || name == "surface_tension_dt" || name[len(name)-3:] == "_dt" {
-			path = "../tests/data/ancillary_slopes.tsv"
-			if is32[T]() {
-				path = "../tests/data/ancillary_slopes_f32.tsv"
-			}
-			want = 0
+		path := "../tests/data/ancillary_slopes" + map[bool]string{true: "_f32", false: ""}[is32[T]()] + ".tsv"
+		want := map[string]int{"surface_tension": 45, "surface_tension_dt": 45, "ancillary_pressure_dt": 48, "ancillary_liquid_density_dt": 48, "ancillary_vapor_density_dt": 48}[name]
+		if want == 0 {
+			path = "../tests/fixtures/" + fileOf[T]()
+			want = 11
 		}
 		report := replayFile(t, path, name, func(a []T) (T, error) { return call(slopeTerms[T](float64(a[0])), a[1], a[2], a[3]) })
 		t.Logf("%s: %+v", name, report)
-		requireFluid(t, !(want != 0 && (report.Rows != want || report.ErrorRows != 3 || report.XRows != 8)))
-		requireFluid(t, !(want == 0 && report.Rows < 40))
+		requireFluid(t, report.Rows == want && (want != 11 || (report.ErrorRows == 3 && report.XRows == 8)))
 	}
 }
 func TestAncillaryReplayF64(t *testing.T) { ancillaryReplay[float64](t) }
@@ -39,18 +35,10 @@ func slopeTerms[T Float](code float64) []AncillaryTerm[T] {
 	if code <= 3 {
 		return ancillarySet[T](code)
 	}
-	switch code {
-	case 4:
-		return []AncillaryTerm[T]{{T(0.125), T(1.25)}, {T(-0.03125), T(2.5)}}
-	case 5:
-		return []AncillaryTerm[T]{{T(0.25), T(0.75)}}
-	case 6:
-		return []AncillaryTerm[T]{{T(math.NaN()), 0}}
-	case 7:
-		return []AncillaryTerm[T]{{1, 0}}
-	default:
-		return nil
-	}
+	return map[int][]AncillaryTerm[T]{
+		4: {{T(0.125), T(1.25)}, {T(-0.03125), T(2.5)}},
+		5: {{T(0.25), T(0.75)}}, 6: {{T(math.NaN()), 0}}, 7: {{1, 0}},
+	}[index(code)]
 }
 
 func TestAncillaryCriticalAndLinear(t *testing.T) {
