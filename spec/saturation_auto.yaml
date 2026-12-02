@@ -1,0 +1,27 @@
+name: saturation_auto
+module: saturation_p
+status: implemented
+row: HELM-SATURATION-WITH-ANCILLARY-STARTS
+functions: [ancillary_temperature, saturation_p_from_ancillary]
+signatures: |
+  pub fn ancillary_temperature<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t_min: T, p: T) -> Result<T, Error>
+  pub fn saturation_p_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, pressure: &[AncillaryTerm<T>], liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t_min: T, p: T) -> Result<SaturationP<T>, Error>
+summary: "Invert a pressure ancillary and use ancillary starts for saturation at pressure"
+fixture: ../data/saturation_auto.tsv saturation_p_from_ancillary
+formula: "Bisection on ln(ancillary_pressure/p) in [t_min,t_crit], width <= 4 eps t, at most 200 halvings; density ancillary starts then saturation_p"
+range_note: "Increasing pressure fit; terms and critical constants checked as ancillary_pressure, then finite 0 < t_min < t_crit and 0 < p < p_crit; pressure below lower bracket gives NoValue; density fits must give convergent starts"
+citations:
+  - source: "Bisection and saturation equations; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit findroot roots, checked with 110-digit mp.diff pressure and Gibbs residuals; error names and counts; replay_f64 and replay_f32"
+    test: tests/saturation_auto.rs
+  - route: X
+    what: "scipy brentq ancillary inversion and fsolve equilibrium roots in the x column"
+    test: tests/saturation_auto.rs
+  - route: P
+    what: "Pressure inversion round trip; automatic and explicit starts agree bit for bit including iterations; lower endpoint and invalid inputs"
+    test: tests/saturation_auto.rs
+types: [f32, f64]

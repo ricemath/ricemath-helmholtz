@@ -44,10 +44,10 @@
 //! 100 steps: Error::NoConvergence
 //! ```
 
+use crate::ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density};
 use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
 use crate::fluid::{AncillaryTerm, Fluid};
-use crate::ancillary::{ancillary_pressure, ancillary_liquid_density, ancillary_vapor_density};
 use crate::residual::alphar;
 
 /// Saturation solution of `p_l = p_v = p` and `K_l = K_v`, where
@@ -264,7 +264,11 @@ pub fn saturation_p<T: Float>(
 ///
 /// [`saturation_p_from_ancillary`] uses the fit as an equilibrium solver start.
 pub fn ancillary_temperature<T: Float>(
-    terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t_min: T, p: T,
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    p_crit: T,
+    t_min: T,
+    p: T,
 ) -> Result<T, Error> {
     ancillary_pressure(terms, t_crit, p_crit, t_crit)?;
     check_positive("t_min", t_min)?;
@@ -273,9 +277,13 @@ pub fn ancillary_temperature<T: Float>(
     check_rule("p", p < p_crit, "must be below p_crit")?;
     let lower = ancillary_pressure(terms, t_crit, p_crit, t_min)?;
     if p < lower {
-        return Err(Error::NoValue { reason: "pressure below ancillary bracket" });
+        return Err(Error::NoValue {
+            reason: "pressure below ancillary bracket",
+        });
     }
-    if p == lower { return Ok(t_min); }
+    if p == lower {
+        return Ok(t_min);
+    }
     let (mut lo, mut hi) = (t_min, t_crit);
     for _ in 0..200 {
         let t = lo + (hi - lo) / T::TWO;
@@ -283,9 +291,15 @@ pub fn ancillary_temperature<T: Float>(
         if residual == T::ZERO || hi - lo <= T::from_f64(4.0) * T::EPSILON * t {
             return Ok(t);
         }
-        if residual < T::ZERO { lo = t; } else { hi = t; }
+        if residual < T::ZERO {
+            lo = t;
+        } else {
+            hi = t;
+        }
     }
-    Err(Error::NoConvergence { reason: "ancillary temperature bisection exhausted" })
+    Err(Error::NoConvergence {
+        reason: "ancillary temperature bisection exhausted",
+    })
 }
 
 /// Solve saturation at pressure using three caller ancillary fits for starts.
@@ -315,8 +329,12 @@ pub fn ancillary_temperature<T: Float>(
 ///
 /// [`saturation_p`] accepts explicit starts.
 pub fn saturation_p_from_ancillary<T: Float>(
-    fluid: &Fluid<'_, T>, pressure: &[AncillaryTerm<T>], liquid: &[AncillaryTerm<T>],
-    vapor: &[AncillaryTerm<T>], t_min: T, p: T,
+    fluid: &Fluid<'_, T>,
+    pressure: &[AncillaryTerm<T>],
+    liquid: &[AncillaryTerm<T>],
+    vapor: &[AncillaryTerm<T>],
+    t_min: T,
+    p: T,
 ) -> Result<SaturationP<T>, Error> {
     let t0 = ancillary_temperature(pressure, fluid.t_crit, fluid.p_crit, t_min, p)?;
     let rho_l0 = ancillary_liquid_density(liquid, fluid.t_crit, fluid.rho_crit, t0)?;
