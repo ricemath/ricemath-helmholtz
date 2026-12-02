@@ -44,14 +44,11 @@ func slopeTerms[T Float](code float64) []AncillaryTerm[T] {
 func TestAncillaryCriticalAndLinear(t *testing.T) {
 	terms := []AncillaryTerm[float64]{{1.5, 1.25}, {-0.4, 2.5}}
 	for _, f := range []func([]AncillaryTerm[float64], float64, float64, float64) (float64, error){AncillaryPressure[float64], AncillaryLiquidDensity[float64], AncillaryVaporDensity[float64]} {
-		got, err := f(terms, 400, 5000, 400)
-		requireFluid(t, !(err != nil || got != 5000))
+		requireFluid(t, math.Float64bits(must(f(terms, 400, 5000, 400))) == math.Float64bits(5000))
 	}
-	s, err := sumOfPowers(terms, 4, 2, "p_crit", 4, false)
-	requireFluid(t, !(err != nil || math.Float64bits(s) != 0))
-	got, err := AncillaryLiquidDensity([]AncillaryTerm[float64]{{1, 1}}, 400, 5000, 300)
-	want := 5000 * (2.0 - 300.0/400)
-	requireFluid(t, !(err != nil || math.Abs(got-want) > 4*float64(epsilon[float64]())*(1+math.Abs(want))))
+	requireFluid(t, math.Float64bits(must(sumOfPowers(terms, 4, 2, "p_crit", 4, false))) == 0)
+	got := must(AncillaryLiquidDensity([]AncillaryTerm[float64]{{1, 1}}, 400, 5000, 300))
+	requireFluid(t, math.Abs(got-6250) <= 4*epsilon[float64]()*(1+6250))
 }
 
 func errorOnly[T Float](_ T, err error) error { return err }
@@ -84,8 +81,7 @@ func TestAncillarySlopesProperties(t *testing.T) {
 				requireFluid(t, !(e1 != nil || e2 != nil || e3 != nil || math.Abs((plus-minus)/(2*h)-slope) > 1e-6*math.Max(math.Abs(slope), 1e-12)))
 			}
 		}
-		got, err := SurfaceTension(terms, 400, 400)
-		requireFluid(t, !(err != nil || math.Float64bits(got) != 0))
+		requireFluid(t, math.Float64bits(must(SurfaceTension(terms, 400, 400))) == 0)
 	}
 	terms := slopeTerms[float64](5)
 	slope, err := SurfaceTensionDt(terms, 400, 300)
@@ -112,6 +108,5 @@ func TestReplayGuard(t *testing.T) {
 	c := new(replayCapture)
 	replay(c, "missing", func([]float64) (float64, error) { t.Fatal("called without row"); return 0, nil })
 	requireFluid(t, len(c.messages) == 1 && strings.Contains(c.messages[0], "no rows"))
-	f := fluidData[float64](2)
-	requireFluid(t, phase(2) == PhaseStable && len(idealData[float64](2).Power) == 3 && len(powerSet[float64](3)) == 3 && len(gaussSet[float64](1)) == 2 && len(nonanalyticSet[float64](2)) == 1 && len(ancillarySet[float64](1)) == 4 && f.Check() == nil && len(f.Residual.Nonanalytic) == 1)
+	requireFluid(t, phase(2) == PhaseStable && len(idealData[float64](2).Power) == 3 && len(powerSet[float64](3)) == 3 && len(gaussSet[float64](1)) == 2 && len(nonanalyticSet[float64](2)) == 1 && len(ancillarySet[float64](1)) == 4 && fluidData[float64](2).Check() == nil && len(fluidData[float64](2).Residual.Nonanalytic) == 1)
 }
