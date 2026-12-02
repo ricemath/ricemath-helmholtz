@@ -20,8 +20,9 @@ for line in (ROOT / "tests/fixtures/cases.tsv").read_text(encoding="utf-8").spli
         SETS[int(code)] = [tuple(map(float, pair.split(","))) for pair in values.split(";")]
 
 
-def value(kind: int, ts: list, tc: object, xc: object, t: object, exp: object) -> object:
+def value(kind: int, ts: list, state: tuple, exp: object) -> object:
     """Evaluate value functions only (shared by S and X, never by the formula route)."""
+    tc, xc, t = state
     s = sum(n * ((tc - t) / tc) ** e for n, e in ts)
     if kind < 2:
         return s
@@ -32,8 +33,9 @@ def value(kind: int, ts: list, tc: object, xc: object, t: object, exp: object) -
     return xc * exp(s)
 
 
-def formula(kind: int, ts: list, tc: object, xc: object, t: object, exp: object) -> object:
+def formula(kind: int, ts: list, state: tuple, exp: object) -> object:
     """Evaluate O or the typed numpy mirror, preserving the Rust operation order."""
+    tc, xc, t = state
     theta = (tc - t) / tc
     s, s1 = t * 0, t * 0
     for n, e in ts:
@@ -62,22 +64,23 @@ def rows(typ: type) -> list:
                 if kind and t == tc and any(e < 1 for _, e in ts):
                     result.append((name, [code, tc, xc, t], "NoValue", 0, 1, 16, "-"))
                     continue
-                o = formula(kind, ts, tc, xc, t, mp.exp)
+                o = formula(kind, ts, (tc, xc, t), mp.exp)
                 with mp.workdps(110):
-                    s = value(kind, ts, tc, xc, t, mp.exp) if not kind else mp.diff(
-                        lambda x, k=kind, terms=ts, c=tc, y=xc: value(k, terms, c, y, x, mp.exp), t, addprec=300)
-                scale = abs(o) + sum(abs(formula(kind, [term], tc, xc, t, mp.exp))
+                    s = value(kind, ts, (tc, xc, t), mp.exp) if not kind else mp.diff(
+                        lambda x, k=kind, terms=ts, c=tc, y=xc: value(k, terms, (c, y, x), mp.exp), 
+                        t, addprec=300)
+                scale = abs(o) + sum(abs(formula(kind, [term], (tc, xc, t), mp.exp))
                                      for term in ts)
                 scale = max(scale, mp.mpf(1))
                 assert abs(o - s) <= mp.mpf("1e-30") * scale
                 mirror = formula(kind, [(typ(n), typ(e)) for n, e in ts],
-                                 typ(tc), typ(xc), typ(t), np.exp)
+                                 (typ(tc), typ(xc), typ(t)), np.exp)
                 units = float(abs(mp.mpf(float(mirror)) - o) / (float(np.finfo(typ).eps) * scale))
                 k = 2 ** math.ceil(math.log2(max(16, 4 * units)))
                 h = float(t) * 1e-5
-                args = (kind, SETS[code], float(tc), float(xc))
-                x = value(*args, float(t), np.exp) if not kind else (
-                    value(*args, float(t) + h, np.exp) - value(*args, float(t) - h, np.exp)
+                args = (kind, SETS[code])
+                x = value(*args, (float(tc), float(xc), float(t)), np.exp) if not kind else (
+                    value(*args, (float(tc), float(xc), float(t) + h), np.exp) - value(*args, (float(tc), float(xc), float(t) - h), np.exp)
                 ) / (2 * h)
                 if t == tc and kind:
                     x = "-"
@@ -101,11 +104,11 @@ def main() -> None:
     day = date.fromisoformat(parser.parse_args().date)
     mp.mp.dps = 60
     for typ, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        lines = [f"# generator: tools/oracle/gen_ancillary_slopes.py 1.0; date {day}; "
+        lines = [(f"# generator: tools/oracle/gen_ancillary_slopes.py 1.0; date {day}; "
                  f"python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {scipy.__version__}",
-                 "# O formulas 60 digits; S diff 110 digits; X independent value loop / central "
-                 "difference; k from numpy mirror; |y-o| <= k eps scale; made-up sets only",
+                 f"numpy {np.__version__}; scipy {scipy.__version__}"),
+                 ("# O formulas 60 digits; S diff 110 digits; X independent value loop / central "
+                 "difference; k from numpy mirror; |y-o| <= k eps scale; made-up sets only"),
                  "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup"]
         for name, args, error, o, scale, k, x in rows(typ):
             fields = [str(float(v)) for v in args] + ["-"] * (7 - len(args))

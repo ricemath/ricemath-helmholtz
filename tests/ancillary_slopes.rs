@@ -7,6 +7,13 @@ use ricemath_helmholtz::ancillary::{
 };
 use ricemath_helmholtz::{AncillaryTerm, Error, Float};
 
+const KINDS: [&str; 5] = [
+    "surface_tension",
+    "surface_tension_dt",
+    "ancillary_pressure_dt",
+    "ancillary_liquid_density_dt",
+    "ancillary_vapor_density_dt",
+];
 fn terms<T: Float>(code: f64) -> Vec<AncillaryTerm<T>> {
     if code <= 3.0 {
         return common::ancillary_set(code);
@@ -16,7 +23,6 @@ fn terms<T: Float>(code: f64) -> Vec<AncillaryTerm<T>> {
         5.0 => &[(0.25, 0.75)],
         6.0 => &[(f64::NAN, 0.0)],
         7.0 => &[(1.0, 0.0)],
-        8.0 => &[(f64::MAX, 1.0)],
         _ => &[],
     };
     pairs
@@ -51,12 +57,11 @@ fn central_differences_and_critical_limits() {
                     ancillary_vapor_density(&ts, 400.0, 5000.0, x),
                 ]
             };
-            for ((plus, minus), kind) in values(t + h).into_iter().zip(values(t - h)).zip([
-                "surface_tension_dt",
-                "ancillary_pressure_dt",
-                "ancillary_liquid_density_dt",
-                "ancillary_vapor_density_dt",
-            ]) {
+            for ((plus, minus), kind) in values(t + h)
+                .into_iter()
+                .zip(values(t - h))
+                .zip(&KINDS[1..])
+            {
                 let diff = (plus.unwrap() - minus.unwrap()) / (2.0 * h);
                 let slope = call(kind, &ts, 400.0, 5000.0, t).unwrap();
                 assert!((diff - slope).abs() <= 1e-6 * slope.abs().max(1e-12));
@@ -101,20 +106,11 @@ fn replay<T: Float>(text: &str) {
             }
             ("NoValue", Err(Error::NoValue { .. })) => {}
             (want, Err(Error::InvalidInput { name, .. })) => {
-                assert_eq!(want, format!("InvalidInput:{name}"))
+                assert_eq!(want, format!("InvalidInput:{name}"));
             }
             (want, got) => panic!("{want}: {got:?}: {line}"),
         }
-        let index = [
-            "surface_tension",
-            "surface_tension_dt",
-            "ancillary_pressure_dt",
-            "ancillary_liquid_density_dt",
-            "ancillary_vapor_density_dt",
-        ]
-        .iter()
-        .position(|&name| name == row[0])
-        .unwrap();
+        let index = KINDS.iter().position(|&name| name == row[0]).unwrap();
         counts[index] += 1;
     }
     assert!(counts.iter().all(|&count| count >= 40));

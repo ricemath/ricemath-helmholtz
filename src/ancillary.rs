@@ -222,16 +222,10 @@ fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
 }
 
 /// Surface tension in N/m from a caller-supplied sum of powers.
-///
 /// # Usage
-/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
-/// constants and temperature `0 < t <= t_crit`, checked in that order.
-/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
-///
+/// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
-/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
-/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
-///
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for non-finite results.
 /// # Examples
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::surface_tension};
@@ -239,7 +233,6 @@ fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
 /// let value = surface_tension(&terms, 400.0, 400.0).unwrap();
 /// assert_eq!(value.to_bits(), 0.0_f64.to_bits());
 /// ```
-///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
 pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
@@ -247,16 +240,10 @@ pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) ->
 }
 
 /// Temperature slope of surface tension in N/(m K).
-///
 /// # Usage
-/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
-/// constants and temperature `0 < t <= t_crit`, checked in that order.
-/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
-///
+/// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
-/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
-/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
-///
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for non-finite results.
 /// # Examples
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::surface_tension_dt};
@@ -264,7 +251,6 @@ pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) ->
 /// let value = surface_tension_dt(&terms, 400.0, 300.0).unwrap();
 /// assert!(value < 0.0);
 /// ```
-///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
 pub fn surface_tension_dt<T: Float>(
@@ -277,16 +263,10 @@ pub fn surface_tension_dt<T: Float>(
 }
 
 /// Temperature slope of the ancillary pressure in Pa/K.
-///
 /// # Usage
-/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
-/// constants and temperature `0 < t <= t_crit`, checked in that order.
-/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
-///
+/// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
-/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
-/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
-///
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for non-finite results.
 /// # Examples
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_pressure_dt};
@@ -294,7 +274,6 @@ pub fn surface_tension_dt<T: Float>(
 /// let value = ancillary_pressure_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
 /// assert!(value < 0.0);
 /// ```
-///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
 pub fn ancillary_pressure_dt<T: Float>(
@@ -309,16 +288,10 @@ pub fn ancillary_pressure_dt<T: Float>(
 }
 
 /// Temperature slope of ancillary liquid density in mol/(m^3 K).
-///
 /// # Usage
-/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
-/// constants and temperature `0 < t <= t_crit`, checked in that order.
-/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
-///
+/// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
-/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
-/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
-///
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for non-finite results.
 /// # Examples
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_liquid_density_dt};
@@ -326,7 +299,6 @@ pub fn ancillary_pressure_dt<T: Float>(
 /// let value = ancillary_liquid_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
 /// assert!(value < 0.0);
 /// ```
-///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
 pub fn ancillary_liquid_density_dt<T: Float>(
@@ -340,16 +312,10 @@ pub fn ancillary_liquid_density_dt<T: Float>(
 }
 
 /// Temperature slope of ancillary vapor density in mol/(m^3 K).
-///
 /// # Usage
-/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
-/// constants and temperature `0 < t <= t_crit`, checked in that order.
-/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
-///
+/// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
-/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
-/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
-///
+/// [`Error::InvalidInput`] for invalid inputs; [`Error::NoValue`] for non-finite results.
 /// # Examples
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_vapor_density_dt};
@@ -357,7 +323,6 @@ pub fn ancillary_liquid_density_dt<T: Float>(
 /// let value = ancillary_vapor_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
 /// assert!(value < 0.0);
 /// ```
-///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
 pub fn ancillary_vapor_density_dt<T: Float>(
