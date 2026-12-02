@@ -4,23 +4,27 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import mpmath as mp
+if TYPE_CHECKING:
+    from mirror import Mirror
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 G = __import__("gen_fixtures")
 F = G.F
+mp = G.mp
 
 
-def mixture(sat: tuple, q: object, liquid: list, vapor: list, one: object) -> list:
+def mixture(sat: tuple, weights: tuple, liquid: list, vapor: list) -> list:
     """Combine phase molar properties and reciprocal density."""
     t, p, rl, rv = sat
+    q, one = weights
     return [t, p, rl, rv, one / ((one-q)/rl+q/rv),
             *(liquid[j]+q*(vapor[j]-liquid[j]) for j in (2, 3, 4))]
 
 
-def mirror(fl: dict, fn: str, args: list, m: object) -> list | None:
+def mirror(fl: dict, fn: str, args: list, m: Mirror) -> list | None:
     """Evaluate the stated method with numpy operations in the target type."""
     _, a, q, t0, rl0, rv0 = [m.c(v) for v in args]
     sat = m.saturation_t(fl, a, rl0, rv0) if fn == "flash_tq" else m.saturation_p(
@@ -32,7 +36,7 @@ def mirror(fl: dict, fn: str, args: list, m: object) -> list | None:
     liquid, vapor = m.state(fl, t, rl), m.state(fl, t, rv)
     if liquid is None or vapor is None:
         return None
-    return mixture((t, p, rl, rv), q, liquid, vapor, m.one)
+    return mixture((t, p, rl, rv), (q, m.one), liquid, vapor)
 
 
 def reference(fl: dict, fn: str, args: list, sat: tuple) -> tuple:
@@ -45,17 +49,17 @@ def reference(fl: dict, fn: str, args: list, sat: tuple) -> tuple:
         (t, rl, rv), _ = F.saturation_p_o(fl, a, t0, (rl0, rv0))
         p = a
     liquid, vapor = F.state_o(fl, t, rl), F.state_o(fl, t, rv)
-    out = mixture((t, p, rl, rv), q, liquid, vapor, mp.mpf(1))
+    out = mixture((t, p, rl, rv), (q, mp.mpf(1)), liquid, vapor)
     res = F.saturation_s_residual(fl, t, rl, rv)
     G.s_check("coexistence", max(abs(v) for v in res), mp.mpf(0), mp.mpf(1))
-    check = mixture((t, p, rl, rv), q, F.state_s(fl, t, rl), F.state_s(fl, t, rv), mp.mpf(1))
+    check = mixture((t, p, rl, rv), (q, mp.mpf(1)), F.state_s(fl, t, rl), F.state_s(fl, t, rv))
     xt, xp = float(t), float(p)
     if fn == "flash_tq":
         xp, xl, xv = G.X.saturation_t(fl, xt, float(rl)*(1+1e-7), float(rv)*(1-1e-7))
     else:
         xt, xl, xv = G.X.saturation_p(fl, xp, xt, float(rl)*(1+1e-7), float(rv)*(1-1e-7))
-    xs = mixture((xt, xp, xl, xv), float(q), G.X.state(fl, xt, xl),
-                 G.X.state(fl, xt, xv), 1.0)
+    xs = mixture((xt, xp, xl, xv), (float(q), 1.0), G.X.state(fl, xt, xl),
+                 G.X.state(fl, xt, xv))
     for o, s in zip(out, check, strict=True):
         G.s_check("quality state", o, s, max(1, abs(o)))
     return out, xs
@@ -83,33 +87,28 @@ def value_rows(code: int, fl: dict, ratio: str) -> list:
     return rows
 
 
-def main() -> None:
-    """Write only the two assigned data files, with measured type-specific bounds."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
-    rows = []
-    for code, fl in G.fluids().items():
-        for ratio in ("0.55", "0.65", "0.75", "0.85", "0.95", "0.98"):
-            rows += value_rows(code, fl, ratio)
-        for fn, field in (("flash_tq", "t"), ("flash_pq", "p")):
-            a = F.f32(fl["t_crit"]*.8 if fn == "flash_tq" else fl["p_crit"]*.5)
-            args = [code, a, mp.mpf(0), F.f32(fl["t_crit"]*.8),
-                    F.f32(fl["rho_crit"]*2), F.f32(fl["rho_crit"]*.1), 0]
-            for q in (mp.mpf("-0.1"), mp.mpf("1.5"), mp.nan):
-                rows.append(G.err_row(fn, [*args[:2], q, *args[3:]], "InvalidInput:quality"))
-            for bad in (0, mp.nan, fl["t_crit" if fn == "flash_tq" else "p_crit"],
-                        2*fl["t_crit" if fn == "flash_tq" else "p_crit"]):
-                rows.append(G.err_row(fn, [code, bad, *args[2:]], "InvalidInput:"+field))
-    stats = {}
-    for name, suffix in (("f64", ""), ("f32", "_f32")):
-        body = G.finish(rows, name, stats)
-        header = G.header(name, date, stats, len(body))
-        header[0] = header[0].replace("gen_fixtures.py", "gen_flash_quality.py")
-        header[4] = header[4].replace("mirror.py", "gen_flash_quality.py")
-        G.write(HERE.parent.parent / "tests" / "data" / f"flash_quality{suffix}.tsv", header+body)
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        rows = []
+        for code, fl in G.fluids().items():
+            for ratio in ("0.55", "0.65", "0.75", "0.85", "0.95", "0.98"):
+                rows += value_rows(code, fl, ratio)
+            for fn, field in (("flash_tq", "t"), ("flash_pq", "p")):
+                a = F.f32(fl["t_crit"]*.8 if fn == "flash_tq" else fl["p_crit"]*.5)
+                args = [code, a, mp.mpf(0), F.f32(fl["t_crit"]*.8),
+                        F.f32(fl["rho_crit"]*2), F.f32(fl["rho_crit"]*.1), 0]
+                for q in (mp.mpf("-0.1"), mp.mpf("1.5"), mp.nan):
+                    rows.append(G.err_row(fn, [*args[:2], q, *args[3:]], "InvalidInput:quality"))
+                for bad in (0, mp.nan, fl["t_crit" if fn == "flash_tq" else "p_crit"],
+                            2*fl["t_crit" if fn == "flash_tq" else "p_crit"]):
+                    rows.append(G.err_row(fn, [code, bad, *args[2:]], "InvalidInput:"+field))
+        stats = {}
+        for name, suffix in (("f64", ""), ("f32", "_f32")):
+            body = G.finish(rows, name, stats)
+            header = G.header(name, date, stats, len(body))
+            header[0] = header[0].replace("gen_fixtures.py", "gen_flash_quality.py")
+            header[4] = header[4].replace("mirror.py", "gen_flash_quality.py")
+            G.write(HERE.parent.parent / "tests" / "data" / f"flash_quality{suffix}.tsv", header+body)
