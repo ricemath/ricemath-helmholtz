@@ -14,36 +14,30 @@ const KINDS: [&str; 5] = [
     "ancillary_liquid_density_dt",
     "ancillary_vapor_density_dt",
 ];
-#[test]
-fn oracle_and_route_x_f64_and_f32() {
-    macro_rules! replay {
-        ($scalar:ty, $text:expr) => {{
-            type T = $scalar;
-            let terms = |code: f64| -> Vec<AncillaryTerm<T>> {
-                if code <= 3.0 {
-                    return common::ancillary_set(code);
-                }
-                let pairs: &[(f64, f64)] = match code {
-                    4.0 => &[(0.125, 1.25), (-0.03125, 2.5)],
-                    5.0 => &[(0.25, 0.75)],
-                    6.0 => &[(f64::NAN, 0.0)],
-                    7.0 => &[(1.0, 0.0)],
-                    _ => &[],
-                };
-                pairs
-                    .iter()
-                    .map(|&(n, t)| AncillaryTerm {
-                        n: T::from_f64(n),
-                        t: T::from_f64(t),
-                    })
-                    .collect()
+macro_rules! replay {
+    ($scalar:ty, $text:expr) => {{
+        type T = $scalar;
+        let terms = |code: f64| -> Vec<AncillaryTerm<T>> {
+            if code <= 3.0 {
+                return common::ancillary_set(code);
+            }
+            let pairs: &[(f64, f64)] = match code {
+                4.0 => &[(0.125, 1.25), (-0.03125, 2.5)],
+                5.0 => &[(0.25, 0.75)],
+                6.0 => &[(f64::NAN, 0.0)],
+                7.0 => &[(1.0, 0.0)],
+                _ => &[],
             };
-            let call = |kind: &str,
-                        terms: &[AncillaryTerm<T>],
-                        tc: T,
-                        xc: T,
-                        t: T|
-             -> Result<T, Error> {
+            pairs
+                .iter()
+                .map(|&(n, t)| AncillaryTerm {
+                    n: T::from_f64(n),
+                    t: T::from_f64(t),
+                })
+                .collect()
+        };
+        let call =
+            |kind: &str, terms: &[AncillaryTerm<T>], tc: T, xc: T, t: T| -> Result<T, Error> {
                 match kind {
                     "surface_tension" => surface_tension(terms, tc, t),
                     "surface_tension_dt" => surface_tension_dt(terms, tc, t),
@@ -53,41 +47,44 @@ fn oracle_and_route_x_f64_and_f32() {
                     _ => panic!("unknown function {kind}"),
                 }
             };
-            let mut counts = [0; 5];
-            for line in $text.lines().filter(|l| !l.starts_with('#')).skip(1) {
-                let row: Vec<_> = line.split('\t').collect();
-                let args: Vec<_> = row[1..5]
-                    .iter()
-                    .map(|s| T::from_f64(s.parse().unwrap()))
-                    .collect();
-                let result = call(row[0], &terms(args[0].to_f64()), args[1], args[2], args[3]);
-                match (row[8], result) {
-                    ("-", Ok(got)) => {
-                        let o: f64 = row[9].parse().unwrap();
-                        let scale: f64 = row[10].parse().unwrap();
-                        let k: f64 = row[11].parse().unwrap();
-                        assert!(
-                            (got.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale,
-                            "{line}: {got:?}"
-                        );
-                        if row[12] != "-" {
-                            let x: f64 = row[12].parse().unwrap();
-                            assert!((x - o).abs() <= 1e-9 * scale, "route X: {line}");
-                        }
+        let mut counts = [0; 5];
+        for line in $text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let row: Vec<_> = line.split('\t').collect();
+            let args: Vec<_> = row[1..5]
+                .iter()
+                .map(|s| T::from_f64(s.parse().unwrap()))
+                .collect();
+            let result = call(row[0], &terms(args[0].to_f64()), args[1], args[2], args[3]);
+            match (row[8], result) {
+                ("-", Ok(got)) => {
+                    let o: f64 = row[9].parse().unwrap();
+                    let scale: f64 = row[10].parse().unwrap();
+                    let k: f64 = row[11].parse().unwrap();
+                    assert!(
+                        (got.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale,
+                        "{line}: {got:?}"
+                    );
+                    if row[12] != "-" {
+                        let x: f64 = row[12].parse().unwrap();
+                        assert!((x - o).abs() <= 1e-9 * scale, "route X: {line}");
                     }
-                    ("NoValue", Err(Error::NoValue { .. })) => {}
-                    (want, Err(Error::InvalidInput { name, .. })) => {
-                        assert_eq!(want, format!("InvalidInput:{name}"));
-                    }
-                    (want, got) => panic!("{want}: {got:?}: {line}"),
                 }
-                let index = KINDS.iter().position(|&name| name == row[0]).unwrap();
-                counts[index] += 1;
+                ("NoValue", Err(Error::NoValue { .. })) => {}
+                (want, Err(Error::InvalidInput { name, .. })) => {
+                    assert_eq!(want, format!("InvalidInput:{name}"));
+                }
+                (want, got) => panic!("{want}: {got:?}: {line}"),
             }
-            assert!(counts.iter().all(|&count| count >= 40));
-            (terms, call)
-        }};
-    }
+            let index = KINDS.iter().position(|&name| name == row[0]).unwrap();
+            counts[index] += 1;
+        }
+        assert!(counts.iter().all(|&count| count >= 40));
+        (terms, call)
+    }};
+}
+
+#[test]
+fn oracle_and_route_x_f64_and_f32() {
     let (terms, call) = replay!(f64, include_str!("data/ancillary_slopes.tsv"));
     let _ = replay!(f32, include_str!("data/ancillary_slopes_f32.tsv"));
     assert_eq!(
