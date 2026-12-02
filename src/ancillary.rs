@@ -211,6 +211,146 @@ pub fn ancillary_vapor_density<T: Float>(
     finite_value(rho_crit * s.exp())
 }
 
+// Derivative with respect to theta; validation is performed by sum_of_powers first.
+fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
+    let theta = (t_crit - t) / t_crit;
+    let mut s1 = T::ZERO;
+    for term in terms {
+        s1 = s1 + term.n * term.t * theta.powf(term.t - T::ONE);
+    }
+    s1
+}
+
+/// Surface tension in N/m from a caller-supplied sum of powers.
+///
+/// # Usage
+/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
+/// constants and temperature `0 < t <= t_crit`, checked in that order.
+/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
+/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::surface_tension};
+/// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
+/// let value = surface_tension(&terms, 400.0, 400.0).unwrap();
+/// assert_eq!(value.to_bits(), 0.0_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
+    finite_value(sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?)
+}
+
+/// Temperature slope of surface tension in N/(m K).
+///
+/// # Usage
+/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
+/// constants and temperature `0 < t <= t_crit`, checked in that order.
+/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
+/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::surface_tension_dt};
+/// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
+/// let value = surface_tension_dt(&terms, 400.0, 300.0).unwrap();
+/// assert!(value < 0.0);
+/// ```
+///
+/// # See also
+/// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
+    sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?;
+    finite_value(-power_slope(terms, t_crit, t) / t_crit)
+}
+
+/// Temperature slope of the ancillary pressure in Pa/K.
+///
+/// # Usage
+/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
+/// constants and temperature `0 < t <= t_crit`, checked in that order.
+/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
+/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_pressure_dt};
+/// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
+/// let value = ancillary_pressure_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
+/// assert!(value < 0.0);
+/// ```
+///
+/// # See also
+/// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error> {
+    let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t)?;
+    let p = ancillary_pressure(terms, t_crit, p_crit, t)?;
+    finite_value(p * (t_crit / t) * (-power_slope(terms, t_crit, t) / t_crit - s / t))
+}
+
+/// Temperature slope of ancillary liquid density in mol/(m^3 K).
+///
+/// # Usage
+/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
+/// constants and temperature `0 < t <= t_crit`, checked in that order.
+/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
+/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_liquid_density_dt};
+/// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
+/// let value = ancillary_liquid_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
+/// assert!(value < 0.0);
+/// ```
+///
+/// # See also
+/// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error> {
+    sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
+    finite_value(-rho_crit * power_slope(terms, t_crit, t) / t_crit)
+}
+
+/// Temperature slope of ancillary vapor density in mol/(m^3 K).
+///
+/// # Usage
+/// Use finite terms (`n` finite, exponent `t > 0`), positive finite critical
+/// constants and temperature `0 < t <= t_crit`, checked in that order.
+/// See `spec/ancillary_slopes.yaml` for the sum and derivative formulas.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] naming the first invalid field in module order,
+/// or [`Error::NoValue`] for a non-finite result, including a singular critical slope.
+///
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_vapor_density_dt};
+/// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
+/// let value = ancillary_vapor_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
+/// assert!(value < 0.0);
+/// ```
+///
+/// # See also
+/// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+pub fn ancillary_vapor_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error> {
+    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
+    finite_value(-rho_crit * s.exp() * power_slope(terms, t_crit, t) / t_crit)
+}
+
 #[cfg(test)]
 mod tests {
     use super::sum_of_powers;
