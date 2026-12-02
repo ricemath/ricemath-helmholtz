@@ -111,4 +111,5 @@ if __name__ == "__main__":
             header = G.header(name, date, stats, len(body))
             header[0] = header[0].replace("gen_fixtures.py", "gen_flash_quality.py")
             header[4] = header[4].replace("mirror.py", "gen_flash_quality.py")
-            G.write(HERE.parent.parent / "tests" / "data" / f"flash_quality{suffix}.tsv", header+body)
+            G.write(HERE.parent.parent / "tests" / "data" / f"flash_quality{suffix}.tsv",
+                    header+body)
