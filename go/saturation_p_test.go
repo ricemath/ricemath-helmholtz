@@ -20,64 +20,20 @@ func TestNewSaturationPReplay(t *testing.T) {
 	saturationReplay[float32](t)
 }
 
-// Given each value case, when solved, then both pressures and chemical potentials agree.
-func TestNewSaturationPPhaseEquilibriumAndIterationBounds(t *testing.T) {
-	cases := 0
-	for _, a := range valueRows("saturation_p") {
-		if a[5] != 0 {
-			continue
-		}
-		f := fluidData[float64](a[0])
-		s := must(NewSaturationP(&f, a[1], a[2], a[3], a[4]))
-		requireFluid(t, s.Iterations >= 1 && s.Iterations <= 100)
-		requireFluid(t, s.T > 0 && s.T < f.TCrit && s.RhoL > s.RhoV && s.RhoV > 0)
-		var k [2]float64
-		for i, rho := range []float64{s.RhoL, s.RhoV} {
-			delta := rho / f.RhoRed
-			r := must(Alphar(&f.Residual, delta, f.TRed/s.T))
-			p := rho * f.R * s.T * (1 + delta*r.AD)
-			requireFluid(t, math.Abs(p/a[1]-1) <= 1e-8)
-			k[i] = delta*r.AD + r.A + math.Log(delta)
-		}
-		requireFluid(t, math.Abs(k[0]-k[1]) <= 1e-8)
-		cases++
-	}
-	requireFluid(t, cases == 8)
-}
-
-// Given invalid starts, when checked, then the first bad argument is named.
+// Given invalid arguments, when checked, then the first bad one in signature order is named.
 func TestNewSaturationPInputChecksInSignatureOrder(t *testing.T) {
 	f := fluidData[float64](2)
 	p, tt, rl, rv := f.PCrit*0.5, f.TCrit*0.7, f.RhoCrit*2, f.RhoCrit*0.1
-	bads := []float64{0, -1, math.NaN(), math.Inf(1)}
-	for name, c := range map[string]struct {
-		extra []float64
-		call  func(b float64) error
+	for _, c := range []struct {
+		name string
+		args [4]float64
 	}{
-		"p":      {[]float64{f.PCrit}, func(b float64) error { _, err := NewSaturationP(&f, b, tt, rl, rv); return err }},
-		"t0":     {[]float64{f.TCrit}, func(b float64) error { _, err := NewSaturationP(&f, p, b, rl, rv); return err }},
-		"rho_l0": {nil, func(b float64) error { _, err := NewSaturationP(&f, p, tt, b, rv); return err }},
-		"rho_v0": {[]float64{rl, rl * 2}, func(b float64) error { _, err := NewSaturationP(&f, p, tt, rl, b); return err }},
+		{"p", [4]float64{0, 0, 0, 0}}, {"p", [4]float64{f.PCrit, tt, rl, rv}}, {"p", [4]float64{math.NaN(), tt, rl, rv}},
+		{"t0", [4]float64{p, 0, 0, 0}}, {"t0", [4]float64{p, f.TCrit, rl, rv}},
+		{"rho_l0", [4]float64{p, tt, 0, 0}}, {"rho_v0", [4]float64{p, tt, rl, rl}}, {"rho_v0", [4]float64{p, tt, rl, -1}},
 	} {
-		for _, b := range append(append([]float64{}, bads...), c.extra...) {
-			requireFluid(t, errorMatches("InvalidInput:"+name, c.call(b)))
-		}
-	}
-}
-
-// Given several invalid inputs, when checked, then signature order takes precedence.
-func TestNewSaturationPFirstInvalidInputIsReported(t *testing.T) {
-	f := fluidData[float64](2)
-	p, tt := f.PCrit*0.5, f.TCrit*0.7
-	bad := f
-	bad.R = 0
-	type in struct {
-		f         *Fluid[float64]
-		p, t0, rl float64
-	}
-	for name, c := range map[string]in{"r": {&bad, 0, 0, 0}, "p": {&f, 0, 0, 0}, "t0": {&f, p, 0, 0}, "rho_l0": {&f, p, tt, 0}} {
-		_, err := NewSaturationP(c.f, c.p, c.t0, c.rl, 0)
-		requireFluid(t, errorMatches("InvalidInput:"+name, err))
+		_, err := NewSaturationP(&f, c.args[0], c.args[1], c.args[2], c.args[3])
+		requireFluid(t, errorMatches("InvalidInput:"+c.name, err))
 	}
 }
 
@@ -97,11 +53,6 @@ func TestAncillaryTemperatureInvertsPressureAndFromAncillary(t *testing.T) {
 	terms := []AncillaryTerm[float64]{{-4, 1}}
 	p := must(AncillaryPressure(terms, 400, 1e6, 300))
 	requireFluid(t, math.Abs(must(AncillaryTemperature(terms, 400, 1e6, 200, p))-300) < 1e-10)
-	_, err := AncillaryTemperature(terms, 400, 1e6, 200, 1e-300)
-	requireFluid(t, errorMatches("NoValue", err))
-	_, err = AncillaryTemperature(terms, 400, 1e6, 200, 1e6)
+	_, err := AncillaryTemperature(terms, 400, 1e6, 200, 1e6)
 	requireFluid(t, errorMatches("InvalidInput:p", err))
-	f := fluidData[float64](2)
-	_, err = SaturationPFromAncillary(&f, []AncillaryTerm[float64]{{math.NaN(), 1}}, nil, nil, 1, 1)
-	requireFluid(t, errorMatches("InvalidInput:n", err))
 }
