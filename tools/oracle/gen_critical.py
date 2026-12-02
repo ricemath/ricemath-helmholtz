@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE))
 F = importlib.import_module("formulas")
 M = importlib.import_module("mirror")
 OUT = HERE.parent.parent / "tests" / "data"
+CACHE: dict = {}
 
 
 def stiffness(fl: dict, t: object, rho: object, *, independent: bool = False) -> object:
@@ -121,6 +122,12 @@ def references(code: int) -> list:
                         value,
                     ]
                 )
+    verify(fl, rows, tc, rc)
+    return fl, rows
+
+
+def verify(fl: dict, rows: list, tc: object, rc: object) -> None:
+    """Check roots independently at 110 digits."""
     with mp.workdps(110):
 
         def s(t: object, rho: object) -> object:
@@ -134,13 +141,15 @@ def references(code: int) -> list:
             if abs(s(row[3], row[8])) > mp.mpf("1e-30"):
                 message = "route S spinodal mismatch"
                 raise RuntimeError(message)
-    return fl, rows
 
 
 def measured(fl: dict, row: list, dtype: type) -> float:
     """Evaluate the numpy mirror, without calling the crate."""
     if row[0] == "spinodal_densities":
         return float(mirror(fl, row[3], dtype)[2][row[6]])
+    key = (id(fl), dtype, float(row[4]), float(row[5]))
+    if key in CACHE:
+        return float(CACHE[key][row[6]])
     c = dtype
     lo, hi = c(float(row[4])), c(float(row[5]))
     sl = mirror(fl, lo, dtype)[1]
@@ -156,7 +165,8 @@ def measured(fl: dict, row: list, dtype: type) -> float:
     d = rho / c(float(fl["rho_red"]))
     r = M.Mirror(dtype).alphar(fl, d, c(float(fl["t_red"])) / t)
     p = rho * c(float(fl["r"])) * t * (c(1) + d * r[1])
-    return float((t, rho, p)[row[6]])
+    CACHE[key] = (t, rho, p)
+    return float(CACHE[key][row[6]])
 
 
 def route_x(fl: dict, row: list) -> float:
@@ -175,7 +185,7 @@ def route_x(fl: dict, row: list) -> float:
 
     def equations(v: tuple) -> tuple:
         t, rho = v
-        h = rho * 1e-4
+        h = rho * 1e-5
         return slope(t, rho), (slope(t, rho + h) - slope(t, rho - h)) / (2 * h) * rho
 
     t, rho = optimize.root(equations, (float(crit["t_crit"]), float(crit["rho_crit"])), tol=1e-11).x
@@ -210,8 +220,12 @@ def main() -> None:
         k = 2 ** math.ceil(math.log2(max(16, 4 * max(item[2] for item in pending))))
         lines[:0] = [[*row, scale, k, x] for row, scale, _, x in pending]
         header = (
-            f"# generator: gen_critical.py 1.0; date {args.date}; python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
-            f"# O 60 digits; S mp.diff 110 digits; X scipy roots and numpy float64; k={k} measured per type, >=4x mirror error; bound k eps scale, critical rho k sqrt(eps) scale; scale=abs(o)\n"
+            f"# generator: gen_critical.py 1.0; date {args.date}; "
+            f"python {sys.version.split()[0]}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}\n"
+            f"# O 60 digits; S mp.diff 110 digits; X scipy roots and numpy float64; "
+            f"k={k} measured per type, >=4x mirror error; bound k eps scale, "
+            "critical rho k sqrt(eps) scale; scale=abs(o)\n"
             "function\tfluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\tx\n"
         )
 
