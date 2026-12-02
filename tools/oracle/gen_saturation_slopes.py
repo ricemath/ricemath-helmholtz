@@ -49,7 +49,7 @@ def fmt(value: object) -> str:
 
 
 def branch(fl: dict, t: mp.mpf, rho: mp.mpf, d: mp.mpf) -> tuple:
-    """The slopes (drho/dT, dh/dT, c_sat) of one saturated branch."""
+    """Return the slopes (drho/dT, dh/dT, c_sat) of one saturated branch."""
     st = F.state_o(fl, t, rho)
     drho = (d - st[11]) / st[10]
     dh = st[7] + st[11] / rho + (st[10] / rho - t * st[11] / (rho * rho)) * drho
@@ -58,7 +58,7 @@ def branch(fl: dict, t: mp.mpf, rho: mp.mpf, d: mp.mpf) -> tuple:
 
 
 def slopes_o(fl: dict, t: mp.mpf, rl: mp.mpf, rv: mp.mpf) -> tuple:
-    """The six outputs at the saturated densities."""
+    """Return the six outputs at the saturated densities."""
     liquid, vapor = F.state_o(fl, t, rl), F.state_o(fl, t, rv)
     d = (vapor[3] - liquid[3]) / (t * (1 / rv - 1 / rl))
     bl, bv = branch(fl, t, rl, d), branch(fl, t, rv, d)

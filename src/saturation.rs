@@ -232,9 +232,9 @@ pub fn saturation_slopes<T: Float>(
     vapor0: T,
 ) -> Result<SaturationSlopes<T>, Error> {
     let vap = vaporization(fluid, t, liquid0, vapor0)?;
-    let (drho_l_dt, dh_l_dt, c_sat_l) = branch_slopes(fluid, t, vap.sat.rho_l, vap.dp_dt)?;
-    let (drho_v_dt, dh_v_dt, c_sat_v) = branch_slopes(fluid, t, vap.sat.rho_v, vap.dp_dt)?;
-    let all = [drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v];
+    let liquid = branch_slopes(fluid, t, vap.sat.rho_l, vap.dp_dt)?;
+    let vapor = branch_slopes(fluid, t, vap.sat.rho_v, vap.dp_dt)?;
+    let all = [liquid.0, liquid.1, liquid.2, vapor.0, vapor.1, vapor.2];
     if !all.iter().all(|x| x.is_finite()) {
         return Err(Error::NoValue {
             reason: "saturation slope is not finite",
@@ -242,12 +242,12 @@ pub fn saturation_slopes<T: Float>(
     }
     Ok(SaturationSlopes {
         vap,
-        drho_l_dt,
-        drho_v_dt,
-        dh_l_dt,
-        dh_v_dt,
-        c_sat_l,
-        c_sat_v,
+        drho_l_dt: liquid.0,
+        drho_v_dt: vapor.0,
+        dh_l_dt: liquid.1,
+        dh_v_dt: vapor.1,
+        c_sat_l: liquid.2,
+        c_sat_v: vapor.2,
     })
 }
 
