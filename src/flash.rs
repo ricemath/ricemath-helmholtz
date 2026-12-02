@@ -399,4 +399,70 @@ fn check_quality<T: Float>(quality: T) -> Result<(), Error> {
 }
 
 fn quality_state<T: Float>(
-    fluid: &Fluid<_,
+    fluid: &Fluid<'_, T>, t: T, p: T, quality: T, rho_l: T, rho_v: T,
+) -> Result<QualityFlash<T>, Error> {
+    let l = state(fluid, t, rho_l)?;
+    let v = state(fluid, t, rho_v)?;
+    Ok(QualityFlash {
+        t, p, rho_l, rho_v,
+        rho: T::ONE / ((T::ONE - quality) / rho_l + quality / rho_v),
+        u: l.u + quality * (v.u - l.u),
+        h: l.h + quality * (v.h - l.h),
+        s: l.s + quality * (v.s - l.s),
+    })
+}
+
+/// Two-phase state from temperature and vapor mole fraction.
+///
+/// # Usage
+/// Supply liquid and vapor density starts for the saturation solver.
+/// # Errors
+/// Checks the fluid, finite positive `t`, then finite `quality` in `[0, 1]`.
+/// Propagates saturation and state errors, including `t >= t_crit`.
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{Fluid, Error};
+/// use ricemath_helmholtz::flash::{flash_tq, QualityFlash};
+/// fn example(f: &Fluid<'_, f64>) -> Result<QualityFlash<f64>, Error> {
+///     flash_tq(f, 0.8 * f.t_crit, 0.5, 2.0 * f.rho_crit, 0.1 * f.rho_crit)
+/// }
+/// ```
+/// # See also
+/// [`flash_pq`], [`crate::saturation::saturation_t`].
+pub fn flash_tq<T: Float>(
+    fluid: &Fluid<'_, T>, t: T, quality: T, rho_l0: T, rho_v0: T,
+) -> Result<QualityFlash<T>, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    check_quality(quality)?;
+    let sat = crate::saturation::saturation_t(fluid, t, rho_l0, rho_v0)?;
+    quality_state(fluid, t, sat.p, quality, sat.rho_l, sat.rho_v)
+}
+
+/// Two-phase state from pressure and vapor mole fraction.
+///
+/// # Usage
+/// Supply temperature and density starts for the saturation solver.
+/// # Errors
+/// Checks the fluid, finite positive `p`, then finite `quality` in `[0, 1]`.
+/// Propagates saturation and state errors, including `p >= p_crit`.
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{Fluid, Error};
+/// use ricemath_helmholtz::flash::{flash_pq, QualityFlash};
+/// fn example(f: &Fluid<'_, f64>) -> Result<QualityFlash<f64>, Error> {
+///     flash_pq(f, 0.5 * f.p_crit, 0.5, 0.8 * f.t_crit,
+///              2.0 * f.rho_crit, 0.1 * f.rho_crit)
+/// }
+/// ```
+/// # See also
+/// [`flash_tq`], [`saturation_p`].
+pub fn flash_pq<T: Float>(
+    fluid: &Fluid<'_, T>, p: T, quality: T, t0: T, rho_l0: T, rho_v0: T,
+) -> Result<QualityFlash<T>, Error> {
+    fluid.check()?;
+    check_positive("p", p)?;
+    check_quality(quality)?;
+    let sat = saturation_p(fluid, p, t0, rho_l0, rho_v0)?;
+    quality_state(fluid, sat.t, p, quality, sat.rho_l, sat.rho_v)
+}
