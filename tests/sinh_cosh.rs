@@ -53,7 +53,7 @@ fn replay<T: Float>(text: &str) {
             match result {
                 Err(Error::NoValue { .. }) => assert_eq!(f[7], "NoValue"),
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[7], format!("InvalidInput:{name}"))
+                    assert_eq!(f[7], format!("InvalidInput:{name}"));
                 }
                 other => panic!("{line}: {other:?}"),
             }
