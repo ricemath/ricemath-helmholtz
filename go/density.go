@@ -133,33 +133,32 @@ func bisectSpinodal[T Float](fluid *Fluid[T], t, a, b, sa T) (T, error) {
 }
 
 func spinodal[T Float](fluid *Fluid[T], t T, vapor bool) (T, error) {
-	at := func(i uint32) uint32 {
+	at := func(i uint32) T {
 		if vapor {
-			return 512 - i
+			i = 512 - i
 		}
-		return i
+		return spinodalGrid(fluid, i)
 	}
-	a := spinodalGrid(fluid, at(0))
+	a := at(0)
 	sa, err := stiffness(fluid, t, a)
-	if err != nil {
-		return 0, err
-	}
-	for i := uint32(1); i <= 512; i++ {
-		b := spinodalGrid(fluid, at(i))
-		sb, err := stiffness(fluid, t, b)
-		if err != nil {
-			return 0, err
+	for i := uint32(1); i <= 512 && err == nil; i++ {
+		b := at(i)
+		var sb T
+		if sb, err = stiffness(fluid, t, b); err != nil {
+			break
 		}
 		if sa == 0 {
 			return a, nil
-		}
-		if sb == 0 {
+		} else if sb == 0 {
 			return b, nil
 		}
 		if (sa < 0) != (sb < 0) {
 			return bisectSpinodal(fluid, t, a, b, sa)
 		}
 		a, sa = b, sb
+	}
+	if err != nil {
+		return 0, err
 	}
 	return 0, errNoSpinodal
 }
