@@ -1,7 +1,6 @@
 package helmholtz
 
 import (
-	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -42,22 +41,19 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"flash_pt": FlashPt[float64], "flash_ph": FlashPh[float64], "flash_ps": FlashPs[float64], "flash_tq": FlashTq[float64], "flash_pq": FlashPq[float64], "flash_trho": FlashTrho[float64],
 		"virial_b": VirialB[float64], "virial_c": VirialC[float64], "boyle_temperature": BoyleTemperature[float64], "virial_b_dt": VirialBDt[float64], "joule_thomson_zero_density": JouleThomsonZeroDensity[float64], "joule_thomson_inversion_zero_density": JouleThomsonInversionZeroDensity[float64],
 	}
-	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, m := range []string{"ancillary", "density", "flash", "ideal", "residual", "saturation", "saturation_p", "state", "virial"} {
-		b := must(fs.ReadFile(os.DirFS("../src"), m+".rs"))
+		b := must(os.ReadFile("../src/" + m + ".rs"))
 		code, _, _ := strings.Cut(string(b), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(code, -1) {
-			names[match[1]] = true
 			if ports[match[1]] == nil {
 				t.Errorf("missing Go port: %s", match[1])
 			}
+			delete(ports, match[1])
 		}
 	}
 	for n := range ports {
-		if !names[n] {
-			t.Errorf("no public Rust function: %s", n)
-		}
+		t.Errorf("no public Rust function: %s", n)
 	}
 }
 
