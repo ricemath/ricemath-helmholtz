@@ -2,6 +2,9 @@
 //! kind + 256 * (input position + 1), or kind without a named input.
 //! Output changes once on success; at most 64 terms per array, copied to stack buffers.
 #![cfg_attr(not(feature = "std"), no_std)]
+// Hosted static and dynamic libraries use the host panic runtime even without std math.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
 use core::ffi::c_char;
 use ricemath_helmholtz::{
     Derivs, Error, Float, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, PlanckEinstein, PowerTerm,
@@ -391,6 +394,8 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
+    #[cfg(not(feature = "std"))]
+    use std::vec::Vec;
     fn dirty_detail() -> RmHelmholtzErrorDetail {
         RmHelmholtzErrorDetail {
             code: -1,
@@ -458,6 +463,30 @@ mod tests {
         text_is(&d.field, "");
         text_is(&d.reason, "the library had an internal error");
     }
+    fn expected_case(case: usize) -> (i32, &'static str, &'static str) {
+        match case {
+            0 => (513, "delta", "must be finite and greater than 0"),
+            1 => (257, "d", "must be in 1..=64"),
+            2 => (
+                2,
+                "",
+                "Delta = 0 (delta = 1 and tau = 1): the second derivatives are infinite",
+            ),
+            3 => (1028, "out", "the pointer is null"),
+            _ => (257, "power", "the array has more than 64 terms"),
+        }
+    }
+    fn check_detail(case: usize, d: &RmHelmholtzErrorDetail) {
+        let (code, field, reason) = expected_case(case);
+        assert_eq!(d.code, code);
+        assert_eq!(
+            (d.set, d.expected, d.found),
+            if case == 4 { (3, 64, 65) } else { (0, 0, 0) }
+        );
+        assert_eq!((d.index, d.expected_value, d.found_value), (0, 0.0, 0.0));
+        text_is(&d.field, field);
+        text_is(&d.reason, reason);
+    }
     macro_rules! detail_precision {
         ($d:tt; $test:ident; $case:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $non:ident) => {
             fn $case(case: usize, null_detail: bool) -> RmHelmholtzErrorDetail {
@@ -506,21 +535,10 @@ mod tests {
                 } else {
                     &raw mut d
                 };
-                let (code, field, reason) = match case {
-                    0 => (513, "delta", "must be finite and greater than 0"),
-                    1 => (257, "d", "must be in 1..=64"),
-                    2 => (
-                        2,
-                        "",
-                        "Delta = 0 (delta = 1 and tau = 1): the second derivatives are infinite",
-                    ),
-                    3 => (1028, "out", "the pointer is null"),
-                    _ => (257, "power", "the array has more than 64 terms"),
-                };
                 macro_rules! invoke { ($d f:ident, $d ($d arg:expr),*) => {{
-                                // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
-                                unsafe { $d f($d ($d arg,)* detail) }
-                            }}; }
+                                            // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
+                                            unsafe { $d f($d ($d arg,)* detail) }
+                                        }}; }
                 let got = match case {
                     0 => invoke!($ideal, &raw const ideal, 0.0, 1.0, &raw mut out),
                     1 => invoke!($power, &raw const power, 1, 1.0, 1.0, &raw mut out),
@@ -528,33 +546,16 @@ mod tests {
                     3 => invoke!($ideal, &raw const ideal, 1.0, 1.0, ptr::null_mut()),
                     _ => invoke!($res, &raw const res, 1.0, 1.0, &raw mut out),
                 };
-                assert_eq!(got, code);
+                assert_eq!(got, expected_case(case).0);
                 assert_eq!(out, marker);
                 if null_detail {
                     assert_eq!(d, dirty_detail());
                     return d;
                 }
-                assert_eq!(d.code, code);
-                assert_eq!(
-                    (d.set, d.expected, d.found),
-                    if case == 4 { (3, 64, 65) } else { (0, 0, 0) }
-                );
-                assert_eq!((d.index, d.expected_value, d.found_value), (0, 0.0, 0.0));
-                text_is(&d.field, field);
-                text_is(&d.reason, reason);
+                check_detail(case, &d);
                 let saved = d;
                 assert_eq!(invoke!($ideal, &raw const ideal, 1.0, 1.0, &raw mut out), 0);
-                assert_eq!(
-                    d,
-                    Fault {
-                        code: 0,
-                        field: "",
-                        reason: "",
-                        expected: None,
-                        found: None
-                    }
-                    .detail()
-                );
+                assert_eq!(d, Fault::new(0, "", "").detail());
                 saved
             }
             #[test]
