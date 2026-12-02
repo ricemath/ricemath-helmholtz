@@ -66,8 +66,8 @@ func TestFlashPtFlashPhFlashPsFlashTqFlashPqDensityFlashReplay(t *testing.T) {
 	flashReplays[float32](t)
 }
 
-// Given phase labels and invalid quality/density starts, when flashed, then labels and validation order match Rust.
-func TestFlashPhaseDensityFlashValidationOrder(t *testing.T) {
+// Given phase variants, when formatted, then their labels match Rust.
+func TestFlashPhaseLabels(t *testing.T) {
 	for i, label := range []string{"Liquid", "Vapor", "Supercritical"} {
 		requireFluid(t, FlashPhase(i).String() == label)
 	}
