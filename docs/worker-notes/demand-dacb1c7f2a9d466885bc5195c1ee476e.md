@@ -12,3 +12,4 @@ Re-ran the exact requested race-test selection successfully. Added and exercised
 Final Go code passes all race tests and strict lint with zero issues; diff whitespace checks pass. The full gate is still advancing through existing no_std tests without a reported failure.
 The gate passed Rust/no_std/C checks, then stopped because staticcheck could not write its default cache. Re-running the unchanged gate with XDG and golangci caches under /tmp; this is an environment-only adjustment.
 The fresh gate caught the repository exception-baseline rule: new nolint comments are disallowed without a protected baseline edit. Renamed the three private wrappers to idiomatic expM1, ln1p, mulAdd, preserving their behavior and avoiding exceptions.
+- 2026-12-02T17:55:26Z launcher: no commit for 60 s; 615 s elapsed. Files changed so far: docs/worker-notes/demand-dacb1c7f2a9d466885bc5195c1ee476e.md, go/float.go, go/fluid.go, go/fluid_test.go.
