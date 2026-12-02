@@ -14,7 +14,7 @@ fn pressure_round_trip() {
 }
 
 fn replay<T: Float>(text: &str) {
-    let fits = [
+    let mut fits = [
         ancillary_set::<T>(1.0),
         ancillary_set(2.0),
         ancillary_set(3.0),
@@ -24,6 +24,11 @@ fn replay<T: Float>(text: &str) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 12);
         let num = |i: usize| fields[i].parse::<f64>().unwrap();
+        fits[1] = ancillary_set::<T>(2.0);
+        for term in &mut fits[1] {
+            // Generated caller-fit coefficients are rounded to f32 for both precisions.
+            term.n = T::from_f64(f64::from((term.n.to_f64() * num(5)).to_string().parse::<f32>().unwrap()));
+        }
         let data = fluid_data::<T>(num(1));
         let f = data.fluid();
         let (p, low) = (T::from_f64(num(3)), T::from_f64(num(4)));

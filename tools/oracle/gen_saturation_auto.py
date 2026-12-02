@@ -1,4 +1,5 @@
 """Generate ancillary saturation starts, independent roots and measured mirror bounds."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,7 +16,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 BASE = runpy.run_path(str(HERE / "gen_vaporization.py"))
 F, X, M = BASE["F"], BASE["X"], BASE["load"]("mirror")
 OUT = HERE.parent.parent / "tests" / "data"
-COLUMNS = "function\tfluid\tt_ratio\tp\tt_min\tunused\tout\terror\to\tscale\tk\tx\n"
+COLUMNS = "function\tfluid\tt_ratio\tp\tt_min\tliquid_factor\tout\terror\to\tscale\tk\tx\n"
 
 
 def fmt(value: object) -> str:
@@ -36,7 +37,8 @@ def invert(m: object, fl: dict, p: object, low: object) -> object:
             lo = t
         else:
             hi = t
-    raise RuntimeError("bisection exhausted")
+    message = "bisection exhausted"
+    raise RuntimeError(message)
 
 
 def reference(fl: dict, p: mp.mpf, t: mp.mpf, start: tuple) -> tuple:
@@ -47,7 +49,8 @@ def reference(fl: dict, p: mp.mpf, t: mp.mpf, start: tuple) -> tuple:
         residual = F.saturation_s_residual(fl, temp, rl, rv)
         pressure = rv**2 * mp.diff(lambda rho: F.helmholtz_value(fl, temp, rho), rv)
         if max(abs(q) for q in (*residual, pressure / p - 1)) > mp.mpf("1e-30"):
-            raise RuntimeError("route S saturation mismatch")
+            message = "route S saturation mismatch"
+            raise RuntimeError(message)
     return values, noise
 
 
@@ -57,35 +60,70 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
     tc, pc, rc = (fl[key] for key in ("t_crit", "p_crit", "rho_crit"))
     low = F.f32(tc * mp.mpf("0.3"))
     rows = []
+    # Rescale the made-up liquid ancillary to a caller fit near the low-T root.
+    anchor = F.saturation_o(fl, tc / 2)[0][1]
+    raw = F.ancillary_o(1, F.ancillary_set(2), tc, rc, tc / 2)[0]
+    factor = F.f32((anchor - rc) / (raw - rc))
+    liquid = [(F.f32(n * factor), e) for n, e in F.ancillary_set(2)]
+
+    def pressure(temp: mp.mpf) -> mp.mpf:
+        return F.ancillary_o(0, F.ancillary_set(1), tc, pc, temp)[0]
+
     for ratio in ("0.5", "0.6", "0.7", "0.8", "0.9", "0.95", "0.99"):
         t = F.f32(tc * mp.mpf(ratio))
         sat, _ = F.saturation_o(fl, t)
         p = mp.mpf(float(dtype(float(sat[0]))))
-        pressure = lambda temp: F.ancillary_o(0, F.ancillary_set(1), tc, pc, temp)[0]
-        t0 = mp.findroot(lambda temp: mp.log(pressure(temp) / p), (t, (t + tc) / 2))
+        t0 = mp.findroot(lambda temp, target=p: mp.log(pressure(temp) / target), (t, (t + tc) / 2))
         with mp.workdps(110):
             if abs(F.ancillary_s(0, F.ancillary_set(1), tc, pc, t0) / p - 1) > mp.mpf("1e-30"):
-                raise RuntimeError("route S ancillary mismatch")
+                message = "route S ancillary mismatch"
+                raise RuntimeError(message)
         values, noise = reference(fl, p, t, (sat[1], sat[2]))
         tm = invert(m, fl, m.c(p), low)
-        starts = [m.ancillary(i, F.ancillary_set(i + 1), m.c(tc), m.c(rc), tm) for i in (1, 2)]
+        starts = [
+            m.ancillary(i, (liquid if i == 1 else F.ancillary_set(3)), m.c(tc), m.c(rc), tm)
+            for i in (1, 2)
+        ]
         mirrored = m.saturation_p(fl, m.c(p), tm, *starts)
         if mirrored is None:
-            raise RuntimeError(f"mirror failed: fluid {code} ratio {ratio} {dtype}")
-        xt = optimize.brentq(lambda temp: X.ancillary(0, F.ancillary_set(1), float(tc), float(pc), temp) / float(p) - 1, float(low), float(tc))
+            message = f"mirror failed: fluid {code} ratio {ratio} {dtype}"
+            raise RuntimeError(message)
+        xt = optimize.brentq(
+            lambda temp, target=p: (
+                X.ancillary(0, F.ancillary_set(1), float(tc), float(pc), temp) / float(target) - 1
+            ),
+            float(low),
+            float(tc),
+        )
         xv = X.saturation_p(fl, float(p), float(t), float(sat[1]), float(sat[2]))
         for function, vals, scales, mirror, xs in (
             ("ancillary_temperature", [t0], [abs(t0)], [tm], [xt]),
-            ("saturation_p_from_ancillary", values, [abs(v) + n for v, n in zip(values, noise, strict=True)], mirrored, xv),
+            (
+                "saturation_p_from_ancillary",
+                values,
+                [abs(v) + n for v, n in zip(values, noise, strict=True)],
+                mirrored,
+                xv,
+            ),
         ):
-            for out, (value, scale, got, x) in enumerate(zip(vals, scales, mirror, xs, strict=True)):
+            for out, (value, scale, got, x) in enumerate(
+                zip(vals, scales, mirror, xs, strict=True)
+            ):
                 error = abs(mp.mpf(float(got)) - value) / (mp.mpf(float(m.eps)) * scale)
                 if abs(mp.mpf(float(x)) - value) > mp.mpf("1e-9") * scale:
-                    raise RuntimeError("route X mismatch")
-                rows.append([function, code, ratio, p, low, 0, out, "-", value, scale, error, x])
+                    message = "route X mismatch"
+                    raise RuntimeError(message)
+                rows.append(
+                    [function, code, ratio, p, low, factor, out, "-", value, scale, error, x]
+                )
     for function in ("ancillary_temperature", "saturation_p_from_ancillary"):
-        for p, lower, error in ((pc, low, "InvalidInput:p"), (pc * 2, low, "InvalidInput:p"), (pc / 2, tc, "InvalidInput:t_min"), (pressure(low) / 2, low, "NoValue")):
-            rows.append([function, code, "-", p, lower, 0, 0, error, "-", "-", 0, "-"])
+        for p, lower, error in (
+            (pc, low, "InvalidInput:p"),
+            (pc * 2, low, "InvalidInput:p"),
+            (pc / 2, tc, "InvalidInput:t_min"),
+            (pressure(low) / 2, low, "NoValue"),
+        ):
+            rows.append([function, code, "-", p, lower, factor, 0, error, "-", "-", 0, "-"])
     return rows
 
 
@@ -108,14 +146,20 @@ def main() -> None:
             while k < 4 * row[10]:
                 k *= 2
             bounds[key] = max(bounds.get(key, 16), k)
-        header = (f"# generator: tools/oracle/gen_saturation_auto.py 1.0; date {args.date}; "
-                  f"python {sys.version.split()[0]}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
-                  "# bound: |y-o| <= k eps scale; scale=|o| plus propagated solver noise; k=2^j >= 4x mirror error, minimum 16\n"
-                  "# routes O: findroot 60 digits; S: mp.diff 110 digits; X: scipy; P: Rust identities\n")
+        header = (
+            f"# generator: tools/oracle/gen_saturation_auto.py 1.0; date {args.date}; "
+            f"python {sys.version.split()[0]}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}\n"
+            "# bound: |y-o| <= k eps scale; scale=|o| plus propagated solver noise; "
+            "k=2^j >= 4x mirror error, minimum 16\n"
+            "# routes O: findroot 60 digits; S: mp.diff 110 digits; X: scipy; P: Rust identities\n"
+        )
         lines = [header, COLUMNS]
         for row in rows:
             row[10] = bounds[(row[0], row[6])] if row[7] == "-" else "-"
-            lines.append("\t".join(str(v) if isinstance(v, (str, int)) else fmt(v) for v in row) + "\n")
+            lines.append(
+                "\t".join(str(v) if isinstance(v, (str, int)) else fmt(v) for v in row) + "\n"
+            )
         (OUT / f"saturation_auto{suffix}.tsv").write_text("".join(lines), encoding="utf-8")
 
 
