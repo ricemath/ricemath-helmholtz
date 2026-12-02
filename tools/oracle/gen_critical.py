@@ -8,11 +8,19 @@ import itertools
 import math
 import pathlib
 import sys
+from typing import TYPE_CHECKING, Any
 
-import mpmath as mp
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import SupportsFloat
+
 import numpy as np
-import scipy
-from scipy import optimize
+
+# These oracle-only packages have no static types in the gate environment.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+optimize = importlib.import_module("scipy.optimize")
+MPNumber = Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -22,12 +30,12 @@ OUT = HERE.parent.parent / "tests" / "data"
 CACHE: dict = {}
 
 
-def stiffness(fl: dict, t: object, rho: object, *, independent: bool = False) -> object:
+def stiffness(fl: dict, t: MPNumber, rho: MPNumber, *, independent: bool = False) -> MPNumber:
     """Evaluate stiffness using derivative formulas or independent value-only derivatives."""
     d, tau = rho / fl["rho_red"], fl["t_red"] / t
     if independent:
 
-        def value(x: object) -> object:
+        def value(x: MPNumber) -> MPNumber:
             return F.alphar_value(fl, x, tau)
 
         return 1 + 2 * d * mp.diff(value, d) + d * d * mp.diff(value, d, 2)
@@ -41,7 +49,7 @@ def mirror(fl: dict, temp: float, dtype: type) -> tuple:
     c, eps = m.c, np.finfo(dtype).eps
     t = c(temp)
 
-    def slope(rho: object) -> object:
+    def slope(rho: np.floating) -> np.floating:
         d = rho / c(fl["rho_red"])
         r = m.alphar(fl, d, c(fl["t_red"]) / t)
         return c(1) + c(2) * d * r[1] + d * d * r[3]
@@ -68,7 +76,11 @@ def mirror(fl: dict, temp: float, dtype: type) -> tuple:
     return rho, minimum, roots_of(grid, vals, slope, c, eps)
 
 
-def roots_of(grid: list, vals: list, slope: object, c: type, eps: float) -> list:
+def roots_of(
+    grid: list[np.floating], vals: list[np.floating],
+    slope: Callable[[np.floating], np.floating], c: Callable[[float], np.floating],
+    eps: np.floating,
+) -> list[np.floating]:
     """Bisect the first sign change from either end of the scan."""
     roots = []
     for indices in (range(512, 0, -1), range(512)):
@@ -77,6 +89,7 @@ def roots_of(grid: list, vals: list, slope: object, c: type, eps: float) -> list
             a, b, sa, sb = grid[i], grid[j], vals[i], vals[j]
             if sa * sb > 0:
                 continue
+            mid = a
             for _ in range(200):
                 mid = a + (b - a) * c(0.5)
                 sm = slope(mid)
@@ -91,7 +104,7 @@ def roots_of(grid: list, vals: list, slope: object, c: type, eps: float) -> list
     return roots
 
 
-def references(code: int) -> list:
+def references(code: int) -> tuple[dict, list[list[Any]]]:
     """Build oracle rows and independently verify every defining equation."""
     fl = F.fluid(code)
     with mp.workdps(60):
@@ -101,10 +114,11 @@ def references(code: int) -> list:
         for ratio in ("0.5", "0.6", "0.7", "0.8", "0.9", "0.95", "0.99", "0.995"):
             t = F.f32(tc * mp.mpf(ratio))
             grid = [fl["rho_max"] * mp.mpf(2) ** (-mp.mpf(40) * i / 512) for i in range(513)]
-            roots = []
-            for a, b in itertools.pairwise(grid):
-                if stiffness(fl, t, a) * stiffness(fl, t, b) < 0:
-                    roots.append(mp.findroot(lambda rho, temp=t: stiffness(fl, temp, rho), (a, b)))
+            roots = [
+                mp.findroot(lambda rho, temp=t: stiffness(fl, temp, rho), (a, b))
+                for a, b in itertools.pairwise(grid)
+                if stiffness(fl, t, a) * stiffness(fl, t, b) < 0
+            ]
             for out, rho in enumerate((min(roots), max(roots))):
                 rows.append(["spinodal_densities", code, ratio, t, 0, 0, out, "-", rho])
         for low, high in (("0.8", "1.2"), ("0.5", "2")):
@@ -126,11 +140,11 @@ def references(code: int) -> list:
     return fl, rows
 
 
-def verify(fl: dict, rows: list, tc: object, rc: object) -> None:
+def verify(fl: dict, rows: list, tc: MPNumber, rc: MPNumber) -> None:
     """Check roots independently at 110 digits."""
     with mp.workdps(110):
 
-        def s(t: object, rho: object) -> object:
+        def s(t: MPNumber, rho: MPNumber) -> MPNumber:
             return stiffness(fl, t, rho, independent=True)
 
         ts, rs = mp.findroot(lambda t, rho: (s(t, rho), mp.diff(lambda r: s(t, r), rho)), (tc, rc))
@@ -153,6 +167,7 @@ def measured(fl: dict, row: list, dtype: type) -> float:
     c = dtype
     lo, hi = c(float(row[4])), c(float(row[5]))
     sl = mirror(fl, lo, dtype)[1]
+    t, rho = lo, c(0)
     for _ in range(200):
         t = lo + (hi - lo) * c(0.5)
         rho, sm, _ = mirror(fl, t, dtype)
@@ -229,7 +244,7 @@ def main() -> None:
             "function\tfluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\tx\n"
         )
 
-        def fmt(value: object) -> str:
+        def fmt(value: str | SupportsFloat) -> str:
             return value if isinstance(value, str) else f"{float(value):.17g}"
 
         (OUT / f"critical{suffix}.tsv").write_text(
