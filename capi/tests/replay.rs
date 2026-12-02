@@ -380,4 +380,108 @@ mod tests {
 }
     functions!(precision; replay_f64, f64, "../../tests/fixtures/values.tsv", f64, 3390;);
     functions!(precision; replay_f32, f32, "../../tests/fixtures/values_f32.tsv", f32, 3295;);
+    #[derive(Clone, Default)]
+    struct Control {
+        null_input: bool,
+        null_output: bool,
+        array: &'static str,
+        length: Option<usize>,
+        null_array: bool,
+        phase: Option<i32>,
+        want: Option<RmHelmholtzErrorDetail>,
+    }
+    impl Control {
+        fn input<C>(&self, p: &C) -> *const C { self.input_array(p) }
+        fn input_array<C>(&self, p: *const C) -> *const C { if self.null_input { ptr::null() } else { p } }
+        fn output<C>(&self, p: &mut C) -> *mut C { if self.null_output { ptr::null_mut() } else { p } }
+        fn array<C>(&self, name: &str, p: *const C) -> *const C { if self.array == name && self.null_array { ptr::null() } else { p } }
+        fn len(&self, name: &str, len: usize) -> usize { if self.array == name { self.length.unwrap_or(len) } else { len } }
+    }
+    fn boundary_detail(code: i32, field: &str, reason: &str) -> RmHelmholtzErrorDetail {
+        let mut d = detail(code);
+        for (dst, byte) in d.field.iter_mut().zip(field.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+        for (dst, byte) in d.reason.iter_mut().zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+        d
+    }
+    impl<T: Float> Data<T> {
+        fn variants(&self, function: &str) -> Vec<Self> {
+            let mut result = Vec::new();
+            let fluid = !matches!(function, "alpha0" | "alphar" | "power_terms" | "gauss_terms" | "nonanalytic_terms") && !function.starts_with("ancillary_");
+            if fluid { for i in 0..8 { let mut d = self.clone(); d.scalars[i] = T::from_f64(f64::NAN); result.push(d); } }
+            if fluid || function == "alpha0" { for i in 0..3 { let mut d = self.clone(); d.constants[i] = T::from_f64(f64::NAN); result.push(d); } }
+            macro_rules! group {
+                ($g:ident, $used:expr; $($f:ident => $value:expr),*) => {
+                    if $used && !self.$g.0.is_empty() {
+                        $(let mut d = self.clone(); d.$g.0[0].$f = $value; d.$g.1[0].$f = $value; result.push(d);)*
+                        for len in [0, 1, 64, 65] {
+                            let mut d = self.clone();
+                            d.control.array = stringify!($g);
+                            if len == 64 || len == 65 {
+                                d.$g.0.resize(len, self.$g.0[0]); d.$g.1.resize(len, self.$g.1[0]);
+                                if len == 65 {
+                                    let mut want = boundary_detail(257, if fluid || function == "alpha0" || function == "alphar" { if stringify!($g) == "ideal" { "power" } else { stringify!($g) } } else { "terms" }, "the array has more than 64 terms");
+                                    want.set = 3; want.expected = 64; want.found = 65; d.control.want = Some(want);
+                                }
+                            } else if fluid || function == "alpha0" || function == "alphar" {
+                                d.control.null_array = true; d.control.length = Some(len);
+                                if len == 0 { d.$g.1.clear(); }
+                                else { d.control.want = Some(boundary_detail(260, if stringify!($g) == "ideal" { "power" } else { stringify!($g) }, "the pointer is null")); }
+                            } else { continue; }
+                            result.push(d);
+                        }
+                    }
+                };
+            }
+            let nan = T::from_f64(f64::NAN);
+            group!(ideal, fluid || function == "alpha0"; n=>nan, t=>nan);
+            group!(planck, fluid || function == "alpha0"; v=>nan, theta=>nan, theta=>T::ZERO);
+            group!(power, fluid || matches!(function, "alphar" | "power_terms"); n=>nan, t=>nan, gamma=>nan, d=>0, d=>65, l=>65);
+            group!(gauss, fluid || matches!(function, "alphar" | "gauss_terms"); n=>nan, t=>nan, eta=>nan, beta=>nan, gamma=>nan, epsilon=>nan, d=>0, d=>65);
+            group!(nonanalytic, fluid || matches!(function, "alphar" | "nonanalytic_terms"); n=>nan, a=>nan, b=>nan, beta=>nan, big_a=>nan, big_b=>nan, big_c=>nan, big_d=>nan, beta=>T::from_f64(0.6));
+            group!(ancillary, function.starts_with("ancillary_"); n=>nan, t=>nan, t=>T::ZERO);
+            result
+        }
+    }
+    macro_rules! input_checks {
+    ($test:ident, $t:ty, $file:literal, $pick:tt; $( $core:ident, $c64:ident, $c32:ident, ($n64:literal,$n32:literal,$errors:literal); [$($shape:tt)*]; )*) => {
+        #[test]
+        fn $test() {
+            let start = Instant::now(); let mut calls = 0;
+            let rows = table(include_str!($file));
+            $(for fluid in [1.0, 2.0] {
+                let function = stringify!($core);
+                let row = rows.iter().find(|r| r["function"] == function && r["error"] == "-").unwrap();
+                let mut a: Vec<$t> = (1..=7).map(|i| format!("a{i}")).map(|k| row[k.as_str()]).filter(|v| *v != "-").map(number).map(<$t>::from_f64).collect();
+                let base = Data::<$t>::new("state", fluid);
+                let error = "*";
+                let mut run = |d: &Data<$t>, a: &Vec<$t>| { calls += 2; assert!(precision!(@run $pick; $core, $c64, $c32, d, a, error; $($shape)*), "{function}, fluid {fluid}, arguments {a:?}, control {:?}", d.control.want); };
+                run(&base, &a);
+                for d in base.variants(function) { run(&d, &a); }
+                let (input, output) = input_checks!(@pointers $($shape)*);
+                for (is_input, position, field) in [(true, 0, input), (false, output, "out")] {
+                    let mut d = base.clone(); d.control.null_input = is_input; d.control.null_output = !is_input;
+                    let code = 4 + 256 * (position + 1); assert_eq!(rm_helmholtz_error_kind(code), 4);
+                    d.control.want = Some(boundary_detail(code, field, "the pointer is null")); run(&d, &a);
+                }
+                for i in 1..a.len() {
+                    if function == "density_pt" && i == 3 { continue; }
+                    let old = a[i]; a[i] = <$t>::NAN; run(&base, &a); a[i] = old;
+                }
+                if function == "density_pt" { for phase in [-1, 3, i32::MAX] {
+                    let mut d = base.clone(); d.control.phase = Some(phase);
+                    d.control.want = Some(boundary_detail(1025, "phase", "the code is not 0, 1 or 2")); run(&d, &a);
+                } }
+            })*
+            println!("{}: {calls} C check calls, {:?}", stringify!($test), start.elapsed());
+        }
+    };
+    (@pointers model ideal c_ideal) => { ("ideal", 3) };
+    (@pointers model residual c_residual) => { ("residual", 3) };
+    (@pointers terms $f:ident) => { ("terms", 4) };
+    (@pointers ancillary $crit:literal) => { ("terms", 5) };
+    (@pointers density) => { ("fluid", 4) };
+    (@pointers fluid $($i:literal => $name:literal),*) => { ("fluid", 1 $(+ { let _ = $name; let _ = $i; 1 })*) };
+    }
+    functions!(input_checks; checks_f64, f64, "../../tests/fixtures/values.tsv", f64;);
+    functions!(input_checks; checks_f32, f32, "../../tests/fixtures/values_f32.tsv", f32;);
 }
