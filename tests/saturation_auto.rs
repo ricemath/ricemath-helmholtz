@@ -72,6 +72,10 @@ fn replay<T: Float>(text: &str) {
 #[test]
 fn replay_f64() {
     replay::<f64>(include_str!("data/saturation_auto.tsv"));
+    let report = common::replay::<f64, _>("ancillary_pressure", |a| {
+        ancillary_pressure(&ancillary_set(a[0].to_f64()), a[1], a[2], a[3])
+    });
+    assert!(report.counts().0 > 0);
 }
 
 #[test]

@@ -61,12 +61,11 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
         )
         values, noise = F.saturation_p_o(fl, p, t, (sat[1], sat[2]))
         with mp.workdps(110):
-            temp, rl, rv = values
-            pressure_s = rv**2 * mp.diff(
-                lambda rho, temp=temp: F.helmholtz_value(fl, temp, rho), rv
+            checks = (
+                *F.saturation_s_residual(fl, *values),
+                F.state_s(fl, values[0], values[2])[0] / p - 1,
+                F.ancillary_s(0, pressure_fit, tc, pc, t0) / p - 1,
             )
-            checks = (*F.saturation_s_residual(fl, temp, rl, rv), pressure_s / p - 1,
-                      F.ancillary_s(0, pressure_fit, tc, pc, t0) / p - 1)
             if max(abs(q) for q in checks) > mp.mpf("1e-30"):
                 message = "route S mismatch"
                 raise RuntimeError(message)
@@ -87,15 +86,10 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
             float(tc),
         )
         xv = X.saturation_p(fl, float(p), float(t), float(sat[1]), float(sat[2]))
+        saturation_scales = [abs(v) + n for v, n in zip(values, noise, strict=True)]
         for function, vals, scales, mirror, xs in (
             ("ancillary_temperature", [t0], [abs(t0)], [tm], [xt]),
-            (
-                "saturation_p_from_ancillary",
-                values,
-                [abs(v) + n for v, n in zip(values, noise, strict=True)],
-                mirrored,
-                xv,
-            ),
+            ("saturation_p_from_ancillary", values, saturation_scales, mirrored, xv),
         ):
             for out, (value, scale, got, x) in enumerate(
                 zip(vals, scales, mirror, xs, strict=True)
