@@ -77,8 +77,10 @@ def mirror(fl: dict, temp: float, dtype: type) -> tuple:
 
 
 def roots_of(
-    grid: list[np.floating], vals: list[np.floating],
-    slope: Callable[[np.floating], np.floating], c: Callable[[float], np.floating],
+    grid: list[np.floating],
+    vals: list[np.floating],
+    slope: Callable[[np.floating], np.floating],
+    c: Callable[[float], np.floating],
     eps: np.floating,
 ) -> list[np.floating]:
     """Bisect the first sign change from either end of the scan."""
