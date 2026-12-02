@@ -34,6 +34,12 @@ pub const RM_HELMHOLTZ_UNKNOWN_ERROR: i32 = 6;
 /// Maximum number of terms in any one caller array.
 pub const RM_HELMHOLTZ_MAX_TERMS: usize = 64;
 macro_rules! c_struct {
+    ($name:ident from $core:ident { $($f:ident: $ty:ty),* }) => {
+        c_struct!($name { $($f: $ty),* });
+        impl<T: Float> From<$core<T>> for $name<T> {
+            fn from(v: $core<T>) -> Self { Self { $($f: v.$f,)* } }
+        }
+    };
     ($name:ident { $($f:ident: $ty:ty),* }) => {
         #[doc = concat!("C layout of `", stringify!($name), "`.")]
         #[repr(C)]
@@ -56,7 +62,7 @@ term!(RmHelmholtzGaussTerm; GaussTerm { n: T, d: u32, t: T, eta: T, beta: T, gam
 term!(RmHelmholtzNonAnalyticTerm; NonAnalyticTerm { n: T, a: T, b: T, beta: T, big_a: T, big_b: T, big_c: T, big_d: T });
 c_struct!(RmHelmholtzIdeal { a1: T, a2: T, c: T, power: *const RmHelmholtzIdealPower<T>, power_len: usize, planck: *const RmHelmholtzPlanckEinstein<T>, planck_len: usize });
 c_struct!(RmHelmholtzResidual { power: *const RmHelmholtzPowerTerm<T>, power_len: usize, gauss: *const RmHelmholtzGaussTerm<T>, gauss_len: usize, nonanalytic: *const RmHelmholtzNonAnalyticTerm<T>, nonanalytic_len: usize });
-c_struct!(RmHelmholtzDerivs {
+c_struct!(RmHelmholtzDerivs from Derivs {
     a: T,
     a_d: T,
     a_t: T,
@@ -87,9 +93,7 @@ unsafe fn copy_terms<C: Copy, R: From<C>>(
     len: usize,
     buf: &mut [R],
 ) -> Result<&[R], i32> {
-    if len > RM_HELMHOLTZ_MAX_TERMS {
-        return Err(RM_HELMHOLTZ_INVALID_INPUT);
-    }
+    let filled = buf.get_mut(..len).ok_or(RM_HELMHOLTZ_INVALID_INPUT)?;
     if len == 0 {
         return Ok(&[]);
     }
@@ -98,10 +102,10 @@ unsafe fn copy_terms<C: Copy, R: From<C>>(
     }
     // SAFETY: caller guarantees a readable, aligned array of len entries.
     let src = unsafe { core::slice::from_raw_parts(p, len) };
-    for (dst, value) in buf.iter_mut().zip(src) {
+    for (dst, value) in filled.iter_mut().zip(src) {
         *dst = R::from(*value);
     }
-    buf.get(..len).ok_or(RM_HELMHOLTZ_INVALID_INPUT)
+    Ok(filled)
 }
 macro_rules! builder {
     ($fn:ident; $input:ident; $core:ident; $($field:ident: $len:ident => $buf:ident),*; $($scalar:ident),*) => {
@@ -122,22 +126,7 @@ builder!(build_residual; RmHelmholtzResidual; Residual; power: power_len => powe
 /// Converts core derivatives without changing any bits.
 #[must_use]
 pub fn derivs_of<T: Float>(d: Derivs<T>) -> RmHelmholtzDerivs<T> {
-    let Derivs {
-        a,
-        a_d,
-        a_t,
-        a_dd,
-        a_dt,
-        a_tt,
-    } = d;
-    RmHelmholtzDerivs {
-        a,
-        a_d,
-        a_t,
-        a_dd,
-        a_dt,
-        a_tt,
-    }
+    d.into()
 }
 /// Maps a core error to its kind and optional named input position.
 #[must_use]
@@ -338,33 +327,24 @@ mod tests {
                 // SAFETY: ideal is live; null output must be rejected before use.
                 assert_eq!(unsafe { $ideal(&raw const ideal, 1.0, 1.0, ptr::null_mut()) }, 1028);
                 assert_eq!(out, marker);
+                let convergence = Error::NoConvergence { reason: "test" };
+                let invalid = Error::InvalidInput { name: "tau", reason: "test" };
+                assert_eq!(error_code(&convergence, &[]), 3);
+                assert_eq!(error_code(&invalid, &["ideal", "delta", "tau", "out"]), 769);
+                assert_eq!(rm_helmholtz_error_kind(1028), 4);
+                for (code, name) in [(0,"ok"),(1,"invalid_input"),(2,"no_value"),(3,"no_convergence"),(4,"null_pointer"),(5,"panic"),(6,"unknown_error"),(99,"unknown")] {
+                    // SAFETY: kind names are static NUL-terminated strings.
+                    let text = unsafe { CStr::from_ptr(rm_helmholtz_error_kind_name(code)) };
+                    assert_eq!(text.to_bytes(), name.as_bytes());
+                }
+                // SAFETY: version is a static NUL-terminated string.
+                let version = unsafe { CStr::from_ptr(rm_helmholtz_version()) };
+                assert_eq!(version.to_bytes(), ricemath_helmholtz::VERSION.as_bytes());
             }
         };
     }
     precision!($; double; f64; rm_helmholtz_alpha0; rm_helmholtz_alphar; rm_helmholtz_power_terms; rm_helmholtz_gauss_terms; rm_helmholtz_nonanalytic_terms);
     precision!($; single; f32; rm_helmholtz_alpha0_f32; rm_helmholtz_alphar_f32; rm_helmholtz_power_terms_f32; rm_helmholtz_gauss_terms_f32; rm_helmholtz_nonanalytic_terms_f32);
-    #[test]
-    fn codes_and_version() {
-        let convergence = Error::NoConvergence { reason: "test" };
-        let invalid = Error::InvalidInput {
-            name: "tau",
-            reason: "test",
-        };
-        assert_eq!(error_code(&convergence, &[]), 3);
-        assert_eq!(error_code(&invalid, &["ideal", "delta", "tau", "out"]), 769);
-        assert_eq!(rm_helmholtz_error_kind(1028), 4);
-        macro_rules! names {
-            ($($code:expr => $name:literal),*) => { $(
-                // SAFETY: kind names are static NUL-terminated strings.
-                let text = unsafe { CStr::from_ptr(rm_helmholtz_error_kind_name($code)) };
-                assert_eq!(text.to_bytes(), $name.as_bytes());
-            )* };
-        }
-        names!(0 => "ok", 1 => "invalid_input", 2 => "no_value", 3 => "no_convergence", 4 => "null_pointer", 5 => "panic", 6 => "unknown_error", 99 => "unknown");
-        // SAFETY: version is a static NUL-terminated string.
-        let version = unsafe { CStr::from_ptr(rm_helmholtz_version()) };
-        assert_eq!(version.to_bytes(), ricemath_helmholtz::VERSION.as_bytes());
-    }
     macro_rules! layout {
         ($(#[$attr:meta])* $test:ident; $s:ident; $s64:expr, $s32:expr; $($field:ident: $o64:expr, $o32:expr);* ) => {
             $(#[$attr])* #[test]
