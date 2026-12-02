@@ -1,27 +1,44 @@
 //! Bitwise replay of both fixture precisions through the exported C boundary.
 use core::ptr;
-use std::collections::BTreeMap;
-use std::time::Instant;
 use ricemath_helmholtz::{self as core_api, *};
 use ricemath_helmholtz_capi::*;
+use std::collections::BTreeMap;
+use std::time::Instant;
 
 fn table(text: &str) -> Vec<BTreeMap<&str, &str>> {
-    let mut lines = text.lines().filter(|s| !s.starts_with('#') && !s.is_empty());
+    let mut lines = text
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty());
     let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
-    lines.map(|line| columns.iter().copied().zip(line.split('\t')).collect()).collect()
+    lines
+        .map(|line| columns.iter().copied().zip(line.split('\t')).collect())
+        .collect()
 }
-fn number(s: &str) -> f64 { s.parse::<f64>().unwrap() }
-fn integer(v: f64) -> u32 { format!("{v:.0}").parse().unwrap() }
+fn number(s: &str) -> f64 {
+    s.parse::<f64>().unwrap()
+}
+fn integer(v: f64) -> u32 {
+    format!("{v:.0}").parse().unwrap()
+}
 fn field(kind: &str, code: f64, name: &str) -> Vec<Vec<f64>> {
     let rows = table(include_str!("../../tests/fixtures/cases.tsv"));
     let code = integer(code).to_string();
-    let row = rows.iter().find(|r| r["kind"] == kind && r["code"] == code && r["field"] == name).unwrap();
-    if row["values"] == "-" { return vec![]; }
-    row["values"].split(';').map(|g| g.split(',').map(number).collect()).collect()
+    let row = rows
+        .iter()
+        .find(|r| r["kind"] == kind && r["code"] == code && r["field"] == name)
+        .unwrap();
+    if row["values"] == "-" {
+        return vec![];
+    }
+    row["values"]
+        .split(';')
+        .map(|g| g.split(',').map(number).collect())
+        .collect()
 }
 type Terms<C, R> = (Vec<C>, Vec<R>);
 struct Data<T> {
-    scalars: Vec<T>, constants: Vec<T>,
+    scalars: Vec<T>,
+    constants: Vec<T>,
     ideal: Terms<RmHelmholtzIdealPower<T>, IdealPower<T>>,
     planck: Terms<RmHelmholtzPlanckEinstein<T>, PlanckEinstein<T>>,
     power: Terms<RmHelmholtzPowerTerm<T>, PowerTerm<T>>,
@@ -37,13 +54,37 @@ macro_rules! terms {
 }
 impl<T: Float> Data<T> {
     fn new(function: &str, code: f64) -> Self {
-        let fluid = !matches!(function, "alpha0" | "power_terms" | "gauss_terms" | "nonanalytic_terms") && !function.starts_with("ancillary_");
-        let one = |name| field("fluid", if fluid { code } else { 1.0 }, name)[0][0];
-        let select = |name: &str| if function == name || (name == "ideal" && function == "alpha0") { code } else { one(name) };
+        let fluid = !matches!(
+            function,
+            "alpha0" | "power_terms" | "gauss_terms" | "nonanalytic_terms"
+        ) && !function.starts_with("ancillary_");
+        let one = |name: &str| field("fluid", if fluid { code } else { 1.0 }, name)[0][0];
+        let select = |name: &str| {
+            if function == name || (name == "ideal" && function == "alpha0") {
+                code
+            } else {
+                one(name)
+            }
+        };
         let ideal = select("ideal");
         Self {
-            scalars: ["t_red", "rho_red", "r", "molar_mass", "t_crit", "p_crit", "rho_crit", "rho_max"].map(|n| T::from_f64(one(n))).to_vec(),
-            constants: field("ideal", ideal, "const")[0].iter().copied().map(T::from_f64).collect(),
+            scalars: [
+                "t_red",
+                "rho_red",
+                "r",
+                "molar_mass",
+                "t_crit",
+                "p_crit",
+                "rho_crit",
+                "rho_max",
+            ]
+            .map(|n| T::from_f64(one(n)))
+            .to_vec(),
+            constants: field("ideal", ideal, "const")[0]
+                .iter()
+                .copied()
+                .map(T::from_f64)
+                .collect(),
             ideal: terms!("ideal", ideal, "power", RmHelmholtzIdealPower, IdealPower; n: 0 => T::from_f64, t: 1 => T::from_f64),
             planck: terms!("ideal", ideal, "planck", RmHelmholtzPlanckEinstein, PlanckEinstein; v: 0 => T::from_f64, theta: 1 => T::from_f64),
             power: terms!("power", if function == "power_terms" { code } else { one("power") }, "terms", RmHelmholtzPowerTerm, PowerTerm; n: 0 => T::from_f64, d: 1 => integer, t: 2 => T::from_f64, l: 3 => integer, gamma: 4 => T::from_f64),
@@ -52,15 +93,80 @@ impl<T: Float> Data<T> {
             ancillary: terms!("ancillary", if function.starts_with("ancillary_") { code } else { 1.0 }, "terms", RmHelmholtzAncillaryTerm, AncillaryTerm; n: 0 => T::from_f64, t: 1 => T::from_f64),
         }
     }
-    fn ideal(&self) -> Ideal<'_, T> { Ideal { a1: self.constants[0], a2: self.constants[1], c: self.constants[2], power: &self.ideal.1, planck: &self.planck.1 } }
-    fn c_ideal(&self) -> RmHelmholtzIdeal<T> { RmHelmholtzIdeal { a1: self.constants[0], a2: self.constants[1], c: self.constants[2], power: self.ideal.0.as_ptr(), power_len: self.ideal.0.len(), planck: self.planck.0.as_ptr(), planck_len: self.planck.0.len() } }
-    fn residual(&self) -> Residual<'_, T> { Residual { power: &self.power.1, gauss: &self.gauss.1, nonanalytic: &self.nonanalytic.1 } }
-    fn c_residual(&self) -> RmHelmholtzResidual<T> { RmHelmholtzResidual { power: self.power.0.as_ptr(), power_len: self.power.0.len(), gauss: self.gauss.0.as_ptr(), gauss_len: self.gauss.0.len(), nonanalytic: self.nonanalytic.0.as_ptr(), nonanalytic_len: self.nonanalytic.0.len() } }
-    fn fluid(&self) -> Fluid<'_, T> { let s = &self.scalars; Fluid { t_red:s[0], rho_red:s[1], r:s[2], molar_mass:s[3], t_crit:s[4], p_crit:s[5], rho_crit:s[6], rho_max:s[7], ideal:self.ideal(), residual:self.residual() } }
-    fn c_fluid(&self) -> RmHelmholtzFluid<T> { let s = &self.scalars; RmHelmholtzFluid { t_red:s[0], rho_red:s[1], r:s[2], molar_mass:s[3], t_crit:s[4], p_crit:s[5], rho_crit:s[6], rho_max:s[7], ideal:self.c_ideal(), residual:self.c_residual() } }
+    fn ideal(&self) -> Ideal<'_, T> {
+        Ideal {
+            a1: self.constants[0],
+            a2: self.constants[1],
+            c: self.constants[2],
+            power: &self.ideal.1,
+            planck: &self.planck.1,
+        }
+    }
+    fn c_ideal(&self) -> RmHelmholtzIdeal<T> {
+        RmHelmholtzIdeal {
+            a1: self.constants[0],
+            a2: self.constants[1],
+            c: self.constants[2],
+            power: self.ideal.0.as_ptr(),
+            power_len: self.ideal.0.len(),
+            planck: self.planck.0.as_ptr(),
+            planck_len: self.planck.0.len(),
+        }
+    }
+    fn residual(&self) -> Residual<'_, T> {
+        Residual {
+            power: &self.power.1,
+            gauss: &self.gauss.1,
+            nonanalytic: &self.nonanalytic.1,
+        }
+    }
+    fn c_residual(&self) -> RmHelmholtzResidual<T> {
+        RmHelmholtzResidual {
+            power: self.power.0.as_ptr(),
+            power_len: self.power.0.len(),
+            gauss: self.gauss.0.as_ptr(),
+            gauss_len: self.gauss.0.len(),
+            nonanalytic: self.nonanalytic.0.as_ptr(),
+            nonanalytic_len: self.nonanalytic.0.len(),
+        }
+    }
+    fn fluid(&self) -> Fluid<'_, T> {
+        let s = &self.scalars;
+        Fluid {
+            t_red: s[0],
+            rho_red: s[1],
+            r: s[2],
+            molar_mass: s[3],
+            t_crit: s[4],
+            p_crit: s[5],
+            rho_crit: s[6],
+            rho_max: s[7],
+            ideal: self.ideal(),
+            residual: self.residual(),
+        }
+    }
+    fn c_fluid(&self) -> RmHelmholtzFluid<T> {
+        let s = &self.scalars;
+        RmHelmholtzFluid {
+            t_red: s[0],
+            rho_red: s[1],
+            r: s[2],
+            molar_mass: s[3],
+            t_crit: s[4],
+            p_crit: s[5],
+            rho_crit: s[6],
+            rho_max: s[7],
+            ideal: self.c_ideal(),
+            residual: self.c_residual(),
+        }
+    }
 }
-trait Bits { fn bits(&self) -> Vec<u64>; }
-trait Marker { fn marker() -> Self; }
+trait Bits {
+    fn bits(&self) -> Vec<u64>;
+}
+trait Marker {
+    fn marker() -> Self;
+}
 macro_rules! output {
     ($c:ident, $r:ident; $($f:ident),*; $($i:ident),*) => {
         impl<T: Float> Marker for $c<T> { fn marker() -> Self { Self { $($f: T::from_f64(-123.0),)* $($i: !0,)* } } }
@@ -72,38 +178,104 @@ output!(RmHelmholtzDerivs, Derivs; a, a_d, a_t, a_dd, a_dt, a_tt;);
 output!(RmHelmholtzState, State; p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi;);
 output!(RmHelmholtzSaturation, Saturation; p, rho_l, rho_v; iterations);
 output!(RmHelmholtzSaturationP, SaturationP; t, rho_l, rho_v; iterations);
-macro_rules! scalar { ($t:ty) => {
-    impl Bits for $t { fn bits(&self) -> Vec<u64> { vec![self.to_f64().to_bits()] } }
-    impl Marker for $t { fn marker() -> Self { -123.0 } }
-}; }
+macro_rules! scalar {
+    ($t:ty) => {
+        impl Bits for $t {
+            fn bits(&self) -> Vec<u64> {
+                vec![self.to_f64().to_bits()]
+            }
+        }
+        impl Marker for $t {
+            fn marker() -> Self {
+                -123.0
+            }
+        }
+    };
+}
 scalar!(f64);
 scalar!(f32);
-impl<T: Float> Marker for RmHelmholtzFlash<T> { fn marker() -> Self { Self { phase:-1, rho:T::from_f64(-123.0), state:RmHelmholtzState::marker() } } }
+impl<T: Float> Marker for RmHelmholtzFlash<T> {
+    fn marker() -> Self {
+        Self {
+            phase: -1,
+            rho: T::from_f64(-123.0),
+            state: RmHelmholtzState::marker(),
+        }
+    }
+}
 fn flash_bits<T: Float>(rho: T, phase: i32, state: &impl Bits) -> Vec<u64> {
-    let mut bits = vec![rho.to_f64().to_bits(), u64::from(u32::from_ne_bytes(phase.to_ne_bytes()))];
-    bits.extend(state.bits()); bits
+    let mut bits = vec![
+        rho.to_f64().to_bits(),
+        u64::from(u32::from_ne_bytes(phase.to_ne_bytes())),
+    ];
+    bits.extend(state.bits());
+    bits
 }
-impl<T: Float> Bits for RmHelmholtzFlash<T> { fn bits(&self) -> Vec<u64> { flash_bits(self.rho, self.phase, &self.state) } }
-impl<T: Float> Bits for PtFlash<T> { fn bits(&self) -> Vec<u64> {
-    let phase = match self.phase { FlashPhase::Liquid => 0, FlashPhase::Vapor => 1, FlashPhase::Supercritical => 2, _ => panic!("unknown phase") };
-    flash_bits(self.rho, phase, &self.state)
-} }
+impl<T: Float> Bits for RmHelmholtzFlash<T> {
+    fn bits(&self) -> Vec<u64> {
+        flash_bits(self.rho, self.phase, &self.state)
+    }
+}
+impl<T: Float> Bits for PtFlash<T> {
+    fn bits(&self) -> Vec<u64> {
+        let phase = match self.phase {
+            FlashPhase::Liquid => 0,
+            FlashPhase::Vapor => 1,
+            FlashPhase::Supercritical => 2,
+            _ => panic!("unknown phase"),
+        };
+        flash_bits(self.rho, phase, &self.state)
+    }
+}
 fn detail(code: i32) -> RmHelmholtzErrorDetail {
-    RmHelmholtzErrorDetail { code, set:0, expected:0, found:0, index:0, expected_value:0.0, found_value:0.0, field:[0;32], reason:[0;128] }
+    RmHelmholtzErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
-fn check<R: Bits, C: Bits + Marker>(result: Result<R, Error>, structural: Result<(), Error>, inputs: &[&str], expected: &str, mut call: impl FnMut(&mut C, *mut RmHelmholtzErrorDetail) -> i32) -> bool {
+fn check<R: Bits, C: Bits + Marker>(
+    result: Result<R, Error>,
+    structural: Result<(), Error>,
+    inputs: &[&str],
+    expected: &str,
+    mut call: impl FnMut(&mut C, *mut RmHelmholtzErrorDetail) -> i32,
+) -> bool {
     let mut out = C::marker();
-    let mut d = RmHelmholtzErrorDetail { code:-1, set:31, expected:9, found:9, index:9, expected_value:9.0, found_value:9.0, field:[7;32], reason:[7;128] };
+    let mut d = RmHelmholtzErrorDetail {
+        code: -1,
+        set: 31,
+        expected: 9,
+        found: 9,
+        index: 9,
+        expected_value: 9.0,
+        found_value: 9.0,
+        field: [7; 32],
+        reason: [7; 128],
+    };
     let code = call(&mut out, &raw mut d);
     let (want, bits) = match result {
         Ok(r) => (detail(0), r.bits()),
         Err(e) => {
             let mut want = fault_of(&e, inputs).detail();
-            if let Err(e) = structural { want = fault_of(&e, &[]).detail(); want.code = 257; }
+            if let Err(e) = structural {
+                want = fault_of(&e, &[]).detail();
+                want.code = 257;
+            }
             (want, C::marker().bits())
         }
     };
-    let fixture_code = if expected == "-" { 0 } else if expected == "NoValue" { 2 } else {
+    let fixture_code = if expected == "-" {
+        0
+    } else if expected == "NoValue" {
+        2
+    } else {
         let name = expected.strip_prefix("InvalidInput:").unwrap();
         1 + 256 * i32::try_from(inputs.iter().position(|n| *n == name).unwrap() + 1).unwrap()
     };
