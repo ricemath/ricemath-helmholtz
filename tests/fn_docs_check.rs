@@ -160,7 +160,7 @@ fn lint_self_test_ignores_unavailable_checkout_metadata() {
         .join(std::process::id().to_string());
     fs::create_dir_all(&root).unwrap();
     fs::copy(Path::new(ROOT).join("Cargo.toml"), root.join("Cargo.toml")).unwrap();
-    for name in [".cargo", "src", "tests", "tools", "examples"] {
+    for name in [".cargo", "src", "tests", "tools", "examples", "capi"] {
         copy_tree(&Path::new(ROOT).join(name), &root.join(name));
     }
     for name in [".agents", ".aws", ".codegraph", ".codex"] {
