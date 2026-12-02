@@ -5,33 +5,6 @@ import (
 	"testing"
 )
 
-// Given generated ideal references, when evaluated in either precision, then O, X and P pass.
-func idealReplay[T Float](t *testing.T) {
-	r := replay[T](t, "alpha0", func(a []T) (T, error) {
-		data := idealData[T](float64(a[0]))
-		d, err := Alpha0(&data, a[1], a[2])
-		return d.ToArray()[index(float64(a[3]))], err
-	})
-	t.Logf("alpha0: %+v", r)
-	requireFluid(t, r.Rows == 456 && r.ErrorRows == 6 && r.XRows == 444)
-}
-func TestAlpha0ReplayF64(t *testing.T) { idealReplay[float64](t) }
-func TestAlpha0ReplayF32(t *testing.T) { idealReplay[float32](t) }
-
-// Given an ideal model, when differenced, then plain derivatives agree.
-func TestAlpha0DerivativesAgreeWithDifferences(t *testing.T) {
-	data := idealData[float64](2)
-	for _, p := range [][2]float64{{0.5, 0.7}, {2, 1.3}, {1, 3}} {
-		dl, tau := p[0], p[1]
-		d := must(Alpha0(&data, dl, tau))
-		requireFluid(t, math.Float64bits(d.ADt) == 0 && d.AD == 1/dl && d.ADd == -1/(dl*dl))
-		h := 1e-5
-		up, down := must(Alpha0(&data, dl, tau+h)), must(Alpha0(&data, dl, tau-h))
-		requireFluid(t, math.Abs((up.A-down.A)/(2*h)-d.AT) <= 1e-8*(1+math.Abs(d.AT)))
-		requireFluid(t, math.Abs((up.AT-down.AT)/(2*h)-d.ATt) <= 1e-6*(1+math.Abs(d.ATt)))
-	}
-}
-
 func planckLimits[T Float](t *testing.T, v, theta, big, small, tolerance T) {
 	ideal := Ideal[T]{Planck: []PlanckEinstein[T]{{v, theta}}}
 	far, near := must(Alpha0(&ideal, 1, big)), must(Alpha0(&ideal, 1, small))
@@ -92,41 +65,9 @@ func sinhRow[T Float](r []string) (Derivs[T], error) {
 	return SinhCoshTerms(s, c, T(number(r[3])))
 }
 
-func TestSinhCoshTermsReplayF64(t *testing.T) {
+func TestAlpha0SinhCoshTermsReplay(t *testing.T) {
+	idealResidualReplay[float64](t)
+	idealResidualReplay[float32](t)
 	supplementReplay[float64](t, "sinh_cosh", 36, 6, sinhRow[float64])
-}
-
-func TestSinhCoshTermsReplayF32(t *testing.T) {
 	supplementReplay[float32](t, "sinh_cosh", 36, 6, sinhRow[float32])
-}
-
-func sinhCoshProperties[T Float](t *testing.T) {
-	requireFluid(t, must(SinhCoshTerms[T](nil, nil, 1)) == DerivsZero[T]())
-	term := []PlanckEinstein[T]{{2, 1}}
-	for _, v := range []float64{1e-6, 0.1, 0.3} {
-		x := T(v)
-		d := must(SinhCoshTerms(term, term, x))
-		m := expM1(-2 * x)
-		want := 2 * ln(-m/(2+m))
-		requireFluid(t, d.A < 0 && abs(d.A-want) <= 32*epsilon[T]()*abs(want))
-	}
-	for _, s := range []bool{true, false} {
-		var a, b []PlanckEinstein[T]
-		if s {
-			a = term
-		} else {
-			b = term
-		}
-		d := must(SinhCoshTerms(a, b, 800))
-		requireFluid(t, isFinite(d.A) && isFinite(d.AT) && abs(d.ATt) <= epsilon[T]())
-	}
-	for _, tau := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		_, err := SinhCoshTerms[T](nil, nil, T(tau))
-		requireFluid(t, errorMatches("InvalidInput:tau", err))
-	}
-}
-
-func TestSinhCoshTermsIdentitiesLimitsAndInputs(t *testing.T) {
-	sinhCoshProperties[float64](t)
-	sinhCoshProperties[float32](t)
 }

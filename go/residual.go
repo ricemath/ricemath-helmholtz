@@ -100,50 +100,37 @@ func nonanalyticOne[T Float](term NonAnalyticTerm[T], delta, tau T) (Derivs[T], 
 	}, nil
 }
 
-// PowerTerms returns dimensionless sum N*delta^D*tau^T*exp(-Gamma*delta^L)
-// and plain partials (L=0 omits damping). It checks coefficients before delta>=0
-// and tau>0. InvalidInputError names the first bad input; NoValueError means nonfinite output.
-func PowerTerms[T Float](terms []PowerTerm[T], delta, tau T) (Derivs[T], error) {
-	if err := firstError(checkPowerTerms(terms), checkPoint(delta, tau)); err != nil {
+func sumTerms[T Float, V any](terms []V, delta, tau T, check func([]V) error, one func(V, T, T) (Derivs[T], error)) (Derivs[T], error) {
+	if err := firstError(check(terms), checkPoint(delta, tau)); err != nil {
 		return Derivs[T]{}, err
 	}
 	var sum Derivs[T]
 	for _, term := range terms {
-		sum = sum.Plus(powerOne(term, delta, tau))
-	}
-	return sum.finite()
-}
-
-// GaussTerms returns dimensionless sum N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-
-// Beta*(tau-Gamma)^2) and partials. Coefficients precede finite delta>=0 and tau>0 checks.
-// InvalidInputError names the first bad input; NoValueError means nonfinite output.
-func GaussTerms[T Float](terms []GaussTerm[T], delta, tau T) (Derivs[T], error) {
-	if err := firstError(checkGaussTerms(terms), checkPoint(delta, tau)); err != nil {
-		return Derivs[T]{}, err
-	}
-	var sum Derivs[T]
-	for _, term := range terms {
-		sum = sum.Plus(gaussOne(term, delta, tau))
-	}
-	return sum.finite()
-}
-
-// NonanalyticTerms returns dimensionless sum N*Delta^B*delta*psi and partials;
-// Delta and psi follow NonAnalyticTerm. Coefficients precede finite delta>=0 and tau>0 checks.
-// InvalidInputError names the first bad input; NoValueError means Delta=0 or nonfinite output.
-func NonanalyticTerms[T Float](terms []NonAnalyticTerm[T], delta, tau T) (Derivs[T], error) {
-	if err := firstError(checkNonanalyticTerms(terms), checkPoint(delta, tau)); err != nil {
-		return Derivs[T]{}, err
-	}
-	var sum Derivs[T]
-	for _, term := range terms {
-		d, err := nonanalyticOne(term, delta, tau)
+		d, err := one(term, delta, tau)
 		if err != nil {
 			return Derivs[T]{}, err
 		}
 		sum = sum.Plus(d)
 	}
 	return sum.finite()
+}
+
+// PowerTerms returns dimensionless sum N*delta^D*tau^T*exp(-Gamma*delta^L) and partials (L=0 omits damping).
+// InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means nonfinite output.
+func PowerTerms[T Float](terms []PowerTerm[T], delta, tau T) (Derivs[T], error) {
+	return sumTerms(terms, delta, tau, checkPowerTerms[T], func(v PowerTerm[T], d, t T) (Derivs[T], error) { return powerOne(v, d, t), nil })
+}
+
+// GaussTerms returns dimensionless sum N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(tau-Gamma)^2) and partials.
+// InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means nonfinite output.
+func GaussTerms[T Float](terms []GaussTerm[T], delta, tau T) (Derivs[T], error) {
+	return sumTerms(terms, delta, tau, checkGaussTerms[T], func(v GaussTerm[T], d, t T) (Derivs[T], error) { return gaussOne(v, d, t), nil })
+}
+
+// NonanalyticTerms returns dimensionless sum N*Delta^B*delta*psi and partials; Delta and psi follow NonAnalyticTerm.
+// InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means Delta=0 or nonfinite output.
+func NonanalyticTerms[T Float](terms []NonAnalyticTerm[T], delta, tau T) (Derivs[T], error) {
+	return sumTerms(terms, delta, tau, checkNonanalyticTerms[T], nonanalyticOne[T])
 }
 
 // Alphar returns dimensionless (PowerTerms+GaussTerms)+NonanalyticTerms and partials.
