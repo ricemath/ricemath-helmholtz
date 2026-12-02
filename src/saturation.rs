@@ -146,6 +146,115 @@ pub fn vaporization<T: Float>(
     Ok(Vaporization { sat, dh, ds, dp_dt })
 }
 
+/// Slopes of the saturated properties along the saturation line.
+///
+/// `drho_*_dt` are in mol/(m^3 K), `dh_*_dt` in J/(mol K), `c_sat_*` (`t ds/dT` along the
+/// line) in J/(mol K). `vap` holds the vaporization properties used.
+///
+/// # Errors
+///
+/// This type stores fields without validation; [`saturation_slopes`] reports errors.
+///
+/// # Examples
+///
+/// See [`saturation_slopes`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SaturationSlopes<T> {
+    /// Vaporization properties at the saturation state.
+    pub vap: Vaporization<T>,
+    /// Slope of the saturated liquid density.
+    pub drho_l_dt: T,
+    /// Slope of the saturated vapor density.
+    pub drho_v_dt: T,
+    /// Slope of the saturated liquid enthalpy.
+    pub dh_l_dt: T,
+    /// Slope of the saturated vapor enthalpy.
+    pub dh_v_dt: T,
+    /// Saturated heat capacity of the liquid, `t ds/dT` along the line.
+    pub c_sat_l: T,
+    /// Saturated heat capacity of the vapor, `t ds/dT` along the line.
+    pub c_sat_v: T,
+}
+
+/// Slope of density, enthalpy and entropy along one saturated branch: `(drho, dh, c_sat)`.
+fn branch_slopes<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho: T,
+    d: T,
+) -> Result<(T, T, T), Error> {
+    let st = state(fluid, t, rho)?;
+    let drho = (d - st.dp_dt) / st.dp_drho;
+    let dh = st.cv + st.dp_dt / rho + (st.dp_drho / rho - t * st.dp_dt / (rho * rho)) * drho;
+    let c_sat = st.cv - t * st.dp_dt / (rho * rho) * drho;
+    Ok((drho, dh, c_sat))
+}
+
+/// Computes the slopes of the saturated densities, enthalpies and entropies along the
+/// saturation line.
+///
+/// Input checks and errors follow [`vaporization`], which it calls. With
+/// `D = dp_sat/dT` and the state at each saturated density, `drho/dT = (D - dp_dt) / dp_drho`,
+/// `dh/dT = cv + dp_dt/rho + (dp_drho/rho - t dp_dt/rho^2) drho/dT` and
+/// `c_sat = cv - t dp_dt/rho^2 drho/dT`. A non-finite output is `NoValue`.
+///
+/// # Errors
+///
+/// Returns the errors of [`vaporization`] and [`state`], or `NoValue`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{Fluid, Ideal, PowerTerm, Residual};
+/// use ricemath_helmholtz::saturation::saturation_slopes;
+/// let power = [
+///     PowerTerm { n: -1.0_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+///     PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+/// ];
+/// let fluid = Fluid {
+///     t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+///     t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+///     ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+///     residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+/// };
+/// let s = saturation_slopes(&fluid, 0.9, 1.9, 0.3).unwrap();
+/// assert!(s.drho_l_dt < 0.0 && s.drho_v_dt > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`vaporization`]: supplies the Clapeyron slope.
+/// - [`state`]: the phase derivatives.
+#[expect(
+    clippy::similar_names,
+    reason = "the public inputs follow saturation_t's required signature"
+)]
+pub fn saturation_slopes<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho_l0: T,
+    rho_v0: T,
+) -> Result<SaturationSlopes<T>, Error> {
+    let vap = vaporization(fluid, t, rho_l0, rho_v0)?;
+    let (drho_l_dt, dh_l_dt, c_sat_l) = branch_slopes(fluid, t, vap.sat.rho_l, vap.dp_dt)?;
+    let (drho_v_dt, dh_v_dt, c_sat_v) = branch_slopes(fluid, t, vap.sat.rho_v, vap.dp_dt)?;
+    let all = [drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v];
+    if !all.iter().all(|x| x.is_finite()) {
+        return Err(Error::NoValue {
+            reason: "saturation slope is not finite",
+        });
+    }
+    Ok(SaturationSlopes {
+        vap,
+        drho_l_dt,
+        drho_v_dt,
+        dh_l_dt,
+        dh_v_dt,
+        c_sat_l,
+        c_sat_v,
+    })
+}
+
 /// A saturation state with equal phase pressures and Gibbs energies.
 ///
 /// The pressure is `rho_v R t (1 + delta_v alphar_d)`; densities satisfy
