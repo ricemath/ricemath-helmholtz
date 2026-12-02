@@ -10,10 +10,7 @@ import (
 
 func virialReplays[T Float](t *testing.T) {
 	for n, fn := range map[string]func(*Fluid[T], T) (T, error){"virial_b": VirialB[T], "virial_c": VirialC[T], "virial_b_dt": VirialBDt[T], "joule_thomson_zero_density": JouleThomsonZeroDensity[T]} {
-		file := ""
-		if n == "virial_b_dt" || n == "joule_thomson_zero_density" {
-			file = "virial_dt"
-		}
+		file := map[string]string{"virial_b_dt": "virial_dt", "joule_thomson_zero_density": "virial_dt"}[n]
 		runReplay[T](t, file, n, func(a []T) (T, error) { f := fluidData[T](float64(a[0])); return fn(&f, a[1]) })
 	}
 	runReplay[T](t, "", "boyle_temperature", func(a []T) (T, error) { f := fluidData[T](float64(a[0])); return BoyleTemperature(&f, a[1], a[2]) })

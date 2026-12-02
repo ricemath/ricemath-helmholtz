@@ -33,13 +33,9 @@ func virialValue[T Float](f *Fluid[T], t T, kind int) (T, error) {
 		values := [...]T{r.AD / f.RhoRed, r.ADd / T(f.RhoRed*f.RhoRed), T(-T(tau/t)*r.ADt) / f.RhoRed}
 		return finiteResult(values[kind], e)
 	}
-	b := T(0)
-	if kind == 3 {
-		b = evaluateNext(&e, func() (T, error) { return finiteResult(r.AD/f.RhoRed, nil) })
-	}
-	db := evaluateNext(&e, func() (T, error) { return finiteResult(T(-T(tau/t)*r.ADt)/f.RhoRed, nil) })
+	b, e := finiteResult(r.AD/f.RhoRed, e)
+	db, e := finiteResult(T(-T(tau/t)*r.ADt)/f.RhoRed, e)
 	if kind == 4 {
-		b = evaluateNext(&e, func() (T, error) { return finiteResult(r.AD/f.RhoRed, nil) })
 		return finiteResult(T(t*db)-b, e)
 	}
 	ideal := evaluateNext(&e, func() (Derivs[T], error) { return Alpha0(&f.Ideal, T(1), tau) })
