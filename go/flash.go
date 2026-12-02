@@ -98,6 +98,7 @@ func FlashPt[T Float](fluid *Fluid[T], p, t T) (PtFlash[T], error) {
 	}
 	return PtFlash[T]{phase, rho, s}, nil
 }
+
 func flashProperty[T Float](f *Fluid[T], t, rho T, entropy bool) (T, error) {
 	s, e := NewState(f, t, rho)
 	if e != nil {
@@ -108,6 +109,7 @@ func flashProperty[T Float](f *Fluid[T], t, rho T, entropy bool) (T, error) {
 	}
 	return s.H, nil
 }
+
 func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
 	if p >= f.PCrit || lo >= f.TCrit {
 		return nil
@@ -136,6 +138,7 @@ func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
 	}
 	return nil
 }
+
 func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, entropy bool) (*PxFlash[T], error) {
 	l, e := flashProperty(f, s.T, s.RhoL, entropy)
 	if e != nil {
@@ -172,6 +175,7 @@ func FlashPh[T Float](fluid *Fluid[T], p, h, tLo, tHi T) (PxFlash[T], error) {
 func FlashPs[T Float](fluid *Fluid[T], p, s, tLo, tHi T) (PxFlash[T], error) {
 	return flashPx(fluid, p, s, tLo, tHi, true)
 }
+
 func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, entropy bool) (PxFlash[T], error) {
 	name := "h"
 	if entropy {
@@ -231,9 +235,11 @@ func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, entropy bool) (PxFlash[T
 	}
 	return PxFlash[T]{}, &NoConvergenceError{Reason: "flash temperature iteration exhausted"}
 }
+
 func checkQuality[T Float](q T) error {
 	return checkRule("quality", isFinite(q) && q >= 0 && q <= 1, "must be finite and between 0 and 1 inclusive")
 }
+
 func qualityState[T Float](f *Fluid[T], t, p, q, rl, rv T) (QualityFlash[T], error) {
 	l, e := NewState(f, t, rl)
 	if e != nil {

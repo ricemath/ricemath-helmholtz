@@ -6,6 +6,7 @@ func virialFinite[T Float](v T) (T, error) {
 	}
 	return v, nil
 }
+
 func virialCoefficients[T Float](fluid *Fluid[T], t T) (T, T, error) {
 	if e := firstError(fluid.Check(), checkPositive("t", t)); e != nil {
 		return 0, 0, e
@@ -95,6 +96,7 @@ func JouleThomsonInversionZeroDensity[T Float](fluid *Fluid[T], tLo, tHi T) (T, 
 		return virialFinite(T(t*db) - b)
 	}, "zero-density Joule-Thomson numerator does not change sign on interval")
 }
+
 func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reason string) (T, error) {
 	if e := firstError(fluid.Check(), checkPositive("t_lo", lo), checkRule("t_hi", isFinite(hi) && hi > lo, "must be finite and greater than t_lo")); e != nil {
 		return 0, e

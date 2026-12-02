@@ -90,3 +90,45 @@ func TestVirialNonfiniteCoefficient(t *testing.T) {
 	z := must(virialFinite(math.Copysign(0, -1)))
 	requireFluid(t, math.Signbit(z))
 }
+
+// Given dilute states, when expanded to rho^2, then Z agrees; Boyle and inversion roots zero their defining functions.
+func TestBoyleTemperatureVirialProperties(t *testing.T) {
+	for _, code := range []float64{1, 2} {
+		f := fluidData[float64](code)
+		for _, temp := range []float64{300, 1000, 3000} {
+			step := 1e-5 * temp
+			db := must(VirialBDt(&f, temp))
+			diff := (must(VirialB(&f, temp+step)) - must(VirialB(&f, temp-step))) / (2 * step)
+			requireFluid(t, math.Abs(diff-db) <= 1e-8*math.Max(math.Abs(db), 1e-12))
+			if temp > 1000 {
+				continue
+			}
+			rho := 1e-3 * f.RhoRed
+			r := must(Alphar(&f.Residual, rho/f.RhoRed, f.TRed/temp))
+			z := 1 + rho/f.RhoRed*r.AD
+			series := 1 + must(VirialB(&f, temp))*rho + must(VirialC(&f, temp))*rho*rho
+			requireFluid(t, math.Abs(z-series) <= 1e-8)
+		}
+	}
+	f := fluidData[float64](1)
+	bt := must(BoyleTemperature(&f, 300, 3000))
+	requireFluid(t, math.Abs(must(VirialB(&f, bt))) <= 1e-12/f.RhoRed)
+	inv := must(JouleThomsonInversionZeroDensity(&f, 100, 4000))
+	requireFluid(t, math.Abs(must(JouleThomsonZeroDensity(&f, inv))) <= 1e-10)
+	for _, fn := range []func(*Fluid[float64], float64, float64) (float64, error){BoyleTemperature[float64], JouleThomsonInversionZeroDensity[float64]} {
+		for _, a := range [][2]float64{{3000, 300}, {400, 400}, {300, math.NaN()}, {300, math.Inf(1)}} {
+			_, e := fn(&f, a[0], a[1])
+			requireFluid(t, errorMatches("InvalidInput:t_hi", e))
+		}
+		_, e := fn(&f, math.NaN(), 300)
+		requireFluid(t, errorMatches("InvalidInput:t_lo", e))
+		_, e = fn(&f, 100, 200)
+		requireFluid(t, errorMatches("NoValue", e))
+	}
+	for _, fn := range []func(*Fluid[float64], float64) (float64, error){VirialB[float64], VirialC[float64], VirialBDt[float64], JouleThomsonZeroDensity[float64]} {
+		for _, v := range []float64{0, math.NaN()} {
+			_, e := fn(&f, v)
+			requireFluid(t, errorMatches("InvalidInput:t", e))
+		}
+	}
+}
