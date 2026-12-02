@@ -105,6 +105,8 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 The C library is not published; see [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `helmholtz`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these sources with `read: none`; book and paper locators are `missing`.
