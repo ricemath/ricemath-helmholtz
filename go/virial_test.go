@@ -64,9 +64,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 // Given nonfinite coefficients, when validated, then NoValue is returned and signed zero survives.
 func TestVirialNonfiniteCoefficient(t *testing.T) {
 	for _, v := range []float64{math.Inf(1), math.NaN()} {
-		requireFluid(t, errorMatches("NoValue", resultError(virialFinite(v))))
-		requireFluid(t, errorMatches("NoValue", resultError(virialFinite(float32(v)))))
+		requireFluid(t, errorMatches("NoValue", resultError(finiteResult(v, nil))))
+		requireFluid(t, errorMatches("NoValue", resultError(finiteResult(float32(v), nil))))
 	}
-	z := must(virialFinite(math.Copysign(0, -1)))
+	z := must(finiteResult(math.Copysign(0, -1), nil))
 	requireFluid(t, math.Signbit(z))
 }

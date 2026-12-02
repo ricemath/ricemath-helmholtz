@@ -22,13 +22,6 @@ func JouleThomsonInversionZeroDensity[T Float](f *Fluid[T], lo, hi T) (T, error)
 	return virialRoot(f, lo, hi, func(t T) (T, error) { return virialValue(f, t, 4) }, "zero-density Joule-Thomson numerator does not change sign on interval")
 }
 
-func virialFinite[T Float](v T) (T, error) {
-	if !isFinite(v) {
-		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
-	}
-	return v, nil
-}
-
 func virialValue[T Float](f *Fluid[T], t T, kind int) (T, error) {
 	if e := firstError(f.Check(), checkPositive("t", t)); e != nil {
 		return 0, e
@@ -37,22 +30,16 @@ func virialValue[T Float](f *Fluid[T], t T, kind int) (T, error) {
 	var e error
 	r := evaluateNext(&e, func() (Derivs[T], error) { return Alphar(&f.Residual, T(0), tau) })
 	if kind <= 2 {
-		v := r.AD / f.RhoRed
-		if kind == 1 {
-			v = r.ADd / T(f.RhoRed*f.RhoRed)
-		}
-		if kind == 2 {
-			v = T(-T(tau/t)*r.ADt) / f.RhoRed
-		}
-		return finiteResult(v, e)
+		values := [...]T{r.AD / f.RhoRed, r.ADd / T(f.RhoRed*f.RhoRed), T(-T(tau/t)*r.ADt) / f.RhoRed}
+		return finiteResult(values[kind], e)
 	}
 	b := T(0)
 	if kind == 3 {
-		b = evaluateNext(&e, func() (T, error) { return virialFinite(r.AD / f.RhoRed) })
+		b = evaluateNext(&e, func() (T, error) { return finiteResult(r.AD/f.RhoRed, nil) })
 	}
-	db := evaluateNext(&e, func() (T, error) { return virialFinite(T(-T(tau/t)*r.ADt) / f.RhoRed) })
+	db := evaluateNext(&e, func() (T, error) { return finiteResult(T(-T(tau/t)*r.ADt)/f.RhoRed, nil) })
 	if kind == 4 {
-		b = evaluateNext(&e, func() (T, error) { return virialFinite(r.AD / f.RhoRed) })
+		b = evaluateNext(&e, func() (T, error) { return finiteResult(r.AD/f.RhoRed, nil) })
 		return finiteResult(T(t*db)-b, e)
 	}
 	ideal := evaluateNext(&e, func() (Derivs[T], error) { return Alpha0(&f.Ideal, T(1), tau) })
@@ -64,7 +51,10 @@ func finiteResult[T Float](v T, e error) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	return virialFinite(v)
+	if !isFinite(v) {
+		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
+	}
+	return v, nil
 }
 
 func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reason string) (T, error) {
