@@ -4,6 +4,8 @@ import (
 	"errors"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
 )
 
 func stateReplay[T Float](t *testing.T) {
@@ -12,6 +14,7 @@ func stateReplay[T Float](t *testing.T) {
 		s, err := NewState(&f, a[1], a[2])
 		return s.ToArray()[index(float64(a[3]))], err
 	}
+	strictStateErrors(t, "../tests/fixtures/"+fileOf[T](), "state", one)
 	r := replay[T](t, "state", one)
 	t.Logf("state: %+v", r)
 	requireFluid(t, r.Rows == 940 && r.ErrorRows == 17 && r.XRows == 923)
@@ -36,7 +39,7 @@ func TestNewStateReplay(t *testing.T) {
 
 func stateClose(t *testing.T, a, b, tolerance float64) {
 	t.Helper()
-	if math.Abs(a-b) > tolerance*math.Max(math.Abs(a), math.Abs(b)) {
+	if !(math.Abs(a-b) <= tolerance*math.Max(math.Abs(a), math.Abs(b))) {
 		t.Fatalf("got %g want %g tolerance %g", a, b, tolerance)
 	}
 }
@@ -48,8 +51,8 @@ func TestNewStateIdentitiesAndPressureDifferences(t *testing.T) {
 		for _, pair := range [][2]float64{{0.8, 0.02}, {0.8, 2}, {1.5, 1}} {
 			temp, rho := pair[0]*f.TCrit, pair[1]*f.RhoCrit
 			s := must(NewState(&f, temp, rho))
-			stateClose(t, s.H, s.U+s.P/rho, 64*epsilon[float64]())
-			stateClose(t, s.G, s.H-temp*s.S, 64*epsilon[float64]())
+			requireFluid(t, math.Abs(s.H-(s.U+s.P/rho)) <= 64*epsilon[float64]()*math.Max(math.Abs(s.H), math.Max(math.Abs(s.U), math.Abs(s.P/rho))))
+			requireFluid(t, math.Abs(s.G-(s.H-temp*s.S)) <= 64*epsilon[float64]()*math.Max(math.Abs(s.G), math.Max(math.Abs(s.H), math.Abs(temp*s.S))))
 			requireFluid(t, s.Cp >= s.Cv)
 			dr, dt := 1e-6*rho, 1e-6*temp
 			pr := (must(NewState(&f, temp, rho+dr)).P - must(NewState(&f, temp, rho-dr)).P) / (2 * dr)
@@ -95,5 +98,30 @@ func TestNewStateDerivedInputChecksAndInstability(t *testing.T) {
 		bad := f
 		bad.R = 0
 		requireFluid(t, errorMatches("InvalidInput:r", call(&bad, 0, 0)))
+	}
+}
+
+// The shared replay helper groups solver failures; this row also verifies their exact kinds.
+func strictStateErrors[T Float](t *testing.T, path, name string, call func([]T) (T, error)) {
+	t.Helper()
+	for _, r := range must(fixture.Read(path)).Rows {
+		if r[0] != name || r[8] == "-" {
+			continue
+		}
+		args := make([]T, 0, 7)
+		for _, v := range r[1:8] {
+			if v != "-" {
+				args = append(args, T(number(v)))
+			}
+		}
+		_, err := call(args)
+		switch r[8] {
+		case "NoValue":
+			requireFluid(t, errors.Is(err, ErrNoValue))
+		case "NoConvergence":
+			requireFluid(t, errors.Is(err, ErrNoConvergence))
+		default:
+			requireFluid(t, errorMatches(r[8], err))
+		}
 	}
 }

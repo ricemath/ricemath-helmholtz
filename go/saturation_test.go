@@ -9,11 +9,13 @@ import (
 )
 
 func saturationTReplay[T Float](t *testing.T) {
-	r := replay[T](t, "saturation_t", func(a []T) (T, error) {
+	one := func(a []T) (T, error) {
 		f := fluidData[T](float64(a[0]))
 		s, err := SaturationT(&f, a[1], a[2], a[3])
 		return [3]T{s.P, s.RhoL, s.RhoV}[index(float64(a[4]))], err
-	})
+	}
+	strictStateErrors(t, "../tests/fixtures/"+fileOf[T](), "saturation_t", one)
+	r := replay[T](t, "saturation_t", one)
 	t.Logf("saturation_t: %+v", r)
 	rows := 36
 	if is32[T]() {
