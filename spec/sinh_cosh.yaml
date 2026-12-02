@@ -1,0 +1,26 @@
+name: sinh_cosh
+module: ideal
+status: implemented
+row: HELM-SINH-COSH-IDEAL-TERMS
+functions: [sinh_cosh_terms]
+signatures: |
+  pub fn sinh_cosh_terms<T: Float>(sinh: &[PlanckEinstein<T>], cosh: &[PlanckEinstein<T>], tau: T) -> Result<Derivs<T>, Error>
+summary: "Generalized Planck-Einstein sinh and cosh ideal contributions"
+fixture: ../data/sinh_cosh.tsv sinh_cosh_terms
+formula: "sum v ln(sinh(theta tau)) - sum v ln(cosh(theta tau)); q=exp(-2x), m=expm1(-2x); density derivatives zero"
+range_note: "Check sinh then cosh in slice order: v finite, theta finite >0; then tau finite >0. NoValue for nonfinite results."
+citations:
+  - source: "Task definitions of generalized ideal terms; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated rows, when replay_f64 and replay_f32 evaluate them, then values meet k eps scale and all six error cases match; mpmath log(sinh), log(cosh) and mp.diff at 60 digits"
+    test: tests/sinh_cosh.rs
+  - route: X
+    what: "Given each reference, when replayed, then numpy float64 textbook hyperbolic forms agree to 1e-9 scale; sinh half-argument identity prevents overflow, cosh uses logaddexp"
+    test: tests/sinh_cosh.rs
+  - route: P
+    what: "Given empty slices, equal positive terms, and x=800, when identities_limits_and_inputs evaluates both types, then zeros, v ln tanh, and finite large-x limits hold"
+    test: tests/sinh_cosh.rs
+types: [f32, f64]

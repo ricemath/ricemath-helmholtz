@@ -23,8 +23,8 @@ def reference(terms: tuple, tau: float) -> tuple:
         t = mp.mpf(float(tau))
         pieces = []
         for kind, group in enumerate(terms):
-            for v, theta in group:
-                v, theta = mp.mpf(float(v)), mp.mpf(float(theta))
+            for raw_v, raw_theta in group:
+                v, theta = mp.mpf(float(raw_v)), mp.mpf(float(raw_theta))
 
                 def value(
                     z: object, v: object = v, theta: object = theta, kind: int = kind
@@ -46,8 +46,8 @@ def mirror(terms: tuple, tau: float, dtype: type) -> list:
     c = dtype
     a, at, att = c(0), c(0), c(0)
     for kind, group in enumerate(terms):
-        for v, theta in group:
-            v, theta = c(v), c(theta)
+        for raw_v, raw_theta in group:
+            v, theta = c(raw_v), c(raw_theta)
             x = theta * c(tau)
             q, m = np.exp(-c(2) * x), np.expm1(-c(2) * x)
             if kind == 0:
@@ -66,8 +66,8 @@ def route_x(terms: tuple, tau: float) -> list:
     """Use float64 textbook hyperbolic forms, with logaddexp for log cosh."""
     result = np.zeros(3)
     for kind, group in enumerate(terms):
-        for v, theta in group:
-            v, theta = float(v), float(theta)
+        for raw_v, raw_theta in group:
+            v, theta = float(raw_v), float(raw_theta)
             x = theta * float(tau)
             if kind == 0:
                 with np.errstate(over="ignore"):
@@ -95,14 +95,15 @@ def main() -> None:
         worst = [0.0] * 3
         for code, source in enumerate(SETS, 1):
             terms = tuple(tuple((dtype(v), dtype(th)) for v, th in g) for g in source)
-            for tau in (0.05, 0.3, 1.0, 2.5, 20.0):
-                tau = float(dtype(tau))
+            for raw_tau in (0.05, 0.3, 1.0, 2.5, 20.0):
+                tau = float(dtype(raw_tau))
                 values, scales = reference(terms, tau)
                 measured, xs = mirror(terms, tau, dtype), route_x(terms, tau)
                 for out, (o, scale, y, x) in enumerate(
                     zip(values, scales, measured, xs, strict=True)
                 ):
-                    assert math.isfinite(x) and abs(x - o) <= 1e-9 * scale
+                    assert math.isfinite(x)
+                    assert abs(x - o) <= 1e-9 * scale
                     worst[out] = max(worst[out], abs(y - o) / (np.finfo(dtype).eps * scale))
                     pending.append(["sinh_cosh_terms", code, 0, tau, 0, 0, out, "-", o, scale, x])
         factors = [2 ** math.ceil(math.log2(max(16, 4 * e))) for e in worst]
@@ -117,7 +118,8 @@ def main() -> None:
         ):
             rows.append(["sinh_cosh_terms", code, 0, tau, 0, 0, 0, error, "-", "-", "-", "-"])
         header = (
-            f"# generator: gen_sinh_cosh.py 1.0; date {args.date}; python {sys.version.split()[0]}; "
+            f"# generator: gen_sinh_cosh.py 1.0; date {args.date}; "
+            f"python {sys.version.split()[0]}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
             "# O 60 digits log(sinh), log(cosh), mp.diff; X numpy textbook float64; "
             "k per output >=16 and >=4x mirror error, power of two; bound k eps scale; "

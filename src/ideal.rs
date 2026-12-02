@@ -21,9 +21,9 @@
 //! (`theta tau` near 0) `exp_m1` keeps the digits that `1 - exp(-x)` loses, and for large `x`
 //! no `exp(x)` is formed, so nothing overflows (`q` underflows to 0).
 
-use crate::error::{Error, check_positive};
+use crate::error::{Error, check_finite, check_positive};
 use crate::float::Float;
-use crate::fluid::{Derivs, Ideal};
+use crate::fluid::{Derivs, Ideal, PlanckEinstein};
 
 /// The ideal-gas part `alpha0` and its derivatives at `(delta, tau)`.
 ///
@@ -87,6 +87,83 @@ pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs
         a_d: T::ONE / delta,
         a_t,
         a_dd: -(T::ONE / (delta * delta)),
+        a_dt: T::ZERO,
+        a_tt,
+    }
+    .finite()
+}
+
+/// Generalized ideal terms `sum v ln(sinh(theta tau)) - sum v ln(cosh(theta tau))`.
+///
+/// # Usage
+///
+/// Supply dimensionless `tau > 0` and caller-owned coefficients. Checks sinh then cosh
+/// in slice order (`v` finite, `theta` finite and positive), then finite positive `tau`.
+/// Adds terms in that same order; density derivatives are zero.
+/// For `x = theta tau`, use `q = exp(-2x)`, `m = exp_m1(-2x)`:
+/// `ln sinh x = x + l - ln 2`, with `l = ln(-m)` for `2x <= ln 2`,
+/// otherwise `ln_1p(-q)`; `ln cosh x = x + ln_1p(q) - ln 2`.
+/// Slopes use `(1+q)/(-m)` and `(-m)/(1+q)`; curvatures use
+/// `4q/(m*m)` and `4q/((1+q)*(1+q))`. No positive exponential is formed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first bad `v`, `theta`, or `tau`;
+/// [`Error::NoValue`] when a result is not finite in the selected type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::ideal::sinh_cosh_terms;
+/// let d = sinh_cosh_terms::<f64>(&[], &[], 1.0).unwrap();
+/// assert_eq!(d.a, 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`alpha0`] evaluates the standard ideal contribution; add these plain derivatives
+/// to it when the caller's ideal model contains generalized terms.
+pub fn sinh_cosh_terms<T: Float>(
+    sinh: &[PlanckEinstein<T>],
+    cosh: &[PlanckEinstein<T>],
+    tau: T,
+) -> Result<Derivs<T>, Error> {
+    for term in sinh.iter().chain(cosh) {
+        check_finite("v", term.v)?;
+        check_positive("theta", term.theta)?;
+    }
+    check_positive("tau", tau)?;
+    let ln2 = T::from_f64(core::f64::consts::LN_2);
+    let four = T::from_f64(4.0);
+    let (mut a, mut a_t, mut a_tt) = (T::ZERO, T::ZERO, T::ZERO);
+    for (terms, is_sinh) in [(sinh, true), (cosh, false)] {
+        for term in terms {
+            let x = term.theta * tau;
+            let twice = T::TWO * x;
+            let q = (-twice).exp();
+            let m = (-twice).exp_m1();
+            let p = T::ONE + q;
+            if is_sinh {
+                let l = if twice <= ln2 {
+                    (-m).ln()
+                } else {
+                    (-q).ln_1p()
+                };
+                a = a + term.v * (x + l - ln2);
+                a_t = a_t + term.v * term.theta * (p / -m);
+                a_tt = a_tt - term.v * term.theta * term.theta * (four * q / (m * m));
+            } else {
+                a = a - term.v * (x + q.ln_1p() - ln2);
+                a_t = a_t - term.v * term.theta * (-m / p);
+                a_tt = a_tt - term.v * term.theta * term.theta * (four * q / (p * p));
+            }
+        }
+    }
+    Derivs {
+        a,
+        a_d: T::ZERO,
+        a_t,
+        a_dd: T::ZERO,
         a_dt: T::ZERO,
         a_tt,
     }
