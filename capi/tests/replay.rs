@@ -272,6 +272,7 @@ mod tests {
             Ok(r) => (detail(0), r.bits()),
             Err(e) => {
                 let mut want = fault_of(&e, inputs).detail();
+                assert_eq!(want.code, error_code(&e, inputs));
                 if let Err(e) = structural {
                     want = fault_of(&e, &[]).detail();
                     want.code = 257;
