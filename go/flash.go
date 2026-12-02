@@ -4,12 +4,9 @@ package helmholtz
 type FlashPhase int
 
 const (
-	// FlashPhaseLiquid labels rho>rhocrit outside the supercritical region.
-	FlashPhaseLiquid FlashPhase = iota
-	// FlashPhaseVapor labels rho<=rhocrit outside the supercritical region.
-	FlashPhaseVapor
-	// FlashPhaseSupercritical labels t>Tcrit and p>Pcrit.
-	FlashPhaseSupercritical
+	FlashPhaseLiquid        FlashPhase = iota // FlashPhaseLiquid labels rho>rhocrit outside the supercritical region.
+	FlashPhaseVapor                           // FlashPhaseVapor labels rho<=rhocrit outside the supercritical region.
+	FlashPhaseSupercritical                   // FlashPhaseSupercritical labels t>Tcrit and p>Pcrit.
 )
 
 // String returns the dimensionless phase label without validation or errors.
@@ -41,10 +38,8 @@ type (
 )
 
 const (
-	// DensityFlashSingle identifies a homogeneous state.
-	DensityFlashSingle DensityFlashKind = iota
-	// DensityFlashTwoPhase identifies a split with 0<quality<1.
-	DensityFlashTwoPhase
+	DensityFlashSingle   DensityFlashKind = iota // DensityFlashSingle identifies a homogeneous state.
+	DensityFlashTwoPhase                         // DensityFlashTwoPhase identifies a split with 0<quality<1.
 )
 
 // DensityFlash holds a homogeneous State or Quality and Flash, selected by Kind. Fields use molar SI units; the split follows the volume lever rule. Storage has no errors.
@@ -100,20 +95,6 @@ func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
 	return nil
 }
 
-func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, property func(State[T]) T) (*PxFlash[T], error) {
-	var e error
-	sl := evaluateNext(&e, func() (State[T], error) { return NewState(f, s.T, s.RhoL) })
-	sv := evaluateNext(&e, func() (State[T], error) { return NewState(f, s.T, s.RhoV) })
-	l, v := property(sl), property(sv)
-	span := v - l
-	tol := T(T(1024*epsilon[T]()) * T(abs(l)+abs(v)))
-	if e != nil || span <= 0 || target < l-tol || target > v+tol {
-		return nil, e
-	}
-	q := max(T(0), min(T(1), (target-l)/span))
-	return &PxFlash[T]{s.T, 1 / T(T(1-q)/s.RhoL+q/s.RhoV), &q}, nil
-}
-
 // FlashPh solves h(t,rho(p,t))=h or the coexistence lever rule, p in Pa, h in J/mol, bracket in K. Errors: InvalidInputError for fluid,p,h,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPh[T Float](fluid *Fluid[T], p, h, tLo, tHi T) (PxFlash[T], error) {
 	return flashPx(fluid, p, h, tLo, tHi, "h", func(s State[T]) T { return s.H })
@@ -129,12 +110,17 @@ func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, name string, property fu
 		return PxFlash[T]{}, e
 	}
 	if s := flashCoexistence(f, p, lo, hi); s != nil {
-		r, e := flashMixture(f, s, target, property)
+		var e error
+		l := evaluateNext(&e, func() (State[T], error) { return NewState(f, s.T, s.RhoL) })
+		v := evaluateNext(&e, func() (State[T], error) { return NewState(f, s.T, s.RhoV) })
 		if e != nil {
 			return PxFlash[T]{}, e
 		}
-		if r != nil {
-			return *r, nil
+		low, high := property(l), property(v)
+		span, tol := high-low, T(T(1024*epsilon[T]())*T(abs(low)+abs(high)))
+		if span > 0 && target >= low-tol && target <= high+tol {
+			q := max(T(0), min(T(1), (target-low)/span))
+			return PxFlash[T]{s.T, 1 / T(T(1-q)/s.RhoL+q/s.RhoV), &q}, nil
 		}
 	}
 	evaluate := func(t T) (T, T, error) {

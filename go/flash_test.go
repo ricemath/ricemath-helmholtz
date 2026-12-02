@@ -1,8 +1,6 @@
 package helmholtz
 
-import (
-	"testing"
-)
+import "testing"
 
 func replayOutput[T Float](e error, field T, out ...T) (T, error) {
 	if e != nil {
@@ -27,13 +25,11 @@ func flashOutput[T Float](name string, a []T) (T, error) {
 		}
 		return replayOutput(e, a[5], r.T, r.Rho, q)
 	case "flash_tq", "flash_pq":
-		var r QualityFlash[T]
-		var e error
+		fn := FlashPq[T]
 		if name == "flash_tq" {
-			r, e = FlashTq(&f, a[1], a[2], a[4], a[5])
-		} else {
-			r, e = FlashPq(&f, a[1], a[2], a[3], a[4], a[5])
+			fn = func(f *Fluid[T], t, q, _ T, l, v T) (QualityFlash[T], error) { return FlashTq(f, t, q, l, v) }
 		}
+		r, e := fn(&f, a[1], a[2], a[3], a[4], a[5])
 		return replayOutput(e, a[6], r.T, r.P, r.RhoL, r.RhoV, r.Rho, r.U, r.H, r.S)
 	default:
 		r, e := FlashTrho(&f, a[1], a[2], a[3], a[4])
