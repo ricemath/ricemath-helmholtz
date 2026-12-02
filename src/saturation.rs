@@ -177,12 +177,7 @@ pub struct SaturationSlopes<T> {
 }
 
 /// Slope of density, enthalpy and entropy along one saturated branch: `(drho, dh, c_sat)`.
-fn branch_slopes<T: Float>(
-    fluid: &Fluid<'_, T>,
-    t: T,
-    rho: T,
-    d: T,
-) -> Result<(T, T, T), Error> {
+fn branch_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, d: T) -> Result<(T, T, T), Error> {
     let st = state(fluid, t, rho)?;
     let drho = (d - st.dp_dt) / st.dp_drho;
     let dh = st.cv + st.dp_dt / rho + (st.dp_drho / rho - t * st.dp_dt / (rho * rho)) * drho;
@@ -197,6 +192,11 @@ fn branch_slopes<T: Float>(
 /// `D = dp_sat/dT` and the state at each saturated density, `drho/dT = (D - dp_dt) / dp_drho`,
 /// `dh/dT = cv + dp_dt/rho + (dp_drho/rho - t dp_dt/rho^2) drho/dT` and
 /// `c_sat = cv - t dp_dt/rho^2 drho/dT`. A non-finite output is `NoValue`.
+///
+/// # Usage
+///
+/// Supply finite `0 < t < fluid.t_crit` in K and start densities as for [`vaporization`], in
+/// `f32` or `f64`. Results are per kelvin along the saturation line, in molar units.
 ///
 /// # Errors
 ///
@@ -225,17 +225,13 @@ fn branch_slopes<T: Float>(
 ///
 /// - [`vaporization`]: supplies the Clapeyron slope.
 /// - [`state`]: the phase derivatives.
-#[expect(
-    clippy::similar_names,
-    reason = "the public inputs follow saturation_t's required signature"
-)]
 pub fn saturation_slopes<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
-    rho_l0: T,
-    rho_v0: T,
+    liquid0: T,
+    vapor0: T,
 ) -> Result<SaturationSlopes<T>, Error> {
-    let vap = vaporization(fluid, t, rho_l0, rho_v0)?;
+    let vap = vaporization(fluid, t, liquid0, vapor0)?;
     let (drho_l_dt, dh_l_dt, c_sat_l) = branch_slopes(fluid, t, vap.sat.rho_l, vap.dp_dt)?;
     let (drho_v_dt, dh_v_dt, c_sat_v) = branch_slopes(fluid, t, vap.sat.rho_v, vap.dp_dt)?;
     let all = [drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v];

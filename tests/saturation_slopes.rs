@@ -21,18 +21,30 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
         if fields[7] == "-" {
             let v = result.unwrap();
             let out: f64 = fields[6].parse().unwrap();
-            let got = [v.drho_l_dt, v.drho_v_dt, v.dh_l_dt, v.dh_v_dt, v.c_sat_l, v.c_sat_v]
-                [index(out)]
+            let got = [
+                v.drho_l_dt,
+                v.drho_v_dt,
+                v.dh_l_dt,
+                v.dh_v_dt,
+                v.c_sat_l,
+                v.c_sat_v,
+            ][index(out)]
             .to_f64();
             let expected: f64 = fields[8].parse().unwrap();
             let scale: f64 = fields[9].parse().unwrap();
             let k: f64 = fields[10].parse().unwrap();
             let bound = k * T::EPSILON.to_f64() * scale;
-            assert!((got - expected).abs() <= bound, "{line}: got {got}, bound {bound:e}");
+            assert!(
+                (got - expected).abs() <= bound,
+                "{line}: got {got}, bound {bound:e}"
+            );
             // Route X: float64 scipy central differences of the density slopes.
             if fields[11] != "-" && size_of::<T>() == 8 {
                 let x: f64 = fields[11].parse().unwrap();
-                assert!((got - x).abs() <= 1e-4 * x.abs(), "{line}: route X {x}, got {got}");
+                assert!(
+                    (got - x).abs() <= 1e-4 * x.abs(),
+                    "{line}: route X {x}, got {got}"
+                );
             }
         } else {
             errors += 1;
@@ -50,12 +62,26 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay::<f64>(include_str!("data/saturation_slopes.tsv")), (100, 4));
+    let counts = common::replay::<f64, _>("saturation_t", |a| {
+        let f = fluid_data::<f64>(a[0].to_f64());
+        let fl = f.fluid();
+        let s = saturation_t(&fl, a[1], a[2], a[3])?;
+        Ok([s.p, s.rho_l, s.rho_v][index(a[4].to_f64())])
+    })
+    .counts();
+    assert!(counts.0 > 0);
+    assert_eq!(
+        replay::<f64>(include_str!("data/saturation_slopes.tsv")),
+        (100, 4)
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay::<f32>(include_str!("data/saturation_slopes_f32.tsv")), (100, 4));
+    assert_eq!(
+        replay::<f32>(include_str!("data/saturation_slopes_f32.tsv")),
+        (100, 4)
+    );
 }
 
 #[test]
