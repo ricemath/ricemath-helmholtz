@@ -3,13 +3,11 @@
 //! Output is written once on success and remains unchanged on errors.
 //! Each coefficient array holds at most 64 terms, copied to stack buffers.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_helmholtz::{
     Derivs, Error, Float, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, PlanckEinstein, PowerTerm,
     Residual,
 };
-
 // Core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it holds the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -19,7 +17,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_HELMHOLTZ_OK: i32 = 0;
 /// `Error::InvalidInput`.
@@ -36,7 +33,6 @@ pub const RM_HELMHOLTZ_PANIC: i32 = 5;
 pub const RM_HELMHOLTZ_UNKNOWN_ERROR: i32 = 6;
 /// Maximum number of terms in any one caller array.
 pub const RM_HELMHOLTZ_MAX_TERMS: usize = 64;
-
 macro_rules! c_struct {
     ($name:ident { $($f:ident: $ty:ty),* }) => {
         #[doc = concat!("C layout of `", stringify!($name), "`.")]
@@ -68,7 +64,6 @@ c_struct!(RmHelmholtzDerivs {
     a_dt: T,
     a_tt: T
 });
-
 macro_rules! buffers {
     ($($field:ident: $core:ident { $($f:ident: $value:expr),* });*) => {
         /// Fixed stack storage for all five core term types.
@@ -108,49 +103,22 @@ unsafe fn copy_terms<C: Copy, R: From<C>>(
     }
     buf.get(..len).ok_or(RM_HELMHOLTZ_INVALID_INPUT)
 }
-/// Copies ideal arrays into the fixed buffer.
-/// # Errors
-/// Returns an error kind for excessive length or a required null array.
-/// # Safety
-/// Nonempty arrays of at most 64 entries must be aligned, initialized, and readable.
-pub unsafe fn build_ideal<'a, T: Float>(
-    p: &RmHelmholtzIdeal<T>,
-    buf: &'a mut RmHelmholtzTerms<T>,
-) -> Result<Ideal<'a, T>, i32> {
-    // SAFETY: caller guarantees validity of the power array.
-    let power = unsafe { copy_terms(p.power, p.power_len, &mut buf.ideal) }?;
-    // SAFETY: caller guarantees validity of the Planck-Einstein array.
-    let planck = unsafe { copy_terms(p.planck, p.planck_len, &mut buf.planck) }?;
-    Ok(Ideal {
-        a1: p.a1,
-        a2: p.a2,
-        c: p.c,
-        power,
-        planck,
-    })
+macro_rules! builder {
+    ($fn:ident; $input:ident; $core:ident; $($field:ident: $len:ident => $buf:ident),*; $($scalar:ident),*) => {
+        /// Copies caller arrays into the fixed buffer.
+        /// # Errors
+        /// Returns an error kind for excessive length or a required null array.
+        /// # Safety
+        /// Nonempty arrays of at most 64 entries must be aligned, initialized, and readable.
+        pub unsafe fn $fn<'a, T: Float>(p: &$input<T>, buf: &'a mut RmHelmholtzTerms<T>) -> Result<$core<'a, T>, i32> {
+            $(// SAFETY: caller guarantees validity of this nested coefficient array.
+            let $field = unsafe { copy_terms(p.$field, p.$len, &mut buf.$buf) }?;)*
+            Ok($core { $($scalar: p.$scalar,)* $($field,)* })
+        }
+    };
 }
-/// Copies residual arrays into the fixed buffer.
-/// # Errors
-/// Returns an error kind for excessive length or a required null array.
-/// # Safety
-/// Nonempty arrays of at most 64 entries must be aligned, initialized, and readable.
-pub unsafe fn build_residual<'a, T: Float>(
-    p: &RmHelmholtzResidual<T>,
-    buf: &'a mut RmHelmholtzTerms<T>,
-) -> Result<Residual<'a, T>, i32> {
-    // SAFETY: caller guarantees validity of the power array.
-    let power = unsafe { copy_terms(p.power, p.power_len, &mut buf.power) }?;
-    // SAFETY: caller guarantees validity of the Gaussian array.
-    let gauss = unsafe { copy_terms(p.gauss, p.gauss_len, &mut buf.gauss) }?;
-    // SAFETY: caller guarantees validity of the nonanalytic array.
-    let nonanalytic =
-        unsafe { copy_terms(p.nonanalytic, p.nonanalytic_len, &mut buf.nonanalytic) }?;
-    Ok(Residual {
-        power,
-        gauss,
-        nonanalytic,
-    })
-}
+builder!(build_ideal; RmHelmholtzIdeal; Ideal; power: power_len => ideal, planck: planck_len => planck; a1, a2, c);
+builder!(build_residual; RmHelmholtzResidual; Residual; power: power_len => power, gauss: gauss_len => gauss, nonanalytic: nonanalytic_len => nonanalytic; );
 /// Converts core derivatives without changing any bits.
 #[must_use]
 pub fn derivs_of<T: Float>(d: Derivs<T>) -> RmHelmholtzDerivs<T> {
@@ -228,7 +196,7 @@ macro_rules! export_terms {
     ($name:ident; $t:ty; $input:ident; $field:ident; $core:ident) => {
         #[doc = concat!("Evaluates `", stringify!($core), "` through the core. Output changes only on success.
 # Safety
-Non-null pointers must be aligned and valid for terms_len entries; out must be writable and must not overlap terms.")]
+Non-null pointers must be aligned and valid for `terms_len` entries; out must be writable and must not overlap terms.")]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(terms: *const $input<$t>, terms_len: usize, delta: $t, tau: $t, out: *mut RmHelmholtzDerivs<$t>) -> i32 {
             if terms.is_null() { return RM_HELMHOLTZ_NULL_POINTER + 256; }
@@ -284,16 +252,19 @@ pub extern "C" fn rm_helmholtz_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_helmholtz_version() -> *const c_char {
     static VERSION: [u8; ricemath_helmholtz::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_helmholtz::VERSION.len() + 1];
-        let mut i = 0;
-        while i < ricemath_helmholtz::VERSION.len() {
-            bytes[i] = ricemath_helmholtz::VERSION.as_bytes()[i];
-            i += 1;
+        let mut input = ricemath_helmholtz::VERSION.as_bytes();
+        let mut output = bytes.as_mut_slice();
+        while let (Some((src, tail)), Some((dst, rest))) =
+            (input.split_first(), output.split_first_mut())
+        {
+            *dst = *src;
+            input = tail;
+            output = rest;
         }
         bytes
     };
     VERSION.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -303,7 +274,7 @@ mod tests {
         ptr,
     };
     macro_rules! precision {
-        ($d:tt, $test:ident, $t:ty, $ideal:ident, $res:ident, $power:ident, $gauss:ident, $non:ident) => {
+        ($d:tt; $test:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $gauss:ident; $non:ident) => {
             #[test]
             fn $test() {
                 let ip = [RmHelmholtzIdealPower { n: 1.0, t: -1.0 }];
@@ -362,24 +333,8 @@ mod tests {
             }
         };
     }
-    precision!(
-    $,         double,
-        f64,
-        rm_helmholtz_alpha0,
-        rm_helmholtz_alphar,
-        rm_helmholtz_power_terms,
-        rm_helmholtz_gauss_terms,
-        rm_helmholtz_nonanalytic_terms
-    );
-    precision!(
-    $,         single,
-        f32,
-        rm_helmholtz_alpha0_f32,
-        rm_helmholtz_alphar_f32,
-        rm_helmholtz_power_terms_f32,
-        rm_helmholtz_gauss_terms_f32,
-        rm_helmholtz_nonanalytic_terms_f32
-    );
+    precision!($; double; f64; rm_helmholtz_alpha0; rm_helmholtz_alphar; rm_helmholtz_power_terms; rm_helmholtz_gauss_terms; rm_helmholtz_nonanalytic_terms);
+    precision!($; single; f32; rm_helmholtz_alpha0_f32; rm_helmholtz_alphar_f32; rm_helmholtz_power_terms_f32; rm_helmholtz_gauss_terms_f32; rm_helmholtz_nonanalytic_terms_f32);
     #[test]
     fn codes_and_version() {
         assert_eq!(error_code(&Error::NoConvergence { reason: "test" }, &[]), 3);
