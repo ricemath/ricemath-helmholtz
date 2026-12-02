@@ -264,6 +264,105 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
+    fn dirty_detail() -> RmHelmholtzErrorDetail {
+        RmHelmholtzErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [7; 32], reason: [7; 128] }
+    }
+    fn text_is(bytes: &[c_char], expected: &str) {
+        let actual: std::vec::Vec<u8> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
+        assert_eq!(&actual[..expected.len()], expected.as_bytes());
+        assert!(actual[expected.len()..].iter().all(|b| *b == 0));
+        assert!(core::str::from_utf8(&actual).is_ok());
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmHelmholtzErrorDetail>(), 208);
+        macro_rules! offsets { ($($f:ident: $o:expr),*) => { $(assert_eq!(offset_of!(RmHelmholtzErrorDetail, $f), $o);)* }; }
+        offsets!(code:0, set:4, expected:8, found:16, index:24, expected_value:32, found_value:40, field:48, reason:80);
+    }
+    #[test]
+    fn fault_text_and_mapping() {
+        let f = fault_of(&Error::InvalidInput { name: "tau", reason: "r" }, &["ideal", "delta", "tau", "out"]);
+        assert_eq!(f.detail().code, 769);
+        assert_eq!(f.detail().set, 0);
+        text_is(&f.detail().field, "tau");
+        let f = fault_of(&Error::NoConvergence { reason: "r" }, &[]);
+        assert_eq!(f.detail().code, 3);
+        text_is(&f.detail().field, "");
+        text_is(&f.detail().reason, "r");
+        assert_eq!(f.detail().set, 0);
+        for (input, expected) in [("1234567890123456789012345678901", 31), ("12345678901234567890123456789012", 31), ("1234567890123456789012345678901234567890", 31), ("123456789012345678901234567890é", 30)] {
+            let f = Fault { field: input, reason: input, ..f };
+            text_is(&f.detail().field, &input[..expected]);
+            text_is(&f.detail().reason, input);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let result = run(|| panic!("test panic"));
+        let mut d = dirty_detail();
+        // SAFETY: d is writable and exclusively borrowed for this call.
+        assert_eq!(unsafe { finish(result, &raw mut d) }, 5);
+        text_is(&d.field, "");
+        text_is(&d.reason, "the library had an internal error");
+    }
+    macro_rules! detail_precision {
+        ($d:tt; $test:ident; $case:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $non:ident) => {
+            fn $case(case: usize, null_detail: bool) -> RmHelmholtzErrorDetail {
+                let ideal = RmHelmholtzIdeal { a1: 0.0, a2: 0.0, c: 1.0, power: ptr::null(), power_len: 0, planck: ptr::null(), planck_len: 0 };
+                let power = RmHelmholtzPowerTerm { n: 1.0, d: 0, t: 1.0, l: 0, gamma: 0.0 };
+                let non = RmHelmholtzNonAnalyticTerm { n: 1.0, a: 3.5, b: 0.9, beta: 0.3, big_a: 0.3, big_b: 0.2, big_c: 30.0, big_d: 600.0 };
+                let res = RmHelmholtzResidual { power: ptr::null(), power_len: 65, gauss: ptr::null(), gauss_len: 0, nonanalytic: ptr::null(), nonanalytic_len: 0 };
+                let marker = derivs_of(Derivs::<$t> { a: 7.0, ..Derivs::zero() });
+                let mut out = marker;
+                let mut d = dirty_detail();
+                let detail = if null_detail { ptr::null_mut() } else { &raw mut d };
+                let (code, field, reason) = match case {
+                    0 => (513, "delta", "must be finite and greater than 0"),
+                    1 => (257, "d", "must be in 1..=64"),
+                    2 => (2, "", "Delta = 0 (delta = 1 and tau = 1): the second derivatives are infinite"),
+                    3 => (1028, "out", "the pointer is null"),
+                    _ => (257, "power", "the array has more than 64 terms"),
+                };
+                macro_rules! invoke { ($d f:ident, $d ($d arg:expr),*) => {{
+                    // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
+                    unsafe { $d f($d ($d arg,)* detail) }
+                }}; }
+                let got = match case {
+                    0 => invoke!($ideal, &raw const ideal, 0.0, 1.0, &raw mut out),
+                    1 => invoke!($power, &raw const power, 1, 1.0, 1.0, &raw mut out),
+                    2 => invoke!($non, &raw const non, 1, 1.0, 1.0, &raw mut out),
+                    3 => invoke!($ideal, &raw const ideal, 1.0, 1.0, ptr::null_mut()),
+                    _ => invoke!($res, &raw const res, 1.0, 1.0, &raw mut out),
+                };
+                assert_eq!(got, code);
+                assert_eq!(out, marker);
+                if null_detail { assert_eq!(d, dirty_detail()); return d; }
+                assert_eq!(d.code, code);
+                assert_eq!((d.set, d.expected, d.found), if case == 4 { (3,64,65) } else { (0,0,0) });
+                assert_eq!((d.index, d.expected_value, d.found_value), (0,0.0,0.0));
+                text_is(&d.field, field);
+                text_is(&d.reason, reason);
+                let saved = d;
+                assert_eq!(invoke!($ideal, &raw const ideal, 1.0, 1.0, &raw mut out), 0);
+                assert_eq!(d, Fault { code: 0, field: "", reason: "", expected: None, found: None }.detail());
+                saved
+            }
+            #[test]
+            fn $test() { for case in 0..5 { $case(case, false); $case(case, true); } }
+        };
+    }
+    detail_precision!($; detail_double; double_case; f64; rm_helmholtz_alpha0; rm_helmholtz_alphar; rm_helmholtz_power_terms; rm_helmholtz_nonanalytic_terms);
+    detail_precision!($; detail_single; single_case; f32; rm_helmholtz_alpha0_f32; rm_helmholtz_alphar_f32; rm_helmholtz_power_terms_f32; rm_helmholtz_nonanalytic_terms_f32);
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        let threads: std::vec::Vec<_> = (0..4).map(|case| std::thread::spawn(move || {
+            assert_eq!(double_case(case, false), single_case(case, false));
+        })).collect();
+        for thread in threads { thread.join().unwrap(); }
+    }
     macro_rules! precision {
         ($d:tt; $test:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $gauss:ident; $non:ident) => {
             #[test]
