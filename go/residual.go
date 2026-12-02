@@ -1,5 +1,7 @@
 package helmholtz
 
+// Explicit T conversions at product/sum boundaries preserve rounding without fused operations.
+
 func checkPoint[T Float](delta, tau T) error {
 	return firstError(checkNonNegative("delta", delta), checkPositive("tau", tau))
 }
@@ -41,7 +43,7 @@ func gaussOne[T Float](term GaussTerm[T], delta, tau T) Derivs[T] {
 	ad := c * T(T(d*dd1)-T(2*eta*de*dd))
 	add := c * T(T(secondPower(term.D, delta)-T(4*eta*d*de*dd1))+T(T(T(4*eta*eta*de*de)-T(2*eta))*dd))
 	f := term.T/tau - T(2*term.Beta*tg)
-	return Derivs[T]{a, ad, a * f, add, ad * f, a * (T(f*f) - term.T/(tau*tau) - 2*term.Beta)}
+	return Derivs[T]{a, ad, a * f, add, ad * f, a * (T(f*f) - term.T/(tau*tau) - T(2*term.Beta))}
 }
 
 // deltaB returns Delta^b and its plain partials, stored in Derivs field order.

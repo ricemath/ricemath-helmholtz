@@ -212,6 +212,10 @@ func TestDoubleExpTermsInputBoundariesAndNonfiniteResults(t *testing.T) {
 			requireFluid(t, errorMatches("InvalidInput:"+field, err))
 		}
 	}
+}
+
+func TestDoubleExpTermsBoundaryInputs(t *testing.T) {
+	good := doubleTerms[float64]()[0]
 	for _, field := range []string{"d", "ld", "gd", "gt"} {
 		v := good
 		switch field {
