@@ -46,7 +46,7 @@ def bisect(grid: list, slope: Callable, c: Callable, eps: float) -> list:
         for pair in itertools.pairwise(points):
             a, b = pair
             sa, sb = slope(a), slope(b)
-            if sa == 0 or sb == 0:
+            if 0 in (sa, sb):
                 roots.append(a if sa == 0 else b)
                 break
             if (sa < 0) == (sb < 0):
@@ -97,7 +97,7 @@ def measured(fl: dict, t: MPNumber, dtype: type) -> list:
         return c(1) + c(2) * d * r[1] + d * d * r[3]
 
     grid = [c(fl["rho_max"]) * np.exp(c(-40 * math.log(2)) * c(i / 512)) for i in range(513)]
-    return bisect(grid, slope, c, np.finfo(dtype).eps)
+    return bisect(grid, slope, c, float(np.finfo(dtype).eps))
 
 
 def route_x(fl: dict, row: list) -> float:
