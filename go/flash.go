@@ -27,6 +27,7 @@ type (
 	}
 )
 
+// Phase labels for stable flash results.
 const (
 	FlashPhaseLiquid        FlashPhase = iota // FlashPhaseLiquid labels rho>rhocrit outside the supercritical region.
 	FlashPhaseVapor                           // FlashPhaseVapor labels rho<=rhocrit outside the supercritical region.
@@ -41,6 +42,7 @@ func (p FlashPhase) String() string {
 	return [...]string{"Liquid", "Vapor", "Supercritical"}[p]
 }
 
+// Density flash variant tags.
 const (
 	DensityFlashSingle   DensityFlashKind = iota // DensityFlashSingle identifies a homogeneous state.
 	DensityFlashTwoPhase                         // DensityFlashTwoPhase identifies a split with 0<quality<1.
