@@ -242,4 +242,3 @@ pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2]
     check_positive("t", t)?;
     Ok([spinodal(fluid, t, true)?, spinodal(fluid, t, false)?])
 }
-
