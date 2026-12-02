@@ -79,14 +79,6 @@ func FlashPt[T Float](fluid *Fluid[T], p, t T) (PtFlash[T], error) {
 	return PtFlash[T]{phase, rho, s}, e
 }
 
-func flashProperty[T Float](f *Fluid[T], t, rho T, entropy bool) (T, error) {
-	s, e := NewState(f, t, rho)
-	if entropy {
-		return s.S, e
-	}
-	return s.H, e
-}
-
 func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
 	if p >= f.PCrit || lo >= f.TCrit {
 		return nil
@@ -108,10 +100,11 @@ func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
 	return nil
 }
 
-func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, entropy bool) (*PxFlash[T], error) {
+func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, property func(State[T]) T) (*PxFlash[T], error) {
 	var e error
-	l := evaluateNext(&e, func() (T, error) { return flashProperty(f, s.T, s.RhoL, entropy) })
-	v := evaluateNext(&e, func() (T, error) { return flashProperty(f, s.T, s.RhoV, entropy) })
+	sl := evaluateNext(&e, func() (State[T], error) { return NewState(f, s.T, s.RhoL) })
+	sv := evaluateNext(&e, func() (State[T], error) { return NewState(f, s.T, s.RhoV) })
+	l, v := property(sl), property(sv)
 	span := v - l
 	tol := T(T(1024*epsilon[T]()) * T(abs(l)+abs(v)))
 	if e != nil || span <= 0 || target < l-tol || target > v+tol {
@@ -123,24 +116,20 @@ func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, entropy boo
 
 // FlashPh solves h(t,rho(p,t))=h or the coexistence lever rule, p in Pa, h in J/mol, bracket in K. Errors: InvalidInputError for fluid,p,h,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPh[T Float](fluid *Fluid[T], p, h, tLo, tHi T) (PxFlash[T], error) {
-	return flashPx(fluid, p, h, tLo, tHi, false)
+	return flashPx(fluid, p, h, tLo, tHi, "h", func(s State[T]) T { return s.H })
 }
 
 // FlashPs solves s(t,rho(p,t))=s or the coexistence lever rule, p in Pa, s in J/(mol K), bracket in K. Errors: InvalidInputError for fluid,p,s,t_lo,t_hi; NoValueError for no bracket; NoConvergenceError after 200 steps; helper errors propagate.
 func FlashPs[T Float](fluid *Fluid[T], p, s, tLo, tHi T) (PxFlash[T], error) {
-	return flashPx(fluid, p, s, tLo, tHi, true)
+	return flashPx(fluid, p, s, tLo, tHi, "s", func(s State[T]) T { return s.S })
 }
 
-func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, entropy bool) (PxFlash[T], error) {
-	name := "h"
-	if entropy {
-		name = "s"
-	}
+func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, name string, property func(State[T]) T) (PxFlash[T], error) {
 	if e := firstError(f.Check(), checkPositive("p", p), checkFinite(name, target), checkPositive("t_lo", lo), checkFinite("t_hi", hi), checkRule("t_hi", hi > lo, "must be above t_lo")); e != nil {
 		return PxFlash[T]{}, e
 	}
 	if s := flashCoexistence(f, p, lo, hi); s != nil {
-		r, e := flashMixture(f, s, target, entropy)
+		r, e := flashMixture(f, s, target, property)
 		if e != nil {
 			return PxFlash[T]{}, e
 		}
@@ -149,17 +138,15 @@ func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, entropy bool) (PxFlash[T
 		}
 	}
 	evaluate := func(t T) (T, T, error) {
-		var e error
-		rho := evaluateNext(&e, func() (T, error) { return DensityPt(f, p, t, PhaseStable) })
-		v := evaluateNext(&e, func() (T, error) { return flashProperty(f, t, rho, entropy) })
-		return v - target, rho, e
+		r, e := FlashPt(f, p, t)
+		return property(r.State) - target, r.Rho, e
 	}
 	t, rho, e := temperatureRoot(lo, hi, evaluate, "no temperature sign change", true)
 	return PxFlash[T]{T: t, Rho: rho}, e
 }
 
-func checkQuality[T Float](q T) error {
-	return checkRule("quality", isFinite(q) && q >= 0 && q <= 1, "must be finite and between 0 and 1 inclusive")
+func qualityInputs[T Float](f *Fluid[T], name string, x, q T) error {
+	return firstError(f.Check(), checkPositive(name, x), checkRule("quality", isFinite(q) && q >= 0 && q <= 1, "must be finite and between 0 and 1 inclusive"))
 }
 
 func qualityState[T Float](f *Fluid[T], t, p, q, rl, rv T) (QualityFlash[T], error) {
@@ -171,29 +158,17 @@ func qualityState[T Float](f *Fluid[T], t, p, q, rl, rv T) (QualityFlash[T], err
 
 // FlashTq applies the volume and energy lever rules at saturation, t in K, quality in [0,1], starts in mol/m^3. Errors: InvalidInputError for fluid,t,quality in order, then saturation and state errors.
 func FlashTq[T Float](fluid *Fluid[T], t, quality, rhoL0, vaporStart T) (QualityFlash[T], error) {
-	return flashQuality(fluid, t, quality, "t", func() (QualityFlash[T], error) {
-		s, e := SaturationT(fluid, t, rhoL0, vaporStart)
-		if e != nil {
-			return QualityFlash[T]{}, e
-		}
-		return qualityState(fluid, t, s.P, quality, s.RhoL, s.RhoV)
-	})
+	e := qualityInputs(fluid, "t", t, quality)
+	s := evaluateNext(&e, func() (Saturation[T], error) { return SaturationT(fluid, t, rhoL0, vaporStart) })
+	r := evaluateNext(&e, func() (QualityFlash[T], error) { return qualityState(fluid, t, s.P, quality, s.RhoL, s.RhoV) })
+	return r, e
 }
 
 // FlashPq applies 1/rho=(1-q)/rhoL+q/rhoV and energy lever rules; p in Pa, t0 in K, starts in mol/m^3. Errors: invalid fluid/p/quality, then saturation/state errors.
 func FlashPq[T Float](fluid *Fluid[T], p, quality, t0, rhoL0, vaporStart T) (QualityFlash[T], error) {
-	return flashQuality(fluid, p, quality, "p", func() (QualityFlash[T], error) {
-		s, e := NewSaturationP(fluid, p, t0, rhoL0, vaporStart)
-		if e != nil {
-			return QualityFlash[T]{}, e
-		}
-		return qualityState(fluid, s.T, p, quality, s.RhoL, s.RhoV)
-	})
-}
-
-func flashQuality[T Float](f *Fluid[T], x, q T, name string, fn func() (QualityFlash[T], error)) (QualityFlash[T], error) {
-	e := firstError(f.Check(), checkPositive(name, x), checkQuality(q))
-	r := evaluateNext(&e, fn)
+	e := qualityInputs(fluid, "p", p, quality)
+	s := evaluateNext(&e, func() (SaturationP[T], error) { return NewSaturationP(fluid, p, t0, rhoL0, vaporStart) })
+	r := evaluateNext(&e, func() (QualityFlash[T], error) { return qualityState(fluid, s.T, p, quality, s.RhoL, s.RhoV) })
 	return r, e
 }
 
