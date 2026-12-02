@@ -1,8 +1,7 @@
 package helmholtz
 
 // Derivs holds dimensionless alpha and its plain delta/tau partial derivatives.
-// Fields are alpha, alpha_delta, alpha_tau, alpha_delta_delta,
-// alpha_delta_tau, alpha_tau_tau; arithmetic propagates NaN and overflow.
+// Fields follow alpha, delta, tau, delta-delta, delta-tau, tau-tau; NaN propagates.
 type Derivs[T Float] struct{ A, AD, AT, ADd, ADt, ATt T }
 
 // DerivsZero returns six dimensionless zero derivatives without validation.
@@ -40,8 +39,7 @@ type Ideal[T Float] struct {
 	Planck    []PlanckEinstein[T]
 }
 
-// Check validates finite ideal coefficients, then positive Theta, in field order.
-// It returns InvalidInputError naming the first invalid dimensionless field.
+// Check returns InvalidInputError for the first nonfinite coefficient or nonpositive Theta.
 func (i Ideal[T]) Check() error {
 	if err := firstError(checkFinite("a1", i.A1), checkFinite("a2", i.A2), checkFinite("c", i.C)); err != nil {
 		return err
@@ -84,7 +82,7 @@ type GaussTerm[T Float] struct {
 type NonAnalyticTerm[T Float] struct{ N, A, B, Beta, BigA, BigB, BigC, BigD T }
 
 // Residual represents the dimensionless sum (Power+Gauss)+Nonanalytic.
-// Check reports invalid coefficient fields in that order.
+
 type Residual[T Float] struct {
 	Power       []PowerTerm[T]
 	Gauss       []GaussTerm[T]
@@ -96,10 +94,8 @@ func checkPowerTerms[T Float](terms []PowerTerm[T]) error {
 		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkRule("l", v.L <= 64, "must be at most 64")); err != nil {
 			return err
 		}
-		if v.L > 0 {
-			if err := checkPositive("gamma", v.Gamma); err != nil {
-				return err
-			}
+		if err := checkRule("gamma", v.L == 0 || isFinite(v.Gamma) && v.Gamma > 0, "must be finite and greater than 0"); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -123,8 +119,7 @@ func checkNonanalyticTerms[T Float](terms []NonAnalyticTerm[T]) error {
 	return nil
 }
 
-// Check validates the dimensionless residual terms in slice and field order.
-// InvalidInputError names the first invalid field; L=0 leaves Gamma unchecked.
+// Check returns InvalidInputError for the first invalid dimensionless field; L=0 ignores Gamma.
 func (r Residual[T]) Check() error {
 	return firstError(checkPowerTerms(r.Power), checkGaussTerms(r.Gauss), checkNonanalyticTerms(r.Nonanalytic))
 }
@@ -138,8 +133,8 @@ type Fluid[T Float] struct {
 	Residual                                                  Residual[T]
 }
 
-// Check requires positive finite constants and RhoMax>RhoCrit, then checks
-// Ideal and Residual. InvalidInputError names the first invalid field in SI units.
+// Check requires positive finite SI constants and RhoMax>RhoCrit, then valid Ideal/Residual.
+// InvalidInputError names the first invalid field.
 func (f Fluid[T]) Check() error {
 	if err := firstError(checkPositive("t_red", f.TRed), checkPositive("rho_red", f.RhoRed), checkPositive("r", f.R), checkPositive("molar_mass", f.MolarMass), checkPositive("t_crit", f.TCrit), checkPositive("p_crit", f.PCrit), checkPositive("rho_crit", f.RhoCrit), checkPositive("rho_max", f.RhoMax), checkRule("rho_max", f.RhoMax > f.RhoCrit, "must be greater than rho_crit")); err != nil {
 		return err

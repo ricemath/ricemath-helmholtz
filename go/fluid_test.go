@@ -49,22 +49,18 @@ func TestFluidChecksNameTheField(t *testing.T) {
 	f := validFluid[float64]()
 	f.Residual.Power[0].Gamma = math.NaN()
 	f.Residual.Power[0].D = 64
-	if err := f.Check(); err != nil {
-		t.Fatal(err)
-	}
+	requireFluid(t, f.Check() == nil)
 }
 
 func TestDerivsPlusAndArray(t *testing.T) {
 	// Given derivatives, when added and converted, then all six fields retain their order.
 	d := Derivs[float64]{1, 2, 3, 4, 5, 6}
 	requireFluid(t, !(d.Plus(DerivsZero[float64]()).Plus(d).ToArray() != [6]float64{2, 4, 6, 8, 10, 12}))
-	if _, err := d.finite(); err != nil {
-		t.Fatal(err)
-	}
+	_, err := d.finite()
+	requireFluid(t, err == nil)
 	d.ATt = math.NaN()
-	if _, err := d.finite(); !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
-	}
+	_, err = d.finite()
+	requireFluid(t, errors.Is(err, ErrNoValue))
 }
 
 func TestPhaseAndAncillaryTerm(t *testing.T) {
@@ -88,14 +84,7 @@ func TestFloatHelpers(t *testing.T) {
 // exerciseSinhCosh is a test-only composition of the float helpers, using the Rust formula.
 func exerciseSinhCosh[T Float](s, c []PlanckEinstein[T], tau T) (Derivs[T], error) {
 	d := DerivsZero[T]()
-	for _, terms := range [][]PlanckEinstein[T]{s, c} {
-		for _, term := range terms {
-			if err := firstError(checkFinite("v", term.V), checkPositive("theta", term.Theta)); err != nil {
-				return d, err
-			}
-		}
-	}
-	if err := checkPositive("tau", tau); err != nil {
+	if err := firstError((Ideal[T]{Planck: s}).Check(), (Ideal[T]{Planck: c}).Check(), checkPositive("tau", tau)); err != nil {
 		return d, err
 	}
 	ln2 := fromF64[T](math.Ln2)
@@ -106,19 +95,19 @@ func exerciseSinhCosh[T Float](s, c []PlanckEinstein[T], tau T) (Derivs[T], erro
 			q := exp(-twice)
 			m := exp_m1(-twice)
 			p := 1 + q
+			l, slope, curvature, sign := ln_1p(q), -m/p, 4*q/(p*p), T(-1)
 			if kind == 0 {
-				l := ln_1p(-q)
+				l = ln_1p(-q)
 				if twice <= ln2 {
 					l = ln(-m)
 				}
-				d.A = T(term.V*(x+l-ln2)) + d.A
-				d.AT = T(term.V*term.Theta*(p/-m)) + d.AT
-				d.ATt -= T(term.V * term.Theta * term.Theta * (4 * q / (m * m)))
-			} else {
-				d.A -= T(term.V * (x + ln_1p(q) - ln2))
-				d.AT -= T(term.V * term.Theta * (-m / p))
-				d.ATt -= T(term.V * term.Theta * term.Theta * (4 * q / (p * p)))
+				slope = p / -m
+				curvature = 4 * q / (m * m)
+				sign = 1
 			}
+			d.A = T(sign*term.V*(x+l-ln2)) + d.A
+			d.AT = T(sign*term.V*term.Theta*slope) + d.AT
+			d.ATt -= T(term.V * term.Theta * term.Theta * curvature)
 		}
 	}
 	return d.finite()
@@ -133,17 +122,12 @@ func sinhTerms[T Float](code string) ([]PlanckEinstein[T], []PlanckEinstein[T]) 
 	for _, p := range pairs {
 		terms = append(terms, PlanckEinstein[T]{fromF64[T](p[0]), fromF64[T](p[1])})
 	}
-	switch code {
-	case "3":
-		terms[0].V = fromF64[T](math.NaN())
-	case "4":
-		terms[0].Theta = 0
-	case "5":
-		terms[2].V = fromF64[T](math.Inf(1))
-	case "6":
-		terms[2].Theta = -1
-	case "7":
-		terms[0].Theta = 40
+	if index, ok := map[string]int{"3": 0, "4": 0, "5": 2, "6": 2, "7": 0}[code]; ok {
+		if code == "3" || code == "5" {
+			terms[index].V = fromF64[T](map[string]float64{"3": math.NaN(), "5": math.Inf(1)}[code])
+		} else {
+			terms[index].Theta = fromF64[T](map[string]float64{"4": 0, "6": -1, "7": 40}[code])
+		}
 	}
 	return terms[:2], terms[2:]
 }

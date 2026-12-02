@@ -5,3 +5,4 @@ Keep source data and protected files unchanged; record verification and any limi
 - 2026-12-02T17:47:41Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-dacb1c7f2a9d466885bc5195c1ee476e.md, go/fluid_test.go.
 Read the Rust checks and Go fixture interfaces; wrote tests first, then the helper/type implementation. Sinh/cosh remains a test-only composition for replaying the specified fixtures.
 The initial tests failed on missing types as intended. Implementation is written; focused race tests, strict Go lint, and the gate are running. Next tighten formatting and the 400-line budget.
+Both precision replays passed (30 values and 6 errors each), and all focused race tests passed. Adjusted lint formatting and assignment style; using a writable temporary lint cache because the default cache is read-only.
