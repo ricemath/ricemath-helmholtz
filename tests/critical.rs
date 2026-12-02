@@ -31,7 +31,7 @@ fn replay<T: Float>(text: &str) {
                 (got - n(8)).abs() <= bound,
                 "{line}: got {got}, bound {bound}"
             );
-            assert!((n(11) - n(8)).abs() <= 1e-9 * n(9));
+            assert!((n(11) - n(8)).abs() <= 1e-9 * n(9), "route X: {line}");
         } else {
             errors += 1;
             match result {
@@ -80,7 +80,16 @@ fn thermodynamic_identities() {
             let t = ratio * c.t;
             let [v, l] = spinodal_densities(&f, t).unwrap();
             assert!(v < l && slope(&f, t, v).abs() < 1e-12 && slope(&f, t, l).abs() < 1e-12);
-            let sat = saturation_t(&f, t, 2.1 * f.rho_crit, 0.01 * f.rho_crit).unwrap();
+        }
+        for row in common::rows::<f64>().into_iter().filter(|row| {
+            row.function == "saturation_t"
+                && row.error.is_none()
+                && index(row.args[0]) == index(code)
+                && index(row.args[4]) == 0
+        }) {
+            let a = row.args;
+            let sat = saturation_t(&f, a[1], a[2], a[3]).unwrap();
+            let [v, l] = spinodal_densities(&f, a[1]).unwrap();
             assert!(sat.rho_v < v && l < sat.rho_l);
         }
     }
