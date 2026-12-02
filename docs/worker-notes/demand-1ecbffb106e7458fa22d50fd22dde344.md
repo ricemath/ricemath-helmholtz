@@ -7,3 +7,4 @@ Implemented checked sinh-first summation with q/expm1 formulas and the required 
 First gate reached clippy and found one missing test-statement semicolon; corrected it. Spec and fixture checks passed. Running the complete gate again.
 Second gate passed specs, rustdoc structure, clippy, fixture integrity, and all lint checks; cargo test compilation is in progress. Focused replay already passed with 30 values and six errors per precision.
 Default-feature Rust tests and doctests passed, and the validation report matches committed measurements. The gate is now checking no_std tests and builds; no further source changes are needed.
+Finished: full tools/gate.sh exited successfully with GATE GREEN, including no_std tests, warnings-as-errors documentation, and the microcontroller build. Generated data, focused tests, spec, and implementation are complete; existing validation measurements remain unchanged.
