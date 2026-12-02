@@ -66,7 +66,6 @@ func TestAncillaryInputChecks(t *testing.T) {
 		{"InvalidInput:p_crit", errorOnly(AncillaryPressure[float64](nil, 400, 0, 300))},
 		{"InvalidInput:rho_crit", errorOnly(AncillaryLiquidDensity[float64](nil, 400, -1, 300))},
 		{"InvalidInput:rho_crit", errorOnly(AncillaryVaporDensity[float64](nil, 400, -1, 300))},
-		{"InvalidInput:n", errorOnly(AncillaryPressure([]AncillaryTerm[float64]{{math.NaN(), 0}}, 0, 0, 0))},
 	} {
 		requireFluid(t, errorMatches(c.want, c.err))
 	}

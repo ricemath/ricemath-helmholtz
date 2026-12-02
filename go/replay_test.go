@@ -25,11 +25,7 @@ func index(v float64) int {
 }
 
 func exponent(v float64) uint32 {
-	n := index(v)
-	if n < 0 || n > math.MaxUint32 {
-		panic("bad exponent")
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(strconv.Itoa(index(v)), 10, 32)))
 }
 
 func phase(code float64) Phase {
@@ -44,9 +40,8 @@ func fileOf[T Float]() string {
 	return map[bool]string{true: "values_f32.tsv", false: "values.tsv"}[is32[T]()]
 }
 
-func readTable(path string) *fixture.Table { return must(fixture.Read(path)) }
 func field(kind string, code float64, name string) [][]float64 {
-	for _, r := range readTable("../tests/fixtures/cases.tsv").Rows {
+	for _, r := range must(fixture.Read("../tests/fixtures/cases.tsv")).Rows {
 		if r[0] != kind || index(number(r[1])) != index(code) || r[2] != name {
 			continue
 		}
@@ -123,14 +118,13 @@ func errorMatches(want string, err error) bool {
 	return errors.Is(err, ErrNoValue) || errors.Is(err, ErrNoConvergence)
 }
 
-// replay checks O: k*eps*scale; X adds |x-o|; P allows 2*max(adjacent bounds).
-// Errors match kind and argument name; zero scale requires exact equality. All failures are reported together.
+// replay checks O: k*eps*scale; X adds |x-o|; P allows 2*max(adjacent bounds); errors match kind/name, zero scale is exact.
 func replay[T Float](t interface{ Errorf(string, ...any) }, name string, f func([]T) (T, error)) replayReport {
 	return replayFile(t, "../tests/fixtures/"+fileOf[T](), name, f)
 }
 
 func replayFile[T Float](t interface{ Errorf(string, ...any) }, path, name string, f func([]T) (T, error)) replayReport {
-	table := readTable(path)
+	table := must(fixture.Read(path))
 	report := replayReport{}
 	var failures []string
 	last := map[string][2]float64{}
@@ -161,7 +155,8 @@ func replayFile[T Float](t interface{ Errorf(string, ...any) }, path, name strin
 			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
 			continue
 		}
-		bound, valueFailures := replayValue[T](r, float64(value), at, &report)
+		y := float64(value)
+		bound, valueFailures := replayValue[T](r, y, at, &report)
 		failures = append(failures, valueFailures...)
 		if r[13] != "-" {
 			if prev, ok := last[r[14]]; ok {
