@@ -3,12 +3,14 @@ package helmholtz
 func checkPoint[T Float](delta, tau T) error {
 	return firstError(checkNonNegative("delta", delta), checkPositive("tau", tau))
 }
+
 func secondPower[T Float](d uint32, delta T) T {
 	if d >= 2 {
 		return T(d) * T(d-1) * powi(delta, d-2)
 	}
 	return 0
 }
+
 func powerOne[T Float](term PowerTerm[T], delta, tau T) Derivs[T] {
 	var g, h T
 	e := T(1)
@@ -28,6 +30,7 @@ func powerOne[T Float](term PowerTerm[T], delta, tau T) Derivs[T] {
 	add := c * T(secondPower(term.D, delta)+T(dd1*h*(g-shift)))
 	return Derivs[T]{a, ad, term.T * a / tau, add, term.T * ad / tau, term.T * (term.T - 1) * a / (tau * tau)}
 }
+
 func gaussOne[T Float](term GaussTerm[T], delta, tau T) Derivs[T] {
 	de, tg := delta-term.Epsilon, tau-term.Gamma
 	eta := term.Eta
@@ -68,6 +71,7 @@ func deltaB[T Float](term NonAnalyticTerm[T], delta, tau T) (Derivs[T], error) {
 		ADt: T(-(bigA * b * (2 / beta) * db1 * dm * ue1m1)) - T(2*theta*b*bm1*db2*dld),
 	}, nil
 }
+
 func nonanalyticOne[T Float](term NonAnalyticTerm[T], delta, tau T) (Derivs[T], error) {
 	x, err := deltaB(term, delta, tau)
 	if err != nil {

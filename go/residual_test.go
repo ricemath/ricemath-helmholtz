@@ -52,6 +52,7 @@ func TestAlpharIsTheSumOfTheKinds(t *testing.T) {
 		}
 	}
 }
+
 func TestAlpharLimitsAndDifferences(t *testing.T) {
 	res := fluidData[float64](2).Residual
 	requireFluid(t, math.Float64bits(must(Alphar(&res, 0, 1.3)).A) == 0)
@@ -66,6 +67,7 @@ func TestAlpharLimitsAndDifferences(t *testing.T) {
 		}
 	}
 }
+
 func TestPowerTermsInputChecksAndNonanalyticTermsCriticalPoint(t *testing.T) {
 	bad := []PowerTerm[float64]{{1, 1, 1, 1, -1}}
 	_, err := PowerTerms(bad, 1, 1)
@@ -89,6 +91,7 @@ func TestPowerTermsInputChecksAndNonanalyticTermsCriticalPoint(t *testing.T) {
 func doubleTerms[T Float]() []DoubleExpTerm[T] {
 	return []DoubleExpTerm[T]{{T(0.75), 1, T(-0.5), 1, T(0.5), 1, T(0.25)}, {T(-0.25), 2, T(1.25), 2, T(0.25), 3, T(0.5)}}
 }
+
 func doubleRow[T Float](r []string) (Derivs[T], error) {
 	ts := doubleTerms[T]()
 	switch r[2] {
@@ -161,9 +164,11 @@ func supplementReplay[T Float](t *testing.T, name string, rows, errs int, call f
 	t.Logf("%s: %+v", name, report)
 	requireFluid(t, report.Rows == rows && report.ErrorRows == errs && report.XRows == rows-errs)
 }
+
 func TestDoubleExpTermsReplayF64(t *testing.T) {
 	supplementReplay[float64](t, "double_exp", 78, 6, doubleRow[float64])
 }
+
 func TestDoubleExpTermsReplayF32(t *testing.T) {
 	supplementReplay[float32](t, "double_exp", 78, 6, doubleRow[float32])
 }
@@ -187,6 +192,7 @@ func TestDoubleExpTermsLimitingPowerSumAndEmpty(t *testing.T) {
 		requireFluid(t, must(DoubleExpTerms[float64](nil, dl, tau)) == DerivsZero[float64]())
 	}
 }
+
 func TestDoubleExpTermsInputBoundariesAndNonfiniteResults(t *testing.T) {
 	good := doubleTerms[float64]()[0]
 	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {

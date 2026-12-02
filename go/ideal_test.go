@@ -39,6 +39,7 @@ func planckLimits[T Float](t *testing.T, v, theta, big, small, tolerance T) {
 	want := v * ln(theta*small)
 	requireFluid(t, abs(near.A-want) <= tolerance*(1+abs(want)))
 }
+
 func TestAlpha0PlanckEinsteinLimits(t *testing.T) {
 	planckLimits[float64](t, 1, 1, 2000, 1e-12, 1e-12)
 	planckLimits[float32](t, 2, 0.5, 400, 1e-5, 1e-4)
@@ -90,13 +91,16 @@ func sinhRow[T Float](r []string) (Derivs[T], error) {
 	}
 	return SinhCoshTerms(s, c, T(number(r[3])))
 }
+
 func TestSinhCoshTermsReplayF64(t *testing.T) {
 	supplementReplay[float64](t, "sinh_cosh", 36, 6, sinhRow[float64])
 }
+
 func TestSinhCoshTermsReplayF32(t *testing.T) {
 	supplementReplay[float32](t, "sinh_cosh", 36, 6, sinhRow[float32])
 }
-func sinhProperties[T Float](t *testing.T) {
+
+func sinhCoshProperties[T Float](t *testing.T) {
 	requireFluid(t, must(SinhCoshTerms[T](nil, nil, 1)) == DerivsZero[T]())
 	term := []PlanckEinstein[T]{{2, 1}}
 	for _, v := range []float64{1e-6, 0.1, 0.3} {
@@ -121,7 +125,8 @@ func sinhProperties[T Float](t *testing.T) {
 		requireFluid(t, errorMatches("InvalidInput:tau", err))
 	}
 }
+
 func TestSinhCoshTermsIdentitiesLimitsAndInputs(t *testing.T) {
-	sinhProperties[float64](t)
-	sinhProperties[float32](t)
+	sinhCoshProperties[float64](t)
+	sinhCoshProperties[float32](t)
 }
