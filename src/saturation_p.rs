@@ -44,9 +44,10 @@
 //! 100 steps: Error::NoConvergence
 //! ```
 
+use crate::ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density};
 use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
-use crate::fluid::Fluid;
+use crate::fluid::{AncillaryTerm, Fluid};
 use crate::residual::alphar;
 
 /// Saturation solution of `p_l = p_v = p` and `K_l = K_v`, where
@@ -232,6 +233,110 @@ pub fn saturation_p<T: Float>(
     Err(Error::NoConvergence {
         reason: "saturation pressure iteration exhausted",
     })
+}
+
+/// Invert an increasing ancillary pressure fit by bisection on its log pressure ratio.
+///
+/// # Usage
+///
+/// Supply an increasing fit on `[t_min, t_crit]` (K, Pa); stop at width `4 eps t`.
+///
+/// # Errors
+///
+/// Checks terms and critical constants as [`ancillary_pressure`], then finite
+/// `0 < t_min < t_crit` and `0 < p < p_crit`. Invalid inputs name their argument.
+/// Returns [`Error::NoValue`] below the bracket; [`Error::NoConvergence`] after 200 halvings.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, ancillary_pressure};
+/// use ricemath_helmholtz::saturation_p::ancillary_temperature;
+/// let terms = [AncillaryTerm { n: -4.0_f64, t: 1.0 }];
+/// let p = ancillary_pressure(&terms, 400.0, 1e6, 300.0).unwrap();
+/// let t = ancillary_temperature(&terms, 400.0, 1e6, 200.0, p).unwrap();
+/// assert!((t - 300.0).abs() < 1e-10);
+/// ```
+///
+/// # See also
+///
+/// [`saturation_p_from_ancillary`] uses the fit as an equilibrium solver start.
+pub fn ancillary_temperature<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    p_crit: T,
+    t_min: T,
+    p: T,
+) -> Result<T, Error> {
+    ancillary_pressure(terms, t_crit, p_crit, t_crit)?;
+    check_positive("t_min", t_min)?;
+    check_rule("t_min", t_min < t_crit, "must be below t_crit")?;
+    check_positive("p", p)?;
+    check_rule("p", p < p_crit, "must be below p_crit")?;
+    let lower = ancillary_pressure(terms, t_crit, p_crit, t_min)?;
+    if p < lower {
+        return Err(Error::NoValue {
+            reason: "pressure below ancillary bracket",
+        });
+    }
+    if p == lower {
+        return Ok(t_min);
+    }
+    let (mut lo, mut hi) = (t_min, t_crit);
+    for _ in 0..200 {
+        let t = lo + (hi - lo) / T::TWO;
+        let residual = (ancillary_pressure(terms, t_crit, p_crit, t)? / p).ln();
+        if residual == T::ZERO || hi - lo <= T::from_f64(4.0) * T::EPSILON * t {
+            return Ok(t);
+        }
+        if residual < T::ZERO {
+            lo = t;
+        } else {
+            hi = t;
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "ancillary temperature bisection exhausted",
+    })
+}
+
+/// Solve saturation at pressure using three caller ancillary fits for starts.
+///
+/// # Usage
+///
+/// Fits supply molar SI starts close enough for [`saturation_p`] to converge.
+///
+/// # Errors
+///
+/// Propagates errors from [`ancillary_temperature`], the density fits and
+/// [`saturation_p`], in that order. See those functions for input rules.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::{AncillaryTerm, Float, Fluid, Error};
+/// use ricemath_helmholtz::saturation_p::{saturation_p_from_ancillary, SaturationP};
+/// fn solve<T: Float>(f: &Fluid<'_, T>, fits: [&[AncillaryTerm<T>]; 3], t_min: T, p: T)
+///     -> Result<SaturationP<T>, Error> {
+///     saturation_p_from_ancillary(f, fits[0], fits[1], fits[2], t_min, p)
+/// }
+/// ```
+///
+/// # See also
+///
+/// [`saturation_p`] accepts explicit starts.
+pub fn saturation_p_from_ancillary<T: Float>(
+    fluid: &Fluid<'_, T>,
+    pressure: &[AncillaryTerm<T>],
+    liquid: &[AncillaryTerm<T>],
+    vapor: &[AncillaryTerm<T>],
+    t_min: T,
+    p: T,
+) -> Result<SaturationP<T>, Error> {
+    let t0 = ancillary_temperature(pressure, fluid.t_crit, fluid.p_crit, t_min, p)?;
+    let rho_l0 = ancillary_liquid_density(liquid, fluid.t_crit, fluid.rho_crit, t0)?;
+    let vapor_start = ancillary_vapor_density(vapor, fluid.t_crit, fluid.rho_crit, t0)?;
+    saturation_p(fluid, p, t0, rho_l0, vapor_start)
 }
 
 #[cfg(test)]
