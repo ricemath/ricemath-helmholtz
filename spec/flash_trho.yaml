@@ -1,0 +1,23 @@
+name: flash_trho
+module: flash
+status: implemented
+row: HELM-FLASH-T-RHO-WITH-TWO-PHASE
+functions: [flash_trho]
+signatures: |
+  pub fn flash_trho<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, rho_l0: T, vapor_start: T) -> Result<DensityFlash<T>, Error>
+summary: "homogeneous or two-phase molar state from temperature and bulk density"
+fixture: ../data/flash_trho.tsv flash_trho
+formula: "At t>=t_crit return state; otherwise solve saturation_t. At rho>=rho_l or rho<=rho_v return state; inside compute quality=(1/rho-1/rho_l)/(1/rho_v-1/rho_l), then flash_tq with solved starts. Outputs: two-phase flag,quality,p,u,h,s; single-phase quality output is zero. Arguments: fluid,t,rho,rho_l0,rho_v0,out."
+range_note: "fluid.check(); finite positive t,rho,rho_l0,rho_v0; rho_v0<rho_l0; propagate saturation, state and quality flash errors"
+citations:
+  - source: "thermodynamic coexistence and lever rule; no external source read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/flash_trho.rs
+  - route: X
+    test: tests/flash_trho.rs
+  - route: P
+    test: tests/flash_trho.rs
+types: [f32, f64]
