@@ -101,7 +101,7 @@ fn replay<T: Float>(text: &str) {
                 );
                 if row[12] != "-" {
                     let x: f64 = row[12].parse().unwrap();
-                    assert!((x - o).abs() <= 1e-5 * scale, "route X: {line}");
+                    assert!((x - o).abs() <= 1e-9 * scale, "route X: {line}");
                 }
             }
             ("NoValue", Err(Error::NoValue { .. })) => {}

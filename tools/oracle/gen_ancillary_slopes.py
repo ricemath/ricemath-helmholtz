@@ -77,13 +77,13 @@ def rows(typ: type) -> list:
                                  (typ(tc), typ(xc), typ(t)), np.exp)
                 units = float(abs(mp.mpf(float(mirror)) - o) / (float(np.finfo(typ).eps) * scale))
                 k = 2 ** math.ceil(math.log2(max(16, 4 * units)))
-                h = float(t) * 1e-5
+                h = float(t) * 1e-6
                 args = (kind, SETS[code])
                 x = value(*args, (float(tc), float(xc), float(t)), np.exp) if not kind else (
                     value(*args, (float(tc), float(xc), float(t) + h), np.exp)
                     - value(*args, (float(tc), float(xc), float(t) - h), np.exp)
                 ) / (2 * h)
-                if t == tc and kind:
+                if (t == tc and kind) or abs(x - float(o)) > 1e-9 * float(scale):
                     x = "-"
                 result.append((name, [code, tc, xc, t], "-", o, scale, k, x))
         for args, error in [([6, 0, 0, 0], "InvalidInput:n"),
