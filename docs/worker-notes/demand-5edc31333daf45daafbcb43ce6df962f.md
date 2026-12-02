@@ -6,3 +6,4 @@ Added comparison step first; strict harness fails on absent example as expected.
 - 2026-12-02T14:48:01Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/worker-notes/demand-5edc31333daf45daafbcb43ce6df962f.md, tools/gate.sh.
 Documented structs, functions, status codes and detail layout; added scoped README, CHANGELOG and PLAN updates. Release build underway; next capture output and run strict C checks.
 Strict C99 analyzer build and static/shared comparison passed. New step measured 0.311 s. Changed pressure digit in docs: step exited 1 with diff; restored captured text. Simulated no-cc PATH: expected SKIPPED and GATE GREEN. Full gate next.
+Full gate found clang-tidy readability errors in the example (combined declarations and missing braces). Split declarations and added braces, keeping the example below 80 lines; rerunning the gate.

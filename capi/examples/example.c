@@ -29,26 +29,39 @@ int main(void) {
     rm_helmholtz_saturation_values sat = {0};
     rm_helmholtz_flash_values flash = {0};
     rm_helmholtz_error_detail detail = {0};
-    double rho = 0, b = 0;
+    double rho = 0;
+    double b = 0;
     int32_t code;
     if (rm_helmholtz_state(&fluid, 202.22665405273438,
-            0.5178604125976562, &state, NULL) != 0) return 1;
+            0.5178604125976562, &state, NULL) != 0) {
+        return 1;
+    }
     printf("state p=%.15g h=%.15g s=%.15g cp=%.15g w=%.15g\n",
         state.p, state.h, state.s, state.cp, state.w);
     if (rm_helmholtz_density_pt(&fluid, 156325.375, 283.1173095703125,
-            RM_HELMHOLTZ_PHASE_VAPOR, &rho, NULL) != 0) return 1;
+            RM_HELMHOLTZ_PHASE_VAPOR, &rho, NULL) != 0) {
+        return 1;
+    }
     printf("density vapor=%.15g\n", rho);
     if (rm_helmholtz_density_pt(&fluid, 156325.375, 283.1173095703125,
-            RM_HELMHOLTZ_PHASE_LIQUID, &rho, NULL) != 0) return 1;
+            RM_HELMHOLTZ_PHASE_LIQUID, &rho, NULL) != 0) {
+        return 1;
+    }
     printf("density liquid=%.15g\n", rho);
     if (rm_helmholtz_saturation_t(&fluid, 202.22665405273438,
-            10859.751953125, 12.384559631347656, &sat, NULL) != 0) return 1;
+            10859.751953125, 12.384559631347656, &sat, NULL) != 0) {
+        return 1;
+    }
     printf("saturation p=%.15g rho_l=%.15g rho_v=%.15g iterations=%" PRIu32 "\n",
         sat.p, sat.rho_l, sat.rho_v, sat.iterations);
     if (rm_helmholtz_flash_pt(&fluid, 260542.28125, 283.1173095703125,
-            &flash, NULL) != 0) return 1;
+            &flash, NULL) != 0) {
+        return 1;
+    }
     printf("flash phase=%" PRId32 " rho=%.15g\n", flash.phase, flash.rho);
-    if (rm_helmholtz_virial_b(&fluid, 200, &b, NULL) != 0) return 1;
+    if (rm_helmholtz_virial_b(&fluid, 200, &b, NULL) != 0) {
+        return 1;
+    }
     printf("virial_b=%.15g\n", b);
     code = rm_helmholtz_state(&fluid, 202.22665405273438, -1, &state, &detail);
     printf("error code=%" PRId32 " kind=%" PRId32 " name=%s position=%" PRId32
