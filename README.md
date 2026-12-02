@@ -99,6 +99,12 @@ Route P tests identities, limits and monotonicity; the report does not count the
 Bounds use `k * eps * scale`, including term magnitudes or propagated solver noise; worst errors are not relative errors or ULPs.
 All measurements use made-up coefficients and establish no real-fluid accuracy; [PLAN.md](PLAN.md) defines the routes and limitations.
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result; fluids are caller data in C structs, also without `std`.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+The C library is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these sources with `read: none`; book and paper locators are `missing`.

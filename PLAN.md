@@ -182,6 +182,7 @@ Key prefix `HELM-`.
 | PT-FLASH | `flash`: `FlashPhase`, `PtFlash`, `flash_pt` | state and density rows |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 16 functions in f64 and f32, fluid and term structs, error details, generated header, C test, no_std static library, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and makes its own test file, so the six rows
 without a dependency run in parallel on disjoint files. Only the seed and the report row edit `src/lib.rs` and
@@ -193,7 +194,7 @@ without a dependency run in parallel on disjoint files. Only the seed and the re
 Fluid coefficient files (each after its source and licence are read: IAPWS-95, CO2, refrigerants); the (p, h)
 and (p, s) flashes and two-phase states; automatic saturation starts and a critical-point solver; GERG-style
 and generalized Planck-Einstein terms; mixtures; transport properties and surface tension; the Python package,
-the C ABI, WebAssembly and calculator pages; units.
+WebAssembly and calculator pages; units.
 
 ## Not measured or not done in the seed
 
