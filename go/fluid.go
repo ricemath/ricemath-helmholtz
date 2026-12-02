@@ -27,12 +27,10 @@ func (d Derivs[T]) finite() (Derivs[T], error) {
 // IdealPower represents dimensionless N*tau^T; N and T must be finite.
 type IdealPower[T Float] struct{ N, T T }
 
-// PlanckEinstein represents dimensionless V*ln(1-exp(-Theta*tau)).
-// V must be finite and Theta finite and positive; Ideal.Check reports invalid inputs.
+// PlanckEinstein is dimensionless V*ln(1-exp(-Theta*tau)); Ideal.Check requires finite V and positive finite Theta.
 type PlanckEinstein[T Float] struct{ V, Theta T }
 
-// Ideal represents ln(delta)+A1+A2*tau+C*ln(tau) plus Power and Planck.
-// All coefficients are dimensionless; Check reports invalid inputs.
+// Ideal is dimensionless ln(delta)+A1+A2*tau+C*ln(tau)+Power+Planck; Check validates inputs.
 type Ideal[T Float] struct {
 	A1, A2, C T
 	Power     []IdealPower[T]
@@ -57,8 +55,7 @@ func (i Ideal[T]) Check() error {
 	return nil
 }
 
-// PowerTerm represents N*delta^D*tau^T, multiplied by exp(-Gamma*delta^L)
-// when L>0. Coefficients are dimensionless; Residual.Check checks their domains.
+// PowerTerm is dimensionless N*delta^D*tau^T (times exp(-Gamma*delta^L) if L>0); Residual.Check validates inputs.
 type PowerTerm[T Float] struct {
 	N     T
 	D     uint32
@@ -67,8 +64,7 @@ type PowerTerm[T Float] struct {
 	Gamma T
 }
 
-// GaussTerm represents N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(tau-Gamma)^2).
-// Coefficients are dimensionless; Residual.Check checks their domains.
+// GaussTerm is dimensionless N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(tau-Gamma)^2); Residual.Check validates inputs.
 type GaussTerm[T Float] struct {
 	N                            T
 	D                            uint32
@@ -90,10 +86,7 @@ type Residual[T Float] struct {
 
 func checkPowerTerms[T Float](terms []PowerTerm[T]) error {
 	for _, v := range terms {
-		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkRule("l", v.L <= 64, "must be at most 64")); err != nil {
-			return err
-		}
-		if err := checkRule("gamma", v.L == 0 || isFinite(v.Gamma) && v.Gamma > 0, "must be finite and greater than 0"); err != nil {
+		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkRule("l", v.L <= 64, "must be at most 64"), checkRule("gamma", v.L == 0 || isFinite(v.Gamma) && v.Gamma > 0, "must be finite and greater than 0")); err != nil {
 			return err
 		}
 	}
@@ -135,14 +128,10 @@ type Fluid[T Float] struct {
 // Check requires positive finite SI constants and RhoMax>RhoCrit, then valid Ideal/Residual.
 // InvalidInputError names the first invalid field.
 func (f Fluid[T]) Check() error {
-	if err := firstError(checkPositive("t_red", f.TRed), checkPositive("rho_red", f.RhoRed), checkPositive("r", f.R), checkPositive("molar_mass", f.MolarMass), checkPositive("t_crit", f.TCrit), checkPositive("p_crit", f.PCrit), checkPositive("rho_crit", f.RhoCrit), checkPositive("rho_max", f.RhoMax), checkRule("rho_max", f.RhoMax > f.RhoCrit, "must be greater than rho_crit")); err != nil {
-		return err
-	}
-	return firstError(f.Ideal.Check(), f.Residual.Check())
+	return firstError(checkPositive("t_red", f.TRed), checkPositive("rho_red", f.RhoRed), checkPositive("r", f.R), checkPositive("molar_mass", f.MolarMass), checkPositive("t_crit", f.TCrit), checkPositive("p_crit", f.PCrit), checkPositive("rho_crit", f.RhoCrit), checkPositive("rho_max", f.RhoMax), checkRule("rho_max", f.RhoMax > f.RhoCrit, "must be greater than rho_crit"), f.Ideal.Check(), f.Residual.Check())
 }
 
-// AncillaryTerm represents dimensionless N*theta^T with theta=1-temperature/TCrit.
-// N must be finite and T finite and positive; consumers validate these inputs.
+// AncillaryTerm is dimensionless N*(1-temperature/TCrit)^T; consumers require finite N and positive finite T.
 type AncillaryTerm[T Float] struct{ N, T T }
 
 // Phase selects a density root; it has no unit and String never returns an error.

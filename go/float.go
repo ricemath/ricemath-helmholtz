@@ -42,9 +42,7 @@ func checkPositive[T Float](name string, v T) error {
 	return checkRule(name, isFinite(v) && v > 0, "must be finite and greater than 0")
 }
 
-func checkFinite[T Float](name string, v T) error {
-	return checkRule(name, isFinite(v), "must be finite")
-}
+func checkFinite[T Float](n string, v T) error { return checkRule(n, isFinite(v), "must be finite") }
 
 func checkNonNegative[T Float](name string, v T) error {
 	return checkRule(name, isFinite(v) && v >= 0, "must be finite and at least 0")
