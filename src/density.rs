@@ -157,18 +157,24 @@ pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> R
     }
 }
 
-const NO_SPINODAL: Error = Error::NoValue { reason: "no spinodal or critical bracket" };
+const NO_SPINODAL: Error = Error::NoValue {
+    reason: "no spinodal or critical bracket",
+};
 
 fn stiffness<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<T, Error> {
     let d = rho / fluid.rho_red;
     let r = alphar(&fluid.residual, d, fluid.t_red / t)?;
     let s = T::ONE + T::TWO * d * r.a_d + d * d * r.a_dd;
-    if s.is_finite() { Ok(s) } else { Err(NO_SPINODAL) }
+    if s.is_finite() {
+        Ok(s)
+    } else {
+        Err(NO_SPINODAL)
+    }
 }
 
 fn grid<T: Float>(fluid: &Fluid<'_, T>, i: u32) -> T {
-    fluid.rho_max * (T::from_f64(-40.0 * core::f64::consts::LN_2)
-        * T::from_f64(f64::from(i) / 512.0)).exp()
+    fluid.rho_max
+        * (T::from_f64(-40.0 * core::f64::consts::LN_2) * T::from_f64(f64::from(i) / 512.0)).exp()
 }
 
 fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Error> {
@@ -177,17 +183,32 @@ fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Erro
     for i in 1..=512 {
         let mut b = grid(fluid, if vapor { 512 - i } else { i });
         let sb = stiffness(fluid, t, b)?;
-        if sa == T::ZERO { return Ok(a); }
-        if sb == T::ZERO { return Ok(b); }
+        if sa == T::ZERO {
+            return Ok(a);
+        }
+        if sb == T::ZERO {
+            return Ok(b);
+        }
         if (sa < T::ZERO) != (sb < T::ZERO) {
             for _ in 0..200 {
                 let mid = a + (b - a) * T::HALF;
-                if (b - a).abs() <= T::from_f64(4.0) * T::EPSILON * mid { return Ok(mid); }
+                if (b - a).abs() <= T::from_f64(4.0) * T::EPSILON * mid {
+                    return Ok(mid);
+                }
                 let sm = stiffness(fluid, t, mid)?;
-                if sm == T::ZERO { return Ok(mid); }
-                if (sm < T::ZERO) == (sa < T::ZERO) { a = mid; sa = sm; } else { b = mid; }
+                if sm == T::ZERO {
+                    return Ok(mid);
+                }
+                if (sm < T::ZERO) == (sa < T::ZERO) {
+                    a = mid;
+                    sa = sm;
+                } else {
+                    b = mid;
+                }
             }
-            return Err(Error::NoConvergence { reason: "bisection exceeded 200 steps" });
+            return Err(Error::NoConvergence {
+                reason: "bisection exceeded 200 steps",
+            });
         }
         a = b;
         sa = sb;
@@ -237,7 +258,9 @@ fn minimum<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<(T, T), Error> {
     let mut best = (0, stiffness(fluid, t, fluid.rho_max)?);
     for i in 1..=512 {
         let s = stiffness(fluid, t, grid(fluid, i))?;
-        if s < best.1 { best = (i, s); }
+        if s < best.1 {
+            best = (i, s);
+        }
     }
     let mut lo = grid(fluid, (best.0 + 1).min(512));
     let mut hi = grid(fluid, best.0.saturating_sub(1));
@@ -247,13 +270,21 @@ fn minimum<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<(T, T), Error> {
     let mut sa = stiffness(fluid, t, a)?;
     let mut sb = stiffness(fluid, t, b)?;
     for _ in 0..200 {
-        if hi - lo <= T::from_f64(4.0) * T::EPSILON * a { break; }
+        if hi - lo <= T::from_f64(4.0) * T::EPSILON * a {
+            break;
+        }
         if sa < sb {
-            hi = b; b = a; sb = sa;
-            a = hi - g * (hi - lo); sa = stiffness(fluid, t, a)?;
+            hi = b;
+            b = a;
+            sb = sa;
+            a = hi - g * (hi - lo);
+            sa = stiffness(fluid, t, a)?;
         } else {
-            lo = a; a = b; sa = sb;
-            b = lo + g * (hi - lo); sb = stiffness(fluid, t, b)?;
+            lo = a;
+            a = b;
+            sa = sb;
+            b = lo + g * (hi - lo);
+            sb = stiffness(fluid, t, b)?;
         }
     }
     Ok(if sa < sb { (a, sa) } else { (b, sb) })
@@ -281,25 +312,53 @@ fn minimum<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<(T, T), Error> {
 /// assert!(point.t >= 200.0 && point.t <= 600.0);
 /// # Ok(()) }
 /// ```
-pub fn critical_point<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<CriticalPoint<T>, Error> {
+pub fn critical_point<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t_lo: T,
+    t_hi: T,
+) -> Result<CriticalPoint<T>, Error> {
     fluid.check()?;
     check_positive("t_lo", t_lo)?;
     check_positive("t_hi", t_hi)?;
-    if t_hi <= t_lo { return Err(Error::InvalidInput { name: "t_hi", reason: "must exceed t_lo" }); }
+    if t_hi <= t_lo {
+        return Err(Error::InvalidInput {
+            name: "t_hi",
+            reason: "must exceed t_lo",
+        });
+    }
     let (mut lo, mut hi) = (t_lo, t_hi);
     let (_, mut sl) = minimum(fluid, lo)?;
     let (_, sh) = minimum(fluid, hi)?;
-    if sl != T::ZERO && sh != T::ZERO && (sl < T::ZERO) == (sh < T::ZERO) { return Err(NO_SPINODAL); }
+    if sl != T::ZERO && sh != T::ZERO && (sl < T::ZERO) == (sh < T::ZERO) {
+        return Err(NO_SPINODAL);
+    }
     for _ in 0..200 {
-        let t = if sl == T::ZERO { lo } else if sh == T::ZERO { hi } else { lo + (hi - lo) * T::HALF };
+        let t = if sl == T::ZERO {
+            lo
+        } else if sh == T::ZERO {
+            hi
+        } else {
+            lo + (hi - lo) * T::HALF
+        };
         let (rho, s) = minimum(fluid, t)?;
         if s == T::ZERO || hi - lo <= T::from_f64(4.0) * T::EPSILON * t {
             let d = rho / fluid.rho_red;
             let r = alphar(&fluid.residual, d, fluid.t_red / t)?;
             let p = rho * fluid.r * t * (T::ONE + d * r.a_d);
-            return if p.is_finite() { Ok(CriticalPoint { t, rho, p }) } else { Err(NO_SPINODAL) };
+            return if p.is_finite() {
+                Ok(CriticalPoint { t, rho, p })
+            } else {
+                Err(NO_SPINODAL)
+            };
         }
-        if (s < T::ZERO) == (sl < T::ZERO) { lo = t; sl = s; } else { hi = t; }
+        if (s < T::ZERO) == (sl < T::ZERO) {
+            lo = t;
+            sl = s;
+        } else {
+            hi = t;
+        }
     }
-    Err(Error::NoConvergence { reason: "bisection exceeded 200 steps" })
+    Err(Error::NoConvergence {
+        reason: "bisection exceeded 200 steps",
+    })
 }

@@ -21,30 +21,47 @@ fn replay<T: Float>(text: &str) {
         if f[7] == "-" {
             let got = result.unwrap().to_f64();
             let eps = T::EPSILON.to_f64();
-            let noise = if f[0] == "critical_point" && index(n(6)) == 1 { eps.sqrt() } else { eps };
+            let noise = if f[0] == "critical_point" && index(n(6)) == 1 {
+                eps.sqrt()
+            } else {
+                eps
+            };
             let bound = n(10) * noise * n(9);
-            assert!((got - n(8)).abs() <= bound, "{line}: got {got}, bound {bound}");
+            assert!(
+                (got - n(8)).abs() <= bound,
+                "{line}: got {got}, bound {bound}"
+            );
             assert!((n(11) - n(8)).abs() <= 1e-9 * n(9));
         } else {
             errors += 1;
             match result {
                 Err(Error::NoValue { .. }) => assert_eq!(f[7], "NoValue"),
-                Err(Error::InvalidInput { name, .. }) => assert_eq!(f[7], format!("InvalidInput:{name}")),
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(f[7], format!("InvalidInput:{name}"))
+                }
                 other => panic!("{line}: {other:?}"),
             }
         }
         rows += 1;
     }
     assert_eq!((rows, errors), (64, 20));
-    assert!(common::replay::<T, _>("density_pt", |a| {
-        let d = fluid_data::<T>(a[0].to_f64());
-        ricemath_helmholtz::density_pt(&d.fluid(), a[1], a[2], common::phase(a[3].to_f64()))
-    }).counts().0 > 0);
+    assert!(
+        common::replay::<T, _>("density_pt", |a| {
+            let d = fluid_data::<T>(a[0].to_f64());
+            ricemath_helmholtz::density_pt(&d.fluid(), a[1], a[2], common::phase(a[3].to_f64()))
+        })
+        .counts()
+        .0 > 0
+    );
 }
 #[test]
-fn replay_f64() { replay::<f64>(include_str!("data/critical.tsv")); }
+fn replay_f64() {
+    replay::<f64>(include_str!("data/critical.tsv"));
+}
 #[test]
-fn replay_f32() { replay::<f32>(include_str!("data/critical_f32.tsv")); }
+fn replay_f32() {
+    replay::<f32>(include_str!("data/critical_f32.tsv"));
+}
 fn slope(f: &Fluid<'_, f64>, t: f64, rho: f64) -> f64 {
     let d = rho / f.rho_red;
     let r = alphar(&f.residual, d, f.t_red / t).unwrap();
