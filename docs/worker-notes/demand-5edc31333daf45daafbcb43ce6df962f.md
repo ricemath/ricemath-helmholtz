@@ -7,3 +7,4 @@ Added comparison step first; strict harness fails on absent example as expected.
 Documented structs, functions, status codes and detail layout; added scoped README, CHANGELOG and PLAN updates. Release build underway; next capture output and run strict C checks.
 Strict C99 analyzer build and static/shared comparison passed. New step measured 0.311 s. Changed pressure digit in docs: step exited 1 with diff; restored captured text. Simulated no-cc PATH: expected SKIPPED and GATE GREEN. Full gate next.
 Full gate found clang-tidy readability errors in the example (combined declarations and missing braces). Split declarations and added braces, keeping the example below 80 lines; rerunning the gate.
+C lint v1 now passes, including clang-tidy and cppcheck; workspace Rust tests and C API replay/thread tests pass. Full gate continues through report and no_std checks; diff against dependency head is confined to six task paths plus required notes, below 400 added lines.
