@@ -37,7 +37,7 @@ replace github.com/ricemath/ricemath-helmholtz-rust/go => /path/to/ricemath-helm
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-helmholtz-rust/go"
+import helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
 ```
 
 Supply coefficients in `Fluid[float64]` or `Fluid[float32]`, including its `Ideal`
