@@ -43,6 +43,13 @@ fn replay<T: Float>(text: &str) {
 fn reference_rows() {
     replay::<f64>(include_str!("data/flash_quality.tsv"));
     replay::<f32>(include_str!("data/flash_quality_f32.tsv"));
+    let counts = common::replay::<f64, _>("saturation_t", |a| {
+        let data = common::fluid_data::<f64>(a[0]);
+        let r = ricemath_helmholtz::saturation::saturation_t(&data.fluid(), a[1], a[2], a[3])?;
+        Ok([r.p, r.rho_l, r.rho_v][common::index(a[4])])
+    })
+    .counts();
+    assert!(counts.0 > 0 && counts.1 > 0);
 }
 
 fn round_trips<T: Float>() {
@@ -54,16 +61,23 @@ fn round_trips<T: Float>() {
             .into_iter()
             .find(|r| {
                 r.function == "saturation_t"
-                    && r.args[0] == T::from_f64(code)
-                    && r.args[1] > T::from_f64(0.65) * f.t_crit
+                    && r.args[0].to_bits() == code.to_bits()
+                    && r.args[1] > 0.65 * f.t_crit.to_f64()
                     && r.error.is_none()
             })
             .unwrap();
-        for x in [0.0, 0.25, 0.5, 0.9, 1.0] {
+        for (i, x) in [0.0, 0.25, 0.5, 0.9, 1.0].into_iter().enumerate() {
             let q = T::from_f64(x);
-            let r = flash_tq(&f, row.args[1], q, row.args[2], row.args[3]).unwrap();
+            let r = flash_tq(
+                &f,
+                T::from_f64(row.args[1]),
+                q,
+                T::from_f64(row.args[2]),
+                T::from_f64(row.args[3]),
+            )
+            .unwrap();
             let close = |a: T, b: T| {
-                assert!((a - b).abs().to_f64() <= 16384.0 * eps * (1.0 + b.abs().to_f64()))
+                assert!((a - b).abs().to_f64() <= 16384.0 * eps * (1.0 + b.abs().to_f64()));
             };
             let pq = flash_pq(&f, r.p, q, r.t, r.rho_l, r.rho_v).unwrap();
             close(pq.t, r.t);
@@ -78,8 +92,8 @@ fn round_trips<T: Float>() {
             .unwrap();
             close(ph.t, r.t);
             close(ph.quality.unwrap(), q);
-            if x == 0.0 || x == 1.0 {
-                let rho = if x == 0.0 { r.rho_l } else { r.rho_v };
+            if i == 0 || i == 4 {
+                let rho = if i == 0 { r.rho_l } else { r.rho_v };
                 let st = state(&f, r.t, rho).unwrap();
                 for (a, b) in [(r.rho, rho), (r.u, st.u), (r.h, st.h), (r.s, st.s)] {
                     close(a, b);
