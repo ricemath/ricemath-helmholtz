@@ -80,17 +80,9 @@ with mp.workdps(60):
                         continue
                     o = formula(kind, ts, (tc, xc, t), mp.exp)
                     with mp.workdps(110):
-                        s = (
-                            value(kind, ts, (tc, xc, t), mp.exp)
-                            if not kind
-                            else mp.diff(
-                                lambda x, k=kind, terms=ts, c=tc, y=xc: value(
-                                    k, terms, (c, y, x), mp.exp
-                                ),
-                                t,
-                                addprec=300,
-                            )
-                        )
+                        s = value(kind, ts, (tc, xc, t), mp.exp) if not kind else mp.diff(
+                            lambda x, k=kind, terms=ts, c=tc, y=xc:
+                                value(k, terms, (c, y, x), mp.exp), t, addprec=300)
                     scale = abs(o) + sum(
                         abs(formula(kind, [term], (tc, xc, t), mp.exp)) for term in ts
                     )
@@ -105,15 +97,10 @@ with mp.workdps(60):
                     k = 2 ** math.ceil(math.log2(max(16, 4 * units)))
                     h = float(t) * 1e-6
                     args = (kind, SETS[code])
-                    x = (
-                        value(*args, (float(tc), float(xc), float(t)), np.exp)
-                        if not kind
-                        else (
-                            value(*args, (float(tc), float(xc), float(t) + h), np.exp)
-                            - value(*args, (float(tc), float(xc), float(t) - h), np.exp)
-                        )
-                        / (2 * h)
-                    )
+                    x = value(*args, (float(tc), float(xc), float(t)), np.exp) if not kind else (
+                        value(*args, (float(tc), float(xc), float(t) + h), np.exp)
+                        - value(*args, (float(tc), float(xc), float(t) - h), np.exp)
+                    ) / (2 * h)
                     if (t == tc and kind) or abs(x - float(o)) > 1e-9 * float(scale):
                         x = "-"
                     result.append((name, [code, tc, xc, t], "-", o, scale, k, x))
@@ -128,36 +115,17 @@ with mp.workdps(60):
             if kind >= 2:
                 error = "InvalidInput:p_crit" if kind == 2 else "InvalidInput:rho_crit"
                 result.append((name, [4, 400, 0, 0], error, 0, 1, 16, "-"))
-        lines = [
-            (
-                f"# generator: tools/oracle/gen_ancillary_slopes.py 1.0; date {day}; "
-                f"python {platform.python_version()}; mpmath {mp.__version__}; "
-                f"numpy {np.__version__}; scipy {scipy.__version__}"
-            ),
-            (
-                f"# type {np.dtype(typ).name}; eps={np.finfo(typ).eps}; "
-                "O formulas 60 digits; S diff 110 digits; X value loop / central "
-                "difference; k from numpy mirror; |y-o| <= k eps scale; made-up sets only"
-            ),
-            "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup",
-        ]
+        lines = [(f"# generator: tools/oracle/gen_ancillary_slopes.py 1.0; date {day}; "
+                  f"python {platform.python_version()}; mpmath {mp.__version__}; "
+                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
+                 (f"# type {np.dtype(typ).name}; eps={np.finfo(typ).eps}; "
+                  "O formulas 60 digits; S diff 110 digits; X value loop / central "
+                  "difference; k from numpy mirror; |y-o| <= k eps scale; made-up sets only"),
+                 "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup"]
         for name, args, error, o, scale, k, x in result:
             fields = [str(float(v)) for v in args] + ["-"] * (7 - len(args))
-            lines.append(
-                "\t".join(
-                    [
-                        name,
-                        *fields,
-                        error,
-                        str(float(o)),
-                        str(float(scale)),
-                        str(k),
-                        str(x),
-                        "-",
-                        "-",
-                    ]
-                )
-            )
+            lines.append("\t".join([name, *fields, error, str(float(o)), str(float(scale)),
+                                    str(k), str(x), "-", "-"]))
         (ROOT / f"tests/data/ancillary_slopes{suffix}.tsv").write_text(
             "\n".join(lines) + "\n", encoding="utf-8"
         )

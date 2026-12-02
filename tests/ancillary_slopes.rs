@@ -48,36 +48,40 @@ macro_rules! replay {
                 }
             };
         let mut counts = [0; 5];
-        for line in $text.lines().filter(|l| !l.starts_with('#')).skip(1) {
-            let row: Vec<_> = line.split('\t').collect();
-            let args: Vec<_> = row[1..5]
-                .iter()
-                .map(|s| T::from_f64(s.parse().unwrap()))
-                .collect();
-            let result = call(row[0], &terms(args[0].to_f64()), args[1], args[2], args[3]);
-            match (row[8], result) {
-                ("-", Ok(got)) => {
-                    let o: f64 = row[9].parse().unwrap();
-                    let scale: f64 = row[10].parse().unwrap();
-                    let k: f64 = row[11].parse().unwrap();
-                    assert!(
-                        (got.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale,
-                        "{line}: {got:?}"
-                    );
-                    if row[12] != "-" {
-                        let x: f64 = row[12].parse().unwrap();
-                        assert!((x - o).abs() <= 1e-9 * scale, "route X: {line}");
+        $text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .for_each(|line| {
+                let row: Vec<_> = line.split('\t').collect();
+                let args: Vec<_> = row[1..5]
+                    .iter()
+                    .map(|s| T::from_f64(s.parse().unwrap()))
+                    .collect();
+                let result = call(row[0], &terms(args[0].to_f64()), args[1], args[2], args[3]);
+                match (row[8], result) {
+                    ("-", Ok(got)) => {
+                        let o: f64 = row[9].parse().unwrap();
+                        let scale: f64 = row[10].parse().unwrap();
+                        let k: f64 = row[11].parse().unwrap();
+                        assert!(
+                            (got.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale,
+                            "{line}: {got:?}"
+                        );
+                        if row[12] != "-" {
+                            let x: f64 = row[12].parse().unwrap();
+                            assert!((x - o).abs() <= 1e-9 * scale, "route X: {line}");
+                        }
                     }
+                    ("NoValue", Err(Error::NoValue { .. })) => {}
+                    (want, Err(Error::InvalidInput { name, .. })) => {
+                        assert_eq!(want, format!("InvalidInput:{name}"));
+                    }
+                    (want, got) => panic!("{want}: {got:?}: {line}"),
                 }
-                ("NoValue", Err(Error::NoValue { .. })) => {}
-                (want, Err(Error::InvalidInput { name, .. })) => {
-                    assert_eq!(want, format!("InvalidInput:{name}"));
-                }
-                (want, got) => panic!("{want}: {got:?}: {line}"),
-            }
-            let index = KINDS.iter().position(|&name| name == row[0]).unwrap();
-            counts[index] += 1;
-        }
+                let index = KINDS.iter().position(|&name| name == row[0]).unwrap();
+                counts[index] += 1;
+            });
         assert!(counts.iter().all(|&count| count >= 40));
         (terms, call)
     }};
