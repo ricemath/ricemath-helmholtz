@@ -44,7 +44,8 @@ func TestDeterminantWithZeroDiagonalAndSingularMatrix(t *testing.T) {
 
 func TestStepHalvingPreservesTheDomain(t *testing.T) {
 	next, e, err := haltStep([3]float64{0.5, 3, 1}, [3]float64{0, -3, 1}, 1)
-	requireFluid(t, err == nil && next == [3]float64{0.5, 2.25, 1.25} && e == 1.0/3.0)
+	third := 1.0 / 3.0
+	requireFluid(t, err == nil && next == [3]float64{0.5, 2.25, 1.25} && e == third)
 	_, _, err = haltStep([3]float32{0.5, 3, 1}, [3]float32{float32(math.NaN()), 0, 0}, 1)
 	requireFluid(t, errorMatches("NoConvergence", err))
 }
