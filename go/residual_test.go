@@ -92,12 +92,8 @@ func TestDoubleExpTermsInputBoundariesAndNonfiniteResults(t *testing.T) {
 
 // Given invalid power inputs or a critical term, when evaluated, then Rust errors match.
 func TestPowerTermsNonanalyticTermsInputChecksAndCriticalPoint(t *testing.T) {
-	for _, c := range [][3]float64{{-1, 1, 1}, {1, -0.5, 1}, {1, 0.5, 0}} {
+	for name, c := range map[string][3]float64{"gamma": {-1, 1, 1}, "delta": {1, -0.5, 1}, "tau": {1, 0.5, 0}} {
 		_, err := PowerTerms([]PowerTerm[float64]{{1, 1, 1, 1, c[0]}}, c[1], c[2])
-		name := map[bool]string{true: "gamma", false: "delta"}[c[0] < 0]
-		if c[2] == 0 {
-			name = "tau"
-		}
 		requireFluid(t, errorMatches("InvalidInput:"+name, err))
 	}
 	_, err := NonanalyticTerms(nonanalyticSet[float32](1), 1, 1)
@@ -107,17 +103,12 @@ func TestPowerTermsNonanalyticTermsInputChecksAndCriticalPoint(t *testing.T) {
 
 // Given bad coefficients or points, when evaluated, then validation order and boundaries match Rust.
 func TestDoubleExpTermsBoundaries(t *testing.T) {
-	for _, c := range []struct {
-		term DoubleExpTerm[float64]
-		name string
-	}{
-		{DoubleExpTerm[float64]{D: 65}, "d"},
-		{DoubleExpTerm[float64]{D: 1, Ld: 0}, "ld"},
-		{DoubleExpTerm[float64]{D: 1, Ld: 1, Gd: -1}, "gd"},
-		{DoubleExpTerm[float64]{D: 1, Ld: 1, Gd: 1, Lt: 1, Gt: -1}, "gt"},
+	for name, term := range map[string]DoubleExpTerm[float64]{
+		"d": {D: 65}, "ld": {D: 1, Ld: 0},
+		"gd": {D: 1, Ld: 1, Gd: -1}, "gt": {D: 1, Ld: 1, Gd: 1, Lt: 1, Gt: -1},
 	} {
-		_, err := DoubleExpTerms([]DoubleExpTerm[float64]{c.term}, -1, 0)
-		requireFluid(t, errorMatches("InvalidInput:"+c.name, err))
+		_, err := DoubleExpTerms([]DoubleExpTerm[float64]{term}, -1, 0)
+		requireFluid(t, errorMatches("InvalidInput:"+name, err))
 	}
 	for _, c := range [][2]float64{{-1, 1}, {math.NaN(), 1}, {1, 0}, {1, math.Inf(1)}} {
 		_, err := DoubleExpTerms(doubleTerms[float64](), c[0], c[1])
