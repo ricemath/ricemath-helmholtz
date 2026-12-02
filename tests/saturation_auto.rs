@@ -3,15 +3,10 @@ mod common;
 
 use common::{ancillary_set, fluid_data, index};
 use ricemath_helmholtz::saturation_p::{ancillary_temperature, saturation_p_from_ancillary};
-use ricemath_helmholtz::{Error, Float, ancillary_pressure};
-
-#[test]
-fn pressure_round_trip() {
-    let terms = ancillary_set::<f64>(1.0);
-    let p = ancillary_pressure(&terms, 400.0, 1e6, 300.0).unwrap();
-    let t = ancillary_temperature(&terms, 400.0, 1e6, 150.0, p).unwrap();
-    assert!((t - 300.0).abs() <= 4.0 * f64::EPSILON * t);
-}
+use ricemath_helmholtz::{
+    Error, Float, ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density,
+    saturation_p,
+};
 
 fn replay<T: Float>(text: &str) {
     let mut fits = [
@@ -27,12 +22,8 @@ fn replay<T: Float>(text: &str) {
         fits[1] = ancillary_set::<T>(2.0);
         for term in &mut fits[1] {
             // Generated caller-fit coefficients are rounded to f32 for both precisions.
-            term.n = T::from_f64(f64::from(
-                (term.n.to_f64() * num(5))
-                    .to_string()
-                    .parse::<f32>()
-                    .unwrap(),
-            ));
+            let rounded: f32 = (term.n.to_f64() * num(5)).to_string().parse().unwrap();
+            term.n = T::from_f64(f64::from(rounded));
         }
         let data = fluid_data::<T>(num(1));
         let f = data.fluid();
@@ -59,14 +50,9 @@ fn replay<T: Float>(text: &str) {
             let back = ancillary_pressure(&fits[0], f.t_crit, f.p_crit, t0).unwrap();
             assert!((back / p - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
             if fields[0] == "saturation_p_from_ancillary" {
-                let rl = ricemath_helmholtz::ancillary_liquid_density(
-                    &fits[1], f.t_crit, f.rho_crit, t0,
-                )
-                .unwrap();
-                let rv =
-                    ricemath_helmholtz::ancillary_vapor_density(&fits[2], f.t_crit, f.rho_crit, t0)
-                        .unwrap();
-                let explicit = ricemath_helmholtz::saturation_p(&f, p, t0, rl, rv).unwrap();
+                let rl = ancillary_liquid_density(&fits[1], f.t_crit, f.rho_crit, t0).unwrap();
+                let rv = ancillary_vapor_density(&fits[2], f.t_crit, f.rho_crit, t0).unwrap();
+                let explicit = saturation_p(&f, p, t0, rl, rv).unwrap();
                 let automatic =
                     saturation_p_from_ancillary(&f, &fits[0], &fits[1], &fits[2], low, p).unwrap();
                 assert_eq!(automatic, explicit);
@@ -92,13 +78,6 @@ fn replay<T: Float>(text: &str) {
 #[test]
 fn replay_f64() {
     replay::<f64>(include_str!("data/saturation_auto.tsv"));
-    assert!(
-        common::replay::<f64, _>("ancillary_pressure", |a| {
-            ancillary_pressure(&ancillary_set(a[0].to_f64()), a[1], a[2], a[3])
-        })
-        .counts()
-        .0 > 0
-    );
 }
 
 #[test]

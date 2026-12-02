@@ -239,15 +239,13 @@ pub fn saturation_p<T: Float>(
 ///
 /// # Usage
 ///
-/// Supply a caller fit increasing on `[t_min, t_crit]`, in K and Pa.
-/// The bracket stops at width `4 eps t`, with at most 200 halvings.
+/// Supply an increasing fit on `[t_min, t_crit]` (K, Pa); stop at width `4 eps t`.
 ///
 /// # Errors
 ///
 /// Checks terms and critical constants as [`ancillary_pressure`], then finite
 /// `0 < t_min < t_crit` and `0 < p < p_crit`. Invalid inputs name their argument.
-/// Returns [`Error::NoValue`] below the lower pressure or for a nonfinite fit,
-/// and [`Error::NoConvergence`] after 200 halvings.
+/// Returns [`Error::NoValue`] below the bracket; [`Error::NoConvergence`] after 200 halvings.
 ///
 /// # Examples
 ///
@@ -306,8 +304,7 @@ pub fn ancillary_temperature<T: Float>(
 ///
 /// # Usage
 ///
-/// Fits supply temperature, liquid density and vapor density, in molar SI units.
-/// They must give starts close enough for [`saturation_p`] to converge.
+/// Fits supply molar SI starts close enough for [`saturation_p`] to converge.
 ///
 /// # Errors
 ///
