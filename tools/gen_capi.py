@@ -128,8 +128,7 @@ def exports(source: str) -> list[str]:
     grouped = []
     pairs = zip(result[::2], result[1::2], strict=True)
     for comment, group in groupby(pairs, key=lambda pair: pair[0]):
-        grouped.append(comment)
-        grouped.extend(decl for _, decl in group)
+        grouped += [comment] + [decl for _, decl in group]
     return grouped
 
 
