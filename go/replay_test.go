@@ -4,20 +4,20 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
 )
 
-func number(s string) float64 {
-	v, _, err := fixture.Float(s)
+func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
-
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func index(v float64) int {
 	if v < 0 || v > 1e6 || math.Trunc(v) != v || math.Signbit(v) {
 		panic("bad code")
@@ -40,14 +40,7 @@ func fileOf[T Float]() string {
 	return "values.tsv"
 }
 
-func readTable(path string) *fixture.Table {
-	table, err := fixture.Read(path)
-	if err != nil {
-		panic(err)
-	}
-	return table
-}
-
+func readTable(path string) *fixture.Table { return must(fixture.Read(path)) }
 func field(kind string, code float64, name string) [][]float64 {
 	for _, r := range readTable("../tests/fixtures/cases.tsv").Rows {
 		if r[0] != kind || index(number(r[1])) != index(code) || r[2] != name {
@@ -56,11 +49,7 @@ func field(kind string, code float64, name string) [][]float64 {
 		var out [][]float64
 		if r[3] != "-" {
 			for _, g := range strings.Split(r[3], ";") {
-				v, err := fixture.Floats(g, ",")
-				if err != nil {
-					panic(err)
-				}
-				out = append(out, v)
+				out = append(out, must(fixture.Floats(g, ",")))
 			}
 		}
 		return out
@@ -80,36 +69,36 @@ func idealData[T Float](code float64) Ideal[T] {
 	return out
 }
 
-func powerSet[T Float](code float64) (out []PowerTerm[T]) {
-	for _, g := range field("power", code, "terms") {
-		out = append(out, PowerTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), uint32(index(g[3])), T(g[4])})
+func mapTerms[V any](kind string, code float64, convert func([]float64) V) (out []V) {
+	if (kind == "gauss" || kind == "nonanalytic") && index(code) == 0 {
+		return
+	}
+	for _, g := range field(kind, code, "terms") {
+		out = append(out, convert(g))
 	}
 	return
 }
 
-func gaussSet[T Float](code float64) (out []GaussTerm[T]) {
-	if index(code) != 0 {
-		for _, g := range field("gauss", code, "terms") {
-			out = append(out, GaussTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])})
-		}
-	}
-	return
+func powerSet[T Float](code float64) []PowerTerm[T] {
+	return mapTerms("power", code, func(g []float64) PowerTerm[T] {
+		return PowerTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), uint32(index(g[3])), T(g[4])}
+	})
 }
 
-func nonanalyticSet[T Float](code float64) (out []NonAnalyticTerm[T]) {
-	if index(code) != 0 {
-		for _, g := range field("nonanalytic", code, "terms") {
-			out = append(out, NonAnalyticTerm[T]{T(g[0]), T(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6]), T(g[7])})
-		}
-	}
-	return
+func gaussSet[T Float](code float64) []GaussTerm[T] {
+	return mapTerms("gauss", code, func(g []float64) GaussTerm[T] {
+		return GaussTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])}
+	})
 }
 
-func ancillarySet[T Float](code float64) (out []AncillaryTerm[T]) {
-	for _, g := range field("ancillary", code, "terms") {
-		out = append(out, AncillaryTerm[T]{T(g[0]), T(g[1])})
-	}
-	return
+func nonanalyticSet[T Float](code float64) []NonAnalyticTerm[T] {
+	return mapTerms("nonanalytic", code, func(g []float64) NonAnalyticTerm[T] {
+		return NonAnalyticTerm[T]{T(g[0]), T(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6]), T(g[7])}
+	})
+}
+
+func ancillarySet[T Float](code float64) []AncillaryTerm[T] {
+	return mapTerms("ancillary", code, func(g []float64) AncillaryTerm[T] { return AncillaryTerm[T]{T(g[0]), T(g[1])} })
 }
 
 func fluidData[T Float](code float64) Fluid[T] {

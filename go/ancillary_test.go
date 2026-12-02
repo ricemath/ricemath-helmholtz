@@ -66,25 +66,21 @@ func TestAncillaryCriticalAndLinear(t *testing.T) {
 	requireFluid(t, !(err != nil || math.Abs(got-want) > 4*float64(epsilon[float64]())*(1+math.Abs(want))))
 }
 
+func errorOnly[T Float](_ T, err error) error { return err }
 func TestAncillaryInputChecks(t *testing.T) {
 	for _, c := range []struct {
 		want string
-		call func() (float64, error)
+		err  error
 	}{
-		{"InvalidInput:t", func() (float64, error) { return AncillaryPressure([]AncillaryTerm[float64]{{1, 0}}, 400, 1e6, 300) }},
-		{"InvalidInput:n", func() (float64, error) {
-			return AncillaryLiquidDensity([]AncillaryTerm[float64]{{math.NaN(), 1}}, 400, 5000, 300)
-		}},
-		{"InvalidInput:t", func() (float64, error) {
-			return AncillaryVaporDensity([]AncillaryTerm[float64]{{1, 1}}, 400, 5000, 401)
-		}},
-		{"InvalidInput:p_crit", func() (float64, error) { return AncillaryPressure[float64](nil, 400, 0, 300) }},
-		{"InvalidInput:rho_crit", func() (float64, error) { return AncillaryLiquidDensity[float64](nil, 400, -1, 300) }},
-		{"InvalidInput:rho_crit", func() (float64, error) { return AncillaryVaporDensity[float64](nil, 400, -1, 300) }},
-		{"InvalidInput:n", func() (float64, error) { return AncillaryPressure([]AncillaryTerm[float64]{{math.NaN(), 0}}, 0, 0, 0) }},
+		{"InvalidInput:t", errorOnly(AncillaryPressure([]AncillaryTerm[float64]{{1, 0}}, 400, 1e6, 300))},
+		{"InvalidInput:n", errorOnly(AncillaryLiquidDensity([]AncillaryTerm[float64]{{math.NaN(), 1}}, 400, 5000, 300))},
+		{"InvalidInput:t", errorOnly(AncillaryVaporDensity([]AncillaryTerm[float64]{{1, 1}}, 400, 5000, 401))},
+		{"InvalidInput:p_crit", errorOnly(AncillaryPressure[float64](nil, 400, 0, 300))},
+		{"InvalidInput:rho_crit", errorOnly(AncillaryLiquidDensity[float64](nil, 400, -1, 300))},
+		{"InvalidInput:rho_crit", errorOnly(AncillaryVaporDensity[float64](nil, 400, -1, 300))},
+		{"InvalidInput:n", errorOnly(AncillaryPressure([]AncillaryTerm[float64]{{math.NaN(), 0}}, 0, 0, 0))},
 	} {
-		_, err := c.call()
-		requireFluid(t, errorMatches(c.want, err))
+		requireFluid(t, errorMatches(c.want, c.err))
 	}
 }
 
@@ -108,7 +104,7 @@ func TestAncillarySlopesProperties(t *testing.T) {
 	slope, err := SurfaceTensionDt(terms, 400, 300)
 	requireFluid(t, !(err != nil || math.Abs(slope-(-0.25*0.75*math.Pow(0.25, -0.25)/400)) >= 1e-18))
 	_, err = SurfaceTensionDt(terms, 400, 400)
-	ancillaryCheck(t, !(!errorMatches("NoValue", err)), err)
+	requireFluid(t, errorMatches("NoValue", err))
 }
 
 type replayCapture struct{ messages []string }
@@ -124,11 +120,11 @@ func TestReplayGuard(t *testing.T) {
 			v, e := AncillaryPressure(ancillarySet[float64](a[0]), a[1], a[2], a[3])
 			return v * factor, e
 		})
-		requireFluid(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0]), c.messages)
+		requireFluid(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"))
 	}
 	c := new(replayCapture)
 	replayFile(c, "../tests/fixtures/values.tsv", "missing", func([]float64) (float64, error) { t.Fatal("called without row"); return 0, nil })
-	requireFluid(t, len(c.messages) == 1 && strings.Contains(c.messages[0]), c.messages)
+	requireFluid(t, len(c.messages) == 1 && strings.Contains(c.messages[0], "no rows"))
 	f := fluidData[float64](2)
 	requireFluid(t, phase(2) == PhaseStable && len(idealData[float64](2).Power) == 3 && len(powerSet[float64](3)) == 3 && len(gaussSet[float64](1)) == 2 && len(nonanalyticSet[float64](2)) == 1 && len(ancillarySet[float64](1)) == 4 && f.Check() == nil && len(f.Residual.Nonanalytic) == 1)
 }
