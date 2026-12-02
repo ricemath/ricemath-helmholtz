@@ -14,16 +14,10 @@ const (
 
 // String returns the dimensionless phase label without validation or errors.
 func (p FlashPhase) String() string {
-	switch p {
-	case FlashPhaseLiquid:
-		return "Liquid"
-	case FlashPhaseVapor:
-		return "Vapor"
-	case FlashPhaseSupercritical:
-		return "Supercritical"
-	default:
+	if p < FlashPhaseLiquid || p > FlashPhaseSupercritical {
 		return "Unknown"
 	}
+	return [...]string{"Liquid", "Vapor", "Supercritical"}[p]
 }
 
 // PtFlash holds the stable density (mol/m^3), phase and state in molar SI units. Formula: rho=density_pt(p,t); State=state(t,rho). Storage has no errors.
@@ -97,21 +91,13 @@ func flashCoexistence[T Float](f *Fluid[T], p, lo, hi T) *SaturationP[T] {
 	if p >= f.PCrit || lo >= f.TCrit {
 		return nil
 	}
-	top := hi
-	if top > f.TCrit {
-		top = f.TCrit
-	}
+	top := min(hi, f.TCrit)
 	for i := 0; i < 64; i++ {
 		t := lo + T(T(top-lo)*T(float64(i)/64))
-		l, e := DensityPt(f, p, t, PhaseLiquid)
-		if e != nil {
-			continue
-		}
-		v, e := DensityPt(f, p, t, PhaseVapor)
-		if e != nil {
-			continue
-		}
-		if l-v <= T(T(1024*epsilon[T]())*l) {
+		var e error
+		l := evaluateNext(&e, func() (T, error) { return DensityPt(f, p, t, PhaseLiquid) })
+		v := evaluateNext(&e, func() (T, error) { return DensityPt(f, p, t, PhaseVapor) })
+		if e != nil || l-v <= T(T(1024*epsilon[T]())*l) {
 			continue
 		}
 		s, e := NewSaturationP(f, p, t, l, v)
@@ -131,12 +117,7 @@ func flashMixture[T Float](f *Fluid[T], s *SaturationP[T], target T, entropy boo
 	if e != nil || span <= 0 || target < l-tol || target > v+tol {
 		return nil, e
 	}
-	q := T(0)
-	if target >= v {
-		q = 1
-	} else if target > l {
-		q = (target - l) / span
-	}
+	q := max(T(0), min(T(1), (target-l)/span))
 	return &PxFlash[T]{s.T, 1 / T(T(1-q)/s.RhoL+q/s.RhoV), &q}, nil
 }
 
@@ -168,11 +149,9 @@ func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, entropy bool) (PxFlash[T
 		}
 	}
 	evaluate := func(t T) (T, T, error) {
-		rho, e := DensityPt(f, p, t, PhaseStable)
-		if e != nil {
-			return 0, 0, e
-		}
-		v, e := flashProperty(f, t, rho, entropy)
+		var e error
+		rho := evaluateNext(&e, func() (T, error) { return DensityPt(f, p, t, PhaseStable) })
+		v := evaluateNext(&e, func() (T, error) { return flashProperty(f, t, rho, entropy) })
 		return v - target, rho, e
 	}
 	t, rho, e := temperatureRoot(lo, hi, evaluate, "no temperature sign change", true)

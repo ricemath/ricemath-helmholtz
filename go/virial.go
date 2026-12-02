@@ -34,33 +34,37 @@ func virialValue[T Float](f *Fluid[T], t T, kind int) (T, error) {
 		return 0, e
 	}
 	tau := f.TRed / t
-	r, e := Alphar(&f.Residual, T(0), tau)
-	if e != nil {
-		return 0, e
+	var e error
+	r := evaluateNext(&e, func() (Derivs[T], error) { return Alphar(&f.Residual, T(0), tau) })
+	if kind <= 2 {
+		v := r.AD / f.RhoRed
+		if kind == 1 {
+			v = r.ADd / T(f.RhoRed*f.RhoRed)
+		}
+		if kind == 2 {
+			v = T(-T(tau/t)*r.ADt) / f.RhoRed
+		}
+		return finiteResult(v, e)
 	}
-	if kind == 1 {
-		return virialFinite(r.ADd / T(f.RhoRed*f.RhoRed))
+	b := T(0)
+	if kind == 3 {
+		b = evaluateNext(&e, func() (T, error) { return virialFinite(r.AD / f.RhoRed) })
 	}
-	if kind == 2 {
-		return virialFinite(T(-T(tau/t)*r.ADt) / f.RhoRed)
-	}
-	b, e := virialFinite(r.AD / f.RhoRed)
-	if e != nil || kind == 0 {
-		return b, e
-	}
-	db, e := virialFinite(T(-T(tau/t)*r.ADt) / f.RhoRed)
-	if e != nil {
-		return 0, e
-	}
+	db := evaluateNext(&e, func() (T, error) { return virialFinite(T(-T(tau/t)*r.ADt) / f.RhoRed) })
 	if kind == 4 {
-		return virialFinite(T(t*db) - b)
+		b = evaluateNext(&e, func() (T, error) { return virialFinite(r.AD / f.RhoRed) })
+		return finiteResult(T(t*db)-b, e)
 	}
-	ideal, e := Alpha0(&f.Ideal, T(1), tau)
+	ideal := evaluateNext(&e, func() (Derivs[T], error) { return Alpha0(&f.Ideal, T(1), tau) })
+	cp0 := T(f.R * T(1-T(T(tau*tau)*ideal.ATt)))
+	return finiteResult((T(t*db)-b)/cp0, e)
+}
+
+func finiteResult[T Float](v T, e error) (T, error) {
 	if e != nil {
 		return 0, e
 	}
-	cp0 := T(f.R * T(1-T(T(tau*tau)*ideal.ATt)))
-	return virialFinite((T(t*db) - b) / cp0)
+	return virialFinite(v)
 }
 
 func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reason string) (T, error) {
