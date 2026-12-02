@@ -7,3 +7,4 @@ Read the Rust checks and Go fixture interfaces; wrote tests first, then the help
 The initial tests failed on missing types as intended. Implementation is written; focused race tests, strict Go lint, and the gate are running. Next tighten formatting and the 400-line budget.
 Both precision replays passed (30 values and 6 errors each), and all focused race tests passed. Adjusted lint formatting and assignment style; using a writable temporary lint cache because the default cache is read-only.
 All Go race tests passed after the replay composition cleanup. Lint fixes preserve the requested helper names with specific justified exceptions; finishing the line-budget cleanup before the final gate run.
+The three Go files now total 400 lines and strict golangci-lint reports zero issues. Full Go race tests pass; the project gate has passed standard Rust tests and validation-report comparison and is proceeding through no_std checks.
