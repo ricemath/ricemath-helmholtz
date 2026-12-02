@@ -229,8 +229,7 @@ fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::surface_tension};
 /// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
-/// let value = surface_tension(&terms, 400.0, 400.0).unwrap();
-/// assert_eq!(value.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(surface_tension(&terms, 400.0, 400.0).unwrap().to_bits(), 0.0_f64.to_bits());
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
@@ -246,8 +245,7 @@ pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) ->
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::surface_tension_dt};
 /// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
-/// let value = surface_tension_dt(&terms, 400.0, 300.0).unwrap();
-/// assert!(value < 0.0);
+/// assert!(surface_tension_dt(&terms, 400.0, 300.0).unwrap() < 0.0);
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
@@ -268,8 +266,7 @@ pub fn surface_tension_dt<T: Float>(
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_pressure_dt};
 /// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
-/// let value = ancillary_pressure_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
-/// assert!(value < 0.0);
+/// assert!(ancillary_pressure_dt(&terms, 400.0, 5000.0, 300.0).unwrap() < 0.0);
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
@@ -292,8 +289,7 @@ pub fn ancillary_pressure_dt<T: Float>(
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_liquid_density_dt};
 /// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
-/// let value = ancillary_liquid_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
-/// assert!(value < 0.0);
+/// assert!(ancillary_liquid_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap() < 0.0);
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
@@ -315,8 +311,7 @@ pub fn ancillary_liquid_density_dt<T: Float>(
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, ancillary::ancillary_vapor_density_dt};
 /// let terms = [AncillaryTerm { n: 0.125_f64, t: 1.25 }];
-/// let value = ancillary_vapor_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap();
-/// assert!(value < 0.0);
+/// assert!(ancillary_vapor_density_dt(&terms, 400.0, 5000.0, 300.0).unwrap() < 0.0);
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
