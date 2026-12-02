@@ -300,10 +300,8 @@ mod tests {
             && d.expected_value.to_bits() == want.expected_value.to_bits()
             && d.found_value.to_bits() == want.found_value.to_bits()
             && out.bits() == bits;
-        {
-            let mut fresh = C::marker();
-            valid &= call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == bits;
-        }
+        let mut fresh = C::marker();
+        valid &= call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == bits;
         valid
     }
     macro_rules! invoke {
@@ -398,7 +396,6 @@ mod tests {
         null_output: bool,
         array: &'static str,
         length: Option<usize>,
-        null_array: bool,
         phase: Option<i32>,
         want: Option<RmHelmholtzErrorDetail>,
     }
@@ -413,7 +410,7 @@ mod tests {
             if self.null_output { ptr::null_mut() } else { p }
         }
         fn array<C>(&self, name: &str, p: *const C) -> *const C {
-            if self.array == name && self.null_array {
+            if self.array == name && self.length.is_some() {
                 ptr::null()
             } else {
                 p
@@ -482,7 +479,6 @@ mod tests {
                     if len == 0 {
                         rs.clear();
                     }
-                    d.control.null_array = true;
                     d.control.length = Some(len);
                     if len == 1 {
                         d.control.want = Some(boundary_detail(260, field, "the pointer is null"));
