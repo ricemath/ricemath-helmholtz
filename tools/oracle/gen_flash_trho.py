@@ -7,8 +7,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mpmath import mpf
-
+    from formulas import mp as numeric
     from mirror import Mirror
 
 HERE = Path(__file__).resolve().parent
@@ -17,8 +16,8 @@ Q = __import__("gen_flash_quality")
 G, F, mp = Q.G, Q.F, Q.mp
 
 
-def outputs(t: mpf | float, rho: mpf | float, sat: tuple | None,
-            states: tuple, one: mpf | float) -> list:
+def outputs(t: numeric.mpf | float, rho: numeric.mpf | float, sat: tuple | None,
+            states: tuple, one: numeric.mpf | float) -> list:
     """Classify and combine properties; states use the O/S/X property ordering."""
     if sat is None or rho >= sat[1] or rho <= sat[2]:
         st = states[0]
@@ -90,7 +89,8 @@ def rows_for(code: int, fl: dict, ratio: str) -> list:
         if sat is not None and out[0] == 1:
             assert noise is not None
             p, liquid, vapor = sat
-            def shifted(rl: mpf, rv: mpf, rho: mpf = args[2], p: mpf = p) -> list:
+            def shifted(rl: numeric.mpf, rv: numeric.mpf,
+                        rho: numeric.mpf = args[2], p: numeric.mpf = p) -> list:
                 return outputs(t, rho, (p, rl, rv),
                                (None, F.state_o(fl, t, rl), F.state_o(fl, t, rv)), mp.mpf(1))
             # Propagate coexistence evaluation noise through the inverse-density lever rule.
