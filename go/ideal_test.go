@@ -53,7 +53,7 @@ func TestAlpha0PlanckEinsteinLimits(t *testing.T) {
 // Given multiple invalid inputs, when Alpha0 checks them, then errors.As names the first Rust field.
 func TestAlpha0ErrorTypesAndOrder(t *testing.T) {
 	for _, c := range []struct {
-		name string
+		name  string
 		ideal Ideal[float64]
 	}{
 		{"a1", Ideal[float64]{A1: math.NaN(), A2: math.Inf(1)}},
