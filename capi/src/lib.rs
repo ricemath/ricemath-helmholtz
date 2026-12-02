@@ -1,7 +1,6 @@
 //! Thin, stateless C layer: no formulas, allocation, or error record. Codes are
 //! kind + 256 * (input position + 1), or kind without a named input.
-//! Output is written once on success and remains unchanged on errors.
-//! Each coefficient array holds at most 64 terms, copied to stack buffers.
+//! Output changes once on success; at most 64 terms per array, copied to stack buffers.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
 use ricemath_helmholtz::{
@@ -16,20 +15,16 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-/// Success.
-pub const RM_HELMHOLTZ_OK: i32 = 0;
-/// `Error::InvalidInput`.
-pub const RM_HELMHOLTZ_INVALID_INPUT: i32 = 1;
-/// `Error::NoValue`.
-pub const RM_HELMHOLTZ_NO_VALUE: i32 = 2;
-/// `Error::NoConvergence`.
-pub const RM_HELMHOLTZ_NO_CONVERGENCE: i32 = 3;
-/// A required pointer is null.
-pub const RM_HELMHOLTZ_NULL_POINTER: i32 = 4;
-/// A core call panicked.
-pub const RM_HELMHOLTZ_PANIC: i32 = 5;
-/// An error variant unknown to this version.
-pub const RM_HELMHOLTZ_UNKNOWN_ERROR: i32 = 6;
+macro_rules! codes {
+    ($($name:ident = $value:expr => $doc:literal);*) => { $(#[doc = $doc] pub const $name: i32 = $value;)* };
+}
+codes!(RM_HELMHOLTZ_OK = 0 => "Success.";
+    RM_HELMHOLTZ_INVALID_INPUT = 1 => "`Error::InvalidInput`.";
+    RM_HELMHOLTZ_NO_VALUE = 2 => "`Error::NoValue`.";
+    RM_HELMHOLTZ_NO_CONVERGENCE = 3 => "`Error::NoConvergence`.";
+    RM_HELMHOLTZ_NULL_POINTER = 4 => "A required pointer is null.";
+    RM_HELMHOLTZ_PANIC = 5 => "A core call panicked.";
+    RM_HELMHOLTZ_UNKNOWN_ERROR = 6 => "An error variant unknown to this version.");
 /// Maximum number of terms in any one caller array.
 pub const RM_HELMHOLTZ_MAX_TERMS: usize = 64;
 macro_rules! c_struct {
