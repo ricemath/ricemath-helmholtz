@@ -368,3 +368,35 @@ pub fn flash_ps<T: Float>(
 ) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, s, t_lo, t_hi, true)
 }
+
+/// Two-phase molar properties at a specified vapor mole fraction.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct QualityFlash<T> {
+    /// Saturation temperature in K.
+    pub t: T,
+    /// Saturation pressure in Pa.
+    pub p: T,
+    /// Saturated liquid density in mol/m³.
+    pub rho_l: T,
+    /// Saturated vapor density in mol/m³.
+    pub rho_v: T,
+    /// Mixture density in mol/m³.
+    pub rho: T,
+    /// Mixture internal energy in J/mol.
+    pub u: T,
+    /// Mixture enthalpy in J/mol.
+    pub h: T,
+    /// Mixture entropy in J/(mol K).
+    pub s: T,
+}
+
+fn check_quality<T: Float>(quality: T) -> Result<(), Error> {
+    crate::error::check_rule(
+        "quality",
+        quality.is_finite() && quality >= T::ZERO && quality <= T::ONE,
+        "must be finite and between 0 and 1 inclusive",
+    )
+}
+
+fn quality_state<T: Float>(
+    fluid: &Fluid<_,
