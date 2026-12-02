@@ -1,5 +1,5 @@
-//! Thin, stateless C layer: no formulas, allocation, or error record.
-//! Codes are kind + 256 * (input position + 1), or kind without a named input.
+//! Thin, stateless C layer: no formulas, allocation, or error record. Codes are
+//! kind + 256 * (input position + 1), or kind without a named input.
 //! Output is written once on success and remains unchanged on errors.
 //! Each coefficient array holds at most 64 terms, copied to stack buffers.
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -8,8 +8,7 @@ use ricemath_helmholtz::{
     Derivs, Error, Float, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, PlanckEinstein, PowerTerm,
     Residual,
 };
-// Core functions return errors and do not panic. A static library is the last Rust
-// artifact of a firmware image, so it holds the panic handler.
+// Core functions return errors and do not panic; the final Rust firmware artifact holds the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
@@ -111,7 +110,7 @@ macro_rules! builder {
     ($fn:ident; $input:ident; $core:ident; $($field:ident: $len:ident => $buf:ident),*; $($scalar:ident),*) => {
         /// Copies caller arrays into the fixed buffer.
         /// # Errors
-        /// Returns an error kind for excessive length or a required null array.
+        /// Returns a kind for excessive length or a required null array.
         /// # Safety
         /// Nonempty arrays of at most 64 entries must be aligned, initialized, and readable.
         pub unsafe fn $fn<'a, T: Float>(p: &$input<T>, buf: &'a mut RmHelmholtzTerms<T>) -> Result<$core<'a, T>, i32> {
