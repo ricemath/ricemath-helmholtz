@@ -34,7 +34,6 @@ mod tests {
             .map(|g| g.split(',').map(number).collect())
             .collect()
     }
-    #[derive(Clone)]
     struct Data<T> {
         scalars: Vec<T>,
         constants: Vec<T>,
@@ -82,61 +81,41 @@ mod tests {
                 ancillary: terms!("ancillary", if function.starts_with("ancillary_") { code } else { 1.0 }, "terms", RmHelmholtzAncillaryTerm, AncillaryTerm; n: 0 => T::from_f64, t: 1 => T::from_f64),
             }
         }
-        fn c_ideal(&self) -> RmHelmholtzIdeal<T> {
-            RmHelmholtzIdeal {
-                a1: self.constants[0],
-                a2: self.constants[1],
-                c: self.constants[2],
-                power: self.ideal.as_ptr(),
-                power_len: self.ideal.len(),
-                planck: self.planck.as_ptr(),
-                planck_len: self.planck.len(),
-            }
-        }
-        fn c_residual(&self) -> RmHelmholtzResidual<T> {
-            RmHelmholtzResidual {
-                power: self.power.as_ptr(),
-                power_len: self.power.len(),
-                gauss: self.gauss.as_ptr(),
-                gauss_len: self.gauss.len(),
-                nonanalytic: self.nonanalytic.as_ptr(),
-                nonanalytic_len: self.nonanalytic.len(),
-            }
-        }
         fn c_fluid(&self) -> RmHelmholtzFluid<T> {
-            let s = &self.scalars;
-            RmHelmholtzFluid {
-                t_red: s[0],
-                rho_red: s[1],
-                r: s[2],
-                molar_mass: s[3],
-                t_crit: s[4],
-                p_crit: s[5],
-                rho_crit: s[6],
-                rho_max: s[7],
-                ideal: self.c_ideal(),
-                residual: self.c_residual(),
+            macro_rules! fluid {
+                ($($field:ident: $i:literal),*) => {
+                    RmHelmholtzFluid { $($field: self.scalars[$i],)*
+                        ideal: RmHelmholtzIdeal {
+                            a1: self.constants[0], a2: self.constants[1], c: self.constants[2],
+                            power: self.ideal.as_ptr(), power_len: self.ideal.len(),
+                            planck: self.planck.as_ptr(), planck_len: self.planck.len(),
+                        },
+                        residual: RmHelmholtzResidual {
+                            power: self.power.as_ptr(), power_len: self.power.len(),
+                            gauss: self.gauss.as_ptr(), gauss_len: self.gauss.len(),
+                            nonanalytic: self.nonanalytic.as_ptr(), nonanalytic_len: self.nonanalytic.len(),
+                        },
+                    }
+                };
             }
+            fluid!(t_red:0, rho_red:1, r:2, molar_mass:3, t_crit:4, p_crit:5, rho_crit:6, rho_max:7)
         }
     }
     trait Raw {
         fn raw(self) -> u64;
     }
-    impl Raw for f64 {
-        fn raw(self) -> u64 {
-            self.to_bits()
-        }
+    macro_rules! raw {
+        ($t:ty, $convert:expr) => {
+            impl Raw for $t {
+                fn raw(self) -> u64 {
+                    ($convert)(self)
+                }
+            }
+        };
     }
-    impl Raw for f32 {
-        fn raw(self) -> u64 {
-            u64::from(self.to_bits())
-        }
-    }
-    impl Raw for u32 {
-        fn raw(self) -> u64 {
-            u64::from(self)
-        }
-    }
+    raw!(f64, f64::to_bits);
+    raw!(f32, |v: f32| u64::from(v.to_bits()));
+    raw!(u32, u64::from);
     fn dirty_detail() -> RmHelmholtzErrorDetail {
         RmHelmholtzErrorDetail {
             code: -1,
@@ -189,6 +168,7 @@ mod tests {
                 data.entry(key).or_insert_with(|| Data::<$t>::new(function, args[0].to_f64()));
                 (key, args, r["error"])
             }).collect();
+            assert_eq!(rows.len(), if stringify!($t) == "f64" { 1515 } else { 1514 });
             let baseline: Vec<_> = rows.iter().map(|(key,a,_)| run(key.0,&data[key],a)).collect();
             for ((_,_,error), (code,_,_)) in rows.iter().zip(&baseline) { assert_eq!(rm_helmholtz_error_kind(*code) != 0, *error != "-"); }
             assert!(rows.iter().any(|(key,_,error)| key.0 == "state" && *error == "NoValue"));
