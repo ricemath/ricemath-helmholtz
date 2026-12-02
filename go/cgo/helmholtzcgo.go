@@ -19,142 +19,79 @@ package helmholtzcgo
  (o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho; \
  (o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
 
+// One marshaling implementation serves both header precisions.
+#define BRIDGE(NAME, REAL) \
+static int32_t NAME(int op, const double *data, const double *args, \
+ double *out, rm_helmholtz_error_detail *detail) { \
+ TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64]; \
+ TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64]; \
+ TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64]; \
+ TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0}; \
+ TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0}; \
+ TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0}; \
+ TYPE(flash_values) flash = {0}; REAL value = 0; \
+ int32_t status; size_t count = 0; \
+ if (op >= 5 && op <= 12) { \
+  fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE(); \
+  fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE(); \
+ } \
+ if (op == 0 || (op >= 5 && op <= 12)) { \
+  ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE(); \
+  ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE(); \
+  for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); } \
+  for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); } \
+  ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal; \
+ } \
+ if (op >= 1 && op <= 12) { \
+  residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE(); \
+  for (size_t i=0; i<residual.power_len && i<64; ++i) { \
+   power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE(); \
+  } \
+  for (size_t i=0; i<residual.gauss_len && i<64; ++i) { \
+   gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE(); \
+  } \
+  for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) { \
+   nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE(); \
+   nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); \
+  } \
+  residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual; \
+ } \
+ if (op >= 13) { \
+  count=(size_t)TAKE(); \
+  for (size_t i=0; i<count && i<64; ++i) { ancillary[i].n=TAKE(); ancillary[i].t=TAKE(); } \
+ } \
+ switch (op) { \
+ case 0: status=FN(alpha0)(&ideal,args[0],args[1],&deriv,detail); break; \
+ case 1: status=FN(alphar)(&residual,args[0],args[1],&deriv,detail); break; \
+ case 2: status=FN(power_terms)(power,residual.power_len,args[0],args[1],&deriv,detail); break; \
+ case 3: status=FN(gauss_terms)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break; \
+ case 4: status=FN(nonanalytic_terms)(nonanalytic,residual.nonanalytic_len,args[0],args[1],&deriv,detail); break; \
+ case 5: status=FN(state)(&fluid,args[0],args[1],&state,detail); break; \
+ case 6: status=FN(density_pt)(&fluid,args[0],args[1],(int32_t)args[2],&value,detail); break; \
+ case 7: status=FN(saturation_t)(&fluid,args[0],args[1],args[2],&sat,detail); break; \
+ case 8: status=FN(saturation_p)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break; \
+ case 9: status=FN(virial_b)(&fluid,args[0],&value,detail); break; \
+ case 10: status=FN(virial_c)(&fluid,args[0],&value,detail); break; \
+ case 11: status=FN(boyle_temperature)(&fluid,args[0],args[1],&value,detail); break; \
+ case 12: status=FN(flash_pt)(&fluid,args[0],args[1],&flash,detail); break; \
+ case 13: status=FN(ancillary_pressure)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
+ case 14: status=FN(ancillary_liquid_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
+ default: status=FN(ancillary_vapor_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
+ } \
+ if (status != 0) return status; \
+ if (op <= 4) { out[0]=deriv.a; out[1]=deriv.a_d; out[2]=deriv.a_t; out[3]=deriv.a_dd; out[4]=deriv.a_dt; out[5]=deriv.a_tt; } \
+ else if (op == 5) { COPY_STATE(state,out); } \
+ else if (op == 7) { out[0]=sat.p; out[1]=sat.rho_l; out[2]=sat.rho_v; out[3]=sat.iterations; } \
+ else if (op == 8) { out[0]=satp.t; out[1]=satp.rho_l; out[2]=satp.rho_v; out[3]=satp.iterations; } \
+ else if (op == 12) { out[0]=flash.rho; out[1]=flash.phase; COPY_STATE(flash.state,out+2); } \
+ else out[0]=value; \
+ return status; \
+}
 #define SUFFIX
-static int32_t bridge(int op, const double *data, const double *args,
- double *out, rm_helmholtz_error_detail *detail) {
- TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64];
- TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64];
- TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64];
- TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0};
- TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0};
- TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0};
- TYPE(flash_values) flash = {0}; double value = 0;
- int32_t status; size_t count = 0;
- if (op >= 5 && op <= 12) {
-  fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE();
-  fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE();
- }
- if (op == 0 || (op >= 5 && op <= 12)) {
-  ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE();
-  ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE();
-  for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); }
-  for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); }
-  ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal;
- }
- if (op >= 1 && op <= 12) {
-  residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE();
-  for (size_t i=0; i<residual.power_len && i<64; ++i) {
-   power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE();
-  }
-  for (size_t i=0; i<residual.gauss_len && i<64; ++i) {
-   gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE();
-  }
-  for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) {
-   nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();
-   nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE();
-  }
-  residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual;
- }
- if (op >= 13) {
-  count=(size_t)TAKE();
-  for (size_t i=0; i<count && i<64; ++i) { ancillary[i].n=TAKE(); ancillary[i].t=TAKE(); }
- }
- switch (op) {
- case 0: status=FN(alpha0)(&ideal,args[0],args[1],&deriv,detail); break;
- case 1: status=FN(alphar)(&residual,args[0],args[1],&deriv,detail); break;
- case 2: status=FN(power_terms)(power,residual.power_len,args[0],args[1],&deriv,detail); break;
- case 3: status=FN(gauss_terms)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break;
- case 4: status=FN(nonanalytic_terms)(nonanalytic,residual.nonanalytic_len,args[0],args[1],&deriv,detail); break;
- case 5: status=FN(state)(&fluid,args[0],args[1],&state,detail); break;
- case 6: status=FN(density_pt)(&fluid,args[0],args[1],(int32_t)args[2],&value,detail); break;
- case 7: status=FN(saturation_t)(&fluid,args[0],args[1],args[2],&sat,detail); break;
- case 8: status=FN(saturation_p)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break;
- case 9: status=FN(virial_b)(&fluid,args[0],&value,detail); break;
- case 10: status=FN(virial_c)(&fluid,args[0],&value,detail); break;
- case 11: status=FN(boyle_temperature)(&fluid,args[0],args[1],&value,detail); break;
- case 12: status=FN(flash_pt)(&fluid,args[0],args[1],&flash,detail); break;
- case 13: status=FN(ancillary_pressure)(ancillary,count,args[0],args[1],args[2],&value,detail); break;
- case 14: status=FN(ancillary_liquid_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break;
- default: status=FN(ancillary_vapor_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break;
- }
- if (status != 0) return status;
- if (op <= 4) { out[0]=deriv.a; out[1]=deriv.a_d; out[2]=deriv.a_t; out[3]=deriv.a_dd; out[4]=deriv.a_dt; out[5]=deriv.a_tt; }
- else if (op == 5) { COPY_STATE(state,out); }
- else if (op == 7) { out[0]=sat.p; out[1]=sat.rho_l; out[2]=sat.rho_v; out[3]=sat.iterations; }
- else if (op == 8) { out[0]=satp.t; out[1]=satp.rho_l; out[2]=satp.rho_v; out[3]=satp.iterations; }
- else if (op == 12) { out[0]=flash.rho; out[1]=flash.phase; COPY_STATE(flash.state,out+2); }
- else out[0]=value;
- return status;
-}
+BRIDGE(bridge, double)
 #undef SUFFIX
-
 #define SUFFIX _f32
-static int32_t bridge_f32(int op, const double *data, const double *args,
- double *out, rm_helmholtz_error_detail *detail) {
- TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64];
- TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64];
- TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64];
- TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0};
- TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0};
- TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0};
- TYPE(flash_values) flash = {0}; float value = 0;
- int32_t status; size_t count = 0;
- if (op >= 5 && op <= 12) {
-  fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE();
-  fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE();
- }
- if (op == 0 || (op >= 5 && op <= 12)) {
-  ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE();
-  ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE();
-  for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); }
-  for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); }
-  ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal;
- }
- if (op >= 1 && op <= 12) {
-  residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE();
-  for (size_t i=0; i<residual.power_len && i<64; ++i) {
-   power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE();
-  }
-  for (size_t i=0; i<residual.gauss_len && i<64; ++i) {
-   gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE();
-  }
-  for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) {
-   nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();
-   nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE();
-  }
-  residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual;
- }
- if (op >= 13) {
-  count=(size_t)TAKE();
-  for (size_t i=0; i<count && i<64; ++i) { ancillary[i].n=TAKE(); ancillary[i].t=TAKE(); }
- }
- switch (op) {
- case 0: status=FN(alpha0)(&ideal,args[0],args[1],&deriv,detail); break;
- case 1: status=FN(alphar)(&residual,args[0],args[1],&deriv,detail); break;
- case 2: status=FN(power_terms)(power,residual.power_len,args[0],args[1],&deriv,detail); break;
- case 3: status=FN(gauss_terms)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break;
- case 4: status=FN(nonanalytic_terms)(nonanalytic,residual.nonanalytic_len,args[0],args[1],&deriv,detail); break;
- case 5: status=FN(state)(&fluid,args[0],args[1],&state,detail); break;
- case 6: status=FN(density_pt)(&fluid,args[0],args[1],(int32_t)args[2],&value,detail); break;
- case 7: status=FN(saturation_t)(&fluid,args[0],args[1],args[2],&sat,detail); break;
- case 8: status=FN(saturation_p)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break;
- case 9: status=FN(virial_b)(&fluid,args[0],&value,detail); break;
- case 10: status=FN(virial_c)(&fluid,args[0],&value,detail); break;
- case 11: status=FN(boyle_temperature)(&fluid,args[0],args[1],&value,detail); break;
- case 12: status=FN(flash_pt)(&fluid,args[0],args[1],&flash,detail); break;
- case 13: status=FN(ancillary_pressure)(ancillary,count,args[0],args[1],args[2],&value,detail); break;
- case 14: status=FN(ancillary_liquid_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break;
- default: status=FN(ancillary_vapor_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break;
- }
- if (status != 0) return status;
- if (op <= 4) { out[0]=deriv.a; out[1]=deriv.a_d; out[2]=deriv.a_t; out[3]=deriv.a_dd; out[4]=deriv.a_dt; out[5]=deriv.a_tt; }
- else if (op == 5) { COPY_STATE(state,out); }
- else if (op == 7) { out[0]=sat.p; out[1]=sat.rho_l; out[2]=sat.rho_v; out[3]=sat.iterations; }
- else if (op == 8) { out[0]=satp.t; out[1]=satp.rho_l; out[2]=satp.rho_v; out[3]=satp.iterations; }
- else if (op == 12) { out[0]=flash.rho; out[1]=flash.phase; COPY_STATE(flash.state,out+2); }
- else out[0]=value;
- return status;
-}
+BRIDGE(bridge_f32, float)
 #undef SUFFIX
 */
 import "C"

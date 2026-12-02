@@ -285,10 +285,12 @@ func benchmark(b *testing.B, name string, cgo bool) {
 				a[i] = number(s)
 			}
 		}
-		f := fluidData[float64](a[0])
-		terms := ancillarySet[float64](1)
+		var f helmholtz.Fluid[float64]
+		var terms []helmholtz.AncillaryTerm[float64]
 		if name == "ancillary_pressure" {
 			terms = ancillarySet[float64](a[0])
+		} else {
+			f = fluidData[float64](a[0])
 		}
 		flash, pressure := helmholtz.FlashPt[float64], helmholtz.AncillaryPressure[float64]
 		if cgo {
@@ -314,3 +316,23 @@ func BenchmarkFlashPtGo(b *testing.B)            { benchmark(b, "flash_pt", fals
 func BenchmarkFlashPtCgo(b *testing.B)           { benchmark(b, "flash_pt", true) }
 func BenchmarkAncillaryPressureGo(b *testing.B)  { benchmark(b, "ancillary_pressure", false) }
 func BenchmarkAncillaryPressureCgo(b *testing.B) { benchmark(b, "ancillary_pressure", true) }
+
+// Given empty, excessive, or invalid nested terms, when marshaled, then C validation remains safe and names the field.
+func TestBoundaryInputs(t *testing.T) {
+	empty, e := PowerTerms(nil, 0, 1)
+	if e != nil || empty != (helmholtz.Derivs[float64]{}) {
+		t.Fatalf("empty terms: %v %v", empty, e)
+	}
+	_, e = PowerTerms(make([]helmholtz.PowerTerm[float64], 65), 1, 1)
+	var invalid *helmholtz.InvalidInputError
+	if !errors.As(e, &invalid) || !strings.Contains(invalid.Reason, "64") {
+		t.Fatalf("term limit: %v", e)
+	}
+	f := fluidData[float64](1)
+	f.Ideal.Planck[0].Theta = 0
+	_, e = NewState(&f, 300, 1)
+	_, pure := helmholtz.NewState(&f, 300, 1)
+	if errorKind(e) != errorKind(pure) || !errors.As(e, &invalid) || invalid.Name != "theta" {
+		t.Fatalf("nested coefficient: %v / %v", e, pure)
+	}
+}

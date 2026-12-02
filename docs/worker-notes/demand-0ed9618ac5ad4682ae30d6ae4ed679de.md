@@ -6,3 +6,4 @@ Read the ABI, pure Go signatures, fixtures, and gate; CodeGraph has no indexed s
 - 2026-12-02T23:56:47Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-0ed9618ac5ad4682ae30d6ae4ed679de.md, go/cgo/helmholtzcgo_test.go.
 Implemented all 32 wrappers through pointer-free numeric buffers and C stack structs, avoiding unsafe and per-thread state. Next: format, build, and replay fixtures.
 The initial tests failed before wrappers existed as required. First compiled bridge exposed a C macro parameter collision with the entropy field; corrected the macro and cached immutable case data for fast replay.
+Both precision replays passed in 0.27 seconds, covering all 16 numerical functions and every reference row. Consolidating duplicate C marshaling code to stay below the size limit.
