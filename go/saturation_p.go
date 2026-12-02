@@ -81,7 +81,7 @@ func checkSaturationPInputs[T Float](fluid *Fluid[T], p, t0, rhoL0, vaporStart T
 // Errors: InvalidInputError for the fluid, p (finite, 0 < p < PCrit), t0 (0 < t0 < TCrit), rho_l0 (>0),
 // rho_v0 (0 < rho_v0 < rho_l0) in that order; NoValueError for a nonfinite evaluation;
 // NoConvergenceError after exhausted step halving or 100 Newton steps.
-func NewSaturationP[T Float](fluid *Fluid[T], p T, t0 T, rhoL0 T, vaporStart T) (SaturationP[T], error) {
+func NewSaturationP[T Float](fluid *Fluid[T], p, t0, rhoL0, vaporStart T) (SaturationP[T], error) {
 	if err := checkSaturationPInputs(fluid, p, t0, rhoL0, vaporStart); err != nil {
 		return SaturationP[T]{}, err
 	}
@@ -112,7 +112,7 @@ func NewSaturationP[T Float](fluid *Fluid[T], p T, t0 T, rhoL0 T, vaporStart T) 
 // stopping at width 4*eps*t; tMin in K, p in Pa.
 // Errors: InvalidInputError as AncillaryPressure, then t_min (0 < tMin < tCrit) and p (0 < p < pCrit);
 // NoValueError below the bracket; NoConvergenceError after 200 halvings.
-func AncillaryTemperature[T Float](terms []AncillaryTerm[T], tCrit T, pCrit T, tMin T, p T) (T, error) {
+func AncillaryTemperature[T Float](terms []AncillaryTerm[T], tCrit, pCrit, tMin, p T) (T, error) {
 	if _, err := AncillaryPressure(terms, tCrit, pCrit, tCrit); err != nil {
 		return 0, err
 	}
@@ -153,7 +153,7 @@ func AncillaryTemperature[T Float](terms []AncillaryTerm[T], tCrit T, pCrit T, t
 // SaturationPFromAncillary solves saturation at p in Pa using three caller ancillary fits for the
 // start (tMin in K). Errors: those of AncillaryTemperature, AncillaryLiquidDensity,
 // AncillaryVaporDensity and NewSaturationP, in that order.
-func SaturationPFromAncillary[T Float](fluid *Fluid[T], pressure []AncillaryTerm[T], liquid []AncillaryTerm[T], vapor []AncillaryTerm[T], tMin T, p T) (SaturationP[T], error) {
+func SaturationPFromAncillary[T Float](fluid *Fluid[T], pressure, liquid, vapor []AncillaryTerm[T], tMin, p T) (SaturationP[T], error) {
 	t0, err := AncillaryTemperature(pressure, fluid.TCrit, fluid.PCrit, tMin, p)
 	if err != nil {
 		return SaturationP[T]{}, err

@@ -62,7 +62,7 @@ func stableRoot[T Float](fluid *Fluid[T], p, rt, tau, l, v T) (T, error) {
 // as the mechanically stable root in (0, RhoMax] of the asked phase; a missing branch falls back to the other.
 // Errors: InvalidInputError for the fluid, p, t in that order; NoValueError when no branch converges
 // or a Gibbs energy is not finite.
-func DensityPt[T Float](fluid *Fluid[T], p T, t T, phase Phase) (T, error) {
+func DensityPt[T Float](fluid *Fluid[T], p, t T, phase Phase) (T, error) {
 	if err := firstError(fluid.Check(), checkPositive("p", p), checkPositive("t", t)); err != nil {
 		return 0, err
 	}
