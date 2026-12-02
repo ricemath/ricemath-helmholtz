@@ -1,0 +1,26 @@
+name: double_exp
+module: residual
+status: implemented
+row: HELM-DOUBLE-EXPONENTIAL-RESIDUAL-TERMS
+functions: [double_exp_terms]
+signatures: |
+  pub fn double_exp_terms<T: Float>(terms: &[DoubleExpTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+summary: "double-exponential residual terms and six plain partial derivatives"
+fixture: ../data/double_exp.tsv double_exp_terms
+formula: "n delta^d tau^t exp(-gd delta^ld) exp(-gt tau^lt); expanded density factor times temperature derivatives"
+range_note: "finite n,t; d,ld in 1..=64; finite positive gd,gt; positive u32 lt; delta >= 0, tau > 0 finite; terms checked first"
+citations:
+  - source: "term definition and product rule; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated tables, when replay_f64 and replay_f32 run, then all six mp.diff derivatives and six error rows pass"
+    test: tests/double_exp.rs
+  - route: X
+    what: "Given each value row, when replayed, then independent numpy float64 product derivatives agree within 1e-9 scale"
+    test: tests/double_exp.rs
+  - route: P
+    what: "Given tiny gt, slices and empty slices, when limiting_power_sum_and_empty runs, then power limits, additivity and zeros hold; input_boundaries_and_nonfinite_results checks domains"
+    test: tests/double_exp.rs
+types: [f32, f64]
