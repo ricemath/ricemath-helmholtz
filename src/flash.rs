@@ -399,12 +399,20 @@ fn check_quality<T: Float>(quality: T) -> Result<(), Error> {
 }
 
 fn quality_state<T: Float>(
-    fluid: &Fluid<'_, T>, t: T, p: T, quality: T, rho_l: T, rho_v: T,
+    fluid: &Fluid<'_, T>,
+    t: T,
+    p: T,
+    quality: T,
+    rho_l: T,
+    rho_v: T,
 ) -> Result<QualityFlash<T>, Error> {
     let l = state(fluid, t, rho_l)?;
     let v = state(fluid, t, rho_v)?;
     Ok(QualityFlash {
-        t, p, rho_l, rho_v,
+        t,
+        p,
+        rho_l,
+        rho_v,
         rho: T::ONE / ((T::ONE - quality) / rho_l + quality / rho_v),
         u: l.u + quality * (v.u - l.u),
         h: l.h + quality * (v.h - l.h),
@@ -430,7 +438,11 @@ fn quality_state<T: Float>(
 /// # See also
 /// [`flash_pq`], [`crate::saturation::saturation_t`].
 pub fn flash_tq<T: Float>(
-    fluid: &Fluid<'_, T>, t: T, quality: T, rho_l0: T, rho_v0: T,
+    fluid: &Fluid<'_, T>,
+    t: T,
+    quality: T,
+    rho_l0: T,
+    rho_v0: T,
 ) -> Result<QualityFlash<T>, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -458,7 +470,12 @@ pub fn flash_tq<T: Float>(
 /// # See also
 /// [`flash_tq`], [`saturation_p`].
 pub fn flash_pq<T: Float>(
-    fluid: &Fluid<'_, T>, p: T, quality: T, t0: T, rho_l0: T, rho_v0: T,
+    fluid: &Fluid<'_, T>,
+    p: T,
+    quality: T,
+    t0: T,
+    rho_l0: T,
+    rho_v0: T,
 ) -> Result<QualityFlash<T>, Error> {
     fluid.check()?;
     check_positive("p", p)?;
