@@ -46,50 +46,18 @@ macro_rules! c_struct {
     };
 }
 macro_rules! term {
-    ($name:ident, $core:ident { $($f:ident: $ty:ty),* }) => {
+    ($name:ident; $core:ident { $($f:ident: $ty:ty),* }) => {
         c_struct!($name { $($f: $ty),* });
         impl<T: Float> From<$name<T>> for $core<T> {
             fn from(v: $name<T>) -> Self { Self { $($f: v.$f,)* } }
         }
     };
 }
-term!(RmHelmholtzIdealPower, IdealPower { n: T, t: T });
-term!(RmHelmholtzPlanckEinstein, PlanckEinstein { v: T, theta: T });
-term!(
-    RmHelmholtzPowerTerm,
-    PowerTerm {
-        n: T,
-        d: u32,
-        t: T,
-        l: u32,
-        gamma: T
-    }
-);
-term!(
-    RmHelmholtzGaussTerm,
-    GaussTerm {
-        n: T,
-        d: u32,
-        t: T,
-        eta: T,
-        beta: T,
-        gamma: T,
-        epsilon: T
-    }
-);
-term!(
-    RmHelmholtzNonAnalyticTerm,
-    NonAnalyticTerm {
-        n: T,
-        a: T,
-        b: T,
-        beta: T,
-        big_a: T,
-        big_b: T,
-        big_c: T,
-        big_d: T
-    }
-);
+term!(RmHelmholtzIdealPower; IdealPower { n: T, t: T });
+term!(RmHelmholtzPlanckEinstein; PlanckEinstein { v: T, theta: T });
+term!(RmHelmholtzPowerTerm; PowerTerm { n: T, d: u32, t: T, l: u32, gamma: T });
+term!(RmHelmholtzGaussTerm; GaussTerm { n: T, d: u32, t: T, eta: T, beta: T, gamma: T, epsilon: T });
+term!(RmHelmholtzNonAnalyticTerm; NonAnalyticTerm { n: T, a: T, b: T, beta: T, big_a: T, big_b: T, big_c: T, big_d: T });
 c_struct!(RmHelmholtzIdeal { a1: T, a2: T, c: T, power: *const RmHelmholtzIdealPower<T>, power_len: usize, planck: *const RmHelmholtzPlanckEinstein<T>, planck_len: usize });
 c_struct!(RmHelmholtzResidual { power: *const RmHelmholtzPowerTerm<T>, power_len: usize, gauss: *const RmHelmholtzGaussTerm<T>, gauss_len: usize, nonanalytic: *const RmHelmholtzNonAnalyticTerm<T>, nonanalytic_len: usize });
 c_struct!(RmHelmholtzDerivs {
@@ -101,62 +69,24 @@ c_struct!(RmHelmholtzDerivs {
     a_tt: T
 });
 
-/// Fixed stack storage for all five core term types.
-#[derive(Debug)]
-pub struct RmHelmholtzTerms<T> {
-    ideal: [IdealPower<T>; RM_HELMHOLTZ_MAX_TERMS],
-    planck: [PlanckEinstein<T>; RM_HELMHOLTZ_MAX_TERMS],
-    power: [PowerTerm<T>; RM_HELMHOLTZ_MAX_TERMS],
-    gauss: [GaussTerm<T>; RM_HELMHOLTZ_MAX_TERMS],
-    nonanalytic: [NonAnalyticTerm<T>; RM_HELMHOLTZ_MAX_TERMS],
-}
-impl<T: Float> Default for RmHelmholtzTerms<T> {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-impl<T: Float> RmHelmholtzTerms<T> {
-    /// Creates valid zero terms in every buffer entry.
-    #[must_use]
-    pub fn new() -> Self {
-        Self {
-            ideal: [IdealPower {
-                n: T::ZERO,
-                t: T::ZERO,
-            }; RM_HELMHOLTZ_MAX_TERMS],
-            planck: [PlanckEinstein {
-                v: T::ZERO,
-                theta: T::ONE,
-            }; RM_HELMHOLTZ_MAX_TERMS],
-            power: [PowerTerm {
-                n: T::ZERO,
-                d: 1,
-                t: T::ZERO,
-                l: 0,
-                gamma: T::ZERO,
-            }; RM_HELMHOLTZ_MAX_TERMS],
-            gauss: [GaussTerm {
-                n: T::ZERO,
-                d: 1,
-                t: T::ZERO,
-                eta: T::ZERO,
-                beta: T::ZERO,
-                gamma: T::ZERO,
-                epsilon: T::ZERO,
-            }; RM_HELMHOLTZ_MAX_TERMS],
-            nonanalytic: [NonAnalyticTerm {
-                n: T::ZERO,
-                a: T::ONE,
-                b: T::ONE,
-                beta: T::from_f64(0.5),
-                big_a: T::ONE,
-                big_b: T::ONE,
-                big_c: T::ONE,
-                big_d: T::ONE,
-            }; RM_HELMHOLTZ_MAX_TERMS],
+macro_rules! buffers {
+    ($($field:ident: $core:ident { $($f:ident: $value:expr),* });*) => {
+        /// Fixed stack storage for all five core term types.
+        #[derive(Debug)]
+        pub struct RmHelmholtzTerms<T> { $($field: [$core<T>; RM_HELMHOLTZ_MAX_TERMS],)* }
+        impl<T: Float> Default for RmHelmholtzTerms<T> { fn default() -> Self { Self::new() } }
+        impl<T: Float> RmHelmholtzTerms<T> {
+            /// Creates valid zero terms in every buffer entry.
+            #[must_use]
+            pub fn new() -> Self { Self { $($field: [$core { $($f: $value,)* }; RM_HELMHOLTZ_MAX_TERMS],)* } }
         }
-    }
+    };
 }
+buffers!(ideal: IdealPower { n: T::ZERO, t: T::ZERO };
+    planck: PlanckEinstein { v: T::ZERO, theta: T::ONE };
+    power: PowerTerm { n: T::ZERO, d: 1, t: T::ZERO, l: 0, gamma: T::ZERO };
+    gauss: GaussTerm { n: T::ZERO, d: 1, t: T::ZERO, eta: T::ZERO, beta: T::ZERO, gamma: T::ZERO, epsilon: T::ZERO };
+    nonanalytic: NonAnalyticTerm { n: T::ZERO, a: T::ONE, b: T::ONE, beta: T::from_f64(0.5), big_a: T::ONE, big_b: T::ONE, big_c: T::ONE, big_d: T::ONE });
 unsafe fn copy_terms<C: Copy, R: From<C>>(
     p: *const C,
     len: usize,
@@ -176,7 +106,7 @@ unsafe fn copy_terms<C: Copy, R: From<C>>(
     for (dst, value) in buf.iter_mut().zip(src) {
         *dst = R::from(*value);
     }
-    Ok(buf.get(..len).ok_or(RM_HELMHOLTZ_INVALID_INPUT)?)
+    buf.get(..len).ok_or(RM_HELMHOLTZ_INVALID_INPUT)
 }
 /// Copies ideal arrays into the fixed buffer.
 /// # Errors
@@ -259,7 +189,7 @@ fn run<T: Float>(f: impl FnOnce() -> Result<Derivs<T>, i32>) -> Result<Derivs<T>
     }
 }
 macro_rules! export {
-    ($name:ident, $t:ty, $input:ident, $build:ident, $core:ident) => {
+    ($name:ident; $t:ty; $input:ident; $build:ident; $core:ident) => {
         #[doc = concat!("Evaluates `", stringify!($core), "` through the core. Output changes only on success.
 # Safety
 Non-null pointers must be aligned and valid for their declared arrays; out must be writable and must not overlap inputs.")]
@@ -295,7 +225,7 @@ macro_rules! finish {
     };
 }
 macro_rules! export_terms {
-    ($name:ident, $t:ty, $input:ident, $field:ident, $core:ident) => {
+    ($name:ident; $t:ty; $input:ident; $field:ident; $core:ident) => {
         #[doc = concat!("Evaluates `", stringify!($core), "` through the core. Output changes only on success.
 # Safety
 Non-null pointers must be aligned and valid for terms_len entries; out must be writable and must not overlap terms.")]
@@ -316,76 +246,16 @@ Non-null pointers must be aligned and valid for terms_len entries; out must be w
         }
     };
 }
-export!(
-    rm_helmholtz_alpha0,
-    f64,
-    RmHelmholtzIdeal,
-    build_ideal,
-    alpha0
-);
-export!(
-    rm_helmholtz_alpha0_f32,
-    f32,
-    RmHelmholtzIdeal,
-    build_ideal,
-    alpha0
-);
-export!(
-    rm_helmholtz_alphar,
-    f64,
-    RmHelmholtzResidual,
-    build_residual,
-    alphar
-);
-export!(
-    rm_helmholtz_alphar_f32,
-    f32,
-    RmHelmholtzResidual,
-    build_residual,
-    alphar
-);
-export_terms!(
-    rm_helmholtz_power_terms,
-    f64,
-    RmHelmholtzPowerTerm,
-    power,
-    power_terms
-);
-export_terms!(
-    rm_helmholtz_power_terms_f32,
-    f32,
-    RmHelmholtzPowerTerm,
-    power,
-    power_terms
-);
-export_terms!(
-    rm_helmholtz_gauss_terms,
-    f64,
-    RmHelmholtzGaussTerm,
-    gauss,
-    gauss_terms
-);
-export_terms!(
-    rm_helmholtz_gauss_terms_f32,
-    f32,
-    RmHelmholtzGaussTerm,
-    gauss,
-    gauss_terms
-);
-export_terms!(
-    rm_helmholtz_nonanalytic_terms,
-    f64,
-    RmHelmholtzNonAnalyticTerm,
-    nonanalytic,
-    nonanalytic_terms
-);
-export_terms!(
-    rm_helmholtz_nonanalytic_terms_f32,
-    f32,
-    RmHelmholtzNonAnalyticTerm,
-    nonanalytic,
-    nonanalytic_terms
-);
+export!(rm_helmholtz_alpha0; f64; RmHelmholtzIdeal; build_ideal; alpha0);
+export!(rm_helmholtz_alpha0_f32; f32; RmHelmholtzIdeal; build_ideal; alpha0);
+export!(rm_helmholtz_alphar; f64; RmHelmholtzResidual; build_residual; alphar);
+export!(rm_helmholtz_alphar_f32; f32; RmHelmholtzResidual; build_residual; alphar);
+export_terms!(rm_helmholtz_power_terms; f64; RmHelmholtzPowerTerm; power; power_terms);
+export_terms!(rm_helmholtz_power_terms_f32; f32; RmHelmholtzPowerTerm; power; power_terms);
+export_terms!(rm_helmholtz_gauss_terms; f64; RmHelmholtzGaussTerm; gauss; gauss_terms);
+export_terms!(rm_helmholtz_gauss_terms_f32; f32; RmHelmholtzGaussTerm; gauss; gauss_terms);
+export_terms!(rm_helmholtz_nonanalytic_terms; f64; RmHelmholtzNonAnalyticTerm; nonanalytic; nonanalytic_terms);
+export_terms!(rm_helmholtz_nonanalytic_terms_f32; f32; RmHelmholtzNonAnalyticTerm; nonanalytic; nonanalytic_terms);
 /// Extracts the low-byte error kind.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -433,7 +303,7 @@ mod tests {
         ptr,
     };
     macro_rules! precision {
-        ($test:ident, $t:ty, $ideal:ident, $res:ident, $power:ident, $gauss:ident, $non:ident) => {
+        ($d:tt, $test:ident, $t:ty, $ideal:ident, $res:ident, $power:ident, $gauss:ident, $non:ident) => {
             #[test]
             fn $test() {
                 let ip = [RmHelmholtzIdealPower { n: 1.0, t: -1.0 }];
@@ -448,17 +318,17 @@ mod tests {
                 let marker = derivs_of(Derivs::<$t> { a: 7.0, a_d: 7.0, a_t: 7.0, a_dd: 7.0, a_dt: 7.0, a_tt: 7.0 });
                 let mut out = marker;
                 macro_rules! call {
-                    ($f:ident, $($arg:expr),*) => {{
+                    ($d f:ident, $d ($d arg:expr),*) => {{
                         // SAFETY: inputs are live arrays or deliberately null; out is writable.
-                        unsafe { $f($($arg,)* &raw mut out) }
+                        unsafe { $d f($d ($d arg,)* &raw mut out) }
                     }};
                 }
                 macro_rules! compare {
-                    ($code:expr, $expected:expr) => {{
-                        let expected: Result<Derivs<$t>, Error> = $expected;
+                    ($d code:expr, $d expected:expr) => {{
+                        let expected: Result<Derivs<$t>, Error> = $d expected;
                         match expected {
-                            Ok(d) => { assert_eq!($code, 0); let e = derivs_of(d); for (a,b) in [out.a,out.a_d,out.a_t,out.a_dd,out.a_dt,out.a_tt].into_iter().zip([e.a,e.a_d,e.a_t,e.a_dd,e.a_dt,e.a_tt]) { assert_eq!(a.to_bits(), b.to_bits()); } }
-                            Err(e) => { out = marker; assert_eq!($code, error_code(&e, &[])); assert_eq!(out, marker); }
+                            Ok(d) => { assert_eq!($d code, 0); let e = derivs_of(d); for (a,b) in [out.a,out.a_d,out.a_t,out.a_dd,out.a_dt,out.a_tt].into_iter().zip([e.a,e.a_d,e.a_t,e.a_dd,e.a_dt,e.a_tt]) { assert_eq!(a.to_bits(), b.to_bits()); } }
+                            Err(e) => { out = marker; assert_eq!($d code, error_code(&e, &[])); assert_eq!(out, marker); }
                         }
                     }};
                 }
@@ -493,7 +363,7 @@ mod tests {
         };
     }
     precision!(
-        double,
+    $,         double,
         f64,
         rm_helmholtz_alpha0,
         rm_helmholtz_alphar,
@@ -502,7 +372,7 @@ mod tests {
         rm_helmholtz_nonanalytic_terms
     );
     precision!(
-        single,
+    $,         single,
         f32,
         rm_helmholtz_alpha0_f32,
         rm_helmholtz_alphar_f32,
