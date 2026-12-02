@@ -17,15 +17,11 @@ func must[V any](v V, err error) V {
 	return v
 }
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func index(v float64) int {
+func index(v float64) uint32 {
 	if v < 0 || v > 1e6 || math.Trunc(v) != v || math.Signbit(v) {
 		panic("bad code")
 	}
-	return int(v)
-}
-
-func exponent(v float64) uint32 {
-	return uint32(must(strconv.ParseUint(strconv.Itoa(index(v)), 10, 32)))
+	return uint32(v)
 }
 
 func phase(code float64) Phase {
@@ -33,7 +29,7 @@ func phase(code float64) Phase {
 	if p > 2 {
 		panic("bad phase")
 	}
-	return Phase(p)
+	return map[uint32]Phase{0: PhaseLiquid, 1: PhaseVapor, 2: PhaseStable}[p]
 }
 
 func fileOf[T Float]() string {
@@ -80,13 +76,13 @@ func mapTerms[V any](kind string, code float64, convert func([]float64) V) (out 
 
 func powerSet[T Float](code float64) []PowerTerm[T] {
 	return mapTerms("power", code, func(g []float64) PowerTerm[T] {
-		return PowerTerm[T]{T(g[0]), exponent(g[1]), T(g[2]), exponent(g[3]), T(g[4])}
+		return PowerTerm[T]{T(g[0]), index(g[1]), T(g[2]), index(g[3]), T(g[4])}
 	})
 }
 
 func gaussSet[T Float](code float64) []GaussTerm[T] {
 	return mapTerms("gauss", code, func(g []float64) GaussTerm[T] {
-		return GaussTerm[T]{T(g[0]), exponent(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])}
+		return GaussTerm[T]{T(g[0]), index(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])}
 	})
 }
 

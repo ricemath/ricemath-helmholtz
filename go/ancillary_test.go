@@ -35,7 +35,7 @@ func slopeTerms[T Float](code float64) []AncillaryTerm[T] {
 	if code <= 3 {
 		return ancillarySet[T](code)
 	}
-	return map[int][]AncillaryTerm[T]{
+	return map[uint32][]AncillaryTerm[T]{
 		4: {{T(0.125), T(1.25)}, {T(-0.03125), T(2.5)}},
 		5: {{T(0.25), T(0.75)}}, 6: {{T(math.NaN()), 0}}, 7: {{1, 0}},
 	}[index(code)]
@@ -48,7 +48,7 @@ func TestAncillaryCriticalAndLinear(t *testing.T) {
 	}
 	requireFluid(t, math.Float64bits(must(sumOfPowers(terms, 4, 2, "p_crit", 4, false))) == 0)
 	got := must(AncillaryLiquidDensity([]AncillaryTerm[float64]{{1, 1}}, 400, 5000, 300))
-	requireFluid(t, math.Abs(got-6250) <= 4*epsilon[float64]()*(1+6250))
+	requireFluid(t, math.Abs(got-5000*(2.0-300.0/400)) <= 4*epsilon[float64]()*(1+5000*(2.0-300.0/400)))
 }
 
 func errorOnly[T Float](_ T, err error) error { return err }
