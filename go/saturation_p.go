@@ -33,7 +33,8 @@ func satPartsAt[T Float](fluid *Fluid[T], t, rho T) (satParts[T], error) {
 
 func det3[T Float](m [3][3]T) T {
 	a, b, c, d, e, f, g, h, i := m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2], m[2][0], m[2][1], m[2][2]
-	return T(T(a*T(T(e*i)-T(f*h))) - T(b*T(T(d*i)-T(f*g)))) + T(c*T(T(d*h)-T(e*g)))
+	x, y, z := T(a*T(T(e*i)-T(f*h))), T(b*T(T(d*i)-T(f*g))), T(c*T(T(d*h)-T(e*g)))
+	return T(x-y) + z
 }
 
 func newtonStep[T Float](a, b *satParts[T], p T) [3]T {
