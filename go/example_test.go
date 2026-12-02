@@ -18,8 +18,9 @@ func ExampleAncillaryPressure() {
 	}
 	fmt.Printf("pressure = %.10g Pa\n", p)
 	// docs:end
+
 	// Output:
-	// pending
+	// pressure = 1.033121248e-23 Pa
 }
 
 func ExampleAlpha0() {
@@ -30,7 +31,7 @@ func ExampleAlpha0() {
 	}
 	fmt.Printf("alpha0 = %.10g\n", d.A)
 	// Output:
-	// pending
+	// alpha0 = -27.96099301
 }
 
 func ExampleDensityPt() {
@@ -41,7 +42,7 @@ func ExampleDensityPt() {
 	}
 	fmt.Printf("density = %.10g mol/m^3\n", rho)
 	// Output:
-	// pending
+	// density = 9075.341587 mol/m^3
 }
 
 // State responses have their own generated table: tests/data/state_derived.tsv.
@@ -53,7 +54,7 @@ func ExampleNewStateDerived() {
 	}
 	fmt.Printf("isothermal compressibility = %.10g 1/Pa\n", s.KappaT)
 	// Output:
-	// pending
+	// isothermal compressibility = 0.001149511248 1/Pa
 }
 
 func Example_errors() {
@@ -66,8 +67,10 @@ func Example_errors() {
 		fmt.Printf("field = %s; reason = %s\n", input.Name, input.Reason)
 	}
 	// docs:end
+
 	// Output:
-	// pending
+	// invalid input: true
+	// field = delta; reason = must be finite and greater than 0
 }
 
 func exampleFluid() helmholtz.Fluid[float64] {
