@@ -6,6 +6,9 @@
 #include <stdint.h>
 static unsigned checks = 0;
 static int failed = 0;
+static size_t layout_size(size_t width, size_t wide, size_t narrow) {
+    return width == 8 ? wide : narrow;
+}
 static void check(int good, const char *name) {
     ++checks;
     if (!good) { printf("FAIL: %s\n", name); failed = 1; }
@@ -18,8 +21,27 @@ static void check(int good, const char *name) {
 #define STATE(v) (isfinite((v).p) && isfinite((v).z) && isfinite((v).u) && isfinite((v).h) && isfinite((v).s) && isfinite((v).a) && isfinite((v).g) && isfinite((v).cv) && isfinite((v).cp) && isfinite((v).w) && isfinite((v).dp_drho) && isfinite((v).dp_dt) && isfinite((v).ln_phi))
 /* Seven model layouts, with pointer or u32 fields, on hosts with 8-byte pointers. */
 #define RUN(S,T,E) \
+static void JOIN(layout,S)(void) { \
+    if (sizeof(void *) == 8) { \
+        LAYOUT(power_term,S,layout_size(sizeof(T),40,20),d,sizeof(T)); \
+        CHECK(offsetof(F(power_term,S), t) == (layout_size(sizeof(T),16,8))); \
+        CHECK(offsetof(F(power_term,S), l) == (layout_size(sizeof(T),24,12))); \
+        CHECK(offsetof(F(power_term,S), gamma) == (layout_size(sizeof(T),32,16))); \
+        LAYOUT(gauss_term,S,layout_size(sizeof(T),56,28),d,sizeof(T)); \
+        CHECK(offsetof(F(gauss_term,S), t) == 2*sizeof(T)); CHECK(offsetof(F(gauss_term,S), epsilon) == 6*sizeof(T)); \
+        LAYOUT(ideal,S,layout_size(sizeof(T),56,48),power,layout_size(sizeof(T),24,16)); \
+        CHECK(offsetof(F(ideal,S), planck) == (layout_size(sizeof(T),40,32))); \
+        LAYOUT(residual,S,48,gauss,16); CHECK(offsetof(F(residual,S), nonanalytic) == 32); \
+        LAYOUT(fluid,S,layout_size(sizeof(T),168,128),ideal,8*sizeof(T)); \
+        CHECK(offsetof(F(fluid,S), residual) == (layout_size(sizeof(T),120,80))); \
+        LAYOUT(saturation_values,S,layout_size(sizeof(T),32,16),iterations,3*sizeof(T)); \
+        LAYOUT(saturation_p_values,S,layout_size(sizeof(T),32,16),iterations,3*sizeof(T)); \
+    } \
+} \
+static int JOIN(deriv_finite,S)(F(derivs,S) d) { return DERIV(d); } \
+static int JOIN(state_finite,S)(F(state_values,S) v) { return STATE(v); } \
 static void JOIN(run,S)(void) { \
-    const F(power_term,S) power[] = {{(T)0.3499999940395355, 1, (T)0.25, 0, (T)0.0}, {(T)-1.7300000190734863, 1, (T)1.5, 0, (T)0.0}, {(T)0.47999998927116394, 2, (T)1.0, 0, (T)0.0}, {(T)-0.09929999709129333, 3, (T)0.0, 0, (T)0.0}, {(T)0.0010000000474974513, 8, (T)0.0, 0, (T)0.0}, {(T)-0.03999999910593033, 2, (T)2.0, 1, (T)1.0}, {(T)0.014999999664723873, 3, (T)3.0, 2, (T)1.0}, {(T)-0.0020000000949949026, 1, (T)4.0, 3, (T)1.2999999523162842}}; \
+    static const F(power_term,S) power[] = {{(T)0.3499999940395355, 1, (T)0.25, 0, (T)0.0}, {(T)-1.7300000190734863, 1, (T)1.5, 0, (T)0.0}, {(T)0.47999998927116394, 2, (T)1.0, 0, (T)0.0}, {(T)-0.09929999709129333, 3, (T)0.0, 0, (T)0.0}, {(T)0.0010000000474974513, 8, (T)0.0, 0, (T)0.0}, {(T)-0.03999999910593033, 2, (T)2.0, 1, (T)1.0}, {(T)0.014999999664723873, 3, (T)3.0, 2, (T)1.0}, {(T)-0.0020000000949949026, 1, (T)4.0, 3, (T)1.2999999523162842}}; \
     const F(gauss_term,S) gauss[] = {{(T)0.05000000074505806, 1, (T)1.0, (T)20.0, (T)150.0, (T)1.2000000476837158, (T)1.0}, {(T)-0.019999999552965164, 2, (T)2.5, (T)1.0, (T)1.5, (T)1.100000023841858, (T)0.800000011920929}}; \
     const F(nonanalytic_term,S) non[] = {{(T)-0.009999999776482582, (T)3.5, (T)0.8999999761581421, (T)0.30000001192092896, (T)0.30000001192092896, (T)0.20000000298023224, (T)30.0, (T)600.0}}; \
     const F(planck_einstein,S) planck[] = {{(T)1.2000000476837158, (T)1.7999999523162842}, {(T)0.6000000238418579, (T)4.699999809265137}}; \
@@ -30,39 +52,25 @@ static void JOIN(run,S)(void) { \
     const F(ideal,S) simple = {(T)-3.0, (T)4.5, (T)2.5, NULL, 0, NULL, 0}; \
     const F(residual,S) empty = {NULL, 0, NULL, 0, NULL, 0}; \
     F(fluid,S) fluid = {(T)400.0, (T)5000.0, (T)8.314462661743164, (T)0.05000000074505806, (T)404.45330810546875, (T)5036424.5, (T)5178.60400390625, (T)30000.0, ideal, {power, sizeof(power)/sizeof(power[0]), NULL, 0, NULL, 0}}; \
-    F(derivs,S) d = {0}; F(state_values,S) state = {0}, liquid = {0}, vapor = {0}; \
+    F(derivs,S) d = {0}; F(state_values,S) state = {0}; F(state_values,S) liquid = {0}; F(state_values,S) vapor = {0}; \
     F(saturation_values,S) sat = {0}; F(saturation_p_values,S) sp = {0}; F(flash_values,S) flash = {0}; T out = (T)0; \
-    if (sizeof(void *) == 8) { \
-        LAYOUT(power_term,S,sizeof(T)==8?40:20,d,sizeof(T)); \
-        CHECK(offsetof(F(power_term,S), t) == (sizeof(T)==8?16u:8u)); \
-        CHECK(offsetof(F(power_term,S), l) == (sizeof(T)==8?24u:12u)); \
-        CHECK(offsetof(F(power_term,S), gamma) == (sizeof(T)==8?32u:16u)); \
-        LAYOUT(gauss_term,S,sizeof(T)==8?56:28,d,sizeof(T)); \
-        CHECK(offsetof(F(gauss_term,S), t) == 2*sizeof(T)); CHECK(offsetof(F(gauss_term,S), epsilon) == 6*sizeof(T)); \
-        LAYOUT(ideal,S,sizeof(T)==8?56:48,power,sizeof(T)==8?24:16); \
-        CHECK(offsetof(F(ideal,S), planck) == (sizeof(T)==8?40u:32u)); \
-        LAYOUT(residual,S,48,gauss,16); CHECK(offsetof(F(residual,S), nonanalytic) == 32); \
-        LAYOUT(fluid,S,sizeof(T)==8?168:128,ideal,8*sizeof(T)); \
-        CHECK(offsetof(F(fluid,S), residual) == (sizeof(T)==8?120u:80u)); \
-        LAYOUT(saturation_values,S,sizeof(T)==8?32:16,iterations,3*sizeof(T)); \
-        LAYOUT(saturation_p_values,S,sizeof(T)==8?32:16,iterations,3*sizeof(T)); \
-    } \
+    JOIN(layout,S)(); \
     CHECK(F(alpha0,S)(&simple,(T)1,(T)1,&d,NULL)==0); \
-    CHECK(fabs((double)d.a-1.5)<=E && fabs((double)d.a_d-1)<=E && fabs((double)d.a_t-7)<=E && fabs((double)d.a_dd+1)<=E && fabs((double)d.a_dt)<=E && fabs((double)d.a_tt+2.5)<=E); \
+    CHECK(fabs((double)d.a-1.5)<=(E) && fabs((double)d.a_d-1)<=(E) && fabs((double)d.a_t-7)<=(E) && fabs((double)d.a_dd+1)<=(E) && fabs((double)d.a_dt)<=(E) && fabs((double)d.a_tt+2.5)<=(E)); \
     CHECK(F(alphar,S)(&empty,(T)1,(T)1,&d,NULL)==0); \
     CHECK(d.a==0 && d.a_d==0 && d.a_t==0 && d.a_dd==0 && d.a_dt==0 && d.a_tt==0); \
-    CHECK(F(alpha0,S)(&ideal,(T)9.999999974752427e-07,(T)0.05000000074505806,&d,NULL)==0); CHECK(DERIV(d)); \
-    CHECK(F(alphar,S)(&fluid.residual,(T)0.0,(T)0.5,&d,NULL)==0); CHECK(DERIV(d)); \
-    CHECK(F(power_terms,S)(power,sizeof(power)/sizeof(power[0]),(T)0.0,(T)0.30000001192092896,&d,NULL)==0); CHECK(DERIV(d)); \
-    CHECK(F(gauss_terms,S)(gauss,sizeof(gauss)/sizeof(gauss[0]),(T)0.0,(T)0.5,&d,NULL)==0); CHECK(DERIV(d)); \
-    CHECK(F(nonanalytic_terms,S)(non,sizeof(non)/sizeof(non[0]),(T)0.0,(T)0.800000011920929,&d,NULL)==0); CHECK(DERIV(d)); \
-    CHECK(F(state,S)(&fluid,(T)202.22665405273438,(T)0.5178604125976562,&state,NULL)==0); CHECK(STATE(state)); \
+    CHECK(F(alpha0,S)(&ideal,(T)9.999999974752427e-07,(T)0.05000000074505806,&d,NULL)==0); CHECK(JOIN(deriv_finite,S)(d)); \
+    CHECK(F(alphar,S)(&fluid.residual,(T)0.0,(T)0.5,&d,NULL)==0); CHECK(JOIN(deriv_finite,S)(d)); \
+    CHECK(F(power_terms,S)(power,sizeof(power)/sizeof(power[0]),(T)0.0,(T)0.30000001192092896,&d,NULL)==0); CHECK(JOIN(deriv_finite,S)(d)); \
+    CHECK(F(gauss_terms,S)(gauss,sizeof(gauss)/sizeof(gauss[0]),(T)0.0,(T)0.5,&d,NULL)==0); CHECK(JOIN(deriv_finite,S)(d)); \
+    CHECK(F(nonanalytic_terms,S)(non,sizeof(non)/sizeof(non[0]),(T)0.0,(T)0.800000011920929,&d,NULL)==0); CHECK(JOIN(deriv_finite,S)(d)); \
+    CHECK(F(state,S)(&fluid,(T)202.22665405273438,(T)0.5178604125976562,&state,NULL)==0); CHECK(JOIN(state_finite,S)(state)); \
     CHECK(fabs((double)state.h-(double)state.u-(double)state.p/0.5178604125976562) <= (sizeof(T)==8?1e-9:1e-3)*fabs((double)state.h)); \
     CHECK(F(ancillary_pressure,S)(ap,sizeof(ap)/sizeof(ap[0]),(T)400.0,(T)4000000.0,(T)40.0,&out,NULL)==0); CHECK(isfinite(out)); \
     CHECK(F(ancillary_liquid_density,S)(al,sizeof(al)/sizeof(al[0]),(T)400.0,(T)5000.0,(T)40.0,&out,NULL)==0); CHECK(isfinite(out)); \
     CHECK(F(ancillary_vapor_density,S)(av,sizeof(av)/sizeof(av[0]),(T)400.0,(T)5000.0,(T)40.0,&out,NULL)==0); CHECK(isfinite(out)); \
     CHECK(F(density_pt,S)(&fluid,(T)156325.375,(T)283.1173095703125,0,&out,NULL)==0); CHECK(isfinite(out)); \
-    CHECK(F(flash_pt,S)(&fluid,(T)260542.28125,(T)283.1173095703125,&flash,NULL)==0); CHECK(isfinite(flash.rho) && STATE(flash.state)); \
+    CHECK(F(flash_pt,S)(&fluid,(T)260542.28125,(T)283.1173095703125,&flash,NULL)==0); CHECK(isfinite(flash.rho) && JOIN(state_finite,S)(flash.state)); \
     CHECK(F(saturation_t,S)(&fluid,(T)202.22665405273438,(T)10859.751953125,(T)12.384559631347656,&sat,NULL)==0); CHECK(isfinite(sat.p) && isfinite(sat.rho_l) && isfinite(sat.rho_v)); \
     CHECK(F(saturation_p,S)(&fluid,(T)22852.16796875,(T)202.631103515625,(T)10859.751953125,(T)12.384559631347656,&sp,NULL)==0); CHECK(isfinite(sp.t) && isfinite(sp.rho_l) && isfinite(sp.rho_v)); \
     CHECK(F(virial_b,S)(&fluid,(T)100.0,&out,NULL)==0); CHECK(isfinite(out)); \
