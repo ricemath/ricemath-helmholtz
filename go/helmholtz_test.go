@@ -3,6 +3,7 @@ package helmholtz
 import (
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -77,7 +78,14 @@ func TestFixtureTables(t *testing.T) {
 		if len(table.Rows) != count {
 			t.Fatalf("%s: %d rows, want %d", name, len(table.Rows), count)
 		}
-		data, err := os.ReadFile(path) //nolint:gosec // Path selects a checked-in fixture from the fixed list above.
+		f, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(f)
+		if closeErr := f.Close(); closeErr != nil {
+			t.Fatal(closeErr)
+		}
 		if err != nil {
 			t.Fatal(err)
 		}

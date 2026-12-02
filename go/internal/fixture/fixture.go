@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,7 +19,7 @@ type Table struct {
 
 // Read skips comments and rejects missing headers or inconsistent row widths.
 func Read(path string) (*Table, error) {
-	f, err := os.Open(path) //nolint:gosec // Callers intentionally select the local fixture file to read.
+	f, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
