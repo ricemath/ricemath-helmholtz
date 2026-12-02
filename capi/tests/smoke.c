@@ -2,13 +2,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
-#include <stdint.h>
 static unsigned checks = 0;
 static int failed = 0;
-static size_t layout_size(size_t width, size_t wide, size_t narrow) {
-    return width == 8 ? wide : narrow;
-}
+static size_t layout_size(size_t width, size_t wide, size_t narrow) { return width == 8 ? wide : narrow; }
 static void check(int good, const char *name) {
     ++checks;
     if (!good) { printf("FAIL: %s\n", name); failed = 1; }
@@ -89,10 +85,9 @@ RUN(,double,1e-14)
 RUN(_f32,float,1e-6)
 int main(void) {
     const char *const names[] = {"ok","invalid_input","no_value","no_convergence","null_pointer","panic","unknown_error"};
-    size_t i;
     run(); run_f32();
     CHECK(rm_helmholtz_error_kind(260)==4);
-    for (i=0; i<sizeof(names)/sizeof(names[0]); ++i) { CHECK(strcmp(rm_helmholtz_error_kind_name((int32_t)i),names[i])==0); }
+    for (size_t i=0; i<sizeof(names)/sizeof(names[0]); ++i) { CHECK(strcmp(rm_helmholtz_error_kind_name((int32_t)i),names[i])==0); }
     CHECK(strcmp(rm_helmholtz_error_kind_name(99),"unknown")==0);
     CHECK(strlen(rm_helmholtz_version())>0);
     printf("%u checks\n",checks);

@@ -7,16 +7,15 @@
 extern "C" {
 #endif
 /* Codes: 0 success; else kind + 256 * (k + 1), k the zero-based input position.
- * Fluid, ideal, residual and term-array errors name that argument. error_kind extracts the kind.
+ * Fluid/ideal/residual/term-array errors name that input. error_kind extracts the kind.
  * Kinds: 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic, 6 unknown_error.
- * Units: K, mol/m^3, Pa, J/mol, J/(mol K), kg/mol, m/s.
- * Arrays: at most RM_HELMHOLTZ_MAX_TERMS entries; null with length zero inside a struct is empty.
- * Phases: 0 liquid, 1 vapor, 2 stable; flash 2 means supercritical.
- * Code 0 writes *out; other codes leave it unchanged. Required pointers are nonnull, aligned,
- * valid for their lengths; output is writable and disjoint from inputs. Overlap is not checked.
- * A null detail is allowed; otherwise it must be writable and disjoint.
- * No state: calls with separate outputs and details may run concurrently; arrays are only read.
- * Each detail belongs to one call in progress. Returned strings are static; do not free them. */
+ * Units: K, mol/m^3, Pa, J/mol, J/(mol K), kg/mol, m/s. Arrays: <= RM_HELMHOLTZ_MAX_TERMS;
+ * a null array with length zero inside a struct is empty.
+ * Phases: 0 liquid, 1 vapor, 2 stable; flash 2 supercritical. Code 0 writes *out; else unchanged.
+ * Required pointers must be nonnull, aligned and valid for their lengths;
+ * output is writable and disjoint from inputs. Overlap is not checked. Null detail is allowed.
+ * No state: separate outputs/details allow concurrent calls; caller arrays are only read.
+ * Nonnull detail is writable, disjoint and exclusive. Returned strings are static; do not free. */
 #define RM_HELMHOLTZ_OK 0
 #define RM_HELMHOLTZ_INVALID_INPUT 1
 #define RM_HELMHOLTZ_NO_VALUE 2
