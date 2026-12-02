@@ -880,13 +880,17 @@ mod tests {
         text.lines()
             .filter_map(|line| {
                 let f: Vec<_> = line.split('\t').collect();
-                (f.len() == 15 && f[0] == function && f[1] == fluid && f[8] == "-").then(|| {
-                    f[2..8]
-                        .iter()
-                        .filter(|v| **v != "-")
-                        .map(|v| number(v))
-                        .collect()
-                })
+                (f.len() == 15
+                    && f[0] == function
+                    && f[1].split('.').next() == Some(fluid)
+                    && f[8] == "-")
+                    .then(|| {
+                        f[2..8]
+                            .iter()
+                            .filter(|v| **v != "-")
+                            .map(|v| number(v))
+                            .collect()
+                    })
             })
             .collect()
     }
