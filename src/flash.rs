@@ -483,3 +483,63 @@ pub fn flash_pq<T: Float>(
     let sat = saturation_p(fluid, p, t0, rho_l0, vapor_start)?;
     quality_state(fluid, sat.t, p, quality, sat.rho_l, sat.rho_v)
 }
+
+/// A homogeneous state or a vapor-liquid split at a specified bulk density.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum DensityFlash<T> {
+    /// Homogeneous properties outside the open coexistence dome.
+    Single(State<T>),
+    /// Coexisting phases with their bulk molar properties.
+    TwoPhase {
+        /// Vapor mole fraction, strictly between zero and one.
+        quality: T,
+        /// Saturation endpoints and mixture properties.
+        flash: QualityFlash<T>,
+    },
+}
+
+/// Flash from temperature and bulk molar density, splitting states inside the dome.
+///
+/// # Usage
+/// Supply liquid and vapor density starts for saturation. Endpoints are single states.
+/// At or above the critical temperature, evaluate the homogeneous state directly.
+/// # Errors
+/// Checks the fluid, finite positive `t`, `rho`, `rho_l0`, and `vapor_start`, then
+/// `vapor_start < rho_l0` (named `rho_v0`), including above the critical temperature.
+/// Propagates errors from saturation, state evaluation, and the quality flash.
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{Fluid, Error};
+/// use ricemath_helmholtz::flash::{DensityFlash, flash_trho};
+/// fn example(f: &Fluid<'_, f64>) -> Result<DensityFlash<f64>, Error> {
+///     flash_trho(f, 0.8 * f.t_crit, f.rho_crit,
+///                2.0 * f.rho_crit, 0.1 * f.rho_crit)
+/// }
+/// ```
+/// # See also
+/// [`flash_tq`], [`crate::saturation::saturation_t`], [`state`].
+pub fn flash_trho<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    rho: T,
+    rho_l0: T,
+    vapor_start: T,
+) -> Result<DensityFlash<T>, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    check_positive("rho", rho)?;
+    check_positive("rho_l0", rho_l0)?;
+    check_positive("rho_v0", vapor_start)?;
+    crate::error::check_rule("rho_v0", vapor_start < rho_l0, "must be less than rho_l0")?;
+    if t >= fluid.t_crit {
+        return state(fluid, t, rho).map(DensityFlash::Single);
+    }
+    let sat = crate::saturation::saturation_t(fluid, t, rho_l0, vapor_start)?;
+    if rho >= sat.rho_l || rho <= sat.rho_v {
+        return state(fluid, t, rho).map(DensityFlash::Single);
+    }
+    let quality = (T::ONE / rho - T::ONE / sat.rho_l) / (T::ONE / sat.rho_v - T::ONE / sat.rho_l);
+    let flash = flash_tq(fluid, t, quality, sat.rho_l, sat.rho_v)?;
+    Ok(DensityFlash::TwoPhase { quality, flash })
+}
