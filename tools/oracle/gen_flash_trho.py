@@ -57,7 +57,7 @@ def mirror(fl: dict, args: list, m: object) -> list | None:
         return None
     if sat is None or rho >= sat[1] or rho <= sat[2]:
         st = m.state(fl, t, rho)
-        return None if st is None else [m.zero, m.zero, st[0], *st[2:5]]
+        return None if st is None else [m.f(0), m.f(0), st[0], *st[2:5]]
     q = (m.one/rho-m.one/sat[1])/(m.one/sat[2]-m.one/sat[1])
     mix = Q.mirror(fl, "flash_tq", [args[0], t, q, t, *sat[1:]], m)
     return None if mix is None else [m.one, q, mix[1], *mix[5:]]

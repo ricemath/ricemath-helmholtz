@@ -539,8 +539,7 @@ pub fn flash_trho<T: Float>(
     if rho >= sat.rho_l || rho <= sat.rho_v {
         return state(fluid, t, rho).map(DensityFlash::Single);
     }
-    let quality = (T::ONE / rho - T::ONE / sat.rho_l)
-        / (T::ONE / sat.rho_v - T::ONE / sat.rho_l);
+    let quality = (T::ONE / rho - T::ONE / sat.rho_l) / (T::ONE / sat.rho_v - T::ONE / sat.rho_l);
     let flash = flash_tq(fluid, t, quality, sat.rho_l, sat.rho_v)?;
     Ok(DensityFlash::TwoPhase { quality, flash })
 }
