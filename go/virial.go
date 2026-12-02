@@ -98,35 +98,46 @@ func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reaso
 	if e := firstError(fluid.Check(), checkPositive("t_lo", lo), checkRule("t_hi", isFinite(hi) && hi > lo, "must be finite and greater than t_lo")); e != nil {
 		return 0, e
 	}
-	a, e := fn(lo)
+	t, _, e := temperatureRoot(lo, hi, func(t T) (T, T, error) {
+		v, e := fn(t)
+		return v, 0, e
+	}, reason, false)
+	return t, e
+}
+
+// temperatureRoot carries a density payload for flashes. Virial roots stop before
+// evaluating a rounded endpoint; flashes evaluate it and report iteration exhaustion.
+func temperatureRoot[T Float](lo, hi T, fn func(T) (T, T, error), reason string, flash bool) (T, T, error) {
+	a, rl, e := fn(lo)
 	if e != nil {
-		return 0, e
+		return 0, 0, e
 	}
-	b, e := fn(hi)
+	b, rh, e := fn(hi)
 	if e != nil {
-		return 0, e
+		return 0, 0, e
 	}
 	if a == 0 {
-		return lo, nil
+		return lo, rl, nil
 	}
 	if b == 0 {
-		return hi, nil
+		return hi, rh, nil
 	}
 	if (a > 0) == (b > 0) {
-		return 0, &NoValueError{Reason: reason}
+		return 0, 0, &NoValueError{Reason: reason}
 	}
 	mid := lo
 	for range 200 {
 		mid = lo + T(T(0.5)*T(hi-lo))
-		if mid <= lo || mid >= hi {
-			return mid, nil
+		stalled := mid <= lo || mid >= hi
+		if stalled && !flash {
+			return mid, 0, nil
 		}
-		b, e = fn(mid)
+		b, rh, e = fn(mid)
 		if e != nil {
-			return 0, e
+			return 0, 0, e
 		}
-		if b == 0 {
-			return mid, nil
+		if b == 0 || stalled {
+			return mid, rh, nil
 		}
 		if (b > 0) == (a > 0) {
 			lo, a = mid, b
@@ -134,5 +145,8 @@ func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reaso
 			hi = mid
 		}
 	}
-	return mid, nil
+	if flash {
+		return 0, 0, &NoConvergenceError{Reason: "flash temperature iteration exhausted"}
+	}
+	return mid, 0, nil
 }

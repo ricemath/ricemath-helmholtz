@@ -196,39 +196,8 @@ func flashPx[T Float](f *Fluid[T], p, target, lo, hi T, entropy bool) (PxFlash[T
 		v, e := flashProperty(f, t, rho, entropy)
 		return v - target, rho, e
 	}
-	a, rl, e := evaluate(lo)
-	if e != nil {
-		return PxFlash[T]{}, e
-	}
-	b, rh, e := evaluate(hi)
-	if e != nil {
-		return PxFlash[T]{}, e
-	}
-	if a == 0 {
-		return PxFlash[T]{T: lo, Rho: rl}, nil
-	}
-	if b == 0 {
-		return PxFlash[T]{T: hi, Rho: rh}, nil
-	}
-	if (a > 0) == (b > 0) {
-		return PxFlash[T]{}, &NoValueError{Reason: "no temperature sign change"}
-	}
-	for range 200 {
-		t := lo + T(T(0.5)*T(hi-lo))
-		g, rho, e := evaluate(t)
-		if e != nil {
-			return PxFlash[T]{}, e
-		}
-		if g == 0 || t <= lo || t >= hi {
-			return PxFlash[T]{T: t, Rho: rho}, nil
-		}
-		if (g > 0) == (a > 0) {
-			lo, a = t, g
-		} else {
-			hi = t
-		}
-	}
-	return PxFlash[T]{}, &NoConvergenceError{Reason: "flash temperature iteration exhausted"}
+	t, rho, e := temperatureRoot(lo, hi, evaluate, "no temperature sign change", true)
+	return PxFlash[T]{T: t, Rho: rho}, e
 }
 
 func checkQuality[T Float](q T) error {
