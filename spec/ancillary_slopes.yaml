@@ -1,0 +1,30 @@
+name: ancillary_slopes
+module: ancillary
+status: implemented
+row: HELM-SURFACE-TENSION-AND-ANCILLARY-SLOPES
+functions: [surface_tension, surface_tension_dt, ancillary_pressure_dt, ancillary_liquid_density_dt, ancillary_vapor_density_dt]
+signatures: |
+  pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+  pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_vapor_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+summary: "Surface tension (N/m), its slope and three ancillary temperature slopes"
+fixture: ../data/ancillary_slopes.tsv surface_tension
+formula: "theta=(t_crit-t)/t_crit; s=sum n theta^e; s1=sum n e theta^(e-1); sigma=s; sigma_dt=-s1/t_crit; p_dt=p*(t_crit/t)*(-s1/t_crit-s/t); rho_l_dt=-rho_crit*s1/t_crit; rho_v_dt=-rho_crit*exp(s)*s1/t_crit"
+range_note: "Term n finite, exponent > 0; positive finite critical constants; 0 < t <= t_crit; checked in signature order; non-finite result gives NoValue"
+citations:
+  - source: "No external source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit formulas checked by independent 110-digit mpmath.diff; oracle_and_route_x_f64_and_f32"
+    test: tests/ancillary_slopes.rs
+  - route: X
+    what: "Independent loop for surface tension and central differences for slopes; oracle_and_route_x_f64_and_f32"
+    test: tests/ancillary_slopes.rs
+  - route: P
+    what: "oracle_and_route_x_f64_and_f32: four central differences, critical zero, one-term slope"
+    test: tests/ancillary_slopes.rs
+types: [f32, f64]
