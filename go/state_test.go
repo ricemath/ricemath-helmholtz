@@ -22,11 +22,14 @@ func stateReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	r = replayFile(t, "../tests/data/state_derived"+suffix, "state_derived", func(a []T) (T, error) {
+	derived := func(a []T) (T, error) {
 		f := fluidData[T](float64(a[0]))
 		d, err := NewStateDerived(&f, a[1], a[2])
 		return d.ToArray()[index(float64(a[3]))], err
-	})
+	}
+	path := "../tests/data/state_derived" + suffix
+	strictStateErrors(t, path, "state_derived", derived)
+	r = replayFile(t, path, "state_derived", derived)
 	t.Logf("state_derived: %+v", r)
 	requireFluid(t, r.Rows == 429 && r.ErrorRows == 3)
 }

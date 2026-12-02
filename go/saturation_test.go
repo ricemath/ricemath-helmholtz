@@ -56,6 +56,7 @@ func saturationPropertyReplay[T Float](t *testing.T, name string) {
 		}
 		requireFluid(t, err == nil)
 		got, want, bound := float64(values[index(number(r[6]))]), number(r[8]), number(r[10])*float64(epsilon[T]())*number(r[9])
+		report.Worst = math.Max(report.Worst, math.Abs(got-want)/(float64(epsilon[T]())*number(r[9])))
 		if !(math.Abs(got-want) <= bound) {
 			t.Errorf("%s %v: got %g want %g bound %g", name, r[1:7], got, want, bound)
 		}
