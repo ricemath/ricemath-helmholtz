@@ -442,12 +442,12 @@ pub fn flash_tq<T: Float>(
     t: T,
     quality: T,
     rho_l0: T,
-    rho_v0: T,
+    vapor_start: T,
 ) -> Result<QualityFlash<T>, Error> {
     fluid.check()?;
     check_positive("t", t)?;
     check_quality(quality)?;
-    let sat = crate::saturation::saturation_t(fluid, t, rho_l0, rho_v0)?;
+    let sat = crate::saturation::saturation_t(fluid, t, rho_l0, vapor_start)?;
     quality_state(fluid, t, sat.p, quality, sat.rho_l, sat.rho_v)
 }
 
@@ -475,11 +475,11 @@ pub fn flash_pq<T: Float>(
     quality: T,
     t0: T,
     rho_l0: T,
-    rho_v0: T,
+    vapor_start: T,
 ) -> Result<QualityFlash<T>, Error> {
     fluid.check()?;
     check_positive("p", p)?;
     check_quality(quality)?;
-    let sat = saturation_p(fluid, p, t0, rho_l0, rho_v0)?;
+    let sat = saturation_p(fluid, p, t0, rho_l0, vapor_start)?;
     quality_state(fluid, sat.t, p, quality, sat.rho_l, sat.rho_v)
 }
