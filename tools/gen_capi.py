@@ -128,6 +128,11 @@ def exports(source: str) -> list[str]:
             args = args.replace("p:", "ideal:" if parts[-1] == "alpha0" else "residual:", 1)
         result.extend([f"/* {doc.rstrip(' `')}: {shape}. */",
                        signature(parts[0], args, ret)])
+    return group_comments(result)
+
+
+def group_comments(result: list[str]) -> list[str]:
+    """Keep one documentation comment per contiguous export group."""
     grouped = []
     pairs = zip(result[::2], result[1::2], strict=True)
     for comment, group in groupby(pairs, key=lambda pair: pair[0]):
