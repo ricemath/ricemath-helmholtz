@@ -65,8 +65,6 @@ func TestFlashPtFlashPhFlashPsFlashTqFlashPqDensityFlashBoyleTemperatureVirialRe
 
 // Given phase variants, when formatted, then their labels match Rust.
 func TestFlashPhaseLabels(t *testing.T) {
-	for i, label := range []string{"Liquid", "Vapor", "Supercritical"} {
-		requireFluid(t, FlashPhase(i).String() == label)
-	}
+	requireFluid(t, [3]string{FlashPhaseLiquid.String(), FlashPhaseVapor.String(), FlashPhaseSupercritical.String()} == [3]string{"Liquid", "Vapor", "Supercritical"})
 }
 func resultError(_ any, e error) error { return e }
