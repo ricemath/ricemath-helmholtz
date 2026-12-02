@@ -67,11 +67,12 @@ def route_x(terms: tuple, tau: float) -> list:
     result = np.zeros(3)
     for kind, group in enumerate(terms):
         for v, theta in group:
+            v, theta = float(v), float(theta)
             x = theta * float(tau)
             if kind == 0:
                 with np.errstate(over="ignore"):
                     result += [
-                        v * np.log(np.sinh(x)),
+                        v * (np.log(np.sinh(x / 2)) + np.logaddexp(x / 2, -x / 2)),
                         v * theta / np.tanh(x),
                         -v * theta**2 / np.sinh(x) ** 2,
                     ]
