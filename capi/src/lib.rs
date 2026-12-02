@@ -539,7 +539,7 @@ fluid_export!(rm_helmholtz_flash_pt; f64; RmHelmholtzFlash<f64>; flash_pt; flash
 fluid_export!(rm_helmholtz_saturation_t; f64; RmHelmholtzSaturation<f64>; saturation_t; |v| Ok(RmHelmholtzSaturation::from(v)); t: f64 => "t", rho_l0: f64 => "rho_l0", vapor_start: f64 => "rho_v0");
 fluid_export!(rm_helmholtz_saturation_p; f64; RmHelmholtzSaturationP<f64>; saturation_p; |v| Ok(RmHelmholtzSaturationP::from(v)); p: f64 => "p", t0: f64 => "t0", rho_l0: f64 => "rho_l0", vapor_start: f64 => "rho_v0");
 fluid_export!(rm_helmholtz_virial_b; f64; f64; virial_b; Ok; t: f64 => "t");
-fluid_export!(rm_helmholtz_virial_c; f64; f64; virial_c; Ok; t: f64 => "t");
+fluid_export!(rm_helmholtz_virial_c; f64; f64; virial_b; Ok; t: f64 => "t");
 fluid_export!(rm_helmholtz_boyle_temperature; f64; f64; boyle_temperature; Ok; t_lo: f64 => "t_lo", t_hi: f64 => "t_hi");
 ancillary_export!(rm_helmholtz_ancillary_pressure_f32; f32; ancillary_pressure; p_crit);
 ancillary_export!(rm_helmholtz_ancillary_liquid_density_f32; f32; ancillary_liquid_density; rho_crit);

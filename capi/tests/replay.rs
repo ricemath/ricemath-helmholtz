@@ -279,7 +279,12 @@ fn check<R: Bits, C: Bits + Marker>(
         let name = expected.strip_prefix("InvalidInput:").unwrap();
         1 + 256 * i32::try_from(inputs.iter().position(|n| *n == name).unwrap() + 1).unwrap()
     };
-    let mut valid = code == want.code && code == fixture_code && d == want && out.bits() == bits;
+    let mut valid = code == want.code
+        && code == fixture_code
+        && d == want
+        && d.expected_value.to_bits() == want.expected_value.to_bits()
+        && d.found_value.to_bits() == want.found_value.to_bits()
+        && out.bits() == bits;
     if want.code != 0 {
         let mut fresh = C::marker();
         valid &= call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == C::marker().bits();
@@ -342,12 +347,13 @@ macro_rules! precision {
         fn $test() {
             let start = Instant::now();
             let mut counts = BTreeMap::<&str, (usize,usize)>::new();
+            let mut data = BTreeMap::new();
             let mut failures = Vec::new();
             for row in table(include_str!($file)) {
                 let function = row["function"];
                 let args: Vec<_> = (1..=7).map(|i| format!("a{i}")).map(|k| row[k.as_str()]).filter(|v| *v != "-").map(number).collect();
                 let a: Vec<$t> = args.iter().copied().map(<$t>::from_f64).collect();
-                let d = Data::<$t>::new(function, args[0]);
+                let d = data.entry((function, integer(args[0]))).or_insert_with(|| Data::<$t>::new(function, args[0]));
                 let error = row["error"];
                 let valid = match function {
                     $(stringify!($core) => precision!(@run $pick; $core, $c64, $c32, d, a, error; $($shape)*),)*
