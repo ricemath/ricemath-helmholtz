@@ -137,7 +137,8 @@ def main() -> None:
             f"# generator: gen_critical.py 2.0; date {args.date}; "
             f"python {sys.version.split()[0]}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
-            "# O 60 digits; S mp.diff 110 digits; X scipy Brent and float64 derivatives; "
+            "# O 60 digits; S mp.diff 110 digits; X scipy Brent and float64 "
+            "textbook derivatives; "
             f"k={k} per type, >=4x mirror error; bound k eps scale; scale=abs(o)\n"
             "function\tfluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\tx\n"
         )
