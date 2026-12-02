@@ -113,8 +113,7 @@ func (r Residual[T]) Check() error {
 	return firstError(checkPowerTerms(r.Power), checkGaussTerms(r.Gauss), checkNonanalyticTerms(r.Nonanalytic))
 }
 
-// Fluid holds tau=TRed/temperature, delta=density/RhoRed and caller Ideal/Residual; Check validates inputs.
-// Units: temperatures K, densities mol/m^3, R J/(mol K), MolarMass kg/mol, PCrit Pa.
+// Fluid holds tau=TRed/temperature, delta=density/RhoRed and caller Ideal/Residual; Check validates inputs. Units: K, mol/m^3, R J/(mol K), MolarMass kg/mol, PCrit Pa.
 type Fluid[T Float] struct {
 	TRed, RhoRed, R, MolarMass, TCrit, PCrit, RhoCrit, RhoMax T
 	Ideal                                                     Ideal[T]

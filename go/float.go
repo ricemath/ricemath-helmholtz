@@ -1,5 +1,4 @@
-// Abs is exact and sqrt correctly rounded, including float32 conversion.
-// Other wrappers use Go algorithms rather than Rust libm, computing float32 in float64 before rounding (including FMA double rounding); fixture bounds cover differences.
+// Abs is exact; sqrt is correctly rounded including float32. Other wrappers use Go algorithms rather than Rust libm, computing float32 in float64 before rounding (including FMA double rounding); fixture bounds cover differences.
 
 package helmholtz
 
@@ -13,6 +12,8 @@ func epsilon[T Float]() T {
 	return 0x1p-52
 }
 func fromF64[T Float](v float64) T { return T(v) }
+func fromU32[T Float](v uint32) T  { return T(v) }
+func toF64[T Float](v T) float64   { return float64(v) }
 func isFinite[T Float](v T) bool   { return !math.IsNaN(float64(v)) && !math.IsInf(float64(v), 0) }
 func abs[T Float](v T) T           { return T(math.Abs(float64(v))) }
 func sqrt[T Float](v T) T          { return T(math.Sqrt(float64(v))) }
