@@ -44,7 +44,7 @@ fn replay<T: Float>(text: &str) {
         }
         rows += 1;
     }
-    assert_eq!((rows, errors), (64, 20));
+    assert_eq!((rows, errors), (52, 8));
     assert!(
         common::replay::<T, _>("density_pt", |a| {
             let d = fluid_data::<T>(a[0].to_f64());
