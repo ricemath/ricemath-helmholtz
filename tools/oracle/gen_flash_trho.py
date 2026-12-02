@@ -66,7 +66,7 @@ def mirror(fl: dict, args: list, m: object) -> list | None:
 def rows_for(code: int, fl: dict, ratio: str) -> list:
     """Cover both sides, rounded endpoints, two interior densities, and supercriticality."""
     t = F.f32(fl["t_crit"]*mp.mpf(ratio))
-    sat = F.saturation_o(fl, t)[0] if t < fl["t_crit"] else None
+    sat, noise = F.saturation_o(fl, t) if t < fl["t_crit"] else (None, None)
     rl, rv = sat[1:] if sat else (fl["rho_crit"]*2, fl["rho_crit"]/10)
     densities = (rl*mp.mpf("1.01"), rl, 1/((1/rl+1/rv)/2),
                  1/(mp.mpf("0.2")/rl+mp.mpf("0.8")/rv), rv, rv*mp.mpf("0.99"))
@@ -79,8 +79,20 @@ def rows_for(code: int, fl: dict, ratio: str) -> list:
         for name, values in mirrors.items():
             if values is not None and values[0] != out[0]:
                 mirrors[name] = None
+        scales = [max(1, 2*abs(o)) for o in out]
+        if sat is not None and out[0] == 1:
+            p, liquid, vapor = sat
+            def shifted(rl: object, rv: object) -> list:
+                return outputs(t, args[2], (p, rl, rv),
+                               (None, F.state_o(fl, t, rl), F.state_o(fl, t, rv)), mp.mpf(1))
+            # Propagate coexistence evaluation noise through the inverse-density lever rule.
+            for j in (1, 3, 4, 5):
+                dl = mp.diff(lambda r, j=j: shifted(r, vapor)[j], liquid)
+                dv = mp.diff(lambda r, j=j: shifted(liquid, r)[j], vapor)
+                scales[j] += abs(dl)*noise[1]+abs(dv)*noise[2]
+            scales[2] += noise[0]
         for j, o in enumerate(out):
-            scale = max(1, 2*abs(o))
+            scale = scales[j]
             rows.append(G.Row("flash_trho", [*args, j], o=o, scale=scale, out=j,
                 x=G.x_value(xs[j], o, scale), mirror=lambda m, j=j, values=mirrors: (
                     None if (v := values["f64" if m is G.TYPES["f64"] else "f32"])
