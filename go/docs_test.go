@@ -17,12 +17,19 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if err := docsExampleMismatch(doc, source); err != nil {
 		t.Fatal(err)
 	}
-	// Given an altered pressure output, when checked, then the diagnostic names its line.
+	// Given an altered output line, when checked, then its exact document line is reported.
 	marker := "<!-- expected output of go/example_test.go -->\n\n```text\n"
-	start := strings.Index(doc, marker) + len(marker)
-	changed := doc[:start] + "changed " + doc[start:]
-	if err := docsExampleMismatch(changed, source); err == nil || !strings.Contains(err.Error(), "docs/go.md:") || !strings.Contains(err.Error(), "changed ") {
-		t.Fatalf("missing output-line diagnostic: %v", err)
+	before, output, _ := strings.Cut(doc, marker)
+	block, _, _ := strings.Cut(output, "\n```")
+	for i, line := range strings.Split(block, "\n") {
+		t.Run(fmt.Sprintf("output_line_%d", i+1), func(t *testing.T) {
+			changed := strings.Replace(doc, "\n"+line+"\n", "\nchanged "+line+"\n", 1)
+			want := fmt.Sprintf("docs/go.md:%d: got %q, want %q",
+				strings.Count(before+marker, "\n")+i+1, "changed "+line, line)
+			if err := docsExampleMismatch(changed, source); err == nil || err.Error() != want {
+				t.Fatalf("output-line diagnostic: got %v, want %s", err, want)
+			}
+		})
 	}
 }
 
