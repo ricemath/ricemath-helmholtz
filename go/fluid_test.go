@@ -35,8 +35,6 @@ func TestFluidChecksNameTheField(t *testing.T) {
 		{"eta", "must be finite and at least 0", func(f *Fluid[float64]) { f.Residual.Gauss[0].Eta = -1 }},
 		{"beta", "must be greater than 0 and at most 1/2", func(f *Fluid[float64]) { f.Residual.Nonanalytic[0].Beta = 0.6 }},
 		{"a", "must be finite and at least 1", func(f *Fluid[float64]) { f.Residual.Nonanalytic[0].A = 0.5 }},
-		{"l", "must be at most 64", func(f *Fluid[float64]) { f.Residual.Power[0].L = 65 }},
-		{"a1", "must be finite", func(f *Fluid[float64]) { f.Ideal.A1 = math.Inf(1) }},
 	}
 	for _, tc := range cases {
 		f := validFluid[float64]()

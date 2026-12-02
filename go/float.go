@@ -1,7 +1,5 @@
-// Abs is exact; sqrt is correctly rounded, including after conversion to float32.
-// Other math wrappers use Go algorithms rather than Rust libm; float32 inputs
-// are evaluated in float64 then rounded, with agreement within fixture bounds.
-// FMA rounds once in float64; its float32 conversion can introduce double rounding.
+// Abs is exact and sqrt correctly rounded, including float32 conversion.
+// Other wrappers use Go algorithms rather than Rust libm, computing float32 in float64 before rounding (including FMA double rounding); fixture bounds cover differences.
 
 package helmholtz
 

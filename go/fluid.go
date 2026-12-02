@@ -1,7 +1,6 @@
 package helmholtz
 
-// Derivs holds dimensionless alpha and its plain delta/tau partial derivatives.
-// Fields follow alpha, delta, tau, delta-delta, delta-tau, tau-tau; NaN propagates.
+// Derivs holds dimensionless alpha and plain delta/tau partials in A, AD, AT, ADd, ADt, ATt order; NaN propagates.
 type Derivs[T Float] struct{ A, AD, AT, ADd, ADt, ATt T }
 
 // DerivsZero returns six dimensionless zero derivatives without validation.
@@ -71,10 +70,8 @@ type GaussTerm[T Float] struct {
 	T, Eta, Beta, Gamma, Epsilon T
 }
 
-// NonAnalyticTerm represents N*Delta^B*delta*psi, where
-// theta=1-tau+BigA*((delta-1)^2)^(1/(2*Beta)), Delta=theta^2+BigB*((delta-1)^2)^A,
-// psi=exp(-BigC*(delta-1)^2-BigD*(tau-1)^2). All coefficients are dimensionless;
-// Residual.Check checks their domains, but evaluation at Delta=0 can still fail.
+// NonAnalyticTerm is N*Delta^B*delta*psi: theta=1-tau+BigA*((delta-1)^2)^(1/(2*Beta)), Delta=theta^2+BigB*((delta-1)^2)^A,
+// psi=exp(-BigC*(delta-1)^2-BigD*(tau-1)^2). Dimensionless; Residual.Check validates inputs; Delta=0 may fail.
 type NonAnalyticTerm[T Float] struct{ N, A, B, Beta, BigA, BigB, BigC, BigD T }
 
 // Residual represents the dimensionless sum (Power+Gauss)+Nonanalytic; Check validates inputs.
@@ -116,17 +113,15 @@ func (r Residual[T]) Check() error {
 	return firstError(checkPowerTerms(r.Power), checkGaussTerms(r.Gauss), checkNonanalyticTerms(r.Nonanalytic))
 }
 
-// Fluid holds reducing constants (tau=TRed/temperature, delta=density/RhoRed)
-// and caller-supplied Ideal and Residual data. Temperatures are K, densities
-// mol/m^3, R is J/(mol K), MolarMass kg/mol, and PCrit Pa. Check reports invalid inputs.
+// Fluid holds tau=TRed/temperature, delta=density/RhoRed and caller Ideal/Residual; Check validates inputs.
+// Units: temperatures K, densities mol/m^3, R J/(mol K), MolarMass kg/mol, PCrit Pa.
 type Fluid[T Float] struct {
 	TRed, RhoRed, R, MolarMass, TCrit, PCrit, RhoCrit, RhoMax T
 	Ideal                                                     Ideal[T]
 	Residual                                                  Residual[T]
 }
 
-// Check requires positive finite SI constants and RhoMax>RhoCrit, then valid Ideal/Residual.
-// InvalidInputError names the first invalid field.
+// Check returns InvalidInputError for the first invalid SI constant (positive finite, RhoMax>RhoCrit), then Ideal/Residual.
 func (f Fluid[T]) Check() error {
 	return firstError(checkPositive("t_red", f.TRed), checkPositive("rho_red", f.RhoRed), checkPositive("r", f.R), checkPositive("molar_mass", f.MolarMass), checkPositive("t_crit", f.TCrit), checkPositive("p_crit", f.PCrit), checkPositive("rho_crit", f.RhoCrit), checkPositive("rho_max", f.RhoMax), checkRule("rho_max", f.RhoMax > f.RhoCrit, "must be greater than rho_crit"), f.Ideal.Check(), f.Residual.Check())
 }
