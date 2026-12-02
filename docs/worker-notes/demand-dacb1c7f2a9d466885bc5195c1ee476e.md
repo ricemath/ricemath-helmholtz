@@ -15,3 +15,4 @@ The fresh gate caught the repository exception-baseline rule: new nolint comment
 - 2026-12-02T17:55:26Z launcher: no commit for 60 s; 615 s elapsed. Files changed so far: docs/worker-notes/demand-dacb1c7f2a9d466885bc5195c1ee476e.md, go/float.go, go/fluid.go, go/fluid_test.go.
 With idiomatic private helper names, strict Go lint and the race suite pass again. The fresh full gate passed the exception-baseline checks and standard Rust tests and is continuing through validation and remaining platform checks.
 The gate passed Rust, no_std, C, Go build/vet/format/lint, race tests, and benchmarks. Only the configured Go cross builds remain; no code change is pending.
+Finished: full tools/gate.sh exited 0 with final line GATE GREEN using writable temporary caches. All requested Go types/helpers and tests are complete; only the three assigned Go files and this required worker record differ from the dependency head.
