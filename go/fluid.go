@@ -81,8 +81,7 @@ type GaussTerm[T Float] struct {
 // Residual.Check checks their domains, but evaluation at Delta=0 can still fail.
 type NonAnalyticTerm[T Float] struct{ N, A, B, Beta, BigA, BigB, BigC, BigD T }
 
-// Residual represents the dimensionless sum (Power+Gauss)+Nonanalytic.
-
+// Residual represents the dimensionless sum (Power+Gauss)+Nonanalytic; Check validates inputs.
 type Residual[T Float] struct {
 	Power       []PowerTerm[T]
 	Gauss       []GaussTerm[T]
@@ -160,14 +159,8 @@ const (
 
 // String returns liquid, vapor, stable, or unknown for an invalid phase.
 func (p Phase) String() string {
-	switch p {
-	case PhaseLiquid:
-		return "liquid"
-	case PhaseVapor:
-		return "vapor"
-	case PhaseStable:
-		return "stable"
-	default:
-		return "unknown"
+	if p >= PhaseLiquid && p <= PhaseStable {
+		return [...]string{"liquid", "vapor", "stable"}[p]
 	}
+	return "unknown"
 }
