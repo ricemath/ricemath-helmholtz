@@ -40,9 +40,9 @@ fn properties<T: Float>() {
         let mut f = data.fluid();
         for row in common::rows::<T>().into_iter().filter(|row| {
             row.function == "saturation_t" && row.error.is_none()
-                && index(row.args[0].to_f64()) == index(code) && index(row.args[4].to_f64()) == 0
+                && index(row.args[0]) == index(code) && index(row.args[4]) == 0
         }) {
-            let a = row.args;
+            let a: Vec<_> = row.args.into_iter().map(T::from_f64).collect();
             let sat = saturation_t(&f, a[1], a[2], a[3]).unwrap();
             let [v, l] = spinodal_densities(&f, a[1]).unwrap();
             assert!(sat.rho_v < v && v < l && l < sat.rho_l);
