@@ -199,8 +199,8 @@ Explicit fused operations, where called for, are separate from this rule.
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, reading
 coefficient sets from `tests/fixtures/cases.tsv`. Additional generated tables
 in `tests/data/` are replayed in both the `.tsv` and `_f32.tsv` versions:
-`sinh_cosh`, `double_exp`, `state_derived`, `spinodal`, `vaporization`,
-`saturation_slopes`, `ancillary_slopes`, `ancillary_inverse`, `flash_px`,
+`sinh_cosh`, `double_exp`, `state_derived`, `vaporization`,
+`saturation_slopes`, `ancillary_slopes`, `flash_px`,
 `flash_quality`, `flash_trho` and `virial_dt`. Replays check route O values,
 route X where present, row tolerances, expected errors, and route P monotonicity;
 property tests cover identities and limits.
