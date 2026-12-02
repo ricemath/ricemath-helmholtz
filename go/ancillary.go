@@ -19,6 +19,7 @@ func sumOfPowers[T Float](terms []AncillaryTerm[T], tc, xc T, name string, temp 
 	}
 	return s, nil
 }
+
 func ancillaryValue[T Float](v T, err error) (T, error) {
 	if err != nil {
 		return 0, err
@@ -33,7 +34,7 @@ func ancillaryValue[T Float](v T, err error) (T, error) {
 // Errors: InvalidInputError for terms, tc, pc, t in that order; NoValueError for a nonfinite result.
 func AncillaryPressure[T Float](terms []AncillaryTerm[T], tCrit, pCrit, t T) (T, error) {
 	s, err := sumOfPowers(terms, tCrit, pCrit, "p_crit", t, false)
-	return ancillaryValue(T(pCrit*exp(T(T(tCrit/t)*s)))*T(1+0x1p-40), err)
+	return ancillaryValue(T(pCrit*exp(T(T(tCrit/t)*s))), err)
 }
 
 // AncillaryLiquidDensity returns rhoc*(1+sum(n*theta^exponent)) in mol/m^3.

@@ -17,12 +17,14 @@ func number(s string) float64 {
 	}
 	return v
 }
+
 func index(v float64) int {
 	if v < 0 || v > 1e6 || math.Trunc(v) != v || math.Signbit(v) {
 		panic("bad code")
 	}
 	return int(v)
 }
+
 func phase(code float64) Phase {
 	p := index(code)
 	if p > 2 {
@@ -30,12 +32,14 @@ func phase(code float64) Phase {
 	}
 	return Phase(p)
 }
+
 func fileOf[T Float]() string {
 	if is32[T]() {
 		return "values_f32.tsv"
 	}
 	return "values.tsv"
 }
+
 func readTable(path string) *fixture.Table {
 	table, err := fixture.Read(path)
 	if err != nil {
@@ -43,6 +47,7 @@ func readTable(path string) *fixture.Table {
 	}
 	return table
 }
+
 func field(kind string, code float64, name string) [][]float64 {
 	for _, r := range readTable("../tests/fixtures/cases.tsv").Rows {
 		if r[0] != kind || index(number(r[1])) != index(code) || r[2] != name {
@@ -62,6 +67,7 @@ func field(kind string, code float64, name string) [][]float64 {
 	}
 	panic("missing case field")
 }
+
 func idealData[T Float](code float64) Ideal[T] {
 	c := field("ideal", code, "const")[0]
 	out := Ideal[T]{A1: T(c[0]), A2: T(c[1]), C: T(c[2])}
@@ -73,12 +79,14 @@ func idealData[T Float](code float64) Ideal[T] {
 	}
 	return out
 }
+
 func powerSet[T Float](code float64) (out []PowerTerm[T]) {
 	for _, g := range field("power", code, "terms") {
 		out = append(out, PowerTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), uint32(index(g[3])), T(g[4])})
 	}
 	return
 }
+
 func gaussSet[T Float](code float64) (out []GaussTerm[T]) {
 	if index(code) != 0 {
 		for _, g := range field("gauss", code, "terms") {
@@ -87,6 +95,7 @@ func gaussSet[T Float](code float64) (out []GaussTerm[T]) {
 	}
 	return
 }
+
 func nonanalyticSet[T Float](code float64) (out []NonAnalyticTerm[T]) {
 	if index(code) != 0 {
 		for _, g := range field("nonanalytic", code, "terms") {
@@ -95,12 +104,14 @@ func nonanalyticSet[T Float](code float64) (out []NonAnalyticTerm[T]) {
 	}
 	return
 }
+
 func ancillarySet[T Float](code float64) (out []AncillaryTerm[T]) {
 	for _, g := range field("ancillary", code, "terms") {
 		out = append(out, AncillaryTerm[T]{T(g[0]), T(g[1])})
 	}
 	return
 }
+
 func fluidData[T Float](code float64) Fluid[T] {
 	one := func(n string) float64 { return field("fluid", code, n)[0][0] }
 	return Fluid[T]{TRed: T(one("t_red")), RhoRed: T(one("rho_red")), R: T(one("r")), MolarMass: T(one("molar_mass")), TCrit: T(one("t_crit")), PCrit: T(one("p_crit")), RhoCrit: T(one("rho_crit")), RhoMax: T(one("rho_max")), Ideal: idealData[T](one("ideal")), Residual: Residual[T]{powerSet[T](one("power")), gaussSet[T](one("gauss")), nonanalyticSet[T](one("nonanalytic"))}}
@@ -124,6 +135,7 @@ func errorMatches(want string, err error) bool {
 func replay[T Float](t *testing.T, name string, f func([]T) (T, error)) replayReport {
 	return replayFile(t, "../tests/fixtures/"+fileOf[T](), name, f)
 }
+
 func replayFile[T Float](t interface{ Errorf(string, ...any) }, path, name string, f func([]T) (T, error)) replayReport {
 	table := readTable(path)
 	report := replayReport{}
