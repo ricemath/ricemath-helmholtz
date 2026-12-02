@@ -13,11 +13,11 @@ package helmholtzcgo
 #define TYPE(n) JOIN(rm_helmholtz_##n, SUFFIX)
 #define FN(n) JOIN(rm_helmholtz_##n, SUFFIX)
 #define TAKE() (*data++)
-#define COPY_STATE(s, o) do { \
- (o)[0]=(s).p; (o)[1]=(s).z; (o)[2]=(s).u; (o)[3]=(s).h; \
- (o)[4]=(s).s; (o)[5]=(s).a; (o)[6]=(s).g; (o)[7]=(s).cv; \
- (o)[8]=(s).cp; (o)[9]=(s).w; (o)[10]=(s).dp_drho; \
- (o)[11]=(s).dp_dt; (o)[12]=(s).ln_phi; } while (0)
+#define COPY_STATE(state_value, o) do { \
+ (o)[0]=(state_value).p; (o)[1]=(state_value).z; (o)[2]=(state_value).u; (o)[3]=(state_value).h; \
+ (o)[4]=(state_value).s; (o)[5]=(state_value).a; (o)[6]=(state_value).g; (o)[7]=(state_value).cv; \
+ (o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho; \
+ (o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
 
 #define SUFFIX
 static int32_t bridge(int op, const double *data, const double *args,

@@ -36,8 +36,10 @@ func phase(code float64) helmholtz.Phase {
 	return map[uint32]helmholtz.Phase{0: helmholtz.PhaseLiquid, 1: helmholtz.PhaseVapor, 2: helmholtz.PhaseStable}[p]
 }
 
+var cases = must(fixture.Read("../../tests/fixtures/cases.tsv"))
+
 func field(kind string, code float64, name string) [][]float64 {
-	for _, r := range must(fixture.Read("../../tests/fixtures/cases.tsv")).Rows {
+	for _, r := range cases.Rows {
 		if r[0] != kind || index(number(r[1])) != index(code) || r[2] != name {
 			continue
 		}
@@ -98,7 +100,7 @@ func ancillarySet[T helmholtz.Float](code float64) []helmholtz.AncillaryTerm[T] 
 
 func fluidData[T helmholtz.Float](code float64) helmholtz.Fluid[T] {
 	one := func(n string) float64 { return field("fluid", code, n)[0][0] }
-	return helmholtz.Fluid[T]{TRed: T(one("t_red")), RhoRed: T(one("rho_red")), R: T(one("r")), MolarMass: T(one("molar_mass")), TCrit: T(one("t_crit")), PCrit: T(one("p_crit")), RhoCrit: T(one("rho_crit")), RhoMax: T(one("rho_max")), helmholtz.Ideal: idealData[T](one("ideal")), helmholtz.Residual: helmholtz.Residual[T]{powerSet[T](one("power")), gaussSet[T](one("gauss")), nonanalyticSet[T](one("nonanalytic"))}}
+	return helmholtz.Fluid[T]{TRed: T(one("t_red")), RhoRed: T(one("rho_red")), R: T(one("r")), MolarMass: T(one("molar_mass")), TCrit: T(one("t_crit")), PCrit: T(one("p_crit")), RhoCrit: T(one("rho_crit")), RhoMax: T(one("rho_max")), Ideal: idealData[T](one("ideal")), Residual: helmholtz.Residual[T]{powerSet[T](one("power")), gaussSet[T](one("gauss")), nonanalyticSet[T](one("nonanalytic"))}}
 }
 
 // Given generated rows, when both implementations run, then their values and error kinds agree.
