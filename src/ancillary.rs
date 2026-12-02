@@ -267,7 +267,11 @@ pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) ->
 ///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
-pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
+pub fn surface_tension_dt<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    t: T,
+) -> Result<T, Error> {
     sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?;
     finite_value(-power_slope(terms, t_crit, t) / t_crit)
 }
@@ -293,7 +297,12 @@ pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T)
 ///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
-pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error> {
+pub fn ancillary_pressure_dt<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    p_crit: T,
+    t: T,
+) -> Result<T, Error> {
     let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t)?;
     let p = ancillary_pressure(terms, t_crit, p_crit, t)?;
     finite_value(p * (t_crit / t) * (-power_slope(terms, t_crit, t) / t_crit - s / t))
@@ -320,7 +329,12 @@ pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_
 ///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
-pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error> {
+pub fn ancillary_liquid_density_dt<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    rho_crit: T,
+    t: T,
+) -> Result<T, Error> {
     sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
     finite_value(-rho_crit * power_slope(terms, t_crit, t) / t_crit)
 }
@@ -346,7 +360,12 @@ pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit:
 ///
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
-pub fn ancillary_vapor_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error> {
+pub fn ancillary_vapor_density_dt<T: Float>(
+    terms: &[AncillaryTerm<T>],
+    t_crit: T,
+    rho_crit: T,
+    t: T,
+) -> Result<T, Error> {
     let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
     finite_value(-rho_crit * s.exp() * power_slope(terms, t_crit, t) / t_crit)
 }

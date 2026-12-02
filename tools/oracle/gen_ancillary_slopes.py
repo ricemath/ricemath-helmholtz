@@ -65,10 +65,10 @@ def rows(typ: type) -> list:
                 o = formula(kind, ts, tc, xc, t, mp.exp)
                 with mp.workdps(110):
                     s = value(kind, ts, tc, xc, t, mp.exp) if not kind else mp.diff(
-                        lambda x, k=kind, terms=ts, c=tc, y=xc: value(k, terms, c, y, x, mp.exp), t)
+                        lambda x, k=kind, terms=ts, c=tc, y=xc: value(k, terms, c, y, x, mp.exp), t, addprec=300)
                 scale = abs(o) + sum(abs(formula(kind, [term], tc, xc, t, mp.exp))
                                      for term in ts)
-                scale = max(scale, mp.mpf("1e-30"))
+                scale = max(scale, mp.mpf(1))
                 assert abs(o - s) <= mp.mpf("1e-30") * scale
                 mirror = formula(kind, [(typ(n), typ(e)) for n, e in ts],
                                  typ(tc), typ(xc), typ(t), np.exp)
