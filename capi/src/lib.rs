@@ -27,6 +27,119 @@ codes!(RM_HELMHOLTZ_OK = 0 => "Success.";
     RM_HELMHOLTZ_UNKNOWN_ERROR = 6 => "An error variant unknown to this version.");
 /// Maximum number of terms in any one caller array.
 pub const RM_HELMHOLTZ_MAX_TERMS: usize = 64;
+/// Caller-owned error details, shared by both precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmHelmholtzErrorDetail {
+    /// The returned status code.
+    pub code: i32,
+    /// Bits indicating which numeric fields are present.
+    pub set: u32,
+    /// Expected count, if present.
+    pub expected: u64,
+    /// Observed count, if present.
+    pub found: u64,
+    /// Term index, if present.
+    pub index: u64,
+    /// Expected value, if present.
+    pub expected_value: f64,
+    /// Observed value, if present.
+    pub found_value: f64,
+    /// NUL-terminated core field name in UTF-8.
+    pub field: [c_char; 32],
+    /// NUL-terminated explanation in UTF-8.
+    pub reason: [c_char; 128],
+}
+macro_rules! detail_bits {
+    ($($name:ident = $value:expr);*) => { $(
+        #[doc = concat!("Presence bit for `", stringify!($name), "`.")]
+        pub const $name: u32 = $value;
+    )* };
+}
+detail_bits!(RM_HELMHOLTZ_DETAIL_EXPECTED = 1; RM_HELMHOLTZ_DETAIL_FOUND = 2;
+    RM_HELMHOLTZ_DETAIL_INDEX = 4; RM_HELMHOLTZ_DETAIL_EXPECTED_VALUE = 8;
+    RM_HELMHOLTZ_DETAIL_FOUND_VALUE = 16);
+/// Small error passed between C boundary helpers without stored state.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+    expected: Option<u64>,
+    found: Option<u64>,
+}
+impl Fault {
+    fn new(code: i32, field: &'static str, reason: &'static str) -> Self {
+        Self {
+            code,
+            field,
+            reason,
+            expected: None,
+            found: None,
+        }
+    }
+    fn at(self, k: usize) -> Self {
+        Self {
+            code: i32::try_from(k + 1).map_or(self.code & 255, |k| (self.code & 255) + 256 * k),
+            ..self
+        }
+    }
+    /// Builds a fully initialized C detail with NUL-terminated UTF-8 texts.
+    #[must_use]
+    pub fn detail(&self) -> RmHelmholtzErrorDetail {
+        let mut d = RmHelmholtzErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        if let Some(n) = self.expected {
+            d.set |= RM_HELMHOLTZ_DETAIL_EXPECTED;
+            d.expected = n;
+        }
+        if let Some(n) = self.found {
+            d.set |= RM_HELMHOLTZ_DETAIL_FOUND;
+            d.found = n;
+        }
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn copy_text(text: &str, out: &mut [c_char]) {
+    let mut len = text.len().min(out.len().saturating_sub(1));
+    while !text.is_char_boundary(len) {
+        len -= 1;
+    }
+    for (dst, byte) in out.iter_mut().zip(text.bytes().take(len)) {
+        *dst = c_char::from_ne_bytes([byte]);
+    }
+}
+/// Maps a core error to its status, core field name, and explanation.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault::new(error_code(e, inputs), field, reason)
+}
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault::new(0, "", ""));
+    if !detail.is_null() {
+        // SAFETY: caller guarantees detail is aligned, writable, and disjoint from other arguments.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
+}
 macro_rules! c_struct {
     ($name:ident from $core:ident { $($f:ident: $ty:ty),* }) => {
         c_struct!($name { $($f: $ty),* });
@@ -82,17 +195,30 @@ buffers!(ideal: IdealPower { n: T::ZERO, t: T::ZERO };
     power: PowerTerm { n: T::ZERO, d: 1, t: T::ZERO, l: 0, gamma: T::ZERO };
     gauss: GaussTerm { n: T::ZERO, d: 1, t: T::ZERO, eta: T::ZERO, beta: T::ZERO, gamma: T::ZERO, epsilon: T::ZERO };
     nonanalytic: NonAnalyticTerm { n: T::ZERO, a: T::ONE, b: T::ONE, beta: T::from_f64(0.5), big_a: T::ONE, big_b: T::ONE, big_c: T::ONE, big_d: T::ONE });
-unsafe fn copy_terms<C: Copy, R: From<C>>(
+unsafe fn copy_terms<'a, C: Copy, R: From<C>>(
     p: *const C,
     len: usize,
-    buf: &mut [R],
-) -> Result<&[R], i32> {
-    let filled = buf.get_mut(..len).ok_or(RM_HELMHOLTZ_INVALID_INPUT)?;
+    buf: &'a mut [R],
+    field: &'static str,
+) -> Result<&'a [R], Fault> {
+    let filled = buf.get_mut(..len).ok_or_else(|| Fault {
+        expected: Some(64),
+        found: u64::try_from(len).ok(),
+        ..Fault::new(
+            RM_HELMHOLTZ_INVALID_INPUT,
+            field,
+            "the array has more than 64 terms",
+        )
+    })?;
     if len == 0 {
         return Ok(&[]);
     }
     if p.is_null() {
-        return Err(RM_HELMHOLTZ_NULL_POINTER);
+        return Err(Fault::new(
+            RM_HELMHOLTZ_NULL_POINTER,
+            field,
+            "the pointer is null",
+        ));
     }
     // SAFETY: caller guarantees a readable, aligned array of len entries.
     let src = unsafe { core::slice::from_raw_parts(p, len) };
@@ -105,12 +231,12 @@ macro_rules! builder {
     ($fn:ident; $input:ident; $core:ident; $($field:ident: $len:ident => $buf:ident),*; $($scalar:ident),*) => {
         /// Copies caller arrays into the fixed buffer.
         /// # Errors
-        /// Returns a kind for excessive length or a required null array.
+        /// Returns a fault for excessive length or a required null array.
         /// # Safety
         /// Nonempty arrays of at most 64 entries must be aligned, initialized, and readable.
-        pub unsafe fn $fn<'a, T: Float>(p: &$input<T>, buf: &'a mut RmHelmholtzTerms<T>) -> Result<$core<'a, T>, i32> {
+        pub unsafe fn $fn<'a, T: Float>(p: &$input<T>, buf: &'a mut RmHelmholtzTerms<T>) -> Result<$core<'a, T>, Fault> {
             $(// SAFETY: caller guarantees validity of this nested coefficient array.
-            let $field = unsafe { copy_terms(p.$field, p.$len, &mut buf.$buf) }?;)*
+            let $field = unsafe { copy_terms(p.$field, p.$len, &mut buf.$buf, stringify!($field)) }?;)*
             Ok($core { $($scalar: p.$scalar,)* $($field,)* })
         }
     };
@@ -136,11 +262,14 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
         _ => RM_HELMHOLTZ_UNKNOWN_ERROR,
     }
 }
-fn run<T: Float>(f: impl FnOnce() -> Result<Derivs<T>, i32>) -> Result<Derivs<T>, i32> {
+fn run(f: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f))
-            .unwrap_or(Err(RM_HELMHOLTZ_PANIC))
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(Err(Fault::new(
+            RM_HELMHOLTZ_PANIC,
+            "",
+            "the library had an internal error",
+        )))
     }
     #[cfg(not(feature = "std"))]
     {
@@ -151,35 +280,27 @@ macro_rules! export {
     ($name:ident; $t:ty; $input:ident; $build:ident; $core:ident) => {
         #[doc = concat!("Evaluates `", stringify!($core), "` through the core. Output changes only on success.
 # Safety
-Non-null pointers must be aligned and valid for their declared arrays; out must be writable and must not overlap inputs.")]
+Non-null pointers must be aligned and valid for their declared arrays; out must be writable and must not overlap inputs.
+The detail pointer is null, or aligned and valid for one struct write, overlapping no other argument.
+Overlap is not checked. Each call in progress must use its own detail struct.")]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(p: *const $input<$t>, delta: $t, tau: $t, out: *mut RmHelmholtzDerivs<$t>) -> i32 {
-            if p.is_null() { return RM_HELMHOLTZ_NULL_POINTER + 256; }
-            if out.is_null() { return RM_HELMHOLTZ_NULL_POINTER + 1024; }
-            // SAFETY: caller guarantees the top-level struct is readable and aligned.
-            let p = unsafe { &*p };
+        pub unsafe extern "C" fn $name(p: *const $input<$t>, delta: $t, tau: $t, out: *mut RmHelmholtzDerivs<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
             let result = run(|| {
+                if p.is_null() { return Err(Fault::new(4, if stringify!($core) == "alpha0" { "ideal" } else { "residual" }, "the pointer is null").at(0)); }
+                if out.is_null() { return Err(Fault::new(4, "out", "the pointer is null").at(3)); }
+                // SAFETY: caller guarantees the top-level struct is readable and aligned.
+                let p = unsafe { &*p };
                 let mut buf = RmHelmholtzTerms::new();
                 // SAFETY: caller guarantees validity of the nested arrays.
-                let model = unsafe { $build(p, &mut buf) }.map_err(|kind| kind + 256)?;
-                model.check().map_err(|e| error_code(&e, &[]) + 256)?;
-                ricemath_helmholtz::$core(&model, delta, tau).map_err(|e| error_code(&e, &["model", "delta", "tau", "out"]))
-            });
-            finish!(result, out)
-        }
-    };
-}
-macro_rules! finish {
-    ($result:expr, $out:ident) => {
-        match $result {
-            Ok(d) => {
+                let model = unsafe { $build(p, &mut buf) }.map_err(|f| f.at(0))?;
+                model.check().map_err(|e| fault_of(&e, &[]).at(0))?;
+                let d = ricemath_helmholtz::$core(&model, delta, tau).map_err(|e| fault_of(&e, &["model", "delta", "tau", "out"]))?;
                 // SAFETY: caller guarantees out is aligned and writable; inputs are no longer used.
-                unsafe {
-                    $out.write(derivs_of(d));
-                }
-                RM_HELMHOLTZ_OK
-            }
-            Err(code) => code,
+                unsafe { out.write(derivs_of(d)); }
+                Ok(())
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result, detail) }
         }
     };
 }
@@ -187,21 +308,27 @@ macro_rules! export_terms {
     ($name:ident; $t:ty; $input:ident; $field:ident; $core:ident) => {
         #[doc = concat!("Evaluates `", stringify!($core), "` through the core. Output changes only on success.
 # Safety
-Non-null pointers must be aligned and valid for `terms_len` entries; out must be writable and must not overlap terms.")]
+Non-null pointers must be aligned and valid for `terms_len` entries; out must be writable and must not overlap terms.
+The detail pointer is null, or aligned and valid for one struct write, overlapping no other argument.
+Overlap is not checked. Each call in progress must use its own detail struct.")]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(terms: *const $input<$t>, terms_len: usize, delta: $t, tau: $t, out: *mut RmHelmholtzDerivs<$t>) -> i32 {
-            if terms.is_null() { return RM_HELMHOLTZ_NULL_POINTER + 256; }
-            if out.is_null() { return RM_HELMHOLTZ_NULL_POINTER + 1280; }
+        pub unsafe extern "C" fn $name(terms: *const $input<$t>, terms_len: usize, delta: $t, tau: $t, out: *mut RmHelmholtzDerivs<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
             let result = run(|| {
+                if terms.is_null() { return Err(Fault::new(4, "terms", "the pointer is null").at(0)); }
+                if out.is_null() { return Err(Fault::new(4, "out", "the pointer is null").at(4)); }
                 let mut buf = RmHelmholtzTerms::new();
                 // SAFETY: caller guarantees validity of the term array.
-                let terms = unsafe { copy_terms(terms, terms_len, &mut buf.$field) }.map_err(|kind| kind + 256)?;
+                let terms = unsafe { copy_terms(terms, terms_len, &mut buf.$field, "terms") }.map_err(|f| f.at(0))?;
                 let mut model = Residual { power: &[], gauss: &[], nonanalytic: &[] };
                 model.$field = terms;
-                model.check().map_err(|e| error_code(&e, &[]) + 256)?;
-                ricemath_helmholtz::$core(terms, delta, tau).map_err(|e| error_code(&e, &["terms", "terms_len", "delta", "tau", "out"]))
+                model.check().map_err(|e| fault_of(&e, &[]).at(0))?;
+                let d = ricemath_helmholtz::$core(terms, delta, tau).map_err(|e| fault_of(&e, &["terms", "terms_len", "delta", "tau", "out"]))?;
+                // SAFETY: caller guarantees out is aligned and writable; inputs are no longer used.
+                unsafe { out.write(derivs_of(d)); }
+                Ok(())
             });
-            finish!(result, out)
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result, detail) }
         }
     };
 }
@@ -265,8 +392,17 @@ mod tests {
         ptr,
     };
     fn dirty_detail() -> RmHelmholtzErrorDetail {
-        RmHelmholtzErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9,
-            expected_value: 9.0, found_value: 9.0, field: [7; 32], reason: [7; 128] }
+        RmHelmholtzErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [7; 32],
+            reason: [7; 128],
+        }
     }
     fn text_is(bytes: &[c_char], expected: &str) {
         let actual: std::vec::Vec<u8> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
@@ -282,7 +418,13 @@ mod tests {
     }
     #[test]
     fn fault_text_and_mapping() {
-        let f = fault_of(&Error::InvalidInput { name: "tau", reason: "r" }, &["ideal", "delta", "tau", "out"]);
+        let f = fault_of(
+            &Error::InvalidInput {
+                name: "tau",
+                reason: "r",
+            },
+            &["ideal", "delta", "tau", "out"],
+        );
         assert_eq!(f.detail().code, 769);
         assert_eq!(f.detail().set, 0);
         text_is(&f.detail().field, "tau");
@@ -291,8 +433,17 @@ mod tests {
         text_is(&f.detail().field, "");
         text_is(&f.detail().reason, "r");
         assert_eq!(f.detail().set, 0);
-        for (input, expected) in [("1234567890123456789012345678901", 31), ("12345678901234567890123456789012", 31), ("1234567890123456789012345678901234567890", 31), ("123456789012345678901234567890é", 30)] {
-            let f = Fault { field: input, reason: input, ..f };
+        for (input, expected) in [
+            ("1234567890123456789012345678901", 31),
+            ("12345678901234567890123456789012", 31),
+            ("1234567890123456789012345678901234567890", 31),
+            ("123456789012345678901234567890é", 30),
+        ] {
+            let f = Fault {
+                field: input,
+                reason: input,
+                ..f
+            };
             text_is(&f.detail().field, &input[..expected]);
             text_is(&f.detail().reason, input);
         }
@@ -310,25 +461,66 @@ mod tests {
     macro_rules! detail_precision {
         ($d:tt; $test:ident; $case:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $non:ident) => {
             fn $case(case: usize, null_detail: bool) -> RmHelmholtzErrorDetail {
-                let ideal = RmHelmholtzIdeal { a1: 0.0, a2: 0.0, c: 1.0, power: ptr::null(), power_len: 0, planck: ptr::null(), planck_len: 0 };
-                let power = RmHelmholtzPowerTerm { n: 1.0, d: 0, t: 1.0, l: 0, gamma: 0.0 };
-                let non = RmHelmholtzNonAnalyticTerm { n: 1.0, a: 3.5, b: 0.9, beta: 0.3, big_a: 0.3, big_b: 0.2, big_c: 30.0, big_d: 600.0 };
-                let res = RmHelmholtzResidual { power: ptr::null(), power_len: 65, gauss: ptr::null(), gauss_len: 0, nonanalytic: ptr::null(), nonanalytic_len: 0 };
-                let marker = derivs_of(Derivs::<$t> { a: 7.0, ..Derivs::zero() });
+                let ideal = RmHelmholtzIdeal {
+                    a1: 0.0,
+                    a2: 0.0,
+                    c: 1.0,
+                    power: ptr::null(),
+                    power_len: 0,
+                    planck: ptr::null(),
+                    planck_len: 0,
+                };
+                let power = RmHelmholtzPowerTerm {
+                    n: 1.0,
+                    d: 0,
+                    t: 1.0,
+                    l: 0,
+                    gamma: 0.0,
+                };
+                let non = RmHelmholtzNonAnalyticTerm {
+                    n: 1.0,
+                    a: 3.5,
+                    b: 0.9,
+                    beta: 0.3,
+                    big_a: 0.3,
+                    big_b: 0.2,
+                    big_c: 30.0,
+                    big_d: 600.0,
+                };
+                let res = RmHelmholtzResidual {
+                    power: ptr::null(),
+                    power_len: 65,
+                    gauss: ptr::null(),
+                    gauss_len: 0,
+                    nonanalytic: ptr::null(),
+                    nonanalytic_len: 0,
+                };
+                let marker = derivs_of(Derivs::<$t> {
+                    a: 7.0,
+                    ..Derivs::zero()
+                });
                 let mut out = marker;
                 let mut d = dirty_detail();
-                let detail = if null_detail { ptr::null_mut() } else { &raw mut d };
+                let detail = if null_detail {
+                    ptr::null_mut()
+                } else {
+                    &raw mut d
+                };
                 let (code, field, reason) = match case {
                     0 => (513, "delta", "must be finite and greater than 0"),
                     1 => (257, "d", "must be in 1..=64"),
-                    2 => (2, "", "Delta = 0 (delta = 1 and tau = 1): the second derivatives are infinite"),
+                    2 => (
+                        2,
+                        "",
+                        "Delta = 0 (delta = 1 and tau = 1): the second derivatives are infinite",
+                    ),
                     3 => (1028, "out", "the pointer is null"),
                     _ => (257, "power", "the array has more than 64 terms"),
                 };
                 macro_rules! invoke { ($d f:ident, $d ($d arg:expr),*) => {{
-                    // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
-                    unsafe { $d f($d ($d arg,)* detail) }
-                }}; }
+                                // SAFETY: inputs are live or rejected before dereference; output and detail are disjoint.
+                                unsafe { $d f($d ($d arg,)* detail) }
+                            }}; }
                 let got = match case {
                     0 => invoke!($ideal, &raw const ideal, 0.0, 1.0, &raw mut out),
                     1 => invoke!($power, &raw const power, 1, 1.0, 1.0, &raw mut out),
@@ -338,19 +530,40 @@ mod tests {
                 };
                 assert_eq!(got, code);
                 assert_eq!(out, marker);
-                if null_detail { assert_eq!(d, dirty_detail()); return d; }
+                if null_detail {
+                    assert_eq!(d, dirty_detail());
+                    return d;
+                }
                 assert_eq!(d.code, code);
-                assert_eq!((d.set, d.expected, d.found), if case == 4 { (3,64,65) } else { (0,0,0) });
-                assert_eq!((d.index, d.expected_value, d.found_value), (0,0.0,0.0));
+                assert_eq!(
+                    (d.set, d.expected, d.found),
+                    if case == 4 { (3, 64, 65) } else { (0, 0, 0) }
+                );
+                assert_eq!((d.index, d.expected_value, d.found_value), (0, 0.0, 0.0));
                 text_is(&d.field, field);
                 text_is(&d.reason, reason);
                 let saved = d;
                 assert_eq!(invoke!($ideal, &raw const ideal, 1.0, 1.0, &raw mut out), 0);
-                assert_eq!(d, Fault { code: 0, field: "", reason: "", expected: None, found: None }.detail());
+                assert_eq!(
+                    d,
+                    Fault {
+                        code: 0,
+                        field: "",
+                        reason: "",
+                        expected: None,
+                        found: None
+                    }
+                    .detail()
+                );
                 saved
             }
             #[test]
-            fn $test() { for case in 0..5 { $case(case, false); $case(case, true); } }
+            fn $test() {
+                for case in 0..5 {
+                    $case(case, false);
+                    $case(case, true);
+                }
+            }
         };
     }
     detail_precision!($; detail_double; double_case; f64; rm_helmholtz_alpha0; rm_helmholtz_alphar; rm_helmholtz_power_terms; rm_helmholtz_nonanalytic_terms);
@@ -358,10 +571,16 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn independent_threads() {
-        let threads: std::vec::Vec<_> = (0..4).map(|case| std::thread::spawn(move || {
-            assert_eq!(double_case(case, false), single_case(case, false));
-        })).collect();
-        for thread in threads { thread.join().unwrap(); }
+        let threads: std::vec::Vec<_> = (0..4)
+            .map(|case| {
+                std::thread::spawn(move || {
+                    assert_eq!(double_case(case, false), single_case(case, false));
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
     }
     macro_rules! precision {
         ($d:tt; $test:ident; $t:ty; $ideal:ident; $res:ident; $power:ident; $gauss:ident; $non:ident) => {
@@ -381,7 +600,7 @@ mod tests {
                 macro_rules! call {
                     ($d f:ident, $d ($d arg:expr),*) => {{
                         // SAFETY: inputs are live arrays or deliberately null; out is writable.
-                        unsafe { $d f($d ($d arg,)* &raw mut out) }
+                        unsafe { $d f($d ($d arg,)* &raw mut out, ptr::null_mut()) }
                     }};
                 }
                 macro_rules! compare {
@@ -418,7 +637,7 @@ mod tests {
                 assert_eq!(call!($res, &raw const missing, 1.0, 1.0), 260);
                 assert_eq!(call!($power, ptr::null(), 0, 1.0, 1.0), 260);
                 // SAFETY: ideal is live; null output must be rejected before use.
-                assert_eq!(unsafe { $ideal(&raw const ideal, 1.0, 1.0, ptr::null_mut()) }, 1028);
+                assert_eq!(unsafe { $ideal(&raw const ideal, 1.0, 1.0, ptr::null_mut(), ptr::null_mut()) }, 1028);
                 assert_eq!(out, marker);
                 let convergence = Error::NoConvergence { reason: "test" };
                 let invalid = Error::InvalidInput { name: "tau", reason: "test" };

@@ -109,3 +109,11 @@
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
+The fixed functions error_kind, error_kind_name, and version have no detail argument.
+Helpers return the small Fault; at sets its C argument position; finish writes the detail once.
+Call order is null checks, build and struct checks, core call, outputs on success, detail, return.
+The code identifies the C argument; field identifies the core field name.
+No error state is stored; each call in progress uses its own detail struct.
