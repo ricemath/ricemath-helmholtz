@@ -2,7 +2,7 @@
 mod common;
 use common::{fluid_data, index};
 use ricemath_helmholtz::density::spinodal_densities;
-use ricemath_helmholtz::{Error, Float, alphar, saturation_t};
+use ricemath_helmholtz::{Error, Float, PowerTerm, Residual, alphar, saturation_t};
 
 fn replay<T: Float>(text: &str) {
     let (mut values, mut errors) = (0, 0);
@@ -86,7 +86,7 @@ fn properties<T: Float>() {
             Err(Error::InvalidInput { name: "r", .. })
         ));
         f = data.fluid();
-        f.residual = ricemath_helmholtz::Residual {
+        f.residual = Residual {
             power: &[],
             gauss: &[],
             nonanalytic: &[],
@@ -104,4 +104,33 @@ fn thermodynamic_identities_and_inputs_f64() {
 #[test]
 fn thermodynamic_identities_and_inputs_f32() {
     properties::<f32>();
+}
+
+// Given four spinodals, scanning from each end must select the outermost roots.
+fn outermost<T: Float>() {
+    let data = fluid_data::<T>(1.0);
+    let mut fluid = data.fluid();
+    // s(delta) = (1-delta)(1-2delta)(1-3delta)(1-4delta).
+    let power = [(1, -5.0), (2, 35.0 / 6.0), (3, -25.0 / 6.0), (4, 1.2)].map(|(d, n)| PowerTerm {
+        n: T::from_f64(n),
+        d,
+        t: T::ZERO,
+        l: 0,
+        gamma: T::ZERO,
+    });
+    fluid.residual = Residual {
+        power: &power,
+        gauss: &[],
+        nonanalytic: &[],
+    };
+    fluid.rho_max = T::TWO * fluid.rho_red;
+    let [v, l] = spinodal_densities(&fluid, fluid.t_red).unwrap();
+    let bound = T::from_f64(256.0) * T::EPSILON;
+    assert!((v / fluid.rho_red - T::from_f64(0.25)).abs() < bound);
+    assert!((l / fluid.rho_red - T::ONE).abs() < bound);
+}
+#[test]
+fn selects_outermost_roots_in_both_precisions() {
+    outermost::<f64>();
+    outermost::<f32>();
 }
