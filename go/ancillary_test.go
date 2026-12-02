@@ -41,7 +41,7 @@ func slopeTerms[T Float](code float64) []AncillaryTerm[T] {
 	}[index(code)]
 }
 
-func TestAncillaryCriticalAndLinear(t *testing.T) {
+func TestAncillaryPressureCriticalAndLinear(t *testing.T) {
 	terms := []AncillaryTerm[float64]{{1.5, 1.25}, {-0.4, 2.5}}
 	for _, f := range []func([]AncillaryTerm[float64], float64, float64, float64) (float64, error){AncillaryPressure[float64], AncillaryLiquidDensity[float64], AncillaryVaporDensity[float64]} {
 		requireFluid(t, math.Float64bits(must(f(terms, 400, 5000, 400))) == math.Float64bits(5000))
@@ -52,7 +52,7 @@ func TestAncillaryCriticalAndLinear(t *testing.T) {
 }
 
 func errorOnly[T Float](_ T, err error) error { return err }
-func TestAncillaryInputChecks(t *testing.T) {
+func TestAncillaryPressureInputChecks(t *testing.T) {
 	for _, c := range []struct {
 		want string
 		err  error
@@ -68,7 +68,7 @@ func TestAncillaryInputChecks(t *testing.T) {
 	}
 }
 
-func TestAncillarySlopesProperties(t *testing.T) {
+func TestSurfaceTensionSlopesProperties(t *testing.T) {
 	calls := ancillaryCalls[float64]()
 	for code := 1; code <= 5; code++ {
 		terms := slopeTerms[float64](float64(code))
