@@ -13,9 +13,9 @@ G = __import__("gen_fixtures")
 F = G.F
 
 
-def mixture(t: object, p: object, rl: object, rv: object, q: object,
-            liquid: list, vapor: list, one: object) -> list:
+def mixture(sat: tuple, q: object, liquid: list, vapor: list, one: object) -> list:
     """Combine phase molar properties and reciprocal density."""
+    t, p, rl, rv = sat
     return [t, p, rl, rv, one / ((one-q)/rl+q/rv),
             *(liquid[j]+q*(vapor[j]-liquid[j]) for j in (2, 3, 4))]
 
@@ -32,7 +32,7 @@ def mirror(fl: dict, fn: str, args: list, m: object) -> list | None:
     liquid, vapor = m.state(fl, t, rl), m.state(fl, t, rv)
     if liquid is None or vapor is None:
         return None
-    return mixture(t, p, rl, rv, q, liquid, vapor, m.one)
+    return mixture((t, p, rl, rv), q, liquid, vapor, m.one)
 
 
 def reference(fl: dict, fn: str, args: list, sat: tuple) -> tuple:
@@ -45,16 +45,16 @@ def reference(fl: dict, fn: str, args: list, sat: tuple) -> tuple:
         (t, rl, rv), _ = F.saturation_p_o(fl, a, t0, (rl0, rv0))
         p = a
     liquid, vapor = F.state_o(fl, t, rl), F.state_o(fl, t, rv)
-    out = mixture(t, p, rl, rv, q, liquid, vapor, mp.mpf(1))
+    out = mixture((t, p, rl, rv), q, liquid, vapor, mp.mpf(1))
     res = F.saturation_s_residual(fl, t, rl, rv)
     G.s_check("coexistence", max(abs(v) for v in res), mp.mpf(0), mp.mpf(1))
-    check = mixture(t, p, rl, rv, q, F.state_s(fl, t, rl), F.state_s(fl, t, rv), mp.mpf(1))
+    check = mixture((t, p, rl, rv), q, F.state_s(fl, t, rl), F.state_s(fl, t, rv), mp.mpf(1))
     xt, xp = float(t), float(p)
     if fn == "flash_tq":
-        xp, xl, xv = G.X.saturation_t(fl, xt, float(rl0), float(rv0))
+        xp, xl, xv = G.X.saturation_t(fl, xt, float(rl)*(1+1e-7), float(rv)*(1-1e-7))
     else:
-        xt, xl, xv = G.X.saturation_p(fl, xp, float(t0), float(rl0), float(rv0))
-    xs = mixture(xt, xp, xl, xv, float(q), G.X.state(fl, xt, xl),
+        xt, xl, xv = G.X.saturation_p(fl, xp, xt, float(rl)*(1+1e-7), float(rv)*(1-1e-7))
+    xs = mixture((xt, xp, xl, xv), float(q), G.X.state(fl, xt, xl),
                  G.X.state(fl, xt, xv), 1.0)
     for o, s in zip(out, check, strict=True):
         G.s_check("quality state", o, s, max(1, abs(o)))
