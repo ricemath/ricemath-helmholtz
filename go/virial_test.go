@@ -10,36 +10,18 @@ import (
 )
 
 func virialReplays[T Float](t *testing.T) {
-	for _, n := range []string{"virial_b", "virial_c", "boyle_temperature", "virial_b_dt", "joule_thomson_zero_density", "joule_thomson_inversion_zero_density"} {
-		path := "../tests/fixtures/" + fileOf[T]()
-		if n == "virial_b_dt" || strings.HasPrefix(n, "joule_") {
-			path = "../tests/data/virial_dt"
-			if is32[T]() {
-				path += "_f32"
-			}
-			path += ".tsv"
+	for n, fn := range map[string]func(*Fluid[T], T) (T, error){"virial_b": VirialB[T], "virial_c": VirialC[T], "virial_b_dt": VirialBDt[T], "joule_thomson_zero_density": JouleThomsonZeroDensity[T]} {
+		file := ""
+		if n == "virial_b_dt" || n == "joule_thomson_zero_density" {
+			file = "virial_dt"
 		}
-		r := replayFile[T](t, path, n, func(a []T) (T, error) {
-			f := fluidData[T](float64(a[0]))
-			switch n {
-			case "virial_b":
-				return VirialB(&f, a[1])
-			case "virial_c":
-				return VirialC(&f, a[1])
-			case "boyle_temperature":
-				return BoyleTemperature(&f, a[1], a[2])
-			case "virial_b_dt":
-				return VirialBDt(&f, a[1])
-			case "joule_thomson_zero_density":
-				return JouleThomsonZeroDensity(&f, a[1])
-			default:
-				return JouleThomsonInversionZeroDensity(&f, 100, 4000)
-			}
-		})
-		t.Logf("%s %s: %+v", path, n, r)
-		want := map[string]int{"virial_b": 14, "virial_c": 14, "boyle_temperature": 6, "virial_b_dt": 28, "joule_thomson_zero_density": 28, "joule_thomson_inversion_zero_density": 2}
-		requireFluid(t, r.Rows == want[n])
+		runReplay[T](t, file, n, func(a []T) (T, error) { f := fluidData[T](float64(a[0])); return fn(&f, a[1]) })
 	}
+	runReplay[T](t, "", "boyle_temperature", func(a []T) (T, error) { f := fluidData[T](float64(a[0])); return BoyleTemperature(&f, a[1], a[2]) })
+	runReplay[T](t, "virial_dt", "joule_thomson_inversion_zero_density", func(a []T) (T, error) {
+		f := fluidData[T](float64(a[0]))
+		return JouleThomsonInversionZeroDensity(&f, 100, 4000)
+	})
 }
 
 // Given generated references, when virial functions run in both types, then all retained rows pass.

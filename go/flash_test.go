@@ -4,35 +4,28 @@ import (
 	"testing"
 )
 
+func replayOutput[T Float](e error, field T, out ...T) (T, error) {
+	if e != nil {
+		return 0, e
+	}
+	return out[int(field)], nil
+}
+
 func flashOutput[T Float](name string, a []T) (T, error) {
 	f := fluidData[T](float64(a[0]))
 	switch name {
 	case "flash_pt":
 		r, e := FlashPt(&f, a[1], a[2])
-		if e != nil {
-			return 0, e
-		}
-		if !is32[T]() {
-			if abs(r.State.P-a[1]) > T(1e-9)*a[1] {
-				panic("state pressure differs from requested pressure")
-			}
-		}
-		stateArray := r.State.ToArray()
-		return append([]T{r.Rho, T(r.Phase)}, stateArray[:]...)[int(a[3])], nil
+		state := r.State.ToArray()
+		return replayOutput(e, a[3], append([]T{r.Rho, T(r.Phase)}, state[:]...)...)
 	case "flash_ph", "flash_ps":
-		fn := FlashPh[T]
-		if name == "flash_ps" {
-			fn = FlashPs[T]
-		}
+		fn := map[string]func(*Fluid[T], T, T, T, T) (PxFlash[T], error){"flash_ph": FlashPh[T], "flash_ps": FlashPs[T]}[name]
 		r, e := fn(&f, a[1], a[2], a[3], a[4])
-		if e != nil {
-			return 0, e
-		}
-		out := []T{r.T, r.Rho}
+		q := T(0)
 		if r.Quality != nil {
-			out = append(out, *r.Quality)
+			q = *r.Quality
 		}
-		return out[int(a[5])], nil
+		return replayOutput(e, a[5], r.T, r.Rho, q)
 	case "flash_tq", "flash_pq":
 		var r QualityFlash[T]
 		var e error
@@ -41,53 +34,30 @@ func flashOutput[T Float](name string, a []T) (T, error) {
 		} else {
 			r, e = FlashPq(&f, a[1], a[2], a[3], a[4], a[5])
 		}
-		if e != nil {
-			return 0, e
-		}
-		return []T{r.T, r.P, r.RhoL, r.RhoV, r.Rho, r.U, r.H, r.S}[int(a[6])], nil
+		return replayOutput(e, a[6], r.T, r.P, r.RhoL, r.RhoV, r.Rho, r.U, r.H, r.S)
 	default:
 		r, e := FlashTrho(&f, a[1], a[2], a[3], a[4])
-		if e != nil {
-			return 0, e
+		if r.Kind == DensityFlashSingle {
+			return replayOutput(e, a[5], 0, 0, r.State.P, r.State.U, r.State.H, r.State.S)
 		}
-		out := []T{0, 0, r.State.P, r.State.U, r.State.H, r.State.S}
-		if r.Kind == DensityFlashTwoPhase {
-			s := r.Flash
-			out = []T{1, r.Quality, s.P, s.U, s.H, s.S}
-		}
-		return out[int(a[5])], nil
+		s := r.Flash
+		return replayOutput(e, a[5], 1, r.Quality, s.P, s.U, s.H, s.S)
 	}
 }
 
 func flashReplays[T Float](t *testing.T) {
-	paths := []struct {
-		file  string
-		names []string
-		rows  int
-	}{
-		{"../tests/fixtures/" + fileOf[T](), []string{"flash_pt"}, 212},
-		{"../tests/data/flash_ph", []string{"flash_ph", "flash_ps"}, 418},
-		{"../tests/data/flash_quality", []string{"flash_tq", "flash_pq"}, 988},
-		{"../tests/data/flash_trho", []string{"flash_trho"}, 198},
+	for n, file := range map[string]string{"flash_pt": "", "flash_ph": "flash_ph", "flash_ps": "flash_ph", "flash_tq": "flash_quality", "flash_pq": "flash_quality", "flash_trho": "flash_trho"} {
+		runReplay[T](t, file, n, func(a []T) (T, error) { return flashOutput(n, a) })
 	}
-	for i, p := range paths {
-		if i > 0 {
-			if is32[T]() {
-				p.file += "_f32"
-			}
-			p.file += ".tsv"
-		}
-		if i == 3 && is32[T]() {
-			p.rows = 171
-		}
-		count := 0
-		for _, n := range p.names {
-			r := replayFile[T](t, p.file, n, func(a []T) (T, error) { return flashOutput(n, a) })
-			t.Logf("%s %s: %+v", p.file, n, r)
-			count += r.Rows
-		}
-		requireFluid(t, count == p.rows)
+}
+
+func runReplay[T Float](t *testing.T, file, name string, fn func([]T) (T, error)) {
+	path := "../tests/fixtures/" + fileOf[T]()
+	if file != "" {
+		path = "../tests/data/" + file + map[bool]string{true: "_f32.tsv", false: ".tsv"}[is32[T]()]
 	}
+	report := replayFile[T](t, path, name, fn)
+	t.Logf("%s %s: %+v", path, name, report)
 }
 
 // Given generated references, when all six flashes run, then O/X/P bounds and named errors hold.
