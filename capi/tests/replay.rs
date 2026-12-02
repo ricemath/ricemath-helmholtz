@@ -313,25 +313,25 @@ mod tests {
     macro_rules! shape {
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; model $m:ident $cm:ident) => {
         check(&$d.control, core_api::$core(&$d.$m(), $a[1], $a[2]), $d.$m().check(), &["model", "delta", "tau", "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array(&$d.$cm()), $a[1], $a[2]))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.array("", &$d.$cm()), $a[1], $a[2]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; terms $f:ident) => {
         check(&$d.control, core_api::$core(&$d.$f.1, $a[1], $a[2]), $d.residual().check(), &["terms", "terms_len", "delta", "tau", "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array($d.control.array(stringify!($f), $d.$f.0.as_ptr())), $d.control.len(stringify!($f), $d.$f.0.len()), $a[1], $a[2]))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.array("", $d.control.array(stringify!($f), $d.$f.0.as_ptr())), $d.control.len(stringify!($f), $d.$f.0.len()), $a[1], $a[2]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; ancillary $crit:literal) => {
         check(&$d.control, core_api::$core(&$d.ancillary.1, $a[1], $a[2], $a[3]), core_api::$core(&$d.ancillary.1, 1.0, 1.0, 0.5).map(|_| ()), &["terms", "terms_len", "t_crit", $crit, "t", "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array($d.control.array("ancillary", $d.ancillary.0.as_ptr())), $d.control.len("ancillary", $d.ancillary.0.len()), $a[1], $a[2], $a[3]))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.array("", $d.control.array("ancillary", $d.ancillary.0.as_ptr())), $d.control.len("ancillary", $d.ancillary.0.len()), $a[1], $a[2], $a[3]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; density) => {{
         let phase = integer($a[3].to_f64());
         let p = match phase { 0 => Phase::Liquid, 1 => Phase::Vapor, 2 => Phase::Stable, _ => panic!("unknown phase") };
         check(&$d.control, core_api::$core(&$d.fluid(), $a[1], $a[2], p), $d.fluid().check(), &["fluid", "p", "t", "phase", "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array(&$d.c_fluid()), $a[1], $a[2], $d.control.phase.unwrap_or(i32::try_from(phase).unwrap())))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.array("", &$d.c_fluid()), $a[1], $a[2], $d.control.phase.unwrap_or(i32::try_from(phase).unwrap())))
     }};
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; fluid $($i:literal => $name:literal),*) => {
         check(&$d.control, core_api::$core(&$d.fluid(), $($a[$i]),*), $d.fluid().check(), &["fluid", $($name,)* "out"], $error,
-            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array(&$d.c_fluid()), $($a[$i]),*))
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.array("", &$d.c_fluid()), $($a[$i]),*))
     };
 }
     macro_rules! functions {
@@ -400,14 +400,12 @@ mod tests {
         want: Option<RmHelmholtzErrorDetail>,
     }
     impl Control {
-        fn input_array<C>(&self, p: *const C) -> *const C {
-            if self.null_input { ptr::null() } else { p }
-        }
         fn output<C>(&self, p: &mut C) -> *mut C {
             if self.null_output { ptr::null_mut() } else { p }
         }
         fn array<C>(&self, name: &str, p: *const C) -> *const C {
-            if self.array == name && self.length.is_some() {
+            if (name.is_empty() && self.null_input) || (self.array == name && self.length.is_some())
+            {
                 ptr::null()
             } else {
                 p

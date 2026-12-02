@@ -13,9 +13,6 @@ mod tests {
             .map(|line| columns.iter().copied().zip(line.split('\t')).collect())
             .collect()
     }
-    fn number(s: &str) -> f64 {
-        s.parse::<f64>().unwrap()
-    }
     fn integer(v: f64) -> u32 {
         format!("{v:.0}").parse().unwrap()
     }
@@ -31,7 +28,7 @@ mod tests {
         }
         row["values"]
             .split(';')
-            .map(|g| g.split(',').map(number).collect())
+            .map(|g| g.split(',').map(|v| v.parse::<f64>().unwrap()).collect())
             .collect()
     }
     struct Data<T> {
@@ -55,22 +52,19 @@ mod tests {
             let fluid = !matches!(function, "power_terms" | "ancillary_pressure");
             let one = |name: &str| field("fluid", if fluid { code } else { 1.0 }, name)[0][0];
             let ideal = one("ideal");
-            macro_rules! scalars {
-                () => {
-                    vec![
-                        T::from_f64(one("t_red")),
-                        T::from_f64(one("rho_red")),
-                        T::from_f64(one("r")),
-                        T::from_f64(one("molar_mass")),
-                        T::from_f64(one("t_crit")),
-                        T::from_f64(one("p_crit")),
-                        T::from_f64(one("rho_crit")),
-                        T::from_f64(one("rho_max")),
-                    ]
-                };
-            }
             Self {
-                scalars: scalars!(),
+                scalars: [
+                    "t_red",
+                    "rho_red",
+                    "r",
+                    "molar_mass",
+                    "t_crit",
+                    "p_crit",
+                    "rho_crit",
+                    "rho_max",
+                ]
+                .map(|n| T::from_f64(one(n)))
+                .to_vec(),
                 constants: field("ideal", ideal, "const")[0]
                     .iter()
                     .map(|&v| T::from_f64(v))
@@ -118,25 +112,12 @@ mod tests {
     raw!(f64, f64::to_bits);
     raw!(f32, |v: f32| u64::from(v.to_bits()));
     raw!(u32, u64::from);
-    fn dirty_detail() -> RmHelmholtzErrorDetail {
-        RmHelmholtzErrorDetail {
-            code: -1,
-            set: 31,
-            expected: 9,
-            found: 9,
-            index: 9,
-            expected_value: 9.0,
-            found_value: 9.0,
-            field: [7; 32],
-            reason: [7; 128],
-        }
-    }
     macro_rules! threads {
     ($d:tt; $test:ident, $t:ty, $file:literal; $state:ident, $density:ident, $sat:ident, $power:ident, $ancillary:ident) => {
         #[test]
         fn $test() {
             fn run(function: &str, d: &Data<$t>, a: &[$t]) -> (i32, Vec<u64>, RmHelmholtzErrorDetail) {
-                let mut detail = dirty_detail();
+                let mut detail = RmHelmholtzErrorDetail { code:-1, set:31, expected:9, found:9, index:9, expected_value:9.0, found_value:9.0, field:[7;32], reason:[7;128] };
                 macro_rules! call {
                     ($d c:ident, $d out:expr; $d ($d arg:expr),*; $d ($d field:ident),*) => {{
                         let mut out = $d out;
@@ -165,7 +146,7 @@ mod tests {
             let mut data = BTreeMap::new();
             let rows: Vec<_> = table(include_str!($file)).into_iter().filter(|r| matches!(r["function"], "state" | "density_pt" | "saturation_t" | "power_terms" | "ancillary_pressure")).map(|r| {
                 let function = r["function"];
-                let args: Vec<$t> = (1..=7).map(|i| format!("a{i}")).map(|k| r[k.as_str()]).filter(|v| *v != "-").map(number).map(<$t>::from_f64).collect();
+                let args: Vec<$t> = (1..=7).map(|i| format!("a{i}")).map(|k| r[k.as_str()]).filter(|v| *v != "-").map(|v| v.parse::<f64>().unwrap()).map(<$t>::from_f64).collect();
                 let key = (function, integer(args[0].to_f64()));
                 data.entry(key).or_insert_with(|| Data::<$t>::new(function, args[0].to_f64()));
                 (key, args, r["error"])
