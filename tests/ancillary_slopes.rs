@@ -120,12 +120,10 @@ fn oracle_and_route_x_f64_and_f32() {
     replay::<f64>(include_str!("data/ancillary_slopes.tsv"));
     replay::<f32>(include_str!("data/ancillary_slopes_f32.tsv"));
     assert_eq!(
-        common::replay::<f64, _>("ancillary_pressure", |a| ancillary_pressure(
-            &terms(a[0]),
-            a[1],
-            a[2],
-            a[3]
-        ))
+        common::replay::<f64, _>("ancillary_pressure", |a| {
+            let ts = terms(a[0]);
+            ancillary_pressure(&ts, a[1], a[2], a[3])
+        })
         .counts(),
         (11, 3, 8)
     );

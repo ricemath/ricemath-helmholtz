@@ -67,7 +67,7 @@ def rows(typ: type) -> list:
                 o = formula(kind, ts, (tc, xc, t), mp.exp)
                 with mp.workdps(110):
                     s = value(kind, ts, (tc, xc, t), mp.exp) if not kind else mp.diff(
-                        lambda x, k=kind, terms=ts, c=tc, y=xc: value(k, terms, (c, y, x), mp.exp), 
+                        lambda x, k=kind, terms=ts, c=tc, y=xc: value(k, terms, (c, y, x), mp.exp),
                         t, addprec=300)
                 scale = abs(o) + sum(abs(formula(kind, [term], (tc, xc, t), mp.exp))
                                      for term in ts)
@@ -80,7 +80,8 @@ def rows(typ: type) -> list:
                 h = float(t) * 1e-5
                 args = (kind, SETS[code])
                 x = value(*args, (float(tc), float(xc), float(t)), np.exp) if not kind else (
-                    value(*args, (float(tc), float(xc), float(t) + h), np.exp) - value(*args, (float(tc), float(xc), float(t) - h), np.exp)
+                    value(*args, (float(tc), float(xc), float(t) + h), np.exp)
+                    - value(*args, (float(tc), float(xc), float(t) - h), np.exp)
                 ) / (2 * h)
                 if t == tc and kind:
                     x = "-"
@@ -107,7 +108,8 @@ def main() -> None:
         lines = [(f"# generator: tools/oracle/gen_ancillary_slopes.py 1.0; date {day}; "
                  f"python {platform.python_version()}; mpmath {mp.__version__}; "
                  f"numpy {np.__version__}; scipy {scipy.__version__}"),
-                 ("# O formulas 60 digits; S diff 110 digits; X independent value loop / central "
+                 (f"# type {np.dtype(typ).name}; eps={np.finfo(typ).eps}; "
+                  "O formulas 60 digits; S diff 110 digits; X value loop / central "
                  "difference; k from numpy mirror; |y-o| <= k eps scale; made-up sets only"),
                  "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup"]
         for name, args, error, o, scale, k, x in rows(typ):

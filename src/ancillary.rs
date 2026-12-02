@@ -220,7 +220,6 @@ fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
     }
     s1
 }
-
 /// Surface tension in N/m from a caller-supplied sum of powers.
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
@@ -238,7 +237,6 @@ fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
 pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
     finite_value(sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?)
 }
-
 /// Temperature slope of surface tension in N/(m K).
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
@@ -261,7 +259,6 @@ pub fn surface_tension_dt<T: Float>(
     sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?;
     finite_value(-power_slope(terms, t_crit, t) / t_crit)
 }
-
 /// Temperature slope of the ancillary pressure in Pa/K.
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
@@ -286,7 +283,6 @@ pub fn ancillary_pressure_dt<T: Float>(
     let p = ancillary_pressure(terms, t_crit, p_crit, t)?;
     finite_value(p * (t_crit / t) * (-power_slope(terms, t_crit, t) / t_crit - s / t))
 }
-
 /// Temperature slope of ancillary liquid density in mol/(m^3 K).
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
@@ -310,7 +306,6 @@ pub fn ancillary_liquid_density_dt<T: Float>(
     sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
     finite_value(-rho_crit * power_slope(terms, t_crit, t) / t_crit)
 }
-
 /// Temperature slope of ancillary vapor density in mol/(m^3 K).
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
@@ -334,7 +329,6 @@ pub fn ancillary_vapor_density_dt<T: Float>(
     let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
     finite_value(-rho_crit * s.exp() * power_slope(terms, t_crit, t) / t_crit)
 }
-
 #[cfg(test)]
 mod tests {
     use super::sum_of_powers;
