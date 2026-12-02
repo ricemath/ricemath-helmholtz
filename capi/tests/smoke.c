@@ -19,7 +19,7 @@ static void check(int good, const char *name) {
 #define RUN(S,T,E) \
 static void JOIN(layout,S)(void) { \
     if (sizeof(void *) == 8) { \
-        LAYOUT(power_term,S,layout_size(sizeof(T),40,20),d,sizeof(T)); \
+        LAYOUT(power_term,S,layout_size(sizeof(T),40,20),d,sizeof(T)); CHECK(sizeof(((F(power_term,S) *)0)->d) == sizeof(uint32_t)); \
         CHECK(offsetof(F(power_term,S), t) == (layout_size(sizeof(T),16,8))); \
         CHECK(offsetof(F(power_term,S), l) == (layout_size(sizeof(T),24,12))); \
         CHECK(offsetof(F(power_term,S), gamma) == (layout_size(sizeof(T),32,16))); \
