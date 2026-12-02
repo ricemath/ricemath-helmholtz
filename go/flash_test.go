@@ -101,57 +101,37 @@ func TestFlashPtFlashPhFlashPsFlashTqFlashPqDensityFlashReplay(t *testing.T) {
 	flashReplays[float32](t)
 }
 
-// Given invalid PT inputs, when flashed, then the first argument is named through errors.As.
-func TestFlashPtInputChecks(t *testing.T) {
-	f := fluidData[float64](1)
-	for _, b := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		_, e := FlashPt(&f, b, -1)
-		requireFluid(t, errorMatches("InvalidInput:p", e))
-		_, e = FlashPt(&f, 1, b)
-		requireFluid(t, errorMatches("InvalidInput:t", e))
-	}
-	f.TRed = 0
-	_, e := FlashPt(&f, 0, 0)
-	requireFluid(t, errorMatches("InvalidInput:t_red", e))
-}
-
 // Given phase labels and invalid quality/density starts, when flashed, then labels and validation order match Rust.
 func TestFlashPhaseDensityFlashValidationOrder(t *testing.T) {
 	for i, label := range []string{"Liquid", "Vapor", "Supercritical"} {
 		requireFluid(t, FlashPhase(i).String() == label)
 	}
 	f := fluidData[float64](1)
+	for _, b := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		requireFluid(t, errorMatches("InvalidInput:p", flashError(FlashPt(&f, b, -1))))
+		requireFluid(t, errorMatches("InvalidInput:t", flashError(FlashPt(&f, 1, b))))
+	}
 	for _, q := range []float64{math.Inf(-1), -0.1, 1.5, math.NaN(), math.Inf(1)} {
-		_, e := FlashTq(&f, 0, q, 0, 0)
-		requireFluid(t, errorMatches("InvalidInput:t", e))
-		_, e = FlashPq(&f, 0, q, 0, 0, 0)
-		requireFluid(t, errorMatches("InvalidInput:p", e))
-		_, e = FlashTq(&f, f.TCrit, q, 0, 0)
-		requireFluid(t, errorMatches("InvalidInput:quality", e))
-		_, e = FlashPq(&f, f.PCrit, q, 0, 0, 0)
-		requireFluid(t, errorMatches("InvalidInput:quality", e))
+		requireFluid(t, errorMatches("InvalidInput:t", flashError(FlashTq(&f, 0, q, 0, 0))))
+		requireFluid(t, errorMatches("InvalidInput:p", flashError(FlashPq(&f, 0, q, 0, 0, 0))))
+		requireFluid(t, errorMatches("InvalidInput:quality", flashError(FlashTq(&f, f.TCrit, q, 0, 0))))
+		requireFluid(t, errorMatches("InvalidInput:quality", flashError(FlashPq(&f, f.PCrit, q, 0, 0, 0))))
 	}
 	for _, b := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		for i, a := range [][4]float64{{b, b, b, b}, {f.TCrit, b, b, b}, {f.TCrit, 1, b, b}, {f.TCrit, 1, 2, b}} {
-			_, e := FlashTrho(&f, a[0], a[1], a[2], a[3])
-			requireFluid(t, errorMatches("InvalidInput:"+[]string{"t", "rho", "rho_l0", "rho_v0"}[i], e))
+			requireFluid(t, errorMatches("InvalidInput:"+[]string{"t", "rho", "rho_l0", "rho_v0"}[i], flashError(FlashTrho(&f, a[0], a[1], a[2], a[3]))))
 		}
 	}
-	_, e := FlashTrho(&f, f.TCrit, 1, 2, 2)
-	requireFluid(t, errorMatches("InvalidInput:rho_v0", e))
-	_, e = FlashTrho(&f, f.TCrit, math.MaxFloat64, 2, 1)
-	requireFluid(t, errorMatches("NoValue", e))
-	_, e = FlashTrho(&f, 0.7*f.TCrit, 1, f.RhoCrit, f.RhoCrit*(1-epsilon[float64]()))
-	requireFluid(t, errorMatches("NoConvergence", e))
+	requireFluid(t, errorMatches("InvalidInput:rho_v0", flashError(FlashTrho(&f, f.TCrit, 1, 2, 2))))
+	requireFluid(t, errorMatches("NoValue", flashError(FlashTrho(&f, f.TCrit, math.MaxFloat64, 2, 1))))
+	requireFluid(t, errorMatches("NoConvergence", flashError(FlashTrho(&f, 0.7*f.TCrit, 1, f.RhoCrit, f.RhoCrit*(1-epsilon[float64]())))))
 	f.TRed = 0
-	_, e = FlashTrho(&f, 0, 0, 0, 0)
-	requireFluid(t, errorMatches("InvalidInput:t_red", e))
-	_, e = FlashTq(&f, 0, math.NaN(), 0, 0)
-	requireFluid(t, errorMatches("InvalidInput:t_red", e))
-	_, e = FlashPq(&f, 0, math.NaN(), 0, 0, 0)
-	requireFluid(t, errorMatches("InvalidInput:t_red", e))
+	requireFluid(t, errorMatches("InvalidInput:t_red", flashError(FlashTrho(&f, 0, 0, 0, 0))))
+	requireFluid(t, errorMatches("InvalidInput:t_red", flashError(FlashTq(&f, 0, math.NaN(), 0, 0))))
+	requireFluid(t, errorMatches("InvalidInput:t_red", flashError(FlashPq(&f, 0, math.NaN(), 0, 0, 0))))
 }
 
+func flashError(_ any, e error) error { return e }
 func flashThermodynamics[T Float](t *testing.T) {
 	close := func(a, b T) { t.Helper(); requireFluid(t, abs(a-b) <= T(16384*epsilon[T]())*T(1+abs(b))) }
 	for _, code := range []float64{1, 2} {

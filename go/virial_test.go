@@ -1,6 +1,7 @@
 package helmholtz
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -62,7 +63,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, m := range []string{"ancillary", "density", "flash", "ideal", "residual", "saturation", "saturation_p", "state", "virial"} {
-		b := must(os.ReadFile("../src/" + m + ".rs"))
+		b := must(fs.ReadFile(os.DirFS("../src"), m+".rs"))
 		code, _, _ := strings.Cut(string(b), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(code, -1) {
 			names[match[1]] = true
