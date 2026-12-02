@@ -6,3 +6,4 @@ Added 51-line check_detail covering layout, both alpha0 precisions, length detai
 Focused C99 smoke passed: 181 checks (33 new). Temporary swapped expected/found check failed with exit 1 and exactly two diagnostics; tracked source retains correct checks. Starting full gate.
 First gate stopped at clang-tidy: raw struct memcmp triggers suspicious-memory-comparison for floating members. Added explicit unsigned-char pointer casts to express the required byte comparison; rerunning gate.
 Second gate passed C lint v1, including ASan/UBSan, clang-tidy, and cppcheck; Rust suite now running. Base diff confirms 52 added C lines and no changed existing checks; only other file is the required worker note.
+Workspace tests and deterministic validation-report comparison passed. Gate is compiling no_std host tests; no further source change needed.
