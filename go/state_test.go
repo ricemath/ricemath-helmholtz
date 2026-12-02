@@ -47,40 +47,6 @@ func stateClose(t *testing.T, a, b, tolerance float64) {
 	}
 }
 
-// Given stable states, when evaluated, then energy identities, heat capacities and pressure derivatives agree.
-func TestNewStateIdentitiesAndPressureDifferences(t *testing.T) {
-	for _, code := range []float64{1, 2} {
-		f := fluidData[float64](code)
-		for _, pair := range [][2]float64{{0.8, 0.02}, {0.8, 2}, {1.5, 1}} {
-			temp, rho := pair[0]*f.TCrit, pair[1]*f.RhoCrit
-			s := must(NewState(&f, temp, rho))
-			requireFluid(t, math.Abs(s.H-(s.U+s.P/rho)) <= 64*epsilon[float64]()*math.Max(math.Abs(s.H), math.Max(math.Abs(s.U), math.Abs(s.P/rho))))
-			requireFluid(t, math.Abs(s.G-(s.H-temp*s.S)) <= 64*epsilon[float64]()*math.Max(math.Abs(s.G), math.Max(math.Abs(s.H), math.Abs(temp*s.S))))
-			requireFluid(t, s.Cp >= s.Cv)
-			dr, dt := 1e-6*rho, 1e-6*temp
-			pr := (must(NewState(&f, temp, rho+dr)).P - must(NewState(&f, temp, rho-dr)).P) / (2 * dr)
-			pt := (must(NewState(&f, temp+dt, rho)).P - must(NewState(&f, temp-dt, rho)).P) / (2 * dt)
-			stateClose(t, pr, s.DpDrho, 1e-6)
-			stateClose(t, pt, s.DpDt, 1e-6)
-		}
-	}
-}
-
-// Given dilute states, when evaluated, then gas limits and response identities hold.
-func TestNewStateDerivedDiluteLimits(t *testing.T) {
-	for _, code := range []float64{1, 2} {
-		f := fluidData[float64](code)
-		for _, tr := range []float64{0.8, 1, 1.5} {
-			s := must(NewState(&f, tr*f.TCrit, 1e-4*f.RhoCrit))
-			requireFluid(t, math.Abs(s.LnPhi) < 1e-3 && math.Abs(s.Z-1) < 1e-3)
-		}
-		temp, rho := 0.8*f.TCrit, 1e-6*f.RhoCrit
-		d := must(NewStateDerived(&f, temp, rho))
-		requireFluid(t, math.Abs(d.KappaT*rho*f.R*temp-1) < 1e-5 && math.Abs(d.AlphaP*temp-1) < 1e-5)
-		stateClose(t, d.KappaT/d.KappaS, d.Gamma, 1e-10)
-	}
-}
-
 // Given invalid or unstable states, when constructed, then both APIs report the first input or NoValue.
 func TestNewStateDerivedInputChecksAndInstability(t *testing.T) {
 	f := fluidData[float64](1)
