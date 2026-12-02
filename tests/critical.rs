@@ -28,6 +28,10 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert_eq!((values, errors), (32, 4));
+    assert!(common::replay::<T, _>("density_pt", |a| {
+        let data = fluid_data::<T>(a[0].to_f64());
+        ricemath_helmholtz::density_pt(&data.fluid(), a[1], a[2], common::phase(a[3].to_f64()))
+    }).counts().0 > 0);
 }
 #[test]
 fn replay_f64() { replay::<f64>(include_str!("data/critical.tsv")); }
