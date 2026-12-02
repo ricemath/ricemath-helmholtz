@@ -70,7 +70,75 @@ typedef struct rm_helmholtz_saturation_p_values_f32 { float t; float rho_l; floa
 typedef struct rm_helmholtz_flash_values { int32_t phase; double rho; rm_helmholtz_state_values state; } rm_helmholtz_flash_values;
 typedef struct rm_helmholtz_flash_values_f32 { int32_t phase; float rho; rm_helmholtz_state_values_f32 state; } rm_helmholtz_flash_values_f32;
 /* Evaluates: rm_helmholtz_alpha0. */
-int32_t rm_helmholtz_alpha0(const rm_helmholtz_ideal * residual, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_alpha0(const rm_helmholtz_ideal * ideal, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_alpha0_f32. */
+int32_t rm_helmholtz_alpha0_f32(const rm_helmholtz_ideal_f32 * ideal, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_alphar. */
+int32_t rm_helmholtz_alphar(const rm_helmholtz_residual * residual, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_alphar_f32. */
+int32_t rm_helmholtz_alphar_f32(const rm_helmholtz_residual_f32 * residual, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_power_terms. */
+int32_t rm_helmholtz_power_terms(const rm_helmholtz_power_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_power_terms_f32. */
+int32_t rm_helmholtz_power_terms_f32(const rm_helmholtz_power_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_gauss_terms. */
+int32_t rm_helmholtz_gauss_terms(const rm_helmholtz_gauss_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_gauss_terms_f32. */
+int32_t rm_helmholtz_gauss_terms_f32(const rm_helmholtz_gauss_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_nonanalytic_terms. */
+int32_t rm_helmholtz_nonanalytic_terms(const rm_helmholtz_nonanalytic_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_nonanalytic_terms_f32. */
+int32_t rm_helmholtz_nonanalytic_terms_f32(const rm_helmholtz_nonanalytic_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+/* Fixed interface. */
+int32_t rm_helmholtz_error_kind(int32_t code);
+/* Fixed interface. */
+const char * rm_helmholtz_error_kind_name(int32_t code);
+/* Fixed interface. */
+const char * rm_helmholtz_version(void);
+/* Evaluates: rm_helmholtz_ancillary_pressure. */
+int32_t rm_helmholtz_ancillary_pressure(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_ancillary_liquid_density. */
+int32_t rm_helmholtz_ancillary_liquid_density(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_ancillary_vapor_density. */
+int32_t rm_helmholtz_ancillary_vapor_density(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_state. */
+int32_t rm_helmholtz_state(const rm_helmholtz_fluid * fluid, double t, double rho, rm_helmholtz_state_values * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_density_pt. */
+int32_t rm_helmholtz_density_pt(const rm_helmholtz_fluid * fluid, double p, double t, int32_t phase, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_flash_pt. */
+int32_t rm_helmholtz_flash_pt(const rm_helmholtz_fluid * fluid, double p, double t, rm_helmholtz_flash_values * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_saturation_t. */
+int32_t rm_helmholtz_saturation_t(const rm_helmholtz_fluid * fluid, double t, double rho_l0, double vapor_start, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_saturation_p. */
+int32_t rm_helmholtz_saturation_p(const rm_helmholtz_fluid * fluid, double p, double t0, double rho_l0, double vapor_start, rm_helmholtz_saturation_p_values * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_virial_b. */
+int32_t rm_helmholtz_virial_b(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_virial_c. */
+int32_t rm_helmholtz_virial_c(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_boyle_temperature. */
+int32_t rm_helmholtz_boyle_temperature(const rm_helmholtz_fluid * fluid, double t_lo, double t_hi, double * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_ancillary_pressure_f32. */
+int32_t rm_helmholtz_ancillary_pressure_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float p_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_ancillary_liquid_density_f32. */
+int32_t rm_helmholtz_ancillary_liquid_density_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_ancillary_vapor_density_f32. */
+int32_t rm_helmholtz_ancillary_vapor_density_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_state_f32. */
+int32_t rm_helmholtz_state_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho, rm_helmholtz_state_values_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_density_pt_f32. */
+int32_t rm_helmholtz_density_pt_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float t, int32_t phase, float * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_flash_pt_f32. */
+int32_t rm_helmholtz_flash_pt_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float t, rm_helmholtz_flash_values_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_saturation_t_f32. */
+int32_t rm_helmholtz_saturation_t_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho_l0, float vapor_start, rm_helmholtz_saturation_values_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_saturation_p_f32. */
+int32_t rm_helmholtz_saturation_p_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float t0, float rho_l0, float vapor_start, rm_helmholtz_saturation_p_values_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_virial_b_f32. */
+int32_t rm_helmholtz_virial_b_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_virial_c_f32. */
+int32_t rm_helmholtz_virial_c_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: rm_helmholtz_boyle_temperature_f32. */
+int32_t rm_helmholtz_boyle_temperature_f32(const rm_helmholtz_fluid_f32 * fluid, float t_lo, float t_hi, float * out, rm_helmholtz_error_detail * detail);
 #ifdef __cplusplus
 }
 #endif
