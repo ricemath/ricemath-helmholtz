@@ -15,6 +15,7 @@ func (d Derivs[T]) Plus(v Derivs[T]) Derivs[T] {
 
 // ToArray returns dimensionless fields in A, AD, AT, ADd, ADt, ATt order without checks.
 func (d Derivs[T]) ToArray() [6]T { return [6]T{d.A, d.AD, d.AT, d.ADd, d.ADt, d.ATt} }
+
 func (d Derivs[T]) finite() (Derivs[T], error) {
 	for _, v := range d.ToArray() {
 		if !isFinite(v) {
@@ -103,6 +104,7 @@ func checkPowerTerms[T Float](terms []PowerTerm[T]) error {
 	}
 	return nil
 }
+
 func checkGaussTerms[T Float](terms []GaussTerm[T]) error {
 	for _, v := range terms {
 		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkNonNegative("eta", v.Eta), checkNonNegative("beta", v.Beta), checkFinite("gamma", v.Gamma), checkFinite("epsilon", v.Epsilon)); err != nil {
@@ -111,6 +113,7 @@ func checkGaussTerms[T Float](terms []GaussTerm[T]) error {
 	}
 	return nil
 }
+
 func checkNonanalyticTerms[T Float](terms []NonAnalyticTerm[T]) error {
 	for _, v := range terms {
 		if err := firstError(checkFinite("n", v.N), checkRule("a", isFinite(v.A) && v.A >= 1, "must be finite and at least 1"), checkPositive("b", v.B), checkRule("beta", v.Beta > 0 && v.Beta <= fromF64[T](0.5), "must be greater than 0 and at most 1/2"), checkPositive("big_a", v.BigA), checkPositive("big_b", v.BigB), checkPositive("big_c", v.BigC), checkPositive("big_d", v.BigD)); err != nil {

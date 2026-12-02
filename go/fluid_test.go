@@ -9,18 +9,20 @@ import (
 )
 
 func validFluid[T Float]() Fluid[T] {
-	return Fluid[T]{TRed: 400, RhoRed: 5000, R: fromF64[T](8.314), MolarMass: fromF64[T](0.05), TCrit: 400, PCrit: 4e6, RhoCrit: 5000, RhoMax: 30000,
+	return Fluid[T]{
+		TRed: 400, RhoRed: 5000, R: fromF64[T](8.314), MolarMass: fromF64[T](0.05), TCrit: 400, PCrit: 4e6, RhoCrit: 5000, RhoMax: 30000,
 		Ideal:    Ideal[T]{C: fromF64[T](2.5), Power: []IdealPower[T]{{1, -1}}, Planck: []PlanckEinstein[T]{{1, 2}}},
-		Residual: Residual[T]{Power: []PowerTerm[T]{{N: fromF64[T](0.5), D: 1, T: 1}}, Gauss: []GaussTerm[T]{{N: fromF64[T](0.1), D: 2, T: 1, Eta: 1, Beta: 1, Gamma: 1, Epsilon: 1}}, Nonanalytic: []NonAnalyticTerm[T]{{fromF64[T](-0.01), fromF64[T](3.5), fromF64[T](0.9), fromF64[T](0.3), fromF64[T](0.3), fromF64[T](0.2), 30, 600}}}}
+		Residual: Residual[T]{Power: []PowerTerm[T]{{N: fromF64[T](0.5), D: 1, T: 1}}, Gauss: []GaussTerm[T]{{N: fromF64[T](0.1), D: 2, T: 1, Eta: 1, Beta: 1, Gamma: 1, Epsilon: 1}}, Nonanalytic: []NonAnalyticTerm[T]{{fromF64[T](-0.01), fromF64[T](3.5), fromF64[T](0.9), fromF64[T](0.3), fromF64[T](0.3), fromF64[T](0.2), 30, 600}}},
+	}
 }
+
 func TestFluidValid(t *testing.T) {
 	// Given valid caller data, when checked in either precision, then validation succeeds.
 	for _, err := range []error{validFluid[float64]().Check(), validFluid[float32]().Check()} {
-		if err != nil {
-			t.Fatal(err)
-		}
+		requireFluid(t, !(err != nil))
 	}
 }
+
 func TestFluidChecksNameTheField(t *testing.T) {
 	// Given bad fields, when checked, then the first invalid field and its reason match Rust.
 	cases := []struct {
@@ -42,9 +44,7 @@ func TestFluidChecksNameTheField(t *testing.T) {
 		f := validFluid[float64]()
 		tc.change(&f)
 		var e *InvalidInputError
-		if !errors.As(f.Check(), &e) || e.Name != tc.name || e.Reason != tc.reason {
-			t.Fatalf("%s: %v", tc.name, f.Check())
-		}
+		requireFluid(t, !(!errors.As(f.Check(), &e) || e.Name != tc.name || e.Reason != tc.reason))
 	}
 	f := validFluid[float64]()
 	f.Residual.Power[0].Gamma = math.NaN()
@@ -53,12 +53,11 @@ func TestFluidChecksNameTheField(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestDerivsPlusAndArray(t *testing.T) {
 	// Given derivatives, when added and converted, then all six fields retain their order.
 	d := Derivs[float64]{1, 2, 3, 4, 5, 6}
-	if d.Plus(DerivsZero[float64]()).Plus(d).ToArray() != [6]float64{2, 4, 6, 8, 10, 12} {
-		t.Fatal(d)
-	}
+	requireFluid(t, !(d.Plus(DerivsZero[float64]()).Plus(d).ToArray() != [6]float64{2, 4, 6, 8, 10, 12}))
 	if _, err := d.finite(); err != nil {
 		t.Fatal(err)
 	}
@@ -67,35 +66,23 @@ func TestDerivsPlusAndArray(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestPhaseAndAncillaryTerm(t *testing.T) {
 	for p, want := range []string{"liquid", "vapor", "stable"} {
-		if Phase(p).String() != want {
-			t.Fatal(p)
-		}
+		requireFluid(t, !(Phase(p).String() != want))
 	}
-	if Phase(-1).String() != "unknown" {
-		t.Fatal("invalid phase")
-	}
-	if (AncillaryTerm[float32]{1, 2}).T != 2 {
-		t.Fatal("ancillary exponent")
-	}
+	requireFluid(t, !(Phase(-1).String() != "unknown"))
+	requireFluid(t, !((AncillaryTerm[float32]{1, 2}).T != 2))
 }
+
 func TestFloatHelpers(t *testing.T) {
 	type single float32
-	if !is32[single]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
-		t.Fatal("precision")
-	}
-	if abs(math.Copysign(0, -1)) != 0 || math.Signbit(abs(math.Copysign(0, -1))) || sqrt(4.0) != 2 || exp(float32(0)) != 1 || powi(3.0, 3) != 27 || powf(0.0, 0.0) != 1 || mul_add(2.0, 3.0, 1.0) != 7 {
-		t.Fatal("math wrappers")
-	}
+	requireFluid(t, !(!is32[single]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52))
+	requireFluid(t, !(abs(math.Copysign(0, -1)) != 0 || math.Signbit(abs(math.Copysign(0, -1))) || sqrt(4.0) != 2 || exp(float32(0)) != 1 || powi(3.0, 3) != 27 || powf(0.0, 0.0) != 1 || mul_add(2.0, 3.0, 1.0) != 7))
 	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		if isFinite(v) || checkFinite("v", v) == nil || checkPositive("v", v) == nil || checkNonNegative("v", v) == nil {
-			t.Fatal(v)
-		}
+		requireFluid(t, !(isFinite(v) || checkFinite("v", v) == nil || checkPositive("v", v) == nil || checkNonNegative("v", v) == nil))
 	}
-	if checkPositive("v", 0.0) == nil || checkNonNegative("v", -1.0) == nil || checkRule("v", true, "r") != nil {
-		t.Fatal("input checks")
-	}
+	requireFluid(t, !(checkPositive("v", 0.0) == nil || checkNonNegative("v", -1.0) == nil || checkRule("v", true, "r") != nil))
 }
 
 // exerciseSinhCosh is a test-only composition of the float helpers, using the Rust formula.
@@ -126,16 +113,17 @@ func exerciseSinhCosh[T Float](s, c []PlanckEinstein[T], tau T) (Derivs[T], erro
 				}
 				d.A = T(term.V*(x+l-ln2)) + d.A
 				d.AT = T(term.V*term.Theta*(p/-m)) + d.AT
-				d.ATt = d.ATt - T(term.V*term.Theta*term.Theta*(4*q/(m*m)))
+				d.ATt -= T(term.V * term.Theta * term.Theta * (4 * q / (m * m)))
 			} else {
-				d.A = d.A - T(term.V*(x+ln_1p(q)-ln2))
-				d.AT = d.AT - T(term.V*term.Theta*(-m/p))
-				d.ATt = d.ATt - T(term.V*term.Theta*term.Theta*(4*q/(p*p)))
+				d.A -= T(term.V * (x + ln_1p(q) - ln2))
+				d.AT -= T(term.V * term.Theta * (-m / p))
+				d.ATt -= T(term.V * term.Theta * term.Theta * (4 * q / (p * p)))
 			}
 		}
 	}
 	return d.finite()
 }
+
 func sinhTerms[T Float](code string) ([]PlanckEinstein[T], []PlanckEinstein[T]) {
 	pairs := [][2]float64{{1.5, 0.01}, {-0.25, 2}, {0.75, 0.5}, {0.125, 40}}
 	if code == "2" {
@@ -159,19 +147,16 @@ func sinhTerms[T Float](code string) ([]PlanckEinstein[T], []PlanckEinstein[T]) 
 	}
 	return terms[:2], terms[2:]
 }
+
 func replaySinh[T Float](t *testing.T, path string) {
 	t.Helper()
 	table, err := fixture.Read(path)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireFluid(t, !(err != nil))
 	values, failures := 0, 0
 	for _, row := range table.Rows {
 		n := func(i int) float64 {
 			v, ok, e := fixture.Float(row[i])
-			if e != nil || !ok {
-				t.Fatalf("number %s: %v", row[i], e)
-			}
+			requireFluid(t, !(e != nil || !ok))
 			return v
 		}
 		s, c := sinhTerms[T](row[1])
@@ -183,27 +168,17 @@ func replaySinh[T Float](t *testing.T, path string) {
 			if errors.As(e, &invalid) {
 				got = "InvalidInput:" + invalid.Name
 			}
-			if e == nil || got != row[7] {
-				t.Fatalf("%v: %v", row, e)
-			}
+			requireFluid(t, !(e == nil || got != row[7]))
 			continue
 		}
-		if e != nil {
-			t.Fatal(e)
-		}
+		requireFluid(t, !(e != nil))
 		got := []T{d.A, d.AT, d.ATt}[int(n(6))]
 		bound := n(10) * float64(epsilon[T]()) * n(9)
-		if math.Abs(float64(got)-n(8)) > bound || math.Abs(n(11)-n(8)) > 1e-9*n(9) || math.Abs(float64(got)-n(11)) > bound+math.Abs(n(11)-n(8)) {
-			t.Fatalf("%v: %v", row, got)
-		}
-		if d.AD != 0 || d.ADd != 0 || d.ADt != 0 {
-			t.Fatal(d)
-		}
+		requireFluid(t, !(math.Abs(float64(got)-n(8)) > bound || math.Abs(n(11)-n(8)) > 1e-9*n(9) || math.Abs(float64(got)-n(11)) > bound+math.Abs(n(11)-n(8))))
+		requireFluid(t, !(d.AD != 0 || d.ADd != 0 || d.ADt != 0))
 		values++
 	}
-	if values != 30 || failures != 6 {
-		t.Fatalf("%d values, %d errors", values, failures)
-	}
+	requireFluid(t, !(values != 30 || failures != 6))
 	t.Logf("%s: O/X replay: %d values, %d errors", path, values, failures)
 }
 func TestIdealReplayF64(t *testing.T) { replaySinh[float64](t, "../tests/data/sinh_cosh.tsv") }
@@ -211,34 +186,34 @@ func TestIdealReplayF32(t *testing.T) { replaySinh[float32](t, "../tests/data/si
 func sinhProperties[T Float](t *testing.T) {
 	t.Helper()
 	d, err := exerciseSinhCosh[T](nil, nil, 1)
-	if err != nil || d.ToArray() != [6]T{} {
-		t.Fatal(d, err)
-	}
+	requireFluid(t, !(err != nil || d.ToArray() != [6]T{}))
 	term := []PlanckEinstein[T]{{2, 1}}
 	for _, v := range []float64{1e-6, 0.1, 0.3} {
 		x := fromF64[T](v)
 		d, err = exerciseSinhCosh(term, term, x)
 		m := exp_m1(-2 * x)
 		want := 2 * ln(-m/(2+m))
-		if err != nil || d.A >= 0 || abs(d.A-want) > 32*epsilon[T]()*abs(want) {
-			t.Fatal(d, err)
-		}
+		requireFluid(t, !(err != nil || d.A >= 0 || abs(d.A-want) > 32*epsilon[T]()*abs(want)))
 	}
 	for _, terms := range [][2][]PlanckEinstein[T]{{term, nil}, {nil, term}} {
 		d, err = exerciseSinhCosh(terms[0], terms[1], 800)
-		if err != nil || !isFinite(d.A) || !isFinite(d.AT) || abs(d.ATt) > epsilon[T]() {
-			t.Fatal(d, err)
-		}
+		requireFluid(t, !(err != nil || !isFinite(d.A) || !isFinite(d.AT) || abs(d.ATt) > epsilon[T]()))
 	}
 	for _, v := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		_, err = exerciseSinhCosh[T](nil, nil, fromF64[T](v))
 		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != "tau" {
-			t.Fatal(err)
-		}
+		requireFluid(t, !(!errors.As(err, &invalid) || invalid.Name != "tau"))
 	}
 }
+
 func TestIdealIdentitiesLimitsAndInputs(t *testing.T) {
 	sinhProperties[float64](t)
 	sinhProperties[float32](t)
+}
+
+func requireFluid(t *testing.T, ok bool) {
+	t.Helper()
+	if !ok {
+		t.Fatal("fluid/helper assertion failed")
+	}
 }
