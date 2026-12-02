@@ -1,0 +1,27 @@
+name: critical
+module: density
+status: implemented
+row: HELM-SPINODALS-AND-CRITICAL-POINT
+functions: [spinodal_densities, critical_point]
+signatures: |
+  pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error>
+  pub fn critical_point<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<CriticalPoint<T>, Error>
+summary: "spinodal densities and the critical point of the equation of state"
+fixture: ../data/critical.tsv critical_point
+formula: "s=1+2 delta a_d+delta^2 a_dd; scan and bisect s=0; minimize s by scan and golden section, then bisect its minimum over temperature"
+range_note: "fluid.check first; finite positive t or 0<t_lo<t_hi; no bracket gives NoValue; density scan spans rho_max 2^-40 to rho_max"
+citations:
+  - source: "pressure derivatives and scalar minimization; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath roots, independently checked with value-only mp.diff at 110 digits; replay_f64 and replay_f32"
+    test: tests/critical.rs
+  - route: X
+    what: "numpy float64 stiffness and scipy root solvers; x column replayed for each value"
+    test: tests/critical.rs
+  - route: P
+    what: "thermodynamic_identities: saturation surrounds spinodals; critical stiffness and its density derivative vanish"
+    test: tests/critical.rs
+types: [f32, f64]

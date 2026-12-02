@@ -187,7 +187,7 @@ fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Erro
                 if sm == T::ZERO { return Ok(mid); }
                 if (sm < T::ZERO) == (sa < T::ZERO) { a = mid; sa = sm; } else { b = mid; }
             }
-            return Err(Error::NoConvergence { iterations: 200 });
+            return Err(Error::NoConvergence { reason: "bisection exceeded 200 steps" });
         }
         a = b;
         sa = sb;
@@ -200,6 +200,10 @@ fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Erro
 /// Scans 512 logarithmic intervals from each end of `[rho_max 2^-40, rho_max]`,
 /// then bisects each first sign change to `4 eps rho`. Cost: at most 1426 residual evaluations.
 ///
+/// # Usage
+/// Use at a subcritical temperature to bound the unstable density interval.
+/// # See also
+/// [`critical_point`] locates the temperature where the two roots merge.
 /// # Errors
 /// [`Error::InvalidInput`] follows `fluid.check()` then finite positive `t`.
 /// [`Error::NoValue`] means a root was not bracketed or an evaluation was not finite.
@@ -261,6 +265,10 @@ fn minimum<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<(T, T), Error> {
 /// Stops at `4 eps T`; density accuracy is limited by the flat minimum to `sqrt(eps)`.
 /// Cost: at most 202 temperature evaluations, each with at most 715 residual evaluations.
 ///
+/// # Usage
+/// Supply a temperature bracket across the critical point of the equation of state.
+/// # See also
+/// [`spinodal_densities`] locates the unstable interval below this temperature.
 /// # Errors
 /// [`Error::InvalidInput`] follows `fluid.check()`, finite positive `t_lo`, then `t_hi > t_lo`.
 /// [`Error::NoValue`] means no sign change of the minimum, or a non-finite evaluation.
@@ -293,5 +301,5 @@ pub fn critical_point<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Resul
         }
         if (s < T::ZERO) == (sl < T::ZERO) { lo = t; sl = s; } else { hi = t; }
     }
-    Err(Error::NoConvergence { iterations: 200 })
+    Err(Error::NoConvergence { reason: "bisection exceeded 200 steps" })
 }
