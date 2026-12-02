@@ -2,8 +2,7 @@ package helmholtz
 
 import "math"
 
-// Alpha0 returns dimensionless ln(delta)+A1+A2*tau+C*ln(tau)+sum N*tau^T+sum V*ln(1-exp(-Theta*tau)) and partials.
-// InvalidInputError names the first bad Ideal field, then positive finite delta or tau; NoValueError means nonfinite output.
+// Alpha0 returns dimensionless ln(delta)+A1+A2*tau+C*ln(tau)+sum N*tau^T+sum V*ln(1-exp(-Theta*tau)) and partials. InvalidInputError names the first bad Ideal field, then positive finite delta or tau; NoValueError means nonfinite output.
 func Alpha0[T Float](ideal *Ideal[T], delta, tau T) (Derivs[T], error) {
 	if err := firstError(ideal.Check(), checkPositive("delta", delta), checkPositive("tau", tau)); err != nil {
 		return Derivs[T]{}, err
@@ -32,8 +31,7 @@ func Alpha0[T Float](ideal *Ideal[T], delta, tau T) (Derivs[T], error) {
 	return (Derivs[T]{a, 1 / delta, at, -(1 / (delta * delta)), 0, att}).finite()
 }
 
-// SinhCoshTerms returns dimensionless sum V*ln(sinh(Theta*tau))-sum V*ln(cosh(Theta*tau)) and partials.
-// InvalidInputError names the first bad V or positive Theta (sinh before cosh), then positive finite tau; NoValueError means nonfinite output.
+// SinhCoshTerms returns dimensionless sum V*ln(sinh(Theta*tau))-sum V*ln(cosh(Theta*tau)) and partials. InvalidInputError names the first bad V or positive Theta (sinh before cosh), then positive finite tau; NoValueError means nonfinite output.
 func SinhCoshTerms[T Float](sinh, cosh []PlanckEinstein[T], tau T) (Derivs[T], error) {
 	for _, terms := range [][]PlanckEinstein[T]{sinh, cosh} {
 		for _, term := range terms {

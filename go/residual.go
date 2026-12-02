@@ -109,26 +109,22 @@ func sumTerms[T Float, V any](terms []V, delta, tau T, check func([]V) error, on
 	return sum.finite()
 }
 
-// PowerTerms returns dimensionless sum N*delta^D*tau^T*exp(-Gamma*delta^L) and partials (L=0 omits damping).
-// InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means nonfinite output.
+// PowerTerms returns dimensionless sum N*delta^D*tau^T*exp(-Gamma*delta^L) and partials (L=0 omits damping). InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means nonfinite output.
 func PowerTerms[T Float](terms []PowerTerm[T], delta, tau T) (Derivs[T], error) {
 	return sumTerms(terms, delta, tau, checkPowerTerms[T], func(v PowerTerm[T], d, t T) (Derivs[T], error) { return powerOne(v, d, t), nil })
 }
 
-// GaussTerms returns dimensionless sum N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(tau-Gamma)^2) and partials.
-// InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means nonfinite output.
+// GaussTerms returns dimensionless sum N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(tau-Gamma)^2) and partials. InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means nonfinite output.
 func GaussTerms[T Float](terms []GaussTerm[T], delta, tau T) (Derivs[T], error) {
 	return sumTerms(terms, delta, tau, checkGaussTerms[T], func(v GaussTerm[T], d, t T) (Derivs[T], error) { return gaussOne(v, d, t), nil })
 }
 
-// NonanalyticTerms returns dimensionless sum N*Delta^B*delta*psi and partials; Delta and psi follow NonAnalyticTerm.
-// InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means Delta=0 or nonfinite output.
+// NonanalyticTerms returns dimensionless sum N*Delta^B*delta*psi and partials; Delta and psi follow NonAnalyticTerm. InvalidInputError names the first bad coefficient, then delta>=0 or tau>0; NoValueError means Delta=0 or nonfinite output.
 func NonanalyticTerms[T Float](terms []NonAnalyticTerm[T], delta, tau T) (Derivs[T], error) {
 	return sumTerms(terms, delta, tau, checkNonanalyticTerms[T], nonanalyticOne[T])
 }
 
-// Alphar returns dimensionless (PowerTerms+GaussTerms)+NonanalyticTerms and partials.
-// InvalidInputError names the first bad Residual field, then delta>=0 or tau>0; NoValueError means Delta=0 or nonfinite output.
+// Alphar returns dimensionless (PowerTerms+GaussTerms)+NonanalyticTerms and partials. InvalidInputError names the first bad Residual field, then delta>=0 or tau>0; NoValueError means Delta=0 or nonfinite output.
 func Alphar[T Float](res *Residual[T], delta, tau T) (Derivs[T], error) {
 	if err := firstError(res.Check(), checkPoint(delta, tau)); err != nil {
 		return Derivs[T]{}, err
@@ -160,8 +156,7 @@ type DoubleExpTerm[T Float] struct {
 	Gt T
 }
 
-// DoubleExpTerms sums dimensionless DoubleExpTerm values and plain partials in slice order, including delta=0.
-// InvalidInputError names the first bad coefficient, then finite delta>=0 or tau>0; NoValueError means nonfinite output.
+// DoubleExpTerms sums dimensionless DoubleExpTerm values and plain partials in slice order, including delta=0. InvalidInputError names the first bad coefficient, then finite delta>=0 or tau>0; NoValueError means nonfinite output.
 func DoubleExpTerms[T Float](terms []DoubleExpTerm[T], delta, tau T) (Derivs[T], error) {
 	for _, v := range terms {
 		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkRule("ld", v.Ld >= 1 && v.Ld <= 64, "must be in 1..=64"), checkPositive("gd", v.Gd), checkRule("lt", v.Lt > 0, "must be greater than 0"), checkPositive("gt", v.Gt)); err != nil {
