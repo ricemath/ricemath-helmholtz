@@ -6,3 +6,4 @@ Generated O/X tables; direct sinh overflow at x=800 required the half-argument i
 Implemented checked sinh-first summation with q/expm1 formulas and the required spec. All three focused Rust tests pass in both precisions; fixing generator lint findings before the full gate.
 First gate reached clippy and found one missing test-statement semicolon; corrected it. Spec and fixture checks passed. Running the complete gate again.
 Second gate passed specs, rustdoc structure, clippy, fixture integrity, and all lint checks; cargo test compilation is in progress. Focused replay already passed with 30 values and six errors per precision.
+Default-feature Rust tests and doctests passed, and the validation report matches committed measurements. The gate is now checking no_std tests and builds; no further source changes are needed.
