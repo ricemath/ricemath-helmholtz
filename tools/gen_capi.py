@@ -98,7 +98,8 @@ def signature(name: str, args: str, ret: str) -> str:
 def exports(source: str) -> list[str]:
     """Expand the four export shapes using their Rust signature templates."""
     templates = {}
-    for match in re.finditer(r"macro_rules! (\w+) \{(.*?)(?=^\})", source, re.MULTILINE | re.DOTALL):
+    pattern = r"macro_rules! (\w+) \{(.*?)(?=^\})"
+    for match in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         body = match[2]
         sig = re.search(r'pub (?:unsafe )?extern "C" fn \$name\((.*?)\) -> (\w+)', body)
         if sig:
