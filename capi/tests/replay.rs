@@ -38,7 +38,9 @@ mod tests {
             .collect()
     }
     type Terms<C, R> = (Vec<C>, Vec<R>);
+    #[derive(Clone)]
     struct Data<T> {
+        control: Control,
         scalars: Vec<T>,
         constants: Vec<T>,
         ideal: Terms<RmHelmholtzIdealPower<T>, IdealPower<T>>,
@@ -70,6 +72,7 @@ mod tests {
             };
             let ideal = select("ideal");
             Self {
+                control: Control::default(),
                 scalars: [
                     "t_red",
                     "rho_red",
@@ -109,10 +112,10 @@ mod tests {
                 a1: self.constants[0],
                 a2: self.constants[1],
                 c: self.constants[2],
-                power: self.ideal.0.as_ptr(),
-                power_len: self.ideal.0.len(),
-                planck: self.planck.0.as_ptr(),
-                planck_len: self.planck.0.len(),
+                power: self.control.array("ideal", self.ideal.0.as_ptr()),
+                power_len: self.control.len("ideal", self.ideal.0.len()),
+                planck: self.control.array("planck", self.planck.0.as_ptr()),
+                planck_len: self.control.len("planck", self.planck.0.len()),
             }
         }
         fn residual(&self) -> Residual<'_, T> {
@@ -124,12 +127,12 @@ mod tests {
         }
         fn c_residual(&self) -> RmHelmholtzResidual<T> {
             RmHelmholtzResidual {
-                power: self.power.0.as_ptr(),
-                power_len: self.power.0.len(),
-                gauss: self.gauss.0.as_ptr(),
-                gauss_len: self.gauss.0.len(),
-                nonanalytic: self.nonanalytic.0.as_ptr(),
-                nonanalytic_len: self.nonanalytic.0.len(),
+                power: self.control.array("power", self.power.0.as_ptr()),
+                power_len: self.control.len("power", self.power.0.len()),
+                gauss: self.control.array("gauss", self.gauss.0.as_ptr()),
+                gauss_len: self.control.len("gauss", self.gauss.0.len()),
+                nonanalytic: self.control.array("nonanalytic", self.nonanalytic.0.as_ptr()),
+                nonanalytic_len: self.control.len("nonanalytic", self.nonanalytic.0.len()),
             }
         }
         fn fluid(&self) -> Fluid<'_, T> {
@@ -243,6 +246,7 @@ mod tests {
         }
     }
     fn check<R: Bits, C: Bits + Marker>(
+        control: &Control,
         result: Result<R, Error>,
         structural: Result<(), Error>,
         inputs: &[&str],
@@ -262,7 +266,7 @@ mod tests {
             reason: [7; 128],
         };
         let code = call(&mut out, &raw mut d);
-        let (want, bits) = match result {
+        let (mut want, mut bits) = match result {
             Ok(r) => (detail(0), r.bits()),
             Err(e) => {
                 let mut want = fault_of(&e, inputs).detail();
@@ -273,7 +277,11 @@ mod tests {
                 (want, C::marker().bits())
             }
         };
-        let fixture_code = if expected == "-" {
+        if let Some(override_detail) = control.want {
+            want = override_detail;
+            bits = C::marker().bits();
+        }
+        let fixture_code = if expected == "*" { want.code } else if expected == "-" {
             0
         } else if expected == "NoValue" {
             2
@@ -287,41 +295,41 @@ mod tests {
             && d.expected_value.to_bits() == want.expected_value.to_bits()
             && d.found_value.to_bits() == want.found_value.to_bits()
             && out.bits() == bits;
-        if want.code != 0 {
+        {
             let mut fresh = C::marker();
             valid &=
-                call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == C::marker().bits();
+                call(&mut fresh, ptr::null_mut()) == code && fresh.bits() == bits;
         }
         valid
     }
     macro_rules! invoke {
-    ($c:ident, $out:ident, $detail:ident; $($arg:expr),*) => {{
+    ($c:ident, $out:expr, $detail:ident; $($arg:expr),*) => {{
         // SAFETY: all coefficient vectors outlive the call; outputs and detail are exclusive and disjoint.
         unsafe { $c($($arg,)* $out, $detail) }
     }};
 }
     macro_rules! shape {
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; model $m:ident $cm:ident) => {
-        check(core_api::$core(&$d.$m(), $a[1], $a[2]), $d.$m().check(), &["model", "delta", "tau", "out"], $error,
-            |out, detail| invoke!($c, out, detail; &$d.$cm(), $a[1], $a[2]))
+        check(&$d.control, core_api::$core(&$d.$m(), $a[1], $a[2]), $d.$m().check(), &["model", "delta", "tau", "out"], $error,
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input(&$d.$cm()), $a[1], $a[2]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; terms $f:ident) => {
-        check(core_api::$core(&$d.$f.1, $a[1], $a[2]), $d.residual().check(), &["terms", "terms_len", "delta", "tau", "out"], $error,
-            |out, detail| invoke!($c, out, detail; $d.$f.0.as_ptr(), $d.$f.0.len(), $a[1], $a[2]))
+        check(&$d.control, core_api::$core(&$d.$f.1, $a[1], $a[2]), $d.residual().check(), &["terms", "terms_len", "delta", "tau", "out"], $error,
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array($d.control.array(stringify!($f), $d.$f.0.as_ptr())), $d.control.len(stringify!($f), $d.$f.0.len()), $a[1], $a[2]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; ancillary $crit:literal) => {
-        check(core_api::$core(&$d.ancillary.1, $a[1], $a[2], $a[3]), core_api::$core(&$d.ancillary.1, 1.0, 1.0, 0.5).map(|_| ()), &["terms", "terms_len", "t_crit", $crit, "t", "out"], $error,
-            |out, detail| invoke!($c, out, detail; $d.ancillary.0.as_ptr(), $d.ancillary.0.len(), $a[1], $a[2], $a[3]))
+        check(&$d.control, core_api::$core(&$d.ancillary.1, $a[1], $a[2], $a[3]), core_api::$core(&$d.ancillary.1, 1.0, 1.0, 0.5).map(|_| ()), &["terms", "terms_len", "t_crit", $crit, "t", "out"], $error,
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input_array($d.control.array("ancillary", $d.ancillary.0.as_ptr())), $d.control.len("ancillary", $d.ancillary.0.len()), $a[1], $a[2], $a[3]))
     };
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; density) => {{
         let phase = integer($a[3].to_f64());
         let p = match phase { 0 => Phase::Liquid, 1 => Phase::Vapor, 2 => Phase::Stable, _ => panic!("unknown phase") };
-        check(core_api::$core(&$d.fluid(), $a[1], $a[2], p), $d.fluid().check(), &["fluid", "p", "t", "phase", "out"], $error,
-            |out, detail| invoke!($c, out, detail; &$d.c_fluid(), $a[1], $a[2], i32::try_from(phase).unwrap()))
+        check(&$d.control, core_api::$core(&$d.fluid(), $a[1], $a[2], p), $d.fluid().check(), &["fluid", "p", "t", "phase", "out"], $error,
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input(&$d.c_fluid()), $a[1], $a[2], $d.control.phase.unwrap_or(i32::try_from(phase).unwrap())))
     }};
     ($core:ident, $c:ident, $d:ident, $a:ident, $error:ident; fluid $($i:literal => $name:literal),*) => {
-        check(core_api::$core(&$d.fluid(), $($a[$i]),*), $d.fluid().check(), &["fluid", $($name,)* "out"], $error,
-            |out, detail| invoke!($c, out, detail; &$d.c_fluid(), $($a[$i]),*))
+        check(&$d.control, core_api::$core(&$d.fluid(), $($a[$i]),*), $d.fluid().check(), &["fluid", $($name,)* "out"], $error,
+            |out, detail| invoke!($c, $d.control.output(out), detail; $d.control.input(&$d.c_fluid()), $($a[$i]),*))
     };
 }
     macro_rules! functions {
