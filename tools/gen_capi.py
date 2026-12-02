@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+from itertools import groupby
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,12 +129,10 @@ def exports(source: str) -> list[str]:
         result.extend([f"/* {doc.rstrip(' `')}: {shape}. */",
                        signature(parts[0], args, ret)])
     grouped = []
-    comment = ""
-    for line in result:
-        if not line.startswith("/*") or line != comment:
-            grouped.append(line)
-        if line.startswith("/*"):
-            comment = line
+    pairs = zip(result[::2], result[1::2], strict=True)
+    for comment, group in groupby(pairs, key=lambda pair: pair[0]):
+        grouped.append(comment)
+        grouped.extend(decl for _, decl in group)
     return grouped
 
 
