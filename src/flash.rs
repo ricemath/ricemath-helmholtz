@@ -368,3 +368,118 @@ pub fn flash_ps<T: Float>(
 ) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, s, t_lo, t_hi, true)
 }
+
+/// Two-phase molar properties at a specified vapor mole fraction.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct QualityFlash<T> {
+    /// Saturation temperature in K.
+    pub t: T,
+    /// Saturation pressure in Pa.
+    pub p: T,
+    /// Saturated liquid density in mol/m³.
+    pub rho_l: T,
+    /// Saturated vapor density in mol/m³.
+    pub rho_v: T,
+    /// Mixture density in mol/m³.
+    pub rho: T,
+    /// Mixture internal energy in J/mol.
+    pub u: T,
+    /// Mixture enthalpy in J/mol.
+    pub h: T,
+    /// Mixture entropy in J/(mol K).
+    pub s: T,
+}
+
+fn check_quality<T: Float>(quality: T) -> Result<(), Error> {
+    crate::error::check_rule(
+        "quality",
+        quality.is_finite() && quality >= T::ZERO && quality <= T::ONE,
+        "must be finite and between 0 and 1 inclusive",
+    )
+}
+
+fn quality_state<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    p: T,
+    quality: T,
+    rho_l: T,
+    rho_v: T,
+) -> Result<QualityFlash<T>, Error> {
+    let l = state(fluid, t, rho_l)?;
+    let v = state(fluid, t, rho_v)?;
+    Ok(QualityFlash {
+        t,
+        p,
+        rho_l,
+        rho_v,
+        rho: T::ONE / ((T::ONE - quality) / rho_l + quality / rho_v),
+        u: l.u + quality * (v.u - l.u),
+        h: l.h + quality * (v.h - l.h),
+        s: l.s + quality * (v.s - l.s),
+    })
+}
+
+/// Two-phase state from temperature and vapor mole fraction.
+///
+/// # Usage
+/// Supply liquid and vapor density starts for the saturation solver.
+/// # Errors
+/// Checks the fluid, finite positive `t`, then finite `quality` in `[0, 1]`.
+/// Propagates saturation and state errors, including `t >= t_crit`.
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{Fluid, Error};
+/// use ricemath_helmholtz::flash::{flash_tq, QualityFlash};
+/// fn example(f: &Fluid<'_, f64>) -> Result<QualityFlash<f64>, Error> {
+///     flash_tq(f, 0.8 * f.t_crit, 0.5, 2.0 * f.rho_crit, 0.1 * f.rho_crit)
+/// }
+/// ```
+/// # See also
+/// [`flash_pq`], [`crate::saturation::saturation_t`].
+pub fn flash_tq<T: Float>(
+    fluid: &Fluid<'_, T>,
+    t: T,
+    quality: T,
+    rho_l0: T,
+    vapor_start: T,
+) -> Result<QualityFlash<T>, Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    check_quality(quality)?;
+    let sat = crate::saturation::saturation_t(fluid, t, rho_l0, vapor_start)?;
+    quality_state(fluid, t, sat.p, quality, sat.rho_l, sat.rho_v)
+}
+
+/// Two-phase state from pressure and vapor mole fraction.
+///
+/// # Usage
+/// Supply temperature and density starts for the saturation solver.
+/// # Errors
+/// Checks the fluid, finite positive `p`, then finite `quality` in `[0, 1]`.
+/// Propagates saturation and state errors, including `p >= p_crit`.
+/// # Examples
+/// ```
+/// use ricemath_helmholtz::{Fluid, Error};
+/// use ricemath_helmholtz::flash::{flash_pq, QualityFlash};
+/// fn example(f: &Fluid<'_, f64>) -> Result<QualityFlash<f64>, Error> {
+///     flash_pq(f, 0.5 * f.p_crit, 0.5, 0.8 * f.t_crit,
+///              2.0 * f.rho_crit, 0.1 * f.rho_crit)
+/// }
+/// ```
+/// # See also
+/// [`flash_tq`], [`saturation_p`].
+pub fn flash_pq<T: Float>(
+    fluid: &Fluid<'_, T>,
+    p: T,
+    quality: T,
+    t0: T,
+    rho_l0: T,
+    vapor_start: T,
+) -> Result<QualityFlash<T>, Error> {
+    fluid.check()?;
+    check_positive("p", p)?;
+    check_quality(quality)?;
+    let sat = saturation_p(fluid, p, t0, rho_l0, vapor_start)?;
+    quality_state(fluid, sat.t, p, quality, sat.rho_l, sat.rho_v)
+}

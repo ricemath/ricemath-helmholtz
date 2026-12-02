@@ -1,0 +1,24 @@
+name: flash_quality
+module: flash
+status: implemented
+row: HELM-TWO-PHASE-QUALITY-FLASHES
+functions: [flash_tq, flash_pq]
+signatures: |
+  pub fn flash_tq<T: Float>(fluid: &Fluid<'_, T>, t: T, quality: T, rho_l0: T, rho_v0: T) -> Result<QualityFlash<T>, Error>
+  pub fn flash_pq<T: Float>(fluid: &Fluid<'_, T>, p: T, quality: T, t0: T, rho_l0: T, rho_v0: T) -> Result<QualityFlash<T>, Error>
+summary: "two-phase molar properties from temperature or pressure and vapor mole fraction"
+fixture: ../data/flash_quality.tsv flash_tq
+formula: "Call saturation_t or saturation_p, then state at both densities; rho=1/((1-x)/rho_l+x/rho_v); u,h,s=l+x(v-l). Outputs: t,p,rho_l,rho_v,rho,u,h,s. Arguments: fluid,t-or-p,quality,t0,rho_l0,rho_v0,out; t0 unused for flash_tq."
+range_note: "fluid.check(); finite positive t or p; finite quality in [0,1]; propagate saturation and state errors"
+citations:
+  - source: "thermodynamic coexistence and lever rule; no external source read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/flash_quality.rs
+  - route: X
+    test: tests/flash_quality.rs
+  - route: P
+    test: tests/flash_quality.rs
+types: [f32, f64]
