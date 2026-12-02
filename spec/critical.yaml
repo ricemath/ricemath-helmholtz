@@ -1,0 +1,26 @@
+name: critical
+module: density
+status: implemented
+row: HELM-SPINODALS-AND-CRITICAL-POINT
+functions: [spinodal_densities]
+signatures: |
+  pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error>
+summary: "least and greatest spinodal densities at temperature t"
+fixture: ../data/critical.tsv spinodal_densities
+formula: "s=1+2 delta a_d+delta^2 a_dd; scan and bisect s=0 to 4 eps rho"
+range_note: "fluid.check first; finite positive t; no bracket gives NoValue; density scan spans rho_max 2^-40 to rho_max"
+citations:
+  - source: "pressure derivatives; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath roots, independently checked with value-only mp.diff at 110 digits; replay_f64 and replay_f32"
+    test: tests/critical.rs
+  - route: X
+    what: "numpy float64 stiffness and scipy root solvers; x column replayed for each value"
+    test: tests/critical.rs
+  - route: P
+    what: "thermodynamic_identities: saturation surrounds spinodals; pressure stiffness vanishes in both precisions"
+    test: tests/critical.rs
+types: [f32, f64]

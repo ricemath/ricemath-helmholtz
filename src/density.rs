@@ -156,3 +156,89 @@ pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> R
         }),
     }
 }
+
+const NO_SPINODAL: Error = Error::NoValue {
+    reason: "no spinodal bracket",
+};
+
+fn stiffness<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<T, Error> {
+    let d = rho / fluid.rho_red;
+    let r = alphar(&fluid.residual, d, fluid.t_red / t)?;
+    let s = T::ONE + T::TWO * d * r.a_d + d * d * r.a_dd;
+    if s.is_finite() {
+        Ok(s)
+    } else {
+        Err(NO_SPINODAL)
+    }
+}
+
+fn grid<T: Float>(fluid: &Fluid<'_, T>, i: u32) -> T {
+    fluid.rho_max
+        * (T::from_f64(-40.0 * core::f64::consts::LN_2) * T::from_f64(f64::from(i) / 512.0)).exp()
+}
+
+fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Error> {
+    let mut a = grid(fluid, if vapor { 512 } else { 0 });
+    let mut sa = stiffness(fluid, t, a)?;
+    for i in 1..=512 {
+        let mut b = grid(fluid, if vapor { 512 - i } else { i });
+        let sb = stiffness(fluid, t, b)?;
+        if sa == T::ZERO {
+            return Ok(a);
+        }
+        if sb == T::ZERO {
+            return Ok(b);
+        }
+        if (sa < T::ZERO) != (sb < T::ZERO) {
+            for _ in 0..200 {
+                let mid = a + (b - a) * T::HALF;
+                if (b - a).abs() <= T::from_f64(4.0) * T::EPSILON * mid {
+                    return Ok(mid);
+                }
+                let sm = stiffness(fluid, t, mid)?;
+                if sm == T::ZERO {
+                    return Ok(mid);
+                }
+                if (sm < T::ZERO) == (sa < T::ZERO) {
+                    a = mid;
+                    sa = sm;
+                } else {
+                    b = mid;
+                }
+            }
+            return Err(Error::NoConvergence {
+                reason: "bisection exceeded 200 steps",
+            });
+        }
+        a = b;
+        sa = sb;
+    }
+    Err(NO_SPINODAL)
+}
+
+/// The least and greatest spinodal densities, in mol/m^3, at temperature `t` in K.
+///
+/// Scans 512 logarithmic intervals from each end of `[rho_max 2^-40, rho_max]`,
+/// then bisects each first sign change to `4 eps rho`. Cost: at most 1426 residual evaluations.
+///
+/// # Usage
+/// Use at a subcritical temperature to bound the unstable density interval.
+/// # See also
+/// [`crate::saturation_t`] locates coexisting stable vapor and liquid densities.
+/// # Errors
+/// [`Error::InvalidInput`] follows `fluid.check()` then finite positive `t`.
+/// [`Error::NoValue`] means a root was not bracketed or an evaluation was not finite.
+/// [`Error::NoConvergence`] means bisection exceeded 200 steps.
+///
+/// # Examples
+/// ```no_run
+/// # fn example(fluid: &ricemath_helmholtz::Fluid<'_, f64>) -> Result<(), ricemath_helmholtz::Error> {
+/// let [vapor, liquid] = ricemath_helmholtz::density::spinodal_densities(fluid, 300.0)?;
+/// assert!(vapor <= liquid);
+/// # Ok(()) }
+/// ```
+pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error> {
+    fluid.check()?;
+    check_positive("t", t)?;
+    Ok([spinodal(fluid, t, true)?, spinodal(fluid, t, false)?])
+}
