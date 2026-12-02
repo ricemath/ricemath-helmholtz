@@ -62,8 +62,10 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
         values, noise = F.saturation_p_o(fl, p, t, (sat[1], sat[2]))
         with mp.workdps(110):
             temp, rl, rv = values
-            checks = (*F.saturation_s_residual(fl, temp, rl, rv),
-                      rv**2 * mp.diff(lambda rho: F.helmholtz_value(fl, temp, rho), rv) / p - 1,
+            pressure_s = rv**2 * mp.diff(
+                lambda rho, temp=temp: F.helmholtz_value(fl, temp, rho), rv
+            )
+            checks = (*F.saturation_s_residual(fl, temp, rl, rv), pressure_s / p - 1,
                       F.ancillary_s(0, pressure_fit, tc, pc, t0) / p - 1)
             if max(abs(q) for q in checks) > mp.mpf("1e-30"):
                 message = "route S mismatch"

@@ -83,26 +83,18 @@ fn replay_f32() {
 fn inversion_input_checks_and_lower_endpoint() {
     let terms = ancillary_set::<f64>(1.0);
     let lower = ancillary_pressure(&terms, 400.0, 1e6, 200.0).unwrap();
-    assert_eq!(
-        ancillary_temperature(&terms, 400.0, 1e6, 200.0, lower)
-            .unwrap()
-            .to_bits(),
-        200.0_f64.to_bits()
-    );
+    let endpoint = ancillary_temperature(&terms, 400.0, 1e6, 200.0, lower).unwrap();
+    assert_eq!(endpoint.to_bits(), 200.0_f64.to_bits());
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            ancillary_temperature(&terms, 400.0, 1e6, bad, lower),
-            Err(Error::InvalidInput { name: "t_min", .. })
-        ));
-        assert!(matches!(
-            ancillary_temperature(&terms, 400.0, 1e6, 200.0, bad),
-            Err(Error::InvalidInput { name: "p", .. })
-        ));
+        for (low, p, want) in [(bad, lower, "t_min"), (200.0, bad, "p")] {
+            assert!(matches!(
+                ancillary_temperature(&terms, 400.0, 1e6, low, p),
+                Err(Error::InvalidInput { name, .. }) if name == want
+            ));
+        }
     }
-    let bad = [ricemath_helmholtz::AncillaryTerm {
-        n: f64::NAN,
-        t: 1.0,
-    }];
+    let mut bad = terms;
+    bad[0].n = f64::NAN;
     assert!(matches!(
         ancillary_temperature(&bad, 0.0, 0.0, 0.0, 0.0),
         Err(Error::InvalidInput { name: "n", .. })
