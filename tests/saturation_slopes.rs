@@ -30,7 +30,7 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
             let bound = k * T::EPSILON.to_f64() * scale;
             assert!((got - expected).abs() <= bound, "{line}: got {got}, bound {bound:e}");
             // Route X: float64 scipy central differences of the density slopes.
-            if fields[11] != "-" && std::mem::size_of::<T>() == 8 {
+            if fields[11] != "-" && size_of::<T>() == 8 {
                 let x: f64 = fields[11].parse().unwrap();
                 assert!((got - x).abs() <= 1e-4 * x.abs(), "{line}: route X {x}, got {got}");
             }
