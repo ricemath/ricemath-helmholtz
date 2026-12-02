@@ -16,11 +16,9 @@ func saturationTReplay[T Float](t *testing.T) {
 	strictStateErrors(t, "../tests/fixtures/"+fileOf[T](), "saturation_t", one)
 	r := replay[T](t, "saturation_t", one)
 	t.Logf("saturation_t: %+v", r)
-	rows := map[bool]int{true: 35, false: 36}[is32[T]()]
-	requireFluid(t, r.Rows == rows && r.ErrorRows == 6 && r.XRows == rows-6)
-	for _, name := range []string{"vaporization", "saturation_slopes"} {
-		saturationPropertyReplay[T](t, name)
-	}
+	requireFluid(t, r.Rows == map[bool]int{true: 35, false: 36}[is32[T]()] && r.ErrorRows == 6 && r.XRows == r.Rows-6)
+	saturationPropertyReplay[T](t, "vaporization")
+	saturationPropertyReplay[T](t, "saturation_slopes")
 }
 
 func saturationPropertyReplay[T Float](t *testing.T, name string) {
@@ -59,8 +57,7 @@ func saturationPropertyReplay[T Float](t *testing.T, name string) {
 		}
 	}
 	t.Logf("%s: %+v", name, report)
-	wantRows := map[string]int{"vaporization": 52, "saturation_slopes": 100}[name]
-	requireFluid(t, report.Rows == wantRows && report.ErrorRows == 4)
+	requireFluid(t, report.Rows == map[string]int{"vaporization": 52, "saturation_slopes": 100}[name] && report.ErrorRows == 4)
 }
 
 // Given both precisions, when all saturation functions are replayed, then the reference bounds hold.
