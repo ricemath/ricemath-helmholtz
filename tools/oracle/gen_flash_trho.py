@@ -82,13 +82,13 @@ def rows_for(code: int, fl: dict, ratio: str) -> list:
         scales = [max(1, 2*abs(o)) for o in out]
         if sat is not None and out[0] == 1:
             p, liquid, vapor = sat
-            def shifted(rl: object, rv: object) -> list:
-                return outputs(t, args[2], (p, rl, rv),
+            def shifted(rl: object, rv: object, rho: object = args[2], p: object = p) -> list:
+                return outputs(t, rho, (p, rl, rv),
                                (None, F.state_o(fl, t, rl), F.state_o(fl, t, rv)), mp.mpf(1))
             # Propagate coexistence evaluation noise through the inverse-density lever rule.
             for j in (1, 3, 4, 5):
-                dl = mp.diff(lambda r, j=j: shifted(r, vapor)[j], liquid)
-                dv = mp.diff(lambda r, j=j: shifted(liquid, r)[j], vapor)
+                dl = mp.diff(lambda r, j=j, v=vapor, fn=shifted: fn(r, v)[j], liquid)
+                dv = mp.diff(lambda r, j=j, l=liquid, fn=shifted: fn(l, r)[j], vapor)
                 scales[j] += abs(dl)*noise[1]+abs(dv)*noise[2]
             scales[2] += noise[0]
         for j, o in enumerate(out):
