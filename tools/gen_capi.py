@@ -109,7 +109,7 @@ def exports(source: str) -> list[str]:
     for match in re.finditer(pattern, source, re.MULTILINE | re.DOTALL):
         shape, invocation, name, args, ret = match.groups()
         if name:
-            result.extend(["/* Fixed interface. */", signature(name, args, ret.strip())])
+            result.append(("/* Fixed interface. */", signature(name, args, ret.strip())))
             continue
         if shape not in templates:
             fail(match[0])
@@ -124,11 +124,10 @@ def exports(source: str) -> list[str]:
             args = args.replace("$" + key, value)
         if shape == "export":
             args = args.replace("p:", "ideal:" if parts[-1] == "alpha0" else "residual:", 1)
-        result.extend([f"/* {doc.rstrip(' `')}: {shape}. */",
-                       signature(parts[0], args, ret)])
+        result.append((f"/* {doc.rstrip(' `')}: {shape}. */",
+                       signature(parts[0], args, ret)))
     grouped = []
-    pairs = zip(result[::2], result[1::2], strict=True)
-    for comment, group in groupby(pairs, key=itemgetter(0)):
+    for comment, group in groupby(result, key=itemgetter(0)):
         grouped += [comment] + [decl for _, decl in group]
     return grouped
 
