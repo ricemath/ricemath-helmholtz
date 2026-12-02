@@ -405,7 +405,7 @@ mod tests {
         }
     }
     fn text_is(bytes: &[c_char], expected: &str) {
-        let actual: std::vec::Vec<u8> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
+        let actual: Vec<u8> = bytes.iter().map(|b| b.to_ne_bytes()[0]).collect();
         assert_eq!(&actual[..expected.len()], expected.as_bytes());
         assert!(actual[expected.len()..].iter().all(|b| *b == 0));
         assert!(core::str::from_utf8(&actual).is_ok());
@@ -571,7 +571,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn independent_threads() {
-        let threads: std::vec::Vec<_> = (0..4)
+        let threads: Vec<_> = (0..4)
             .map(|case| {
                 std::thread::spawn(move || {
                     assert_eq!(double_case(case, false), single_case(case, false));
