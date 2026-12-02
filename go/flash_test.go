@@ -3,6 +3,8 @@ package helmholtz
 import (
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
 )
 
 func flashOutput[T Float](name string, a []T) (T, error) {
@@ -12,6 +14,12 @@ func flashOutput[T Float](name string, a []T) (T, error) {
 		r, e := FlashPt(&f, a[1], a[2])
 		if e != nil {
 			return 0, e
+		}
+		if !is32[T]() {
+			requirePressure := abs(r.State.P-a[1]) <= T(1e-9)*a[1]
+			if !requirePressure {
+				panic("state pressure differs from requested pressure")
+			}
 		}
 		stateArray := r.State.ToArray()
 		out := append([]T{r.Rho, T(r.Phase)}, stateArray[:]...)
@@ -142,4 +150,87 @@ func TestFlashPhaseDensityFlashValidationOrder(t *testing.T) {
 	requireFluid(t, errorMatches("InvalidInput:t_red", e))
 	_, e = FlashPq(&f, 0, math.NaN(), 0, 0, 0)
 	requireFluid(t, errorMatches("InvalidInput:t_red", e))
+}
+
+func flashThermodynamics[T Float](t *testing.T) {
+	close := func(a, b T) { t.Helper(); requireFluid(t, abs(a-b) <= T(16384*epsilon[T]())*T(1+abs(b))) }
+	for _, code := range []float64{1, 2} {
+		f := fluidData[T](code)
+		for _, ratio := range []float64{0.7, 0.99} {
+			var best []string
+			distance := math.Inf(1)
+			for _, r := range must(fixture.Read("../tests/fixtures/" + fileOf[T]())).Rows {
+				if r[0] != "saturation_t" || number(r[1]) != code || r[8] != "-" {
+					continue
+				}
+				d := math.Abs(number(r[2])/float64(f.TCrit) - ratio)
+				if d < distance {
+					best, distance = r, d
+				}
+			}
+			temp, rl, rv := T(number(best[2])), T(number(best[3])), T(number(best[4]))
+			sat := must(SaturationT(&f, temp, rl, rv))
+			l := must(NewState(&f, temp, sat.RhoL))
+			v := must(NewState(&f, temp, sat.RhoV))
+			previous := T(0)
+			for _, x := range []float64{0, 0.1, 0.25, 0.5, 0.8, 0.9, 1} {
+				q := T(x)
+				r := must(FlashTq(&f, temp, q, rl, rv))
+				pq := must(FlashPq(&f, r.P, q, r.T, r.RhoL, r.RhoV))
+				close(pq.T, r.T)
+				close(pq.Rho, r.Rho)
+				close(r.U, l.U+T(q*T(v.U-l.U)))
+				close(r.H, l.H+T(q*T(v.H-l.H)))
+				close(r.S, l.S+T(q*T(v.S-l.S)))
+				if ratio < 0.9 {
+					for i, fn := range []func(*Fluid[T], T, T, T, T) (PxFlash[T], error){FlashPh[T], FlashPs[T]} {
+						target := []T{r.H, r.S}[i]
+						px := must(fn(&f, r.P, target, T(0.6)*f.TCrit, T(1.4)*f.TCrit))
+						close(px.T, r.T)
+						requireFluid(t, px.Quality != nil)
+						close(*px.Quality, q)
+					}
+				}
+				rho := T(1) / T(T(1-q)/sat.RhoL+q/sat.RhoV)
+				if q > 0 && q < 1 {
+					d := must(FlashTrho(&f, temp, rho, rl, rv))
+					requireFluid(t, d.Kind == DensityFlashTwoPhase && d.Quality > previous && d.Quality < 1)
+					previous = d.Quality
+					close(d.Quality, q)
+					close(d.Flash.Rho, rho)
+				}
+				if q == 0 || q == 1 {
+					endpoint := []T{sat.RhoL, sat.RhoV}[int(q)]
+					st := must(NewState(&f, temp, endpoint))
+					close(r.Rho, endpoint)
+					close(r.U, st.U)
+					close(r.H, st.H)
+					close(r.S, st.S)
+				}
+			}
+			for _, rho := range []T{sat.RhoL, sat.RhoV, T(sat.RhoL * T(1.01)), T(sat.RhoV * T(0.99))} {
+				d := must(FlashTrho(&f, temp, rho, rl, rv))
+				requireFluid(t, d.Kind == DensityFlashSingle && d.State == must(NewState(&f, temp, rho)))
+			}
+		}
+		for _, temp := range []T{f.TCrit, T(f.TCrit * T(1.1)), T(2 * f.TCrit)} {
+			rho := T(0.1) * f.RhoCrit
+			d := must(FlashTrho(&f, temp, rho, T(2*f.RhoCrit), rho))
+			requireFluid(t, d.Kind == DensityFlashSingle && d.State == must(NewState(&f, temp, rho)))
+		}
+		r := must(FlashPt(&f, T(5*f.PCrit), T(2*f.TCrit)))
+		requireFluid(t, r.Phase == FlashPhaseSupercritical)
+		for i, fn := range []func(*Fluid[T], T, T, T, T) (PxFlash[T], error){FlashPh[T], FlashPs[T]} {
+			target := []T{r.State.H, r.State.S}[i]
+			px := must(fn(&f, T(5*f.PCrit), target, T(1.4)*f.TCrit, T(2.6)*f.TCrit))
+			close(px.T, T(2*f.TCrit))
+			requireFluid(t, px.Quality == nil)
+		}
+	}
+}
+
+// Given coexistence endpoints, interior qualities, and supercritical states, when flashed, then lever rules and round trips hold.
+func TestFlashTqFlashPqFlashPhFlashPsDensityFlashThermodynamics(t *testing.T) {
+	flashThermodynamics[float64](t)
+	flashThermodynamics[float32](t)
 }
