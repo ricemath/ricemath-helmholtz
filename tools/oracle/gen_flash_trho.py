@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from mpmath import mpf
+
     from mirror import Mirror
 
 HERE = Path(__file__).resolve().parent
@@ -15,8 +17,8 @@ Q = __import__("gen_flash_quality")
 G, F, mp = Q.G, Q.F, Q.mp
 
 
-def outputs(t: mp.mpf | float, rho: mp.mpf | float, sat: tuple | None,
-            states: tuple, one: mp.mpf | float) -> list:
+def outputs(t: mpf | float, rho: mpf | float, sat: tuple | None,
+            states: tuple, one: mpf | float) -> list:
     """Classify and combine properties; states use the O/S/X property ordering."""
     if sat is None or rho >= sat[1] or rho <= sat[2]:
         st = states[0]
@@ -85,9 +87,10 @@ def rows_for(code: int, fl: dict, ratio: str) -> list:
             if values is not None and values[0] != out[0]:
                 mirrors[name] = None
         scales = [max(1, 2*abs(o)) for o in out]
-        if sat is not None and noise is not None and out[0] == 1:
+        if sat is not None and out[0] == 1:
+            assert noise is not None
             p, liquid, vapor = sat
-            def shifted(rl: mp.mpf, rv: mp.mpf, rho: mp.mpf = args[2], p: mp.mpf = p) -> list:
+            def shifted(rl: mpf, rv: mpf, rho: mpf = args[2], p: mpf = p) -> list:
                 return outputs(t, rho, (p, rl, rv),
                                (None, F.state_o(fl, t, rl), F.state_o(fl, t, rv)), mp.mpf(1))
             # Propagate coexistence evaluation noise through the inverse-density lever rule.
