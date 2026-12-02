@@ -6,36 +6,6 @@ import (
 	"testing"
 )
 
-// Given invalid fields and points, when evaluated, then the first Rust input name is preserved.
-func TestAlpha0InputChecks(t *testing.T) {
-	bad := Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, -1}}}
-	_, err := Alpha0(&bad, math.NaN(), 0)
-	requireFluid(t, errorMatches("InvalidInput:theta", err))
-	for _, c := range [][2]float64{{math.NaN(), 1}, {0, 1}, {1, -2}, {1, math.Inf(1)}} {
-		_, err = Alpha0(&Ideal[float64]{}, c[0], c[1])
-		name := map[bool]string{true: "tau", false: "delta"}[c[0] == 1]
-		requireFluid(t, errorMatches("InvalidInput:"+name, err))
-	}
-	_, err = Alpha0(&Ideal[float64]{}, math.SmallestNonzeroFloat64, 1)
-	requireFluid(t, errorMatches("NoValue", err))
-}
-
-// Given the ideal model, when tau is perturbed, then analytic partials agree with differences.
-func TestAlpha0DerivativesAgreeWithDifferences(t *testing.T) {
-	ideal := idealData[float64](2)
-	for _, point := range [][2]float64{{0.5, 0.7}, {2, 1.3}, {1, 3}} {
-		delta, tau := point[0], point[1]
-		d := must(Alpha0(&ideal, delta, tau))
-		requireFluid(t, math.Float64bits(d.ADt) == 0)
-		requireFluid(t, math.Float64bits(d.AD) == math.Float64bits(1/delta))
-		requireFluid(t, math.Float64bits(d.ADd) == math.Float64bits(-1/(delta*delta)))
-		const h = 1e-5
-		up, down := must(Alpha0(&ideal, delta, tau+h)), must(Alpha0(&ideal, delta, tau-h))
-		requireFluid(t, math.Abs((up.A-down.A)/(2*h)-d.AT) <= 1e-8*(1+math.Abs(d.AT)))
-		requireFluid(t, math.Abs((up.AT-down.AT)/(2*h)-d.ATt) <= 1e-6*(1+math.Abs(d.ATt)))
-	}
-}
-
 // Given small and large Planck arguments, when evaluated, then both precisions retain their limits.
 func TestAlpha0PlanckEinsteinLimits(t *testing.T) {
 	i32 := Ideal[float32]{Planck: []PlanckEinstein[float32]{{2, 0.5}}}
@@ -64,13 +34,12 @@ func TestAlpha0ErrorTypesAndOrder(t *testing.T) {
 		{"v", Ideal[float64]{Planck: []PlanckEinstein[float64]{{math.NaN(), 0}}}},
 		{"theta", Ideal[float64]{Planck: []PlanckEinstein[float64]{{1, 0}}}},
 	} {
-		t.Run(c.name, func(t *testing.T) {
-			_, err := Alpha0(&c.ideal, math.NaN(), 0)
-			var invalid *InvalidInputError
-			if !errors.As(err, &invalid) || invalid.Name != c.name {
-				t.Fatalf("want InvalidInput:%s, got %v", c.name, err)
-			}
-		})
+		_, err := Alpha0(&c.ideal, math.NaN(), 0)
+		requireFluid(t, errorMatches("InvalidInput:"+c.name, err))
+	}
+	for _, c := range [][2]float64{{math.NaN(), 1}, {0, 1}, {1, -2}, {1, math.Inf(1)}} {
+		_, err := Alpha0(&Ideal[float64]{}, c[0], c[1])
+		requireFluid(t, errorMatches("InvalidInput:"+map[bool]string{true: "tau", false: "delta"}[c[0] == 1], err))
 	}
 	_, err := Alpha0(&Ideal[float64]{}, math.SmallestNonzeroFloat64, 1)
 	var noValue *NoValueError

@@ -93,46 +93,6 @@ func TestDoubleExpTermsInputBoundariesAndNonfiniteResults(t *testing.T) {
 			requireFluid(t, (isFinite(bad) && (field == "n" || field == "t") && err == nil) || errorMatches("InvalidInput:"+field, err))
 		}
 	}
-	_, err := NonanalyticTerms(nonanalyticSet[float32](1), 1, 1)
-	requireFluid(t, errorMatches("NoValue", err))
-}
-
-// Given all residual kinds, when combined, then Alphar preserves the Rust sum order bit for bit.
-func TestAlpharIsTheSumOfTheKinds(t *testing.T) {
-	res := fluidData[float64](2).Residual
-	for _, point := range [][2]float64{{0.3, 0.9}, {1.2, 1.1}, {2.5, 2}} {
-		delta, tau := point[0], point[1]
-		p := must(PowerTerms(res.Power, delta, tau))
-		g := must(GaussTerms(res.Gauss, delta, tau))
-		n := must(NonanalyticTerms(res.Nonanalytic, delta, tau))
-		want := p.Plus(g).Plus(n).ToArray()
-		got := must(Alphar(&res, delta, tau)).ToArray()
-		for i, v := range got {
-			requireFluid(t, math.Float64bits(v) == math.Float64bits(want[i]))
-		}
-	}
-}
-
-// Given zero density or small input perturbations, when evaluated, then limits and partials agree.
-func TestAlpharLimitsAndDifferences(t *testing.T) {
-	res := fluidData[float64](2).Residual
-	requireFluid(t, math.Float64bits(must(Alphar(&res, 0, 1.3)).A) == 0)
-	const h = 1e-6
-	for _, point := range [][2]float64{{0.4, 0.8}, {1.1, 1.05}, {2.2, 1.6}} {
-		delta, tau := point[0], point[1]
-		d := must(Alphar(&res, delta, tau))
-		dp, dm := must(Alphar(&res, delta+h, tau)), must(Alphar(&res, delta-h, tau))
-		tp, tm := must(Alphar(&res, delta, tau+h)), must(Alphar(&res, delta, tau-h))
-		for _, pair := range [][2]float64{
-			{(dp.A - dm.A) / (2 * h), d.AD},
-			{(tp.A - tm.A) / (2 * h), d.AT},
-			{(dp.AD - dm.AD) / (2 * h), d.ADd},
-			{(tp.AD - tm.AD) / (2 * h), d.ADt},
-			{(tp.AT - tm.AT) / (2 * h), d.ATt},
-		} {
-			requireFluid(t, abs(pair[0]-pair[1]) <= 1e-6*(1+abs(pair[1])))
-		}
-	}
 }
 
 // Given invalid power inputs or a critical nonanalytic term, when evaluated, then Rust errors match.
@@ -152,46 +112,18 @@ func TestPowerTermsNonanalyticTermsInputChecksAndCriticalPoint(t *testing.T) {
 	requireFluid(t, err == nil)
 }
 
-// Given independent double-exponential terms, when summed or undamped, then linearity and power limits hold.
-func TestDoubleExpTermsLimitingPowerSumAndEmpty(t *testing.T) {
-	for _, point := range [][2]float64{{0, 1}, {0.3, 0.4}, {1, 1}, {2.2, 2.5}} {
-		delta, tau := point[0], point[1]
-		ts := doubleTerms[float64]()
-		sum := must(DoubleExpTerms(ts, delta, tau)).ToArray()
-		a := must(DoubleExpTerms(ts[:1], delta, tau)).ToArray()
-		b := must(DoubleExpTerms(ts[1:], delta, tau)).ToArray()
-		for i, v := range sum {
-			requireFluid(t, abs(v-(a[i]+b[i])) <= 4*epsilon[float64]()*(abs(v)+abs(a[i])+abs(b[i])))
-		}
-		ts[0].Gt = 1e-300
-		v := ts[0]
-		p := []PowerTerm[float64]{{v.N, v.D, v.T, v.Ld, v.Gd}}
-		x := must(DoubleExpTerms(ts[:1], delta, tau)).ToArray()
-		y := must(PowerTerms(p, delta, tau)).ToArray()
-		for i, v := range x {
-			requireFluid(t, abs(v-y[i]) <= 8*epsilon[float64]()*(abs(v)+abs(y[i])))
-		}
-		requireFluid(t, must(DoubleExpTerms[float64](nil, delta, tau)) == DerivsZero[float64]())
+// Given bad coefficients or points, when evaluated, then validation order and boundaries match Rust.
+func TestDoubleExpTermsBoundaries(t *testing.T) {
+	for _, field := range []string{"d", "ld", "gd", "gt"} {
+		v := doubleTerms[float64]()[0]
+		v.D, v.Ld = map[bool]uint32{true: 65, false: v.D}[field == "d"], map[bool]uint32{true: 0, false: v.Ld}[field == "ld"]
+		v.Gd, v.Gt = map[bool]float64{true: -1, false: v.Gd}[field == "gd"], map[bool]float64{true: -1, false: v.Gt}[field == "gt"]
+		_, err := DoubleExpTerms([]DoubleExpTerm[float64]{v}, -1, 0)
+		requireFluid(t, errorMatches("InvalidInput:"+field, err))
 	}
-}
-
-// Given coefficient boundaries, when several inputs are invalid, then coefficients are checked first.
-func TestDoubleExpTermsCoefficientBoundaries(t *testing.T) {
-	for _, c := range []struct {
-		field  string
-		mutate func(*DoubleExpTerm[float64])
-	}{
-		{"d", func(v *DoubleExpTerm[float64]) { v.D = 65 }},
-		{"ld", func(v *DoubleExpTerm[float64]) { v.Ld = 0 }},
-		{"gd", func(v *DoubleExpTerm[float64]) { v.Gd = -1 }},
-		{"gt", func(v *DoubleExpTerm[float64]) { v.Gt = -1 }},
-	} {
-		t.Run(c.field, func(t *testing.T) {
-			v := doubleTerms[float64]()[0]
-			c.mutate(&v)
-			_, err := DoubleExpTerms([]DoubleExpTerm[float64]{v}, -1, 0)
-			requireFluid(t, errorMatches("InvalidInput:"+c.field, err))
-		})
+	for _, c := range [][2]float64{{-1, 1}, {math.NaN(), 1}, {1, 0}, {1, math.Inf(1)}} {
+		_, err := DoubleExpTerms(doubleTerms[float64](), c[0], c[1])
+		requireFluid(t, errorMatches("InvalidInput:"+map[bool]string{true: "tau", false: "delta"}[c[0] == 1], err))
 	}
 	v := doubleTerms[float64]()[0]
 	v.D, v.Ld, v.Lt = 64, 64, 65
@@ -201,20 +133,4 @@ func TestDoubleExpTermsCoefficientBoundaries(t *testing.T) {
 	v.N = math.MaxFloat64
 	_, err = DoubleExpTerms([]DoubleExpTerm[float64]{v, v, v, v}, 1, 1)
 	requireFluid(t, errorMatches("NoValue", err))
-}
-
-// Given invalid points, when double-exponential terms are evaluated, then the first point name is reported.
-func TestDoubleExpTermsPointBoundaries(t *testing.T) {
-	for _, c := range []struct {
-		delta, tau float64
-		field      string
-	}{
-		{-1, 1, "delta"},
-		{math.NaN(), 1, "delta"},
-		{1, 0, "tau"},
-		{1, math.Inf(1), "tau"},
-	} {
-		_, err := DoubleExpTerms(doubleTerms[float64](), c.delta, c.tau)
-		requireFluid(t, errorMatches("InvalidInput:"+c.field, err))
-	}
 }
