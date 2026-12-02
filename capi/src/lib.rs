@@ -892,8 +892,10 @@ mod tests {
     }
     macro_rules! fluid_precision {
         ($d:tt; $test:ident; $t:ty; $ap:ident, $al:ident, $av:ident, $st:ident, $den:ident, $fl:ident, $sat:ident, $sp:ident, $vb:ident, $vc:ident, $bt:ident) => {
+            mod $test {
+            use super::*;
             #[test]
-            fn $test() {
+            fn outputs_and_errors() {
                 macro_rules! bits { ($d a:expr, $d b:expr) => { assert_eq!(($d a).to_bits(), ($d b).to_bits()); }; }
                 macro_rules! scalar {
                     ($d f:ident, $d expected:expr; $d ($d arg:expr),*) => {{
@@ -962,6 +964,11 @@ mod tests {
                     let v = &fixture_inputs::<$t>("virial_c",code)[0]; scalar!($vc,ricemath_helmholtz::virial_c(&core,v[0]); &raw const fluid,v[0]);
                     let v = &fixture_inputs::<$t>("boyle_temperature",code)[0]; scalar!($bt,ricemath_helmholtz::boyle_temperature(&core,v[0],v[1]); &raw const fluid,v[0],v[1]);
                     let marker = state_of(ricemath_helmholtz::state(&core,core.t_crit*2.0,1.0).unwrap());
+                    check_errors(fluid, &power, &a, marker);
+                }
+            }
+            fn check_errors(fluid: RmHelmholtzFluid<$t>, power: &[RmHelmholtzPowerTerm<$t>], a: &[RmHelmholtzAncillaryTerm<$t>], marker: RmHelmholtzState<$t>) {
+                let residual = fluid.residual;
                     for null_detail in [false,true] {
                         let mut d = dirty_detail(); let dp = if null_detail {ptr::null_mut()} else {&raw mut d};
                         let mut out = marker;
@@ -993,7 +1000,7 @@ mod tests {
                         if !null_detail { text_is(&d.field,"rho_v0"); text_is(&d.reason,"must be less than rho_l0"); }
                         assert_eq!(detail_call!(dp; $sp,&raw const fluid,1.0,300.0,10.0,1.0,ptr::null_mut()),1540);
                     }
-                }
+            }
             }
         };
     }
