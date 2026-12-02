@@ -10,3 +10,5 @@ All Go race tests passed after the replay composition cleanup. Lint fixes preser
 The three Go files now total 400 lines and strict golangci-lint reports zero issues. Full Go race tests pass; the project gate has passed standard Rust tests and validation-report comparison and is proceeding through no_std checks.
 Re-ran the exact requested race-test selection successfully. Added and exercised the remaining integer/widening conversion helpers while retaining the 400-line total; waiting for the full repository gate.
 Final Go code passes all race tests and strict lint with zero issues; diff whitespace checks pass. The full gate is still advancing through existing no_std tests without a reported failure.
+The gate passed Rust/no_std/C checks, then stopped because staticcheck could not write its default cache. Re-running the unchanged gate with XDG and golangci caches under /tmp; this is an environment-only adjustment.
+The fresh gate caught the repository exception-baseline rule: new nolint comments are disallowed without a protected baseline edit. Renamed the three private wrappers to idiomatic expM1, ln1p, mulAdd, preserving their behavior and avoiding exceptions.

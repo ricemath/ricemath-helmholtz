@@ -19,16 +19,13 @@ func abs[T Float](v T) T           { return T(math.Abs(float64(v))) }
 func sqrt[T Float](v T) T          { return T(math.Sqrt(float64(v))) }
 func exp[T Float](v T) T           { return T(math.Exp(float64(v))) }
 
-//nolint:revive // Match the requested Rust trait helper name.
-func exp_m1[T Float](v T) T { return T(math.Expm1(float64(v))) }
-func ln[T Float](v T) T     { return T(math.Log(float64(v))) }
+func expM1[T Float](v T) T { return T(math.Expm1(float64(v))) }
+func ln[T Float](v T) T    { return T(math.Log(float64(v))) }
 
-//nolint:revive // Match the requested Rust trait helper name.
-func ln_1p[T Float](v T) T   { return T(math.Log1p(float64(v))) }
+func ln1p[T Float](v T) T    { return T(math.Log1p(float64(v))) }
 func powf[T Float](v, y T) T { return T(math.Pow(float64(v), float64(y))) }
 
-//nolint:revive // Match the requested Rust trait helper name.
-func mul_add[T Float](v, a, b T) T  { return T(math.FMA(float64(v), float64(a), float64(b))) }
+func mulAdd[T Float](v, a, b T) T   { return T(math.FMA(float64(v), float64(a), float64(b))) }
 func powi[T Float](v T, k uint32) T { return T(math.Pow(float64(v), float64(k))) }
 func checkRule(name string, ok bool, reason string) error {
 	if !ok {

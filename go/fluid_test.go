@@ -66,7 +66,7 @@ func TestPhaseAndAncillaryTerm(t *testing.T) {
 func TestFloatHelpers(t *testing.T) {
 	type single float32
 	requireFluid(t, !(!is32[single]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 || fromU32[float32](7) != 7 || toF64(fromF64[float32](0.5)) != 0.5))
-	requireFluid(t, !(abs(math.Copysign(0, -1)) != 0 || math.Signbit(abs(math.Copysign(0, -1))) || sqrt(4.0) != 2 || exp(float32(0)) != 1 || powi(3.0, 3) != 27 || powf(0.0, 0.0) != 1 || mul_add(2.0, 3.0, 1.0) != 7))
+	requireFluid(t, !(abs(math.Copysign(0, -1)) != 0 || math.Signbit(abs(math.Copysign(0, -1))) || sqrt(4.0) != 2 || exp(float32(0)) != 1 || powi(3.0, 3) != 27 || powf(0.0, 0.0) != 1 || mulAdd(2.0, 3.0, 1.0) != 7))
 	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		requireFluid(t, !(isFinite(v) || checkFinite("v", v) == nil || checkPositive("v", v) == nil || checkNonNegative("v", v) == nil))
 	}
@@ -84,11 +84,11 @@ func exerciseSinhCosh[T Float](s, c []PlanckEinstein[T], tau T) (Derivs[T], erro
 		for _, term := range terms {
 			x := term.Theta * tau
 			twice := 2 * x
-			q, m := exp(-twice), exp_m1(-twice)
+			q, m := exp(-twice), expM1(-twice)
 			p := 1 + q
-			l, slope, curvature, sign := ln_1p(q), -m/p, 4*q/(p*p), T(-1)
+			l, slope, curvature, sign := ln1p(q), -m/p, 4*q/(p*p), T(-1)
 			if kind == 0 {
-				l = ln_1p(-q)
+				l = ln1p(-q)
 				if twice <= ln2 {
 					l = ln(-m)
 				}
@@ -166,7 +166,7 @@ func sinhProperties[T Float](t *testing.T) {
 	for _, v := range []float64{1e-6, 0.1, 0.3} {
 		x := fromF64[T](v)
 		d, err = exerciseSinhCosh(term, term, x)
-		m := exp_m1(-2 * x)
+		m := expM1(-2 * x)
 		want := 2 * ln(-m/(2+m))
 		requireFluid(t, err == nil && d.A < 0 && abs(d.A-want) <= 32*epsilon[T]()*abs(want))
 	}
