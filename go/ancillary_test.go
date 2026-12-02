@@ -104,14 +104,14 @@ func (c *replayCapture) Errorf(format string, args ...any) {
 func TestReplayGuard(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := new(replayCapture)
-		replayFile(c, "../tests/fixtures/values.tsv", "ancillary_pressure", func(a []float64) (float64, error) {
+		replay(c, "ancillary_pressure", func(a []float64) (float64, error) {
 			v, e := AncillaryPressure(ancillarySet[float64](a[0]), a[1], a[2], a[3])
 			return v * factor, e
 		})
 		requireFluid(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"))
 	}
 	c := new(replayCapture)
-	replayFile(c, "../tests/fixtures/values.tsv", "missing", func([]float64) (float64, error) { t.Fatal("called without row"); return 0, nil })
+	replay(c, "missing", func([]float64) (float64, error) { t.Fatal("called without row"); return 0, nil })
 	requireFluid(t, len(c.messages) == 1 && strings.Contains(c.messages[0], "no rows"))
 	f := fluidData[float64](2)
 	requireFluid(t, phase(2) == PhaseStable && len(idealData[float64](2).Power) == 3 && len(powerSet[float64](3)) == 3 && len(gaussSet[float64](1)) == 2 && len(nonanalyticSet[float64](2)) == 1 && len(ancillarySet[float64](1)) == 4 && f.Check() == nil && len(f.Residual.Nonanalytic) == 1)

@@ -6,7 +6,6 @@ import (
 	"math"
 	"strconv"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
 )
@@ -23,6 +22,14 @@ func index(v float64) int {
 		panic("bad code")
 	}
 	return int(v)
+}
+
+func exponent(v float64) uint32 {
+	n := index(v)
+	if n < 0 || n > math.MaxUint32 {
+		panic("bad exponent")
+	}
+	return uint32(n)
 }
 
 func phase(code float64) Phase {
@@ -78,13 +85,13 @@ func mapTerms[V any](kind string, code float64, convert func([]float64) V) (out 
 
 func powerSet[T Float](code float64) []PowerTerm[T] {
 	return mapTerms("power", code, func(g []float64) PowerTerm[T] {
-		return PowerTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), uint32(index(g[3])), T(g[4])}
+		return PowerTerm[T]{T(g[0]), exponent(g[1]), T(g[2]), exponent(g[3]), T(g[4])}
 	})
 }
 
 func gaussSet[T Float](code float64) []GaussTerm[T] {
 	return mapTerms("gauss", code, func(g []float64) GaussTerm[T] {
-		return GaussTerm[T]{T(g[0]), uint32(index(g[1])), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])}
+		return GaussTerm[T]{T(g[0]), exponent(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])}
 	})
 }
 
@@ -118,7 +125,7 @@ func errorMatches(want string, err error) bool {
 
 // replay checks O: k*eps*scale; X adds |x-o|; P allows 2*max(adjacent bounds).
 // Errors match kind and argument name; zero scale requires exact equality. All failures are reported together.
-func replay[T Float](t *testing.T, name string, f func([]T) (T, error)) replayReport {
+func replay[T Float](t interface{ Errorf(string, ...any) }, name string, f func([]T) (T, error)) replayReport {
 	return replayFile(t, "../tests/fixtures/"+fileOf[T](), name, f)
 }
 
@@ -154,22 +161,8 @@ func replayFile[T Float](t interface{ Errorf(string, ...any) }, path, name strin
 			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
 			continue
 		}
-		y, o, scale, k := float64(value), number(r[9]), number(r[10]), number(r[11])
-		unit := float64(epsilon[T]()) * scale
-		bound := k * unit
-		if unit > 0 {
-			report.Worst = math.Max(report.Worst, math.Abs(y-o)/unit)
-		}
-		if !(math.Abs(y-o) <= bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O got %g want %g bound %g", at, y, o, bound))
-		}
-		if r[12] != "-" {
-			report.XRows++
-			x := number(r[12])
-			if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
-				failures = append(failures, at+": route X")
-			}
-		}
+		bound, valueFailures := replayValue[T](r, float64(value), at, &report)
+		failures = append(failures, valueFailures...)
 		if r[13] != "-" {
 			if prev, ok := last[r[14]]; ok {
 				step := y - prev[0]
@@ -190,4 +183,24 @@ func replayFile[T Float](t interface{ Errorf(string, ...any) }, path, name strin
 		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
 	}
 	return report
+}
+
+func replayValue[T Float](r []string, y float64, at string, report *replayReport) (bound float64, failures []string) {
+	o, scale, k := number(r[9]), number(r[10]), number(r[11])
+	unit := float64(epsilon[T]()) * scale
+	bound = k * unit
+	if unit > 0 {
+		report.Worst = math.Max(report.Worst, math.Abs(y-o)/unit)
+	}
+	if !(math.Abs(y-o) <= bound) {
+		failures = append(failures, fmt.Sprintf("%s: route O got %g want %g bound %g", at, y, o, bound))
+	}
+	if r[12] != "-" {
+		report.XRows++
+		x := number(r[12])
+		if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
+			failures = append(failures, at+": route X")
+		}
+	}
+	return
 }
