@@ -7,38 +7,14 @@ import pathlib
 import runpy
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy import optimize
 
 HERE = pathlib.Path(__file__).resolve().parent
 BASE = runpy.run_path(str(HERE / "gen_vaporization.py"))
+mp, scipy, fmt = BASE["mp"], BASE["scipy"], BASE["fmt"]
 F, X, M = BASE["F"], BASE["X"], BASE["load"]("mirror")
 OUT = HERE.parent.parent / "tests" / "data"
 COLUMNS = "function\tfluid\tt_ratio\tp\tt_min\tliquid_factor\tout\terror\to\tscale\tk\tx\n"
-
-
-def fmt(value: object) -> str:
-    """Write a round-trippable decimal."""
-    return f"{float(value):.17g}"
-
-
-def invert(m: object, fl: dict, p: object, low: object) -> object:
-    """Mirror the bounded bisection using numpy scalars of the requested type."""
-    lo, hi, pc = m.c(low), m.c(fl["t_crit"]), m.c(fl["p_crit"])
-    tc = hi
-    for _ in range(200):
-        t = lo + (hi - lo) / m.two
-        residual = np.log(m.ancillary(0, F.ancillary_set(1), tc, pc, t) / p)
-        if residual == 0 or hi - lo <= m.four * m.eps * t:
-            return t
-        if residual < 0:
-            lo = t
-        else:
-            hi = t
-    message = "bisection exhausted"
-    raise RuntimeError(message)
 
 
 def reference(fl: dict, p: mp.mpf, t: mp.mpf, start: tuple) -> tuple:
@@ -79,7 +55,19 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
                 message = "route S ancillary mismatch"
                 raise RuntimeError(message)
         values, noise = reference(fl, p, t, (sat[1], sat[2]))
-        tm = invert(m, fl, m.c(p), low)
+        lo, hi = m.c(low), m.c(tc)
+        for _ in range(200):
+            tm = lo + (hi - lo) / m.two
+            residual = np.log(m.ancillary(0, F.ancillary_set(1), m.c(tc), m.c(pc), tm) / m.c(p))
+            if residual == 0 or hi - lo <= m.four * m.eps * tm:
+                break
+            if residual < 0:
+                lo = tm
+            else:
+                hi = tm
+        else:
+            message = "bisection exhausted"
+            raise RuntimeError(message)
         starts = [
             m.ancillary(i, (liquid if i == 1 else F.ancillary_set(3)), m.c(tc), m.c(rc), tm)
             for i in (1, 2)
@@ -88,7 +76,7 @@ def rows_for(fl: dict, code: int, dtype: type) -> list:
         if mirrored is None:
             message = f"mirror failed: fluid {code} ratio {ratio} {dtype}"
             raise RuntimeError(message)
-        xt = optimize.brentq(
+        xt = scipy.optimize.brentq(
             lambda temp, target=p: (
                 X.ancillary(0, F.ancillary_set(1), float(tc), float(pc), temp) / float(target) - 1
             ),
@@ -132,7 +120,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     fluids = []
     for code in F.FLUID:
         fl = F.fluid(code)
@@ -164,4 +151,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
