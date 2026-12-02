@@ -5,11 +5,13 @@ import importlib
 import math
 import pathlib
 import sys
+from typing import Any
 
 import numpy as np
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
+MPNumber = Any
 SETS = (
     (((1.5, 0.01), (-0.25, 2.0)), ((0.75, 0.5), (0.125, 40.0))),
     (((0.5, 40.0), (2.0, 0.25)), ((-0.5, 0.01), (1.25, 2.0))),
@@ -20,15 +22,15 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 def reference(terms: tuple, tau: float) -> tuple:
     """Differentiate the defining value at 60 digits; scale by term magnitudes."""
     with mp.workdps(60):
-        t = mp.mpf(float(tau))
+        t = mp.mpf(tau)
         pieces = []
         for kind, group in enumerate(terms):
             for raw_v, raw_theta in group:
                 v, theta = mp.mpf(float(raw_v)), mp.mpf(float(raw_theta))
 
                 def value(
-                    z: object, v: object = v, theta: object = theta, kind: int = kind
-                ) -> object:
+                    z: MPNumber, v: MPNumber = v, theta: MPNumber = theta, kind: int = kind
+                ) -> MPNumber:
                     return (
                         v * mp.log(mp.sinh(theta * z))
                         if kind == 0
@@ -68,7 +70,7 @@ def route_x(terms: tuple, tau: float) -> list:
     for kind, group in enumerate(terms):
         for raw_v, raw_theta in group:
             v, theta = float(raw_v), float(raw_theta)
-            x = theta * float(tau)
+            x = theta * tau
             if kind == 0:
                 with np.errstate(over="ignore"):
                     result += [
