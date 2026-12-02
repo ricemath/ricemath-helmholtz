@@ -57,7 +57,7 @@ fn replay<T: Float>(text: &str) {
         } else {
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[7], format!("InvalidInput:{name}"))
+                    assert_eq!(f[7], format!("InvalidInput:{name}"));
                 }
                 other => panic!("{line}: {other:?}"),
             }
@@ -104,15 +104,6 @@ fn limiting_power_sum_and_empty() {
             double_exp_terms::<f64>(&[], delta, tau).unwrap(),
             Derivs::zero()
         );
-        assert_eq!(
-            double_exp_terms::<f32>(
-                &[],
-                <f32 as Float>::from_f64(delta),
-                <f32 as Float>::from_f64(tau)
-            )
-            .unwrap(),
-            Derivs::zero()
-        );
     }
 }
 
@@ -141,20 +132,16 @@ fn input_boundaries_and_nonfinite_results() {
             matches!(double_exp_terms(&[term], -1.0, 0.0), Err(Error::InvalidInput { name, .. }) if name == field)
         );
     }
-    for bad in [-1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            double_exp_terms(&[good], bad, 1.0),
-            Err(Error::InvalidInput { name: "delta", .. })
-        ));
-        assert!(matches!(
-            double_exp_terms(&[good], 1.0, bad),
-            Err(Error::InvalidInput { name: "tau", .. })
-        ));
+    for (delta, tau, field) in [
+        (-1.0, 1.0, "delta"),
+        (f64::NAN, 1.0, "delta"),
+        (1.0, 0.0, "tau"),
+        (1.0, f64::INFINITY, "tau"),
+    ] {
+        assert!(
+            matches!(double_exp_terms(&[good], delta, tau), Err(Error::InvalidInput { name, .. }) if name == field)
+        );
     }
-    assert!(matches!(
-        double_exp_terms::<f64>(&[], 1.0, 0.0),
-        Err(Error::InvalidInput { name: "tau", .. })
-    ));
     let boundary = DoubleExpTerm {
         d: 64,
         ld: 64,

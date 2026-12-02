@@ -110,7 +110,8 @@ def main() -> None:
             for field in ("n", "d", "ld", "gd", "lt", "gt")
         )
         header = (
-            f"# generator: gen_double_exp.py 1.0; date {args.date}; python {sys.version.split()[0]}; "
+            f"# generator: gen_double_exp.py 1.0; date {args.date}; "
+            f"python {sys.version.split()[0]}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
             "# O mp.diff 60 digits; X numpy float64 product rule, 1e-9 scale; "
             "k per output/type >=16 and >=4x mirror error; bound k eps scale; "
