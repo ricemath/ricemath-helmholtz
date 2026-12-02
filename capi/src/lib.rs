@@ -934,7 +934,7 @@ mod tests {
                     let states = fixture_inputs::<$t>("state",code);
                     for v in states.iter().filter(|v| v[2] == 0.0).take(2) {
                         let expected = ricemath_helmholtz::state(&core,v[0],v[1]).unwrap();
-                        let mut out = state_of(expected);
+                        let mut out = state_of(State { p: -99.0, z: -99.0, u: -99.0, h: -99.0, s: -99.0, a: -99.0, g: -99.0, cv: -99.0, cp: -99.0, w: -99.0, dp_drho: -99.0, dp_dt: -99.0, ln_phi: -99.0 });
                         assert_eq!(detail_call!(ptr::null_mut(); $st, &raw const fluid,v[0],v[1],&raw mut out),0);
                         state_bits!(out,expected);
                     }
@@ -944,7 +944,7 @@ mod tests {
                     }
                     let v = &fixture_inputs::<$t>("flash_pt",code)[0];
                     let expected = ricemath_helmholtz::flash_pt(&core,v[0],v[1]).unwrap();
-                    let mut out = RmHelmholtzFlash { phase: -1, rho: -1.0, state: state_of(expected.state) };
+                    let mut out = RmHelmholtzFlash { phase: -1, rho: -1.0, state: state_of(State { p: -99.0, z: -99.0, u: -99.0, h: -99.0, s: -99.0, a: -99.0, g: -99.0, cv: -99.0, cp: -99.0, w: -99.0, dp_drho: -99.0, dp_dt: -99.0, ln_phi: -99.0 }) };
                     assert_eq!(detail_call!(ptr::null_mut(); $fl,&raw const fluid,v[0],v[1],&raw mut out),0);
                     assert_eq!(out.phase, match expected.phase { FlashPhase::Liquid => 0, FlashPhase::Vapor => 1, FlashPhase::Supercritical => 2, _ => -1 });
                     bits!(out.rho,expected.rho); state_bits!(out.state,expected.state);
@@ -986,7 +986,7 @@ mod tests {
                         }
                         let bad = RmHelmholtzAncillaryTerm { n: 1.0, t: 0.0 };
                         assert_eq!(detail_call!(dp; $ap,&raw const bad,1,fluid.t_crit,fluid.p_crit,300.0,&raw mut scalar),257);
-                        assert_eq!(scalar.to_bits(),(-99.0 as $t).to_bits());
+                        assert_eq!(scalar.to_bits(),<$t>::from_f64(-99.0).to_bits());
                         let marker = RmHelmholtzSaturation { p: -1.0, rho_l: -1.0, rho_v: -1.0, iterations: 0 }; let mut out = marker;
                         assert_eq!(detail_call!(dp; $sat,&raw const fluid,300.0,10.0,10.0,&raw mut out),1025);
                         assert_eq!(out,marker);
