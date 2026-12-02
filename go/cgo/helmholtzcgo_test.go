@@ -58,10 +58,10 @@ func idealData[T helmholtz.Float](code float64) helmholtz.Ideal[T] {
 	c := field("ideal", code, "const")[0]
 	out := helmholtz.Ideal[T]{A1: T(c[0]), A2: T(c[1]), C: T(c[2])}
 	for _, g := range field("ideal", code, "power") {
-		out.Power = append(out.Power, helmholtz.IdealPower[T]{T(g[0]), T(g[1])})
+		out.Power = append(out.Power, helmholtz.IdealPower[T]{N: T(g[0]), T: T(g[1])})
 	}
 	for _, g := range field("ideal", code, "planck") {
-		out.Planck = append(out.Planck, helmholtz.PlanckEinstein[T]{T(g[0]), T(g[1])})
+		out.Planck = append(out.Planck, helmholtz.PlanckEinstein[T]{V: T(g[0]), Theta: T(g[1])})
 	}
 	return out
 }
@@ -78,29 +78,31 @@ func mapTerms[V any](kind string, code float64, convert func([]float64) V) (out 
 
 func powerSet[T helmholtz.Float](code float64) []helmholtz.PowerTerm[T] {
 	return mapTerms("power", code, func(g []float64) helmholtz.PowerTerm[T] {
-		return helmholtz.PowerTerm[T]{T(g[0]), index(g[1]), T(g[2]), index(g[3]), T(g[4])}
+		return helmholtz.PowerTerm[T]{N: T(g[0]), D: index(g[1]), T: T(g[2]), L: index(g[3]), Gamma: T(g[4])}
 	})
 }
 
 func gaussSet[T helmholtz.Float](code float64) []helmholtz.GaussTerm[T] {
 	return mapTerms("gauss", code, func(g []float64) helmholtz.GaussTerm[T] {
-		return helmholtz.GaussTerm[T]{T(g[0]), index(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6])}
+		return helmholtz.GaussTerm[T]{N: T(g[0]), D: index(g[1]), T: T(g[2]), Eta: T(g[3]), Beta: T(g[4]), Gamma: T(g[5]), Epsilon: T(g[6])}
 	})
 }
 
 func nonanalyticSet[T helmholtz.Float](code float64) []helmholtz.NonAnalyticTerm[T] {
 	return mapTerms("nonanalytic", code, func(g []float64) helmholtz.NonAnalyticTerm[T] {
-		return helmholtz.NonAnalyticTerm[T]{T(g[0]), T(g[1]), T(g[2]), T(g[3]), T(g[4]), T(g[5]), T(g[6]), T(g[7])}
+		return helmholtz.NonAnalyticTerm[T]{N: T(g[0]), A: T(g[1]), B: T(g[2]), Beta: T(g[3]), BigA: T(g[4]), BigB: T(g[5]), BigC: T(g[6]), BigD: T(g[7])}
 	})
 }
 
 func ancillarySet[T helmholtz.Float](code float64) []helmholtz.AncillaryTerm[T] {
-	return mapTerms("ancillary", code, func(g []float64) helmholtz.AncillaryTerm[T] { return helmholtz.AncillaryTerm[T]{T(g[0]), T(g[1])} })
+	return mapTerms("ancillary", code, func(g []float64) helmholtz.AncillaryTerm[T] {
+		return helmholtz.AncillaryTerm[T]{N: T(g[0]), T: T(g[1])}
+	})
 }
 
 func fluidData[T helmholtz.Float](code float64) helmholtz.Fluid[T] {
 	one := func(n string) float64 { return field("fluid", code, n)[0][0] }
-	return helmholtz.Fluid[T]{TRed: T(one("t_red")), RhoRed: T(one("rho_red")), R: T(one("r")), MolarMass: T(one("molar_mass")), TCrit: T(one("t_crit")), PCrit: T(one("p_crit")), RhoCrit: T(one("rho_crit")), RhoMax: T(one("rho_max")), Ideal: idealData[T](one("ideal")), Residual: helmholtz.Residual[T]{powerSet[T](one("power")), gaussSet[T](one("gauss")), nonanalyticSet[T](one("nonanalytic"))}}
+	return helmholtz.Fluid[T]{TRed: T(one("t_red")), RhoRed: T(one("rho_red")), R: T(one("r")), MolarMass: T(one("molar_mass")), TCrit: T(one("t_crit")), PCrit: T(one("p_crit")), RhoCrit: T(one("rho_crit")), RhoMax: T(one("rho_max")), Ideal: idealData[T](one("ideal")), Residual: helmholtz.Residual[T]{Power: powerSet[T](one("power")), Gauss: gaussSet[T](one("gauss")), Nonanalytic: nonanalyticSet[T](one("nonanalytic"))}}
 }
 
 // Given generated rows, when both implementations run, then their values and error kinds agree.
@@ -137,27 +139,32 @@ func pureFunctions[T helmholtz.Float]() functions[T] {
 	return functions[T]{helmholtz.Alpha0[T], helmholtz.Alphar[T], helmholtz.PowerTerms[T], helmholtz.GaussTerms[T], helmholtz.NonanalyticTerms[T], helmholtz.NewState[T], helmholtz.DensityPt[T], helmholtz.SaturationT[T], helmholtz.NewSaturationP[T], helmholtz.AncillaryPressure[T], helmholtz.AncillaryLiquidDensity[T], helmholtz.AncillaryVaporDensity[T], helmholtz.VirialB[T], helmholtz.VirialC[T], helmholtz.BoyleTemperature[T], helmholtz.FlashPt[T]}
 }
 
+func evaluateDerivs[T helmholtz.Float](name string, a []T, f functions[T]) (T, error) {
+	code := float64(a[0])
+	var d helmholtz.Derivs[T]
+	var e error
+	switch name {
+	case "alpha0":
+		v := idealData[T](code)
+		d, e = f.alpha(&v, a[1], a[2])
+	case "alphar":
+		v := fluidData[T](code)
+		d, e = f.residual(&v.Residual, a[1], a[2])
+	case "power_terms":
+		d, e = f.power(powerSet[T](code), a[1], a[2])
+	case "gauss_terms":
+		d, e = f.gauss(gaussSet[T](code), a[1], a[2])
+	case "nonanalytic_terms":
+		d, e = f.nonanalytic(nonanalyticSet[T](code), a[1], a[2])
+	}
+	return d.ToArray()[int(a[3])], e
+}
+
 func evaluate[T helmholtz.Float](name string, a []T, f functions[T]) (T, error) {
 	code := float64(a[0])
 	switch name {
 	case "alpha0", "alphar", "power_terms", "gauss_terms", "nonanalytic_terms":
-		var d helmholtz.Derivs[T]
-		var e error
-		switch name {
-		case "alpha0":
-			v := idealData[T](code)
-			d, e = f.alpha(&v, a[1], a[2])
-		case "alphar":
-			v := fluidData[T](code)
-			d, e = f.residual(&v.Residual, a[1], a[2])
-		case "power_terms":
-			d, e = f.power(powerSet[T](code), a[1], a[2])
-		case "gauss_terms":
-			d, e = f.gauss(gaussSet[T](code), a[1], a[2])
-		case "nonanalytic_terms":
-			d, e = f.nonanalytic(nonanalyticSet[T](code), a[1], a[2])
-		}
-		return d.ToArray()[int(a[3])], e
+		return evaluateDerivs(name, a, f)
 	case "ancillary_pressure", "ancillary_liquid_density", "ancillary_vapor_density":
 		call := map[string]func([]helmholtz.AncillaryTerm[T], T, T, T) (T, error){"ancillary_pressure": f.pressure, "ancillary_liquid_density": f.liquid, "ancillary_vapor_density": f.vapor}[name]
 		return call(ancillarySet[T](code), a[1], a[2], a[3])

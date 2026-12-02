@@ -7,3 +7,4 @@ Read the ABI, pure Go signatures, fixtures, and gate; CodeGraph has no indexed s
 Implemented all 32 wrappers through pointer-free numeric buffers and C stack structs, avoiding unsafe and per-thread state. Next: format, build, and replay fixtures.
 The initial tests failed before wrappers existed as required. First compiled bridge exposed a C macro parameter collision with the entropy field; corrected the macro and cached immutable case data for fast replay.
 Both precision replays passed in 0.27 seconds, covering all 16 numerical functions and every reference row. Consolidating duplicate C marshaling code to stay below the size limit.
+Race tests passed. Correct coverage is 6,685 rows (3,390 f64 and 3,295 f32), with 5,665 equal-bit successful rows. Lint found unkeyed imported literals and a long replay dispatcher; corrected both without exceptions.
