@@ -12,7 +12,6 @@ type Saturation[T Float] struct {
 
 // Vaporization holds Sat and latent properties Dh=h_v-h_l in J/mol, Ds=s_v-s_l
 // in J/(mol K), and DpDt=Dh/(t*(1/rho_v-1/rho_l)) in Pa/K.
-// Storage performs no validation; NewVaporization reports errors.
 type Vaporization[T Float] struct {
 	Sat          Saturation[T]
 	Dh, Ds, DpDt T
@@ -21,7 +20,6 @@ type Vaporization[T Float] struct {
 // SaturationSlopes holds derivatives along coexistence, using Vap.DpDt as D.
 // DrhoLDt and DrhoVDt=(D-dp_dt)/dp_drho are in mol/(m^3 K), DhLDt and DhVDt
 // are in J/(mol K); CSatL and CSatV=t*ds/dT are in J/(mol K).
-// Storage performs no validation; NewSaturationSlopes reports errors.
 type SaturationSlopes[T Float] struct {
 	Vap                                          Vaporization[T]
 	DrhoLDt, DrhoVDt, DhLDt, DhVDt, CSatL, CSatV T

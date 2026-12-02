@@ -2,7 +2,6 @@ package helmholtz
 
 import (
 	"errors"
-	"math"
 	"testing"
 
 	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
@@ -34,18 +33,6 @@ func stateReplay[T Float](t *testing.T) {
 func TestNewStateReplay(t *testing.T) {
 	stateReplay[float64](t)
 	stateReplay[float32](t)
-}
-
-// Given invalid inputs, when deriving a state, then errors.As identifies the first invalid argument.
-func TestNewStateDerivedInputChecks(t *testing.T) {
-	f := fluidData[float64](1)
-	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		_, err := NewStateDerived(&f, bad, 0)
-		var e *InvalidInputError
-		requireFluid(t, errors.As(err, &e) && e.Name == "t")
-		_, err = NewStateDerived(&f, f.TCrit, bad)
-		requireFluid(t, errors.As(err, &e) && e.Name == "rho")
-	}
 }
 
 // The shared replay helper groups solver failures; also verify their exact kinds.

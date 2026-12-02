@@ -1,7 +1,6 @@
 package helmholtz
 
 // State holds properties of alpha = alpha0 + alphar in molar SI units.
-// It stores values without validation; NewState reports input and property errors.
 type State[T Float] struct {
 	P      T // Pressure rho*R*t*z in Pa.
 	Z      T // Compressibility 1+delta*alphar_d, dimensionless.
@@ -25,7 +24,6 @@ func (s State[T]) ToArray() [13]T {
 }
 
 // StateDerived holds response properties calculated from State.
-// It stores values without validation; NewStateDerived reports calculation errors.
 type StateDerived[T Float] struct {
 	KappaT          T // 1/(rho*dp_drho), isothermal compressibility in 1/Pa.
 	AlphaP          T // dp_dt/(rho*dp_drho), thermal expansion in 1/K.
@@ -50,11 +48,9 @@ func NewStateDerived[T Float](fluid *Fluid[T], t, rho T) (StateDerived[T], error
 	}
 	m := fluid.MolarMass
 	result := StateDerived[T]{
-		KappaT:          1 / T(rho*s.DpDrho),
-		AlphaP:          s.DpDt / T(rho*s.DpDrho),
-		MuJt:            (T(t*T(s.DpDt/T(rho*s.DpDrho))) - 1) / T(rho*s.Cp),
-		KappaS:          1 / T(T(T(rho*m)*s.W)*s.W),
-		Gamma:           s.Cp / s.Cv,
+		KappaT: 1 / T(rho*s.DpDrho), AlphaP: s.DpDt / T(rho*s.DpDrho),
+		MuJt:   (T(t*T(s.DpDt/T(rho*s.DpDrho))) - 1) / T(rho*s.Cp),
+		KappaS: 1 / T(T(T(rho*m)*s.W)*s.W), Gamma: s.Cp / s.Cv,
 		KappaIsentropic: T(T(T(rho*m)*s.W)*s.W) / s.P,
 	}
 	for _, v := range result.ToArray() {
