@@ -35,13 +35,14 @@ use crate::error::{Error, check_finite, check_positive, check_rule};
 use crate::float::Float;
 use crate::fluid::AncillaryTerm;
 
-// Checks in the module-doc order, then `s = sum n powf(theta, term.t)`.
+// Checks in module-doc order, then sums powers or their theta derivatives.
 fn sum_of_powers<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
     x_crit: T,
     x_name: &'static str,
     t: T,
+    derivative: bool,
 ) -> Result<T, Error> {
     for term in terms {
         check_finite("n", term.n)?;
@@ -57,7 +58,11 @@ fn sum_of_powers<T: Float>(
     let theta = (t_crit - t) / t_crit;
     let mut s = T::ZERO;
     for term in terms {
-        s = s + term.n * theta.powf(term.t);
+        s = s + if derivative {
+            term.n * term.t * theta.powf(term.t - T::ONE)
+        } else {
+            term.n * theta.powf(term.t)
+        };
     }
     Ok(s)
 }
@@ -115,7 +120,7 @@ pub fn ancillary_pressure<T: Float>(
     p_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t)?;
+    let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t, false)?;
     finite_value(p_crit * (t_crit / t * s).exp())
 }
 
@@ -160,7 +165,7 @@ pub fn ancillary_liquid_density<T: Float>(
     rho_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
+    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t, false)?;
     finite_value(rho_crit * (T::ONE + s))
 }
 
@@ -207,19 +212,10 @@ pub fn ancillary_vapor_density<T: Float>(
     rho_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
+    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t, false)?;
     finite_value(rho_crit * s.exp())
 }
 
-// Derivative with respect to theta; validation is performed by sum_of_powers first.
-fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
-    let theta = (t_crit - t) / t_crit;
-    let mut s1 = T::ZERO;
-    for term in terms {
-        s1 = s1 + term.n * term.t * theta.powf(term.t - T::ONE);
-    }
-    s1
-}
 /// Surface tension in N/m from a caller-supplied sum of powers.
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
@@ -234,7 +230,7 @@ fn power_slope<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> T {
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
 pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
-    finite_value(sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?)
+    finite_value(sum_of_powers(terms, t_crit, T::ONE, "t_crit", t, false)?)
 }
 /// Temperature slope of surface tension in N/(m K).
 /// # Usage
@@ -254,8 +250,8 @@ pub fn surface_tension_dt<T: Float>(
     t_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    sum_of_powers(terms, t_crit, T::ONE, "t_crit", t)?;
-    finite_value(-power_slope(terms, t_crit, t) / t_crit)
+    let s1 = sum_of_powers(terms, t_crit, T::ONE, "t_crit", t, true)?;
+    finite_value(-s1 / t_crit)
 }
 /// Temperature slope of the ancillary pressure in Pa/K.
 /// # Usage
@@ -276,9 +272,10 @@ pub fn ancillary_pressure_dt<T: Float>(
     p_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t)?;
+    let s = sum_of_powers(terms, t_crit, p_crit, "p_crit", t, false)?;
     let p = ancillary_pressure(terms, t_crit, p_crit, t)?;
-    finite_value(p * (t_crit / t) * (-power_slope(terms, t_crit, t) / t_crit - s / t))
+    let s1 = sum_of_powers(terms, t_crit, p_crit, "p_crit", t, true)?;
+    finite_value(p * (t_crit / t) * (-s1 / t_crit - s / t))
 }
 /// Temperature slope of ancillary liquid density in mol/(m^3 K).
 /// # Usage
@@ -299,8 +296,8 @@ pub fn ancillary_liquid_density_dt<T: Float>(
     rho_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
-    finite_value(-rho_crit * power_slope(terms, t_crit, t) / t_crit)
+    let s1 = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t, true)?;
+    finite_value(-rho_crit * s1 / t_crit)
 }
 /// Temperature slope of ancillary vapor density in mol/(m^3 K).
 /// # Usage
@@ -321,8 +318,9 @@ pub fn ancillary_vapor_density_dt<T: Float>(
     rho_crit: T,
     t: T,
 ) -> Result<T, Error> {
-    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t)?;
-    finite_value(-rho_crit * s.exp() * power_slope(terms, t_crit, t) / t_crit)
+    let s = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t, false)?;
+    let s1 = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t, true)?;
+    finite_value(-rho_crit * s.exp() * s1 / t_crit)
 }
 #[cfg(test)]
 mod tests {
@@ -339,7 +337,7 @@ mod tests {
             },
             AncillaryTerm { n: -0.4, t: 2.5 },
         ];
-        let s = sum_of_powers(&terms, 4.0, 2.0, "p_crit", 4.0).unwrap();
+        let s = sum_of_powers(&terms, 4.0, 2.0, "p_crit", 4.0, false).unwrap();
         assert_eq!(s.to_bits(), 0.0_f64.to_bits());
     }
 }

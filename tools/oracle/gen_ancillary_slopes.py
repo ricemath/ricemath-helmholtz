@@ -1,14 +1,14 @@
 """Generate ancillary slopes with independent O, S, X and numpy tolerance routes."""
 
 import argparse
-import math
 import importlib
+import math
+import platform
 import sys
 from collections.abc import Callable
-from typing import Any
-import platform
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 

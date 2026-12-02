@@ -25,6 +25,6 @@ validation:
     what: "Independent loop for surface tension and central differences for slopes; oracle_and_route_x_f64_and_f32"
     test: tests/ancillary_slopes.rs
   - route: P
-    what: "central_differences_and_critical_limits: four central differences, critical zero, one-term slope"
+    what: "oracle_and_route_x_f64_and_f32: four central differences, critical zero, one-term slope"
     test: tests/ancillary_slopes.rs
 types: [f32, f64]
