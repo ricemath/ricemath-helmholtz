@@ -7,17 +7,13 @@ Route X: scipy fsolve saturation at T +- h and central differences (rho slopes, 
 from __future__ import annotations
 
 import argparse
-import importlib.util
+import importlib
 import pathlib
 import sys
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from types import ModuleType
-
-import mpmath as mp
-import numpy as np
-import scipy
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -26,18 +22,8 @@ COLUMNS = "function\tfluid\tt_ratio\tt\trho_l0\trho_v0\tout\terror\to\tscale\tk\
 K = 256
 
 
-def load(name: str) -> ModuleType:
-    """Load an oracle module from this directory."""
-    if str(HERE) not in sys.path:
-        sys.path.insert(0, str(HERE))
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        raise RuntimeError(name)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-
+sys.path.insert(0, str(HERE))
+load = importlib.import_module("gen_state_derived").load  # reuse the shared oracle loader
 
 F = load("formulas")
 X = load("routex")
@@ -48,21 +34,17 @@ def fmt(value: object) -> str:
     return f"{float(value):.17g}"  # type: ignore[arg-type]
 
 
-def branch(fl: dict, t: mp.mpf, rho: mp.mpf, d: mp.mpf) -> tuple:
-    """Return the slopes (drho/dT, dh/dT, c_sat) of one saturated branch."""
-    st = F.state_o(fl, t, rho)
-    drho = (d - st[11]) / st[10]
-    dh = st[7] + st[11] / rho + (st[10] / rho - t * st[11] / (rho * rho)) * drho
-    c_sat = st[7] - t * st[11] / (rho * rho) * drho
-    return drho, dh, c_sat
-
-
 def slopes_o(fl: dict, t: mp.mpf, rl: mp.mpf, rv: mp.mpf) -> tuple:
-    """Return the six outputs at the saturated densities."""
-    liquid, vapor = F.state_o(fl, t, rl), F.state_o(fl, t, rv)
-    d = (vapor[3] - liquid[3]) / (t * (1 / rv - 1 / rl))
-    bl, bv = branch(fl, t, rl, d), branch(fl, t, rv, d)
-    return (bl[0], bv[0], bl[1], bv[1], bl[2], bv[2])
+    """Return the six outputs (drho/dT, dh/dT, c_sat; liquid then vapor) at the saturated densities."""
+    sts = [F.state_o(fl, t, rho) for rho in (rl, rv)]
+    d = (sts[1][3] - sts[0][3]) / (t * (1 / rv - 1 / rl))
+    out = [[], [], []]
+    for st, rho in zip(sts, (rl, rv), strict=True):
+        drho = (d - st[11]) / st[10]
+        out[0].append(drho)
+        out[1].append(st[7] + st[11] / rho + (st[10] / rho - t * st[11] / (rho * rho)) * drho)
+        out[2].append(st[7] - t * st[11] / (rho * rho) * drho)
+    return (out[0][0], out[0][1], out[1][0], out[1][1], out[2][0], out[2][1])
 
 
 def route_s(fl: dict, t: mp.mpf, props: tuple) -> None:
@@ -82,14 +64,6 @@ def route_s(fl: dict, t: mp.mpf, props: tuple) -> None:
             if abs(got - want) > mp.mpf("1e-8") * max(1, abs(want)):
                 message = f"route S mismatch: formula {got} diff {want}"
                 raise RuntimeError(message)
-
-
-def route_x(fl: dict, t: float, rl0: float, rv0: float) -> tuple:
-    """Central differences of the scipy fsolve saturation densities."""
-    step = 1e-5 * t
-    hi = X.saturation_t(fl, t + step, rl0, rv0)
-    lo = X.saturation_t(fl, t - step, rl0, rv0)
-    return (hi[1] - lo[1]) / (2 * step), (hi[2] - lo[2]) / (2 * step)
 
 
 def main() -> None:
@@ -123,7 +97,10 @@ def main() -> None:
                     max(1.0, abs(x) + abs(y - x) / tiny) for x, y in zip(props, moved, strict=True)
                 )
             route_s(fl, t, props)
-            x_rho = route_x(fl, float(t), float(rl0), float(rv0))
+            step = 1e-5 * float(t)
+            hi = X.saturation_t(fl, float(t) + step, float(rl0), float(rv0))
+            lo = X.saturation_t(fl, float(t) - step, float(rl0), float(rv0))
+            x_rho = ((hi[1] - lo[1]) / (2 * step), (hi[2] - lo[2]) / (2 * step))
             for out, (value, scale) in enumerate(zip(props, scales, strict=True)):
                 x = fmt(x_rho[out]) if out < 2 else "-"
                 prefix = (
