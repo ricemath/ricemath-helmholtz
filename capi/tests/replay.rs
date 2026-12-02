@@ -437,13 +437,14 @@ mod tests {
             terms: impl Fn(&mut Self) -> &mut Terms<C, R>,
             edits: &[fn(&mut Self)],
         ) -> Vec<Self> {
-            let mut base = self.clone();
+            let mut base = Self::new("state", 2.0);
             let (c, r) = terms(&mut base);
             let (Some(&c), Some(&r)) = (c.first(), r.first()) else {
                 return vec![];
             };
             let mut result: Vec<_> = edits
                 .iter()
+                .filter(|_| !terms(&mut self.clone()).0.is_empty())
                 .map(|edit| {
                     let mut d = self.clone();
                     edit(&mut d);
@@ -529,7 +530,7 @@ mod tests {
             let rows = table(include_str!($file));
             $(for fluid in [1.0, 2.0] {
                 let function = stringify!($core);
-                let row = rows.iter().find(|r| r["function"] == function && r["error"] == "-").unwrap();
+                let row = rows.iter().find(|r| r["function"] == function && r["error"] == "-" && (input_checks!(@pointers $($shape)*).0 != "fluid" || number(r["a1"]) == fluid)).unwrap();
                 let mut a: Vec<$t> = (1..=7).map(|i| format!("a{i}")).map(|k| row[k.as_str()]).filter(|v| *v != "-").map(number).map(<$t>::from_f64).collect();
                 let base = Data::<$t>::new("state", fluid);
                 let error = "*";
