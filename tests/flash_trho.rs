@@ -109,6 +109,15 @@ fn validation_order() {
         assert_eq!(name(flash_trho(&f, f.t_crit, 1.0, 2.0, bad)), "rho_v0");
     }
     assert_eq!(name(flash_trho(&f, f.t_crit, 1.0, 2.0, 2.0)), "rho_v0");
+    let t = 0.7 * f.t_crit;
+    let (rl, rv) = (f.rho_crit, f.rho_crit * (1.0 - f64::EPSILON));
+    let error = saturation_t(&f, t, rl, rv).unwrap_err();
+    assert!(matches!(error, Error::NoConvergence { .. }));
+    assert_eq!(flash_trho(&f, t, 1.0, rl, rv), Err(error));
+    assert!(matches!(
+        flash_trho(&f, f.t_crit, f64::MAX, 2.0, 1.0),
+        Err(Error::NoValue { .. })
+    ));
     f.t_red = 0.0;
     assert_eq!(name(flash_trho(&f, 0.0, 0.0, 0.0, 0.0)), "t_red");
 }
@@ -144,8 +153,12 @@ fn replay<T: Float>(text: &str) {
         }
         values += 1;
     }
-    assert!(values >= 100 && xs >= 100);
-    assert_eq!(errors, 42);
+    let count = if T::EPSILON.to_f64() < 1e-10 {
+        156
+    } else {
+        129
+    };
+    assert_eq!((values, errors, xs), (count, 42, count));
 }
 
 /// Given O/S/X rows, when flashed in both types, then every retained value and error passes.
