@@ -4,3 +4,5 @@ Will temporarily swap expected and found to prove the smoke test rejects the wro
 Will run the declared gate and record its result and the final check count here for the launcher commit.
 Added 51-line check_detail covering layout, both alpha0 precisions, length details, null pointers, and byte clearing; next build and run focused smoke checks.
 Focused C99 smoke passed: 181 checks (33 new). Temporary swapped expected/found check failed with exit 1 and exactly two diagnostics; tracked source retains correct checks. Starting full gate.
+First gate stopped at clang-tidy: raw struct memcmp triggers suspicious-memory-comparison for floating members. Added explicit unsigned-char pointer casts to express the required byte comparison; rerunning gate.
+Second gate passed C lint v1, including ASan/UBSan, clang-tidy, and cppcheck; Rust suite now running. Base diff confirms 52 added C lines and no changed existing checks; only other file is the required worker note.

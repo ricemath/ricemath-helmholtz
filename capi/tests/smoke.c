@@ -132,7 +132,7 @@ static void check_detail(void) {
     CHECK(rm_helmholtz_alpha0(&ideal, 0.0, 1.0, &out, NULL) == 513);
     CHECK(rm_helmholtz_alpha0(&ideal, 1.0, 1.0, &out, &d) == 0);
     memset(&zero, 0, sizeof(zero));
-    CHECK(memcmp(&d, &zero, sizeof(d)) == 0);
+    CHECK(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0);
 }
 int main(void) {
     const char *const names[] = {"ok","invalid_input","no_value","no_convergence","null_pointer","panic","unknown_error"};
