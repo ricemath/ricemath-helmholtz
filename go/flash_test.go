@@ -49,17 +49,12 @@ func portOutput[T Float](name string, a []T) (T, error) {
 
 func portReplays[T Float](t *testing.T) {
 	for n, file := range map[string]string{"virial_b": "", "virial_c": "", "boyle_temperature": "", "virial_b_dt": "virial_dt", "joule_thomson_zero_density": "virial_dt", "joule_thomson_inversion_zero_density": "virial_dt", "flash_pt": "", "flash_ph": "flash_ph", "flash_ps": "flash_ph", "flash_tq": "flash_quality", "flash_pq": "flash_quality", "flash_trho": "flash_trho"} {
-		runReplay[T](t, file, n, func(a []T) (T, error) { return portOutput(n, a) })
+		path := "../tests/fixtures/" + fileOf[T]()
+		if file != "" {
+			path = "../tests/data/" + file + map[bool]string{true: "_f32.tsv", false: ".tsv"}[is32[T]()]
+		}
+		t.Logf("%s %s: %+v", path, n, replayFile[T](t, path, n, func(a []T) (T, error) { return portOutput(n, a) }))
 	}
-}
-
-func runReplay[T Float](t *testing.T, file, name string, fn func([]T) (T, error)) {
-	path := "../tests/fixtures/" + fileOf[T]()
-	if file != "" {
-		path = "../tests/data/" + file + map[bool]string{true: "_f32.tsv", false: ".tsv"}[is32[T]()]
-	}
-	report := replayFile[T](t, path, name, fn)
-	t.Logf("%s %s: %+v", path, name, report)
 }
 
 // Given generated references, when all twelve ports run, then O/X/P bounds and named errors hold.
