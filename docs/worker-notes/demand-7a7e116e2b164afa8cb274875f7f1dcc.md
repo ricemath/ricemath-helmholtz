@@ -8,3 +8,4 @@ Added the native emitter, Node type/replay checks, and conditional gate step. Ru
 Native emitter completed all tables. Focused Clippy found core/std imports, duplicate match arms, and dispatcher complexity; corrected these without lint exceptions.
 Full replay passed: 12,056 fixture rows, 5.082 seconds; types check passed: 3 exports, 38 members. Removed surfaceTension from Functions: check failed (exit 1), then restored. Full gate running.
 Updated native emitter completes in 33.092 seconds including rebuild, below the one-minute test limit. Gate has passed fixture/spec/docs/fmt/Clippy and lint checks so far.
+Negative wasm-only power_terms argument swap: replay failed (exit 1); original source restored before replay. Built the negative module in a separate target directory.
