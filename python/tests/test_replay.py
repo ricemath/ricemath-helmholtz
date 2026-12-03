@@ -195,13 +195,8 @@ def flatten(value: object) -> list:
 
 def compare_call(row: Row) -> str | None:
     """Replay one call; return a diagnostic on any status, bit or field difference."""
-    name, _, _, positions = FUNCTIONS[row.number]
+    name, *_ = FUNCTIONS[row.number]
     function = getattr(helm, name + ("_f32" if row.precision == "24" else ""))
-    # The C ABI includes lengths and puts term arrays first. Translate the reference
-    # position into that ABI; preserve the low-byte error kind and core field name.
-    expected_status = row.status
-    if row.status >= 256:
-        expected_status = (row.status & 255) + 256 * (positions[(row.status >> 8) - 1] + 1)
     got, status, field = "-", 0, "-"
     try:
         result = function(*arguments(row.number, decode(row.args)))
@@ -214,7 +209,7 @@ def compare_call(row: Row) -> str | None:
         got = ",".join(struct.pack(">d", value).hex() for value in flatten(result))
     except helm.HelmholtzError as error:
         status, field = error.status, error.name or "-"
-    expected = (row.results, expected_status, row.field)
+    expected = (row.results, row.status, row.field)
     actual = (got, status, field)
     if actual != expected:
         return f"{row.label} {row.precision}/{name}: got {actual}; expected {expected}"
