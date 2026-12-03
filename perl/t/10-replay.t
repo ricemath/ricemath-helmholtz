@@ -5,7 +5,8 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Replay ();
+use Replay     ();
+use File::Temp qw(tempfile);
 
 croak 'RICEMATH_HELMHOLTZ_RESULTS must name the Rust fixture result stream'
     if !$ENV{RICEMATH_HELMHOLTZ_RESULTS};
@@ -28,6 +29,39 @@ for my $precision ( 53, 24 ) {
     for my $number ( 0 .. Replay::function_count() - 1 ) {
         ok( $seen{"$precision/$number"}, "$precision/$number has a fixture line" );
     }
+}
+
+# Given an unset variable, when this test is invoked, then it fails naming the variable.
+{
+    local $ENV{RICEMATH_HELMHOLTZ_RESULTS};
+    my $error = dies {
+        my $loaded = do "$Bin/10-replay.t";
+        croak $@ if !defined $loaded;
+    };
+    like( $error, qr/RICEMATH_HELMHOLTZ_RESULTS/xms, 'unset stream variable is fatal and named' );
+}
+
+# Given a malformed stream, when read, then missing, repeated or incorrect END is rejected.
+for my $case (
+    [ q{},              'END is missing' ],
+    [ "END 1\n",        'R count differs from END' ],
+    [ "END 0\nEND 0\n", 'row after END' ],
+    [ "END 0\nR\n",     'row after END' ],
+    [ "R\n",            'invalid R line' ],
+    )
+{
+    my ( $fh, $path ) = tempfile( UNLINK => 1 );
+    print {$fh} $case->[0] or croak $!;
+    close $fh              or croak $!;
+    my $error = dies { Replay::read_rows($path); };
+    like( $error, qr/\Q$case->[1]\E/xms, $case->[1] );
+}
+
+# Given a real row, when its reference bits, code or field change, then replay detects it.
+for my $index ( 5, 6, 7 ) {
+    my @changed = @{ $rows->[0] };
+    $changed[$index] = $index == 5 ? '-' : $index == 6 ? 3 : 'changed';
+    ok( defined Replay::compare_call( \@changed ), "detect changed column $index" );
 }
 done_testing;
 1;
