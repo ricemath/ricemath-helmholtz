@@ -295,9 +295,9 @@ One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R)
 
 | Benchmark | ns/op |
 |---|---:|
-| FlashPtGo | 75549 |
-| FlashPtCgo | 99413 |
-| AncillaryPressureGo | 8270 |
-| AncillaryPressureCgo | 44236 |
+| FlashPtGo | 56215 |
+| FlashPtCgo | 96960 |
+| AncillaryPressureGo | 7667 |
+| AncillaryPressureCgo | 38343 |
 
 Single-iteration measurements include the shared reflection harness, call and marshaling overhead; they do not establish steady-state performance.
