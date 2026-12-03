@@ -56,7 +56,7 @@ hashrefs with fields from the C header. Ideal, residual and fluid inputs are
 hashrefs; nested terms are arrayrefs (empty arrays are allowed). A fluid embeds
 C<ideal> and C<residual> hashrefs. Every field of the C input is required except
 array lengths, which are calculated. Results are scalars or hashrefs with C
-result field names. Each function also has an C<_f32> twin with the same arguments.
+result field names. Each function also has a C<_f32> twin with the same arguments.
 Only requested names are exported. The C library is loaded on the first call.
 
 =head1 FUNCTIONS
@@ -103,7 +103,8 @@ C<saturation_p> / C<saturation_p_f32>: C<fluid, p, t0, rho_l0, vapor_start>.
 
 C<ancillary_temperature> / C<ancillary_temperature_f32>: C<terms, t_crit, p_crit, t_min, p>.
 
-=head2 saturation_p_from_ancillary, saturation_p_from_ancillary_f32
+C<saturation_p_from_ancillary> / C<saturation_p_from_ancillary_f32>:
+C<fluid, pressure, liquid, vapor, t_min, p>.
 
 =head1 ERRORS
 

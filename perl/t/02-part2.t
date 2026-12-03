@@ -157,12 +157,12 @@ SKIP: {
 
             my $valid = check_result( [ $name, $label, $k, $precision, $status, $field, $output ],
                 $exception, $result );
-            if   ($valid) { $seen{$name}++; }
-            else          { $errors{$name}++; }
+            if ($valid) { $seen{$name}{$input} = 1; }
+            else        { $errors{$name}++; }
         }
         for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
-            ok( ( $seen{$name} // 0 ) >= 2, "$name has two valid inputs" );
-            ok( $errors{$name},             "$name has error coverage" );
+            ok( scalar( keys %{ $seen{$name} // {} } ) >= 2, "$name has two valid inputs" );
+            ok( $errors{$name},                              "$name has error coverage" );
         }
         my $error = dies {
             Math::RiceMath::Helmholtz::power_terms(
