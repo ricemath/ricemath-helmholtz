@@ -861,6 +861,8 @@ mod tests {
         v.iter().map(|x| x.to_bits()).collect()
     }
     /// One valid call per function: the list, and the same call of the core made directly.
+    #[expect(clippy::too_many_lines, reason = "one table of the 37 calls")]
+    #[expect(clippy::unit_arg, reason = "each row passes the writer result to Ok")]
     fn cases<T: Float>(check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
         let x = T::from_f64;
         let power = [
