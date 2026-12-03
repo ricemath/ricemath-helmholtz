@@ -16,3 +16,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rerun
 The second gate run passes lint and Rust tests again using the temporary cache setting; the earlier failure was isolated to cache permissions.
 Second-run Rust and no_std tests remain green; continuing through cached platform and binding checks without code changes.
 Writable-cache rerun passed staticcheck and golangci-lint with zero issues; Go race tests are running now.
+The gate remains in existing Go race tests without a failure; the completed Perl suite already passes below the one-minute limit.
