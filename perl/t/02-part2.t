@@ -104,37 +104,37 @@ sub arguments {
 }
 
 sub check_result {
-    my ($name, $label, $k, $precision, $status, $field, $output, $exception, $result) = @_;
-        if ($status) {
-                my @classes
-                    = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-                isa_ok( $exception,
-                    [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $label );
-                is( $exception->kind,  $status % 256, "$name kind" );
-                is( $exception->field, $field,        "$name field" ) if $field ne '-';
-                ok( length $exception->reason, "$name reason" );
-                return 0;
-            }
-            else {
-                is( $exception, undef, "$name success" );
-                bail_out("binding failed: $exception") if $exception;
-                my @values
-                    = ref $result
-                    ? map { $result->{$_} }
-                    split( /\s+/xms,
-                           $k == 23 ? 'rho_v rho_l'              : $k == 12
-                        || $k == 25 ? 't rho_l rho_v iterations' : 'a a_d a_t a_dd a_dt a_tt' )
-                    : ($result);
-                my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
-                my $format   = $precision == 24 ? 'f*' : 'd*';
-                is( unpack( 'H*', pack( $format, @values ) ),
-                    unpack( 'H*', pack( $format, @expected ) ),
-                    "$name Rust bits"
-                );
-                return 1;
-            }
-        }
+    my ( $row, $exception, $result ) = @_;
+    my ( $name, $label, $k, $precision, $status, $field, $output ) = @{$row};
+    if ($status) {
+        my @classes = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+        isa_ok( $exception,
+            [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $label );
+        is( $exception->kind,  $status % 256, "$name kind" );
+        is( $exception->field, $field,        "$name field" ) if $field ne '-';
+        ok( length $exception->reason, "$name reason" );
+        return 0;
+    }
+    else {
+        is( $exception, undef, "$name success" );
+        bail_out("binding failed: $exception") if $exception;
+        my @values
+            = ref $result
+            ? map { $result->{$_} }
+            split( /\s+/xms,
+                   $k == 23 ? 'rho_v rho_l'              : $k == 12
+                || $k == 25 ? 't rho_l rho_v iterations' : 'a a_d a_t a_dd a_dt a_tt' )
+            : ($result);
+        my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
+        my $format   = $precision == 24 ? 'f*' : 'd*';
+        is( unpack( 'H*', pack( $format, @values ) ),
+            unpack( 'H*', pack( $format, @expected ) ),
+            "$name Rust bits"
+        );
+        return 1;
+    }
 }
+
 sub replay {
     my ($stream) = @_;
 SKIP: {
@@ -155,8 +155,11 @@ SKIP: {
             my $result;
             my $exception = dies { $result = $sub->( arguments( $k, \@a ) ); };
 
-            my $valid = check_result($name, $label, $k, $precision, $status, $field, $output, $exception, $result);
-        if ($valid) { $seen{$name}++; } else { $errors{$name}++; }
+            my $valid = check_result( [ $name, $label, $k, $precision, $status, $field, $output ],
+                $exception, $result );
+            if   ($valid) { $seen{$name}++; }
+            else          { $errors{$name}++; }
+        }
         for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
             ok( ( $seen{$name} // 0 ) >= 2, "$name has two valid inputs" );
             ok( $errors{$name},             "$name has error coverage" );
@@ -174,6 +177,6 @@ SKIP: {
     }
     return;
 }
-replay($ENV{RICEMATH_HELMHOLTZ_RESULTS});
+replay( $ENV{RICEMATH_HELMHOLTZ_RESULTS} );
 done_testing;
 1;
