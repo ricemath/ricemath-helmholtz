@@ -19,11 +19,20 @@ my %layouts    = (
     residual    => 'power:power[] gauss:gauss[] nonanalytic:nonanalytic[]',
     fluid       =>
         't_red rho_red r molar_mass t_crit p_crit rho_crit rho_max ideal:ideal residual:residual',
-    derivs     => 'a a_d a_t a_dd a_dt a_tt',
-    spinodal   => 'rho_v rho_l',
-    saturation => 't rho_l rho_v iterations:uint32',
-    scalar     => 'value',
-    detail     =>
+    derivs            => 'a a_d a_t a_dd a_dt a_tt',
+    spinodal          => 'rho_v rho_l',
+    saturation        => 't rho_l rho_v iterations:uint32',
+    state             => 'p z u h s a g cv cp w dp_drho dp_dt ln_phi',
+    state_derived     => 'kappa_t alpha_p mu_jt kappa_s gamma kappa_isentropic',
+    saturation_t      => 'p rho_l rho_v iterations:uint32',
+    vaporization      => 'sat:saturation_t dh ds dp_dt',
+    saturation_slopes => 'vap:vaporization drho_l_dt drho_v_dt dh_l_dt dh_v_dt c_sat_l c_sat_v',
+    flash             => 'phase:sint32 rho state:state',
+    px_flash          => 't rho quality',
+    quality_flash     => 't p rho_l rho_v rho u h s',
+    density_flash     => 'phase:sint32 quality state:state flash:quality_flash',
+    scalar            => 'value',
+    detail            =>
         'code:sint32 set:uint32 expected:uint64 found:uint64 index:uint64 expected_value:double found_value:double field:string(32) reason:string(128)',
 );
 
