@@ -444,33 +444,10 @@ convert_value!(slopes_of; SaturationSlopes; RmHelmholtzSaturationSlopesValues; v
 convert_value!(px_of; PxFlash; RmHelmholtzPxFlash; v; t: v.t, rho: v.rho, quality: v.quality.unwrap_or(T::from_f64(f64::NAN)));
 fn density_flash_of<T: Float>(v: DensityFlash<T>) -> Result<RmHelmholtzDensityFlash<T>, Fault> {
     macro_rules! zero {
-        ($name:ident { $($field:ident),* }) => { $name { $($field: T::ZERO,)* } };
+        ($name:ident; $($field:ident),*) => { $name { $($field: T::ZERO,)* } };
     }
-    let state = zero!(RmHelmholtzState {
-        p,
-        z,
-        u,
-        h,
-        s,
-        a,
-        g,
-        cv,
-        cp,
-        w,
-        dp_drho,
-        dp_dt,
-        ln_phi
-    });
-    let flash = zero!(RmHelmholtzQualityFlash {
-        t,
-        p,
-        rho_l,
-        rho_v,
-        rho,
-        u,
-        h,
-        s
-    });
+    let state = zero!(RmHelmholtzState; p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi);
+    let flash = zero!(RmHelmholtzQualityFlash; t, p, rho_l, rho_v, rho, u, h, s);
     match v {
         DensityFlash::Single(v) => Ok(RmHelmholtzDensityFlash {
             phase: 0,

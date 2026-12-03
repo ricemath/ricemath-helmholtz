@@ -8,3 +8,4 @@ Added eleven missing C exports per precision and recursive immutable result conv
 Python replay suite passed (220 tests); added C smoke calls, documented the new result layouts, and updated only fixed export/name assertions in existing tests. Running the complete gate next.
 Full gate started; reduced duplicate dispatch and initialization code to keep the change within the requested size while retaining explicit C layouts and tests.
 C lint caught typedef/function name collisions; renamed the new result structs with Values suffixes and regenerated the header. Wrapper selection now derives directly from fallible prototypes, removing duplicate name lists.
+Expanded reference selection to cover single- and two-phase density results and present/absent flash quality. Rust tests and doctests passed in the gate; final formatting and lint checks remain green.
