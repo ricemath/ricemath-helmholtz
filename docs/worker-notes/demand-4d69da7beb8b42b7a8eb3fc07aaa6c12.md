@@ -17,3 +17,4 @@ The full gate continues with writable cache and temporary directories on the che
 The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
 The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
 The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
+Finished: the unchanged full gate exited 0 with GATE GREEN using TMPDIR=target/tmp and XDG_CACHE_HOME=target/cache. All 232 Python tests passed in 1.60 seconds; Pyright, Ruff check/format, and Refurb checks passed for the changed Python code. Reported post-check findings are fixed.
