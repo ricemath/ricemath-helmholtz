@@ -178,13 +178,16 @@ SKIP: {
         # Given independent calls, when another call fails, then saved detail stays intact.
         my $later = dies { Math::RiceMath::Helmholtz::surface_tension( [], 400, -1 ); };
         isa_ok( $later, ['Math::RiceMath::Helmholtz::Error::InvalidInput'] );
-        is( [ $error->field, $error->reason,   $error->expected, $error->found ],
-            [ 'terms',       'too many terms', 64,               65 ],
+        is( [ $error->field, $error->reason,                     $error->expected, $error->found ],
+            [ 'terms',       'the array has more than 64 terms', 64,               65 ],
             'saved error owns its detail'
         );
-        is( [ $later->expected, $later->found ], [ undef, undef ],     'no stale numeric detail' );
-        is( $later->kind_name,                   'invalid_input',      'stable C kind name' );
-        is( "$later", 'invalid_input: t: must be finite and positive', 'error message' );
+        is( [ $later->expected, $later->found ], [ undef, undef ], 'no stale numeric detail' );
+        is( $later->kind_name,                   'invalid_input',  'stable C kind name' );
+        is( "$later",
+            'invalid_input: t: must be finite, greater than 0 and at most t_crit',
+            'error message'
+        );
     }
     return;
 }
