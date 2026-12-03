@@ -1,11 +1,253 @@
 """Replay every native fixture row through the public Python package."""
 
+import os
+import re
+import struct
+from dataclasses import astuple, dataclass, is_dataclass
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+import ricemath_helmholtz as helm
+from ricemath_helmholtz._native import LAYOUTS
+
+# Number: public name, input layout, integer scalar positions, C positions in wire order.
+FUNCTIONS = {
+    0: ("alpha0", "ideal", (), (0, 1, 2)),
+    1: ("alphar", "residual", (), (0, 1, 2)),
+    2: ("power_terms", "power_term", (), (2, 3, 0)),
+    3: ("gauss_terms", "gauss_term", (), (2, 3, 0)),
+    4: ("nonanalytic_terms", "nonanalytic_term", (), (2, 3, 0)),
+    5: ("ancillary_pressure", "ancillary_term", (), (2, 3, 4, 0)),
+    6: ("ancillary_liquid_density", "ancillary_term", (), (2, 3, 4, 0)),
+    7: ("ancillary_vapor_density", "ancillary_term", (), (2, 3, 4, 0)),
+    8: ("state", "fluid", (), (0, 1, 2)),
+    9: ("density_pt", "fluid", (3,), (0, 1, 2, 3)),
+    10: ("flash_pt", "fluid", (), (0, 1, 2)),
+    11: ("saturation_t", "fluid", (), (0, 1, 2, 3)),
+    12: ("saturation_p", "fluid", (), (0, 1, 2, 3, 4)),
+    13: ("virial_b", "fluid", (), (0, 1)),
+    14: ("virial_c", "fluid", (), (0, 1)),
+    15: ("boyle_temperature", "fluid", (), (0, 1, 2)),
+    16: ("surface_tension", "ancillary_term", (), (2, 3, 0)),
+    17: ("surface_tension_dt", "ancillary_term", (), (2, 3, 0)),
+    18: ("ancillary_pressure_dt", "ancillary_term", (), (2, 3, 4, 0)),
+    19: ("ancillary_liquid_density_dt", "ancillary_term", (), (2, 3, 4, 0)),
+    20: ("ancillary_vapor_density_dt", "ancillary_term", (), (2, 3, 4, 0)),
+    21: ("sinh_cosh_terms", "hyperbolic", (), (4, 0, 2)),
+    22: ("double_exp_terms", "double_exp_term", (), (2, 3, 0)),
+    23: ("spinodal_densities", "fluid", (), (0, 1)),
+    24: ("ancillary_temperature", "ancillary_term", (), (2, 3, 4, 5, 0)),
+    25: ("saturation_p_from_ancillary", "automatic", (), (0, 7, 8, 1, 3, 5)),
+    26: ("state_derived", "fluid", (), (0, 1, 2)),
+    27: ("vaporization", "fluid", (), (0, 1, 2, 3)),
+    28: ("saturation_slopes", "fluid", (), (0, 1, 2, 3)),
+    29: ("flash_ph", "fluid", (), (0, 1, 2, 3, 4)),
+    30: ("flash_ps", "fluid", (), (0, 1, 2, 3, 4)),
+    31: ("flash_tq", "fluid", (), (0, 1, 2, 3, 4)),
+    32: ("flash_pq", "fluid", (), (0, 1, 2, 3, 4, 5)),
+    33: ("flash_trho", "fluid", (), (0, 1, 2, 3, 4)),
+    34: ("virial_b_dt", "fluid", (), (0, 1)),
+    35: ("joule_thomson_zero_density", "fluid", (), (0, 1)),
+    36: ("joule_thomson_inversion_zero_density", "fluid", (), (0, 1, 2)),
+}
+FIELDS = {
+    name: tuple(entry.split(":")[0] for entry in fields)
+    for name, *fields in LAYOUTS
+    if not name.endswith("_f32")
+}
+INTEGER_FIELDS = {"d", "l", "ld", "lt"}
+
+
+def decode(text: str) -> list[float]:
+    """Decode the stream's f64 hex, including exactly promoted f32 outputs."""
+    if text == "-":
+        return []
+    words = text.split(",")
+    assert all(re.fullmatch("[0-9a-f]{16}", word) for word in words), text
+    return [struct.unpack(">d", bytes.fromhex(word))[0] for word in words]
+
+
+@dataclass(frozen=True)
+class Row:
+    """One reference call, suitable for sequential or threaded replay."""
+
+    precision: str
+    number: int
+    label: str
+    args: str
+    results: str
+    status: int
+    field: str
+
+
+def decode_line(line: str) -> Row:
+    """Validate and decode one R line without calling the package."""
+    tag, precision, number, label, args, results, status, field = line.split("\t")
+    assert tag == "R", line
+    assert precision in ("53", "24"), line
+    decode(args)
+    decode(results)
+    return Row(precision, int(number), label, args, results, int(status), field)
+
+
+def read_rows() -> list[Row]:
+    """Read the required stream and verify its unique terminal count."""
+    source = os.environ.get("RICEMATH_HELMHOLTZ_RESULTS")
+    assert source, "RICEMATH_HELMHOLTZ_RESULTS must name the Rust fixture result stream"
+    rows, end = [], None
+    for line in Path(source).read_text().splitlines():
+        assert end is None, "row after END"
+        if line.startswith("END "):
+            assert re.fullmatch(r"END [0-9]+", line), line
+            end = int(line[4:])
+        else:
+            rows.append(decode_line(line))
+    assert end is not None, "END is missing"
+    assert len(rows) == end, "R count differs from END"
+    return rows
+
+
+class Reader:
+    """Translate flat input lists to caller-owned Python model mappings."""
+
+    def __init__(self, values: list[float]) -> None:
+        """Retain an iterator over this call's decoded arguments."""
+        self.values = iter(values)
+
+    def terms(self, kind: str, count: int) -> list[dict]:
+        """Read terms, preserving integer coefficients as Python integers."""
+        return [
+            {
+                field: int(value) if field in INTEGER_FIELDS else value
+                for field in FIELDS[kind]
+                for value in [next(self.values)]
+            }
+            for _ in range(count)
+        ]
+
+    def rest(self, kind: str) -> list[dict]:
+        """Read the remaining uncounted term sequence."""
+        values = list(self.values)
+        width = len(FIELDS[kind])
+        assert len(values) % width == 0
+        return Reader(values).terms(kind, len(values) // width)
+
+    def model(self, kind: str) -> dict:
+        """Read ideal, residual or complete fluid model data."""
+        if kind == "fluid":
+            constants = {field: next(self.values) for field in FIELDS[kind][:8]}
+            return constants | {"ideal": self.model("ideal"), "residual": self.model("residual")}
+        if kind == "ideal":
+            constants = {field: next(self.values) for field in ("a1", "a2", "c")}
+            groups = (("power", "ideal_power"), ("planck", "planck_einstein"))
+        else:
+            constants = {}
+            groups = (
+                ("power", "power_term"),
+                ("gauss", "gauss_term"),
+                ("nonanalytic", "nonanalytic_term"),
+            )
+        counts = [int(next(self.values)) for _ in groups]
+        return constants | {
+            field: self.terms(term, count)
+            for (field, term), count in zip(groups, counts, strict=True)
+        }
+
+
+def arguments(number: int, values: list[float]) -> list:
+    """Reorder a wire call into the named Python signature."""
+    _, layout, integers, positions = FUNCTIONS[number]
+    reader = Reader(values)
+    if layout == "automatic":
+        fluid = reader.model("fluid")
+        tm, pressure = next(reader.values), next(reader.values)
+        inputs = [
+            fluid,
+            reader.terms("ancillary_term", int(next(reader.values))),
+            reader.terms("ancillary_term", int(next(reader.values))),
+            reader.rest("ancillary_term"),
+            tm,
+            pressure,
+        ]
+    elif layout == "hyperbolic":
+        tau = next(reader.values)
+        sinh = reader.terms("planck_einstein", int(next(reader.values)))
+        inputs = [sinh, reader.rest("planck_einstein"), tau]
+    elif layout in ("fluid", "ideal", "residual"):
+        inputs = [reader.model(layout), *reader.values]
+    else:
+        scalars = [next(reader.values) for _ in positions[:-1]]
+        inputs = [reader.rest(layout), *scalars]
+    for position in integers:
+        inputs[position] = int(inputs[position])
+    return inputs
+
+
+def flatten(value: object) -> list:
+    """Flatten nested output records in the core's declared field order."""
+    if is_dataclass(value) and not isinstance(value, type):
+        value = astuple(value)
+    if isinstance(value, tuple):
+        return [item for member in value for item in flatten(member)]
+    return [value]
+
+
+def compare_call(row: Row) -> str | None:
+    """Replay one call; return a diagnostic on any status, bit or field difference."""
+    name, _, _, positions = FUNCTIONS[row.number]
+    function = getattr(helm, name + ("_f32" if row.precision == "24" else ""))
+    # The C ABI includes lengths and puts term arrays first. Translate the reference
+    # position into that ABI; preserve the low-byte error kind and core field name.
+    expected_status = row.status
+    if row.status >= 256:
+        expected_status = (row.status & 255) + 256 * (positions[(row.status >> 8) - 1] + 1)
+    got, status, field = "-", 0, "-"
+    try:
+        result = function(*arguments(row.number, decode(row.args)))
+        if name == "flash_trho":
+            result = (
+                (result.phase, result.state)
+                if result.phase == 0
+                else (result.phase, result.quality, result.flash)
+            )
+        got = ",".join(struct.pack(">d", value).hex() for value in flatten(result))
+    except helm.HelmholtzError as error:
+        status, field = error.status, error.name or "-"
+    expected = (row.results, expected_status, row.field)
+    actual = (got, status, field)
+    if actual != expected:
+        return f"{row.label} {row.precision}/{name}: got {actual}; expected {expected}"
+    return None
+
 
 def test_fixture_rows_replay() -> None:
     """Given the Rust stream, when replayed, then status, bits and fields agree."""
-    assert False, "fixture replay is not implemented"
+    differences, first = 0, []
+    rows = read_rows()
+    for row in rows:
+        difference = compare_call(row)
+        if difference is not None:
+            differences += 1
+            if len(first) < 10:
+                first.append(difference)
+    assert differences == 0, f"{differences} fixture differences:\n" + "\n".join(first)
+    print(f"Python replay: {len(rows)} fixture rows with equal bits")
 
 
 def test_every_function_covered() -> None:
     """Given the stream, then both precisions cover every function and END agrees."""
-    assert False, "fixture coverage is not implemented"
+    rows = read_rows()
+    seen = {(row.precision, row.number) for row in rows}
+    assert seen == {(precision, number) for precision in ("53", "24") for number in FUNCTIONS}
+    names = {name + suffix for name, *_ in FUNCTIONS.values() for suffix in ("", "_f32")}
+    assert names == set(helm.__all__)
+    assert all(callable(getattr(helm, name)) for name in names)
+
+
+def test_missing_results_fails() -> None:
+    """Given no results variable, when loaded, then fail and name the variable."""
+    with patch.dict(os.environ):
+        os.environ.pop("RICEMATH_HELMHOLTZ_RESULTS", None)
+        with pytest.raises(AssertionError, match="RICEMATH_HELMHOLTZ_RESULTS"):
+            read_rows()
