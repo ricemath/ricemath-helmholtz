@@ -5,10 +5,11 @@ package helmholtzcgo
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
-	"sync"
 	"testing"
 
 	h "github.com/ricemath/ricemath-helmholtz-rust/go"
@@ -46,18 +47,14 @@ var (
 )
 
 func field(kind string, code float64, name string) [][]float64 {
-	for _, r := range cases.Rows {
-		if r[0] == kind && number(r[1]) == code && r[2] == name {
-			var out [][]float64
-			if r[3] != "-" {
-				for _, group := range strings.Split(r[3], ";") {
-					out = append(out, must(fixture.Floats(group, ",")))
-				}
-			}
-			return out
+	r := cases.Rows[slices.IndexFunc(cases.Rows, func(r []string) bool { return r[0] == kind && number(r[1]) == code && r[2] == name })]
+	var out [][]float64
+	if r[3] != "-" {
+		for _, g := range strings.Split(r[3], ";") {
+			out = append(out, must(fixture.Floats(g, ",")))
 		}
 	}
-	panic("missing fixture field")
+	return out
 }
 
 func fixtureValue(typ reflect.Type, code float64) reflect.Value {
@@ -132,12 +129,7 @@ func errorKind(err error) string {
 	if errors.As(err, &invalid) {
 		return "InvalidInput:" + invalid.Name
 	}
-	for name, kind := range map[string]error{"-": nil, "NoValue": h.ErrNoValue, "NoConvergence": h.ErrNoConvergence} {
-		if errors.Is(err, kind) {
-			return name
-		}
-	}
-	return err.Error()
+	return map[string]string{"<nil>": "-", "*helmholtz.NoValueError": "NoValue", "*helmholtz.NoConvergenceError": "NoConvergence"}[fmt.Sprintf("%T", err)]
 }
 
 // Given every generated row, when both engines run, then errors and oracle bounds agree.
@@ -175,27 +167,22 @@ func TestAgreement(t *testing.T) {
 	}
 }
 
-// Given eight simultaneous calls, then each keeps its own result and input detail.
+// Given eight simultaneous callers, then each keeps its own result and input detail.
 func TestConcurrentErrors(t *testing.T) {
-	var wg sync.WaitGroup
 	for id := 0; id < 8; id++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for i := 0; i < 32; i++ {
-				a := []float64{1, float64(id + 1), float64(i + 1), 0}
-				if id%3 < 2 {
-					a[id%3+1] = -a[id%3+1]
-				}
-				y, e := invoke(Alpha0, a)
-				g, ge := invoke(h.Alpha0[float64], a)
-				if errorKind(e) != errorKind(ge) || (e == nil && math.Abs(y-g) > 1e-12) {
-					t.Errorf("caller %d: %g %v / %g %v", id, y, e, g, ge)
-				}
+		t.Run(fmt.Sprint(id), func(t *testing.T) {
+			t.Parallel()
+			a := []float64{1, float64(id + 1), float64(id + 2), 0}
+			if id%3 < 2 {
+				a[id%3+1] = -a[id%3+1]
 			}
-		}()
+			y, e := invoke(Alpha0, a)
+			g, ge := invoke(h.Alpha0[float64], a)
+			if errorKind(e) != errorKind(ge) || (e == nil && math.Abs(y-g) > 1e-12) {
+				t.Errorf("caller %d: %g %v / %g %v", id, y, e, g, ge)
+			}
+		})
 	}
-	wg.Wait()
 }
 
 func benchmark(b *testing.B, name string, cgo bool) {

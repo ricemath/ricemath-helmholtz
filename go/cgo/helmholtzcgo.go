@@ -20,12 +20,10 @@ package helmholtzcgo
  if (op >= 1 && op <= 12) { residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE(); for (size_t i=0; i<residual.power_len && i<64; ++i) { power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE(); } for (size_t i=0; i<residual.gauss_len && i<64; ++i) { gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE(); } for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) { nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); } residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual; } \
  if (op >= 13) { count=(size_t)TAKE(); for (size_t i=0; i<count && i<64; ++i) { ancillary[i].n=TAKE(); ancillary[i].t=TAKE(); } } \
  switch (op) { \
- case 0: status=TYPE(alpha0,S)(&ideal,args[0],args[1],&deriv,detail); break; case 1: status=TYPE(alphar,S)(&residual,args[0],args[1],&deriv,detail); break; \
- case 2: status=TYPE(power_terms,S)(power,residual.power_len,args[0],args[1],&deriv,detail); break; case 3: status=TYPE(gauss_terms,S)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break; \
+ case 0: status=TYPE(alpha0,S)(&ideal,args[0],args[1],&deriv,detail); break; case 1: status=TYPE(alphar,S)(&residual,args[0],args[1],&deriv,detail); break; case 2: status=TYPE(power_terms,S)(power,residual.power_len,args[0],args[1],&deriv,detail); break; case 3: status=TYPE(gauss_terms,S)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break; \
  case 4: status=TYPE(nonanalytic_terms,S)(nonanalytic,residual.nonanalytic_len,args[0],args[1],&deriv,detail); break; case 5: status=TYPE(state,S)(&fluid,args[0],args[1],&state,detail); break; \
  case 6: status=TYPE(density_pt,S)(&fluid,args[0],args[1],(int32_t)args[2],&value,detail); break; case 7: status=TYPE(saturation_t,S)(&fluid,args[0],args[1],args[2],&sat,detail); break; \
- case 8: status=TYPE(saturation_p,S)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break; case 9: status=TYPE(virial_b,S)(&fluid,args[0],&value,detail); break; \
- case 10: status=TYPE(virial_c,S)(&fluid,args[0],&value,detail); break; case 11: status=TYPE(boyle_temperature,S)(&fluid,args[0],args[1],&value,detail); break; \
+ case 8: status=TYPE(saturation_p,S)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break; case 9: status=TYPE(virial_b,S)(&fluid,args[0],&value,detail); break; case 10: status=TYPE(virial_c,S)(&fluid,args[0],&value,detail); break; case 11: status=TYPE(boyle_temperature,S)(&fluid,args[0],args[1],&value,detail); break; \
  case 12: status=TYPE(flash_pt,S)(&fluid,args[0],args[1],&flash,detail); break; case 13: status=TYPE(ancillary_pressure,S)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
  case 14: status=TYPE(ancillary_liquid_density,S)(ancillary,count,args[0],args[1],args[2],&value,detail); break; default: status=TYPE(ancillary_vapor_density,S)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
  } \
@@ -142,16 +140,10 @@ func statusError(status C.int32_t, d *C.rm_helmholtz_error_detail, op int) error
 			name = names[pos]
 		}
 	}
-	switch C.rm_helmholtz_error_kind(status) {
-	case C.RM_HELMHOLTZ_INVALID_INPUT:
-		return &h.InvalidInputError{Name: name, Reason: reason}
-	case C.RM_HELMHOLTZ_NO_VALUE:
-		return &h.NoValueError{Reason: reason}
-	case C.RM_HELMHOLTZ_NO_CONVERGENCE:
-		return &h.NoConvergenceError{Reason: reason}
-	default:
-		return fmt.Errorf("cgo status %s (%d): %s", C.GoString(C.rm_helmholtz_error_kind_name(status)), int(status), reason)
+	if err := (map[C.int32_t]error{C.RM_HELMHOLTZ_INVALID_INPUT: &h.InvalidInputError{Name: name, Reason: reason}, C.RM_HELMHOLTZ_NO_VALUE: &h.NoValueError{Reason: reason}, C.RM_HELMHOLTZ_NO_CONVERGENCE: &h.NoConvergenceError{Reason: reason}})[C.rm_helmholtz_error_kind(status)]; err != nil {
+		return err
 	}
+	return fmt.Errorf("cgo status %s (%d): %s", C.GoString(C.rm_helmholtz_error_kind_name(status)), int(status), reason)
 }
 
 // Rust entry points share the pure Go signatures; F32 selects float32.
