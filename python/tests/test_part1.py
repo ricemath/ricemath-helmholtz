@@ -220,3 +220,27 @@ def test_errors(suffix: str, name: str, args: list, status: int, field: str) -> 
         if name == "surface_tension"
         else "must be finite and greater than 0"
     )
+
+
+@pytest.mark.parametrize(("suffix", "coefficient"), [("", 1e308), ("_f32", 3e38)])
+def test_critical_surface_with_large_terms(suffix: str, coefficient: float) -> None:
+    """Given finite terms, evaluating at critical temperature returns core zero."""
+    terms = [{"n": coefficient, "t": 1}] * 4
+    assert getattr(helm, "surface_tension" + suffix)(terms, 1, 1) == 0
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_error_numeric_fields_are_per_call(suffix: str) -> None:
+    """Given too many terms, only marked counts survive in that call's error."""
+    with pytest.raises(helm.InvalidInputError) as caught:
+        getattr(helm, "surface_tension" + suffix)([{"n": 1, "t": 1}] * 65, 1, 1)
+    error = caught.value
+    assert (error.status, error.kind, error.kind_name) == (257, 1, "invalid_input")
+    assert (error.name, error.position) == ("terms", 0)
+    assert error.reason == "the array has more than 64 terms"
+    assert (error.expected, error.found) == (64, 65)
+    assert not hasattr(error, "index")
+    with pytest.raises(helm.InvalidInputError) as next_error:
+        getattr(helm, "surface_tension" + suffix)([], 1, -1)
+    assert not hasattr(next_error.value, "expected")
+    assert (error.expected, error.found) == (64, 65)
