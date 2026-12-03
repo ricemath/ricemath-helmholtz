@@ -630,6 +630,11 @@ mod mutants_1_tests {
             let sat = coexistence(&f, 0.1, lo, hi).unwrap();
             assert!((sat.t - reference.t).abs() < 1e-12);
         }
+        // Caller critical metadata can exceed the polynomial's physical critical point.
+        let mut high_critical = f;
+        high_critical.t_crit = 1000.0;
+        let sat = coexistence(&high_critical, 0.1, 0.5, 0.9).unwrap();
+        assert!((sat.t - reference.t).abs() < 1e-12);
         // A reduced density ceiling still admits the vapor root but excludes coexistence.
         let mut limited = f;
         limited.rho_max = 2.0;
