@@ -543,3 +543,124 @@ pub fn flash_trho<T: Float>(
     let flash = flash_tq(fluid, t, quality, sat.rho_l, sat.rho_v)?;
     Ok(DensityFlash::TwoPhase { quality, flash })
 }
+
+#[cfg(test)]
+mod mutants_1_tests {
+    use super::{coexistence, mixture};
+    use crate::{Fluid, Ideal, PowerTerm, Residual, saturation_p, state};
+
+    const POWER: [PowerTerm<f64>; 2] = [
+        PowerTerm {
+            n: -1.0,
+            d: 1,
+            t: 1.0,
+            l: 0,
+            gamma: 0.0,
+        },
+        PowerTerm {
+            n: 1.0 / 6.0,
+            d: 2,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        },
+    ];
+
+    fn fluid() -> Fluid<'static, f64> {
+        Fluid {
+            t_red: 1.0,
+            rho_red: 1.0,
+            r: 1.0,
+            molar_mass: 1.0,
+            t_crit: 1.0,
+            p_crit: 1.0 / 3.0,
+            rho_crit: 1.0,
+            rho_max: 4.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.5,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power: &POWER,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        }
+    }
+
+    /// Given a small-density polynomial fluid, when searched, then coexistence is distinct.
+    #[test]
+    fn distinct_coexistence_and_bounds() {
+        let f = fluid();
+        let sat = coexistence(&f, 0.1, 0.5, 1.2).unwrap();
+        let reference = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
+        assert!(libm::fabs(sat.t - reference.t) < 1e-12);
+        assert!(sat.rho_l > 2.0 && sat.rho_v < 0.5);
+        for (lo, hi) in [(0.5, 0.6), (0.95, 1.2)] {
+            assert!(coexistence(&f, 0.1, lo, hi).is_none());
+        }
+    }
+
+    /// Given equivalent density units, when searched, then coexistence retains reduced roots.
+    #[test]
+    fn density_scales() {
+        let reference = saturation_p(&fluid(), 0.1, 0.8, 2.5, 0.15).unwrap();
+        for scale in [1e-20, 1e20] {
+            let mut f = fluid();
+            f.rho_red *= scale;
+            f.rho_crit *= scale;
+            f.rho_max *= scale;
+            f.p_crit *= scale;
+            let sat = coexistence(&f, 0.1 * scale, 0.5, 1.2).unwrap();
+            assert!(libm::fabs(sat.t - reference.t) < 1e-12);
+            assert!(libm::fabs(sat.rho_l / scale - reference.rho_l) < 1e-10);
+            assert!(libm::fabs(sat.rho_v / scale - reference.rho_v) < 1e-10);
+        }
+    }
+
+    /// Given brackets wholly below critical, when searched, then the known root is enclosed.
+    #[test]
+    fn subcritical_search_brackets() {
+        let f = fluid();
+        let reference = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
+        for (lo, hi) in [(0.5, 0.9), (0.6, 0.85), (0.7, 0.9)] {
+            let sat = coexistence(&f, 0.1, lo, hi).unwrap();
+            assert!(libm::fabs(sat.t - reference.t) < 1e-12);
+        }
+        for factor in [0.99999, 1.00001] {
+            let edge = reference.t * factor;
+            assert!(coexistence(&f, 0.1, edge * 0.999_999, edge * 1.000_001).is_none());
+        }
+        // Caller critical metadata can exceed the polynomial's physical critical point.
+        let mut high_critical = f;
+        high_critical.t_crit = 1000.0;
+        let sat = coexistence(&high_critical, 0.1, 0.5, 0.9).unwrap();
+        assert!(libm::fabs(sat.t - reference.t) < 1e-12);
+        // A reduced density ceiling still admits the vapor root but excludes coexistence.
+        let mut limited = f;
+        limited.rho_max = 2.0;
+        assert!(coexistence(&limited, 0.1, 0.5, 0.9).is_none());
+    }
+
+    /// Given tolerance endpoints, when mixed, then both endpoints clamp inclusively.
+    #[test]
+    fn mixture_tolerance_endpoints() {
+        let f = fluid();
+        let sat = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
+        for entropy in [false, true] {
+            let l = state(&f, sat.t, sat.rho_l).unwrap();
+            let v = state(&f, sat.t, sat.rho_v).unwrap();
+            let (l, v) = if entropy { (l.s, v.s) } else { (l.h, v.h) };
+            let tol = 1024.0 * f64::EPSILON * (libm::fabs(l) + libm::fabs(v));
+            for (target, quality) in [(l - tol, 0.0_f64), (v + tol, 1.0)] {
+                let result = mixture(&f, sat, target, entropy).unwrap().unwrap();
+                assert_eq!(result.quality.unwrap().to_bits(), quality.to_bits());
+            }
+            assert!(mixture(&f, sat, l - 2.0 * tol, entropy).unwrap().is_none());
+            assert!(mixture(&f, sat, v + 2.0 * tol, entropy).unwrap().is_none());
+        }
+    }
+}
