@@ -60,7 +60,7 @@ fn equal_temperature_bracket() {
 #[test]
 fn endpoint_and_sign_brackets() {
     let f = gas();
-    for t in [2.0, 3.0, 4.0] {
+    for t in [2.0, 2.25, 2.75, 3.0, 3.25, 3.75, 4.0] {
         let st = state(&f, t, 4.0 / t).unwrap();
         for r in [
             flash_ph(&f, 4.0, st.h, 2.0, 4.0),
@@ -77,5 +77,19 @@ fn endpoint_and_sign_brackets() {
             flash_ph(&f, 4.0, target, 2.0, 4.0),
             Err(Error::NoValue { .. })
         ));
+    }
+}
+
+/// Given decreasing enthalpy, when bisected, then the positive lower residual is retained.
+#[test]
+fn decreasing_enthalpy_bracket() {
+    let mut f = gas();
+    // Finite negative heat capacities are accepted caller data; cp/cv remains positive.
+    f.ideal.c = -2.0;
+    for t in [2.25, 2.75, 3.25, 3.75] {
+        let st = state(&f, t, 4.0 / t).unwrap();
+        let r = flash_ph(&f, 4.0, st.h, 2.0, 4.0).unwrap();
+        assert_eq!(r.t.to_bits(), t.to_bits());
+        assert!(r.quality.is_none());
     }
 }
