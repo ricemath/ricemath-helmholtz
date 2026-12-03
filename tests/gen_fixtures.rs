@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::Command;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
-const HARNESS: &str = r#"
+const HARNESS: &str = r"
 from __future__ import annotations
 import ast
 import math
@@ -32,7 +32,7 @@ def row(**overrides):
                   x=None, mono='-', group='-', out=0, mirror=lambda m: 1.0)
     fields.update(overrides)
     return SimpleNamespace(**fields)
-"#;
+";
 
 /// Execute only the generator's formatting functions with standard-library inputs.
 fn check_python(body: &str) {
@@ -80,7 +80,7 @@ fn generator_has_no_lint_baseline_or_diagnostics() {
 fn formatting_preserves_bounds_order_and_drop_counters() {
     // Given exact, noisy and rejected rows, when formatted, then bounds and counters agree.
     check_python(
-        r#"
+        r"
 for name, mirror in TYPES.items():
     stats = {}
     rows = [row(), row(o=0.0, scale=0.0, mirror=lambda m: 0.0, out=1),
@@ -101,7 +101,7 @@ for name, mirror in TYPES.items():
     assert stats['useless ' + name] == 1
     assert stats.get('dropped ' + name, 0) == (name == 'f32')
 assert finish([], 'f64', {}) == []
-"#,
+",
     );
 }
 
@@ -109,7 +109,7 @@ assert finish([], 'f64', {}) == []
 fn invalid_mirrors_keep_their_error_messages() {
     // Given inconsistent mirrors, when measured, then each diagnostic remains exact.
     check_python(
-        r#"
+        r"
 cases = [(row(error='NoValue'), 'mirror gives a value on a NoValue row: probe [1]'),
          (row(mirror=None), 'f64 mirror gives no value: probe [1]'),
          (row(mirror=lambda m: math.inf), 'f64 mirror gives no value: probe [1]'),
@@ -122,7 +122,7 @@ for value, message in cases:
         assert str(error) == message, str(error)
     else:
         raise AssertionError(message)
-"#,
+",
     );
 }
 
@@ -130,7 +130,7 @@ for value, message in cases:
 fn headers_match_committed_fixture_bytes() {
     // Given committed headers, when reformatted, then every character remains unchanged.
     check_python(
-        r#"
+        r"
 import re
 for name, filename in [('f64', 'values.tsv'), ('f32', 'values_f32.tsv')]:
     lines = Path('tests/fixtures', filename).read_text().splitlines()
@@ -149,6 +149,6 @@ for name, filename in [('f64', 'values.tsv'), ('f32', 'values_f32.tsv')]:
         (item.split() for item in expected[8].removeprefix('# k by function: ').split(', '))}
     actual = header(name, date, stats, len(lines) - len(expected) - 1)
     assert actual == expected + [lines[len(expected)]], actual
-"#,
+",
     );
 }
