@@ -4,13 +4,16 @@ import math
 import os
 import re
 import struct
-from dataclasses import astuple, dataclass, is_dataclass, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 import ricemath_helmholtz as helm
-from ricemath_helmholtz._native import LAYOUTS
+from test_part1 import FIELDS, decode
+from test_part1 import arguments as core_arguments
+from test_part2 import NAMES as FLUID_FUNCTIONS
+from test_part2 import flatten
 
 # Number: public name, input layout, integer argument positions, leading scalar count.
 FUNCTIONS = {
@@ -52,21 +55,6 @@ FUNCTIONS = {
     35: ("joule_thomson_zero_density", "fluid", (), 0),
     36: ("joule_thomson_inversion_zero_density", "fluid", (), 0),
 }
-FIELDS = {
-    name: tuple(entry.split(":")[0] for entry in fields)
-    for name, *fields in LAYOUTS
-    if not name.endswith("_f32")
-}
-INTEGER_FIELDS = {"d", "l", "ld", "lt"}
-
-
-def decode(text: str) -> list[float]:
-    """Decode the stream's f64 hex, including exactly promoted f32 outputs."""
-    if text == "-":
-        return []
-    words = text.split(",")
-    assert all(re.fullmatch("[0-9a-f]{16}", word) for word in words), text
-    return [struct.unpack(">d", bytes.fromhex(word))[0] for word in words]
 
 
 @dataclass(frozen=True)
@@ -87,8 +75,10 @@ def decode_line(line: str) -> Row:
     tag, precision, number, label, args, results, status, field = line.split("\t")
     assert tag == "R", line
     assert precision in ("53", "24"), line
-    decode(args)
-    decode(results)
+    for text in (args, results):
+        assert text == "-" or all(re.fullmatch("[0-9a-f]{16}", word) for word in text.split(",")), (
+            text
+        )
     return Row(precision, int(number), label, args, results, int(status), field)
 
 
@@ -109,80 +99,11 @@ def read_rows() -> list[Row]:
     return rows
 
 
-class Reader:
-    """Translate flat input lists to caller-owned Python model mappings."""
-
-    def __init__(self, values: list[float]) -> None:
-        """Retain an iterator over this call's decoded arguments."""
-        self.values = iter(values)
-
-    def terms(self, kind: str, count: int) -> list[dict]:
-        """Read terms, preserving integer coefficients as Python integers."""
-        return [
-            {
-                field: int(value) if field in INTEGER_FIELDS else value
-                for field in FIELDS[kind]
-                for value in [next(self.values)]
-            }
-            for _ in range(count)
-        ]
-
-    def rest(self, kind: str) -> list[dict]:
-        """Read the remaining uncounted term sequence."""
-        values = list(self.values)
-        width = len(FIELDS[kind])
-        assert len(values) % width == 0
-        return Reader(values).terms(kind, len(values) // width)
-
-    def model(self, kind: str) -> dict:
-        """Read ideal, residual or complete fluid model data."""
-        if kind == "fluid":
-            constants = {field: next(self.values) for field in FIELDS[kind][:8]}
-            return constants | {"ideal": self.model("ideal"), "residual": self.model("residual")}
-        if kind == "ideal":
-            constants = {field: next(self.values) for field in ("a1", "a2", "c")}
-            groups = (("power", "ideal_power"), ("planck", "planck_einstein"))
-        else:
-            constants = {}
-            groups = (
-                ("power", "power_term"),
-                ("gauss", "gauss_term"),
-                ("nonanalytic", "nonanalytic_term"),
-            )
-        counts = [int(next(self.values)) for _ in groups]
-        return constants | {
-            field: self.terms(term, count)
-            for (field, term), count in zip(groups, counts, strict=True)
-        }
-
-
 def arguments(number: int, values: list[float]) -> list:
-    """Reorder a wire call into the named Python signature."""
-    _, layout, integers, scalar_count = FUNCTIONS[number]
-    reader = Reader(values)
-    if layout == "automatic":
-        fluid = reader.model("fluid")
-        tm, pressure = next(reader.values), next(reader.values)
-        inputs = [
-            fluid,
-            reader.terms("ancillary_term", int(next(reader.values))),
-            reader.terms("ancillary_term", int(next(reader.values))),
-            reader.rest("ancillary_term"),
-            tm,
-            pressure,
-        ]
-    elif layout == "hyperbolic":
-        tau = next(reader.values)
-        sinh = reader.terms("planck_einstein", int(next(reader.values)))
-        inputs = [sinh, reader.rest("planck_einstein"), tau]
-    elif layout in ("fluid", "ideal", "residual"):
-        inputs = [reader.model(layout), *reader.values]
-    else:
-        scalars = [next(reader.values) for _ in range(scalar_count)]
-        inputs = [reader.rest(layout), *scalars]
-    for position in integers:
-        inputs[position] = int(inputs[position])
-    return inputs
+    """Reuse the existing input decoder for both fixture function groups."""
+    if number in FLUID_FUNCTIONS:
+        return core_arguments(9, [*values, 0])[:-1]
+    return core_arguments(number, values)
 
 
 def coefficient_position(layout: str, field: str, inputs: list) -> int | None:
@@ -227,15 +148,6 @@ def c_status(row: Row, inputs: list) -> int:
             return row.status
         return kind + 256 * (positions[slot] + 1)
     return row.status
-
-
-def flatten(value: object) -> list:
-    """Flatten immutable nested results in core field order without importing tests."""
-    if is_dataclass(value) and not isinstance(value, type):
-        value = astuple(value)
-    if isinstance(value, tuple):
-        return [item for member in value for item in flatten(member)]
-    return [value]
 
 
 def compare_call(row: Row) -> str | None:
