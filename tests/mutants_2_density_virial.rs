@@ -41,8 +41,8 @@ fn density_includes_the_upper_limit() {
 
 #[test]
 fn distinct_roots_choose_the_lower_gibbs_energy() {
-    // p = rho (rho - 1) (rho - 2) / 2; at p = 3/16 the vapor is 1/2.
-    // The liquid has lower Gibbs energy (the difference exceeds 0.2 RT).
+    // p = rho (rho - 1) (rho - 2) / 2; at p = 21/128 the vapor is 1/4.
+    // The liquid has lower Gibbs energy (the difference exceeds 0.1 RT).
     let power = [
         PowerTerm {
             n: -1.5,
@@ -60,12 +60,12 @@ fn distinct_roots_choose_the_lower_gibbs_energy() {
         },
     ];
     let f = fluid(&power);
-    let liquid = density_pt(&f, 3.0 / 16.0, 1.0, Phase::Liquid).unwrap();
-    let vapor = density_pt(&f, 3.0 / 16.0, 1.0, Phase::Vapor).unwrap();
-    assert!((vapor - 0.5).abs() <= 4.0 * f64::EPSILON);
+    let liquid = density_pt(&f, 21.0 / 128.0, 1.0, Phase::Liquid).unwrap();
+    let vapor = density_pt(&f, 21.0 / 128.0, 1.0, Phase::Vapor).unwrap();
+    assert!((vapor - 0.25).abs() <= 4.0 * f64::EPSILON);
     assert!(liquid > 2.0);
     assert_eq!(
-        density_pt(&f, 3.0 / 16.0, 1.0, Phase::Stable)
+        density_pt(&f, 21.0 / 128.0, 1.0, Phase::Stable)
             .unwrap()
             .to_bits(),
         liquid.to_bits()
