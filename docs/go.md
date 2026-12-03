@@ -288,15 +288,9 @@ field = delta; reason = must be finite and greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`.
-Build the static library first: `cargo build --release -p ricemath-helmholtz-capi`.
-Then run `cd go && CGO_ENABLED=1 go test -race ./cgo` with a C compiler available.
-The 16 numerical wrappers return Rust results through the C library using existing `helmholtz` types.
-Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. The callable exports share one adapter and retain the pure Go signatures. Each call owns its error detail.
-Errors support the same `errors.Is` categories and `errors.As` types and input names.
-Each C array allows at most 64 terms. The package comment lists the pure-Go-only functions.
-With `CGO_ENABLED=0`, only the documentation file builds; no wrappers are exposed.
-
+Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
+The 16 numerical wrappers give Rust results through the C library, sharing `helmholtz` signatures, types and errors. Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail; each C array allows 64 terms. The package comment lists pure-Go-only functions.
+With `CGO_ENABLED=0`, only documentation builds. Choose pure Go by default for all 37 functions and portability; choose cgo for Rust result bits with a matching static library and C compiler.
 One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
@@ -306,6 +300,4 @@ One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R)
 | AncillaryPressureGo | 8270 |
 | AncillaryPressureCgo | 44236 |
 
-Single-iteration measurements include the shared reflection harness, call, and marshaling overhead; they do not establish steady-state performance.
-Choose pure Go by default for all 37 functions and builds without a C toolchain.
-Choose cgo when Rust result bits are required and a matching host static library and C compiler are available.
+Single-iteration measurements include the shared reflection harness, call and marshaling overhead; they do not establish steady-state performance.

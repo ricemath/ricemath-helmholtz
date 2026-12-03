@@ -44,9 +44,6 @@ import (
 	h "github.com/ricemath/ricemath-helmholtz-rust/go"
 )
 
-// pack copies numeric fields, then slice lengths and elements, without using Go's ABI.
-func pack(value any) []C.double { return packValue(nil, reflect.Indirect(reflect.ValueOf(value))) }
-
 func packValue(data []C.double, v reflect.Value) []C.double {
 	switch {
 	case v.Kind() == reflect.Struct:
@@ -85,7 +82,7 @@ func packElements(data []C.double, v reflect.Value) []C.double {
 func wrap[F any](op int, signature F) F {
 	typ := reflect.TypeOf(signature)
 	return reflect.MakeFunc(typ, func(args []reflect.Value) []reflect.Value {
-		data := pack(args[0].Interface())
+		data := packValue(nil, reflect.Indirect(args[0]))
 		if op >= 2 && op <= 4 {
 			lengths := make([]C.double, 3, len(data)+2)
 			lengths[op-2] = data[0]
