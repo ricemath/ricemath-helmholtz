@@ -125,3 +125,30 @@ for value, message in cases:
 "#,
     );
 }
+
+#[test]
+fn headers_match_committed_fixture_bytes() {
+    // Given committed headers, when reformatted, then every character remains unchanged.
+    check_python(
+        r#"
+import re
+for name, filename in [('f64', 'values.tsv'), ('f32', 'values_f32.tsv')]:
+    lines = Path('tests/fixtures', filename).read_text().splitlines()
+    expected = [line for line in lines if line.startswith('#')]
+    metadata = expected[0].split('; ')
+    date = metadata[1].removeprefix('date ')
+    platform = SimpleNamespace(python_version=lambda: metadata[2].removeprefix('python '))
+    mp = SimpleNamespace(__version__=metadata[3].removeprefix('mpmath '))
+    np = SimpleNamespace(__version__=metadata[4].removeprefix('numpy '))
+    scipy = SimpleNamespace(__version__=metadata[5].removeprefix('scipy '))
+    stats = {}
+    for counter in ('dropped', 'useless', 'tiny'):
+        stats[counter + ' ' + name] = int(re.search(counter + r' (\d+)', expected[7])[1])
+    stats['k ' + name] = {
+        function + '/0': int(k) for function, k in
+        (item.split() for item in expected[8].removeprefix('# k by function: ').split(', '))}
+    actual = header(name, date, stats, len(lines) - len(expected) - 1)
+    assert actual == expected + [lines[len(expected)]], actual
+"#,
+    );
+}
