@@ -82,7 +82,7 @@ class Row:
 
 
 def f32(v: object) -> mp.mpf:
-    """The float32 value nearest to v (exact)."""
+    """Return the float32 value nearest to v (exact)."""
     return F.f32(v)
 
 
@@ -101,7 +101,7 @@ def x_value(x: float, o: mp.mpf, scale: mp.mpf) -> float | None:
 
 
 def err_row(function: str, args: list, error: str, mirror: Callable | None = None) -> Row:
-    """A row that must give an error."""
+    """Build a row that must give an error."""
     return Row(function, args, error=error, mirror=mirror)
 
 
@@ -171,7 +171,12 @@ def rows_terms(kind: str) -> list[Row]:
                 dl, tau = f32(dls), f32(taus)
                 with mp.workdps(F.DPS_O):
                     got = F.terms_o(kind, terms, dl, tau)
-                mirror = lambda m, ts=terms, a=dl, b=tau: m.terms(kind, ts, m.c(a), m.c(b))
+
+                def mirror(
+                    m: M.Mirror, ts: list = terms, a: mp.mpf = dl, b: mp.mpf = tau
+                ) -> list | None:
+                    return m.terms(kind, ts, m.c(a), m.c(b))
+
                 if got is None:
                     rows.append(err_row(name, [code, dl, tau, 0], "NoValue", mirror))
                     continue
@@ -206,7 +211,7 @@ def _pick(v: list | None, j: int) -> object:
 
 
 def fluids() -> dict:
-    """The two test fluids with their computed critical points (float32-rounded)."""
+    """Build the two test fluids with their computed critical points (float32-rounded)."""
     out = {}
     for code in F.FLUID:
         fl = F.fluid(code)
@@ -229,7 +234,12 @@ def rows_alphar(fls: dict) -> list[Row]:
                 dl, tau = f32(dls), f32(taus)
                 with mp.workdps(F.DPS_O):
                     got = F.alphar_o(fl, dl, tau)
-                mirror = lambda m, f=fl, a=dl, b=tau: m.alphar(f, m.c(a), m.c(b))
+
+                def mirror(
+                    m: M.Mirror, f: dict = fl, a: mp.mpf = dl, b: mp.mpf = tau
+                ) -> list | None:
+                    return m.alphar(f, m.c(a), m.c(b))
+
                 if got is None:
                     rows.append(err_row("alphar", [code, dl, tau, 0], "NoValue", mirror))
                     continue
@@ -295,8 +305,10 @@ def state_points(fl: dict) -> list:
     tc, rc = fl["t_crit"], fl["rho_crit"]
     pts = []
     for tr in ["0.5", "0.8", "0.98", "1.02", "1.5", "3.0"]:
-        for dr in ["1e-4", "0.02", "0.3", "1.0", "1.5", "2.0", "2.5"]:
-            pts.append((f32(tc * mp.mpf(tr)), f32(rc * mp.mpf(dr))))
+        pts.extend(
+            (f32(tc * mp.mpf(tr)), f32(rc * mp.mpf(dr)))
+            for dr in ["1e-4", "0.02", "0.3", "1.0", "1.5", "2.0", "2.5"]
+        )
     return pts
 
 
@@ -307,7 +319,10 @@ def rows_state(fls: dict) -> list[Row]:
         for t, rho in state_points(fl):
             with mp.workdps(F.DPS_O):
                 o = F.state_o(fl, t, rho)
-            mirror = lambda m, f=fl, a=t, b=rho: m.state(f, m.c(a), m.c(b))
+
+            def mirror(m: M.Mirror, f: dict = fl, a: mp.mpf = t, b: mp.mpf = rho) -> list | None:
+                return m.state(f, m.c(a), m.c(b))
+
             if o == "NoValue":
                 rows.append(err_row("state", [code, t, rho, 0], "NoValue", mirror))
                 continue
@@ -341,7 +356,7 @@ SAT_TR = ["0.5", "0.7", "0.9", "0.97", "0.995"]
 
 
 def saturations(fls: dict) -> dict:
-    """The oracle saturation states (fluid, T ratio) -> (t, values, scales)."""
+    """Compute oracle saturation states (fluid, T ratio) -> (t, values, scales)."""
     out = {}
     for code, fl in fls.items():
         for tr in SAT_TR:
@@ -369,7 +384,12 @@ def rows_density(fls: dict, sats: dict) -> list[Row]:
         for p, t in cases:
             for phase in (0, 1, 2):
                 got = F.density_o(fl, p, t, phase)
-                mirror = lambda m, f=fl, a=p, b=t, ph=phase: m.density(f, m.c(a), m.c(b), ph)
+
+                def mirror(
+                    m: M.Mirror, f: dict = fl, a: mp.mpf = p, b: mp.mpf = t, ph: int = phase
+                ) -> object:
+                    return m.density(f, m.c(a), m.c(b), ph)
+
                 if got == "NoValue":
                     rows.append(err_row("density_pt", [code, p, t, phase], "NoValue", mirror))
                     continue
@@ -416,21 +436,26 @@ def rows_saturation_t(fls: dict, sats: dict) -> list[Row]:
             xs = X.saturation_t(fl, float(t), float(rl0), float(rv0))
         except (ValueError, ArithmeticError):
             xs = [None] * 3
-        mirror = lambda m, f=fl, a=t, b=rl0, c=rv0: m.saturation_t(f, m.c(a), m.c(b), m.c(c))
-        for j in range(3):
-            rows.append(
-                Row(
-                    "saturation_t",
-                    [code, t, rl0, rv0, j],
-                    o=vals[j],
-                    scale=abs(vals[j]) + sc[j],
-                    x=x_value(xs[j], vals[j], abs(vals[j]) + sc[j]),
-                    out=j,
-                    mono="up" if j in (0, 2) else "down",
-                    group=f"{code}.{j}",
-                    mirror=lambda m, f=mirror, j=j: _pick(f(m), j),
-                )
+
+        def mirror(
+            m: M.Mirror, f: dict = fl, a: mp.mpf = t, b: mp.mpf = rl0, c: mp.mpf = rv0
+        ) -> list | None:
+            return m.saturation_t(f, m.c(a), m.c(b), m.c(c))
+
+        rows.extend(
+            Row(
+                "saturation_t",
+                [code, t, rl0, rv0, j],
+                o=vals[j],
+                scale=abs(vals[j]) + sc[j],
+                x=x_value(xs[j], vals[j], abs(vals[j]) + sc[j]),
+                out=j,
+                mono="up" if j in (0, 2) else "down",
+                group=f"{code}.{j}",
+                mirror=lambda m, f=mirror, j=j: _pick(f(m), j),
             )
+            for j in range(3)
+        )
     for code, fl in fls.items():
         t, vals, _ = sats[code, "0.9"]
         rl0, rv0 = sat_starts(vals)
@@ -452,16 +477,19 @@ def rows_saturation_p(fls: dict, sats: dict) -> list[Row]:
             got, sc = F.saturation_p_o(fl, p, t, (vals[1], vals[2]))
             res = F.saturation_s_residual(fl, got[0], got[1], got[2])
             if max(abs(res[0]), abs(res[1])) > S_TOL:
-                raise GeneratorError(f"route S residual of saturation_p {code} {tr}")
+                msg = f"route S residual of saturation_p {code} {tr}"
+                raise GeneratorError(msg)
             try:
                 xs = X.saturation_p(fl, float(p), float(t0), float(rl0), float(rv0))
             except (ValueError, ArithmeticError):
                 xs = [None] * 3
-            mirror = lambda m, f=fl, a=p, b=t0, c=rl0, d=rv0: m.saturation_p(
-                f, m.c(a), m.c(b), m.c(c), m.c(d)
-            )
+
+            def mirror(m: M.Mirror, f: dict = fl, inputs: tuple = (p, t0, rl0, rv0)) -> list | None:
+                a, b, c, d = inputs
+                return m.saturation_p(f, m.c(a), m.c(b), m.c(c), m.c(d))
+
             for j in range(3):
-                scale = abs(got[j]) + sc[j] * (1 if j == 0 else 1)
+                scale = abs(got[j]) + sc[j] * 1
                 rows.append(
                     Row(
                         "saturation_p",
@@ -551,12 +579,14 @@ def rows_virial(fls: dict) -> list[Row]:
                         mirror=lambda m, f=fl, a=t, j=j: m.virial(f, m.c(a))[j],
                     )
                 )
-        for name in ("virial_b", "virial_c"):
-            rows.append(err_row(name, [code, mp.mpf(0)], "InvalidInput:t"))
+        rows.extend(
+            err_row(name, [code, mp.mpf(0)], "InvalidInput:t") for name in ("virial_b", "virial_c")
+        )
         lo, hi = f32("300"), f32("3000")
         got = F.boyle_o(fl, lo, hi)
         if got == "NoValue":
-            raise GeneratorError(f"no Boyle temperature of fluid {code} in [300, 3000]")
+            msg = f"no Boyle temperature of fluid {code} in [300, 3000]"
+            raise GeneratorError(msg)
         t, noise = got
         xv = X.boyle(fl, float(lo), float(hi))
         rows.append(
@@ -589,13 +619,13 @@ def rows_flash(fls: dict, sats: dict) -> list[Row]:
             with mp.workdps(F.DPS_O):
                 st = F.state_o(fl, t, rho)
             sc = state_scales(fl, t, rho, st)
-            if t > fl["t_crit"] and p > fl["p_crit"]:
-                ph = 2
-            else:
-                ph = 0 if rho > fl["rho_crit"] else 1
+            ph = 2 if t > fl["t_crit"] and p > fl["p_crit"] else 0 if rho > fl["rho_crit"] else 1
             outs = [(rho, abs(rho) + noise), (mp.mpf(ph), mp.mpf(ph))]
             outs += list(zip(st, sc, strict=True))
-            mirror = lambda m, f=fl, a=p, b=t: m.flash(f, m.c(a), m.c(b))
+
+            def mirror(m: M.Mirror, f: dict = fl, a: mp.mpf = p, b: mp.mpf = t) -> list | None:
+                return m.flash(f, m.c(a), m.c(b))
+
             for j, (o, scale) in enumerate(outs):
                 rows.append(
                     Row(
@@ -615,7 +645,7 @@ def rows_flash(fls: dict, sats: dict) -> list[Row]:
 
 
 def num(v: object) -> str:
-    """A number in the shortest form that reads back to the same float64 (repr)."""
+    """Format a number in the shortest form that reads back to the same float64 (repr)."""
     return repr(float(v))
 
 
@@ -632,14 +662,14 @@ def finish(rows: list[Row], tname: str, stats: dict) -> list[str]:
         mv = r.mirror(m) if r.mirror is not None else None
         if r.error is not None:
             if r.error == "NoValue" and mv is not None and tname == "f64":
-                raise GeneratorError(
-                    f"mirror gives a value on a NoValue row: {r.function} {r.args}"
-                )
+                msg = f"mirror gives a value on a NoValue row: {r.function} {r.args}"
+                raise GeneratorError(msg)
             keep.append((r, None))
             continue
         if mv is None or not math.isfinite(float(mv)):
             if tname == "f64":
-                raise GeneratorError(f"f64 mirror gives no value: {r.function} {r.args}")
+                msg = f"f64 mirror gives no value: {r.function} {r.args}"
+                raise GeneratorError(msg)
             stats["dropped " + tname] = stats.get("dropped " + tname, 0) + 1
             continue
         unit = eps * float(r.scale)
@@ -649,13 +679,19 @@ def finish(rows: list[Row], tname: str, stats: dict) -> list[str]:
             else (0 if float(mv) == float(r.o) else math.inf)
         )
         if not math.isfinite(e):
-            raise GeneratorError(
-                f"{tname} mirror is not exact on a zero row: {r.function} {r.args}"
-            )
+            msg = f"{tname} mirror is not exact on a zero row: {r.function} {r.args}"
+            raise GeneratorError(msg)
         key = (r.function, r.out)
         worst[key] = max(worst.get(key, 0.0), e)
         keep.append((r, e))
     kmap = {key: max(K_FLOOR, 2 ** math.ceil(math.log2(max(4 * w, 1)))) for key, w in worst.items()}
+    lines = _format_rows(keep, tname, stats, kmap, eps)
+    stats["k " + tname] = {f"{f}/{o}": k for (f, o), k in sorted(kmap.items())}
+    return lines
+
+
+def _format_rows(keep: list, tname: str, stats: dict, kmap: dict, eps: float) -> list[str]:
+    """Format retained rows and count bounds that are too loose."""
     lines = []
     for r, _ in keep:
         args = [num(a) for a in r.args] + ["-"] * (7 - len(r.args))
@@ -670,12 +706,11 @@ def finish(rows: list[Row], tname: str, stats: dict) -> list[str]:
         lines.append(
             "\t".join([r.function, *args, "-", num(r.o), num(r.scale), str(k), x, r.mono, r.group])
         )
-    stats["k " + tname] = {f"{f}/{o}": k for (f, o), k in sorted(kmap.items())}
     return lines
 
 
 def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
-    """The header lines of a fixture file."""
+    """Build the header lines of a fixture file."""
     eps = "2^-52" if tname == "f64" else "2^-23"
     ks = stats["k " + tname]
     by_fn: dict = {}
@@ -683,38 +718,79 @@ def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
         f = key.split("/")[0]
         by_fn[f] = max(by_fn.get(f, 0), k)
     return [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; python "
-        f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-        f"# type: {tname}; eps = {eps}; {n} data rows; arguments a1..a7 in the order of the fixture key "
-        "(spec files); codes: set and fluid codes of tests/fixtures/cases.tsv; phase 0 liquid, 1 vapor, 2 stable; "
-        "out = the output code of the spec",
-        "# inputs are float32-exact (the same in both files); route O: mpmath at 60 digits of the method "
-        "formulas (tools/oracle/formulas.py); route S: mpmath.diff of the value-only Helmholtz functions at "
-        "110 digits (and the defining equations of the solvers) agrees within 1e-30 * scale",
-        "# bound: |y - o| <= k * eps * scale; scale = |o| plus the magnitude of the terms of the formula "
-        "(sums), or plus the propagated evaluation noise (solvers); a row with scale 0 must give exactly o",
-        "# k: per function and output code, the smallest power of two at least 4 times the largest error of "
-        "the float mirror of the stated method (tools/oracle/mirror.py) in this type, at least 16",
-        "# route X: numpy float64 textbook forms and scipy brentq/fsolve (tools/oracle/routex.py) where "
-        "within 1e-9 * scale of o; check |y - x| <= k * eps * scale + |x - o|",
-        "# route P: mono up/down over the rows of one group in file order: no step against the direction "
-        "larger than 2 * k * eps * scale",
-        "# error: NoValue or InvalidInput:<argument name>; rows where the f32 mirror gives no value, or where "
-        f"k * eps * scale > {USELESS} |o|, are not written (counts: dropped {stats.get('dropped ' + tname, 0)}, "
-        f"useless {stats.get('useless ' + tname, 0)}; scale below {TINY[tname]} (underflow), "
-        f"tiny {stats.get('tiny ' + tname, 0)})",
+        (
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; python "
+            f"{platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
+        ),
+        (
+            f"# type: {tname}; eps = {eps}; {n} data rows; "
+            "arguments a1..a7 in the order of the fixture key "
+            "(spec files); codes: set and fluid codes of tests/fixtures/cases.tsv; phase 0 "
+            "liquid, 1 vapor, 2 stable; "
+            "out = the output code of the spec"
+        ),
+        (
+            "# inputs are float32-exact (the same in both files); route O: mpmath at 60 "
+            "digits of the method "
+            "formulas (tools/oracle/formulas.py); route S: mpmath.diff of the value-only "
+            "Helmholtz functions at "
+            "110 digits (and the defining equations of the solvers) agrees within 1e-30 * scale"
+        ),
+        (
+            "# bound: |y - o| <= k * eps * scale; scale = |o| plus the magnitude of the "
+            "terms of the formula "
+            "(sums), or plus the propagated evaluation noise (solvers); a row with scale 0 "
+            "must give exactly o"
+        ),
+        (
+            "# k: per function and output code, the smallest power of two at least 4 times "
+            "the largest error of "
+            "the float mirror of the stated method (tools/oracle/mirror.py) in this type, at "
+            "least 16"
+        ),
+        (
+            "# route X: numpy float64 textbook forms and scipy brentq/fsolve "
+            "(tools/oracle/routex.py) where "
+            "within 1e-9 * scale of o; check |y - x| <= k * eps * scale + |x - o|"
+        ),
+        (
+            "# route P: mono up/down over the rows of one group in file order: no step "
+            "against the direction "
+            "larger than 2 * k * eps * scale"
+        ),
+        (
+            "# error: NoValue or InvalidInput:<argument name>; rows where the f32 mirror "
+            "gives no value, or where "
+            f"k * eps * scale > {USELESS} |o|, are not written "
+            f"(counts: dropped {stats.get('dropped ' + tname, 0)}, "
+            f"useless {stats.get('useless ' + tname, 0)}; scale below {TINY[tname]} (underflow), "
+            f"tiny {stats.get('tiny ' + tname, 0)})"
+        ),
         "# k by function: " + ", ".join(f"{f} {k}" for f, k in by_fn.items()),
         "\t".join(COLUMNS),
     ]
 
 
 def cases_lines(date: str, fls: dict) -> list[str]:
-    """tests/fixtures/cases.tsv: every made-up set and the two fluids."""
+    """Format every made-up set and the two fluids for tests/fixtures/cases.tsv."""
     out = [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; the made-up coefficient sets",
-        "# values are float32-exact; a term is a comma-separated group of fields; terms are separated by ';'",
-        "# ideal: a1,a2,c | power n,t | planck v,theta; power: n,d,t,l,gamma; gauss: n,d,t,eta,beta,gamma,epsilon;",
-        "# nonanalytic: n,a,b,beta,big_a,big_b,big_c,big_d; ancillary: n,t; fluid: the scalar fields and the set codes",
+        (
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; "
+            "the made-up coefficient sets"
+        ),
+        (
+            "# values are float32-exact; a term is a comma-separated group of fields; terms are "
+            "separated by ';'"
+        ),
+        (
+            "# ideal: a1,a2,c | power n,t | planck v,theta; power: n,d,t,l,gamma; gauss: "
+            "n,d,t,eta,beta,gamma,epsilon;"
+        ),
+        (
+            "# nonanalytic: n,a,b,beta,big_a,big_b,big_c,big_d; ancillary: n,t; fluid: the "
+            "scalar fields and the set codes"
+        ),
         "# test inputs only: no set belongs to a real fluid",
         "kind\tcode\tfield\tvalues",
     ]
@@ -728,16 +804,26 @@ def cases_lines(date: str, fls: dict) -> list[str]:
         out.append(f"ideal\t{code}\tpower\t{grp(s['power'])}")
         out.append(f"ideal\t{code}\tplanck\t{grp(s['planck'])}")
     for kind in ("power", "gauss", "nonanalytic"):
-        for code in SET_CODES[kind]:
-            out.append(f"{kind}\t{code}\tterms\t{grp(SETS[kind](code))}")
-    for code in F.ANCILLARY:
-        out.append(f"ancillary\t{code}\tterms\t{grp(F.ancillary_set(code))}")
+        out.extend(f"{kind}\t{code}\tterms\t{grp(SETS[kind](code))}" for code in SET_CODES[kind])
+    out.extend(f"ancillary\t{code}\tterms\t{grp(F.ancillary_set(code))}" for code in F.ANCILLARY)
     for code, fl in fls.items():
         spec = F.FLUID[code]
-        for k in ("t_red", "rho_red", "r", "molar_mass", "t_crit", "p_crit", "rho_crit", "rho_max"):
-            out.append(f"fluid\t{code}\t{k}\t{num(fl[k])}")
-        for k in ("ideal", "power", "gauss", "nonanalytic"):
-            out.append(f"fluid\t{code}\t{k}\t{spec[k]}")
+        out.extend(
+            f"fluid\t{code}\t{k}\t{num(fl[k])}"
+            for k in (
+                "t_red",
+                "rho_red",
+                "r",
+                "molar_mass",
+                "t_crit",
+                "p_crit",
+                "rho_crit",
+                "rho_max",
+            )
+        )
+        out.extend(
+            f"fluid\t{code}\t{k}\t{spec[k]}" for k in ("ideal", "power", "gauss", "nonanalytic")
+        )
     return out
 
 
