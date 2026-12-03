@@ -21,7 +21,6 @@ func must[V any](v V, err error) V {
 	}
 	return v
 }
-
 func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
 
 var (
