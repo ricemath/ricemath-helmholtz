@@ -41,7 +41,7 @@ fn critical_equalities() {
     }
 }
 
-/// Given an equal bracket, when PH or PS runs, then validation rejects t_hi.
+/// Given an equal bracket, when PH or PS runs, then validation rejects `t_hi`.
 #[test]
 fn equal_temperature_bracket() {
     let f = gas();
