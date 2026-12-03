@@ -14,3 +14,4 @@ The no_std host tests, documentation build, microcontroller build and C smoke te
 WebAssembly fixture replay passed all 12,056 rows with equal bits; the full gate has reached Go validation.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in writable /tmp; no repository or dependency fix is needed.
 The second gate run passes lint and Rust tests again using the temporary cache setting; the earlier failure was isolated to cache permissions.
+Second-run Rust and no_std tests remain green; continuing through cached platform and binding checks without code changes.
