@@ -84,6 +84,29 @@ fn inversion_rejects_equal_and_nonfinite_upper_limits() {
 }
 
 #[test]
+fn a_unique_repulsive_root_uses_the_vapor_bits_for_stable() {
+    // Positive linear residuals give a strictly increasing pressure: only one root exists.
+    for n in [0.125, 0.5, 1.0, 2.0, 8.0, 32.0] {
+        let power = [PowerTerm {
+            n,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let f = fluid(&power);
+        for p in [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 8.0, 16.0] {
+            let vapor = density_pt(&f, p, 1.0, Phase::Vapor).unwrap();
+            assert_eq!(
+                density_pt(&f, p, 1.0, Phase::Stable).unwrap().to_bits(),
+                vapor.to_bits(),
+                "n={n}, p={p}"
+            );
+        }
+    }
+}
+
+#[test]
 fn roots_at_exact_endpoints_and_midpoints() {
     // B = 1 - 1/T: Boyle root 1; the inversion numerator has root 2.
     let power = [

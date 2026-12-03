@@ -5,3 +5,4 @@ I will verify mutation kills, document equivalent changes, and run the project g
 Focused tests are written; checking boundary assertions while the full baseline mutation run proceeds.
 Seven boundary tests pass in under 0.01 seconds; adding a cubic with two stable roots to test Gibbs selection.
 Clippy passes. Full mutation run is slow (nine completed); prioritizing the named 33 mutations and preserving honest counts.
+Corrected the cubic case to an exact stable vapor root at 1/4; four integration tests pass. Focused mutation sweep now uses unit tests and the new integration file.
