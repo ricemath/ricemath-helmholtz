@@ -604,6 +604,23 @@ mod mutants_1_tests {
         }
     }
 
+    /// Given equivalent density units, when searched, then coexistence retains reduced roots.
+    #[test]
+    fn density_scales() {
+        let reference = saturation_p(&fluid(), 0.1, 0.8, 2.5, 0.15).unwrap();
+        for scale in [1e-20, 1e20] {
+            let mut f = fluid();
+            f.rho_red *= scale;
+            f.rho_crit *= scale;
+            f.rho_max *= scale;
+            f.p_crit *= scale;
+            let sat = coexistence(&f, 0.1 * scale, 0.5, 1.2).unwrap();
+            assert!((sat.t - reference.t).abs() < 1e-12);
+            assert!((sat.rho_l / scale - reference.rho_l).abs() < 1e-10);
+            assert!((sat.rho_v / scale - reference.rho_v).abs() < 1e-10);
+        }
+    }
+
     /// Given brackets wholly below critical, when searched, then the known root is enclosed.
     #[test]
     fn subcritical_search_brackets() {
