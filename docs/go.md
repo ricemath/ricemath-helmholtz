@@ -17,7 +17,7 @@ coefficients and make no claim about a real fluid; see [PLAN.md](../PLAN.md).
 | 6 | Saturation at pressure and ancillary equations | Done |
 | 7 | Flash and virial functions; all 37 numerical functions covered | Done |
 | 8 | This document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -285,3 +285,19 @@ pressure = 1.033121248e-23 Pa
 invalid input: true
 field = delta; reason = must be finite and greater than 0
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
+The 16 numerical wrappers give Rust results through the C library, sharing `helmholtz` signatures, types and errors. Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail; each C array allows 64 terms. The package comment lists pure-Go-only functions.
+With `CGO_ENABLED=0`, only documentation builds. Choose pure Go by default for all 37 functions and portability; choose cgo for Rust result bits with a matching static library and C compiler.
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| FlashPtGo | 56215 |
+| FlashPtCgo | 96960 |
+| AncillaryPressureGo | 7667 |
+| AncillaryPressureCgo | 38343 |
+
+Single-iteration measurements include the shared reflection harness, call and marshaling overhead; they do not establish steady-state performance.
