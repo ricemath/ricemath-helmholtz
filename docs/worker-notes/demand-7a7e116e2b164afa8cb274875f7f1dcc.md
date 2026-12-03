@@ -16,3 +16,5 @@ Independent source count: 12,056 rows across 26 value tables. Latest Clippy pass
 Latest native stream independently verified: 12,056 R rows and matching END, 27.185 seconds including Cargo. Final type/replay/fmt checks running against restored sources.
 Gate WebAssembly step passes: types check: 3 value exports, 38 Functions members; wasm replay: 12056 fixture rows with equal bits. Remaining checks are the existing Go gate steps.
 Additional malformed-stream checks reject an incorrect END count and removal of every function-36 row even with a corrected END. Final replay passes in 6.136 seconds; fmt and diff checks pass.
+First full gate reached Go staticcheck, then failed because its default cache is outside writable roots (277.772 seconds). Rerunning with XDG_CACHE_HOME in target/tool-cache, preserving the existing Go build cache; no code change needed.
+Malformed-stream checks finished: wrong END rejected in 4.143 seconds; missing function with corrected END rejected in 4.186 seconds. Waiting for the full gate rerun with writable tool caches.
