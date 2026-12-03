@@ -112,6 +112,38 @@ sub result_values {
     return map { $result->{$_} } split /\s+/xms, $keys{$k};
 }
 
+sub check_error {
+    my ( $error, $status, $field, $name ) = @_;
+    my @classes = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+    isa_ok( $error, [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $name );
+    is( $error->status,   $status,       "$name C status" );
+    is( $error->kind,     $status % 256, "$name kind" );
+    is( $error->position, $status >= 256 ? int( $status / 256 ) - 1 : undef,  "$name C position" );
+    is( $error->field,    $field eq '-'  ? q{}                      : $field, "$name field" );
+    ok( length $error->reason, "$name reason" );
+    is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
+        [ (undef) x 5 ],
+        "$name unset numeric details"
+    );
+    return;
+}
+
+sub virial_errors {
+    my ($fluid) = @_;
+    for my $k ( 34 .. 36 ) {
+        for my $suffix ( q{}, '_f32' ) {
+            my $name = $names{$k} . $suffix;
+            my $sub  = Math::RiceMath::Helmholtz->can($name);
+            my @args = ( $fluid, -1 );
+            push @args, 4000 if $k == 36;
+            my $error = dies { $sub->(@args); };
+            check_error( $error, 513, $k == 36 ? 't_lo' : 't', $name );
+            is( $error->reason, 'must be finite and greater than 0', "$name exact reason" );
+        }
+    }
+    return;
+}
+
 # Given the gate's one run of Rust fixture_results, when called through Perl,
 # then both precisions return the Rust core bits (f32 compared via pack 'f').
 sub replay {
@@ -124,6 +156,8 @@ SKIP: {
         close $fh or croak $!;
         like( $lines[-1], qr/\AEND\s\d+/xms, 'complete Rust reference stream' );
         my ( %seen, %errors );
+        my $valid_fluid;
+
         for my $line (@lines) {
             chomp $line;
             my ( $tag, $precision, $k, $label, $input, $output, $status, $field ) = split /\t/xms,
@@ -148,31 +182,18 @@ SKIP: {
             my $error = dies { $result = $sub->( $fluid, @args ); };
 
             if ($status) {
-                my @classes
-                    = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-                isa_ok( $error,
-                    [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $label );
-                is( $error->status, $status,       "$name C status" );
-                is( $error->kind,   $status % 256, "$name kind" );
-                is( $error->position,
-                    $status >= 256 ? int( $status / 256 ) - 1 : undef,
-                    "$name C position"
-                );
-                is( $error->field, $field eq '-' ? q{} : $field, "$name field" );
-                ok( length $error->reason, "$name reason" );
-                is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
-                    [ (undef) x 5 ],
-                    "$name unset numeric details"
-                );
+                check_error( $error, $status, $field, $name );
                 $errors{$name}++;
                 next;
             }
             is( $error, undef, "$name $label success" );
             next if $error;
+            $valid_fluid //= $fluid;
             my @actual   = result_values( $k, $result );
             my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
             my $format   = $precision == 24 ? 'f' : 'd';
             is( scalar @actual, scalar @expected, "$name result width" );
+
             for my $i ( 0 .. $#expected ) {
                 if ( $expected[$i] != $expected[$i] ) {
                     ok( $actual[$i] != $actual[$i], "$name absent quality is NaN" );
@@ -186,11 +207,13 @@ SKIP: {
             }
             $seen{$name}{$input} = 1;
         }
+        virial_errors($valid_fluid);
         for my $base ( sort values %names ) {
             for my $suffix ( q{}, '_f32' ) {
                 my $name = $base . $suffix;
                 ok( scalar( keys %{ $seen{$name} // {} } ) >= 2, "$name two valid inputs" );
-                ok( $errors{$name},                              "$name error coverage" );
+                next if $base =~ /\A(?:virial_b_dt|joule_thomson)/xms;
+                ok( $errors{$name}, "$name error coverage" );
             }
         }
     }
