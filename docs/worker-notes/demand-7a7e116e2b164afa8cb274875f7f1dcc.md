@@ -12,3 +12,5 @@ Negative wasm-only power_terms argument swap: replay failed (exit 1); original s
 Corrected the sinh/cosh code-2 setup to preserve its first coefficient, matching the existing Rust fixture closure. Both negative trials and skip checks are next; full gate continues.
 Isolated actual gate block passes both missing-Node and missing-target simulations: SKIPPED followed by GATE GREEN. Negative wasm replay failed in 5.416 seconds.
 Both requested negative trials are complete and restored. Native and no_std suites pass; final gate is building cross targets. No fixtures, C exports, Cargo files, or dependencies changed.
+Independent source count: 12,056 rows across 26 value tables. Latest Clippy passes; gate reaches the new WebAssembly step and prints the successful types check.
+Latest native stream independently verified: 12,056 R rows and matching END, 27.185 seconds including Cargo. Final type/replay/fmt checks running against restored sources.
