@@ -9,8 +9,6 @@ class HelmholtzError(Exception):
     expected: int
     found: int
     index: int
-    expected_value: float
-    found_value: float
 
     def __init__(self, status: int, detail: object) -> None:
         """Copy the detail of this call before its storage is released."""
