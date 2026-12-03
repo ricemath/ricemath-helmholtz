@@ -7,3 +7,4 @@ The cgo files now total 381 lines; all four benchmarks ran and docs now record t
 The gate passed Rust and C checks, then stopped because staticcheck tried to write its read-only default cache. I will rerun with temporary staticcheck and golangci-lint cache directories.
 The second gate run uses writable temporary lint caches; no source or fixture changes were needed for the cache failure. Required wrapper and test coverage is unchanged.
 Lint rejected paired exported declarations. I restored separate declarations and compacted the internal argument-name table and C dispatch instead; no lint exceptions or coverage changes were added.
+Further lint feedback requires the exported declaration comment, which is restored. Cgo source and tests total 383 lines; documentation adds 17 lines. The final gate rerun is in progress.
