@@ -218,16 +218,22 @@ fn one<T: Float>(o: &mut Vec<f64>, v: Result<T, Error>) -> Result<(), Fault> {
 fn px<T: Float>(o: &mut Vec<f64>, v: flash::PxFlash<T>) {
     put(o, &[v.t, v.rho, v.quality.unwrap_or(T::from_f64(f64::NAN))]);
 }
-/// Reads a fluid, then `$n` scalars, and returns the call of `$call`.
+/// Reads a fluid `$f` (owned by `$o`), then scalars.
 macro_rules! fs {
-    ($rd:ident, $f:ident, $k:ident, $($v:ident),*) => {
-        let o = $rd.fluid()?;
-        let $f = fluid_of(&o);
+    ($rd:ident, $o:ident, $f:ident, [$($v:ident),*]) => {
+        let $o = $rd.fluid()?;
+        let $f = fluid_of(&$o);
         let [$($v),*] = $rd.arr()?;
-        let $k = ();
     };
 }
-type R<'a, T> = (&'a mut Rd<'a, T>, &'a mut Vec<f64>);
+/// Reads three scalars and an ancillary term list, then calls `$f`.
+macro_rules! anc {
+    ($rd:ident, $out:ident, $f:path) => {{
+        let [a, b, t] = $rd.arr()?;
+        let x = $rd.rest(2, Rd::at)?;
+        one($out, $f(&x, a, b, t))?;
+    }};
+}
 
 fn g0<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fault> {
     match k {
