@@ -42,13 +42,7 @@ def samples() -> list:
         if k not in NAMES or status != "0":
             continue
         name = NAMES[k] + ("_f32" if precision == "24" else "")
-        variant = (
-            result.split(",")[0]
-            if k == 33
-            else result.split(",")[-1] == "7ff8000000000000"
-            if k in (29, 30)
-            else None
-        )
+        variant = result[:16] if k == 33 else "7ff8000000000000" in result
         group = chosen.setdefault((name, variant), {})
         if len(group) < 2:
             group.setdefault(args, (name, args, result))

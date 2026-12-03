@@ -94,17 +94,7 @@ FUNCTIONS = [
 RESULTS = {
     kind.__name__: make_dataclass(
         kind.__name__,
-        [
-            (
-                field,
-                object
-                if issubclass(member, ct.Structure)
-                else float
-                if member in (ct.c_float, ct.c_double)
-                else int,
-            )
-            for field, member in kind._fields_
-        ],
+        [(field, object) for field, _ in kind._fields_],
         frozen=True,
     )
     for kind in {ctype(args[-2][1])._type_ for _, _, args in FUNCTIONS}
