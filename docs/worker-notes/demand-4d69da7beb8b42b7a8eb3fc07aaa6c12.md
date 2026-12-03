@@ -5,3 +5,4 @@ Run focused binding tests, configured lint checks, and the repository gate.
 - 2026-12-03T15:27:09Z launcher: no commit for 62 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-4d69da7beb8b42b7a8eb3fc07aaa6c12.md.
 
 Added eleven missing C exports per precision and recursive immutable result conversion; the initial replay test exposed the old fixed public-name assertion, now adjusted for the expanded set.
+Python replay suite passed (220 tests); added C smoke calls, documented the new result layouts, and updated only fixed export/name assertions in existing tests. Running the complete gate next.

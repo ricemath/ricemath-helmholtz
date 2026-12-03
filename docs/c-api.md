@@ -59,7 +59,7 @@ Do not free it or the strings returned by `rm_helmholtz_error_kind_name`.
 `float` (Rust `f32`), including all coefficient and result structs.
 Arguments follow the Rust function order, with each term slice replaced by a
 pointer followed by a `size_t` length, then an `out` pointer, then an optional
-`rm_helmholtz_error_detail *detail`. All 26 numerical functions return `int32_t`
+`rm_helmholtz_error_detail *detail`. All 37 numerical functions return `int32_t`
 status codes. The three fixed helpers `error_kind`, `error_kind_name` and
 `version` have no detail argument.
 
@@ -175,6 +175,28 @@ contract, and retain the existing export order:
 `double_exp_term` fields are `n, d, t, ld, gd, lt, gt`; `d, ld, lt` are
 `uint32_t`, the others use the selected precision. Both damping coefficients
 are positive. `spinodal` fields `rho_v, rho_l` retain the core array order.
+
+The state, saturation, flash and virial additions retain this order and have `_f32` twins:
+
+| C function | Inputs before `out, detail` | Output |
+|---|---|---|
+| `state_derived` | `fluid, t, rho` | `state_derived`: kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic |
+| `vaporization` | `fluid, t, rho_l0, rho_v0` | `vaporization`: sat, dh, ds, dp_dt |
+| `saturation_slopes` | `fluid, t, liquid0, vapor0` | `saturation_slopes`: vap, drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v |
+| `flash_ph`, `flash_ps` | `fluid, p, h` (or `s`), `t_lo, t_hi` | `px_flash`: t, rho, quality (NaN for a single phase) |
+| `flash_tq` | `fluid, t, quality, rho_l0, vapor_start` | `quality_flash`: t, p, rho_l, rho_v, rho, u, h, s |
+| `flash_pq` | `fluid, p, quality, t0, rho_l0, vapor_start` | `quality_flash` |
+| `flash_trho` | `fluid, t, rho, rho_l0, vapor_start` | `density_flash`: phase, quality, state, flash |
+| `virial_b_dt` | `fluid, t` | Scalar m^3/(mol K) |
+| `joule_thomson_zero_density` | `fluid, t` | Scalar K/Pa |
+| `joule_thomson_inversion_zero_density` | `fluid, t_lo, t_hi` | Scalar K |
+
+Nested `sat` and `vap` use the existing saturation and vaporization layouts.
+Density flash phase 0 selects `state`; phase 1 selects `quality` and `flash`.
+Inactive density-flash fields are zero. All floating fields use the call precision.
+State-derived units are Pa^-1, K^-1, K/Pa, Pa^-1, dimensionless, dimensionless,
+in field order. Saturation density slopes use mol/(m^3 K); enthalpy and heat
+capacity slopes use J/(mol K). Vaporization uses J/mol, J/(mol K), and Pa/K.
 
 ## Status codes and pointer rules
 

@@ -1595,8 +1595,8 @@ mod tests {
             })
             .filter(|l| !l.contains("_f32;"))
             .count();
-        assert_eq!(c, C_EXPORTS);
-        assert_eq!(c + 21, FUNCTION_NAMES.len());
+        assert_eq!(c, C_EXPORTS + 11);
+        assert_eq!(c + 10, FUNCTION_NAMES.len());
         assert_eq!(INPUTS.len(), FUNCTION_NAMES.len());
         assert_eq!(rm_helmholtz_wasm_function_count(), 37);
     }

@@ -130,7 +130,6 @@ NAMES = [
     "virial_b_dt",
     "joule_thomson_zero_density",
     "joule_thomson_inversion_zero_density",
-] + [
     "ancillary_pressure",
     "ancillary_liquid_density",
     "ancillary_vapor_density",
