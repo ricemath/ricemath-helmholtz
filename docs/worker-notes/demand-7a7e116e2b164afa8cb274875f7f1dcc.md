@@ -6,3 +6,4 @@ Node and wasm target are installed. CodeGraph status identifies this checkout bu
 Initial script invocations fail because both scripts are absent. Inspected fixture closures and wire layouts; implementing all 26 value tables without tests/common.
 Added the native emitter, Node type/replay checks, and conditional gate step. Running the emitter before the first focused replay.
 Native emitter completed all tables. Focused Clippy found core/std imports, duplicate match arms, and dispatcher complexity; corrected these without lint exceptions.
+Full replay passed: 12,056 fixture rows, 5.082 seconds; types check passed: 3 exports, 38 members. Removed surfaceTension from Functions: check failed (exit 1), then restored. Full gate running.

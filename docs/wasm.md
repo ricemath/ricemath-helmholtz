@@ -6,7 +6,7 @@
 |---|---|
 | 1: module and 37 numbered functions | Implemented in `wasm/`; native tests compare f64 and f32 results with direct core calls. |
 | 2: JavaScript wrapper | done: ES module, named members and hand-written declarations in `wasm/js/`. |
-| 3: gate, type checks and fixture replay | Reserved for a later part. |
+| 3: gate, type checks and fixture replay | Implemented: native fixture stream, declaration checks and Node replay. |
 | 4: wrapper documentation and example | Reserved for a later part. |
 
 Build from the checkout root:
@@ -302,3 +302,21 @@ JS
 
 Given the checkout, `nice -n 10 tools/gate.sh` must exit 0 with final line
 `GATE GREEN`. Gate integration and broader fixture replay remain part 3.
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown`
+installed, the gate builds the release module into `target/wasm/helmholtz.wasm`.
+`wasm/tests/check-types.mjs` checks runtime exports, declaration names, both
+precision member lists, and the private dependency-free package.
+`wasm/examples/fixture_results.rs` includes all 26 generated value tables and
+reads their caller coefficients from `cases.tsv`, without `tests/common/`.
+Each `R` row has tab-separated precision (53 or 24 mantissa bits), function
+number, source/row identifier, comma-separated argument bits, result bits,
+status and error field. Each value uses 16 hexadecimal digits; `-` means an
+empty list or field. `END <count>` terminates the stream.
+`wasm/tests/replay.mjs` rejects host imports, missing functions in either
+precision, missing or incorrect counts, status or field differences, and any
+result-bit difference, including NaNs. It prints at most 20 differences and
+checks three named members against `call` in both precisions. Missing Node or
+the target prints `SKIPPED:`. Fixtures remain unchanged.

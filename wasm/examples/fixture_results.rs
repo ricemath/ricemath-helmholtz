@@ -64,16 +64,7 @@ fn residual(code: f64) -> Result<Vec<f64>> {
 }
 fn fluid(code: f64) -> Result<Vec<f64>> {
     let mut a = Vec::new();
-    for name in [
-        "t_red",
-        "rho_red",
-        "r",
-        "molar_mass",
-        "t_crit",
-        "p_crit",
-        "rho_crit",
-        "rho_max",
-    ] {
+    for name in "t_red rho_red r molar_mass t_crit p_crit rho_crit rho_max".split_whitespace() {
         a.push(one("fluid", code, name)?);
     }
     a.extend(ideal(one("fluid", code, "ideal")?)?);
@@ -272,32 +263,13 @@ fn emit<T: Float>(text: &str, label: &str, out: &mut impl Write) -> Result<usize
     Ok(count)
 }
 fn inputs(k: usize) -> &'static str {
-    match k {
-        0 => "ideal delta tau",
-        1 => "res delta tau",
-        2..=4 | 22 => "delta tau terms",
-        5 | 18 => "t_crit p_crit t terms",
-        6..=7 | 19..=20 => "t_crit rho_crit t terms",
-        8 | 26 => "fluid t rho",
-        9 => "fluid p t phase",
-        10 => "fluid p t",
-        11 => "fluid t rho_l0 vapor_start",
-        12 => "fluid p t0 rho_l0 vapor_start",
-        13..=14 | 23 | 34..=35 => "fluid t",
-        15 | 36 => "fluid t_lo t_hi",
-        16..=17 => "t_crit t terms",
-        21 => "tau sinh cosh",
-        24 => "t_crit p_crit t_min p terms",
-        25 => "fluid t_min p pressure liquid vapor",
-        27 => "fluid t rho_l0 rho_v0",
-        28 => "fluid t liquid0 vapor0",
-        29 => "fluid p h t_lo t_hi",
-        30 => "fluid p s t_lo t_hi",
-        31 => "fluid t quality rho_l0 vapor_start",
-        32 => "fluid p quality t0 rho_l0 vapor_start",
-        _ => "fluid t rho rho_l0 vapor_start",
-    }
+    // One semicolon-delimited logical input list per function number.
+    "ideal delta tau;res delta tau;delta tau terms;delta tau terms;delta tau terms;t_crit p_crit t terms;t_crit rho_crit t terms;t_crit rho_crit t terms;fluid t rho;fluid p t phase;fluid p t;fluid t rho_l0 vapor_start;fluid p t0 rho_l0 vapor_start;fluid t;fluid t;fluid t_lo t_hi;t_crit t terms;t_crit t terms;t_crit p_crit t terms;t_crit rho_crit t terms;t_crit rho_crit t terms;tau sinh cosh;delta tau terms;fluid t;t_crit p_crit t_min p terms;fluid t_min p pressure liquid vapor;fluid t rho;fluid t rho_l0 rho_v0;fluid t liquid0 vapor0;fluid p h t_lo t_hi;fluid p s t_lo t_hi;fluid t quality rho_l0 vapor_start;fluid p quality t0 rho_l0 vapor_start;fluid t rho rho_l0 vapor_start;fluid t;fluid t;fluid t_lo t_hi"        .split(';')
+        .nth(k)
+        .unwrap_or("")
+        .trim()
 }
+
 fn main() -> Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
