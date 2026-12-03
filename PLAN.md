@@ -183,6 +183,7 @@ Key prefix `HELM-`.
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 16 functions in f64 and f32, fluid and term structs, error details, generated header, C test, no_std static library, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+| WASM-1 to -4 | WebAssembly module `wasm/`, private JavaScript wrapper and declarations, fixture replay with native bits, docs/wasm.md and gate-checked Node example | C library rows |
 
 Each function row edits only its own module file and spec file and makes its own test file, so the six rows
 without a dependency run in parallel on disjoint files. Only the seed and the report row edit `src/lib.rs` and

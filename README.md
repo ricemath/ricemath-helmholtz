@@ -105,6 +105,11 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 The C library is not published; see [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module and JavaScript wrapper in `wasm/` provide named functions in f64 and f32 for Node and browsers.
+The package is private and not published; build and run the example from the checkout as described in [docs/wasm.md](docs/wasm.md).
+
 A pure Go port of every function is in `go/` (package `helmholtz`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## Citations and licence

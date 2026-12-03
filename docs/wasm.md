@@ -4,11 +4,14 @@
 
 | Part | Status |
 |---|---|
-| 1: module and 37 numbered functions | Implemented in `wasm/`; native tests compare f64 and f32 results with direct core calls. |
+| 1: module and 37 numbered functions | done: native tests compare f64 and f32 results with direct core calls. |
 | 2: JavaScript wrapper | done: ES module, named members and hand-written declarations in `wasm/js/`. |
-| 3: gate, type checks and fixture replay | Implemented: native fixture stream, declaration checks and Node replay. |
-| 4: wrapper documentation and example | Reserved for a later part. |
+| 3: gate, type checks and fixture replay | done: native fixture stream, declaration checks and Node replay. |
+| 4: wrapper documentation and example | done: Node example and output comparison in the gate. |
 
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
 Build from the checkout root:
 
 ```sh
@@ -20,6 +23,42 @@ It uses a plain C ABI, without wasm-bindgen or host imports. The module ships no
 real-fluid data. Supply coefficients with appropriate provenance, as described
 in [PLAN.md](../PLAN.md). Units and mathematical domains follow the Rust core
 and [C library documentation](c-api.md).
+
+## Use from Node
+
+Use Node 22 or later. From the checkout root, run:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_helmholtz_wasm.wasm
+```
+
+The example reads the path from `process.argv[2]`, loads the bytes with
+`readFile` from `node:fs/promises`, then calls `load` from
+`./wasm/js/helmholtz.js`. In your own ES module, use:
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load } from './wasm/js/helmholtz.js';
+const m = await load(await readFile(process.argv[2]));
+const point = m.f64.powerTerms(0.5, 1, [1, 1, 0, 0, 0]);
+console.log(point.a);
+```
+
+## Rules
+
+- Use one instance per thread and run its calls sequentially, including raw exports.
+- The WebAssembly import list is empty (`[]`); `load` supplies `{}`. The wrapper
+  exports `STATUS`, `HelmholtzError` and `load`. File I/O belongs to the caller.
+- `f32` rounds floating inputs and coefficients to f32, computes in f32, and
+  widens outputs to JavaScript numbers. Integer inputs retain their values.
+- An argument list is limited to 16,777,216 f64 values, including record fields
+  and counts. A malformed list or one above the limit throws status 100,
+  `bad_call`. This limit does not guarantee memory is available.
+- A panic traps as a `WebAssembly.RuntimeError`; it is not a `HelmholtzError`.
+  Documented numerical failures instead return statuses that the wrapper turns
+  into `HelmholtzError` with `status`, `code`, `input` and `reason`.
+- The package is private (`publish = false` for the crate and `private: true`
+  for the JavaScript package) and is not published. Use files from the checkout.
 
 ## Module ABI
 
@@ -301,7 +340,7 @@ JS
 ```
 
 Given the checkout, `nice -n 10 tools/gate.sh` must exit 0 with final line
-`GATE GREEN`. Gate integration and broader fixture replay remain part 3.
+`GATE GREEN`. The gate includes declaration checks and broader fixture replay.
 
 ## Tests and proof of equal bits
 
@@ -314,3 +353,21 @@ field. Values use 16 hexadecimal digits; `-` means empty. `END <count>` ends the
 stream. Replay checks imports, counts, every function in both precisions, all
 result bits (including NaNs), status, fields, and three named members against
 `call`. It prints at most 20 differences. Missing Node or target prints `SKIPPED:`.
+
+## Example
+
+The source is [wasm/js/example.mjs](../wasm/js/example.mjs), with synthetic
+coefficients and an ideal gas, not a real-fluid model. It calls five named
+members across different modules, including one in f32, and reports one error.
+Numbers below come from the module; selected f64 values use 12 significant digits.
+The gate runs the example and compares its output with this captured block:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+alpha0 a=0
+powerTerms a=0.5
+ancillaryPressure p=1000000.00000
+state p=2494.20000000 cp=29.0990000000
+virialB B=0
+error status=257 code=invalid_input input=delta reason=must be finite and at least 0
+```
