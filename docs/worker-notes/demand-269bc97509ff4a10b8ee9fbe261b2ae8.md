@@ -1,0 +1,3 @@
+- Plan: add python/tests/test_threads.py, test_example.py, python/examples/example.py, docs/python.md; edit README, CHANGELOG, PLAN.
+- Why: thread equal-bits proof and checked user document for the Python package (task part 4).
+- Example output is copied from a real run of the example; the C block in docs/c-api.md must match it.
