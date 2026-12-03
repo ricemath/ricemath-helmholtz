@@ -597,7 +597,7 @@ mod mutants_1_tests {
         let f = fluid();
         let sat = coexistence(&f, 0.1, 0.5, 1.2).unwrap();
         let reference = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
-        assert!((sat.t - reference.t).abs() < 1e-12);
+        assert!(libm::fabs(sat.t - reference.t) < 1e-12);
         assert!(sat.rho_l > 2.0 && sat.rho_v < 0.5);
         for (lo, hi) in [(0.5, 0.6), (0.95, 1.2)] {
             assert!(coexistence(&f, 0.1, lo, hi).is_none());
@@ -615,9 +615,9 @@ mod mutants_1_tests {
             f.rho_max *= scale;
             f.p_crit *= scale;
             let sat = coexistence(&f, 0.1 * scale, 0.5, 1.2).unwrap();
-            assert!((sat.t - reference.t).abs() < 1e-12);
-            assert!((sat.rho_l / scale - reference.rho_l).abs() < 1e-10);
-            assert!((sat.rho_v / scale - reference.rho_v).abs() < 1e-10);
+            assert!(libm::fabs(sat.t - reference.t) < 1e-12);
+            assert!(libm::fabs(sat.rho_l / scale - reference.rho_l) < 1e-10);
+            assert!(libm::fabs(sat.rho_v / scale - reference.rho_v) < 1e-10);
         }
     }
 
@@ -628,7 +628,7 @@ mod mutants_1_tests {
         let reference = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
         for (lo, hi) in [(0.5, 0.9), (0.6, 0.85), (0.7, 0.9)] {
             let sat = coexistence(&f, 0.1, lo, hi).unwrap();
-            assert!((sat.t - reference.t).abs() < 1e-12);
+            assert!(libm::fabs(sat.t - reference.t) < 1e-12);
         }
         for factor in [0.99999, 1.00001] {
             let edge = reference.t * factor;
@@ -638,7 +638,7 @@ mod mutants_1_tests {
         let mut high_critical = f;
         high_critical.t_crit = 1000.0;
         let sat = coexistence(&high_critical, 0.1, 0.5, 0.9).unwrap();
-        assert!((sat.t - reference.t).abs() < 1e-12);
+        assert!(libm::fabs(sat.t - reference.t) < 1e-12);
         // A reduced density ceiling still admits the vapor root but excludes coexistence.
         let mut limited = f;
         limited.rho_max = 2.0;
@@ -664,8 +664,8 @@ mod mutants_1_tests {
                             assert!(sat.rho_l - sat.rho_v > 1e-6 * sat.rho_l);
                             let l = state(&f, sat.t, sat.rho_l).unwrap();
                             let v = state(&f, sat.t, sat.rho_v).unwrap();
-                            assert!((l.p - p).abs() < 1e-9);
-                            assert!((v.p - p).abs() < 1e-9);
+                            assert!(libm::fabs(l.p - p) < 1e-9);
+                            assert!(libm::fabs(v.p - p) < 1e-9);
                         }
                     }
                 }
@@ -682,7 +682,7 @@ mod mutants_1_tests {
             let l = state(&f, sat.t, sat.rho_l).unwrap();
             let v = state(&f, sat.t, sat.rho_v).unwrap();
             let (l, v) = if entropy { (l.s, v.s) } else { (l.h, v.h) };
-            let tol = 1024.0 * f64::EPSILON * (l.abs() + v.abs());
+            let tol = 1024.0 * f64::EPSILON * (libm::fabs(l) + libm::fabs(v));
             for (target, quality) in [(l - tol, 0.0_f64), (v + tol, 1.0)] {
                 let result = mixture(&f, sat, target, entropy).unwrap().unwrap();
                 assert_eq!(result.quality.unwrap().to_bits(), quality.to_bits());
