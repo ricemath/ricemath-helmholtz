@@ -7,18 +7,18 @@
 extern crate std;
 use core::ffi::c_char;
 use ricemath_helmholtz::{
+    AncillaryTerm, Derivs, Error, FlashPhase, Float, Fluid, GaussTerm, Ideal, IdealPower,
+    NonAnalyticTerm, Phase, PlanckEinstein, PowerTerm, PtFlash, Residual, Saturation, SaturationP,
+    State, boyle_temperature,
     flash::{
         DensityFlash, PxFlash, QualityFlash, flash_ph, flash_pq, flash_ps, flash_tq, flash_trho,
     },
+    flash_pt,
     saturation::{SaturationSlopes, Vaporization, saturation_slopes, vaporization},
+    saturation_p, saturation_t, state,
     state::{StateDerived, state_derived},
     virial::{joule_thomson_inversion_zero_density, joule_thomson_zero_density, virial_b_dt},
-};
-
-use ricemath_helmholtz::{
-    AncillaryTerm, Derivs, Error, FlashPhase, Float, Fluid, GaussTerm, Ideal, IdealPower,
-    NonAnalyticTerm, Phase, PlanckEinstein, PowerTerm, PtFlash, Residual, Saturation, SaturationP,
-    State, boyle_temperature, flash_pt, saturation_p, saturation_t, state, virial_b, virial_c,
+    virial_b, virial_c,
 };
 use ricemath_helmholtz::{
     ancillary::{

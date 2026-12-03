@@ -9,25 +9,17 @@ import pytest
 import ricemath_helmholtz as helm
 from test_part1 import arguments, decode
 
-NAMES = {
-    8: "state",
-    10: "flash_pt",
-    11: "saturation_t",
-    13: "virial_b",
-    14: "virial_c",
-    15: "boyle_temperature",
-    26: "state_derived",
-    27: "vaporization",
-    28: "saturation_slopes",
-    29: "flash_ph",
-    30: "flash_ps",
-    31: "flash_tq",
-    32: "flash_pq",
-    33: "flash_trho",
-    34: "virial_b_dt",
-    35: "joule_thomson_zero_density",
-    36: "joule_thomson_inversion_zero_density",
-}
+NAMES = dict(
+    zip(
+        (8, 10, 11, 13, 14, 15, *range(26, 37)),
+        (
+            "state flash_pt saturation_t virial_b virial_c boyle_temperature state_derived "
+            "vaporization saturation_slopes flash_ph flash_ps flash_tq flash_pq flash_trho "
+            "virial_b_dt joule_thomson_zero_density joule_thomson_inversion_zero_density"
+        ).split(),
+        strict=True,
+    )
+)
 
 
 def samples() -> list:
