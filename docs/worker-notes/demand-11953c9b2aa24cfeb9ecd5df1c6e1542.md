@@ -2,3 +2,4 @@ Tests will target the 33 listed density and virial mutations using exact boundar
 Production code and generated fixtures will remain unchanged.
 I will verify mutation kills, document equivalent changes, and run the project gate.
 - 2026-12-03T13:24:32Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-11953c9b2aa24cfeb9ecd5df1c6e1542.md.
+Focused tests are written; checking boundary assertions while the full baseline mutation run proceeds.
