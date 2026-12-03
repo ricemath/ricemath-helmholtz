@@ -6,21 +6,33 @@ use Test2::V0;
 use Math::RiceMath::Helmholtz ();
 
 my %names = (
-    8 => 'state', 10 => 'flash_pt', 11 => 'saturation_t', 13 => 'virial_b',
-    14 => 'virial_c', 15 => 'boyle_temperature', 26 => 'state_derived',
-    27 => 'vaporization', 28 => 'saturation_slopes', 29 => 'flash_ph',
-    30 => 'flash_ps', 31 => 'flash_tq', 32 => 'flash_pq', 33 => 'flash_trho',
-    34 => 'virial_b_dt', 35 => 'joule_thomson_zero_density',
+    8  => 'state',
+    10 => 'flash_pt',
+    11 => 'saturation_t',
+    13 => 'virial_b',
+    14 => 'virial_c',
+    15 => 'boyle_temperature',
+    26 => 'state_derived',
+    27 => 'vaporization',
+    28 => 'saturation_slopes',
+    29 => 'flash_ph',
+    30 => 'flash_ps',
+    31 => 'flash_tq',
+    32 => 'flash_pq',
+    33 => 'flash_trho',
+    34 => 'virial_b_dt',
+    35 => 'joule_thomson_zero_density',
     36 => 'joule_thomson_inversion_zero_density'
 );
+
 # Given part 3, when loaded, then every precision has a documented export.
 open my $pod_fh, '<', $INC{'Math/RiceMath/Helmholtz.pm'} or croak $!;
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak $!;
-is(scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'all numerical exports');
+is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'all numerical exports' );
 for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
-    ok(Math::RiceMath::Helmholtz->can($name), "$name callable");
-    like($pod, qr/C<\Q$name\E>/xms, "$name documented");
+    ok( Math::RiceMath::Helmholtz->can($name), "$name callable" );
+    like( $pod, qr/C<\Q$name\E>/xms, "$name documented" );
 }
 my %fields = (
     power       => 'n d t l gamma',
@@ -68,28 +80,34 @@ sub fluid {
     return $hash;
 }
 
-
 sub result_values {
-    my ($k, $result) = @_;
+    my ( $k, $result ) = @_;
     return ($result) if !ref $result;
     my %keys = (
-        8 => 'p z u h s a g cv cp w dp_drho dp_dt ln_phi',
+        8  => 'p z u h s a g cv cp w dp_drho dp_dt ln_phi',
         11 => 'p rho_l rho_v iterations',
         26 => 'kappa_t alpha_p mu_jt kappa_s gamma kappa_isentropic',
         27 => 'sat_p sat_rho_l sat_rho_v sat_iterations dh ds dp_dt',
-        28 => 'vap_sat_p vap_sat_rho_l vap_sat_rho_v vap_sat_iterations vap_dh vap_ds vap_dp_dt drho_l_dt drho_v_dt dh_l_dt dh_v_dt c_sat_l c_sat_v',
-        29 => 't rho quality', 30 => 't rho quality',
-        31 => 't p rho_l rho_v rho u h s', 32 => 't p rho_l rho_v rho u h s'
+        28 =>
+            'vap_sat_p vap_sat_rho_l vap_sat_rho_v vap_sat_iterations vap_dh vap_ds vap_dp_dt drho_l_dt drho_v_dt dh_l_dt dh_v_dt c_sat_l c_sat_v',
+        29 => 't rho quality',
+        30 => 't rho quality',
+        31 => 't p rho_l rho_v rho u h s',
+        32 => 't p rho_l rho_v rho u h s'
     );
-    if ($k == 10) {
-        return ($result->{phase}, $result->{rho}, map { $result->{'state_' . $_} }
-            split /\s+/xms, $keys{8});
+    if ( $k == 10 ) {
+        return ( $result->{phase}, $result->{rho}, map { $result->{ 'state_' . $_ } }
+                split /\s+/xms,
+            $keys{8} );
     }
-    if ($k == 33) {
+    if ( $k == 33 ) {
         my $fields = $result->{phase} == 0 ? $keys{8} : $keys{31};
         my $prefix = $result->{phase} == 0 ? 'state_' : 'flash_';
-        return ($result->{phase}, $result->{phase} == 0 ? () : $result->{quality},
-            map { $result->{$prefix . $_} } split /\s+/xms, $fields);
+        return (
+            $result->{phase},
+            $result->{phase} == 0 ? () : $result->{quality},
+            map { $result->{ $prefix . $_ } } split /\s+/xms, $fields
+        );
     }
     return map { $result->{$_} } split /\s+/xms, $keys{$k};
 }
@@ -99,62 +117,73 @@ sub result_values {
 sub replay {
     my ($stream) = @_;
 SKIP: {
-    skip 'FFI::Platypus unavailable', 1 if !eval { require FFI::Platypus; 1; };
-    skip 'Run gate for Rust reference stream', 1 if !defined $stream;
-    open my $fh, '<', $stream or croak $!;
-    my (%seen, %errors);
-    while (my $line = <$fh>) {
-        chomp $line;
-        my ($tag, $precision, $k, $label, $input, $output, $status, $field)
-            = split /\t/xms, $line;
-        next if $tag ne 'R' || !exists $names{$k};
-        my $name = $names{$k} . ($precision == 24 ? '_f32' : q{});
-        my $sub = Math::RiceMath::Helmholtz->can($name);
-        ok($sub, "$name available") or next;
-        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-        my $fluid = fluid(\@args);
-        my $result;
-        my $error = dies { $result = $sub->($fluid, @args); };
-        if ($status) {
-            my @classes = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-            isa_ok($error, ['Math::RiceMath::Helmholtz::Error::' . $classes[$status % 256]], $label);
-            is($error->status, $status, "$name C status");
-            is($error->kind, $status % 256, "$name kind");
-            is($error->position, $status >= 256 ? int($status / 256) - 1 : undef, "$name C position");
-            is($error->field, $field eq '-' ? q{} : $field, "$name field");
-            ok(length $error->reason, "$name reason");
-            is([map { $error->$_ } qw(expected found index expected_value found_value)],
-                [(undef) x 5], "$name unset numeric details");
-            $errors{$name}++;
-            next;
+        skip 'FFI::Platypus unavailable',          1 if !eval { require FFI::Platypus; 1; };
+        skip 'Run gate for Rust reference stream', 1 if !defined $stream;
+        open my $fh, '<', $stream or croak $!;
+        my ( %seen, %errors );
+        while ( my $line = <$fh> ) {
+            chomp $line;
+            my ( $tag, $precision, $k, $label, $input, $output, $status, $field ) = split /\t/xms,
+                $line;
+            next if $tag ne 'R' || !exists $names{$k};
+            my $name = $names{$k} . ( $precision == 24 ? '_f32' : q{} );
+            my $sub  = Math::RiceMath::Helmholtz->can($name);
+            ok( $sub, "$name available" ) or next;
+            my @args  = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
+            my $fluid = fluid( \@args );
+            my $result;
+            my $error = dies { $result = $sub->( $fluid, @args ); };
+
+            if ($status) {
+                my @classes
+                    = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+                isa_ok( $error,
+                    [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $label );
+                is( $error->status, $status,       "$name C status" );
+                is( $error->kind,   $status % 256, "$name kind" );
+                is( $error->position,
+                    $status >= 256 ? int( $status / 256 ) - 1 : undef,
+                    "$name C position"
+                );
+                is( $error->field, $field eq '-' ? q{} : $field, "$name field" );
+                ok( length $error->reason, "$name reason" );
+                is( [ map { $error->$_ } qw(expected found index expected_value found_value) ],
+                    [ (undef) x 5 ],
+                    "$name unset numeric details"
+                );
+                $errors{$name}++;
+                next;
+            }
+            is( $error, undef, "$name $label success" );
+            next if $error;
+            my @actual   = result_values( $k, $result );
+            my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
+            my $format   = $precision == 24 ? 'f' : 'd';
+            is( scalar @actual, scalar @expected, "$name result width" );
+            for my $i ( 0 .. $#expected ) {
+                if ( $expected[$i] != $expected[$i] ) {
+                    ok( $actual[$i] != $actual[$i], "$name absent quality is NaN" );
+                }
+                else {
+                    is( unpack( 'H*', pack( $format, $actual[$i] ) ),
+                        unpack( 'H*', pack( $format, $expected[$i] ) ),
+                        "$name $label field $i Rust bits"
+                    );
+                }
+            }
+            $seen{$name}{$input} = 1;
         }
-        is($error, undef, "$name $label success");
-        next if $error;
-        my @actual = result_values($k, $result);
-        my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
-        my $format = $precision == 24 ? 'f' : 'd';
-        is(scalar @actual, scalar @expected, "$name result width");
-        for my $i (0 .. $#expected) {
-            if ($expected[$i] != $expected[$i]) {
-                ok($actual[$i] != $actual[$i], "$name absent quality is NaN");
-            } else {
-                is(unpack('H*', pack($format, $actual[$i])),
-                    unpack('H*', pack($format, $expected[$i])), "$name $label field $i Rust bits");
+        close $fh or croak $!;
+        for my $base ( sort values %names ) {
+            for my $suffix ( q{}, '_f32' ) {
+                my $name = $base . $suffix;
+                ok( scalar( keys %{ $seen{$name} // {} } ) >= 2, "$name two valid inputs" );
+                ok( $errors{$name},                              "$name error coverage" );
             }
         }
-        $seen{$name}{$input} = 1;
     }
-    close $fh or croak $!;
-    for my $base (sort values %names) {
-        for my $suffix (q{}, '_f32') {
-            my $name = $base . $suffix;
-            ok(scalar(keys %{$seen{$name} // {}}) >= 2, "$name two valid inputs");
-            ok($errors{$name}, "$name error coverage");
-        }
-    }
-}
     return;
 }
-replay($ENV{RICEMATH_HELMHOLTZ_RESULTS});
+replay( $ENV{RICEMATH_HELMHOLTZ_RESULTS} );
 done_testing;
 1;

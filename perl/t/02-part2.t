@@ -7,7 +7,7 @@ use Math::RiceMath::Helmholtz        ();
 use Math::RiceMath::Helmholtz::Error ();
 
 # Given part 2, when loaded, then every precision has a callable, documented export.
-is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 40, 'forty numerical exports' );
+is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'seventy-four numerical exports' );
 open my $pod_fh, '<', $INC{'Math/RiceMath/Helmholtz.pm'} or croak $!;
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak $!;
@@ -160,7 +160,7 @@ SKIP: {
             if ($valid) { $seen{$name}{$input} = 1; }
             else        { $errors{$name}++; }
         }
-        for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
+        for my $name ( map { ( $_, $_ . '_f32' ) } @names[ 0 .. 7, 9, 12, 16 .. 25 ] ) {
             ok( scalar( keys %{ $seen{$name} // {} } ) >= 2, "$name has two valid inputs" );
             ok( $errors{$name},                              "$name has error coverage" );
         }
