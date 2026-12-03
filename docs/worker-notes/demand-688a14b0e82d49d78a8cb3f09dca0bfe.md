@@ -19,3 +19,4 @@ Writable-cache rerun passed staticcheck and golangci-lint with zero issues; Go r
 The gate remains in existing Go race tests without a failure; the completed Perl suite already passes below the one-minute limit.
 Go race tests and benchmarks passed; the gate has reached cross-platform Go builds.
 Go cross builds passed and Python formatting/lint passed; the gate is running the existing Python package tests before Perl validation.
+All 244 Python tests passed; Perl syntax, POD, perlcritic and perltidy passed. The gate is running its final prove step.
