@@ -1,6 +1,5 @@
 //! Regression checks for fixture formatting without the optional oracle packages.
 
-use std::path::Path;
 use std::process::Command;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
@@ -50,30 +49,46 @@ fn check_python(body: &str) {
 
 #[test]
 fn generator_has_no_lint_baseline_or_diagnostics() {
-    // Given the generator, when Ruff checks it, then no per-file exception is needed.
-    let baseline =
-        std::fs::read_to_string(Path::new(ROOT).join("tools/lint/ruff-baseline.toml")).unwrap();
-    assert!(!baseline.contains("tools/oracle/gen_fixtures.py"));
-    let output = Command::new("ruff")
-        .args([
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "tools/oracle/gen_fixtures.py",
-        ])
+    // Given the generator, when the host lint driver checks it, then no exception is needed.
+    let output = Command::new("python3")
+        .args(["-I", "tools/lint/check_lints.py", "--generator"])
         .current_dir(ROOT)
-        .output();
-    match output {
-        Ok(output) => assert!(
-            output.status.success(),
-            "{}",
-            String::from_utf8_lossy(&output.stdout)
-        ),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            eprintln!("SKIPPED: ruff is not installed");
-        }
-        Err(error) => panic!("ruff could not run: {error}"),
-    }
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn generator_lint_driver_preserves_failures() {
+    // Given lint errors or launch failures, when the driver checks, then it rejects each one.
+    check_python(
+        r"
+import runpy
+from unittest.mock import patch
+module = runpy.run_path('tools/lint/check_lints.py')
+check = module['check_generator']
+namespace = check.__globals__
+root = Path.cwd()
+with patch.dict(namespace, ruff_pairs=lambda root: {('tools/oracle/gen_fixtures.py', 'F821')}):
+    assert check(root) == ['check_lints: tools/oracle/gen_fixtures.py: F821']
+with patch.dict(namespace, ruff_pairs=lambda root: {('tools/other.py', 'F821')}):
+    assert check(root) == []
+def failed_launch(root):
+    raise OSError(8, 'Exec format error')
+with patch.dict(namespace, ruff_pairs=failed_launch):
+    faults = check(root)
+    assert len(faults) == 1 and 'Exec format error' in faults[0], faults
+with patch.dict(namespace, ruff_pairs=lambda root: set()):
+    with patch.object(namespace['tomllib'], 'loads', return_value={
+        'lint': {'extend-per-file-ignores': {'tools/oracle/gen_fixtures.py': ['F821']}}}):
+        assert check(root) == ['check_lints: generator must not have lint exceptions']
+",
+    );
 }
 
 #[test]

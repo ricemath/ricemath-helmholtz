@@ -307,6 +307,25 @@ def check_python(root: Path) -> list[str]:
     return faults
 
 
+def check_generator(root: Path) -> list[str]:
+    """Check the generator on the host, including calls from emulated Rust tests."""
+    name = "tools/oracle/gen_fixtures.py"
+    try:
+        baseline = tomllib.loads((root / "tools/lint/ruff-baseline.toml").read_text(encoding="utf-8"))
+        exceptions = baseline.get("lint", {}).get("extend-per-file-ignores", {})
+        faults = (
+            ["check_lints: generator must not have lint exceptions"] if name in exceptions else []
+        )
+        faults.extend(
+            f"check_lints: {path}: {code}"
+            for path, code in sorted(ruff_pairs(root))
+            if path == name
+        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return [f"check_lints: generator: {error}"]
+    return faults
+
+
 def check(root: Path) -> list[str]:
     """Return every violation of the lint standard for a repository copy."""
     faults = []
@@ -383,9 +402,14 @@ def self_test() -> list[str]:
 def main() -> int:
     """Check the current tree or exercise the mutation tests."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--self-test", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--self-test", action="store_true")
+    mode.add_argument("--generator", action="store_true")
     args = parser.parse_args()
-    faults = self_test() if args.self_test else check(ROOT)
+    if args.generator:
+        faults = check_generator(ROOT)
+    else:
+        faults = self_test() if args.self_test else check(ROOT)
     if faults:
         print("\n".join(faults))
         return 1
