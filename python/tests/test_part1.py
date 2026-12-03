@@ -262,7 +262,7 @@ def test_error_numeric_fields_are_per_call(suffix: str) -> None:
     ],
 )
 @pytest.mark.parametrize("mask", [0, 1, 2, 4, 8, 16, 31])
-def test_detail_presence_bits(kind: int, exception: type[Exception], mask: int) -> None:
+def test_detail_presence_bits(kind: int, exception: type[helm.HelmholtzError], mask: int) -> None:
     """Given each C kind and presence bit, copy only the marked numeric fields."""
     detail = TYPES["error_detail"]()
     detail.set, detail.field, detail.reason = mask, b"model", b"failure"
