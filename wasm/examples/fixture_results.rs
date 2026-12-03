@@ -164,17 +164,14 @@ fn double_exp(r: &[&str]) -> Result<Vec<f64>> {
         }
     }
     let second = [-0.25, 2.0, 1.25, 2.0, 0.25, 3.0, 0.5];
-    let selected = match at(r, 1)? {
-        "1" => t,
-        "2" => second.to_vec(),
-        "3" => {
-            t.extend(second);
-            t
-        }
-        _ => return Err("set".into()),
-    };
+    if at(r, 1)? == "2" {
+        t.clear();
+    }
+    if at(r, 1)? != "1" {
+        t.extend(second);
+    }
     let mut a = vec![num(at(r, 3)?)?, num(at(r, 4)?)?];
-    a.extend(selected);
+    a.extend(t);
     Ok(a)
 }
 fn automatic(r: &[&str], k: usize) -> Result<Vec<f64>> {
@@ -245,13 +242,10 @@ fn emit<T: Float>(text: &str, label: &str, out: &mut impl Write) -> Result<usize
             }
             other => return Err(format!("{label}:{i}: expected {expected}, got {other:?}").into()),
         };
+        let (precision, row, args, results) = (T::MANTISSA_DIGITS, i + 1, bits(&a), bits(&values));
         writeln!(
             out,
-            "R\t{}\t{k}\t{label}:{}\t{}\t{}\t{status}\t{field}",
-            T::MANTISSA_DIGITS,
-            i + 1,
-            bits(&a),
-            bits(&values)
+            "R\t{precision}\t{k}\t{label}:{row}\t{args}\t{results}\t{status}\t{field}"
         )?;
         count += 1;
     }

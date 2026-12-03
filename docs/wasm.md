@@ -305,18 +305,12 @@ Given the checkout, `nice -n 10 tools/gate.sh` must exit 0 with final line
 
 ## Tests and proof of equal bits
 
-Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown`
-installed, the gate builds the release module into `target/wasm/helmholtz.wasm`.
-`wasm/tests/check-types.mjs` checks runtime exports, declaration names, both
-precision member lists, and the private dependency-free package.
-`wasm/examples/fixture_results.rs` includes all 26 generated value tables and
-reads their caller coefficients from `cases.tsv`, without `tests/common/`.
-Each `R` row has tab-separated precision (53 or 24 mantissa bits), function
-number, source/row identifier, comma-separated argument bits, result bits,
-status and error field. Each value uses 16 hexadecimal digits; `-` means an
-empty list or field. `END <count>` terminates the stream.
-`wasm/tests/replay.mjs` rejects host imports, missing functions in either
-precision, missing or incorrect counts, status or field differences, and any
-result-bit difference, including NaNs. It prints at most 20 differences and
-checks three named members against `call` in both precisions. Missing Node or
-the target prints `SKIPPED:`. Fixtures remain unchanged.
+Run `nice -n 10 tools/gate.sh`. With Node and `wasm32-unknown-unknown`, it
+builds `target/wasm/helmholtz.wasm`, checks exports and `Functions` against
+`helmholtz.d.ts`, and replays all 26 generated value tables using `cases.tsv`
+coefficients. Each tab-separated `R` row contains precision (53 or 24 mantissa
+bits), function number, source/row, argument bits, result bits, status and error
+field. Values use 16 hexadecimal digits; `-` means empty. `END <count>` ends the
+stream. Replay checks imports, counts, every function in both precisions, all
+result bits (including NaNs), status, fields, and three named members against
+`call`. It prints at most 20 differences. Missing Node or target prints `SKIPPED:`.
