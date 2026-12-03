@@ -12,3 +12,4 @@ Consolidated C dispatch and Go signatures into a shared adapter; fixture decodin
 Focused race tests and lint pass; equal-bit counts are 2829 f64 and 2816 f32. Four benchmarks pass.
 The three cgo files now total 400 lines; all 16 numerical functions and both precisions retain fixture agreement coverage. Full gate is running.
 Gate passed Rust and C checks, then staticcheck could not write its default cache; rerunning with XDG_CACHE_HOME under /tmp.
+Final review: cgo files total 400 lines; fixtures, public signatures, per-call errors, and four benchmarks are retained. Benchmark documentation now includes reflection harness overhead.
