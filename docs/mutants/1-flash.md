@@ -45,3 +45,8 @@ Subsequent runs use repository-backed scratch storage and disable debug and
 incremental data. Focused mutation runs build the unit and regression targets;
 the project gate separately exercises the complete suite. The full 211-mutant
 run did not finish; its results are not represented as a completed verification.
+
+Final focused verification tested 72 variants: 59 caught, nine missed, four
+unbuildable constructor replacements, and no timeouts. All nine survivors are
+listed above: six equivalents and three unresolved cases. This confirms 18
+kills among the original 27.
