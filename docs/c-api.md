@@ -180,9 +180,9 @@ The state, saturation, flash and virial additions retain this order and have `_f
 
 | C function | Inputs before `out, detail` | Output |
 |---|---|---|
-| `state_derived` | `fluid, t, rho` | `state_derived`: kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic |
-| `vaporization` | `fluid, t, rho_l0, rho_v0` | `vaporization`: sat, dh, ds, dp_dt |
-| `saturation_slopes` | `fluid, t, liquid0, vapor0` | `saturation_slopes`: vap, drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v |
+| `state_derived` | `fluid, t, rho` | `state_derived_values`: kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic |
+| `vaporization` | `fluid, t, rho_l0, rho_v0` | `vaporization_values`: sat, dh, ds, dp_dt |
+| `saturation_slopes` | `fluid, t, liquid0, vapor0` | `saturation_slopes_values`: vap, drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v |
 | `flash_ph`, `flash_ps` | `fluid, p, h` (or `s`), `t_lo, t_hi` | `px_flash`: t, rho, quality (NaN for a single phase) |
 | `flash_tq` | `fluid, t, quality, rho_l0, vapor_start` | `quality_flash`: t, p, rho_l, rho_v, rho, u, h, s |
 | `flash_pq` | `fluid, p, quality, t0, rho_l0, vapor_start` | `quality_flash` |

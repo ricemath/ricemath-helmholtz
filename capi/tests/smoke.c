@@ -51,9 +51,9 @@ static void JOIN(run,S)(void) { \
     F(derivs,S) d = {0}; F(state_values,S) state = {0}; F(state_values,S) liquid = {0}; F(state_values,S) vapor = {0}; \
     F(saturation_values,S) sat = {0}; F(saturation_p_values,S) sp = {0}; F(flash_values,S) flash = {0}; T out = (T)0; \
     JOIN(layout,S)(); \
-    { F(state_derived,S) value; CHECK(F(state_derived,S)(&fluid,(T)-1,(T)1,&value,NULL)==513); } \
-    { F(vaporization,S) value; CHECK(F(vaporization,S)(&fluid,(T)-1,(T)2,(T)1,&value,NULL)==513); } \
-    { F(saturation_slopes,S) value; CHECK(F(saturation_slopes,S)(&fluid,(T)-1,(T)2,(T)1,&value,NULL)==513); } \
+    { F(state_derived_values,S) value; CHECK(F(state_derived,S)(&fluid,(T)-1,(T)1,&value,NULL)==513); } \
+    { F(vaporization_values,S) value; CHECK(F(vaporization,S)(&fluid,(T)-1,(T)2,(T)1,&value,NULL)==513); } \
+    { F(saturation_slopes_values,S) value; CHECK(F(saturation_slopes,S)(&fluid,(T)-1,(T)2,(T)1,&value,NULL)==513); } \
     { F(px_flash,S) value; CHECK(F(flash_ph,S)(&fluid,(T)-1,(T)1,(T)1,(T)2,&value,NULL)==513); } \
     { F(px_flash,S) value; CHECK(F(flash_ps,S)(&fluid,(T)-1,(T)1,(T)1,(T)2,&value,NULL)==513); } \
     { F(quality_flash,S) value; CHECK(F(flash_tq,S)(&fluid,(T)-1,(T)0.5,(T)2,(T)1,&value,NULL)==513); } \

@@ -424,9 +424,9 @@ c_struct!(RmHelmholtzState from State { p: T, z: T, u: T, h: T, s: T, a: T, g: T
 c_struct!(RmHelmholtzSaturation from Saturation { p: T, rho_l: T, rho_v: T, iterations: u32 });
 c_struct!(RmHelmholtzSaturationP from SaturationP { t: T, rho_l: T, rho_v: T, iterations: u32 });
 c_struct!(RmHelmholtzFlash { phase: i32, rho: T, state: RmHelmholtzState<T> });
-c_struct!(RmHelmholtzStateDerived from StateDerived { kappa_t: T, alpha_p: T, mu_jt: T, kappa_s: T, gamma: T, kappa_isentropic: T });
-c_struct!(RmHelmholtzVaporization { sat: RmHelmholtzSaturation<T>, dh: T, ds: T, dp_dt: T });
-c_struct!(RmHelmholtzSaturationSlopes { vap: RmHelmholtzVaporization<T>, drho_l_dt: T, drho_v_dt: T, dh_l_dt: T, dh_v_dt: T, c_sat_l: T, c_sat_v: T });
+c_struct!(RmHelmholtzStateDerivedValues from StateDerived { kappa_t: T, alpha_p: T, mu_jt: T, kappa_s: T, gamma: T, kappa_isentropic: T });
+c_struct!(RmHelmholtzVaporizationValues { sat: RmHelmholtzSaturation<T>, dh: T, ds: T, dp_dt: T });
+c_struct!(RmHelmholtzSaturationSlopesValues { vap: RmHelmholtzVaporizationValues<T>, drho_l_dt: T, drho_v_dt: T, dh_l_dt: T, dh_v_dt: T, c_sat_l: T, c_sat_v: T });
 c_struct!(RmHelmholtzPxFlash {
     t: T,
     rho: T,
@@ -434,16 +434,16 @@ c_struct!(RmHelmholtzPxFlash {
 });
 c_struct!(RmHelmholtzQualityFlash from QualityFlash { t: T, p: T, rho_l: T, rho_v: T, rho: T, u: T, h: T, s: T });
 c_struct!(RmHelmholtzDensityFlash { phase: i32, quality: T, state: RmHelmholtzState<T>, flash: RmHelmholtzQualityFlash<T> });
-fn vaporization_of<T: Float>(v: Vaporization<T>) -> RmHelmholtzVaporization<T> {
-    RmHelmholtzVaporization {
+fn vaporization_of<T: Float>(v: Vaporization<T>) -> RmHelmholtzVaporizationValues<T> {
+    RmHelmholtzVaporizationValues {
         sat: v.sat.into(),
         dh: v.dh,
         ds: v.ds,
         dp_dt: v.dp_dt,
     }
 }
-fn slopes_of<T: Float>(v: SaturationSlopes<T>) -> RmHelmholtzSaturationSlopes<T> {
-    RmHelmholtzSaturationSlopes {
+fn slopes_of<T: Float>(v: SaturationSlopes<T>) -> RmHelmholtzSaturationSlopesValues<T> {
+    RmHelmholtzSaturationSlopesValues {
         vap: vaporization_of(v.vap),
         drho_l_dt: v.drho_l_dt,
         drho_v_dt: v.drho_v_dt,
@@ -781,9 +781,9 @@ extra_export!(rm_helmholtz_double_exp_terms_f32; f32; RmHelmholtzDerivs<f32>; do
 extra_export!(rm_helmholtz_spinodal_densities_f32; f32; RmHelmholtzSpinodal<f32>; spinodal_densities; |[rho_v, rho_l]: [_; 2]| Ok(RmHelmholtzSpinodal { rho_v, rho_l }); fluid: *const RmHelmholtzFluid<f32> => "fluid", t: f32 => "t");
 extra_export!(rm_helmholtz_saturation_p_from_ancillary_f32; f32; RmHelmholtzSaturationP<f32>; saturation_p_from_ancillary; |v| Ok(RmHelmholtzSaturationP::from(v)); fluid: *const RmHelmholtzFluid<f32> => "fluid", pressure: *const RmHelmholtzAncillaryTerm<f32> => "pressure", pressure_len: usize => "pressure_len", liquid: *const RmHelmholtzAncillaryTerm<f32> => "liquid", liquid_len: usize => "liquid_len", vapor: *const RmHelmholtzAncillaryTerm<f32> => "vapor", vapor_len: usize => "vapor_len", t_min: f32 => "t_min", p: f32 => "p");
 
-fluid_export!(rm_helmholtz_state_derived; f64; RmHelmholtzStateDerived<f64>; state_derived; |v| Ok(RmHelmholtzStateDerived::from(v)); t: f64 => "t", rho: f64 => "rho");
-fluid_export!(rm_helmholtz_vaporization; f64; RmHelmholtzVaporization<f64>; vaporization; |v| Ok(vaporization_of(v)); t: f64 => "t", rho_l0: f64 => "rho_l0", rho_v0: f64 => "rho_v0");
-fluid_export!(rm_helmholtz_saturation_slopes; f64; RmHelmholtzSaturationSlopes<f64>; saturation_slopes; |v| Ok(slopes_of(v)); t: f64 => "t", liquid0: f64 => "rho_l0", vapor0: f64 => "rho_v0");
+fluid_export!(rm_helmholtz_state_derived; f64; RmHelmholtzStateDerivedValues<f64>; state_derived; |v| Ok(RmHelmholtzStateDerivedValues::from(v)); t: f64 => "t", rho: f64 => "rho");
+fluid_export!(rm_helmholtz_vaporization; f64; RmHelmholtzVaporizationValues<f64>; vaporization; |v| Ok(vaporization_of(v)); t: f64 => "t", rho_l0: f64 => "rho_l0", rho_v0: f64 => "rho_v0");
+fluid_export!(rm_helmholtz_saturation_slopes; f64; RmHelmholtzSaturationSlopesValues<f64>; saturation_slopes; |v| Ok(slopes_of(v)); t: f64 => "t", liquid0: f64 => "rho_l0", vapor0: f64 => "rho_v0");
 fluid_export!(rm_helmholtz_flash_ph; f64; RmHelmholtzPxFlash<f64>; flash_ph; |v| Ok(px_of(v)); p: f64 => "p", h: f64 => "h", t_lo: f64 => "t_lo", t_hi: f64 => "t_hi");
 fluid_export!(rm_helmholtz_flash_ps; f64; RmHelmholtzPxFlash<f64>; flash_ps; |v| Ok(px_of(v)); p: f64 => "p", s: f64 => "s", t_lo: f64 => "t_lo", t_hi: f64 => "t_hi");
 fluid_export!(rm_helmholtz_flash_tq; f64; RmHelmholtzQualityFlash<f64>; flash_tq; |v| Ok(RmHelmholtzQualityFlash::from(v)); t: f64 => "t", quality: f64 => "quality", rho_l0: f64 => "rho_l0", vapor_start: f64 => "rho_v0");
@@ -792,9 +792,9 @@ fluid_export!(rm_helmholtz_flash_trho; f64; RmHelmholtzDensityFlash<f64>; flash_
 fluid_export!(rm_helmholtz_virial_b_dt; f64; f64; virial_b_dt; Ok; t: f64 => "t");
 fluid_export!(rm_helmholtz_joule_thomson_zero_density; f64; f64; joule_thomson_zero_density; Ok; t: f64 => "t");
 fluid_export!(rm_helmholtz_joule_thomson_inversion_zero_density; f64; f64; joule_thomson_inversion_zero_density; Ok; t_lo: f64 => "t_lo", t_hi: f64 => "t_hi");
-fluid_export!(rm_helmholtz_state_derived_f32; f32; RmHelmholtzStateDerived<f32>; state_derived; |v| Ok(RmHelmholtzStateDerived::from(v)); t: f32 => "t", rho: f32 => "rho");
-fluid_export!(rm_helmholtz_vaporization_f32; f32; RmHelmholtzVaporization<f32>; vaporization; |v| Ok(vaporization_of(v)); t: f32 => "t", rho_l0: f32 => "rho_l0", rho_v0: f32 => "rho_v0");
-fluid_export!(rm_helmholtz_saturation_slopes_f32; f32; RmHelmholtzSaturationSlopes<f32>; saturation_slopes; |v| Ok(slopes_of(v)); t: f32 => "t", liquid0: f32 => "rho_l0", vapor0: f32 => "rho_v0");
+fluid_export!(rm_helmholtz_state_derived_f32; f32; RmHelmholtzStateDerivedValues<f32>; state_derived; |v| Ok(RmHelmholtzStateDerivedValues::from(v)); t: f32 => "t", rho: f32 => "rho");
+fluid_export!(rm_helmholtz_vaporization_f32; f32; RmHelmholtzVaporizationValues<f32>; vaporization; |v| Ok(vaporization_of(v)); t: f32 => "t", rho_l0: f32 => "rho_l0", rho_v0: f32 => "rho_v0");
+fluid_export!(rm_helmholtz_saturation_slopes_f32; f32; RmHelmholtzSaturationSlopesValues<f32>; saturation_slopes; |v| Ok(slopes_of(v)); t: f32 => "t", liquid0: f32 => "rho_l0", vapor0: f32 => "rho_v0");
 fluid_export!(rm_helmholtz_flash_ph_f32; f32; RmHelmholtzPxFlash<f32>; flash_ph; |v| Ok(px_of(v)); p: f32 => "p", h: f32 => "h", t_lo: f32 => "t_lo", t_hi: f32 => "t_hi");
 fluid_export!(rm_helmholtz_flash_ps_f32; f32; RmHelmholtzPxFlash<f32>; flash_ps; |v| Ok(px_of(v)); p: f32 => "p", s: f32 => "s", t_lo: f32 => "t_lo", t_hi: f32 => "t_hi");
 fluid_export!(rm_helmholtz_flash_tq_f32; f32; RmHelmholtzQualityFlash<f32>; flash_tq; |v| Ok(RmHelmholtzQualityFlash::from(v)); t: f32 => "t", quality: f32 => "quality", rho_l0: f32 => "rho_l0", vapor_start: f32 => "rho_v0");

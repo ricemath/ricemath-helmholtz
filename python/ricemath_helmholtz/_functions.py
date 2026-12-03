@@ -19,11 +19,11 @@ class Phase(IntEnum):
 
 for _suffix, _float in (("", "double"), ("_f32", "float")):
     for _layout, _fields in [
-        ("state_derived", "kappa_t alpha_p mu_jt kappa_s gamma kappa_isentropic"),
-        ("vaporization", "sat:saturation_values dh ds dp_dt"),
+        ("state_derived_values", "kappa_t alpha_p mu_jt kappa_s gamma kappa_isentropic"),
+        ("vaporization_values", "sat:saturation_values dh ds dp_dt"),
         (
-            "saturation_slopes",
-            "vap:vaporization drho_l_dt drho_v_dt dh_l_dt dh_v_dt c_sat_l c_sat_v",
+            "saturation_slopes_values",
+            "vap:vaporization_values drho_l_dt drho_v_dt dh_l_dt dh_v_dt c_sat_l c_sat_v",
         ),
         ("px_flash", "t rho quality"),
         ("quality_flash", "t p rho_l rho_v rho u h s"),
@@ -36,9 +36,9 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
             _members.append((_field, ctype(_kind)))
         TYPES[_layout + _suffix] = type(_layout + _suffix, (ct.Structure,), {"_fields_": _members})
     for _name, _out, _fields in [
-        ("state_derived", "state_derived", "t rho"),
-        ("vaporization", "vaporization", "t rho_l0 rho_v0"),
-        ("saturation_slopes", "saturation_slopes", "t liquid0 vapor0"),
+        ("state_derived", "state_derived_values", "t rho"),
+        ("vaporization", "vaporization_values", "t rho_l0 rho_v0"),
+        ("saturation_slopes", "saturation_slopes_values", "t liquid0 vapor0"),
         ("flash_ph", "px_flash", "p h t_lo t_hi"),
         ("flash_ps", "px_flash", "p s t_lo t_hi"),
         ("flash_tq", "quality_flash", "t quality rho_l0 vapor_start"),
