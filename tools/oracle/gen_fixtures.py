@@ -720,10 +720,12 @@ def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
     return [
         (
             f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; python "
-            f"{platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}"
+            f"{platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
         ),
         (
-            f"# type: {tname}; eps = {eps}; {n} data rows; arguments a1..a7 in the order of the fixture key "
+            f"# type: {tname}; eps = {eps}; {n} data rows; "
+            "arguments a1..a7 in the order of the fixture key "
             "(spec files); codes: set and fluid codes of tests/fixtures/cases.tsv; phase 0 "
             "liquid, 1 vapor, 2 stable; "
             "out = the output code of the spec"
@@ -760,7 +762,8 @@ def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
         (
             "# error: NoValue or InvalidInput:<argument name>; rows where the f32 mirror "
             "gives no value, or where "
-            f"k * eps * scale > {USELESS} |o|, are not written (counts: dropped {stats.get('dropped ' + tname, 0)}, "
+            f"k * eps * scale > {USELESS} |o|, are not written "
+            f"(counts: dropped {stats.get('dropped ' + tname, 0)}, "
             f"useless {stats.get('useless ' + tname, 0)}; scale below {TINY[tname]} (underflow), "
             f"tiny {stats.get('tiny ' + tname, 0)})"
         ),
@@ -770,7 +773,7 @@ def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
 
 
 def cases_lines(date: str, fls: dict) -> list[str]:
-    """tests/fixtures/cases.tsv: every made-up set and the two fluids."""
+    """Format every made-up set and the two fluids for tests/fixtures/cases.tsv."""
     out = [
         f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; the made-up coefficient sets",
         (
