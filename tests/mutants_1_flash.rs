@@ -4,10 +4,26 @@ use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
 
 fn gas() -> Fluid<'static, f64> {
     Fluid {
-        t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
-        t_crit: 2.0, p_crit: 2.0, rho_crit: 1.0, rho_max: 16.0,
-        ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.0, power: &[], planck: &[] },
-        residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+        t_red: 1.0,
+        rho_red: 1.0,
+        r: 1.0,
+        molar_mass: 1.0,
+        t_crit: 2.0,
+        p_crit: 2.0,
+        rho_crit: 1.0,
+        rho_max: 16.0,
+        ideal: Ideal {
+            a1: 0.0,
+            a2: 0.0,
+            c: 1.0,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power: &[],
+            gauss: &[],
+            nonanalytic: &[],
+        },
     }
 }
 
@@ -29,8 +45,14 @@ fn critical_equalities() {
 #[test]
 fn equal_temperature_bracket() {
     let f = gas();
-    for result in [flash_ph(&f, 4.0, 4.0, 2.0, 2.0), flash_ps(&f, 4.0, 0.0, 2.0, 2.0)] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "t_hi", .. })));
+    for result in [
+        flash_ph(&f, 4.0, 4.0, 2.0, 2.0),
+        flash_ps(&f, 4.0, 0.0, 2.0, 2.0),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput { name: "t_hi", .. })
+        ));
     }
 }
 
@@ -40,7 +62,10 @@ fn endpoint_and_sign_brackets() {
     let f = gas();
     for t in [2.0, 3.0, 4.0] {
         let st = state(&f, t, 4.0 / t).unwrap();
-        for r in [flash_ph(&f, 4.0, st.h, 2.0, 4.0), flash_ps(&f, 4.0, st.s, 2.0, 4.0)] {
+        for r in [
+            flash_ph(&f, 4.0, st.h, 2.0, 4.0),
+            flash_ps(&f, 4.0, st.s, 2.0, 4.0),
+        ] {
             let r = r.unwrap();
             assert_eq!(r.t.to_bits(), t.to_bits());
             assert_eq!(r.rho.to_bits(), (4.0 / t).to_bits());
@@ -48,6 +73,9 @@ fn endpoint_and_sign_brackets() {
         }
     }
     for target in [2.0, 10.0] {
-        assert!(matches!(flash_ph(&f, 4.0, target, 2.0, 4.0), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            flash_ph(&f, 4.0, target, 2.0, 4.0),
+            Err(Error::NoValue { .. })
+        ));
     }
 }

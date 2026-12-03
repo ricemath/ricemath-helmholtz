@@ -547,19 +547,47 @@ pub fn flash_trho<T: Float>(
 #[cfg(test)]
 mod mutants_1_tests {
     use super::{coexistence, mixture};
-    use crate::{Float, Fluid, Ideal, PowerTerm, Residual, saturation_p, state};
+    use crate::{Fluid, Ideal, PowerTerm, Residual, saturation_p, state};
 
     const POWER: [PowerTerm<f64>; 2] = [
-        PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 },
-        PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+        PowerTerm {
+            n: -1.0,
+            d: 1,
+            t: 1.0,
+            l: 0,
+            gamma: 0.0,
+        },
+        PowerTerm {
+            n: 1.0 / 6.0,
+            d: 2,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        },
     ];
 
     fn fluid() -> Fluid<'static, f64> {
         Fluid {
-            t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
-            t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
-            ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
-            residual: Residual { power: &POWER, gauss: &[], nonanalytic: &[] },
+            t_red: 1.0,
+            rho_red: 1.0,
+            r: 1.0,
+            molar_mass: 1.0,
+            t_crit: 1.0,
+            p_crit: 1.0 / 3.0,
+            rho_crit: 1.0,
+            rho_max: 4.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.5,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power: &POWER,
+                gauss: &[],
+                nonanalytic: &[],
+            },
         }
     }
 
