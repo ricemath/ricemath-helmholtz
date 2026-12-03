@@ -55,7 +55,7 @@ def samples() -> list:
 
 def flatten(value: object) -> list:
     """Flatten immutable nested results in core field order."""
-    if is_dataclass(value):
+    if is_dataclass(value) and not isinstance(value, type):
         value = astuple(value)
     if isinstance(value, tuple):
         return [item for member in value for item in flatten(member)]

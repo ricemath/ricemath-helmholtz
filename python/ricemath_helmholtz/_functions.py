@@ -1,12 +1,16 @@
 """Table-built numerical wrappers; inputs are mappings and sequences of mappings."""
 
 import ctypes as ct
+from collections.abc import Mapping, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, PROTOTYPES, TYPES, ctype
+from ._native import LIB, TYPES, ctype
+from ._native import PROTOTYPES as BASE_PROTOTYPES
+
+PROTOTYPES: list[tuple[str, str, Sequence[Sequence[str]]]] = list(BASE_PROTOTYPES)
 
 
 class Phase(IntEnum):
@@ -18,7 +22,7 @@ class Phase(IntEnum):
 
 
 for _suffix, _float in (("", "double"), ("_f32", "float")):
-    for _layout, _fields in [
+    for _layout, _fields in (
         ("state_derived_values", "kappa_t alpha_p mu_jt kappa_s gamma kappa_isentropic"),
         ("vaporization_values", "sat:saturation_values dh ds dp_dt"),
         (
@@ -28,14 +32,14 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ("px_flash", "t rho quality"),
         ("quality_flash", "t p rho_l rho_v rho u h s"),
         ("density_flash", "phase:int32_t quality state:state_values flash:quality_flash"),
-    ]:
+    ):
         _members = []
         for _entry in _fields.split():
             _field, _, _kind = _entry.partition(":")
             _kind = (_kind + _suffix if _kind and _kind != "int32_t" else _kind) or _float
             _members.append((_field, ctype(_kind)))
         TYPES[_layout + _suffix] = type(_layout + _suffix, (ct.Structure,), {"_fields_": _members})
-    for _name, _out, _fields in [
+    for _name, _out, _fields in (
         ("state_derived", "state_derived_values", "t rho"),
         ("vaporization", "vaporization_values", "t rho_l0 rho_v0"),
         ("saturation_slopes", "saturation_slopes_values", "t liquid0 vapor0"),
@@ -47,28 +51,30 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ("virial_b_dt", None, "t"),
         ("joule_thomson_zero_density", None, "t"),
         ("joule_thomson_inversion_zero_density", None, "t_lo t_hi"),
-    ]:
+    ):
         _args = [("fluid", "fluid" + _suffix + "*")] + [
             (field, _float) for field in _fields.split()
         ]
         _args += [("out", (_out + _suffix if _out else _float) + "*"), ("detail", "error_detail*")]
         PROTOTYPES.append((_name + _suffix, "int32_t", _args))
-        _native = getattr(LIB, "rm_helmholtz_" + _name + _suffix)
-        _native.argtypes, _native.restype = [ctype(kind) for _, kind in _args], ct.c_int32
 
 
 def build(kind: type, value: object) -> object:
     """Recursively build C data, retaining nested arrays through ctypes ownership."""
     if issubclass(kind, ct.Structure):
+        if not isinstance(value, Mapping):
+            message = "C structures require a mapping"
+            raise TypeError(message)
         values = dict(value)
         fields = []
-        for name, member in kind._fields_:
+        for name, member, *_ in kind._fields_:
             if name.endswith("_len"):
                 fields.append(len(values.get(name[:-4], ())))
-            elif name + "_len" in dict(kind._fields_):
+            elif any(field[0] == name + "_len" for field in kind._fields_):
                 items = values.get(name, ())
+                member = getattr(member, "_type_")
                 fields.append(
-                    (member._type_ * len(items))(*(build(member._type_, item) for item in items))
+                    (member * len(items))(*(build(member, item) for item in items))
                 )
             else:
                 fields.append(build(member, values[name]))
@@ -94,7 +100,7 @@ FUNCTIONS = [
 RESULTS = {
     kind.__name__: make_dataclass(
         kind.__name__,
-        [(field, object) for field, _ in kind._fields_],
+        [(field, object) for field, *_ in kind._fields_],
         frozen=True,
     )
     for kind in {ctype(args[-2][1])._type_ for _, _, args in FUNCTIONS}
@@ -106,7 +112,7 @@ def result_of(out: object) -> object:
     """Copy nested C outputs to immutable Python values."""
     if isinstance(out, ct.Structure):
         return RESULTS[type(out).__name__](
-            *(result_of(getattr(out, field)) for field, _ in out._fields_)
+            *(result_of(getattr(out, field)) for field, *_ in out._fields_)
         )
     return out
 
@@ -116,7 +122,9 @@ def factory(name: str, parameters: list, args: list) -> object:
     signature = Signature(
         [Parameter(field, Parameter.POSITIONAL_OR_KEYWORD) for field, _ in parameters]
     )
-    native = getattr(LIB, "rm_helmholtz_" + name)
+    native = ct.CFUNCTYPE(ct.c_int32, *(ctype(kind) for _, kind in args))(
+        ("rm_helmholtz_" + name, LIB)
+    )
     output = ctype(args[-2][1])._type_
 
     def call(*values: object, **keywords: object) -> object:
@@ -131,7 +139,7 @@ def factory(name: str, parameters: list, args: list) -> object:
                 if any(n == field + "_len" for n, _ in args):
                     inputs.append((member * len(value))(*(build(member, item) for item in value)))
                 else:
-                    inputs.append(ct.pointer(build(member, value)))
+                    inputs.append(ct.byref(build(member, value)))
             else:
                 inputs.append(value)
         out, detail = output(), TYPES["error_detail"]()
