@@ -128,16 +128,18 @@ sub check_error {
     return;
 }
 
-sub virial_errors {
+# Given invalid inputs in each module, when called, then C detail is preserved.
+sub module_errors {
     my ($fluid) = @_;
-    for my $k ( 34 .. 36 ) {
+    my %tail = ( 8 => [1], 10 => [300], 11 => [ 2, 1 ], 34 => [], 35 => [], 36 => [4000] );
+    for my $k ( sort { $a <=> $b } keys %tail ) {
         for my $suffix ( q{}, '_f32' ) {
-            my $name = $names{$k} . $suffix;
-            my $sub  = Math::RiceMath::Helmholtz->can($name);
-            my @args = ( $fluid, -1 );
-            push @args, 4000 if $k == 36;
+            my $name  = $names{$k} . $suffix;
+            my $sub   = Math::RiceMath::Helmholtz->can($name);
+            my @args  = ( $fluid, -1, @{ $tail{$k} } );
             my $error = dies { $sub->(@args); };
-            check_error( $error, 513, $k == 36 ? 't_lo' : 't', $name );
+            my $field = $k == 10 ? 'p' : $k == 36 ? 't_lo' : 't';
+            check_error( $error, 513, $field, $name );
             is( $error->reason, 'must be finite and greater than 0', "$name exact reason" );
         }
     }
@@ -152,6 +154,7 @@ sub check_values {
     is( scalar @actual, scalar @expected, "$name result width" );
 
     for my $i ( 0 .. $#expected ) {
+        ok( defined $actual[$i], "$name field $i present" ) or next;
         if ( $expected[$i] != $expected[$i] ) {
             ok( $actual[$i] != $actual[$i], "$name absent quality is NaN" );
         }
@@ -220,7 +223,7 @@ SKIP: {
             check_values( $precision, $k, $result, $output, "$name $label" );
             $seen{$name}{$input} = 1;
         }
-        virial_errors($valid_fluid);
+        module_errors($valid_fluid);
         for my $base ( sort values %names ) {
             for my $suffix ( q{}, '_f32' ) {
                 my $name = $base . $suffix;
