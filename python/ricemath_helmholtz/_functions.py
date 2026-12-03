@@ -72,10 +72,8 @@ def build(kind: type, value: object) -> object:
                 fields.append(len(values.get(name[:-4], ())))
             elif any(field[0] == name + "_len" for field in kind._fields_):
                 items = values.get(name, ())
-                member = getattr(member, "_type_")
-                fields.append(
-                    (member * len(items))(*(build(member, item) for item in items))
-                )
+                element = vars(member)["_type_"]
+                fields.append((element * len(items))(*(build(element, item) for item in items)))
             else:
                 fields.append(build(member, values[name]))
         return kind(*fields)
@@ -117,7 +115,7 @@ def result_of(out: object) -> object:
     return out
 
 
-def factory(name: str, parameters: list, args: list) -> object:
+def factory(name: str, parameters: list, args: Sequence[Sequence[str]]) -> object:
     """Make one checked wrapper with its public C-order signature."""
     signature = Signature(
         [Parameter(field, Parameter.POSITIONAL_OR_KEYWORD) for field, _ in parameters]
@@ -139,7 +137,7 @@ def factory(name: str, parameters: list, args: list) -> object:
                 if any(n == field + "_len" for n, _ in args):
                     inputs.append((member * len(value))(*(build(member, item) for item in value)))
                 else:
-                    inputs.append(ct.byref(build(member, value)))
+                    inputs.append(ct.POINTER(member)(build(member, value)))
             else:
                 inputs.append(value)
         out, detail = output(), TYPES["error_detail"]()
