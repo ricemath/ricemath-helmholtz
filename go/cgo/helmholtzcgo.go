@@ -6,7 +6,6 @@ package helmholtzcgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm
 #include "ricemath_helmholtz.h"
-
 // All buffers are private to this synchronous call. No pointer is retained.
 #define JOIN_(a,b) a##b
 #define JOIN(a,b) JOIN_(a,b)
@@ -14,32 +13,20 @@ package helmholtzcgo
 #define FN(n) JOIN(rm_helmholtz_##n, SUFFIX)
 #define TAKE() (*data++)
 #define COPY_STATE(state_value, o) do { \
- (o)[0]=(state_value).p; (o)[1]=(state_value).z; (o)[2]=(state_value).u; (o)[3]=(state_value).h; \
- (o)[4]=(state_value).s; (o)[5]=(state_value).a; (o)[6]=(state_value).g; (o)[7]=(state_value).cv; \
- (o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho; \
- (o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
-
+ (o)[0]=(state_value).p; (o)[1]=(state_value).z; (o)[2]=(state_value).u; (o)[3]=(state_value).h;(o)[4]=(state_value).s; (o)[5]=(state_value).a; (o)[6]=(state_value).g; (o)[7]=(state_value).cv;(o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho;(o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
 // One marshaling implementation serves both header precisions.
 #define BRIDGE(NAME, REAL) \
 static int32_t NAME(int op, const double *data, const double *args, \
  double *out, rm_helmholtz_error_detail *detail) { \
- TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64]; \
- TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64]; \
- TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64]; \
- TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0}; \
- TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0}; \
- TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0}; \
- TYPE(flash_values) flash = {0}; REAL value = 0; \
+ TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64];TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64];TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64];TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0};TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0};TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0};TYPE(flash_values) flash = {0}; REAL value = 0; \
  int32_t status; size_t count = 0; \
  if (op >= 5 && op <= 12) { \
-  fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE(); \
-  fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE(); \
+  fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE();fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE(); \
  } \
  if (op == 0 || (op >= 5 && op <= 12)) { \
   ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE(); \
   ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE(); \
-  for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); } \
-  for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); } \
+  for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); }for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); } \
   ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal; \
  } \
  if (op >= 1 && op <= 12) { \
@@ -51,8 +38,7 @@ static int32_t NAME(int op, const double *data, const double *args, \
    gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE(); \
   } \
   for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) { \
-   nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE(); \
-   nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); \
+   nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); \
   } \
   residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual; \
  } \
@@ -98,6 +84,7 @@ import "C"
 
 import (
 	"fmt"
+	"strings"
 
 	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
 )
@@ -175,29 +162,12 @@ func call[T helmholtz.Float](op int, data []C.double, args ...T) ([15]T, error) 
 func statusError(status C.int32_t, d *C.rm_helmholtz_error_detail, op int) error {
 	reason, name := C.GoString(&d.reason[0]), C.GoString(&d.field[0])
 	if name == "" {
-		names := []string{"fluid", "t", "rho"}
-		switch op {
-		case 0:
-			names = []string{"ideal", "delta", "tau"}
-		case 1:
-			names = []string{"residual", "delta", "tau"}
-		case 2, 3, 4:
-			names = []string{"terms", "terms", "delta", "tau"}
-		case 6:
-			names = []string{"fluid", "p", "t", "phase"}
-		case 7:
-			names = []string{"fluid", "t", "rho_l0", "rho_v0"}
-		case 8:
-			names = []string{"fluid", "p", "t0", "rho_l0", "rho_v0"}
-		case 11:
-			names = []string{"fluid", "t_lo", "t_hi"}
-		case 12:
-			names = []string{"fluid", "p", "t"}
-		case 13:
-			names = []string{"terms", "terms", "t_crit", "p_crit", "t"}
-		case 14, 15:
-			names = []string{"terms", "terms", "t_crit", "rho_crit", "t"}
-		}
+		names := strings.Fields([]string{
+			"ideal delta tau", "residual delta tau", "terms terms delta tau", "terms terms delta tau", "terms terms delta tau",
+			"fluid t rho", "fluid p t phase", "fluid t rho_l0 rho_v0", "fluid p t0 rho_l0 rho_v0",
+			"fluid t", "fluid t", "fluid t_lo t_hi", "fluid p t",
+			"terms terms t_crit p_crit t", "terms terms t_crit rho_crit t", "terms terms t_crit rho_crit t",
+		}[op])
 		if pos := int(status)/256 - 1; pos >= 0 && pos < len(names) {
 			name = names[pos]
 		}
