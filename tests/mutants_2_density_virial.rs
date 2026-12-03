@@ -1,0 +1,85 @@
+//! Exact boundary cases for density and dilute-gas root solvers.
+use ricemath_helmholtz::virial::{boyle_temperature, joule_thomson_inversion_zero_density};
+use ricemath_helmholtz::{Error, Fluid, Ideal, Phase, PowerTerm, Residual, density_pt};
+
+fn fluid(power: &[PowerTerm<f64>]) -> Fluid<'_, f64> {
+    Fluid {
+        t_red: 1.0,
+        rho_red: 1.0,
+        r: 1.0,
+        molar_mass: 1.0,
+        t_crit: 1.0,
+        p_crit: 1.0,
+        rho_crit: 1.0,
+        rho_max: 4.0,
+        ideal: Ideal {
+            a1: 0.0,
+            a2: 0.0,
+            c: 1.0,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power,
+            gauss: &[],
+            nonanalytic: &[],
+        },
+    }
+}
+
+#[test]
+fn density_includes_the_upper_limit() {
+    // Given an ideal gas, when p = rho_max R T, then every phase includes rho_max.
+    let f = fluid(&[]);
+    for phase in [Phase::Liquid, Phase::Vapor, Phase::Stable] {
+        assert_eq!(
+            density_pt(&f, 4.0, 1.0, phase).unwrap().to_bits(),
+            4.0_f64.to_bits()
+        );
+    }
+}
+
+#[test]
+fn inversion_rejects_equal_and_nonfinite_upper_limits() {
+    let f = fluid(&[]);
+    for hi in [1.0, f64::INFINITY, f64::NAN] {
+        assert!(matches!(
+            joule_thomson_inversion_zero_density(&f, 1.0, hi),
+            Err(Error::InvalidInput { name: "t_hi", .. })
+        ));
+    }
+}
+
+#[test]
+fn roots_at_exact_endpoints_and_midpoints() {
+    // B = 1 - 1/T: Boyle root 1; the inversion numerator has root 2.
+    let power = [
+        PowerTerm {
+            n: 1.0,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        },
+        PowerTerm {
+            n: -1.0,
+            d: 1,
+            t: 1.0,
+            l: 0,
+            gamma: 0.0,
+        },
+    ];
+    let f = fluid(&power);
+    for (lo, hi) in [(1.0, 4.0), (0.5, 1.0), (0.5, 1.5), (0.125, 8.0)] {
+        assert_eq!(
+            boyle_temperature(&f, lo, hi).unwrap().to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            joule_thomson_inversion_zero_density(&f, 2.0 * lo, 2.0 * hi)
+                .unwrap()
+                .to_bits(),
+            2.0_f64.to_bits()
+        );
+    }
+}

@@ -242,3 +242,73 @@ pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2]
     check_positive("t", t)?;
     Ok([spinodal(fluid, t, true)?, spinodal(fluid, t, false)?])
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{branch, grid, press, spinodal};
+    use crate::{Fluid, Ideal, PowerTerm, Residual};
+
+    fn fluid(power: &[PowerTerm<f64>]) -> Fluid<'_, f64> {
+        Fluid {
+            t_red: 1.0,
+            rho_red: 1.0,
+            r: 1.0,
+            molar_mass: 1.0,
+            t_crit: 1.0,
+            p_crit: 1.0,
+            rho_crit: 1.0,
+            rho_max: 4.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.0,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        }
+    }
+
+    #[test]
+    fn pressure_rejects_partial_overflow() {
+        let f = fluid(&[]);
+        assert!(press(&f, 1.0, f64::MAX, 1.0, 2.0).is_none());
+        assert!(press(&f, 1.0, f64::INFINITY, 1.0, 2.0).is_none());
+    }
+
+    #[test]
+    fn branch_rejects_nonpositive_and_outside_newton_steps() {
+        let f = fluid(&[]);
+        assert!(branch(&f, 0.0, 1.0, 1.0, 1.0).is_none());
+        assert!(branch(&f, 8.0, 1.0, 1.0, 1.0).is_none());
+        assert_eq!(branch(&f, 4.0, 1.0, 1.0, 1.0), Some(4.0));
+    }
+
+    #[test]
+    fn logarithmic_grid_has_exact_endpoints() {
+        let f = fluid(&[]);
+        assert_eq!(grid(&f, 0).to_bits(), 4.0_f64.to_bits());
+        assert!((grid(&f, 512) - libm::ldexp(4.0, -40)).abs() <= f64::EPSILON * 4.0);
+        assert!((grid(&f, 256) - libm::ldexp(4.0, -20)).abs() <= f64::EPSILON * 4.0);
+    }
+
+    #[test]
+    fn spinodal_bisection_finds_an_exact_linear_stiffness_zero() {
+        // alphar = -delta/3 gives stiffness 1 - 2 delta/3, with root 3/2.
+        let power = [PowerTerm {
+            n: -1.0 / 3.0,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let f = fluid(&power);
+        for vapor in [false, true] {
+            assert!((spinodal(&f, 1.0, vapor).unwrap() - 1.5).abs() <= 8.0 * f64::EPSILON);
+        }
+    }
+}
