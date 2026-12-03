@@ -1,3 +1,3 @@
-# Worker notes: demand-808291bbba154bf3b92aa0b5b6f87ee9
-
-- 2026-12-03T09:06:02Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Refactor generator lint findings without changing numerical operations or fixture bytes.
+Inspect lint configuration and current baseline, then make narrowly scoped changes.
+Run focused lint checks and project gate; record any blocked verification.
