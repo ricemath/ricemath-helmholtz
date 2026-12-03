@@ -157,7 +157,7 @@ func TestAgreement(t *testing.T) {
 			}
 			f := functions[r[0]]
 			y, e := invoke(f[precision], a)
-			g, ge := invoke(f[precision+2], a)
+			g, ge := invoke(f[2+precision%2], a)
 			if errorKind(e) != r[8] || errorKind(ge) != r[8] {
 				t.Fatalf("%s %s: %v / %v want %s", file, r[0], e, ge, r[8])
 			}
@@ -208,27 +208,23 @@ func benchmark(b *testing.B, name string, cgo bool) {
 			continue
 		}
 		a := must(fixture.Floats(strings.Join(r[1:5], ","), ","))
-		flash, pressure := h.FlashPt[float64], h.AncillaryPressure[float64]
-		if cgo {
-			flash, pressure = FlashPt, AncillaryPressure
-		}
 		f := fixtureValue(reflect.TypeFor[h.Fluid[float64]](), 1).Interface().(h.Fluid[float64])
-		var terms []h.AncillaryTerm[float64]
+		terms := []h.AncillaryTerm[float64](nil)
 		if name == "flash_pt" {
 			f = fixtureValue(reflect.TypeFor[h.Fluid[float64]](), a[0]).Interface().(h.Fluid[float64])
 		} else {
 			terms = fixtureValue(reflect.TypeFor[[]h.AncillaryTerm[float64]](), a[0]).Interface().([]h.AncillaryTerm[float64])
 		}
+		flash, pressure := h.FlashPt[float64], h.AncillaryPressure[float64]
+		if cgo {
+			flash, pressure = FlashPt, AncillaryPressure
+		}
 		b.ResetTimer()
 		for b.Loop() {
-			var err error
 			if name == "flash_pt" {
-				_, err = flash(&f, a[1], a[2])
+				must(flash(&f, a[1], a[2]))
 			} else {
-				_, err = pressure(terms, a[1], a[2], a[3])
-			}
-			if err != nil {
-				b.Fatal(err)
+				must(pressure(terms, a[1], a[2], a[3]))
 			}
 		}
 		return

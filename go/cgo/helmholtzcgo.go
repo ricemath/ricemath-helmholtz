@@ -16,24 +16,12 @@ package helmholtzcgo
  (o)[0]=(state_value).p; (o)[1]=(state_value).z; (o)[2]=(state_value).u; (o)[3]=(state_value).h;(o)[4]=(state_value).s; (o)[5]=(state_value).a; (o)[6]=(state_value).g; (o)[7]=(state_value).cv;(o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho;(o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
 // One marshaling implementation serves both header precisions.
 #define BRIDGE(NAME, REAL) \
-static int32_t NAME(int op, const double *data, const double *args, \
- double *out, rm_helmholtz_error_detail *detail) { \
+static int32_t NAME(int op, const double *data, const double *args, double *out, rm_helmholtz_error_detail *detail) { \
  TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64];TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64];TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64];TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0};TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0};TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0};TYPE(flash_values) flash = {0}; REAL value = 0; \
  int32_t status; size_t count = 0; \
  if (op >= 5 && op <= 12) { fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE();fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE(); } \
- if (op == 0 || (op >= 5 && op <= 12)) { \
-  ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE(); \
-  ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE(); \
-  for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); }for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); } \
-  ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal; \
- } \
- if (op >= 1 && op <= 12) { \
-  residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE(); \
-  for (size_t i=0; i<residual.power_len && i<64; ++i) { power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE(); } \
-  for (size_t i=0; i<residual.gauss_len && i<64; ++i) { gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE(); } \
-  for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) { nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); } \
-  residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual; \
- } \
+ if (op == 0 || (op >= 5 && op <= 12)) { ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE(); ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE(); for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); }for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); } ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal; } \
+ if (op >= 1 && op <= 12) { residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE(); for (size_t i=0; i<residual.power_len && i<64; ++i) { power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE(); } for (size_t i=0; i<residual.gauss_len && i<64; ++i) { gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE(); } for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) { nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); } residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual; } \
  if (op >= 13) { count=(size_t)TAKE(); for (size_t i=0; i<count && i<64; ++i) { ancillary[i].n=TAKE(); ancillary[i].t=TAKE(); } } \
  switch (op) { \
  case 0: status=FN(alpha0)(&ideal,args[0],args[1],&deriv,detail); break; \
@@ -83,8 +71,7 @@ import (
 func pack(value any) []C.double { return packValue(nil, reflect.Indirect(reflect.ValueOf(value))) }
 
 func packValue(data []C.double, v reflect.Value) []C.double {
-	switch v.Kind() {
-	case reflect.Struct:
+	if v.Kind() == reflect.Struct {
 		for i := 0; i < v.NumField(); i++ {
 			f := v.Field(i)
 			if f.Kind() == reflect.Slice {
@@ -99,11 +86,11 @@ func packValue(data []C.double, v reflect.Value) []C.double {
 				data = packElements(data, f)
 			}
 		}
-	case reflect.Slice:
+	} else if v.Kind() == reflect.Slice {
 		data = packElements(append(data, C.double(v.Len())), v)
-	case reflect.Uint32:
+	} else if v.Kind() == reflect.Uint32 {
 		data = append(data, C.double(v.Uint()))
-	default:
+	} else {
 		data = append(data, C.double(v.Float()))
 	}
 	return data
@@ -122,7 +109,7 @@ func wrap[F any](op int, signature F) F {
 	return reflect.MakeFunc(typ, func(args []reflect.Value) []reflect.Value {
 		data := pack(args[0].Interface())
 		if op >= 2 && op <= 4 {
-			lengths := []C.double{0, 0, 0}
+			lengths := make([]C.double, 3, len(data)+2)
 			lengths[op-2] = data[0]
 			data = append(lengths, data[1:]...)
 		}
@@ -189,20 +176,36 @@ func statusError(status C.int32_t, d *C.rm_helmholtz_error_detail, op int) error
 
 // Rust entry points share the pure Go signatures; F32 selects float32.
 var (
-	Alpha0, Alpha0F32                                 = wrap(0, h.Alpha0[float64]), wrap(0, h.Alpha0[float32])
-	Alphar, AlpharF32                                 = wrap(1, h.Alphar[float64]), wrap(1, h.Alphar[float32])
-	PowerTerms, PowerTermsF32                         = wrap(2, h.PowerTerms[float64]), wrap(2, h.PowerTerms[float32])
-	GaussTerms, GaussTermsF32                         = wrap(3, h.GaussTerms[float64]), wrap(3, h.GaussTerms[float32])
-	NonanalyticTerms, NonanalyticTermsF32             = wrap(4, h.NonanalyticTerms[float64]), wrap(4, h.NonanalyticTerms[float32])
-	NewState, NewStateF32                             = wrap(5, h.NewState[float64]), wrap(5, h.NewState[float32])
-	DensityPt, DensityPtF32                           = wrap(6, h.DensityPt[float64]), wrap(6, h.DensityPt[float32])
-	SaturationT, SaturationTF32                       = wrap(7, h.SaturationT[float64]), wrap(7, h.SaturationT[float32])
-	NewSaturationP, NewSaturationPF32                 = wrap(8, h.NewSaturationP[float64]), wrap(8, h.NewSaturationP[float32])
-	VirialB, VirialBF32                               = wrap(9, h.VirialB[float64]), wrap(9, h.VirialB[float32])
-	VirialC, VirialCF32                               = wrap(10, h.VirialC[float64]), wrap(10, h.VirialC[float32])
-	BoyleTemperature, BoyleTemperatureF32             = wrap(11, h.BoyleTemperature[float64]), wrap(11, h.BoyleTemperature[float32])
-	FlashPt, FlashPtF32                               = wrap(12, h.FlashPt[float64]), wrap(12, h.FlashPt[float32])
-	AncillaryPressure, AncillaryPressureF32           = wrap(13, h.AncillaryPressure[float64]), wrap(13, h.AncillaryPressure[float32])
-	AncillaryLiquidDensity, AncillaryLiquidDensityF32 = wrap(14, h.AncillaryLiquidDensity[float64]), wrap(14, h.AncillaryLiquidDensity[float32])
-	AncillaryVaporDensity, AncillaryVaporDensityF32   = wrap(15, h.AncillaryVaporDensity[float64]), wrap(15, h.AncillaryVaporDensity[float32])
+	Alpha0                    = wrap(0, h.Alpha0[float64])
+	Alpha0F32                 = wrap(0, h.Alpha0[float32])
+	Alphar                    = wrap(1, h.Alphar[float64])
+	AlpharF32                 = wrap(1, h.Alphar[float32])
+	PowerTerms                = wrap(2, h.PowerTerms[float64])
+	PowerTermsF32             = wrap(2, h.PowerTerms[float32])
+	GaussTerms                = wrap(3, h.GaussTerms[float64])
+	GaussTermsF32             = wrap(3, h.GaussTerms[float32])
+	NonanalyticTerms          = wrap(4, h.NonanalyticTerms[float64])
+	NonanalyticTermsF32       = wrap(4, h.NonanalyticTerms[float32])
+	NewState                  = wrap(5, h.NewState[float64])
+	NewStateF32               = wrap(5, h.NewState[float32])
+	DensityPt                 = wrap(6, h.DensityPt[float64])
+	DensityPtF32              = wrap(6, h.DensityPt[float32])
+	SaturationT               = wrap(7, h.SaturationT[float64])
+	SaturationTF32            = wrap(7, h.SaturationT[float32])
+	NewSaturationP            = wrap(8, h.NewSaturationP[float64])
+	NewSaturationPF32         = wrap(8, h.NewSaturationP[float32])
+	VirialB                   = wrap(9, h.VirialB[float64])
+	VirialBF32                = wrap(9, h.VirialB[float32])
+	VirialC                   = wrap(10, h.VirialC[float64])
+	VirialCF32                = wrap(10, h.VirialC[float32])
+	BoyleTemperature          = wrap(11, h.BoyleTemperature[float64])
+	BoyleTemperatureF32       = wrap(11, h.BoyleTemperature[float32])
+	FlashPt                   = wrap(12, h.FlashPt[float64])
+	FlashPtF32                = wrap(12, h.FlashPt[float32])
+	AncillaryPressure         = wrap(13, h.AncillaryPressure[float64])
+	AncillaryPressureF32      = wrap(13, h.AncillaryPressure[float32])
+	AncillaryLiquidDensity    = wrap(14, h.AncillaryLiquidDensity[float64])
+	AncillaryLiquidDensityF32 = wrap(14, h.AncillaryLiquidDensity[float32])
+	AncillaryVaporDensity     = wrap(15, h.AncillaryVaporDensity[float64])
+	AncillaryVaporDensityF32  = wrap(15, h.AncillaryVaporDensity[float32])
 )
