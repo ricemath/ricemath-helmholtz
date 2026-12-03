@@ -54,6 +54,17 @@ fn generator_has_no_lint_baseline_or_diagnostics() {
     let baseline =
         std::fs::read_to_string(Path::new(ROOT).join("tools/lint/ruff-baseline.toml")).unwrap();
     assert!(!baseline.contains("tools/oracle/gen_fixtures.py"));
+    // Under a foreign-architecture emulator the host's ruff binary cannot start; a probe that
+    // does not succeed means the tool is unusable here, so the check is skipped like a missing tool.
+    let usable = Command::new("ruff")
+        .arg("--version")
+        .current_dir(ROOT)
+        .output()
+        .is_ok_and(|probe| probe.status.success());
+    if !usable {
+        eprintln!("SKIPPED: ruff is not installed or cannot run on this target");
+        return;
+    }
     let output = Command::new("ruff")
         .args([
             "check",
