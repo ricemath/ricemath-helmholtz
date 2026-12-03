@@ -1,7 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/lint/check_lints.py" = ["S603"]
-"tools/oracle/formulas.py" = ["D401", "E741", "ERA001", "RUF007"]
-"tools/oracle/mirror.py" = ["D102", "D401", "E501", "E741", "PLW2901"]
-"tools/oracle/routex.py" = ["D401", "E741", "PLW2901"]

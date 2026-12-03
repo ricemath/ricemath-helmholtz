@@ -49,20 +49,20 @@ class Mirror:
         a = np.log(dl) + a1 + a2 * tau + cc * np.log(tau)
         a_t = a2 + cc / tau
         a_tt = -(cc / tau2)
-        for n, t in ideal["power"]:
-            n, t = self.c(n), self.c(t)
+        for n_raw, t_raw in ideal["power"]:
+            n, t = self.c(n_raw), self.c(t_raw)
             p = n * np.power(tau, t)
             a = a + p
             a_t = a_t + t * p / tau
             a_tt = a_tt + t * (t - self.one) * p / tau2
         ln2 = self.f(math.log(2.0))
-        for v, th in ideal["planck"]:
-            v, th = self.c(v), self.c(th)
+        for v_raw, th_raw in ideal["planck"]:
+            v, th = self.c(v_raw), self.c(th_raw)
             x = th * tau
             q = np.exp(-x)
             m = np.expm1(-x)
-            l = np.log(-m) if x <= ln2 else np.log1p(-q)
-            a = a + v * l
+            lam = np.log(-m) if x <= ln2 else np.log1p(-q)
+            a = a + v * lam
             a_t = a_t + v * th * (q / -m)
             a_tt = a_tt - v * th * th * (q / (m * m))
         return [a, self.one / dl, a_t, -(self.one / (dl * dl)), self.f(0), a_tt]
@@ -74,21 +74,21 @@ class Mirror:
 
     def power_one(self, term: tuple, dl: np.floating, tau: np.floating) -> list:
         """Mirror of one power term."""
-        n, d, t, l, g = term
+        n, d, t, lam, g = term
         n, t, g = self.c(n), self.c(t), self.c(g)
-        if l == 0:
+        if lam == 0:
             gg, h, e = self.f(0), self.f(0), self.one
         else:
-            ll = self.f(l)
-            dll = g * self.powi(dl, l)
-            gg, h, e = ll * dll, ll * g * self.powi(dl, l - 1), np.exp(-dll)
+            ll = self.f(lam)
+            dll = g * self.powi(dl, lam)
+            gg, h, e = ll * dll, ll * g * self.powi(dl, lam - 1), np.exp(-dll)
         df = self.f(d)
         c = n * np.power(tau, t) * e
         dd = self.powi(dl, d)
         dd1 = self.powi(dl, d - 1)
         a = c * dd
         a_d = c * (df * dd1 - dd * h)
-        shift = self.two * df - self.one + self.f(l)
+        shift = self.two * df - self.one + self.f(lam)
         a_dd = c * (self._second(d, dl) + dd1 * h * (gg - shift))
         return [a, a_d, t * a / tau, a_dd, t * a_d / tau, t * (t - self.one) * a / (tau * tau)]
 
@@ -233,6 +233,7 @@ class Mirror:
     # -- density (row DENSITY-FROM-P-T) ----------------------------------------------------
 
     def press(self, fl: dict, p: np.floating, t: np.floating, rho: np.floating) -> tuple | None:
+        """Mirror of the pressure residual at a density."""
         dl = rho / self.c(fl["rho_red"])
         tau = self.c(fl["t_red"]) / t
         r = self.alphar(fl, dl, tau)
@@ -355,7 +356,7 @@ class Mirror:
 
     @staticmethod
     def det3(m: list) -> np.floating:
-        """A (e i - f h) - b (d i - f g) + c (d h - e g) of the rows [[a, b, c], [d, e, f], [g, h, i]]."""
+        """Return the 3x3 determinant by cofactor expansion along the first row."""
         (a, b, c), (d, e, f), (g, h, i) = m
         return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
 
@@ -398,7 +399,7 @@ class Mirror:
     def ancillary(
         self, kind: int, terms: list, t_crit: np.floating, x_crit: np.floating, t: np.floating
     ) -> np.floating:
-        """Mirror of `ancillary_pressure` (0), `ancillary_liquid_density` (1), `..._vapor_density` (2)."""
+        """Mirror of `ancillary_pressure` (0), `ancillary_liquid_density` (1), and vapor (2)."""
         theta = (t_crit - t) / t_crit
         s = self.f(0)
         for n, tt in terms:
