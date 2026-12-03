@@ -645,6 +645,33 @@ mod mutants_1_tests {
         assert!(coexistence(&limited, 0.1, 0.5, 0.9).is_none());
     }
 
+    /// Given displaced starts, when a search succeeds, then it returns physical coexistence.
+    #[test]
+    fn search_rejects_trivial_solutions() {
+        for p in [0.01, 0.1, 0.3] {
+            for critical in [1.0, 10.0] {
+                let mut f = fluid();
+                f.t_crit = critical;
+                for lo in [0.2, 0.5, 0.8, 0.95] {
+                    for hi in [0.9, 1.5] {
+                        if lo >= hi {
+                            continue;
+                        }
+                        if let Some(sat) = coexistence(&f, p, lo, hi) {
+                            assert!(sat.t >= lo && sat.t <= hi);
+                            assert!(sat.t < 1.0);
+                            assert!(sat.rho_l - sat.rho_v > 1e-6 * sat.rho_l);
+                            let l = state(&f, sat.t, sat.rho_l).unwrap();
+                            let v = state(&f, sat.t, sat.rho_v).unwrap();
+                            assert!((l.p - p).abs() < 1e-9);
+                            assert!((v.p - p).abs() < 1e-9);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// Given tolerance endpoints, when mixed, then both endpoints clamp inclusively.
     #[test]
     fn mixture_tolerance_endpoints() {
