@@ -120,7 +120,7 @@ def exports(source: str) -> list[str]:
         params, args, ret, doc = templates[shape]
         parts = invocation.split("; ")
         substitutions = dict(zip(params, parts, strict=False))
-        if shape == "fluid_export":
+        if shape in {"fluid_export", "extra_export"}:
             tail = parts[-1]
             expanded = re.sub(r' => "\w+"', "", tail)
             args = args.replace("$($arg: $ty,)*", expanded + ",")
