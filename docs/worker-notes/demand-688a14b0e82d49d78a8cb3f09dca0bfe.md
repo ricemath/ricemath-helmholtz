@@ -4,3 +4,4 @@ Start with a failing replay test, then verify status, bits, detail fields, count
 Run focused Perl tests and the configured project gate; record timings and limitations here.
 The first replay test fails because Replay.pm does not exist; existing replay contracts require logical-to-C status position translation.
 Implemented the strict stream reader, public function table, nested input decoder, output order and C-status translation; building native references for the focused replay.
+Native reference generation completed; focused replay is running. Fixed three Perl lint findings without exceptions and kept the implementation below 400 lines.

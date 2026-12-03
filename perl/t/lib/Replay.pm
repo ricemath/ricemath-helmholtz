@@ -70,11 +70,13 @@ sub read_rows {
     my ($source) = @_;
     croak 'RICEMATH_HELMHOLTZ_RESULTS must name the Rust fixture result stream' if !$source;
     open my $fh, '<', $source or croak "Cannot read RICEMATH_HELMHOLTZ_RESULTS: $!";
+    my @lines = <$fh>;
+    close $fh or croak $!;
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'row after END' if defined $end;
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) { $end = 0 + $1; next; }
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) { $end = 0 + $1; next; }
         my @row = split /\t/xms, $line, -1;
         croak 'invalid R line'    if @row != 8 || $row[0] ne 'R';
         croak 'invalid precision' if $row[1] ne '53' && $row[1] ne '24';
@@ -85,7 +87,6 @@ sub read_rows {
         decode( $row[5] );
         push @rows, \@row;
     }
-    close $fh or croak $!;
     croak 'END is missing'           if !defined $end;
     croak 'R count differs from END' if @rows != $end;
     return ( \@rows, $end );
@@ -268,11 +269,11 @@ sub compare_call {
 
     if ( !$success ) {
         my $error = $@;
-        die $error if !ref $error || !$error->isa('Math::RiceMath::Helmholtz::Error');
+        croak $error if !ref $error || !$error->isa('Math::RiceMath::Helmholtz::Error');
         $code   = $error->status;
         $detail = $error->field || '-';
     }
-    return undef if $got eq $expected && $code == $status && $detail eq $field;
+    return if $got eq $expected && $code == $status && $detail eq $field;
     return "$label $precision/$name: got $got $code $detail; expected $expected $status $field";
 }
 1;
