@@ -5,3 +5,4 @@ Inspected the existing bridge and tests; duplication is in fixture construction 
 Replaced repeated error-position switches with a lookup table; public signatures remain unchanged.
 Shared fixture decoding now exercises both precisions through the same table; focused race test started.
 - 2026-12-03T00:09:23Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-0ed9618ac5ad4682ae30d6ae4ed679de.md, go/cgo/doc.go, go/cgo/helmholtzcgo.go, go/cgo/helmholtzcgo_test.go.
+- 2026-12-03T00:10:53Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-0ed9618ac5ad4682ae30d6ae4ed679de.md, go/cgo/doc.go, go/cgo/helmholtzcgo.go, go/cgo/helmholtzcgo_test.go.
