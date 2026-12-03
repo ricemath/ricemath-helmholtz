@@ -12,3 +12,4 @@ Confirmed the starting merge: this run changes only the three named Perl files p
 Rust tests, doc tests and validation-report comparison passed; the gate is compiling the no_std configuration next.
 The no_std host tests, documentation build, microcontroller build and C smoke test passed; waiting for the remaining binding checks.
 WebAssembly fixture replay passed all 12,056 rows with equal bits; the full gate has reached Go validation.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in writable /tmp; no repository or dependency fix is needed.
