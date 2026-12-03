@@ -32,7 +32,12 @@ sub run_in_temp {
     my (@command) = @_;
     my $original = getcwd();
     chdir $temp or croak "chdir $temp: $!";
-    open my $pipe, '-|', @command or croak "cannot run @command: $!";
+    my $pid = open my $pipe, '-|';
+    croak "cannot run @command: $!" if !defined $pid;
+    if ( !$pid ) {
+        open STDERR, '>&', STDOUT or croak "redirect stderr: $!";
+        exec { $command[0] } @command or croak "exec @command: $!";
+    }
     my $output = do { local $/ = undef; <$pipe> };
     my $success = close $pipe;
     chdir $original or croak "chdir $original: $!";
