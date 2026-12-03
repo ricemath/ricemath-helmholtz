@@ -20,3 +20,4 @@ The gate remains in existing Go race tests without a failure; the completed Perl
 Go race tests and benchmarks passed; the gate has reached cross-platform Go builds.
 Go cross builds passed and Python formatting/lint passed; the gate is running the existing Python package tests before Perl validation.
 All 244 Python tests passed; Perl syntax, POD, perlcritic and perltidy passed. The gate is running its final prove step.
+COMPLETE: 12,056 replayed lines with zero differences; full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME=/tmp/helm-perl-gate-cache. Gate prove: 13 wallclock seconds, four files, 38,255 assertions. Final scope and whitespace checks passed; no git writes or publication performed.
