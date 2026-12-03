@@ -14,3 +14,5 @@ The three cgo files now total 400 lines; all 16 numerical functions and both pre
 Gate passed Rust and C checks, then staticcheck could not write its default cache; rerunning with XDG_CACHE_HOME under /tmp.
 Final review: cgo files total 400 lines; fixtures, public signatures, per-call errors, and four benchmarks are retained. Benchmark documentation now includes reflection harness overhead.
 Second gate run passed Rust tests in std and no_std modes and continues with the writable caches.
+Gate staticcheck and golangci-lint now pass with writable caches; Go race tests, benchmarks, and cross builds are running.
+Completed: cgo files total 400 lines. Full tools/gate.sh exits 0 with GATE GREEN, including race tests, all four benchmarks, and five cross builds. Equal-bit rows: 2829 f64 and 2816 f32.
