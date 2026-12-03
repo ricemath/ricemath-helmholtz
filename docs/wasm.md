@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: module and 37 numbered functions | Implemented in `wasm/`; native tests compare f64 and f32 results with direct core calls. |
-| 2: JavaScript wrapper | Reserved for the next part. |
+| 2: JavaScript wrapper | done: ES module, named members and hand-written declarations in `wasm/js/`. |
 | 3: gate, type checks and fixture replay | Reserved for a later part. |
 | 4: wrapper documentation and example | Reserved for a later part. |
 
@@ -159,3 +159,146 @@ Scalar results below are one f64 slot; named result records expand as above.
 | 34 | virial_b_dt | Fluid, t | B derivative |
 | 35 | joule_thomson_zero_density | Fluid, t | Joule–Thomson coefficient |
 | 36 | joule_thomson_inversion_zero_density | Fluid, t_lo, t_hi | temperature |
+
+## JavaScript wrapper
+
+`wasm/js/helmholtz.js` exports `STATUS`, `HelmholtzError` and `load(source)`.
+The private package `@ricemath/helmholtz` supports Node 22 and browsers without
+dependencies. The caller supplies an `ArrayBuffer`, typed array (its byte offset
+and length are respected), or compiled `WebAssembly.Module`. Loading does no I/O
+and supplies no imports. The returned object has exactly `version`, `exports`,
+`functionNames`, `f64` and `f32`. `exports` provides the raw Wasm exports.
+Function numbers are discovered from the module's names, never hard-coded.
+
+Each precision has `call(name, args)` for a flat ABI list; it returns a frozen
+copy of the result slots. An unknown name throws status 100 without calling an
+export. Named members take positional arguments in the function table's order.
+Pass each record and term list as one flat array, `Float64Array` or `Float32Array`,
+using the record layouts above. Empty term lists are `[]`. Named members insert
+the counts for the `sinh` list and the pressure/liquid ancillary lists; embedded
+counts inside Ideal, Residual and Fluid remain part of those records.
+
+All members below exist in both precisions. Arguments follow the ABI table above.
+`helmholtz.d.ts` lists every signature in `Functions` and exports result types
+without adding runtime exports.
+
+| Member | Module function |
+|---|---|
+| `alpha0` | `alpha0` |
+| `alphar` | `alphar` |
+| `powerTerms` | `power_terms` |
+| `gaussTerms` | `gauss_terms` |
+| `nonanalyticTerms` | `nonanalytic_terms` |
+| `ancillaryPressure` | `ancillary_pressure` |
+| `ancillaryLiquidDensity` | `ancillary_liquid_density` |
+| `ancillaryVaporDensity` | `ancillary_vapor_density` |
+| `state` | `state` |
+| `densityPt` | `density_pt` |
+| `flashPt` | `flash_pt` |
+| `saturationT` | `saturation_t` |
+| `saturationP` | `saturation_p` |
+| `virialB` | `virial_b` |
+| `virialC` | `virial_c` |
+| `boyleTemperature` | `boyle_temperature` |
+| `surfaceTension` | `surface_tension` |
+| `surfaceTensionDt` | `surface_tension_dt` |
+| `ancillaryPressureDt` | `ancillary_pressure_dt` |
+| `ancillaryLiquidDensityDt` | `ancillary_liquid_density_dt` |
+| `ancillaryVaporDensityDt` | `ancillary_vapor_density_dt` |
+| `sinhCoshTerms` | `sinh_cosh_terms` |
+| `doubleExpTerms` | `double_exp_terms` |
+| `spinodalDensities` | `spinodal_densities` |
+| `ancillaryTemperature` | `ancillary_temperature` |
+| `saturationPFromAncillary` | `saturation_p_from_ancillary` |
+| `stateDerived` | `state_derived` |
+| `vaporization` | `vaporization` |
+| `saturationSlopes` | `saturation_slopes` |
+| `flashPh` | `flash_ph` |
+| `flashPs` | `flash_ps` |
+| `flashTq` | `flash_tq` |
+| `flashPq` | `flash_pq` |
+| `flashTrho` | `flash_trho` |
+| `virialBDt` | `virial_b_dt` |
+| `jouleThomsonZeroDensity` | `joule_thomson_zero_density` |
+| `jouleThomsonInversionZeroDensity` | `joule_thomson_inversion_zero_density` |
+
+Named members return a number for a scalar and frozen objects for structs, with
+the Rust field names. Nested `state`, `sat`, `vap` and `flash` objects are also
+frozen. `spinodalDensities` returns `{ low, high }`; `flashTrho` returns
+`{ tag: 0, state }` or `{ tag: 1, quality, flash }`. Phase codes and NaN quality
+follow the ABI above. Memory views are rebuilt after export calls and result
+objects survive later calls and memory growth. Calls on one instance must be
+sequential, including raw export calls.
+
+`HelmholtzError extends Error` exposes `status` (the complete encoded C status),
+`code` (the status name, such as `invalid_input`), `input` (the detail field),
+and `reason` (the detail explanation). `STATUS` is frozen and contains the C
+kinds `OK`, `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC`,
+`UNKNOWN_ERROR`, plus `BAD_CALL: 100`. Compare `status & 255` for the C kind.
+
+```js
+import { load, HelmholtzError } from './wasm/js/helmholtz.js';
+// Obtain bytes in the caller, e.g. readFile in Node or fetch in a browser.
+const m = await load(bytes);
+const d = m.f64.powerTerms(0.5, 1.2, []);
+const sigma = m.f32.surfaceTension(1, 0.5, []);
+console.log(d.a, sigma); // 0 0 (empty sums from the core)
+try { m.f64.powerTerms(-1, 1, []); }
+catch (error) {
+  if (!(error instanceof HelmholtzError)) throw error;
+  console.log(error.status, error.code, error.input); // 257 invalid_input delta
+}
+```
+
+### Wrapper acceptance checks
+
+After the build command above, run these assertions from the checkout root.
+Given the built module, they verify two named core results, C errors in both
+precisions, unknown names, exact declaration membership, and memory growth.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { load, HelmholtzError } from './wasm/js/helmholtz.js';
+const bytes = await readFile('target/wasm32-unknown-unknown/release/ricemath_helmholtz_wasm.wasm');
+const m = await load(bytes);
+assert.deepEqual(Object.keys(m), ['version', 'exports', 'functionNames', 'f64', 'f32']);
+assert.equal(m.functionNames.length, 37);
+for (const api of [m.f64, m.f32]) {
+  assert.equal(api.powerTerms(0.5, 1.2, []).a, 0);
+  assert.equal(api.surfaceTension(1, 0.5, []), 0);
+  const terms = [1, 1, 0, 0, 0];
+  assert.deepEqual(Object.values(api.powerTerms(0.5, 1.2, terms)),
+    api.call('power_terms', [0.5, 1.2, ...terms]));
+  assert.equal(api.surfaceTension(1, 0.5, [1, 1]), api.call('surface_tension', [1, 0.5, 1, 1])[0]);
+  assert.throws(() => api.powerTerms(-1, 1, []), e =>
+    e instanceof HelmholtzError && e.status === 257 &&
+    e.code === 'invalid_input' && e.input === 'delta' && !!e.reason);
+  assert.throws(() => api.call('missing', []), e =>
+    e instanceof HelmholtzError && e.status === 100 && e.code === 'bad_call');
+  assert.throws(() => api.call('power_terms', [1]), e => e.status === 100);
+  assert.equal(api.sinhCoshTerms(1, [], []).a, 0);
+}
+const types = await readFile('wasm/js/helmholtz.d.ts', 'utf8');
+const body = types.split('export interface Functions {')[1].split('\n}')[0];
+const names = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]);
+assert.deepEqual(names.sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f64), Object.keys(m.f32));
+const saved = m.f64.powerTerms(0.5, 1.2, []);
+const before = m.exports.memory.buffer;
+m.f64.call('power_terms', Array(100_002).fill(1));
+assert.notEqual(m.exports.memory.buffer, before);
+assert(Object.isFrozen(saved));
+assert.equal(saved.a, m.f64.powerTerms(0.5, 1.2, []).a);
+assert.equal((await load(await WebAssembly.compile(bytes))).version, m.version);
+const padded = new Uint8Array(bytes.length + 16); padded.set(bytes, 8);
+assert.equal((await load(padded.subarray(8, -8))).version, m.version);
+assert.equal((await load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))).version, m.version);
+console.log('core:', m.f64.powerTerms(0.5, 1.2, []).a, m.f32.surfaceTension(1, 0.5, []));
+console.log('PASS: errors, 38 declared members, source forms, memory growth');
+JS
+```
+
+Given the checkout, `nice -n 10 tools/gate.sh` must exit 0 with final line
+`GATE GREEN`. Gate integration and broader fixture replay remain part 3.
