@@ -6,3 +6,4 @@ Focused cgo race tests pass: 2829 float64 and 2816 float32 rows have equal bits;
 The cgo files now total 381 lines; all four benchmarks ran and docs now record this run. The full gate is running; initial fixture, formatting, lint and Rust checks pass.
 The gate passed Rust and C checks, then stopped because staticcheck tried to write its read-only default cache. I will rerun with temporary staticcheck and golangci-lint cache directories.
 The second gate run uses writable temporary lint caches; no source or fixture changes were needed for the cache failure. Required wrapper and test coverage is unchanged.
+Lint rejected paired exported declarations. I restored separate declarations and compacted the internal argument-name table and C dispatch instead; no lint exceptions or coverage changes were added.
