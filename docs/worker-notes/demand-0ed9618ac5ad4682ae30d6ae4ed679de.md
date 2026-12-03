@@ -9,3 +9,4 @@ The second gate run uses writable temporary lint caches; no source or fixture ch
 Lint rejected paired exported declarations. I restored separate declarations and compacted the internal argument-name table and C dispatch instead; no lint exceptions or coverage changes were added.
 Further lint feedback requires the exported declaration comment, which is restored. Cgo source and tests total 383 lines; documentation adds 17 lines. The final gate rerun is in progress.
 Final standalone golangci-lint passes with zero issues and cgo race tests pass. An overlapping gate saw the earlier missing-comment version; the final unchanged version now has a fresh gate run.
+Fresh final gate is progressing through the unchanged final files; Rust tests and validation report checks pass. Awaiting the remaining Go and cross-build checks.
