@@ -84,54 +84,45 @@ import "C"
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 
 	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
 )
 
-// marshal helpers copy values explicitly; Go struct layout is never used as a C ABI.
-func appendValues[T helmholtz.Float](data []C.double, values ...T) []C.double {
-	for _, v := range values {
-		data = append(data, C.double(v))
+// pack copies numeric fields, then slice lengths and elements, without using Go's ABI.
+func pack(value any) []C.double { return packValue(nil, reflect.Indirect(reflect.ValueOf(value))) }
+
+func packValue(data []C.double, v reflect.Value) []C.double {
+	switch v.Kind() {
+	case reflect.Struct:
+		for i := 0; i < v.NumField(); i++ {
+			f := v.Field(i)
+			if f.Kind() == reflect.Slice {
+				data = append(data, C.double(f.Len()))
+			} else {
+				data = packValue(data, f)
+			}
+		}
+		for i := 0; i < v.NumField(); i++ {
+			f := v.Field(i)
+			if f.Kind() == reflect.Slice {
+				data = packElements(data, f)
+			}
+		}
+	case reflect.Slice:
+		data = packElements(append(data, C.double(v.Len())), v)
+	case reflect.Uint32:
+		data = append(data, C.double(v.Uint()))
+	default:
+		data = append(data, C.double(v.Float()))
 	}
 	return data
 }
 
-func packIdeal[T helmholtz.Float](data []C.double, ideal *helmholtz.Ideal[T]) []C.double {
-	data = appendValues(data, ideal.A1, ideal.A2, ideal.C)
-	data = append(data, C.double(len(ideal.Power)), C.double(len(ideal.Planck)))
-	for _, v := range ideal.Power[:min(len(ideal.Power), 64)] {
-		data = appendValues(data, v.N, v.T)
-	}
-	for _, v := range ideal.Planck[:min(len(ideal.Planck), 64)] {
-		data = appendValues(data, v.V, v.Theta)
-	}
-	return data
-}
-
-func packResidual[T helmholtz.Float](data []C.double, r *helmholtz.Residual[T]) []C.double {
-	data = append(data, C.double(len(r.Power)), C.double(len(r.Gauss)), C.double(len(r.Nonanalytic)))
-	for _, v := range r.Power[:min(len(r.Power), 64)] {
-		data = append(data, C.double(v.N), C.double(v.D), C.double(v.T), C.double(v.L), C.double(v.Gamma))
-	}
-	for _, v := range r.Gauss[:min(len(r.Gauss), 64)] {
-		data = append(data, C.double(v.N), C.double(v.D), C.double(v.T), C.double(v.Eta), C.double(v.Beta), C.double(v.Gamma), C.double(v.Epsilon))
-	}
-	for _, v := range r.Nonanalytic[:min(len(r.Nonanalytic), 64)] {
-		data = appendValues(data, v.N, v.A, v.B, v.Beta, v.BigA, v.BigB, v.BigC, v.BigD)
-	}
-	return data
-}
-
-func packFluid[T helmholtz.Float](f *helmholtz.Fluid[T]) []C.double {
-	data := appendValues(nil, f.TRed, f.RhoRed, f.R, f.MolarMass, f.TCrit, f.PCrit, f.RhoCrit, f.RhoMax)
-	return packResidual(packIdeal(data, &f.Ideal), &f.Residual)
-}
-
-func packAncillary[T helmholtz.Float](terms []helmholtz.AncillaryTerm[T]) []C.double {
-	data := []C.double{C.double(len(terms))}
-	for _, v := range terms[:min(len(terms), 64)] {
-		data = appendValues(data, v.N, v.T)
+func packElements(data []C.double, v reflect.Value) []C.double {
+	for i := 0; i < min(v.Len(), 64); i++ {
+		data = packValue(data, v.Index(i))
 	}
 	return data
 }
@@ -193,176 +184,108 @@ func stateValue[T helmholtz.Float](v []T) helmholtz.State[T] {
 }
 func scalar[T helmholtz.Float](v [15]T, err error) (T, error) { return v[0], err }
 
-// Alpha0 calls the Rust C library; units and input rules match helmholtz.Alpha0.
-func Alpha0(ideal *helmholtz.Ideal[float64], delta, tau float64) (helmholtz.Derivs[float64], error) {
-	return derivs(call(0, packIdeal(nil, ideal), delta, tau))
+func alpha0[T helmholtz.Float](ideal *helmholtz.Ideal[T], delta, tau T) (helmholtz.Derivs[T], error) {
+	return derivs(call(0, pack(ideal), delta, tau))
 }
 
-// Alphar calls the Rust C library; units and input rules match helmholtz.Alphar.
-func Alphar(residual *helmholtz.Residual[float64], delta, tau float64) (helmholtz.Derivs[float64], error) {
-	return derivs(call(1, packResidual(nil, residual), delta, tau))
+func alphar[T helmholtz.Float](residual *helmholtz.Residual[T], delta, tau T) (helmholtz.Derivs[T], error) {
+	return derivs(call(1, pack(residual), delta, tau))
 }
 
-// PowerTerms calls the Rust C library; units and input rules match helmholtz.PowerTerms.
-func PowerTerms(terms []helmholtz.PowerTerm[float64], delta, tau float64) (helmholtz.Derivs[float64], error) {
-	return derivs(call(2, packResidual(nil, &helmholtz.Residual[float64]{Power: terms}), delta, tau))
+func powerTerms[T helmholtz.Float](terms []helmholtz.PowerTerm[T], delta, tau T) (helmholtz.Derivs[T], error) {
+	return derivs(call(2, pack(&helmholtz.Residual[T]{Power: terms}), delta, tau))
 }
 
-// GaussTerms calls the Rust C library; units and input rules match helmholtz.GaussTerms.
-func GaussTerms(terms []helmholtz.GaussTerm[float64], delta, tau float64) (helmholtz.Derivs[float64], error) {
-	return derivs(call(3, packResidual(nil, &helmholtz.Residual[float64]{Gauss: terms}), delta, tau))
+func gaussTerms[T helmholtz.Float](terms []helmholtz.GaussTerm[T], delta, tau T) (helmholtz.Derivs[T], error) {
+	return derivs(call(3, pack(&helmholtz.Residual[T]{Gauss: terms}), delta, tau))
 }
 
-// NonanalyticTerms calls the Rust C library; units and input rules match helmholtz.NonanalyticTerms.
-func NonanalyticTerms(terms []helmholtz.NonAnalyticTerm[float64], delta, tau float64) (helmholtz.Derivs[float64], error) {
-	return derivs(call(4, packResidual(nil, &helmholtz.Residual[float64]{Nonanalytic: terms}), delta, tau))
+func nonanalyticTerms[T helmholtz.Float](terms []helmholtz.NonAnalyticTerm[T], delta, tau T) (helmholtz.Derivs[T], error) {
+	return derivs(call(4, pack(&helmholtz.Residual[T]{Nonanalytic: terms}), delta, tau))
 }
 
-// NewState calls the Rust C library; units and input rules match helmholtz.NewState.
-func NewState(fluid *helmholtz.Fluid[float64], t, rho float64) (helmholtz.State[float64], error) {
-	v, e := call(5, packFluid(fluid), t, rho)
+func newState[T helmholtz.Float](fluid *helmholtz.Fluid[T], t, rho T) (helmholtz.State[T], error) {
+	v, e := call(5, pack(fluid), t, rho)
 	return stateValue(v[:]), e
 }
 
-// DensityPt calls the Rust C library; units and input rules match helmholtz.DensityPt.
-func DensityPt(fluid *helmholtz.Fluid[float64], p, t float64, phase helmholtz.Phase) (float64, error) {
+func densityPt[T helmholtz.Float](fluid *helmholtz.Fluid[T], p, t T, phase helmholtz.Phase) (T, error) {
 	if phase < helmholtz.PhaseLiquid || phase > helmholtz.PhaseStable {
 		phase = 3
 	}
-	return scalar(call(6, packFluid(fluid), p, t, float64(phase)))
+	return scalar(call(6, pack(fluid), p, t, T(phase)))
 }
 
-// SaturationT calls the Rust C library; units and input rules match helmholtz.SaturationT.
-func SaturationT(fluid *helmholtz.Fluid[float64], t, rhoL0, vaporStart float64) (helmholtz.Saturation[float64], error) {
-	v, e := call(7, packFluid(fluid), t, rhoL0, vaporStart)
-	return helmholtz.Saturation[float64]{P: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
+func saturationT[T helmholtz.Float](fluid *helmholtz.Fluid[T], t, rhoL0, vaporStart T) (helmholtz.Saturation[T], error) {
+	v, e := call(7, pack(fluid), t, rhoL0, vaporStart)
+	return helmholtz.Saturation[T]{P: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
 }
 
-// NewSaturationP calls the Rust C library; units and input rules match helmholtz.NewSaturationP.
-func NewSaturationP(fluid *helmholtz.Fluid[float64], p, t0, rhoL0, vaporStart float64) (helmholtz.SaturationP[float64], error) {
-	v, e := call(8, packFluid(fluid), p, t0, rhoL0, vaporStart)
-	return helmholtz.SaturationP[float64]{T: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
+func newSaturationP[T helmholtz.Float](fluid *helmholtz.Fluid[T], p, t0, rhoL0, vaporStart T) (helmholtz.SaturationP[T], error) {
+	v, e := call(8, pack(fluid), p, t0, rhoL0, vaporStart)
+	return helmholtz.SaturationP[T]{T: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
 }
 
-// VirialB calls the Rust C library; units and input rules match helmholtz.VirialB.
-func VirialB(fluid *helmholtz.Fluid[float64], t float64) (float64, error) {
-	return scalar(call(9, packFluid(fluid), t))
+func virialB[T helmholtz.Float](fluid *helmholtz.Fluid[T], t T) (T, error) {
+	return scalar(call(9, pack(fluid), t))
 }
 
-// VirialC calls the Rust C library; units and input rules match helmholtz.VirialC.
-func VirialC(fluid *helmholtz.Fluid[float64], t float64) (float64, error) {
-	return scalar(call(10, packFluid(fluid), t))
+func virialC[T helmholtz.Float](fluid *helmholtz.Fluid[T], t T) (T, error) {
+	return scalar(call(10, pack(fluid), t))
 }
 
-// BoyleTemperature calls the Rust C library; units and input rules match helmholtz.BoyleTemperature.
-func BoyleTemperature(fluid *helmholtz.Fluid[float64], tLo, tHi float64) (float64, error) {
-	return scalar(call(11, packFluid(fluid), tLo, tHi))
+func boyleTemperature[T helmholtz.Float](fluid *helmholtz.Fluid[T], tLo, tHi T) (T, error) {
+	return scalar(call(11, pack(fluid), tLo, tHi))
 }
 
-// FlashPt calls the Rust C library; units and input rules match helmholtz.FlashPt.
-func FlashPt(fluid *helmholtz.Fluid[float64], p, t float64) (helmholtz.PtFlash[float64], error) {
-	v, e := call(12, packFluid(fluid), p, t)
-	return helmholtz.PtFlash[float64]{Rho: v[0], Phase: helmholtz.FlashPhase(v[1]), State: stateValue(v[2:])}, e
+func flashPt[T helmholtz.Float](fluid *helmholtz.Fluid[T], p, t T) (helmholtz.PtFlash[T], error) {
+	v, e := call(12, pack(fluid), p, t)
+	return helmholtz.PtFlash[T]{Rho: v[0], Phase: helmholtz.FlashPhase(v[1]), State: stateValue(v[2:])}, e
 }
 
-// AncillaryPressure calls the Rust C library; units and input rules match helmholtz.AncillaryPressure.
-func AncillaryPressure(terms []helmholtz.AncillaryTerm[float64], tCrit, pCrit, t float64) (float64, error) {
-	return scalar(call(13, packAncillary(terms), tCrit, pCrit, t))
+func ancillaryPressure[T helmholtz.Float](terms []helmholtz.AncillaryTerm[T], tCrit, pCrit, t T) (T, error) {
+	return scalar(call(13, pack(terms), tCrit, pCrit, t))
 }
 
-// AncillaryLiquidDensity calls the Rust C library; units and input rules match helmholtz.AncillaryLiquidDensity.
-func AncillaryLiquidDensity(terms []helmholtz.AncillaryTerm[float64], tCrit, rhoCrit, t float64) (float64, error) {
-	return scalar(call(14, packAncillary(terms), tCrit, rhoCrit, t))
+func ancillaryLiquidDensity[T helmholtz.Float](terms []helmholtz.AncillaryTerm[T], tCrit, rhoCrit, t T) (T, error) {
+	return scalar(call(14, pack(terms), tCrit, rhoCrit, t))
 }
 
-// AncillaryVaporDensity calls the Rust C library; units and input rules match helmholtz.AncillaryVaporDensity.
-func AncillaryVaporDensity(terms []helmholtz.AncillaryTerm[float64], tCrit, rhoCrit, t float64) (float64, error) {
-	return scalar(call(15, packAncillary(terms), tCrit, rhoCrit, t))
+func ancillaryVaporDensity[T helmholtz.Float](terms []helmholtz.AncillaryTerm[T], tCrit, rhoCrit, t T) (T, error) {
+	return scalar(call(15, pack(terms), tCrit, rhoCrit, t))
 }
 
-// Alpha0F32 calls the Rust C library; units and input rules match helmholtz.Alpha0.
-func Alpha0F32(ideal *helmholtz.Ideal[float32], delta, tau float32) (helmholtz.Derivs[float32], error) {
-	return derivs(call(0, packIdeal(nil, ideal), delta, tau))
-}
-
-// AlpharF32 calls the Rust C library; units and input rules match helmholtz.Alphar.
-func AlpharF32(residual *helmholtz.Residual[float32], delta, tau float32) (helmholtz.Derivs[float32], error) {
-	return derivs(call(1, packResidual(nil, residual), delta, tau))
-}
-
-// PowerTermsF32 calls the Rust C library; units and input rules match helmholtz.PowerTerms.
-func PowerTermsF32(terms []helmholtz.PowerTerm[float32], delta, tau float32) (helmholtz.Derivs[float32], error) {
-	return derivs(call(2, packResidual(nil, &helmholtz.Residual[float32]{Power: terms}), delta, tau))
-}
-
-// GaussTermsF32 calls the Rust C library; units and input rules match helmholtz.GaussTerms.
-func GaussTermsF32(terms []helmholtz.GaussTerm[float32], delta, tau float32) (helmholtz.Derivs[float32], error) {
-	return derivs(call(3, packResidual(nil, &helmholtz.Residual[float32]{Gauss: terms}), delta, tau))
-}
-
-// NonanalyticTermsF32 calls the Rust C library; units and input rules match helmholtz.NonanalyticTerms.
-func NonanalyticTermsF32(terms []helmholtz.NonAnalyticTerm[float32], delta, tau float32) (helmholtz.Derivs[float32], error) {
-	return derivs(call(4, packResidual(nil, &helmholtz.Residual[float32]{Nonanalytic: terms}), delta, tau))
-}
-
-// NewStateF32 calls the Rust C library; units and input rules match helmholtz.NewState.
-func NewStateF32(fluid *helmholtz.Fluid[float32], t, rho float32) (helmholtz.State[float32], error) {
-	v, e := call(5, packFluid(fluid), t, rho)
-	return stateValue(v[:]), e
-}
-
-// DensityPtF32 calls the Rust C library; units and input rules match helmholtz.DensityPt.
-func DensityPtF32(fluid *helmholtz.Fluid[float32], p, t float32, phase helmholtz.Phase) (float32, error) {
-	if phase < helmholtz.PhaseLiquid || phase > helmholtz.PhaseStable {
-		phase = 3
-	}
-	return scalar(call(6, packFluid(fluid), p, t, float32(phase)))
-}
-
-// SaturationTF32 calls the Rust C library; units and input rules match helmholtz.SaturationT.
-func SaturationTF32(fluid *helmholtz.Fluid[float32], t, rhoL0, vaporStart float32) (helmholtz.Saturation[float32], error) {
-	v, e := call(7, packFluid(fluid), t, rhoL0, vaporStart)
-	return helmholtz.Saturation[float32]{P: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
-}
-
-// NewSaturationPF32 calls the Rust C library; units and input rules match helmholtz.NewSaturationP.
-func NewSaturationPF32(fluid *helmholtz.Fluid[float32], p, t0, rhoL0, vaporStart float32) (helmholtz.SaturationP[float32], error) {
-	v, e := call(8, packFluid(fluid), p, t0, rhoL0, vaporStart)
-	return helmholtz.SaturationP[float32]{T: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
-}
-
-// VirialBF32 calls the Rust C library; units and input rules match helmholtz.VirialB.
-func VirialBF32(fluid *helmholtz.Fluid[float32], t float32) (float32, error) {
-	return scalar(call(9, packFluid(fluid), t))
-}
-
-// VirialCF32 calls the Rust C library; units and input rules match helmholtz.VirialC.
-func VirialCF32(fluid *helmholtz.Fluid[float32], t float32) (float32, error) {
-	return scalar(call(10, packFluid(fluid), t))
-}
-
-// BoyleTemperatureF32 calls the Rust C library; units and input rules match helmholtz.BoyleTemperature.
-func BoyleTemperatureF32(fluid *helmholtz.Fluid[float32], tLo, tHi float32) (float32, error) {
-	return scalar(call(11, packFluid(fluid), tLo, tHi))
-}
-
-// FlashPtF32 calls the Rust C library; units and input rules match helmholtz.FlashPt.
-func FlashPtF32(fluid *helmholtz.Fluid[float32], p, t float32) (helmholtz.PtFlash[float32], error) {
-	v, e := call(12, packFluid(fluid), p, t)
-	return helmholtz.PtFlash[float32]{Rho: v[0], Phase: helmholtz.FlashPhase(v[1]), State: stateValue(v[2:])}, e
-}
-
-// AncillaryPressureF32 calls the Rust C library; units and input rules match helmholtz.AncillaryPressure.
-func AncillaryPressureF32(terms []helmholtz.AncillaryTerm[float32], tCrit, pCrit, t float32) (float32, error) {
-	return scalar(call(13, packAncillary(terms), tCrit, pCrit, t))
-}
-
-// AncillaryLiquidDensityF32 calls the Rust C library; units and input rules match helmholtz.AncillaryLiquidDensity.
-func AncillaryLiquidDensityF32(terms []helmholtz.AncillaryTerm[float32], tCrit, rhoCrit, t float32) (float32, error) {
-	return scalar(call(14, packAncillary(terms), tCrit, rhoCrit, t))
-}
-
-// AncillaryVaporDensityF32 calls the Rust C library; units and input rules match helmholtz.AncillaryVaporDensity.
-func AncillaryVaporDensityF32(terms []helmholtz.AncillaryTerm[float32], tCrit, rhoCrit, t float32) (float32, error) {
-	return scalar(call(15, packAncillary(terms), tCrit, rhoCrit, t))
-}
+var (
+	// Alpha0 and Alpha0F32 call Rust at their respective precisions; input rules match helmholtz.Alpha0.
+	Alpha0, Alpha0F32 = alpha0[float64], alpha0[float32]
+	// Alphar and AlpharF32 call Rust at their respective precisions; input rules match helmholtz.Alphar.
+	Alphar, AlpharF32 = alphar[float64], alphar[float32]
+	// PowerTerms and PowerTermsF32 call Rust at their respective precisions; input rules match helmholtz.PowerTerms.
+	PowerTerms, PowerTermsF32 = powerTerms[float64], powerTerms[float32]
+	// GaussTerms and GaussTermsF32 call Rust at their respective precisions; input rules match helmholtz.GaussTerms.
+	GaussTerms, GaussTermsF32 = gaussTerms[float64], gaussTerms[float32]
+	// NonanalyticTerms and NonanalyticTermsF32 call Rust at their respective precisions; input rules match helmholtz.NonanalyticTerms.
+	NonanalyticTerms, NonanalyticTermsF32 = nonanalyticTerms[float64], nonanalyticTerms[float32]
+	// NewState and NewStateF32 call Rust at their respective precisions; input rules match helmholtz.NewState.
+	NewState, NewStateF32 = newState[float64], newState[float32]
+	// DensityPt and DensityPtF32 call Rust at their respective precisions; input rules match helmholtz.DensityPt.
+	DensityPt, DensityPtF32 = densityPt[float64], densityPt[float32]
+	// SaturationT and SaturationTF32 call Rust at their respective precisions; input rules match helmholtz.SaturationT.
+	SaturationT, SaturationTF32 = saturationT[float64], saturationT[float32]
+	// NewSaturationP and NewSaturationPF32 call Rust at their respective precisions; input rules match helmholtz.NewSaturationP.
+	NewSaturationP, NewSaturationPF32 = newSaturationP[float64], newSaturationP[float32]
+	// VirialB and VirialBF32 call Rust at their respective precisions; input rules match helmholtz.VirialB.
+	VirialB, VirialBF32 = virialB[float64], virialB[float32]
+	// VirialC and VirialCF32 call Rust at their respective precisions; input rules match helmholtz.VirialC.
+	VirialC, VirialCF32 = virialC[float64], virialC[float32]
+	// BoyleTemperature and BoyleTemperatureF32 call Rust at their respective precisions; input rules match helmholtz.BoyleTemperature.
+	BoyleTemperature, BoyleTemperatureF32 = boyleTemperature[float64], boyleTemperature[float32]
+	// FlashPt and FlashPtF32 call Rust at their respective precisions; input rules match helmholtz.FlashPt.
+	FlashPt, FlashPtF32 = flashPt[float64], flashPt[float32]
+	// AncillaryPressure and AncillaryPressureF32 call Rust at their respective precisions; input rules match helmholtz.AncillaryPressure.
+	AncillaryPressure, AncillaryPressureF32 = ancillaryPressure[float64], ancillaryPressure[float32]
+	// AncillaryLiquidDensity and AncillaryLiquidDensityF32 call Rust at their respective precisions; input rules match helmholtz.AncillaryLiquidDensity.
+	AncillaryLiquidDensity, AncillaryLiquidDensityF32 = ancillaryLiquidDensity[float64], ancillaryLiquidDensity[float32]
+	// AncillaryVaporDensity and AncillaryVaporDensityF32 call Rust at their respective precisions; input rules match helmholtz.AncillaryVaporDensity.
+	AncillaryVaporDensity, AncillaryVaporDensityF32 = ancillaryVaporDensity[float64], ancillaryVaporDensity[float32]
+)
