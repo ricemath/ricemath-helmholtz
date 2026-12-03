@@ -219,6 +219,14 @@ perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' 
 step "Perl: perl -c and podchecker (perl/)"
 if command -v perl >/dev/null 2>&1; then
   for f in $(perl_files); do
+    case "$f" in
+      *.t)
+        if ! perl -MTest2::V0 -e1 2>/dev/null; then
+          echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+          continue
+        fi
+        ;;
+    esac
     perl -Iperl/lib -c "$f" || { echo "FAIL: perl -c $f"; exit 1; }
   done
   if command -v podchecker >/dev/null 2>&1; then
