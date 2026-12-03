@@ -11,3 +11,5 @@ The gate passed 12056 WebAssembly bit comparisons, then staticcheck failed becau
 - 2026-12-03T15:54:14Z launcher: no commit for 60 s; 464 s elapsed. Files changed so far: capi/include/ricemath_helmholtz.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-4d69da7beb8b42b7a8eb3fc07aaa6c12.md, python/ricemath_helmholtz/__init__.pyi, python/ricemath_helmholtz/_functions.py, python/tests/test_part1.py, python/tests/test_part2.py, wasm/src/lib.rs.
 The gate rerun continues with a writable tool cache; waiting for the remaining verification steps.
 The gate rerun continues with a writable tool cache; waiting for the remaining verification steps.
+The writable cache resolved staticcheck and golangci-lint (0 issues). Go race-test linking then failed with no space left on device; checking permitted filesystem capacity before deciding whether the gate can finish.
+/tmp is a full 11 GB tmpfs, while the checkout filesystem has 11 TB available. Rerunning the exact gate with TMPDIR and XDG_CACHE_HOME under target/; no files are removed and gate settings remain unchanged.
