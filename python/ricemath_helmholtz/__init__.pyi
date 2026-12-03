@@ -1,4 +1,5 @@
 from collections.abc import Mapping, Sequence
+from typing import TypeAlias
 
 from ._errors import HelmholtzError as HelmholtzError
 from ._errors import InvalidInputError as InvalidInputError
@@ -191,7 +192,7 @@ def saturation_p_from_ancillary_f32(
     p: float,
 ) -> object: ...
 
-_Fluid = Mapping[str, object]
+_Fluid: TypeAlias = Mapping[str, object]
 
 def state_derived(fluid: _Fluid, t: float, rho: float) -> object: ...
 def state_derived_f32(fluid: _Fluid, t: float, rho: float) -> object: ...
