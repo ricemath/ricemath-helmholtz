@@ -120,8 +120,10 @@ SKIP: {
         skip 'FFI::Platypus unavailable',          1 if !eval { require FFI::Platypus; 1; };
         skip 'Run gate for Rust reference stream', 1 if !defined $stream;
         open my $fh, '<', $stream or croak $!;
+        my @lines = <$fh>;
+        close $fh or croak $!;
         my ( %seen, %errors );
-        while ( my $line = <$fh> ) {
+        for my $line (@lines) {
             chomp $line;
             my ( $tag, $precision, $k, $label, $input, $output, $status, $field ) = split /\t/xms,
                 $line;
@@ -173,7 +175,6 @@ SKIP: {
             }
             $seen{$name}{$input} = 1;
         }
-        close $fh or croak $!;
         for my $base ( sort values %names ) {
             for my $suffix ( q{}, '_f32' ) {
                 my $name = $base . $suffix;

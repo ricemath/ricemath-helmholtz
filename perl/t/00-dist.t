@@ -62,7 +62,7 @@ close $cfh or croak "cannot close $cargo: $!";
 require Math::RiceMath::Helmholtz;
 is( $Math::RiceMath::Helmholtz::VERSION, $cargo_version, 'VERSION equals Cargo.toml version' );
 ok( Math::RiceMath::Helmholtz->can('import'), 'the module loads' );
-is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 40, 'EXPORT_OK has both precisions' );
+is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'EXPORT_OK has both precisions' );
 
 done_testing;
 
