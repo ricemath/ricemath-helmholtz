@@ -6,3 +6,4 @@ All 232 Python tests pass. Ruff check/format, Pyright, and Refurb pass for the c
 The gate passed fixture integrity, specs, formatting, Clippy, and lint checks; Rust workspace tests are running. The shared prototype table remains intact and all targeted post-check diagnostics are resolved.
 Workspace tests and doctests passed; the gate is checking the validation report before no_std and language-binding steps. No further implementation changes are needed.
 Validation report comparison and all no_std host tests passed. The gate is continuing with documentation and binding checks; no gate failure so far.
+C smoke tests passed all 235 checks, including the no_std static library and documentation examples. WebAssembly type checks passed; fixture replay is running.
