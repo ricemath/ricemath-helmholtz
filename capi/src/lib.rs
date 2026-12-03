@@ -13,8 +13,8 @@ use ricemath_helmholtz::{
 };
 use ricemath_helmholtz::{
     ancillary::{
-        ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt,
-        surface_tension, surface_tension_dt,
+        ancillary_liquid_density_dt, ancillary_pressure, ancillary_pressure_dt,
+        ancillary_vapor_density_dt, surface_tension, surface_tension_dt,
     },
     density::spinodal_densities,
     ideal::sinh_cosh_terms,
