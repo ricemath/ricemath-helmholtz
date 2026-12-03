@@ -5,9 +5,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from typing import cast
 
 from ._errors import check
-from ._native import LIB, PROTOTYPES, TYPES, ctype
+from ._native import LIB, TYPES, ctype
+from ._native import PROTOTYPES as BASE_PROTOTYPES
+
+PROTOTYPES = cast("list[tuple[str, str, Sequence[Sequence[str]]]]", BASE_PROTOTYPES)
 
 
 class Phase(IntEnum):
