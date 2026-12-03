@@ -543,3 +543,55 @@ pub fn flash_trho<T: Float>(
     let flash = flash_tq(fluid, t, quality, sat.rho_l, sat.rho_v)?;
     Ok(DensityFlash::TwoPhase { quality, flash })
 }
+
+#[cfg(test)]
+mod mutants_1_tests {
+    use super::{coexistence, mixture};
+    use crate::{Float, Fluid, Ideal, PowerTerm, Residual, saturation_p, state};
+
+    const POWER: [PowerTerm<f64>; 2] = [
+        PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+        PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+    ];
+
+    fn fluid() -> Fluid<'static, f64> {
+        Fluid {
+            t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+            t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+            ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+            residual: Residual { power: &POWER, gauss: &[], nonanalytic: &[] },
+        }
+    }
+
+    /// Given a small-density polynomial fluid, when searched, then coexistence is distinct.
+    #[test]
+    fn distinct_coexistence_and_bounds() {
+        let f = fluid();
+        let sat = coexistence(&f, 0.1, 0.5, 1.2).unwrap();
+        let reference = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
+        assert!((sat.t - reference.t).abs() < 1e-12);
+        assert!(sat.rho_l > 2.0 && sat.rho_v < 0.5);
+        for (lo, hi) in [(0.5, 0.6), (0.95, 1.2)] {
+            assert!(coexistence(&f, 0.1, lo, hi).is_none());
+        }
+    }
+
+    /// Given tolerance endpoints, when mixed, then both endpoints clamp inclusively.
+    #[test]
+    fn mixture_tolerance_endpoints() {
+        let f = fluid();
+        let sat = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
+        for entropy in [false, true] {
+            let l = state(&f, sat.t, sat.rho_l).unwrap();
+            let v = state(&f, sat.t, sat.rho_v).unwrap();
+            let (l, v) = if entropy { (l.s, v.s) } else { (l.h, v.h) };
+            let tol = 1024.0 * f64::EPSILON * (l.abs() + v.abs());
+            for (target, quality) in [(l - tol, 0.0_f64), (v + tol, 1.0)] {
+                let result = mixture(&f, sat, target, entropy).unwrap().unwrap();
+                assert_eq!(result.quality.unwrap().to_bits(), quality.to_bits());
+            }
+            assert!(mixture(&f, sat, l - 2.0 * tol, entropy).unwrap().is_none());
+            assert!(mixture(&f, sat, v + 2.0 * tol, entropy).unwrap().is_none());
+        }
+    }
+}
