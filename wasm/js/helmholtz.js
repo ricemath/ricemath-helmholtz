@@ -1,0 +1,148 @@
+/** Plain Wasm bindings. Records and term lists use the slot layout in docs/wasm.md. */
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
+  NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
+
+/** A returned C status, its name, and the core error detail text. */
+export class HelmholtzError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}: ${reason}`);
+    this.name = 'HelmholtzError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+/** @param {string} reason @returns {never} */
+function badCall(reason) { throw new HelmholtzError(STATUS.BAD_CALL, 'bad_call', '', reason); }
+/** @typedef {number | ReadonlyArray<number> | Float64Array | Float32Array} Argument */
+/** @typedef {ReadonlyArray<string | readonly [string, Schema]>} Schema */
+/** @typedef {Readonly<{[field: string]: number | Result}>} Result */
+const derivs = ['a', 'a_d', 'a_t', 'a_dd', 'a_dt', 'a_tt'];
+const state = 'p z u h s a g cv cp w dp_drho dp_dt ln_phi'.split(' ');
+const sat = ['p', 'rho_l', 'rho_v', 'iterations'];
+const satP = ['t', 'rho_l', 'rho_v', 'iterations'];
+/** @type {Schema} */
+const vap = [['sat', sat], 'dh', 'ds', 'dp_dt'];
+const quality = 't p rho_l rho_v rho u h s'.split(' ');
+/** Member, exported name, logical argument names, result schema (null means scalar). */
+/** @type {ReadonlyArray<readonly [string, string, string, Schema | null]>} */
+const members = [
+  ['alpha0', 'alpha0', 'ideal delta tau', derivs],
+  ['alphar', 'alphar', 'res delta tau', derivs],
+  ['powerTerms', 'power_terms', 'delta tau terms', derivs],
+  ['gaussTerms', 'gauss_terms', 'delta tau terms', derivs],
+  ['nonanalyticTerms', 'nonanalytic_terms', 'delta tau terms', derivs],
+  ['ancillaryPressure', 'ancillary_pressure', 't_crit p_crit t terms', null],
+  ['ancillaryLiquidDensity', 'ancillary_liquid_density', 't_crit rho_crit t terms', null],
+  ['ancillaryVaporDensity', 'ancillary_vapor_density', 't_crit rho_crit t terms', null],
+  ['state', 'state', 'fluid t rho', state],
+  ['densityPt', 'density_pt', 'fluid p t phase', null],
+  ['flashPt', 'flash_pt', 'fluid p t', ['phase', 'rho', ['state', state]]],
+  ['saturationT', 'saturation_t', 'fluid t rho_l0 vapor_start', sat],
+  ['saturationP', 'saturation_p', 'fluid p t0 rho_l0 vapor_start', satP],
+  ['virialB', 'virial_b', 'fluid t', null],
+  ['virialC', 'virial_c', 'fluid t', null],
+  ['boyleTemperature', 'boyle_temperature', 'fluid t_lo t_hi', null],
+  ['surfaceTension', 'surface_tension', 't_crit t terms', null],
+  ['surfaceTensionDt', 'surface_tension_dt', 't_crit t terms', null],
+  ['ancillaryPressureDt', 'ancillary_pressure_dt', 't_crit p_crit t terms', null],
+  ['ancillaryLiquidDensityDt', 'ancillary_liquid_density_dt', 't_crit rho_crit t terms', null],
+  ['ancillaryVaporDensityDt', 'ancillary_vapor_density_dt', 't_crit rho_crit t terms', null],
+  ['sinhCoshTerms', 'sinh_cosh_terms', 'tau sinh cosh', derivs],
+  ['doubleExpTerms', 'double_exp_terms', 'delta tau terms', derivs],
+  ['spinodalDensities', 'spinodal_densities', 'fluid t', ['low', 'high']],
+  ['ancillaryTemperature', 'ancillary_temperature', 't_crit p_crit t_min p terms', null],
+  ['saturationPFromAncillary', 'saturation_p_from_ancillary', 'fluid t_min p pressure liquid vapor', satP],
+  ['stateDerived', 'state_derived', 'fluid t rho', 'kappa_t alpha_p mu_jt kappa_s gamma kappa_isentropic'.split(' ')],
+  ['vaporization', 'vaporization', 'fluid t rho_l0 rho_v0', vap],
+  ['saturationSlopes', 'saturation_slopes', 'fluid t liquid0 vapor0',
+    [['vap', vap], ...'drho_l_dt drho_v_dt dh_l_dt dh_v_dt c_sat_l c_sat_v'.split(' ')]],
+  ['flashPh', 'flash_ph', 'fluid p h t_lo t_hi', ['t', 'rho', 'quality']],
+  ['flashPs', 'flash_ps', 'fluid p s t_lo t_hi', ['t', 'rho', 'quality']],
+  ['flashTq', 'flash_tq', 'fluid t quality rho_l0 vapor_start', quality],
+  ['flashPq', 'flash_pq', 'fluid p quality t0 rho_l0 vapor_start', quality],
+  ['flashTrho', 'flash_trho', 'fluid t rho rho_l0 vapor_start', []],
+  ['virialBDt', 'virial_b_dt', 'fluid t', null],
+  ['jouleThomsonZeroDensity', 'joule_thomson_zero_density', 'fluid t', null],
+  ['jouleThomsonInversionZeroDensity', 'joule_thomson_inversion_zero_density', 'fluid t_lo t_hi', null],
+];
+
+/** Instantiate bytes or a compiled module without imports, I/O, or network access.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const { exports } = await WebAssembly.instantiate(module, {});
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const invoke = (name, ...args) => /** @type {(...args: number[]) => number} */
+    (exports[`rm_helmholtz_wasm_${name}`])(...args);
+  const decoder = new TextDecoder();
+  /** @param {number} address @param {number} [limit] */
+  const text = (address, limit) => {
+    const bytes = new Uint8Array(memory.buffer, address, limit);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  };
+  const functionNames = Object.freeze(Array.from({ length: invoke('function_count') },
+    (_, k) => text(invoke('function_name', k))));
+  /** @param {string} precision */
+  const functions = (precision) => {
+    /** Copy an ABI result list; unknown names never call an export.
+     * @param {string} name @param {ArrayLike<number>} args @returns {ReadonlyArray<number>}
+     */
+    const call = (name, args) => {
+      const k = functionNames.indexOf(name);
+      if (k < 0) return badCall(`unknown function: ${name}`);
+      if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16_777_216)
+        return badCall('invalid argument list length');
+      // Copy first: a caller may supply a view of this module's memory.
+      const input = Array.from(args);
+      const address = invoke('args', input.length);
+      if (!address) return badCall('argument allocation rejected');
+      const view = new DataView(memory.buffer);
+      input.forEach((value, i) => view.setFloat64(address + i * 8, value, true));
+      const status = invoke(precision, k);
+      if (status !== STATUS.OK) {
+        const detail = invoke('error_ptr');
+        const code = text(invoke('status_name', status));
+        throw new HelmholtzError(status, code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const pointer = invoke('result_ptr');
+      const length = invoke('result_len');
+      const result = new DataView(memory.buffer);
+      return Object.freeze(Array.from({ length }, (_, i) => result.getFloat64(pointer + i * 8, true)));
+    };
+    /** @type {{[name: string]: Function}} */
+    const api = { call };
+    for (const [member, name, arguments_, schema] of members) {
+      api[member] = (.../** @type {Argument[]} */ args) => {
+        const names = arguments_.split(' ');
+        if (args.length !== names.length) return badCall(`${member} expects ${names.length} arguments`);
+        const flat = args.flatMap((arg, i) => {
+          const values = typeof arg === 'number' ? [arg] : Array.from(arg);
+          const counted = (name === 'sinh_cosh_terms' && names[i] === 'sinh') ||
+            (name === 'saturation_p_from_ancillary' && ['pressure', 'liquid'].includes(names[i] ?? ''));
+          return counted ? [values.length / 2, ...values] : values;
+        });
+        const values = call(name, flat);
+        let at = 0;
+        /** @param {Schema} fields @returns {Result} */
+        const record = (fields) => Object.freeze(Object.fromEntries(fields.map(field =>
+          typeof field === 'string' ? [field, values[at++]] : [field[0], record(field[1])])));
+        if (name === 'flash_trho') {
+          const tag = values[at++];
+          return tag === 0 ? Object.freeze({ tag, state: record(state) }) :
+            Object.freeze({ tag, quality: values[at++], flash: record(quality) });
+        }
+        return schema === null ? values[0] : record(schema);
+      };
+    }
+    return Object.freeze(api);
+  };
+  const version = text(invoke('version'));
+  return Object.freeze({ version, exports, functionNames, f64: functions('call'), f32: functions('call_f32') });
+}

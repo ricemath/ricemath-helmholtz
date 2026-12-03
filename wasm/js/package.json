@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/helmholtz",
+  "private": true,
+  "type": "module",
+  "main": "./helmholtz.js",
+  "types": "./helmholtz.d.ts",
+  "exports": { ".": { "types": "./helmholtz.d.ts", "import": "./helmholtz.js" } },
+  "license": "MIT OR Apache-2.0"
+}
