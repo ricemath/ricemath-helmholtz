@@ -10,3 +10,5 @@ Consolidated C dispatch and Go signatures into a shared adapter; fixture decodin
 - 2026-12-03T00:13:23Z launcher: no commit for 60 s; 540 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-0ed9618ac5ad4682ae30d6ae4ed679de.md, go/cgo/doc.go, go/cgo/helmholtzcgo.go, go/cgo/helmholtzcgo_test.go.
 - 2026-12-03T00:14:53Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-0ed9618ac5ad4682ae30d6ae4ed679de.md, go/cgo/doc.go, go/cgo/helmholtzcgo.go, go/cgo/helmholtzcgo_test.go.
 Focused race tests and lint pass; equal-bit counts are 2829 f64 and 2816 f32. Four benchmarks pass.
+The three cgo files now total 400 lines; all 16 numerical functions and both precisions retain fixture agreement coverage. Full gate is running.
+Gate passed Rust and C checks, then staticcheck could not write its default cache; rerunning with XDG_CACHE_HOME under /tmp.

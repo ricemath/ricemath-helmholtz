@@ -292,7 +292,7 @@ Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`.
 Build the static library first: `cargo build --release -p ricemath-helmholtz-capi`.
 Then run `cd go && CGO_ENABLED=1 go test -race ./cgo` with a C compiler available.
 The 16 numerical wrappers return Rust results through the C library using existing `helmholtz` types.
-Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail.
+Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. The callable exports share one adapter and retain the pure Go signatures. Each call owns its error detail.
 Errors support the same `errors.Is` categories and `errors.As` types and input names.
 Each C array allows at most 64 terms. The package comment lists the pure-Go-only functions.
 With `CGO_ENABLED=0`, only the documentation file builds; no wrappers are exposed.
@@ -301,11 +301,11 @@ One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R)
 
 | Benchmark | ns/op |
 |---|---:|
-| FlashPtGo | 44579 |
-| FlashPtCgo | 63370 |
-| AncillaryPressureGo | 2965 |
-| AncillaryPressureCgo | 22581 |
+| FlashPtGo | 75549 |
+| FlashPtCgo | 99413 |
+| AncillaryPressureGo | 8270 |
+| AncillaryPressureCgo | 44236 |
 
-Single-iteration measurements include call and marshaling overhead; they do not establish steady-state performance.
+Single-iteration measurements include the shared reflection harness, call, and marshaling overhead; they do not establish steady-state performance.
 Choose pure Go by default for all 37 functions and builds without a C toolchain.
 Choose cgo when Rust result bits are required and a matching host static library and C compiler are available.
