@@ -78,7 +78,7 @@ sub init {
 
             # The package and layout contain only the fixed ABI table above.
             ## no critic (BuiltinFunctions::ProhibitStringyEval) -- Record layouts require the generated package as caller.
-            my $built = eval "package $class; FFI::Platypus::Record::record_layout_1("
+            my $built = eval "package $class; FFI::Platypus::Record::record_layout_1(\$loader,"
                 . join( q{,}, @fields ) . '); 1;';
             croak $@ if !$built;
             $classes{"$kind/$precision"} = $class;

@@ -103,12 +103,16 @@ sub arguments {
     return ( $fluid, @{$a} );
 }
 my $stream = $ENV{RICEMATH_HELMHOLTZ_RESULTS};
+sub replay {
+    my ($stream) = @_;
 SKIP: {
     skip 'FFI::Platypus unavailable', 1 if !eval { require FFI::Platypus; 1; };
     skip 'Run the gate to provide the Rust reference stream', 1 if !defined $stream;
     open my $fh, '<', $stream or croak $!;
+    my @lines = <$fh>;
+    close $fh or croak $!;
     my ( %seen, %errors );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         my ( $tag, $precision, $k, $label, $input, $output, $status, $field ) = split /\t/xms,
             $line;
@@ -131,6 +135,7 @@ SKIP: {
         }
         else {
             is( $exception, undef, "$name success" );
+            BAIL_OUT("binding failed: $exception") if $exception;
             my @values = ref $result
                 ? map { $result->{$_} }
                 split(
@@ -148,7 +153,6 @@ SKIP: {
             $seen{$name}++;
         }
     }
-    close $fh or croak $!;
     for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
         ok( ( $seen{$name} // 0 ) >= 2, "$name has two valid inputs" );
         ok( $errors{$name},             "$name has error coverage" );
@@ -164,5 +168,8 @@ SKIP: {
     );
     is( $error->index, undef, 'unset detail number absent' );
 }
+    return;
+}
+replay($stream);
 done_testing;
 1;
