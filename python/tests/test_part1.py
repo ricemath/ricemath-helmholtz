@@ -215,4 +215,8 @@ def test_errors(suffix: str, name: str, args: list, status: int, field: str) -> 
         getattr(helm, name + suffix)(*args)
     error = caught.value
     assert (error.status, error.name, error.position) == (status, field, (status >> 8) - 1)
-    assert error.reason == "must be finite and greater than 0"
+    assert error.reason == (
+        "must be finite, greater than 0 and at most t_crit"
+        if name == "surface_tension"
+        else "must be finite and greater than 0"
+    )

@@ -66,8 +66,8 @@ typedef struct rm_helmholtz_flash_values { int32_t phase; double rho; rm_helmhol
 typedef struct rm_helmholtz_flash_values_f32 { int32_t phase; float rho; rm_helmholtz_state_values_f32 state; } rm_helmholtz_flash_values_f32;
 typedef struct rm_helmholtz_double_exp_term { double n; uint32_t d; double t; uint32_t ld; double gd; uint32_t lt; double gt; } rm_helmholtz_double_exp_term;
 typedef struct rm_helmholtz_double_exp_term_f32 { float n; uint32_t d; float t; uint32_t ld; float gd; uint32_t lt; float gt; } rm_helmholtz_double_exp_term_f32;
-typedef struct rm_helmholtz_spinodal { double rho_l; double rho_v; } rm_helmholtz_spinodal;
-typedef struct rm_helmholtz_spinodal_f32 { float rho_l; float rho_v; } rm_helmholtz_spinodal_f32;
+typedef struct rm_helmholtz_spinodal { double rho_v; double rho_l; } rm_helmholtz_spinodal;
+typedef struct rm_helmholtz_spinodal_f32 { float rho_v; float rho_l; } rm_helmholtz_spinodal_f32;
 /* Evaluates: export. */
 int32_t rm_helmholtz_alpha0(const rm_helmholtz_ideal * ideal, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_alpha0_f32(const rm_helmholtz_ideal_f32 * ideal, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);

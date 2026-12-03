@@ -12,7 +12,10 @@ use ricemath_helmholtz::{
     State,
 };
 use ricemath_helmholtz::{
-    ancillary::*,
+    ancillary::{
+        ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt,
+        surface_tension, surface_tension_dt,
+    },
     density::spinodal_densities,
     ideal::sinh_cosh_terms,
     residual::{DoubleExpTerm, double_exp_terms},
@@ -590,7 +593,7 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         if extra_export!(@is_null $arg) { return Err(Fault::new(4,stringify!($arg),"the pointer is null").at($k)); }
         extra_export!(@nulls $k + 1; $($rest: $rty),*);
     };
-    (@is_null $arg:ident) => { IsNull::is_null($arg) };
+    (@is_null $arg:ident) => { IsNull::null($arg) };
     (@call spinodal_densities; $t:ty; $inputs:ident; $fluid:ident, $temp:ident) => {{
         let mut buf = RmHelmholtzTerms::new();
         let fluid = build_fluid(&*$fluid, &mut buf).map_err(|f| f.at(0))?;
@@ -634,25 +637,25 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
     }};
 }
 trait IsNull {
-    fn is_null(self) -> bool;
+    fn null(self) -> bool;
 }
 impl<T> IsNull for *const T {
-    fn is_null(self) -> bool {
+    fn null(self) -> bool {
         self.is_null()
     }
 }
 impl IsNull for f64 {
-    fn is_null(self) -> bool {
+    fn null(self) -> bool {
         false
     }
 }
 impl IsNull for f32 {
-    fn is_null(self) -> bool {
+    fn null(self) -> bool {
         false
     }
 }
 impl IsNull for usize {
-    fn is_null(self) -> bool {
+    fn null(self) -> bool {
         false
     }
 }
@@ -664,7 +667,7 @@ extra_export!(rm_helmholtz_ancillary_vapor_density_dt; f64; f64; ancillary_vapor
 extra_export!(rm_helmholtz_ancillary_temperature; f64; f64; ancillary_temperature; Ok; terms: *const RmHelmholtzAncillaryTerm<f64> => "terms", terms_len: usize => "terms_len", t_crit: f64 => "t_crit", p_crit: f64 => "p_crit", t_min: f64 => "t_min", p: f64 => "p");
 extra_export!(rm_helmholtz_sinh_cosh_terms; f64; RmHelmholtzDerivs<f64>; sinh_cosh_terms; |v| Ok(derivs_of(v)); sinh: *const RmHelmholtzPlanckEinstein<f64> => "sinh", sinh_len: usize => "sinh_len", cosh: *const RmHelmholtzPlanckEinstein<f64> => "cosh", cosh_len: usize => "cosh_len", tau: f64 => "tau");
 extra_export!(rm_helmholtz_double_exp_terms; f64; RmHelmholtzDerivs<f64>; double_exp_terms; |v| Ok(derivs_of(v)); terms: *const RmHelmholtzDoubleExpTerm<f64> => "terms", terms_len: usize => "terms_len", delta: f64 => "delta", tau: f64 => "tau");
-extra_export!(rm_helmholtz_spinodal_densities; f64; RmHelmholtzSpinodal<f64>; spinodal_densities; |[rho_v, rho_l]: [_; 2]| Ok(RmHelmholtzSpinodal { rho_l, rho_v }); fluid: *const RmHelmholtzFluid<f64> => "fluid", t: f64 => "t");
+extra_export!(rm_helmholtz_spinodal_densities; f64; RmHelmholtzSpinodal<f64>; spinodal_densities; |[rho_v, rho_l]: [_; 2]| Ok(RmHelmholtzSpinodal { rho_v, rho_l }); fluid: *const RmHelmholtzFluid<f64> => "fluid", t: f64 => "t");
 extra_export!(rm_helmholtz_saturation_p_from_ancillary; f64; RmHelmholtzSaturationP<f64>; saturation_p_from_ancillary; |v| Ok(RmHelmholtzSaturationP::from(v)); fluid: *const RmHelmholtzFluid<f64> => "fluid", pressure: *const RmHelmholtzAncillaryTerm<f64> => "pressure", pressure_len: usize => "pressure_len", liquid: *const RmHelmholtzAncillaryTerm<f64> => "liquid", liquid_len: usize => "liquid_len", vapor: *const RmHelmholtzAncillaryTerm<f64> => "vapor", vapor_len: usize => "vapor_len", t_min: f64 => "t_min", p: f64 => "p");
 extra_export!(rm_helmholtz_surface_tension_f32; f32; f32; surface_tension; Ok; terms: *const RmHelmholtzAncillaryTerm<f32> => "terms", terms_len: usize => "terms_len", t_crit: f32 => "t_crit", t: f32 => "t");
 extra_export!(rm_helmholtz_surface_tension_dt_f32; f32; f32; surface_tension_dt; Ok; terms: *const RmHelmholtzAncillaryTerm<f32> => "terms", terms_len: usize => "terms_len", t_crit: f32 => "t_crit", t: f32 => "t");
@@ -674,7 +677,7 @@ extra_export!(rm_helmholtz_ancillary_vapor_density_dt_f32; f32; f32; ancillary_v
 extra_export!(rm_helmholtz_ancillary_temperature_f32; f32; f32; ancillary_temperature; Ok; terms: *const RmHelmholtzAncillaryTerm<f32> => "terms", terms_len: usize => "terms_len", t_crit: f32 => "t_crit", p_crit: f32 => "p_crit", t_min: f32 => "t_min", p: f32 => "p");
 extra_export!(rm_helmholtz_sinh_cosh_terms_f32; f32; RmHelmholtzDerivs<f32>; sinh_cosh_terms; |v| Ok(derivs_of(v)); sinh: *const RmHelmholtzPlanckEinstein<f32> => "sinh", sinh_len: usize => "sinh_len", cosh: *const RmHelmholtzPlanckEinstein<f32> => "cosh", cosh_len: usize => "cosh_len", tau: f32 => "tau");
 extra_export!(rm_helmholtz_double_exp_terms_f32; f32; RmHelmholtzDerivs<f32>; double_exp_terms; |v| Ok(derivs_of(v)); terms: *const RmHelmholtzDoubleExpTerm<f32> => "terms", terms_len: usize => "terms_len", delta: f32 => "delta", tau: f32 => "tau");
-extra_export!(rm_helmholtz_spinodal_densities_f32; f32; RmHelmholtzSpinodal<f32>; spinodal_densities; |[rho_v, rho_l]: [_; 2]| Ok(RmHelmholtzSpinodal { rho_l, rho_v }); fluid: *const RmHelmholtzFluid<f32> => "fluid", t: f32 => "t");
+extra_export!(rm_helmholtz_spinodal_densities_f32; f32; RmHelmholtzSpinodal<f32>; spinodal_densities; |[rho_v, rho_l]: [_; 2]| Ok(RmHelmholtzSpinodal { rho_v, rho_l }); fluid: *const RmHelmholtzFluid<f32> => "fluid", t: f32 => "t");
 extra_export!(rm_helmholtz_saturation_p_from_ancillary_f32; f32; RmHelmholtzSaturationP<f32>; saturation_p_from_ancillary; |v| Ok(RmHelmholtzSaturationP::from(v)); fluid: *const RmHelmholtzFluid<f32> => "fluid", pressure: *const RmHelmholtzAncillaryTerm<f32> => "pressure", pressure_len: usize => "pressure_len", liquid: *const RmHelmholtzAncillaryTerm<f32> => "liquid", liquid_len: usize => "liquid_len", vapor: *const RmHelmholtzAncillaryTerm<f32> => "vapor", vapor_len: usize => "vapor_len", t_min: f32 => "t_min", p: f32 => "p");
 
 #[cfg(test)]
