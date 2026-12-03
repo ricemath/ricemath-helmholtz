@@ -1,0 +1,161 @@
+# WebAssembly module and JavaScript wrapper
+
+## Status
+
+| Part | Status |
+|---|---|
+| 1: module and 37 numbered functions | Implemented in `wasm/`; native tests compare f64 and f32 results with direct core calls. |
+| 2: JavaScript wrapper | Reserved for the next part. |
+| 3: gate, type checks and fixture replay | Reserved for a later part. |
+| 4: wrapper documentation and example | Reserved for a later part. |
+
+Build from the checkout root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-helmholtz-wasm
+```
+
+The artifact is `target/wasm32-unknown-unknown/release/ricemath_helmholtz_wasm.wasm`.
+It uses a plain C ABI, without wasm-bindgen or host imports. The module ships no
+real-fluid data. Supply coefficients with appropriate provenance, as described
+in [PLAN.md](../PLAN.md). Units and mathematical domains follow the Rust core
+and [C library documentation](c-api.md).
+
+## Module ABI
+
+All argument and result values occupy little-endian IEEE 754 f64 slots in the
+exported linear `memory`. Integer counts, exponents, phase codes and iteration
+counts also occupy f64 slots and must be exact nonnegative integers on input.
+The f32 call rounds floating inputs, including coefficients, to f32, computes
+with the f32 core and widens results to f64. Integer inputs keep their values.
+
+### Exports and call order
+
+| Export | Parameters | Result |
+|---|---|---|
+| `rm_helmholtz_wasm_args` | `count: u32` | Argument address, or 0 for a count above 16,777,216. Resizes and zeroes the argument list. |
+| `rm_helmholtz_wasm_call` | `function: u32` | `i32` status; evaluates in f64. |
+| `rm_helmholtz_wasm_call_f32` | `function: u32` | `i32` status; evaluates in f32. |
+| `rm_helmholtz_wasm_result_ptr` | none | Result address. |
+| `rm_helmholtz_wasm_result_len` | none | Number of result f64 slots. |
+| `rm_helmholtz_wasm_error_ptr` | none | Error detail address. |
+| `rm_helmholtz_wasm_function_count` | none | 37. |
+| `rm_helmholtz_wasm_function_name` | `function: u32` | NUL-terminated name address, or 0 for an unknown number. |
+| `rm_helmholtz_wasm_status_name` | `status: i32` | NUL-terminated status name address. |
+| `rm_helmholtz_wasm_version` | none | NUL-terminated core version address. |
+
+1. Call `args(count)` and write exactly `count` f64 values at its returned address.
+2. Call `call(function)` or `call_f32(function)`.
+3. On success, read `result_len()` values from `result_ptr()`; on failure the
+   result list is empty. Read the detail through `error_ptr()` when needed.
+
+Addresses are u32 byte offsets. Obtain fresh views of `memory.buffer` after
+exports that allocate, since memory growth invalidates earlier JavaScript
+views. Copy results before the next call. Argument and result buffers and the
+detail record belong to the module; do not free them. Calls share one state per
+thread and must run sequentially. Name and version strings have static storage.
+
+### Record layout
+
+In the function table, a record expands inline into the following slots.
+`X*` consumes all remaining slots as complete X records; `count(X), X...`
+contains a record count followed by that many records. Counts describe records,
+not scalar slots. A trailing incomplete record, leftover input, invalid count
+or invalid phase is a bad call.
+
+| Record | Slot order |
+|---|---|
+| `Ancillary` | `n, t` |
+| `IdealPower` | `n, t` |
+| `Planck` | `v, theta` (also used for sinh and cosh terms) |
+| `Power` | `n, d, t, l, gamma` |
+| `Gauss` | `n, d, t, eta, beta, gamma, epsilon` |
+| `Nonanalytic` | `n, a, b, beta, big_a, big_b, big_c, big_d` |
+| `DoubleExp` | `n, d, t, ld, gd, lt, gt` |
+| `Ideal` | `a1, a2, c, power_count, planck_count`, then power records, then Planck records |
+| `Residual` | `power_count, gauss_count, nonanalytic_count`, then Power, Gauss and Nonanalytic records |
+| `Fluid` | `t_red, rho_red, r, molar_mass, t_crit, p_crit, rho_crit, rho_max`, then Ideal, then Residual |
+| `Derivs` | `a, a_d, a_t, a_dd, a_dt, a_tt` |
+| `State` | `p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi` |
+| `Sat` | `p, rho_l, rho_v, iterations` |
+| `SatP` | `t, rho_l, rho_v, iterations` |
+| `Vaporization` | Sat, then `dh, ds, dp_dt` |
+| `QualityFlash` | `t, p, rho_l, rho_v, rho, u, h, s` |
+| `PxFlash` | `t, rho, quality` (quality is NaN for a single phase) |
+
+Density input phase is 0 for liquid, 1 for vapor and 2 for stable. `flash_pt`
+returns phase 0 for liquid, 1 for vapor and 2 for supercritical.
+`flash_trho` returns tag 0 followed by State for a single phase, or tag 1
+followed by quality and QualityFlash for two phases.
+
+### Status codes
+
+Status 0 means success. Status 100 (`RM_HELMHOLTZ_WASM_BAD_CALL`, name
+`bad_call`) means an unknown function, malformed list, wrong count or an
+argument list above the limit. Other statuses use the C library's encoding:
+`kind + 256 * (argument_position + 1)` when a named argument is identified,
+otherwise the kind alone. Positions are zero-based logical arguments in the
+function table, counting an entire record or slice once and omitting its count.
+Kinds are 1 `invalid_input`, 2 `no_value`, 3 `no_convergence`, and 6
+`unknown_error`; status 0 has name `ok`. The detail field names the core field.
+
+The detail is the C library's 208-byte record, shared by both precisions:
+
+| Byte offset | Field | Type |
+|---|---|---|
+| 0 | code | i32 |
+| 4 | set | u32 |
+| 8, 16, 24 | expected, found, index | u64 each |
+| 32, 40 | expected_value, found_value | f64 each |
+| 48 | field | 32 NUL-terminated UTF-8 bytes |
+| 80 | reason | 128 NUL-terminated UTF-8 bytes |
+
+Presence bits in `set` are 1, 2, 4, 8 and 16 for the five numeric detail
+fields in their listed order. Success clears the record. See the
+[C detail contract](c-api.md#error-details) for text truncation and field meanings.
+
+### Function numbers
+
+Numbers 0–15 retain the C export order. Numbers 16–36 append functions in the
+root Rust re-export order. These functions call the Rust core directly.
+Scalar results below are one f64 slot; named result records expand as above.
+
+| Number | Function | Argument list | Result list |
+|---|---|---|---|
+| 0 | alpha0 | Ideal, delta, tau | Derivs |
+| 1 | alphar | Residual, delta, tau | Derivs |
+| 2 | power_terms | delta, tau, Power* | Derivs |
+| 3 | gauss_terms | delta, tau, Gauss* | Derivs |
+| 4 | nonanalytic_terms | delta, tau, Nonanalytic* | Derivs |
+| 5 | ancillary_pressure | t_crit, p_crit, t, Ancillary* | pressure |
+| 6 | ancillary_liquid_density | t_crit, rho_crit, t, Ancillary* | density |
+| 7 | ancillary_vapor_density | t_crit, rho_crit, t, Ancillary* | density |
+| 8 | state | Fluid, t, rho | State |
+| 9 | density_pt | Fluid, p, t, phase | density |
+| 10 | flash_pt | Fluid, p, t | phase, rho, State |
+| 11 | saturation_t | Fluid, t, rho_l0, vapor_start | Sat |
+| 12 | saturation_p | Fluid, p, t0, rho_l0, vapor_start | SatP |
+| 13 | virial_b | Fluid, t | B |
+| 14 | virial_c | Fluid, t | C |
+| 15 | boyle_temperature | Fluid, t_lo, t_hi | temperature |
+| 16 | surface_tension | t_crit, t, Ancillary* | surface tension |
+| 17 | surface_tension_dt | t_crit, t, Ancillary* | surface tension derivative |
+| 18 | ancillary_pressure_dt | t_crit, p_crit, t, Ancillary* | pressure derivative |
+| 19 | ancillary_liquid_density_dt | t_crit, rho_crit, t, Ancillary* | density derivative |
+| 20 | ancillary_vapor_density_dt | t_crit, rho_crit, t, Ancillary* | density derivative |
+| 21 | sinh_cosh_terms | tau, count(Planck), sinh records, cosh Planck* | Derivs |
+| 22 | double_exp_terms | delta, tau, DoubleExp* | Derivs |
+| 23 | spinodal_densities | Fluid, t | low density, high density |
+| 24 | ancillary_temperature | t_crit, p_crit, t_min, p, Ancillary* | temperature |
+| 25 | saturation_p_from_ancillary | Fluid, t_min, p, count(Ancillary), pressure records, count(Ancillary), liquid records, vapor Ancillary* | SatP |
+| 26 | state_derived | Fluid, t, rho | kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic |
+| 27 | vaporization | Fluid, t, rho_l0, rho_v0 | Vaporization |
+| 28 | saturation_slopes | Fluid, t, liquid0, vapor0 | Vaporization, drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v |
+| 29 | flash_ph | Fluid, p, h, t_lo, t_hi | PxFlash |
+| 30 | flash_ps | Fluid, p, s, t_lo, t_hi | PxFlash |
+| 31 | flash_tq | Fluid, t, quality, rho_l0, vapor_start | QualityFlash |
+| 32 | flash_pq | Fluid, p, quality, t0, rho_l0, vapor_start | QualityFlash |
+| 33 | flash_trho | Fluid, t, rho, rho_l0, vapor_start | tagged State or QualityFlash, as described above |
+| 34 | virial_b_dt | Fluid, t | B derivative |
+| 35 | joule_thomson_zero_density | Fluid, t | Joule–Thomson coefficient |
+| 36 | joule_thomson_inversion_zero_density | Fluid, t_lo, t_hi | temperature |
