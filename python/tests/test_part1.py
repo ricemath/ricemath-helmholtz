@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_helmholtz as helm
+from ricemath_helmholtz._errors import check
 from ricemath_helmholtz._native import LAYOUTS, PROTOTYPES, TYPES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -193,6 +194,8 @@ def test_surface() -> None:
     )
     assert process.returncode != 0
     assert "LibraryNotFoundError" in process.stderr
+    assert "/missing/helmholtz.so" in process.stderr
+    assert str(ROOT / "target/release") in process.stderr
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -244,3 +247,34 @@ def test_error_numeric_fields_are_per_call(suffix: str) -> None:
         getattr(helm, "surface_tension" + suffix)([], 1, -1)
     assert not hasattr(next_error.value, "expected")
     assert (error.expected, error.found) == (64, 65)
+
+
+@pytest.mark.parametrize(
+    ("kind", "exception"),
+    [
+        (1, helm.InvalidInputError),
+        (2, helm.NoValueError),
+        (3, helm.NoConvergenceError),
+        (4, helm.NullPointerError),
+        (5, helm.PanicError),
+        (6, helm.UnknownError),
+        (255, helm.UnknownError),
+    ],
+)
+@pytest.mark.parametrize("mask", [0, 1, 2, 4, 8, 16, 31])
+def test_detail_presence_bits(kind: int, exception: type[Exception], mask: int) -> None:
+    """Given each C kind and presence bit, copy only the marked numeric fields."""
+    detail = TYPES["error_detail"]()
+    detail.set, detail.field, detail.reason = mask, b"model", b"failure"
+    fields = ("expected", "found", "index", "expected_value", "found_value")
+    for value, field in enumerate(fields, 1):
+        setattr(detail, field, value)
+    with pytest.raises(exception) as caught:
+        check(kind, detail)
+    error = caught.value
+    assert (error.status, error.kind, error.position) == (kind, kind, None)
+    assert (error.name, error.reason) == ("model", "failure")
+    for bit, field in enumerate(fields):
+        assert hasattr(error, field) == bool(mask & (1 << bit))
+        if mask & (1 << bit):
+            assert getattr(error, field) == bit + 1

@@ -60,7 +60,7 @@ static void JOIN(run,S)(void) { \
     CHECK(F(sinh_cosh_terms,S)(planck,2,planck,2,(T)1,&d,NULL)==0); \
     { const F(double_exp_term,S) term = {(T)0.5,1,(T)0.5,1,(T)1,1,(T)1}; CHECK(F(double_exp_terms,S)(&term,1,(T)0.5,(T)1,&d,NULL)==0); } \
     { F(spinodal,S) roots; CHECK(F(spinodal_densities,S)(&fluid,(T)300,&roots,NULL)==0); } \
-    CHECK(F(saturation_p_from_ancillary,S)(&fluid,ap,4,al,3,av,3,(T)40,(T)100000,&sp,NULL)==0); \
+    CHECK(F(saturation_p_from_ancillary,S)(&fluid,ap,4,al,3,av,3,fluid.t_crit*(T)0.3,fluid.p_crit/(T)10,&sp,NULL)==0); \
     CHECK(F(alpha0,S)(&simple,(T)1,(T)1,&d,NULL)==0); \
     CHECK(fabs((double)d.a-1.5)<=(E) && fabs((double)d.a_d-1)<=(E) && fabs((double)d.a_t-7)<=(E) && fabs((double)d.a_dd+1)<=(E) && fabs((double)d.a_dt)<=(E) && fabs((double)d.a_tt+2.5)<=(E)); \
     CHECK(F(alphar,S)(&empty,(T)1,(T)1,&d,NULL)==0); \
