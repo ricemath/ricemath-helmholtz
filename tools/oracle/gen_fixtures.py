@@ -775,7 +775,10 @@ def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
 def cases_lines(date: str, fls: dict) -> list[str]:
     """Format every made-up set and the two fluids for tests/fixtures/cases.tsv."""
     out = [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; the made-up coefficient sets",
+        (
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; "
+            "the made-up coefficient sets"
+        ),
         (
             "# values are float32-exact; a term is a comma-separated group of fields; terms are "
             "separated by ';'"
