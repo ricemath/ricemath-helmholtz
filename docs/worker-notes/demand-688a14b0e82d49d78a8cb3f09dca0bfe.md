@@ -3,3 +3,4 @@ Read the repository rules and compare the existing Rust, Node, and Python replay
 Start with a failing replay test, then verify status, bits, detail fields, counts, and coverage.
 Run focused Perl tests and the configured project gate; record timings and limitations here.
 The first replay test fails because Replay.pm does not exist; existing replay contracts require logical-to-C status position translation.
+Implemented the strict stream reader, public function table, nested input decoder, output order and C-status translation; building native references for the focused replay.
