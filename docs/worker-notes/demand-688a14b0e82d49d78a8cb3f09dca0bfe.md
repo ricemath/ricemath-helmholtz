@@ -11,3 +11,4 @@ Reviewed the completed replay helper and test: strict terminal parsing, both pre
 Confirmed the starting merge: this run changes only the three named Perl files plus this required worker note. The gate has passed its initial lint stages and is running the Rust suite.
 Rust tests, doc tests and validation-report comparison passed; the gate is compiling the no_std configuration next.
 The no_std host tests, documentation build, microcontroller build and C smoke test passed; waiting for the remaining binding checks.
+WebAssembly fixture replay passed all 12,056 rows with equal bits; the full gate has reached Go validation.
