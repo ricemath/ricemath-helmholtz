@@ -14,8 +14,8 @@ fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Outpu
     if source {
         fs::write(root.join("tools/probe.js"), "const value = 1;\n").unwrap();
     }
-    let gate = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"))
-        .unwrap();
+    let gate =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh")).unwrap();
     let (_, section) = gate.split_once("step \"JavaScript lint v1\"\n").unwrap();
     let (section, _) = section.split_once("step \"Python lint v1\"").unwrap();
     Command::new("bash")
