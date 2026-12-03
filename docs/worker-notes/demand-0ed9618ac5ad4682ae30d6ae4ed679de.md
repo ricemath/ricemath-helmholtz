@@ -12,3 +12,4 @@ Documented static-library setup, precision coverage, pure-Go-only APIs, term lim
 Focused lint reports zero issues; race tests including boundary checks pass, and CGO_ENABLED=0 host build passes. Full gate has passed fixture integrity, lint, and initial Rust tests; remaining checks are running.
 Full gate reached Go staticcheck after passing Rust and C checks, then stopped because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and the lint cache under /tmp.
 The final change remains below 800 added lines including documentation and this required note. Scope is the three cgo files, docs/go.md, and this required worker note; the repeated gate is progressing with writable caches.
+Full Go lint and race suites passed; cgo tests completed in 1.954 seconds with race detection, and all four benchmarks ran. The gate is finishing its five cgo-disabled cross builds.
