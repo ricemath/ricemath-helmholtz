@@ -7,3 +7,4 @@ Seven boundary tests pass in under 0.01 seconds; adding a cubic with two stable 
 Clippy passes. Full mutation run is slow (nine completed); prioritizing the named 33 mutations and preserving honest counts.
 Corrected the cubic case to an exact stable vapor root at 1/4; four integration tests pass. Focused mutation sweep now uses unit tests and the new integration file.
 Unique-root grid included roots above rho_max; enlarged its caller-supplied range. Gate started and lint checks passed.
+All nine new tests pass. Limited the mutation sweep to exactly the 33 named operator changes; full sweep compile costs exceed session budget.
