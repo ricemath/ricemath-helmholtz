@@ -6,8 +6,9 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 use core::ffi::c_char;
+use ricemath_helmholtz::{ancillary::*, density::spinodal_densities, ideal::sinh_cosh_terms, residual::{double_exp_terms, DoubleExpTerm}, saturation_p::{ancillary_temperature, saturation_p_from_ancillary}};
 use ricemath_helmholtz::{
-    AncillaryTerm, DoubleExpTerm, Derivs, Error, FlashPhase, Float, Fluid, GaussTerm, Ideal, IdealPower,
+    AncillaryTerm, Derivs, Error, FlashPhase, Float, Fluid, GaussTerm, Ideal, IdealPower,
     NonAnalyticTerm, Phase, PlanckEinstein, PowerTerm, PtFlash, Residual, Saturation, SaturationP,
     State,
 };
@@ -588,23 +589,23 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         let mut buf = RmHelmholtzTerms::new();
         let fluid = build_fluid(&*$fluid, &mut buf).map_err(|f| f.at(0))?;
         fluid.check().map_err(|e| fault_of(&e,&[]).at(0))?;
-        ricemath_helmholtz::spinodal_densities(&fluid,$temp).map_err(|e| fault_of(&e,$inputs))
+        spinodal_densities(&fluid,$temp).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call sinh_cosh_terms; $t:ty; $inputs:ident; $s:ident,$sl:ident,$c:ident,$cl:ident,$tau:ident) => {{
         let mut b = RmHelmholtzTerms::new();
         let mut other = RmHelmholtzTerms::new();
         let s = copy_terms($s,$sl,&mut b.planck,"sinh").map_err(|f| f.at(0))?;
         let c = copy_terms($c,$cl,&mut other.planck,"cosh").map_err(|f| f.at(2))?;
-        ricemath_helmholtz::sinh_cosh_terms(s,&[],1.0).map_err(|e| fault_of(&e,&[]).at(0))?;
-        ricemath_helmholtz::sinh_cosh_terms(&[],c,1.0).map_err(|e| fault_of(&e,&[]).at(2))?;
-        ricemath_helmholtz::sinh_cosh_terms(s,c,$tau).map_err(|e| fault_of(&e,$inputs))
+        sinh_cosh_terms(s,&[],1.0).map_err(|e| fault_of(&e,&[]).at(0))?;
+        sinh_cosh_terms(&[],c,1.0).map_err(|e| fault_of(&e,&[]).at(2))?;
+        sinh_cosh_terms(s,c,$tau).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call double_exp_terms; $t:ty; $inputs:ident; $p:ident,$len:ident,$d:ident,$tau:ident) => {{
         let zero = DoubleExpTerm { n: 0.0, d: 1, t: 0.0, ld: 1, gd: 1.0, lt: 1, gt: 1.0 };
         let mut b = [zero; RM_HELMHOLTZ_MAX_TERMS];
         let terms = copy_terms($p,$len,&mut b,"terms").map_err(|f| f.at(0))?;
-        ricemath_helmholtz::double_exp_terms(terms,0.5,1.0).map_err(|e| fault_of(&e,&[]).at(0))?;
-        ricemath_helmholtz::double_exp_terms(terms,$d,$tau).map_err(|e| fault_of(&e,$inputs))
+        double_exp_terms(terms,0.5,1.0).map_err(|e| fault_of(&e,&[]).at(0))?;
+        double_exp_terms(terms,$d,$tau).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call saturation_p_from_ancillary; $t:ty; $inputs:ident; $f:ident,$p:ident,$pl:ident,$l:ident,$ll:ident,$v:ident,$vl:ident,$min:ident,$target:ident) => {{
         let mut b = RmHelmholtzTerms::new();
@@ -615,15 +616,15 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         let l = copy_terms($l,$ll,&mut bl.ancillary,"liquid").map_err(|f| f.at(3))?;
         let v = copy_terms($v,$vl,&mut bv.ancillary,"vapor").map_err(|f| f.at(5))?;
         for (terms,k) in [(p,1),(l,3),(v,5)] {
-            ricemath_helmholtz::ancillary_pressure(terms,1.0,1.0,0.5).map_err(|e| fault_of(&e,&[]).at(k))?;
+            ancillary_pressure(terms,1.0,1.0,0.5).map_err(|e| fault_of(&e,&[]).at(k))?;
         }
-        ricemath_helmholtz::saturation_p_from_ancillary(&fluid,p,l,v,$min,$target).map_err(|e| fault_of(&e,$inputs))
+        saturation_p_from_ancillary(&fluid,p,l,v,$min,$target).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call $core:ident; $t:ty; $inputs:ident; $p:ident,$len:ident,$($arg:ident),*) => {{
         let mut b = RmHelmholtzTerms::new();
         let terms = copy_terms($p,$len,&mut b.ancillary,"terms").map_err(|f| f.at(0))?;
-        ricemath_helmholtz::surface_tension(terms,1.0,0.5).map_err(|e| fault_of(&e,&[]).at(0))?;
-        ricemath_helmholtz::$core(terms,$($arg),*).map_err(|e| fault_of(&e,$inputs))
+        surface_tension(terms,1.0,0.5).map_err(|e| fault_of(&e,&[]).at(0))?;
+        $core(terms,$($arg),*).map_err(|e| fault_of(&e,$inputs))
     }};
 }
 trait IsNull { fn is_null(self) -> bool; }

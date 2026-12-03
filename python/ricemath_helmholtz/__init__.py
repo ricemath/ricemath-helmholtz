@@ -1,7 +1,8 @@
 """Standard-library ctypes bindings for the Helmholtz C library."""
 
 from . import _errors, _functions
-from ._native import LIB, LibraryNotFoundError
+from ._native import LIB
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __all__ = [name for name, _, _ in _functions.FUNCTIONS]
 globals().update({name: getattr(_functions, name) for name in __all__})
