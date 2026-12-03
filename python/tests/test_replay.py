@@ -189,6 +189,13 @@ def c_status(row: Row, inputs: list) -> int:
     """Translate reference logical positions to documented expanded C positions."""
     kind, slot = row.status & 255, (row.status >> 8) - 1
     _, layout, _, scalars = FUNCTIONS[row.number]
+    if kind == 1 and row.field == "rho_v0":
+        # The stream uses vapor_start; the C status names the core rho_v0 field.
+        position = {11: 3, 12: 4, 27: 3, 28: 3, 31: 4, 32: 5, 33: 4}[row.number]
+        return kind + 256 * (position + 1)
+    if kind == 1 and layout == "ancillary_term" and row.field == "t":
+        if any(not math.isfinite(term["t"]) or term["t"] <= 0 for term in inputs[0]):
+            return kind + 256  # Invalid exponent, checked before scalar temperature.
     if slot >= 0:
         if scalars:
             positions = (*range(2, scalars + 2), 0)
