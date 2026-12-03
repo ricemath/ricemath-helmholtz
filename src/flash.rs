@@ -604,6 +604,21 @@ mod mutants_1_tests {
         }
     }
 
+    /// Given brackets wholly below critical, when searched, then the known root is enclosed.
+    #[test]
+    fn subcritical_search_brackets() {
+        let f = fluid();
+        let reference = saturation_p(&f, 0.1, 0.8, 2.5, 0.15).unwrap();
+        for (lo, hi) in [(0.5, 0.9), (0.6, 0.85), (0.7, 0.9)] {
+            let sat = coexistence(&f, 0.1, lo, hi).unwrap();
+            assert!((sat.t - reference.t).abs() < 1e-12);
+        }
+        // A reduced density ceiling still admits the vapor root but excludes coexistence.
+        let mut limited = f;
+        limited.rho_max = 2.0;
+        assert!(coexistence(&limited, 0.1, 0.5, 0.9).is_none());
+    }
+
     /// Given tolerance endpoints, when mixed, then both endpoints clamp inclusively.
     #[test]
     fn mixture_tolerance_endpoints() {
