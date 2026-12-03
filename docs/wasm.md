@@ -268,6 +268,10 @@ assert.equal(m.functionNames.length, 37);
 for (const api of [m.f64, m.f32]) {
   assert.equal(api.powerTerms(0.5, 1.2, []).a, 0);
   assert.equal(api.surfaceTension(1, 0.5, []), 0);
+  const terms = [1, 1, 0, 0, 0];
+  assert.deepEqual(Object.values(api.powerTerms(0.5, 1.2, terms)),
+    api.call('power_terms', [0.5, 1.2, ...terms]));
+  assert.equal(api.surfaceTension(1, 0.5, [1, 1]), api.call('surface_tension', [1, 0.5, 1, 1])[0]);
   assert.throws(() => api.powerTerms(-1, 1, []), e =>
     e instanceof HelmholtzError && e.status === 257 &&
     e.code === 'invalid_input' && e.input === 'delta' && !!e.reason);
