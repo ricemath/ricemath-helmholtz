@@ -559,3 +559,171 @@ pub extern "C" fn rm_helmholtz_wasm_status_name(status: i32) -> u32 {
 pub extern "C" fn rm_helmholtz_wasm_version() -> u32 {
     addr(rm_helmholtz_version())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    type Want = Box<dyn Fn(&mut Vec<f64>) -> Result<(), Error>>;
+    const FLUID: [f64; 26] = [
+        1.0, 1.0, 1.0, 1.0, 1.0, 0.333_333_333_333_333_3, 1.0, 4.0, 0.0, 0.0, 1.5, 0.0, 0.0, 2.0,
+        0.0, 0.0, -1.0, 1.0, 1.0, 0.0, 0.0, 0.166_666_666_666_666_66, 2.0, 0.0, 0.0, 0.0,
+    ];
+    fn cat(parts: &[&[f64]]) -> Vec<f64> {
+        parts.concat()
+    }
+    fn bits(v: &[f64]) -> Vec<u64> {
+        v.iter().map(|x| x.to_bits()).collect()
+    }
+    /// One valid call per function: the list, and the same call of the core made directly.
+    fn cases<T: Float>(check: &mut impl FnMut(Vec<f64>, &Want)) {
+        let x = T::from_f64;
+        let power = [
+            PowerTerm { n: x(-1.0), d: 1, t: x(1.0), l: 0, gamma: x(0.0) },
+            PowerTerm { n: x(1.0 / 6.0), d: 2, t: x(0.0), l: 0, gamma: x(0.0) },
+        ];
+        let gauss = [GaussTerm { n: x(0.1), d: 1, t: x(1.0), eta: x(0.5), beta: x(0.5), gamma: x(1.0), epsilon: x(1.0) }];
+        let na = [NonAnalyticTerm { n: x(0.1), a: x(3.0), b: x(0.8), beta: x(0.3), big_a: x(0.3), big_b: x(0.2), big_c: x(1.0), big_d: x(2.0) }];
+        let anc = [AncillaryTerm { n: x(-6.0), t: x(1.0) }, AncillaryTerm { n: x(1.5), t: x(2.0) }];
+        let pl = [PlanckEinstein { v: x(1.0), theta: x(2.0) }];
+        let de = [residual::DoubleExpTerm { n: x(0.1), d: 1, t: x(1.0), ld: 1, gd: x(0.5), lt: 1, gt: x(0.5) }];
+        let id = Ideal { a1: x(0.0), a2: x(0.0), c: x(1.5), power: &[], planck: &[] };
+        let rs = Residual { power: &power, gauss: &[], nonanalytic: &[] };
+        let fluid = Fluid { t_red: x(1.0), rho_red: x(1.0), r: x(1.0), molar_mass: x(1.0), t_crit: x(1.0), p_crit: x(1.0 / 3.0), rho_crit: x(1.0), rho_max: x(4.0), ideal: id, residual: rs };
+        let st = state(&fluid, x(1.2), x(0.5)).ok();
+        let (h, s, p) = st.map_or((0.0, 0.0, 0.0), |s| (s.h.to_f64(), s.s.to_f64(), s.p.to_f64()));
+        let psat = saturation::saturation_t(&fluid, x(0.9), x(1.9), x(0.3)).map_or(0.0, |s| s.p.to_f64());
+        let dt = [0.5, 1.1];
+        let a3 = [1.0, 1.0 / 3.0, 0.9];
+        macro_rules! c {
+            ($args:expr, |$o:ident| $body:expr) => {
+                check($args, &|$o: &mut Vec<f64>| -> Result<(), Error> { $body })
+            };
+        }
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(cat(&[&[0.0, 0.0, 1.5, 0.0, 0.0], &dt]), |o| Ok(dv(o, ideal::alpha0(&id, x(0.5), x(1.1))?)));
+        c!(cat(&[&[2.0, 0.0, 0.0, -1.0, 1.0, 1.0, 0.0, 0.0, 1.0 / 6.0, 2.0, 0.0, 0.0, 0.0], &dt]), |o| Ok(dv(o, residual::alphar(&rs, x(0.5), x(1.1))?)));
+        c!(cat(&[&dt, &[-1.0, 1.0, 1.0, 0.0, 0.0, 1.0 / 6.0, 2.0, 0.0, 0.0, 0.0]]), |o| Ok(dv(o, residual::power_terms(&power, x(0.5), x(1.1))?)));
+        c!(cat(&[&dt, &[0.1, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0]]), |o| Ok(dv(o, residual::gauss_terms(&gauss, x(0.5), x(1.1))?)));
+        c!(cat(&[&dt, &[0.1, 3.0, 0.8, 0.3, 0.3, 0.2, 1.0, 2.0]]), |o| Ok(dv(o, residual::nonanalytic_terms(&na, x(0.5), x(1.1))?)));
+        let tail = [-6.0, 1.0, 1.5, 2.0];
+        c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_pressure(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
+        c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_liquid_density(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
+        c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_vapor_density(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
+        c!(scal(&[1.2, 0.5]), |o| Ok(sv(o, state(&fluid, x(1.2), x(0.5))?)));
+        c!(scal(&[0.2, 0.9, 2.0]), |o| Ok(put(o, &[density::density_pt(&fluid, x(0.2), x(0.9), Phase::Stable)?])));
+        c!(scal(&[0.2, 0.9]), |o| {
+            let f = flash::flash_pt(&fluid, x(0.2), x(0.9))?;
+            o.push(f64::from(u8::from(f.phase != flash::FlashPhase::Liquid)) + f64::from(u8::from(f.phase == flash::FlashPhase::Supercritical)));
+            put(o, &[f.rho]);
+            Ok(sv(o, f.state))
+        });
+        c!(scal(&[0.9, 1.9, 0.3]), |o| Ok(sa(o, saturation::saturation_t(&fluid, x(0.9), x(1.9), x(0.3))?)));
+        c!(scal(&[0.2, 0.9, 1.9, 0.3]), |o| Ok(sp(o, saturation_p(&fluid, x(0.2), x(0.9), x(1.9), x(0.3))?)));
+        c!(scal(&[0.9]), |o| Ok(put(o, &[virial::virial_b(&fluid, x(0.9))?])));
+        c!(scal(&[0.9]), |o| Ok(put(o, &[virial::virial_c(&fluid, x(0.9))?])));
+        c!(scal(&[0.3, 8.0]), |o| Ok(put(o, &[virial::boyle_temperature(&fluid, x(0.3), x(8.0))?])));
+        c!(cat(&[&[1.0, 0.9], &tail]), |o| Ok(put(o, &[ancillary::surface_tension(&anc, x(1.0), x(0.9))?])));
+        c!(cat(&[&[1.0, 0.9], &tail]), |o| Ok(put(o, &[ancillary::surface_tension_dt(&anc, x(1.0), x(0.9))?])));
+        c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_pressure_dt(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
+        c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_liquid_density_dt(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
+        c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_vapor_density_dt(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
+        c!(vec![1.1, 1.0, 1.0, 2.0, 1.0, 3.0], |o| Ok(dv(o, ideal::sinh_cosh_terms(&pl, &[PlanckEinstein { v: x(1.0), theta: x(3.0) }], x(1.1))?)));
+        c!(cat(&[&dt, &[0.1, 1.0, 1.0, 1.0, 0.5, 1.0, 0.5]]), |o| Ok(dv(o, residual::double_exp_terms(&de, x(0.5), x(1.1))?)));
+        c!(scal(&[0.9]), |o| Ok(put(o, &density::spinodal_densities(&fluid, x(0.9))?)));
+        c!(cat(&[&[1.0, 1.0 / 3.0, 0.5, 0.2], &tail]), |o| Ok(put(o, &[saturation_p::ancillary_temperature(&anc, x(1.0), x(1.0 / 3.0), x(0.5), x(0.2))?])));
+        c!(cat(&[&FLUID, &[0.5, 0.2, 2.0], &tail, &[1.0, 1.0, 1.0], &[1.0, 1.0]]), |o| {
+            let one = [AncillaryTerm { n: x(1.0), t: x(1.0) }];
+            Ok(sp(o, saturation_p::saturation_p_from_ancillary(&fluid, &anc, &one, &one, x(0.5), x(0.2))?))
+        });
+        c!(scal(&[1.2, 0.5]), |o| {
+            let d = state::state_derived(&fluid, x(1.2), x(0.5))?;
+            Ok(put(o, &[d.kappa_t, d.alpha_p, d.mu_jt, d.kappa_s, d.gamma, d.kappa_isentropic]))
+        });
+        c!(scal(&[0.9, 1.9, 0.3]), |o| Ok(vp(o, saturation::vaporization(&fluid, x(0.9), x(1.9), x(0.3))?)));
+        c!(scal(&[0.9, 1.9, 0.3]), |o| {
+            let s = saturation::saturation_slopes(&fluid, x(0.9), x(1.9), x(0.3))?;
+            vp(o, s.vap);
+            Ok(put(o, &[s.drho_l_dt, s.drho_v_dt, s.dh_l_dt, s.dh_v_dt, s.c_sat_l, s.c_sat_v]))
+        });
+        c!(scal(&[p, h, 0.8, 3.0]), |o| Ok(px(o, flash::flash_ph(&fluid, x(p), x(h), x(0.8), x(3.0))?)));
+        c!(scal(&[p, s, 0.8, 3.0]), |o| Ok(px(o, flash::flash_ps(&fluid, x(p), x(s), x(0.8), x(3.0))?)));
+        c!(scal(&[0.9, 0.5, 1.9, 0.3]), |o| Ok(qf(o, flash::flash_tq(&fluid, x(0.9), x(0.5), x(1.9), x(0.3))?)));
+        c!(scal(&[psat, 0.5, 0.9, 1.9, 0.3]), |o| Ok(qf(o, flash::flash_pq(&fluid, x(psat), x(0.5), x(0.9), x(1.9), x(0.3))?)));
+        c!(scal(&[0.9, 1.0, 1.9, 0.3]), |o| match flash::flash_trho(&fluid, x(0.9), x(1.0), x(1.9), x(0.3))? {
+            DensityFlash::Single(s) => Ok({ o.push(0.0); sv(o, s) }),
+            DensityFlash::TwoPhase { quality, flash } => Ok({ o.push(1.0); put(o, &[quality]); qf(o, flash) }),
+            _ => Ok(()),
+        });
+        c!(scal(&[0.9]), |o| Ok(put(o, &[virial::virial_b_dt(&fluid, x(0.9))?])));
+        c!(scal(&[0.9]), |o| Ok(put(o, &[virial::joule_thomson_zero_density(&fluid, x(0.9))?])));
+        c!(scal(&[0.3, 8.0]), |o| Ok(put(o, &[virial::joule_thomson_inversion_zero_density(&fluid, x(0.3), x(8.0))?])));
+    }
+    fn each<T: Float>() {
+        let mut k = 0_u32;
+        cases::<T>(&mut |args, want| {
+            let (mut got, mut exp) = (Vec::new(), Vec::new());
+            let r = call::<T>(k, &args, &mut got);
+            let e = want(&mut exp);
+            assert!(e.is_ok(), "the core call of function {k} is not valid");
+            assert_eq!(r, Ok(()), "function {k}");
+            assert!(!got.is_empty());
+            assert_eq!(bits(&got), bits(&exp), "function {k}");
+            k += 1;
+        });
+        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len()));
+    }
+    #[test]
+    fn every_function_gives_the_core_bits_f64() {
+        each::<f64>();
+    }
+    #[test]
+    fn every_function_gives_the_core_bits_f32() {
+        each::<f32>();
+    }
+    fn export(function: u32, args: &[f64], f32_form: bool) -> (i32, Vec<f64>, i32) {
+        SLOT.with(|s| s.borrow_mut().args = args.to_vec());
+        let status = if f32_form { rm_helmholtz_wasm_call_f32(function) } else { rm_helmholtz_wasm_call(function) };
+        SLOT.with(|s| (status, s.borrow().out.clone(), s.borrow().detail.code))
+    }
+    #[test]
+    fn wrong_count_or_number_gives_100_and_empty_result() {
+        let (st, out, code) = export(13, &FLUID, false);
+        assert_eq!((st, out.len(), code), (100, 0, 100));
+        let (st, out, _) = export(37, &[], true);
+        assert_eq!((st, out.len()), (100, 0));
+        let long = vec![0.0; MAX_ARGS + 1];
+        let mut out = vec![1.0];
+        assert!(matches!(call::<f64>(13, &long, &mut out), Err(Fault::BadCall(_))));
+        assert!(out.is_empty());
+        assert_eq!(rm_helmholtz_wasm_status_name(100), addr(c"bad_call".as_ptr()));
+    }
+    #[test]
+    fn core_error_gives_its_c_code_and_detail_field() {
+        let a = cat(&[&FLUID, &[-1.0]]);
+        let (st, out, code) = export(13, &a, false);
+        assert_eq!(st, 1 + 256 * 2);
+        assert_eq!((code, out.len()), (st, 0));
+        let (st, _, _) = export(13, &a, true);
+        assert_eq!(st, 1 + 256 * 2);
+        let d = SLOT.with(|s| s.borrow().detail);
+        let field: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+        assert_eq!(field, b"t");
+        let mut out = Vec::new();
+        assert_eq!(call::<f64>(2, &[0.5, 1.1, 1.0, 0.0, 1.0, 0.0, 0.0], &mut out).map_err(|f| matches!(f, Fault::Core(_))), Err(true));
+        assert_eq!(call::<f64>(1, &[1.0, 0.0, 0.0, 0.5, 1.1], &mut out), Err(Fault::BadCall("the list has a wrong length or a wrong count")));
+    }
+    #[test]
+    fn function_count_matches_the_c_export_lines_and_the_appended_functions() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let c = source
+            .lines()
+            .filter(|l| ["export!(", "export_terms!(", "fluid_export!(", "ancillary_export!("].iter().any(|m| l.starts_with(m)))
+            .filter(|l| !l.contains("_f32;"))
+            .count();
+        assert_eq!(c, C_EXPORTS);
+        assert_eq!(c + 21, FUNCTION_NAMES.len());
+        assert_eq!(INPUTS.len(), FUNCTION_NAMES.len());
+        assert_eq!(rm_helmholtz_wasm_function_count(), 37);
+    }
+}
