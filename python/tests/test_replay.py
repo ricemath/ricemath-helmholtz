@@ -11,45 +11,45 @@ import pytest
 import ricemath_helmholtz as helm
 from ricemath_helmholtz._native import LAYOUTS
 
-# Number: public name, input layout, integer scalar positions, C positions in wire order.
+# Number: public name, input layout, integer argument positions, leading scalar count.
 FUNCTIONS = {
-    0: ("alpha0", "ideal", (), (0, 1, 2)),
-    1: ("alphar", "residual", (), (0, 1, 2)),
-    2: ("power_terms", "power_term", (), (2, 3, 0)),
-    3: ("gauss_terms", "gauss_term", (), (2, 3, 0)),
-    4: ("nonanalytic_terms", "nonanalytic_term", (), (2, 3, 0)),
-    5: ("ancillary_pressure", "ancillary_term", (), (2, 3, 4, 0)),
-    6: ("ancillary_liquid_density", "ancillary_term", (), (2, 3, 4, 0)),
-    7: ("ancillary_vapor_density", "ancillary_term", (), (2, 3, 4, 0)),
-    8: ("state", "fluid", (), (0, 1, 2)),
-    9: ("density_pt", "fluid", (3,), (0, 1, 2, 3)),
-    10: ("flash_pt", "fluid", (), (0, 1, 2)),
-    11: ("saturation_t", "fluid", (), (0, 1, 2, 3)),
-    12: ("saturation_p", "fluid", (), (0, 1, 2, 3, 4)),
-    13: ("virial_b", "fluid", (), (0, 1)),
-    14: ("virial_c", "fluid", (), (0, 1)),
-    15: ("boyle_temperature", "fluid", (), (0, 1, 2)),
-    16: ("surface_tension", "ancillary_term", (), (2, 3, 0)),
-    17: ("surface_tension_dt", "ancillary_term", (), (2, 3, 0)),
-    18: ("ancillary_pressure_dt", "ancillary_term", (), (2, 3, 4, 0)),
-    19: ("ancillary_liquid_density_dt", "ancillary_term", (), (2, 3, 4, 0)),
-    20: ("ancillary_vapor_density_dt", "ancillary_term", (), (2, 3, 4, 0)),
-    21: ("sinh_cosh_terms", "hyperbolic", (), (4, 0, 2)),
-    22: ("double_exp_terms", "double_exp_term", (), (2, 3, 0)),
-    23: ("spinodal_densities", "fluid", (), (0, 1)),
-    24: ("ancillary_temperature", "ancillary_term", (), (2, 3, 4, 5, 0)),
-    25: ("saturation_p_from_ancillary", "automatic", (), (0, 7, 8, 1, 3, 5)),
-    26: ("state_derived", "fluid", (), (0, 1, 2)),
-    27: ("vaporization", "fluid", (), (0, 1, 2, 3)),
-    28: ("saturation_slopes", "fluid", (), (0, 1, 2, 3)),
-    29: ("flash_ph", "fluid", (), (0, 1, 2, 3, 4)),
-    30: ("flash_ps", "fluid", (), (0, 1, 2, 3, 4)),
-    31: ("flash_tq", "fluid", (), (0, 1, 2, 3, 4)),
-    32: ("flash_pq", "fluid", (), (0, 1, 2, 3, 4, 5)),
-    33: ("flash_trho", "fluid", (), (0, 1, 2, 3, 4)),
-    34: ("virial_b_dt", "fluid", (), (0, 1)),
-    35: ("joule_thomson_zero_density", "fluid", (), (0, 1)),
-    36: ("joule_thomson_inversion_zero_density", "fluid", (), (0, 1, 2)),
+    0: ("alpha0", "ideal", (), 0),
+    1: ("alphar", "residual", (), 0),
+    2: ("power_terms", "power_term", (), 2),
+    3: ("gauss_terms", "gauss_term", (), 2),
+    4: ("nonanalytic_terms", "nonanalytic_term", (), 2),
+    5: ("ancillary_pressure", "ancillary_term", (), 3),
+    6: ("ancillary_liquid_density", "ancillary_term", (), 3),
+    7: ("ancillary_vapor_density", "ancillary_term", (), 3),
+    8: ("state", "fluid", (), 0),
+    9: ("density_pt", "fluid", (3,), 0),
+    10: ("flash_pt", "fluid", (), 0),
+    11: ("saturation_t", "fluid", (), 0),
+    12: ("saturation_p", "fluid", (), 0),
+    13: ("virial_b", "fluid", (), 0),
+    14: ("virial_c", "fluid", (), 0),
+    15: ("boyle_temperature", "fluid", (), 0),
+    16: ("surface_tension", "ancillary_term", (), 2),
+    17: ("surface_tension_dt", "ancillary_term", (), 2),
+    18: ("ancillary_pressure_dt", "ancillary_term", (), 3),
+    19: ("ancillary_liquid_density_dt", "ancillary_term", (), 3),
+    20: ("ancillary_vapor_density_dt", "ancillary_term", (), 3),
+    21: ("sinh_cosh_terms", "hyperbolic", (), 0),
+    22: ("double_exp_terms", "double_exp_term", (), 2),
+    23: ("spinodal_densities", "fluid", (), 0),
+    24: ("ancillary_temperature", "ancillary_term", (), 4),
+    25: ("saturation_p_from_ancillary", "automatic", (), 0),
+    26: ("state_derived", "fluid", (), 0),
+    27: ("vaporization", "fluid", (), 0),
+    28: ("saturation_slopes", "fluid", (), 0),
+    29: ("flash_ph", "fluid", (), 0),
+    30: ("flash_ps", "fluid", (), 0),
+    31: ("flash_tq", "fluid", (), 0),
+    32: ("flash_pq", "fluid", (), 0),
+    33: ("flash_trho", "fluid", (), 0),
+    34: ("virial_b_dt", "fluid", (), 0),
+    35: ("joule_thomson_zero_density", "fluid", (), 0),
+    36: ("joule_thomson_inversion_zero_density", "fluid", (), 0),
 }
 FIELDS = {
     name: tuple(entry.split(":")[0] for entry in fields)
@@ -157,7 +157,7 @@ class Reader:
 
 def arguments(number: int, values: list[float]) -> list:
     """Reorder a wire call into the named Python signature."""
-    _, layout, integers, positions = FUNCTIONS[number]
+    _, layout, integers, scalar_count = FUNCTIONS[number]
     reader = Reader(values)
     if layout == "automatic":
         fluid = reader.model("fluid")
@@ -177,7 +177,7 @@ def arguments(number: int, values: list[float]) -> list:
     elif layout in ("fluid", "ideal", "residual"):
         inputs = [reader.model(layout), *reader.values]
     else:
-        scalars = [next(reader.values) for _ in positions[:-1]]
+        scalars = [next(reader.values) for _ in range(scalar_count)]
         inputs = [reader.rest(layout), *scalars]
     for position in integers:
         inputs[position] = int(inputs[position])
