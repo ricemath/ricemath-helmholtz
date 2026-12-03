@@ -3,14 +3,13 @@
 import os
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 import ricemath_helmholtz as helm
 from ricemath_helmholtz._native import LAYOUTS
-from test_part2 import flatten
 
 # Number: public name, input layout, integer argument positions, leading scalar count.
 FUNCTIONS = {
@@ -183,6 +182,15 @@ def arguments(number: int, values: list[float]) -> list:
     for position in integers:
         inputs[position] = int(inputs[position])
     return inputs
+
+
+def flatten(value: object) -> list:
+    """Flatten immutable nested results in core field order without importing tests."""
+    if is_dataclass(value) and not isinstance(value, type):
+        value = astuple(value)
+    if isinstance(value, tuple):
+        return [item for member in value for item in flatten(member)]
+    return [value]
 
 
 def compare_call(row: Row) -> str | None:
