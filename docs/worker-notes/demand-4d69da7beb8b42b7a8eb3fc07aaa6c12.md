@@ -14,3 +14,4 @@ The gate rerun continues with a writable tool cache; waiting for the remaining v
 The writable cache resolved staticcheck and golangci-lint (0 issues). Go race-test linking then failed with no space left on device; checking permitted filesystem capacity before deciding whether the gate can finish.
 /tmp is a full 11 GB tmpfs, while the checkout filesystem has 11 TB available. Rerunning the exact gate with TMPDIR and XDG_CACHE_HOME under target/; no files are removed and gate settings remain unchanged.
 The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
+The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
