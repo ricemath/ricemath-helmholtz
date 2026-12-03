@@ -134,6 +134,23 @@ else
   node wasm/tests/replay.mjs
 fi
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly example"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
+else
+  node wasm/js/example.mjs target/wasm/helmholtz.wasm > target/wasm/example.actual
+  awk '
+    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+    marker && $0 == "```text" { block = 1; marker = 0; next }
+    block && $0 == "```" { exit }
+    block { print }
+  ' docs/wasm.md > target/wasm/example.expected
+  test -s target/wasm/example.expected
+  diff -u target/wasm/example.expected target/wasm/example.actual
+fi
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() {
