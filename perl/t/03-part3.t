@@ -122,7 +122,7 @@ SKIP: {
         open my $fh, '<', $stream or croak $!;
         my @lines = <$fh>;
         close $fh or croak $!;
-        like( $lines[-1], qr/\AEND \d+/xms, 'complete Rust reference stream' );
+        like( $lines[-1], qr/\AEND\s\d+/xms, 'complete Rust reference stream' );
         my ( %seen, %errors );
         for my $line (@lines) {
             chomp $line;
