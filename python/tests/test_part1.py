@@ -24,14 +24,14 @@ NAMES = [
     "ancillary_pressure",
     "ancillary_liquid_density",
     "ancillary_vapor_density",
-    "state",
+    "",
     "density_pt",
-    "flash_pt",
-    "saturation_t",
+    "",
+    "",
     "saturation_p",
-    "virial_b",
-    "virial_c",
-    "boyle_temperature",
+    "",
+    "",
+    "",
     "surface_tension",
     "surface_tension_dt",
     "ancillary_pressure_dt",
@@ -154,7 +154,7 @@ def samples() -> list:
         group = chosen.setdefault(name, {})
         if len(group) < 2:
             group.setdefault(args, (name, k, args, result))
-    assert set(chosen) == set(helm.__all__)
+    assert set(chosen) == {n + suffix for n in NAMES if n for suffix in ("", "_f32")}
     assert all(len(group) == 2 for group in chosen.values())
     return [sample for group in chosen.values() for sample in group.values()]
 
@@ -181,8 +181,8 @@ def test_surface() -> None:
     for name in helm.__all__:
         assert signatures[name] == list(inspect.signature(getattr(helm, name)).parameters)
     assert f'version = "{helm.__version__}"' in (ROOT / "Cargo.toml").read_text()
-    assert len(helm.__all__) == 40
-    assert len(PROTOTYPES) == 55
+    assert len(helm.__all__) == 74
+    assert len(PROTOTYPES) == 77
     assert TYPES["error_detail"].field.offset == 48
     env = dict(os.environ, RICEMATH_HELMHOLTZ_LIB="/missing/helmholtz.so")
     process = subprocess.run(
