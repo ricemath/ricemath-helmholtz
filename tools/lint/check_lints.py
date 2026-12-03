@@ -311,7 +311,8 @@ def check_generator(root: Path) -> list[str]:
     """Check the generator on the host, including calls from emulated Rust tests."""
     name = "tools/oracle/gen_fixtures.py"
     try:
-        baseline = tomllib.loads((root / "tools/lint/ruff-baseline.toml").read_text(encoding="utf-8"))
+        text = (root / "tools/lint/ruff-baseline.toml").read_text(encoding="utf-8")
+        baseline = tomllib.loads(text)
         exceptions = baseline.get("lint", {}).get("extend-per-file-ignores", {})
         faults = (
             ["check_lints: generator must not have lint exceptions"] if name in exceptions else []
