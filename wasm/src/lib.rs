@@ -1235,12 +1235,12 @@ mod tests {
         )? {
             DensityFlash::Single(s) => Ok({
                 o.push(0.0);
-                sv(o, s)
+                sv(o, s);
             }),
             DensityFlash::TwoPhase { quality, flash } => Ok({
                 o.push(1.0);
                 put(o, &[quality]);
-                qf(o, flash)
+                qf(o, flash);
             }),
             _ => Ok(()),
         });
@@ -1269,7 +1269,7 @@ mod tests {
             let e = want(&mut exp);
             assert!(e.is_ok(), "the core call of function {k} is not valid");
             assert_eq!(r, Ok(()), "function {k}");
-            assert!(!got.is_empty());
+            assert_ne!(got, [0.0; 0]);
             assert_eq!(bits(&got), bits(&exp), "function {k}");
             k += 1;
         });
@@ -1304,7 +1304,7 @@ mod tests {
             call::<f64>(13, &long, &mut out),
             Err(Fault::BadCall(_))
         ));
-        assert!(out.is_empty());
+        assert_eq!(out, [0.0; 0]);
         assert_eq!(
             rm_helmholtz_wasm_status_name(100),
             addr(c"bad_call".as_ptr())
