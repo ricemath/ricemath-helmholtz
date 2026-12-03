@@ -5,3 +5,4 @@ Reproduced the type and lint findings; normalized argument pairs and ctypes fiel
 All 232 Python tests pass. Ruff check/format, Pyright, and Refurb pass for the changed code; the reported argtypes/restype findings in _functions.py are removed. Starting the full gate.
 The gate passed fixture integrity, specs, formatting, Clippy, and lint checks; Rust workspace tests are running. The shared prototype table remains intact and all targeted post-check diagnostics are resolved.
 Workspace tests and doctests passed; the gate is checking the validation report before no_std and language-binding steps. No further implementation changes are needed.
+Validation report comparison and all no_std host tests passed. The gate is continuing with documentation and binding checks; no gate failure so far.
