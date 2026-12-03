@@ -30,7 +30,7 @@ sub layout {
     my ( $kind, $prefix ) = @_;
     $prefix //= q{};
     my @fields;
-    for my $item ( split / /xms, $layouts{$kind} ) {
+    for my $item ( split /\s+/xms, $layouts{$kind} ) {
         my ( $name, $type ) = split /:/xms, $item;
         if ( defined $type && exists $layouts{$type} ) {
             push @fields, layout( $type, "$prefix$name" . q{_} );
@@ -122,6 +122,8 @@ sub make_record {
     return $item;
 }
 
+sub c_text { my ($text) = @_; $text =~ s/\0.*\z//xms; return $text; }
+
 sub call {
     my ( $row, $precision, @args ) = @_;
     init();
@@ -161,8 +163,8 @@ sub call {
             status    => $status,
             kind      => $kind,
             kind_name => $kinds[$kind],
-            field     => $detail->field,
-            reason    => $detail->reason,
+            field     => c_text( $detail->field ),
+            reason    => c_text( $detail->reason ),
             position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
         );
         my $bit = 1;

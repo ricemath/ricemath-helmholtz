@@ -13,7 +13,7 @@ my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak $!;
 for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     ok( Math::RiceMath::Helmholtz->can($name), "$name callable" );
-    like( $pod, qr/\b\Q$name\E\b/xms, "$name documented" );
+    like( $pod, qr/=head2[^\n]*\b\Q$name\E\b/xms, "$name documented" );
 }
 
 # Given a missing override, when invoked, then both search places are named.
@@ -43,13 +43,13 @@ my %fields = (
 sub take_hash {
     my ( $values, $keys ) = @_;
     my %hash;
-    $hash{$_} = shift @{$values} for split / /xms, $keys;
+    $hash{$_} = shift @{$values} for split /\s+/xms, $keys;
     return \%hash;
 }
 
 sub terms {
     my ( $values, $kind, $count ) = @_;
-    my $width = scalar split / /xms, $fields{$kind};
+    my $width = scalar split /\s+/xms, $fields{$kind};
     $count //= @{$values} / $width;
     return [ map { take_hash( $values, $fields{$kind} ) } 1 .. $count ];
 }
@@ -103,71 +103,71 @@ sub arguments {
     return ( $fluid, @{$a} );
 }
 my $stream = $ENV{RICEMATH_HELMHOLTZ_RESULTS};
+
 sub replay {
     my ($stream) = @_;
 SKIP: {
-    skip 'FFI::Platypus unavailable', 1 if !eval { require FFI::Platypus; 1; };
-    skip 'Run the gate to provide the Rust reference stream', 1 if !defined $stream;
-    open my $fh, '<', $stream or croak $!;
-    my @lines = <$fh>;
-    close $fh or croak $!;
-    my ( %seen, %errors );
-    for my $line (@lines) {
-        chomp $line;
-        my ( $tag, $precision, $k, $label, $input, $output, $status, $field ) = split /\t/xms,
-            $line;
-        next if $tag ne 'R' || $k > 25 || $k >= 8 && $k <= 15 && $k != 9 && $k != 12;
-        my @a    = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-        my $name = $names[$k] . ( $precision == 24 ? '_f32' : q{} );
-        my $sub  = Math::RiceMath::Helmholtz->can($name);
-        my $result;
-        my $exception = dies { $result = $sub->( arguments( $k, \@a ) ); };
+        skip 'FFI::Platypus unavailable', 1 if !eval { require FFI::Platypus; 1; };
+        skip 'Run the gate to provide the Rust reference stream', 1 if !defined $stream;
+        open my $fh, '<', $stream or croak $!;
+        my @lines = <$fh>;
+        close $fh or croak $!;
+        my ( %seen, %errors );
+        for my $line (@lines) {
+            chomp $line;
+            my ( $tag, $precision, $k, $label, $input, $output, $status, $field ) = split /\t/xms,
+                $line;
+            next if $tag ne 'R' || $k > 25 || $k >= 8 && $k <= 15 && $k != 9 && $k != 12;
+            my @a    = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
+            my $name = $names[$k] . ( $precision == 24 ? '_f32' : q{} );
+            my $sub  = Math::RiceMath::Helmholtz->can($name);
+            my $result;
+            my $exception = dies { $result = $sub->( arguments( $k, \@a ) ); };
 
-        if ($status) {
-            my @classes
-                = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-            isa_ok( $exception,
-                [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $label );
-            is( $exception->kind,  $status % 256, "$name kind" );
-            is( $exception->field, $field,        "$name field" ) if $field ne '-';
-            ok( length $exception->reason, "$name reason" );
-            $errors{$name}++;
+            if ($status) {
+                my @classes
+                    = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
+                isa_ok( $exception,
+                    [ 'Math::RiceMath::Helmholtz::Error::' . $classes[ $status % 256 ] ], $label );
+                is( $exception->kind,  $status % 256, "$name kind" );
+                is( $exception->field, $field,        "$name field" ) if $field ne '-';
+                ok( length $exception->reason, "$name reason" );
+                $errors{$name}++;
+            }
+            else {
+                is( $exception, undef, "$name success" );
+                bail_out("binding failed: $exception") if $exception;
+                my @values
+                    = ref $result
+                    ? map { $result->{$_} }
+                    split( /\s+/xms,
+                           $k == 23 ? 'rho_v rho_l'              : $k == 12
+                        || $k == 25 ? 't rho_l rho_v iterations' : 'a a_d a_t a_dd a_dt a_tt' )
+                    : ($result);
+                my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
+                my $format   = $precision == 24 ? 'f*' : 'd*';
+                is( unpack( 'H*', pack( $format, @values ) ),
+                    unpack( 'H*', pack( $format, @expected ) ),
+                    "$name Rust bits"
+                );
+                $seen{$name}++;
+            }
         }
-        else {
-            is( $exception, undef, "$name success" );
-            BAIL_OUT("binding failed: $exception") if $exception;
-            my @values = ref $result
-                ? map { $result->{$_} }
-                split(
-                / /xms,
-                $k == 23        ? 'rho_v rho_l'              : $k == 12
-                    || $k == 25 ? 't rho_l rho_v iterations' : 'a a_d a_t a_dd a_dt a_tt'
-                )
-                : ($result);
-            my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
-            my $format   = $precision == 24 ? 'f*' : 'd*';
-            is( unpack( 'H*', pack( $format, @values ) ),
-                unpack( 'H*', pack( $format, @expected ) ),
-                "$name Rust bits"
-            );
-            $seen{$name}++;
+        for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
+            ok( ( $seen{$name} // 0 ) >= 2, "$name has two valid inputs" );
+            ok( $errors{$name},             "$name has error coverage" );
         }
+        my $error = dies {
+            Math::RiceMath::Helmholtz::power_terms(
+                [ map { { n => 1, d => 1, t => 1, l => 0, gamma => 0 } } 1 .. 65 ],
+                1, 1 );
+        };
+        is( [ $error->status, $error->position, $error->expected, $error->found ],
+            [ 257,            0,                64,               65 ],
+            'array detail numbers and C position'
+        );
+        is( $error->index, undef, 'unset detail number absent' );
     }
-    for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
-        ok( ( $seen{$name} // 0 ) >= 2, "$name has two valid inputs" );
-        ok( $errors{$name},             "$name has error coverage" );
-    }
-    my $error = dies {
-        Math::RiceMath::Helmholtz::power_terms(
-            [ map { { n => 1, d => 1, t => 1, l => 0, gamma => 0 } } 1 .. 65 ],
-            1, 1 );
-    };
-    is( [ $error->status, $error->position, $error->expected, $error->found ],
-        [ 257,            0,                64,               65 ],
-        'array detail numbers and C position'
-    );
-    is( $error->index, undef, 'unset detail number absent' );
-}
     return;
 }
 replay($stream);
