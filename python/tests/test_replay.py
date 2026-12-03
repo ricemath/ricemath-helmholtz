@@ -4,7 +4,7 @@ import math
 import os
 import re
 import struct
-from dataclasses import astuple, dataclass, is_dataclass
+from dataclasses import astuple, dataclass, is_dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -303,3 +303,34 @@ def test_missing_results_fails() -> None:
         os.environ.pop("RICEMATH_HELMHOLTZ_RESULTS", None)
         with pytest.raises(AssertionError, match="RICEMATH_HELMHOLTZ_RESULTS"):
             read_rows()
+
+
+@pytest.mark.parametrize("change", ["bits", "status", "field"])
+def test_replay_detects_corruption(change: str) -> None:
+    """Given a corrupted reference, when compared, then report the difference."""
+    row = next(row for row in read_rows() if row.status == 0)
+    assert compare_call(row) is None
+    if change == "bits":
+        words = row.results.split(",")
+        words[0] = f"{int(words[0], 16) ^ 1:016x}"
+        row = replace(row, results=",".join(words))
+    elif change == "status":
+        row = replace(row, status=2)
+    else:
+        row = replace(row, field="unexpected")
+    assert compare_call(row) is not None
+
+
+@pytest.mark.parametrize(
+    ("stream", "message"),
+    [("", "END is missing"), ("END 1", "R count differs"), ("END 0\nEND 0", "row after END")],
+)
+def test_invalid_stream_fails(tmp_path: Path, stream: str, message: str) -> None:
+    """Given a missing, wrong or duplicate END, when loaded, then fail explicitly."""
+    source = tmp_path / "stream.tsv"
+    source.write_text(stream)
+    with (
+        patch.dict(os.environ, RICEMATH_HELMHOLTZ_RESULTS=str(source)),
+        pytest.raises(AssertionError, match=message),
+    ):
+        read_rows()
