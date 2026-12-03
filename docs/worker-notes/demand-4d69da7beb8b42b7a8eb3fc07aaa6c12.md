@@ -1,3 +1,4 @@
 Review repository instructions and the reported Python post-check findings.
 Keep changes focused on typing and lint fixes while preserving binding behavior.
 Run the part 2 tests, Python lint checks, and the declared project gate.
+Reproduced the type and lint findings; normalized argument pairs and ctypes field handling. A prototype-table copy broke the existing surface check, so retained the shared table and reran all Python tests.

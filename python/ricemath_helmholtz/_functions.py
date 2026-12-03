@@ -7,10 +7,7 @@ from enum import IntEnum
 from inspect import Parameter, Signature
 
 from ._errors import check
-from ._native import LIB, TYPES, ctype
-from ._native import PROTOTYPES as BASE_PROTOTYPES
-
-PROTOTYPES: list[tuple[str, str, Sequence[Sequence[str]]]] = list(BASE_PROTOTYPES)
+from ._native import LIB, PROTOTYPES, TYPES, ctype
 
 
 class Phase(IntEnum):
@@ -52,10 +49,10 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ("joule_thomson_zero_density", None, "t"),
         ("joule_thomson_inversion_zero_density", None, "t_lo t_hi"),
     ):
-        _args = [("fluid", "fluid" + _suffix + "*")] + [
-            (field, _float) for field in _fields.split()
+        _args = [["fluid", "fluid" + _suffix + "*"]] + [
+            [field, _float] for field in _fields.split()
         ]
-        _args += [("out", (_out + _suffix if _out else _float) + "*"), ("detail", "error_detail*")]
+        _args += [["out", (_out + _suffix if _out else _float) + "*"], ["detail", "error_detail*"]]
         PROTOTYPES.append((_name + _suffix, "int32_t", _args))
 
 
