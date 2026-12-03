@@ -212,4 +212,66 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
+
+step "Perl: perl -c and podchecker (perl/)"
+if command -v perl >/dev/null 2>&1; then
+  for f in $(perl_files); do
+    perl -Iperl/lib -c "$f" || { echo "FAIL: perl -c $f"; exit 1; }
+  done
+  if command -v podchecker >/dev/null 2>&1; then
+    for f in $(find perl -type f -name '*.pm' | sort); do
+      pod_status=0
+      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || pod_status=$?
+      if [ "$pod_status" -ne 0 ] || printf '%s\n' "$pod_out" | grep -qE '^\*\*\* (ERROR|WARNING)'; then
+        printf '%s\n' "$pod_out"
+        echo "FAIL: podchecker $f"
+        exit 1
+      fi
+    done
+  else
+    echo "SKIPPED: podchecker is not installed"
+  fi
+else
+  echo "SKIPPED: perl is not installed"
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if [ -n "$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) -print -quit)" ]; then
+  bad_nocritic=$(grep -rnE '##[[:space:]]*no[[:space:]]+critic' perl | grep -vE '## no critic \([A-Za-z0-9_:]+\) -- .+' || true)
+  if [ -n "$bad_nocritic" ]; then
+    printf '%s\n' "$bad_nocritic"
+    echo "FAIL: a no critic line needs a named policy and a reason"
+    exit 1
+  fi
+fi
+if command -v perlcritic >/dev/null 2>&1; then
+  perlcritic --profile perl/.perlcriticrc $(perl_files)
+else
+  echo "SKIPPED: perlcritic is not installed"
+fi
+
+step "Perl: perltidy -st shows no change"
+if command -v perltidy >/dev/null 2>&1; then
+  for f in $(perl_files); do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || { echo "FAIL: perltidy $f"; exit 1; }
+  done
+else
+  echo "SKIPPED: perltidy is not installed"
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then
+  echo "SKIPPED: FFI::Platypus is not installed"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-helmholtz-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
