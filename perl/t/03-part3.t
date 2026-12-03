@@ -144,6 +144,39 @@ sub virial_errors {
     return;
 }
 
+sub check_values {
+    my ( $precision, $k, $result, $output, $name ) = @_;
+    my @actual   = result_values( $k, $result );
+    my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
+    my $format   = $precision == 24 ? 'f' : 'd';
+    is( scalar @actual, scalar @expected, "$name result width" );
+
+    for my $i ( 0 .. $#expected ) {
+        if ( $expected[$i] != $expected[$i] ) {
+            ok( $actual[$i] != $actual[$i], "$name absent quality is NaN" );
+        }
+        else {
+            is( unpack( 'H*', pack( $format, $actual[$i] ) ),
+                unpack( 'H*', pack( $format, $expected[$i] ) ),
+                "$name field $i Rust bits"
+            );
+        }
+    }
+    return;
+}
+
+sub c_status {
+    my ( $k, $field, $status ) = @_;
+
+    # The stream uses logical Rust names; C aliases identify pointer positions.
+    my %vapor_position = ( 11 => 3, 28 => 3, 31 => 4, 32 => 5, 33 => 4 );
+    if ( $field eq 'rho_v0' && exists $vapor_position{$k} ) {
+        $status = $status % 256 + 256 * ( $vapor_position{$k} + 1 );
+    }
+    if ( $k == 28 && $field eq 'rho_l0' ) { $status = $status % 256 + 768; }
+    return $status;
+}
+
 # Given the gate's one run of Rust fixture_results, when called through Perl,
 # then both precisions return the Rust core bits (f32 compared via pack 'f').
 sub replay {
@@ -168,12 +201,7 @@ SKIP: {
             # Bound runtime while retaining multiple states and every error row.
             next if !$status && scalar( keys %{ $seen{$name} // {} } ) >= 8;
 
-            # The stream uses logical Rust names; C aliases identify pointer positions.
-            my %vapor_position = ( 11 => 3, 28 => 3, 31 => 4, 32 => 5, 33 => 4 );
-            if ( $field eq 'rho_v0' && exists $vapor_position{$k} ) {
-                $status = $status % 256 + 256 * ( $vapor_position{$k} + 1 );
-            }
-            if ( $k == 28 && $field eq 'rho_l0' ) { $status = $status % 256 + 768; }
+            $status = c_status( $k, $field, $status );
             my $sub = Math::RiceMath::Helmholtz->can($name);
             ok( $sub, "$name available" ) or next;
             my @args  = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
@@ -189,22 +217,7 @@ SKIP: {
             is( $error, undef, "$name $label success" );
             next if $error;
             $valid_fluid //= $fluid;
-            my @actual   = result_values( $k, $result );
-            my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $output;
-            my $format   = $precision == 24 ? 'f' : 'd';
-            is( scalar @actual, scalar @expected, "$name result width" );
-
-            for my $i ( 0 .. $#expected ) {
-                if ( $expected[$i] != $expected[$i] ) {
-                    ok( $actual[$i] != $actual[$i], "$name absent quality is NaN" );
-                }
-                else {
-                    is( unpack( 'H*', pack( $format, $actual[$i] ) ),
-                        unpack( 'H*', pack( $format, $expected[$i] ) ),
-                        "$name $label field $i Rust bits"
-                    );
-                }
-            }
+            check_values( $precision, $k, $result, $output, "$name $label" );
             $seen{$name}{$input} = 1;
         }
         virial_errors($valid_fluid);
