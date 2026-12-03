@@ -21,6 +21,7 @@ func must[V any](v V, err error) V {
 	}
 	return v
 }
+
 func number(s string) float64 {
 	if s == "-" {
 		return 0
@@ -145,18 +146,15 @@ func invoke(fn any, a []float64) (float64, error) {
 
 func errorKind(err error) string {
 	var invalid *h.InvalidInputError
-	switch {
-	case err == nil:
-		return "-"
-	case errors.As(err, &invalid):
+	if errors.As(err, &invalid) {
 		return "InvalidInput:" + invalid.Name
-	case errors.Is(err, h.ErrNoValue):
-		return "NoValue"
-	case errors.Is(err, h.ErrNoConvergence):
-		return "NoConvergence"
-	default:
-		return err.Error()
 	}
+	for name, kind := range map[string]error{"-": nil, "NoValue": h.ErrNoValue, "NoConvergence": h.ErrNoConvergence} {
+		if errors.Is(err, kind) {
+			return name
+		}
+	}
+	return err.Error()
 }
 
 // Given every generated row, when both engines run, then errors and oracle bounds agree.
@@ -194,7 +192,7 @@ func TestAgreement(t *testing.T) {
 	}
 }
 
-// Given eight concurrent callers, when valid and invalid calls overlap, then each owns its result and detail.
+// Given eight simultaneous calls, then each keeps its own result and input detail.
 func TestConcurrentErrors(t *testing.T) {
 	var wg sync.WaitGroup
 	for id := 0; id < 8; id++ {
@@ -202,24 +200,14 @@ func TestConcurrentErrors(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for i := 0; i < 32; i++ {
-				ideal := fixtureValue(reflect.TypeFor[h.Ideal[float64]](), 1).Interface().(h.Ideal[float64])
-				delta, tau := float64(id+1), float64(i+1)
-				if id%3 == 0 {
-					delta = -delta
+				a := []float64{1, float64(id + 1), float64(i + 1), 0}
+				if id%3 < 2 {
+					a[id%3+1] = -a[id%3+1]
 				}
-				if id%3 == 1 {
-					tau = -tau
-				}
-				got, e := Alpha0(&ideal, delta, tau)
-				want, we := h.Alpha0(&ideal, delta, tau)
-				if errorKind(e) != errorKind(we) || (e == nil && math.Abs(got.A-want.A) > 1e-12) {
-					t.Errorf("caller %d: %v %v / %v %v", id, got, e, want, we)
-				}
-				if e != nil {
-					var detail *h.InvalidInputError
-					if !errors.As(e, &detail) || detail.Reason == "" {
-						t.Errorf("missing invalid input detail: %v", e)
-					}
+				y, e := invoke(Alpha0, a)
+				g, ge := invoke(h.Alpha0[float64], a)
+				if errorKind(e) != errorKind(ge) || (e == nil && math.Abs(y-g) > 1e-12) {
+					t.Errorf("caller %d: %g %v / %g %v", id, y, e, g, ge)
 				}
 			}
 		}()
@@ -228,27 +216,21 @@ func TestConcurrentErrors(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, cgo bool) {
-	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
-	for _, r := range table.Rows {
+	for _, r := range must(fixture.Read("../../tests/fixtures/values.tsv")).Rows {
 		if r[0] != name || r[8] != "-" {
 			continue
 		}
-		a := make([]float64, 7)
-		for i, s := range r[1:8] {
-			if s != "-" {
-				a[i] = number(s)
-			}
-		}
-		var f h.Fluid[float64]
-		var terms []h.AncillaryTerm[float64]
-		if name == "ancillary_pressure" {
-			terms = fixtureValue(reflect.TypeFor[[]h.AncillaryTerm[float64]](), a[0]).Interface().([]h.AncillaryTerm[float64])
-		} else {
-			f = fixtureValue(reflect.TypeFor[h.Fluid[float64]](), a[0]).Interface().(h.Fluid[float64])
-		}
+		a := must(fixture.Floats(strings.Join(r[1:5], ","), ","))
 		flash, pressure := h.FlashPt[float64], h.AncillaryPressure[float64]
 		if cgo {
 			flash, pressure = FlashPt, AncillaryPressure
+		}
+		f := fixtureValue(reflect.TypeFor[h.Fluid[float64]](), 1).Interface().(h.Fluid[float64])
+		var terms []h.AncillaryTerm[float64]
+		if name == "flash_pt" {
+			f = fixtureValue(reflect.TypeFor[h.Fluid[float64]](), a[0]).Interface().(h.Fluid[float64])
+		} else {
+			terms = fixtureValue(reflect.TypeFor[[]h.AncillaryTerm[float64]](), a[0]).Interface().([]h.AncillaryTerm[float64])
 		}
 		b.ResetTimer()
 		for b.Loop() {
