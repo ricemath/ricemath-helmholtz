@@ -96,8 +96,8 @@ LAYOUTS = [
         "flash_values_f32 phase:int32_t rho:float state:state_values_f32\n"
         "double_exp_term n:double d:uint32_t t:double ld:uint32_t gd:double lt:uint32_t gt:double\n"
         "double_exp_term_f32 n:float d:uint32_t t:float ld:uint32_t gd:float lt:uint32_t gt:float\n"
-        "spinodal rho_l:double rho_v:double\n"
-        "spinodal_f32 rho_l:float rho_v:float\n"
+        "spinodal rho_v:double rho_l:double\n"
+        "spinodal_f32 rho_v:float rho_l:float\n"
     ).splitlines()
 ]
 
@@ -138,13 +138,16 @@ PROTOTYPES = [
             "nonanalytic_terms_f32 int32_t terms:nonanalytic_term_f32* terms_len:size_t "
             "delta:float tau:float out:derivs_f32* detail:error_detail*\n"
             "error_kind int32_t code:int32_t\n"
+            "error_kind_name char* code:int32_t\n"
+            "version char*\n"
             "ancillary_pressure int32_t terms:ancillary_term* terms_len:size_t t_crit:double "
             "p_crit:double t:double out:double* detail:error_detail*\n"
             "ancillary_liquid_density int32_t terms:ancillary_term* terms_len:size_t t_crit:double "
             "rho_crit:double t:double out:double* detail:error_detail*\n"
             "ancillary_vapor_density int32_t terms:ancillary_term* terms_len:size_t t_crit:double "
             "rho_crit:double t:double out:double* detail:error_detail*\n"
-            "state int32_t fluid:fluid* t:double rho:double out:state_values* detail:error_detail*\n"
+            "state int32_t fluid:fluid* t:double rho:double out:state_values* "
+            "detail:error_detail*\n"
             "density_pt int32_t fluid:fluid* p:double t:double phase:int32_t out:double* "
             "detail:error_detail*\n"
             "flash_pt int32_t fluid:fluid* p:double t:double out:flash_values* "

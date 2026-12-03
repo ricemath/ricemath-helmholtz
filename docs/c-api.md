@@ -174,7 +174,7 @@ contract, and retain the existing export order:
 
 `double_exp_term` fields are `n, d, t, ld, gd, lt, gt`; `d, ld, lt` are
 `uint32_t`, the others use the selected precision. Both damping coefficients
-are positive. `spinodal` fields `rho_l, rho_v` retain the core array order.
+are positive. `spinodal` fields `rho_v, rho_l` retain the core array order.
 
 ## Status codes and pointer rules
 
