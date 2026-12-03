@@ -5,8 +5,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import ricemath_helmholtz as helm
 from test_part1 import decode
-from test_replay import FUNCTIONS, Row, arguments, read_rows
 from test_part2 import flatten
+from test_replay import FUNCTIONS, Row, arguments, read_rows
 
 # The C library keeps no state, each call makes its own detail struct and
 # output, and ctypes releases the interpreter lock during a foreign call, so

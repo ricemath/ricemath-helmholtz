@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_helmholtz/` (ctypes over the C library, f64 and f32, not published), thread test, and a pytest-checked example in `docs/python.md`.
 - WebAssembly module and private JavaScript wrapper in `wasm/`, f64 and f32, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_helmholtz.h`, every function in f64 and f32, not published).
 

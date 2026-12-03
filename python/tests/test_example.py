@@ -23,22 +23,24 @@ def test_example_output_matches_documents() -> None:
     """Given the example, when run, then its output equals both document blocks."""
     environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
     run = subprocess.run(
-        [sys.executable, str(ROOT / "python" / "examples" / "example.py")],
+        [sys.executable, "python/examples/example.py"],
         capture_output=True,
         text=True,
         check=True,
+        cwd=ROOT,
         env=environment,
     )
-    documented = block(
-        "docs/python.md", "<!-- expected output of python/examples/example.py -->"
-    )
+    documented = block("docs/python.md", "<!-- expected output of python/examples/example.py -->")
     assert documented.strip()
     assert run.stdout == documented
-    assert documented == block("docs/c-api.md", "<!-- expected output of capi/examples/example.c -->")
+    assert documented == block(
+        "docs/c-api.md", "<!-- expected output of capi/examples/example.c -->"
+    )
 
 
 def test_api_table_names_every_export() -> None:
     """Given docs/python.md, then its API table names every name of __all__."""
-    text = (ROOT / "docs" / "python.md").read_text()
-    missing = [name for name in helm.__all__ if f"| `{name}` |" not in text]
+    lines = (ROOT / "docs" / "python.md").read_text().splitlines()
+    table = [line for line in lines if line.startswith("| `")]
+    missing = [name for name in helm.__all__ if not any(f"`{name}`" in row for row in table)]
     assert not missing, missing
