@@ -1,34 +1,35 @@
 package Math::RiceMath::Helmholtz::Error;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
-sub throw { my ($class, %fields) = @_; die bless \%fields, $class; }
-sub message { my ($self) = @_; return $self->{message} // join q{: }, $self->{kind_name}, $self->{field}, $self->{reason}; }
-sub status { return $_[0]->{status}; }
-sub kind { return $_[0]->{kind}; }
-sub kind_name { return $_[0]->{kind_name}; }
-sub field { return $_[0]->{field}; }
-sub reason { return $_[0]->{reason}; }
-sub position { return $_[0]->{position}; }
-sub expected { return $_[0]->{expected}; }
-sub found { return $_[0]->{found}; }
-sub index { return $_[0]->{index}; }
-sub expected_value { return $_[0]->{expected_value}; }
-sub found_value { return $_[0]->{found_value}; }
-package Math::RiceMath::Helmholtz::Error::InvalidInput;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
-package Math::RiceMath::Helmholtz::Error::NoValue;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
-package Math::RiceMath::Helmholtz::Error::NoConvergence;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
-package Math::RiceMath::Helmholtz::Error::NullPointer;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
-package Math::RiceMath::Helmholtz::Error::Panic;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
-package Math::RiceMath::Helmholtz::Error::UnknownError;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
-package Math::RiceMath::Helmholtz::Error::LibraryNotFound;
-our @ISA = ('Math::RiceMath::Helmholtz::Error');
+sub throw { my ( $class, %fields ) = @_; croak bless \%fields, $class; }
+
+sub message {
+    my ($self) = @_;
+    return $self->{message} // join q{: }, $self->{kind_name}, $self->{field}, $self->{reason};
+}
+sub status    { my ($self) = @_; return $self->{status}; }
+sub kind      { my ($self) = @_; return $self->{kind}; }
+sub kind_name { my ($self) = @_; return $self->{kind_name}; }
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Match the C detail field accessor.
+sub field    { my ($self) = @_; return $self->{field}; }
+sub reason   { my ($self) = @_; return $self->{reason}; }
+sub position { my ($self) = @_; return $self->{position}; }
+sub expected { my ($self) = @_; return $self->{expected}; }
+sub found    { my ($self) = @_; return $self->{found}; }
+## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Match the C detail index accessor.
+sub index          { my ($self) = @_; return $self->{index}; }
+sub expected_value { my ($self) = @_; return $self->{expected_value}; }
+sub found_value    { my ($self) = @_; return $self->{found_value}; }
+
+for my $name (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError LibraryNotFound))
+{
+    my $class = __PACKAGE__ . q{::} . $name;
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Register the fixed exception subclasses in this file.
+    no strict 'refs';
+    @{ $class . '::ISA' } = (__PACKAGE__);
+}
 1;
 __END__
 =head1 NAME

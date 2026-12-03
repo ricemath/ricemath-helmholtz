@@ -25,15 +25,17 @@ my @table = (
     [qw(spinodal_densities spinodal fluid:fluid t:real)],
     [qw(saturation_p saturation fluid:fluid p:real t0:real rho_l0:real vapor_start:real)],
     [qw(ancillary_temperature scalar terms:ancillary[] t_crit:real p_crit:real t_min:real p:real)],
-    [qw(saturation_p_from_ancillary saturation fluid:fluid pressure:ancillary[] liquid:ancillary[] vapor:ancillary[] t_min:real p:real)],
+    [   qw(saturation_p_from_ancillary saturation fluid:fluid pressure:ancillary[] liquid:ancillary[] vapor:ancillary[] t_min:real p:real)
+    ],
 );
+
 for my $row (@table) {
     for my $precision (qw(double float)) {
-        my $name = $row->[0] . ($precision eq 'float' ? '_f32' : q{});
+        my $name = $row->[0] . ( $precision eq 'float' ? '_f32' : q{} );
         push @EXPORT_OK, $name;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed public function table.
         no strict 'refs';
-        *{$name} = sub { return Math::RiceMath::Helmholtz::FFI::call($row, $precision, @_); };
+        *{$name} = sub { return Math::RiceMath::Helmholtz::FFI::call( $row, $precision, @_ ); };
     }
 }
 1;
