@@ -6,3 +6,5 @@ The first replay test fails because Replay.pm does not exist; existing replay co
 Implemented the strict stream reader, public function table, nested input decoder, output order and C-status translation; building native references for the focused replay.
 Native reference generation completed; focused replay is running. Fixed three Perl lint findings without exceptions and kept the implementation below 400 lines.
 Focused replay passes: 12,056 rows, zero differences, 74 function variants, 7.570 seconds. Added negative cases for missing input, malformed terminal counts, and independently changed bits/status/field.
+All four Perl test files passed (38,255 assertions) in 14.056 seconds. The full configured gate is running; the final lint initialization finding was fixed.
+Reviewed the completed replay helper and test: strict terminal parsing, both precisions, public subs only, and first-ten difference diagnostics; gate continues through Rust builds/tests.
