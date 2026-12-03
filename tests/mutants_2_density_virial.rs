@@ -94,7 +94,8 @@ fn a_unique_repulsive_root_uses_the_vapor_bits_for_stable() {
             l: 0,
             gamma: 0.0,
         }];
-        let f = fluid(&power);
+        let mut f = fluid(&power);
+        f.rho_max = 128.0;
         for p in [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 8.0, 16.0] {
             let vapor = density_pt(&f, p, 1.0, Phase::Vapor).unwrap();
             assert_eq!(
