@@ -9,3 +9,4 @@ Focused replay passes: 12,056 rows, zero differences, 74 function variants, 7.57
 All four Perl test files passed (38,255 assertions) in 14.056 seconds. The full configured gate is running; the final lint initialization finding was fixed.
 Reviewed the completed replay helper and test: strict terminal parsing, both precisions, public subs only, and first-ten difference diagnostics; gate continues through Rust builds/tests.
 Confirmed the starting merge: this run changes only the three named Perl files plus this required worker note. The gate has passed its initial lint stages and is running the Rust suite.
+Rust tests, doc tests and validation-report comparison passed; the gate is compiling the no_std configuration next.
