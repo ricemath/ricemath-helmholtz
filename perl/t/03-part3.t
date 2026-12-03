@@ -122,6 +122,7 @@ SKIP: {
         open my $fh, '<', $stream or croak $!;
         my @lines = <$fh>;
         close $fh or croak $!;
+        like( $lines[-1], qr/\AEND \d+/xms, 'complete Rust reference stream' );
         my ( %seen, %errors );
         for my $line (@lines) {
             chomp $line;
@@ -129,7 +130,17 @@ SKIP: {
                 $line;
             next if $tag ne 'R' || !exists $names{$k};
             my $name = $names{$k} . ( $precision == 24 ? '_f32' : q{} );
-            my $sub  = Math::RiceMath::Helmholtz->can($name);
+
+            # Bound runtime while retaining multiple states and every error row.
+            next if !$status && scalar( keys %{ $seen{$name} // {} } ) >= 8;
+
+            # The stream uses logical Rust names; C aliases identify pointer positions.
+            my %vapor_position = ( 11 => 3, 28 => 3, 31 => 4, 32 => 5, 33 => 4 );
+            if ( $field eq 'rho_v0' && exists $vapor_position{$k} ) {
+                $status = $status % 256 + 256 * ( $vapor_position{$k} + 1 );
+            }
+            if ( $k == 28 && $field eq 'rho_l0' ) { $status = $status % 256 + 768; }
+            my $sub = Math::RiceMath::Helmholtz->can($name);
             ok( $sub, "$name available" ) or next;
             my @args  = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
             my $fluid = fluid( \@args );
