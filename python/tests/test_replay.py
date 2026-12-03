@@ -185,17 +185,37 @@ def arguments(number: int, values: list[float]) -> list:
     return inputs
 
 
+def coefficient_position(layout: str, field: str, inputs: list) -> int | None:
+    """Locate invalid coefficients checked by C before scalar domain checks."""
+    if layout == "ancillary_term" and field == "t":
+        if any(not math.isfinite(term["t"]) or term["t"] <= 0 for term in inputs[0]):
+            return 0
+        return None
+    if layout == "hyperbolic" and field in ("v", "theta"):
+        for terms, position in zip(inputs[:2], (0, 2), strict=True):
+            if any(
+                not math.isfinite(term[field]) or (field == "theta" and term[field] <= 0)
+                for term in terms
+            ):
+                return position
+        message = "reference coefficient error has no invalid hyperbolic coefficient"
+        raise AssertionError(message)
+    return 0 if field in FIELDS.get(layout, ()) else None
+
+
 def c_status(row: Row, inputs: list) -> int:
     """Translate reference logical positions to documented expanded C positions."""
     kind, slot = row.status & 255, (row.status >> 8) - 1
     _, layout, _, scalars = FUNCTIONS[row.number]
-    if kind == 1 and row.field == "rho_v0":
+    if kind != 1:
+        return row.status
+    if row.field == "rho_v0":
         # The stream uses vapor_start; the C status names the core rho_v0 field.
         position = {11: 3, 12: 4, 27: 3, 28: 3, 31: 4, 32: 5, 33: 4}[row.number]
         return kind + 256 * (position + 1)
-    if kind == 1 and layout == "ancillary_term" and row.field == "t":
-        if any(not math.isfinite(term["t"]) or term["t"] <= 0 for term in inputs[0]):
-            return kind + 256  # Invalid exponent, checked before scalar temperature.
+    coefficient = coefficient_position(layout, row.field, inputs)
+    if coefficient is not None:
+        return kind + 256 * (coefficient + 1)
     if slot >= 0:
         if scalars:
             positions = (*range(2, scalars + 2), 0)
@@ -206,19 +226,6 @@ def c_status(row: Row, inputs: list) -> int:
         else:
             return row.status
         return kind + 256 * (positions[slot] + 1)
-    if kind == 1 and layout == "hyperbolic" and row.field in ("v", "theta"):
-        # The C boundary checks each array before calling the core function.
-        for terms, position in zip(inputs[:2], (0, 2), strict=True):
-            if any(
-                not math.isfinite(term[row.field])
-                or (row.field == "theta" and term[row.field] <= 0)
-                for term in terms
-            ):
-                return kind + 256 * (position + 1)
-        message = "reference coefficient error has no invalid hyperbolic coefficient"
-        raise AssertionError(message)
-    if kind == 1 and row.field in FIELDS.get(layout, ()):
-        return kind + 256  # A coefficient belongs to its enclosing model or term array.
     return row.status
 
 
