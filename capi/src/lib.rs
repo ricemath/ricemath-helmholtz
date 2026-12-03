@@ -565,6 +565,13 @@ fluid_export!(rm_helmholtz_boyle_temperature_f32; f32; f32; boyle_temperature; O
 
 term!(RmHelmholtzDoubleExpTerm; DoubleExpTerm { n: T, d: u32, t: T, ld: u32, gd: T, lt: u32, gt: T });
 c_struct!(RmHelmholtzSpinodal { rho_v: T, rho_l: T });
+// Probe calls validate coefficient fields only; their numerical results are irrelevant.
+fn check_fields<T>(result: Result<T, Error>, k: usize) -> Result<(), Fault> {
+    match result {
+        Err(e @ Error::InvalidInput { .. }) => Err(fault_of(&e, &[]).at(k)),
+        _ => Ok(()),
+    }
+}
 macro_rules! extra_export {
     ($name:ident; $t:ty; $out:ty; $core:ident; $convert:expr; $($arg:ident: $ty:ty => $field:literal),*) => {
         #[doc = concat!("Evaluates `", stringify!($core), "` through the core, in molar SI units.
@@ -605,15 +612,15 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         let mut other = RmHelmholtzTerms::new();
         let s = copy_terms($s,$sl,&mut b.planck,"sinh").map_err(|f| f.at(0))?;
         let c = copy_terms($c,$cl,&mut other.planck,"cosh").map_err(|f| f.at(2))?;
-        sinh_cosh_terms(s,&[],1.0).map_err(|e| fault_of(&e,&[]).at(0))?;
-        sinh_cosh_terms(&[],c,1.0).map_err(|e| fault_of(&e,&[]).at(2))?;
+        check_fields(sinh_cosh_terms(s,&[],1.0),0)?;
+        check_fields(sinh_cosh_terms(&[],c,1.0),2)?;
         sinh_cosh_terms(s,c,$tau).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call double_exp_terms; $t:ty; $inputs:ident; $p:ident,$len:ident,$d:ident,$tau:ident) => {{
         let zero = DoubleExpTerm { n: 0.0, d: 1, t: 0.0, ld: 1, gd: 1.0, lt: 1, gt: 1.0 };
         let mut b = [zero; RM_HELMHOLTZ_MAX_TERMS];
         let terms = copy_terms($p,$len,&mut b,"terms").map_err(|f| f.at(0))?;
-        double_exp_terms(terms,0.5,1.0).map_err(|e| fault_of(&e,&[]).at(0))?;
+        check_fields(double_exp_terms(terms,0.5,1.0),0)?;
         double_exp_terms(terms,$d,$tau).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call saturation_p_from_ancillary; $t:ty; $inputs:ident; $f:ident,$p:ident,$pl:ident,$l:ident,$ll:ident,$v:ident,$vl:ident,$min:ident,$target:ident) => {{
@@ -625,14 +632,14 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         let l = copy_terms($l,$ll,&mut bl.ancillary,"liquid").map_err(|f| f.at(3))?;
         let v = copy_terms($v,$vl,&mut bv.ancillary,"vapor").map_err(|f| f.at(5))?;
         for (terms,k) in [(p,1),(l,3),(v,5)] {
-            ancillary_pressure(terms,1.0,1.0,0.5).map_err(|e| fault_of(&e,&[]).at(k))?;
+            check_fields(ancillary_pressure(terms,1.0,1.0,0.5),k)?;
         }
         saturation_p_from_ancillary(&fluid,p,l,v,$min,$target).map_err(|e| fault_of(&e,$inputs))
     }};
     (@call $core:ident; $t:ty; $inputs:ident; $p:ident,$len:ident,$($arg:ident),*) => {{
         let mut b = RmHelmholtzTerms::new();
         let terms = copy_terms($p,$len,&mut b.ancillary,"terms").map_err(|f| f.at(0))?;
-        surface_tension(terms,1.0,0.5).map_err(|e| fault_of(&e,&[]).at(0))?;
+        check_fields(surface_tension(terms,1.0,0.5),0)?;
         $core(terms,$($arg),*).map_err(|e| fault_of(&e,$inputs))
     }};
 }
