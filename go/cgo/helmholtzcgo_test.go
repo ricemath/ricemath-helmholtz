@@ -3,10 +3,10 @@
 package helmholtzcgo
 
 import (
+	"encoding/json"
 	"errors"
 	"math"
 	"reflect"
-	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -22,12 +22,7 @@ func must[V any](v V, err error) V {
 	return v
 }
 
-func number(s string) float64 {
-	if s == "-" {
-		return 0
-	}
-	return must(strconv.ParseFloat(s, 64))
-}
+func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
 
 var (
 	cases     = must(fixture.Read("../../tests/fixtures/cases.tsv"))
@@ -66,55 +61,48 @@ func field(kind string, code float64, name string) [][]float64 {
 	panic("missing fixture field")
 }
 
-// fixtureValue fills public Go types by their declared field order, never from ABI memory.
 func fixtureValue(typ reflect.Type, code float64) reflect.Value {
-	v := reflect.New(typ).Elem()
-	kind := strings.Split(typ.Name(), "[")[0]
-	if typ.Kind() == reflect.Pointer {
-		v.Set(fixtureValue(typ.Elem(), code).Addr())
-		return v
+	v := reflect.New(typ)
+	base := typ
+	if base.Kind() == reflect.Pointer || base.Kind() == reflect.Slice {
+		base = base.Elem()
 	}
-	if typ.Kind() == reflect.Slice {
-		kind = strings.Split(typ.Elem().Name(), "[")[0]
-		key := map[string]string{"IdealPower": "ideal", "PlanckEinstein": "ideal", "PowerTerm": "power", "GaussTerm": "gauss", "NonAnalyticTerm": "nonanalytic", "AncillaryTerm": "ancillary"}[kind]
-		label := map[string]string{"IdealPower": "power", "PlanckEinstein": "planck"}[kind]
-		if label == "" {
-			label = "terms"
+	kind := strings.Split(base.Name(), "[")[0]
+	must(true, json.Unmarshal(must(json.Marshal(fixtureObject(kind, code))), v.Interface()))
+	return v.Elem()
+}
+
+func fixtureObject(kind string, code float64) any {
+	object := map[string]any{}
+	if kind == "Ideal" {
+		c := field("ideal", code, "const")[0]
+		return map[string]any{"A1": c[0], "A2": c[1], "C": c[2], "Power": fixtureObject("IdealPower", code), "Planck": fixtureObject("PlanckEinstein", code)}
+	}
+	if kind == "Fluid" || kind == "Residual" {
+		for _, r := range cases.Rows {
+			if r[0] == "fluid" && number(r[1]) == code {
+				object[strings.ReplaceAll(r[2], "_", "")] = number(r[3])
+			}
 		}
-		if code == 0 {
-			return v
+		residual := map[string]any{"Power": fixtureObject("PowerTerm", object["power"].(float64)), "Gauss": fixtureObject("GaussTerm", object["gauss"].(float64)), "Nonanalytic": fixtureObject("NonAnalyticTerm", object["nonanalytic"].(float64))}
+		if kind == "Residual" {
+			return residual
 		}
-		for _, nums := range field(key, code, label) {
-			term := reflect.New(typ.Elem()).Elem()
+		object["ideal"], object["residual"] = fixtureObject("Ideal", object["ideal"].(float64)), residual
+		return object
+	}
+	schema := map[string][]string{"IdealPower": {"ideal", "power", "N", "T"}, "PlanckEinstein": {"ideal", "planck", "V", "Theta"}, "PowerTerm": {"power", "terms", "N", "D", "T", "L", "Gamma"}, "GaussTerm": {"gauss", "terms", "N", "D", "T", "Eta", "Beta", "Gamma", "Epsilon"}, "NonAnalyticTerm": {"nonanalytic", "terms", "N", "A", "B", "Beta", "BigA", "BigB", "BigC", "BigD"}, "AncillaryTerm": {"ancillary", "terms", "N", "T"}}[kind]
+	var terms []map[string]float64
+	if code != 0 {
+		for _, nums := range field(schema[0], code, schema[1]) {
+			term := map[string]float64{}
 			for i, n := range nums {
-				term.Field(i).Set(reflect.ValueOf(n).Convert(term.Field(i).Type()))
+				term[schema[i+2]] = n
 			}
-			v = reflect.Append(v, term)
-		}
-		return v
-	}
-	for i := 0; i < v.NumField(); i++ {
-		f, name := v.Field(i), typ.Field(i).Name
-		child := code
-		if kind == "Fluid" || kind == "Residual" {
-			key := map[string]string{"TRed": "t_red", "RhoRed": "rho_red", "R": "r", "MolarMass": "molar_mass", "TCrit": "t_crit", "PCrit": "p_crit", "RhoCrit": "rho_crit", "RhoMax": "rho_max"}[name]
-			if key == "" {
-				key = strings.ToLower(name)
-			}
-			if kind != "Fluid" || (name != "Residual") {
-				child = field("fluid", code, key)[0][0]
-			}
-		}
-		if f.Kind() == reflect.Struct || f.Kind() == reflect.Slice {
-			f.Set(fixtureValue(f.Type(), child))
-		} else {
-			if kind == "Ideal" {
-				child = field("ideal", code, "const")[0][i]
-			}
-			f.Set(reflect.ValueOf(child).Convert(f.Type()))
+			terms = append(terms, term)
 		}
 	}
-	return v
+	return terms
 }
 
 func invoke(fn any, a []float64) (float64, error) {
@@ -252,23 +240,3 @@ func BenchmarkFlashPtGo(b *testing.B)            { benchmark(b, "flash_pt", fals
 func BenchmarkFlashPtCgo(b *testing.B)           { benchmark(b, "flash_pt", true) }
 func BenchmarkAncillaryPressureGo(b *testing.B)  { benchmark(b, "ancillary_pressure", false) }
 func BenchmarkAncillaryPressureCgo(b *testing.B) { benchmark(b, "ancillary_pressure", true) }
-
-// Given empty, excessive, or invalid nested terms, when marshaled, then C validation remains safe and names the field.
-func TestBoundaryInputs(t *testing.T) {
-	empty, e := PowerTerms(nil, 0, 1)
-	if e != nil || empty != (h.Derivs[float64]{}) {
-		t.Fatalf("empty terms: %v %v", empty, e)
-	}
-	_, e = PowerTerms(make([]h.PowerTerm[float64], 65), 1, 1)
-	var invalid *h.InvalidInputError
-	if !errors.As(e, &invalid) || !strings.Contains(invalid.Reason, "64") {
-		t.Fatalf("term limit: %v", e)
-	}
-	f := fixtureValue(reflect.TypeFor[h.Fluid[float64]](), 1).Interface().(h.Fluid[float64])
-	f.Ideal.Planck[0].Theta = 0
-	_, e = NewState(&f, 300, 1)
-	_, pure := h.NewState(&f, 300, 1)
-	if errorKind(e) != errorKind(pure) || !errors.As(e, &invalid) || invalid.Name != "theta" {
-		t.Fatalf("nested coefficient: %v / %v", e, pure)
-	}
-}

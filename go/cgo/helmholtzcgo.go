@@ -5,7 +5,7 @@ package helmholtzcgo
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm
-#include "ricemath_h.h"
+#include "ricemath_helmholtz.h"
 // All buffers are private to this synchronous call. No pointer is retained.
 #define JOIN_(a,b) a##b
 #define JOIN(a,b) JOIN_(a,b)
@@ -58,7 +58,7 @@ static int32_t NAME(int op, const double *data, const double *args, \
  else if (op == 5) { COPY_STATE(state,out); } \
  else if (op == 7) { out[0]=sat.p; out[1]=sat.rho_l; out[2]=sat.rho_v; out[3]=sat.iterations; } \
  else if (op == 8) { out[0]=satp.t; out[1]=satp.rho_l; out[2]=satp.rho_v; out[3]=satp.iterations; } \
- else if (op == 12) { out[0]=flash.rho; out[1]=flash.phase; COPY_STATE(flash.state,out+2); } \
+ else if (op == 12) { out[0]=flash.phase; out[1]=flash.rho; COPY_STATE(flash.state,out+2); } \
  else out[0]=value; \
  return status; \
 }
@@ -116,27 +116,50 @@ func packElements(data []C.double, v reflect.Value) []C.double {
 	return data
 }
 
-func call[T h.Float](op int, data []C.double, args ...T) ([15]T, error) {
-	var input [4]C.double
-	var output [15]C.double
-	var result [15]T
-	for i, v := range args {
-		input[i] = C.double(v)
+// wrap uses the pure Go function only for its type, never for evaluation.
+func wrap[F any](op int, signature F) F {
+	typ := reflect.TypeOf(signature)
+	return reflect.MakeFunc(typ, func(args []reflect.Value) []reflect.Value {
+		data := pack(args[0].Interface())
+		if op >= 2 && op <= 4 {
+			lengths := []C.double{0, 0, 0}
+			lengths[op-2] = data[0]
+			data = append(lengths, data[1:]...)
+		}
+		var input [4]C.double
+		for i, v := range args[1:] {
+			input[i] = C.double(v.Convert(reflect.TypeFor[float64]()).Float())
+		}
+		if op == 6 && (input[2] < 0 || input[2] > 2) {
+			input[2] = 3
+		}
+		var output [15]C.double
+		var detail C.rm_helmholtz_error_detail
+		status := C.int32_t(0)
+		if typ.In(1).Kind() == reflect.Float32 {
+			status = C.bridge_f32(C.int(op), &data[0], &input[0], &output[0], &detail)
+		} else {
+			status = C.bridge(C.int(op), &data[0], &input[0], &output[0], &detail)
+		}
+		value, err := reflect.New(typ.Out(0)).Elem(), reflect.Zero(typ.Out(1))
+		if status != 0 {
+			err = reflect.ValueOf(statusError(status, &detail, op))
+		} else {
+			unpack(value, output[:])
+		}
+		return []reflect.Value{value, err}
+	}).Interface().(F)
+}
+
+func unpack(v reflect.Value, data []C.double) []C.double {
+	if v.Kind() == reflect.Struct {
+		for i := 0; i < v.NumField(); i++ {
+			data = unpack(v.Field(i), data)
+		}
+		return data
 	}
-	var detail C.rm_helmholtz_error_detail
-	var status C.int32_t
-	if T(1)+T(0x1p-24) == T(1) {
-		status = C.bridge_f32(C.int(op), &data[0], &input[0], &output[0], &detail)
-	} else {
-		status = C.bridge(C.int(op), &data[0], &input[0], &output[0], &detail)
-	}
-	if status != 0 {
-		return result, statusError(status, &detail, op)
-	}
-	for i, v := range output {
-		result[i] = T(v)
-	}
-	return result, nil
+	v.Set(reflect.ValueOf(float64(data[0])).Convert(v.Type()))
+	return data[1:]
 }
 
 func statusError(status C.int32_t, d *C.rm_helmholtz_error_detail, op int) error {
@@ -164,98 +187,22 @@ func statusError(status C.int32_t, d *C.rm_helmholtz_error_detail, op int) error
 	}
 }
 
-func derivs[T h.Float](v [15]T, err error) (h.Derivs[T], error) {
-	return h.Derivs[T]{A: v[0], AD: v[1], AT: v[2], ADd: v[3], ADt: v[4], ATt: v[5]}, err
-}
-
-func stateValue[T h.Float](v []T) h.State[T] {
-	return h.State[T]{P: v[0], Z: v[1], U: v[2], H: v[3], S: v[4], A: v[5], G: v[6], Cv: v[7], Cp: v[8], W: v[9], DpDrho: v[10], DpDt: v[11], LnPhi: v[12]}
-}
-func scalar[T h.Float](v [15]T, err error) (T, error) { return v[0], err }
-
-func alpha0[T h.Float](i *h.Ideal[T], d, t T) (h.Derivs[T], error) {
-	return derivs(call(0, pack(i), d, t))
-}
-
-func alphar[T h.Float](r *h.Residual[T], d, t T) (h.Derivs[T], error) {
-	return derivs(call(1, pack(r), d, t))
-}
-
-func powerTerms[T h.Float](s []h.PowerTerm[T], d, t T) (h.Derivs[T], error) {
-	return derivs(call(2, pack(&h.Residual[T]{Power: s}), d, t))
-}
-
-func gaussTerms[T h.Float](s []h.GaussTerm[T], d, t T) (h.Derivs[T], error) {
-	return derivs(call(3, pack(&h.Residual[T]{Gauss: s}), d, t))
-}
-
-func nonanalyticTerms[T h.Float](s []h.NonAnalyticTerm[T], d, t T) (h.Derivs[T], error) {
-	return derivs(call(4, pack(&h.Residual[T]{Nonanalytic: s}), d, t))
-}
-
-func newState[T h.Float](fluid *h.Fluid[T], t, rho T) (h.State[T], error) {
-	v, e := call(5, pack(fluid), t, rho)
-	return stateValue(v[:]), e
-}
-
-func densityPt[T h.Float](fluid *h.Fluid[T], p, t T, phase h.Phase) (T, error) {
-	if phase < h.PhaseLiquid || phase > h.PhaseStable {
-		phase = 3
-	}
-	return scalar(call(6, pack(fluid), p, t, T(phase)))
-}
-
-func saturationT[T h.Float](fluid *h.Fluid[T], t, rhoL0, vaporStart T) (h.Saturation[T], error) {
-	v, e := call(7, pack(fluid), t, rhoL0, vaporStart)
-	return h.Saturation[T]{P: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
-}
-
-func newSaturationP[T h.Float](fluid *h.Fluid[T], p, t0, rhoL0, vaporStart T) (h.SaturationP[T], error) {
-	v, e := call(8, pack(fluid), p, t0, rhoL0, vaporStart)
-	return h.SaturationP[T]{T: v[0], RhoL: v[1], RhoV: v[2], Iterations: uint32(v[3])}, e
-}
-
-func virialB[T h.Float](fluid *h.Fluid[T], t T) (T, error) { return scalar(call(9, pack(fluid), t)) }
-
-func virialC[T h.Float](fluid *h.Fluid[T], t T) (T, error) { return scalar(call(10, pack(fluid), t)) }
-
-func boyleTemperature[T h.Float](fluid *h.Fluid[T], tLo, tHi T) (T, error) {
-	return scalar(call(11, pack(fluid), tLo, tHi))
-}
-
-func flashPt[T h.Float](fluid *h.Fluid[T], p, t T) (h.PtFlash[T], error) {
-	v, e := call(12, pack(fluid), p, t)
-	return h.PtFlash[T]{Rho: v[0], Phase: h.FlashPhase(v[1]), State: stateValue(v[2:])}, e
-}
-
-func ancillaryPressure[T h.Float](terms []h.AncillaryTerm[T], tCrit, pCrit, t T) (T, error) {
-	return scalar(call(13, pack(terms), tCrit, pCrit, t))
-}
-
-func ancillaryLiquidDensity[T h.Float](terms []h.AncillaryTerm[T], tCrit, rhoCrit, t T) (T, error) {
-	return scalar(call(14, pack(terms), tCrit, rhoCrit, t))
-}
-
-func ancillaryVaporDensity[T h.Float](terms []h.AncillaryTerm[T], tCrit, rhoCrit, t T) (T, error) {
-	return scalar(call(15, pack(terms), tCrit, rhoCrit, t))
-}
-
-// Rust entry points, instantiated at float64 and float32 with identical input rules to h.
+// Rust entry points share the pure Go signatures; F32 selects float32.
 var (
-	Alpha0, Alpha0F32                                 = alpha0[float64], alpha0[float32]
-	Alphar, AlpharF32                                 = alphar[float64], alphar[float32]
-	PowerTerms, PowerTermsF32                         = powerTerms[float64], powerTerms[float32]
-	GaussTerms, GaussTermsF32                         = gaussTerms[float64], gaussTerms[float32]
-	NonanalyticTerms, NonanalyticTermsF32             = nonanalyticTerms[float64], nonanalyticTerms[float32]
-	NewState, NewStateF32                             = newState[float64], newState[float32]
-	DensityPt, DensityPtF32                           = densityPt[float64], densityPt[float32]
-	SaturationT, SaturationTF32                       = saturationT[float64], saturationT[float32]
-	NewSaturationP, NewSaturationPF32                 = newSaturationP[float64], newSaturationP[float32]
-	VirialB, VirialBF32                               = virialB[float64], virialB[float32]
-	VirialC, VirialCF32                               = virialC[float64], virialC[float32]
-	BoyleTemperature, BoyleTemperatureF32             = boyleTemperature[float64], boyleTemperature[float32]
-	FlashPt, FlashPtF32                               = flashPt[float64], flashPt[float32]
-	AncillaryPressure, AncillaryPressureF32           = ancillaryPressure[float64], ancillaryPressure[float32]
-	AncillaryLiquidDensity, AncillaryLiquidDensityF32 = ancillaryLiquidDensity[float64], ancillaryLiquidDensity[float32]
-	AncillaryVaporDensity, AncillaryVaporDensityF32   = ancillaryVaporDensity[float64], ancillaryVaporDensity[float32]
+	Alpha0, Alpha0F32                                 = wrap(0, h.Alpha0[float64]), wrap(0, h.Alpha0[float32])
+	Alphar, AlpharF32                                 = wrap(1, h.Alphar[float64]), wrap(1, h.Alphar[float32])
+	PowerTerms, PowerTermsF32                         = wrap(2, h.PowerTerms[float64]), wrap(2, h.PowerTerms[float32])
+	GaussTerms, GaussTermsF32                         = wrap(3, h.GaussTerms[float64]), wrap(3, h.GaussTerms[float32])
+	NonanalyticTerms, NonanalyticTermsF32             = wrap(4, h.NonanalyticTerms[float64]), wrap(4, h.NonanalyticTerms[float32])
+	NewState, NewStateF32                             = wrap(5, h.NewState[float64]), wrap(5, h.NewState[float32])
+	DensityPt, DensityPtF32                           = wrap(6, h.DensityPt[float64]), wrap(6, h.DensityPt[float32])
+	SaturationT, SaturationTF32                       = wrap(7, h.SaturationT[float64]), wrap(7, h.SaturationT[float32])
+	NewSaturationP, NewSaturationPF32                 = wrap(8, h.NewSaturationP[float64]), wrap(8, h.NewSaturationP[float32])
+	VirialB, VirialBF32                               = wrap(9, h.VirialB[float64]), wrap(9, h.VirialB[float32])
+	VirialC, VirialCF32                               = wrap(10, h.VirialC[float64]), wrap(10, h.VirialC[float32])
+	BoyleTemperature, BoyleTemperatureF32             = wrap(11, h.BoyleTemperature[float64]), wrap(11, h.BoyleTemperature[float32])
+	FlashPt, FlashPtF32                               = wrap(12, h.FlashPt[float64]), wrap(12, h.FlashPt[float32])
+	AncillaryPressure, AncillaryPressureF32           = wrap(13, h.AncillaryPressure[float64]), wrap(13, h.AncillaryPressure[float32])
+	AncillaryLiquidDensity, AncillaryLiquidDensityF32 = wrap(14, h.AncillaryLiquidDensity[float64]), wrap(14, h.AncillaryLiquidDensity[float32])
+	AncillaryVaporDensity, AncillaryVaporDensityF32   = wrap(15, h.AncillaryVaporDensity[float64]), wrap(15, h.AncillaryVaporDensity[float32])
 )
