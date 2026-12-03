@@ -4,7 +4,7 @@ use ricemath_helmholtz::{Error, Float};
 use ricemath_helmholtz_capi::error_code;
 use ricemath_helmholtz_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
-type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 fn at<'a>(v: &[&'a str], i: usize) -> Result<&'a str> {
     v.get(i).copied().ok_or_else(|| "missing column".into())
 }
@@ -101,26 +101,30 @@ fn arguments(r: &[&str], k: usize) -> Result<Vec<f64>> {
         16..=17 => vec![n(2)?, n(4)?],
         21 => return hyperbolic(r),
         22 => return double_exp(r),
+        24..=25 => return automatic(r, k),
         _ => fluid(code)?,
     };
+    a.extend(tail(r, k)?);
+    Ok(a)
+}
+fn tail(r: &[&str], k: usize) -> Result<Vec<f64>> {
+    let n = |i| num(at(r, i)?);
+    let span = |start, end| (start..end).map(n).collect::<Result<Vec<_>>>();
+    let code = n(1)?;
+    let mut a = Vec::new();
     match k {
-        0..=1 => a.extend(span(2, 4)?),
+        0..=1 | 8 | 10 | 15 | 26 => a.extend(span(2, 4)?),
         2..=4 => a.extend(field(
             ["power", "gauss", "nonanalytic"].get(k - 2).ok_or("kind")?,
             code,
             "terms",
         )?),
         5..=7 | 16..=20 => a.extend(ancillary(code)?),
-        8 | 10 | 26 => a.extend(span(2, 4)?),
-        9 => a.extend(span(2, 5)?),
-        11 => a.extend(span(2, 5)?),
-        12 => a.extend(span(2, 6)?),
+        9 | 11 => a.extend(span(2, 5)?),
+        12 | 29..=30 | 33 => a.extend(span(2, 6)?),
         13..=14 | 34..=35 => a.push(n(2)?),
-        15 => a.extend(span(2, 4)?),
         23 => a.push(n(3)?),
-        24..=25 => return automatic(r, k),
         27..=28 => a.extend(span(3, 6)?),
-        29..=30 | 33 => a.extend(span(2, 6)?),
         31 => {
             a.extend(span(2, 4)?);
             a.extend(span(5, 7)?);
@@ -279,11 +283,10 @@ fn inputs(k: usize) -> &'static str {
         10 => "fluid p t",
         11 => "fluid t rho_l0 vapor_start",
         12 => "fluid p t0 rho_l0 vapor_start",
-        13..=14 | 34..=35 => "fluid t",
+        13..=14 | 23 | 34..=35 => "fluid t",
         15 | 36 => "fluid t_lo t_hi",
         16..=17 => "t_crit t terms",
         21 => "tau sinh cosh",
-        23 => "fluid t",
         24 => "t_crit p_crit t_min p terms",
         25 => "fluid t_min p pressure liquid vapor",
         27 => "fluid t rho_l0 rho_v0",
