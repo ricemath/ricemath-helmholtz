@@ -860,12 +860,17 @@ mod tests {
     fn bits(v: &[f64]) -> Vec<u64> {
         v.iter().map(|x| x.to_bits()).collect()
     }
-    /// One valid call per function: the list, and the same call of the core made directly.
-    #[expect(clippy::too_many_lines, reason = "one table of the 37 calls")]
-    #[expect(clippy::unit_arg, reason = "each row passes the writer result to Ok")]
-    fn cases<T: Float>(check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+    struct CaseData<T> {
+        power: [PowerTerm<T>; 2],
+        gauss: [GaussTerm<T>; 1],
+        na: [NonAnalyticTerm<T>; 1],
+        anc: [AncillaryTerm<T>; 2],
+        pl: [PlanckEinstein<T>; 1],
+        de: [residual::DoubleExpTerm<T>; 1],
+    }
+    fn test_power<T: Float>() -> [PowerTerm<T>; 2] {
         let x = T::from_f64;
-        let power = [
+        [
             PowerTerm {
                 n: x(-1.0),
                 d: 1,
@@ -880,92 +885,108 @@ mod tests {
                 l: 0,
                 gamma: x(0.0),
             },
-        ];
-        let gauss = [GaussTerm {
-            n: x(0.1),
-            d: 1,
-            t: x(1.0),
-            eta: x(0.5),
-            beta: x(0.5),
-            gamma: x(1.0),
-            epsilon: x(1.0),
-        }];
-        let na = [NonAnalyticTerm {
-            n: x(0.1),
-            a: x(3.0),
-            b: x(0.8),
-            beta: x(0.3),
-            big_a: x(0.3),
-            big_b: x(0.2),
-            big_c: x(1.0),
-            big_d: x(2.0),
-        }];
-        let anc = [
-            AncillaryTerm {
-                n: x(-6.0),
+        ]
+    }
+    impl<T: Float> CaseData<T> {
+        fn new() -> Self {
+            let x = T::from_f64;
+            let gauss = [GaussTerm {
+                n: x(0.1),
+                d: 1,
                 t: x(1.0),
-            },
-            AncillaryTerm {
-                n: x(1.5),
-                t: x(2.0),
-            },
-        ];
-        let pl = [PlanckEinstein {
-            v: x(1.0),
-            theta: x(2.0),
-        }];
-        let de = [residual::DoubleExpTerm {
-            n: x(0.1),
-            d: 1,
-            t: x(1.0),
-            ld: 1,
-            gd: x(0.5),
-            lt: 1,
-            gt: x(0.5),
-        }];
-        let id = Ideal {
-            a1: x(0.0),
-            a2: x(0.0),
-            c: x(1.5),
-            power: &[],
-            planck: &[],
-        };
-        let rs = Residual {
-            power: &power,
-            gauss: &[],
-            nonanalytic: &[],
-        };
-        let fluid = Fluid {
-            t_red: x(1.0),
-            rho_red: x(1.0),
-            r: x(1.0),
-            molar_mass: x(1.0),
-            t_crit: x(1.0),
-            p_crit: x(1.0 / 3.0),
-            rho_crit: x(1.0),
-            rho_max: x(4.0),
-            ideal: id,
-            residual: rs,
-        };
-        let st = state(&fluid, x(1.2), x(0.5)).ok();
-        let (h, s, p) = st.map_or((0.0, 0.0, 0.0), |s| {
-            (s.h.to_f64(), s.s.to_f64(), s.p.to_f64())
-        });
-        let psat =
-            saturation::saturation_t(&fluid, x(0.9), x(1.9), x(0.3)).map_or(0.0, |s| s.p.to_f64());
-        let dt = [0.5, 1.1];
-        let a3 = [1.0, 1.0 / 3.0, 0.9];
-        macro_rules! c {
-            ($args:expr, |$o:ident| $body:expr) => {
-                check($args, &|$o: &mut Vec<f64>| -> Result<(), Error> { $body })
-            };
+                eta: x(0.5),
+                beta: x(0.5),
+                gamma: x(1.0),
+                epsilon: x(1.0),
+            }];
+            let na = [NonAnalyticTerm {
+                n: x(0.1),
+                a: x(3.0),
+                b: x(0.8),
+                beta: x(0.3),
+                big_a: x(0.3),
+                big_b: x(0.2),
+                big_c: x(1.0),
+                big_d: x(2.0),
+            }];
+            let anc = [
+                AncillaryTerm {
+                    n: x(-6.0),
+                    t: x(1.0),
+                },
+                AncillaryTerm {
+                    n: x(1.5),
+                    t: x(2.0),
+                },
+            ];
+            let pl = [PlanckEinstein {
+                v: x(1.0),
+                theta: x(2.0),
+            }];
+            let de = [residual::DoubleExpTerm {
+                n: x(0.1),
+                d: 1,
+                t: x(1.0),
+                ld: 1,
+                gd: x(0.5),
+                lt: 1,
+                gt: x(0.5),
+            }];
+            Self {
+                power: test_power(),
+                gauss,
+                na,
+                anc,
+                pl,
+                de,
+            }
         }
-        let scal = |s: &[f64]| cat(&[&FLUID, s]);
-        c!(cat(&[&[0.0, 0.0, 1.5, 0.0, 0.0], &dt]), |o| Ok(dv(
-            o,
-            ideal::alpha0(&id, x(0.5), x(1.1))?
-        )));
+        fn fluid(&self) -> Fluid<'_, T> {
+            let x = T::from_f64;
+            let power = &self.power;
+            let id = Ideal {
+                a1: x(0.0),
+                a2: x(0.0),
+                c: x(1.5),
+                power: &[],
+                planck: &[],
+            };
+            let rs = Residual {
+                power,
+                gauss: &[],
+                nonanalytic: &[],
+            };
+            Fluid {
+                t_red: x(1.0),
+                rho_red: x(1.0),
+                r: x(1.0),
+                molar_mass: x(1.0),
+                t_crit: x(1.0),
+                p_crit: x(1.0 / 3.0),
+                rho_crit: x(1.0),
+                rho_max: x(4.0),
+                ideal: id,
+                residual: rs,
+            }
+        }
+    }
+    macro_rules! c {
+        ($check:ident, $args:expr, |$o:ident| $body:expr) => {
+            $check($args, &|$o: &mut Vec<f64>| -> Result<(), Error> { $body })
+        };
+    }
+    fn cases_0<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let id = fluid.ideal;
+        let rs = fluid.residual;
+        let dt = [0.5, 1.1];
+        c!(check, cat(&[&[0.0, 0.0, 1.5, 0.0, 0.0], &dt]), |o| {
+            dv(o, ideal::alpha0(&id, x(0.5), x(1.1))?);
+            Ok(())
+        });
         c!(
+            check,
             cat(&[
                 &[
                     2.0,
@@ -984,85 +1005,150 @@ mod tests {
                 ],
                 &dt
             ]),
-            |o| Ok(dv(o, residual::alphar(&rs, x(0.5), x(1.1))?))
+            |o| {
+                dv(o, residual::alphar(&rs, x(0.5), x(1.1))?);
+                Ok(())
+            }
         );
+    }
+    fn cases_2<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let power = &data.power;
+        let gauss = &data.gauss;
+        let dt = [0.5, 1.1];
         c!(
+            check,
             cat(&[
                 &dt,
                 &[-1.0, 1.0, 1.0, 0.0, 0.0, 1.0 / 6.0, 2.0, 0.0, 0.0, 0.0]
             ]),
-            |o| Ok(dv(o, residual::power_terms(&power, x(0.5), x(1.1))?))
+            |o| {
+                dv(o, residual::power_terms(power, x(0.5), x(1.1))?);
+                Ok(())
+            }
         );
-        c!(cat(&[&dt, &[0.1, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0]]), |o| Ok(
-            dv(o, residual::gauss_terms(&gauss, x(0.5), x(1.1))?)
-        ));
         c!(
-            cat(&[&dt, &[0.1, 3.0, 0.8, 0.3, 0.3, 0.2, 1.0, 2.0]]),
-            |o| Ok(dv(o, residual::nonanalytic_terms(&na, x(0.5), x(1.1))?))
+            check,
+            cat(&[&dt, &[0.1, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0]]),
+            |o| {
+                dv(o, residual::gauss_terms(gauss, x(0.5), x(1.1))?);
+                Ok(())
+            }
         );
+    }
+    fn cases_4<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let na = &data.na;
+        let anc = &data.anc;
+        let dt = [0.5, 1.1];
+        let a3 = [1.0, 1.0 / 3.0, 0.9];
         let tail = [-6.0, 1.0, 1.5, 2.0];
-        c!(cat(&[&a3, &tail]), |o| Ok(put(
-            o,
-            &[ancillary::ancillary_pressure(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.9)
-            )?]
-        )));
-        c!(cat(&[&a3, &tail]), |o| Ok(put(
-            o,
-            &[ancillary::ancillary_liquid_density(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.9)
-            )?]
-        )));
-        c!(cat(&[&a3, &tail]), |o| Ok(put(
-            o,
-            &[ancillary::ancillary_vapor_density(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.9)
-            )?]
-        )));
-        c!(scal(&[1.2, 0.5]), |o| Ok(sv(
-            o,
-            state(&fluid, x(1.2), x(0.5))?
-        )));
-        c!(scal(&[0.2, 0.9, 2.0]), |o| Ok(put(
-            o,
-            &[density::density_pt(&fluid, x(0.2), x(0.9), Phase::Stable)?]
-        )));
-        c!(scal(&[0.2, 0.9]), |o| {
+        c!(
+            check,
+            cat(&[&dt, &[0.1, 3.0, 0.8, 0.3, 0.3, 0.2, 1.0, 2.0]]),
+            |o| {
+                dv(o, residual::nonanalytic_terms(na, x(0.5), x(1.1))?);
+                Ok(())
+            }
+        );
+        c!(check, cat(&[&a3, &tail]), |o| {
+            put(
+                o,
+                &[ancillary::ancillary_pressure(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.9),
+                )?],
+            );
+            Ok(())
+        });
+    }
+    fn cases_6<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let anc = &data.anc;
+        let a3 = [1.0, 1.0 / 3.0, 0.9];
+        let tail = [-6.0, 1.0, 1.5, 2.0];
+        c!(check, cat(&[&a3, &tail]), |o| {
+            put(
+                o,
+                &[ancillary::ancillary_liquid_density(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.9),
+                )?],
+            );
+            Ok(())
+        });
+        c!(check, cat(&[&a3, &tail]), |o| {
+            put(
+                o,
+                &[ancillary::ancillary_vapor_density(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.9),
+                )?],
+            );
+            Ok(())
+        });
+    }
+    fn cases_8<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[1.2, 0.5]), |o| {
+            sv(o, state(&fluid, x(1.2), x(0.5))?);
+            Ok(())
+        });
+        c!(check, scal(&[0.2, 0.9, 2.0]), |o| {
+            put(
+                o,
+                &[density::density_pt(&fluid, x(0.2), x(0.9), Phase::Stable)?],
+            );
+            Ok(())
+        });
+    }
+    fn cases_10<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[0.2, 0.9]), |o| {
             let f = flash::flash_pt(&fluid, x(0.2), x(0.9))?;
             o.push(
                 f64::from(u8::from(f.phase != flash::FlashPhase::Liquid))
                     + f64::from(u8::from(f.phase == flash::FlashPhase::Supercritical)),
             );
             put(o, &[f.rho]);
-            Ok(sv(o, f.state))
+            {
+                sv(o, f.state);
+                Ok(())
+            }
         });
-        c!(scal(&[0.9, 1.9, 0.3]), |o| Ok(sa(
-            o,
-            saturation::saturation_t(&fluid, x(0.9), x(1.9), x(0.3))?
-        )));
-        c!(scal(&[0.2, 0.9, 1.9, 0.3]), |o| Ok(sp(
-            o,
-            saturation_p(&fluid, x(0.2), x(0.9), x(1.9), x(0.3))?
-        )));
-        c!(scal(&[0.9]), |o| Ok(put(
-            o,
-            &[virial::virial_b(&fluid, x(0.9))?]
-        )));
-        c!(scal(&[0.9]), |o| Ok(put(
-            o,
-            &[virial::virial_c(&fluid, x(0.9))?]
-        )));
+        c!(check, scal(&[0.9, 1.9, 0.3]), |o| {
+            sa(o, saturation::saturation_t(&fluid, x(0.9), x(1.9), x(0.3))?);
+            Ok(())
+        });
+    }
+    fn cases_12<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[0.2, 0.9, 1.9, 0.3]), |o| {
+            sp(o, saturation_p(&fluid, x(0.2), x(0.9), x(1.9), x(0.3))?);
+            Ok(())
+        });
+        c!(check, scal(&[0.9]), |o| {
+            put(o, &[virial::virial_b(&fluid, x(0.9))?]);
+            Ok(())
+        });
+    }
+    fn cases_14<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
         let power2 = [
-            power[0],
+            data.power[0],
             PowerTerm {
                 n: x(0.5),
                 d: 1,
@@ -1070,7 +1156,7 @@ mod tests {
                 l: 0,
                 gamma: x(0.0),
             },
-            power[1],
+            data.power[1],
         ];
         let fluid2 = Fluid {
             residual: Residual {
@@ -1080,74 +1166,131 @@ mod tests {
             },
             ..fluid
         };
-        c!(cat(&[&FLUID2, &[0.3, 8.0]]), |o| Ok(put(
-            o,
-            &[virial::boyle_temperature(&fluid2, x(0.3), x(8.0))?]
-        )));
-        c!(cat(&[&[1.0, 0.9], &tail]), |o| Ok(put(
-            o,
-            &[ancillary::surface_tension(&anc, x(1.0), x(0.9))?]
-        )));
-        c!(cat(&[&[1.0, 0.9], &tail]), |o| Ok(put(
-            o,
-            &[ancillary::surface_tension_dt(&anc, x(1.0), x(0.9))?]
-        )));
-        c!(cat(&[&a3, &tail]), |o| Ok(put(
-            o,
-            &[ancillary::ancillary_pressure_dt(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.9)
-            )?]
-        )));
-        c!(cat(&[&a3, &tail]), |o| Ok(put(
-            o,
-            &[ancillary::ancillary_liquid_density_dt(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.9)
-            )?]
-        )));
-        c!(cat(&[&a3, &tail]), |o| Ok(put(
-            o,
-            &[ancillary::ancillary_vapor_density_dt(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.9)
-            )?]
-        )));
-        c!(vec![1.1, 1.0, 1.0, 2.0, 1.0, 3.0], |o| Ok(dv(
-            o,
-            ideal::sinh_cosh_terms(
-                &pl,
-                &[PlanckEinstein {
-                    v: x(1.0),
-                    theta: x(3.0)
-                }],
-                x(1.1)
-            )?
-        )));
-        c!(cat(&[&dt, &[0.1, 1.0, 1.0, 1.0, 0.5, 1.0, 0.5]]), |o| Ok(
-            dv(o, residual::double_exp_terms(&de, x(0.5), x(1.1))?)
-        ));
-        c!(scal(&[0.9]), |o| Ok(put(
-            o,
-            &density::spinodal_densities(&fluid, x(0.9))?
-        )));
-        c!(cat(&[&[1.0, 1.0 / 3.0, 0.5, 0.2], &tail]), |o| Ok(put(
-            o,
-            &[saturation_p::ancillary_temperature(
-                &anc,
-                x(1.0),
-                x(1.0 / 3.0),
-                x(0.5),
-                x(0.2)
-            )?]
-        )));
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[0.9]), |o| {
+            put(o, &[virial::virial_c(&fluid, x(0.9))?]);
+            Ok(())
+        });
+        c!(check, cat(&[&FLUID2, &[0.3, 8.0]]), |o| {
+            put(o, &[virial::boyle_temperature(&fluid2, x(0.3), x(8.0))?]);
+            Ok(())
+        });
+    }
+    fn cases_16<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let anc = &data.anc;
+        let tail = [-6.0, 1.0, 1.5, 2.0];
+        c!(check, cat(&[&[1.0, 0.9], &tail]), |o| {
+            put(o, &[ancillary::surface_tension(anc, x(1.0), x(0.9))?]);
+            Ok(())
+        });
+        c!(check, cat(&[&[1.0, 0.9], &tail]), |o| {
+            put(o, &[ancillary::surface_tension_dt(anc, x(1.0), x(0.9))?]);
+            Ok(())
+        });
+    }
+    fn cases_18<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let anc = &data.anc;
+        let a3 = [1.0, 1.0 / 3.0, 0.9];
+        let tail = [-6.0, 1.0, 1.5, 2.0];
+        c!(check, cat(&[&a3, &tail]), |o| {
+            put(
+                o,
+                &[ancillary::ancillary_pressure_dt(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.9),
+                )?],
+            );
+            Ok(())
+        });
+        c!(check, cat(&[&a3, &tail]), |o| {
+            put(
+                o,
+                &[ancillary::ancillary_liquid_density_dt(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.9),
+                )?],
+            );
+            Ok(())
+        });
+    }
+    fn cases_20<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let anc = &data.anc;
+        let pl = &data.pl;
+        let a3 = [1.0, 1.0 / 3.0, 0.9];
+        let tail = [-6.0, 1.0, 1.5, 2.0];
+        c!(check, cat(&[&a3, &tail]), |o| {
+            put(
+                o,
+                &[ancillary::ancillary_vapor_density_dt(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.9),
+                )?],
+            );
+            Ok(())
+        });
+        c!(check, vec![1.1, 1.0, 1.0, 2.0, 1.0, 3.0], |o| {
+            dv(
+                o,
+                ideal::sinh_cosh_terms(
+                    pl,
+                    &[PlanckEinstein {
+                        v: x(1.0),
+                        theta: x(3.0),
+                    }],
+                    x(1.1),
+                )?,
+            );
+            Ok(())
+        });
+    }
+    fn cases_22<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let de = &data.de;
+        let fluid = data.fluid();
+        let dt = [0.5, 1.1];
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
         c!(
+            check,
+            cat(&[&dt, &[0.1, 1.0, 1.0, 1.0, 0.5, 1.0, 0.5]]),
+            |o| {
+                dv(o, residual::double_exp_terms(de, x(0.5), x(1.1))?);
+                Ok(())
+            }
+        );
+        c!(check, scal(&[0.9]), |o| {
+            put(o, &density::spinodal_densities(&fluid, x(0.9))?);
+            Ok(())
+        });
+    }
+    fn cases_24<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let anc = &data.anc;
+        let fluid = data.fluid();
+        let tail = [-6.0, 1.0, 1.5, 2.0];
+        c!(check, cat(&[&[1.0, 1.0 / 3.0, 0.5, 0.2], &tail]), |o| {
+            put(
+                o,
+                &[saturation_p::ancillary_temperature(
+                    anc,
+                    x(1.0),
+                    x(1.0 / 3.0),
+                    x(0.5),
+                    x(0.2),
+                )?],
+            );
+            Ok(())
+        });
+        c!(
+            check,
             cat(&[
                 &FLUID,
                 &[0.5, 0.2, 2.0],
@@ -1164,102 +1307,198 @@ mod tests {
                     n: x(-3.0),
                     t: x(0.5),
                 }];
-                Ok(sp(
-                    o,
-                    saturation_p::saturation_p_from_ancillary(
-                        &fluid,
-                        &anc,
-                        &liquid,
-                        &vapor,
-                        x(0.5),
-                        x(0.2),
-                    )?,
-                ))
+                {
+                    sp(
+                        o,
+                        saturation_p::saturation_p_from_ancillary(
+                            &fluid,
+                            anc,
+                            &liquid,
+                            &vapor,
+                            x(0.5),
+                            x(0.2),
+                        )?,
+                    );
+                    Ok(())
+                }
             }
         );
-        c!(scal(&[1.2, 0.5]), |o| {
+    }
+    fn cases_26<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[1.2, 0.5]), |o| {
             let d = state::state_derived(&fluid, x(1.2), x(0.5))?;
-            Ok(put(
-                o,
-                &[
-                    d.kappa_t,
-                    d.alpha_p,
-                    d.mu_jt,
-                    d.kappa_s,
-                    d.gamma,
-                    d.kappa_isentropic,
-                ],
-            ))
+            {
+                put(
+                    o,
+                    &[
+                        d.kappa_t,
+                        d.alpha_p,
+                        d.mu_jt,
+                        d.kappa_s,
+                        d.gamma,
+                        d.kappa_isentropic,
+                    ],
+                );
+                Ok(())
+            }
         });
-        c!(scal(&[0.9, 1.9, 0.3]), |o| Ok(vp(
-            o,
-            saturation::vaporization(&fluid, x(0.9), x(1.9), x(0.3))?
-        )));
-        c!(scal(&[0.9, 1.9, 0.3]), |o| {
+        c!(check, scal(&[0.9, 1.9, 0.3]), |o| {
+            vp(o, saturation::vaporization(&fluid, x(0.9), x(1.9), x(0.3))?);
+            Ok(())
+        });
+    }
+    fn cases_28<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let st = state(&fluid, x(1.2), x(0.5)).unwrap();
+        let p = st.p.to_f64();
+        let h = st.h.to_f64();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[0.9, 1.9, 0.3]), |o| {
             let s = saturation::saturation_slopes(&fluid, x(0.9), x(1.9), x(0.3))?;
             vp(o, s.vap);
-            Ok(put(
+            {
+                put(
+                    o,
+                    &[
+                        s.drho_l_dt,
+                        s.drho_v_dt,
+                        s.dh_l_dt,
+                        s.dh_v_dt,
+                        s.c_sat_l,
+                        s.c_sat_v,
+                    ],
+                );
+                Ok(())
+            }
+        });
+        c!(check, scal(&[p, h, 0.8, 3.0]), |o| {
+            px(o, flash::flash_ph(&fluid, x(p), x(h), x(0.8), x(3.0))?);
+            Ok(())
+        });
+    }
+    fn cases_30<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let st = state(&fluid, x(1.2), x(0.5)).unwrap();
+        let p = st.p.to_f64();
+        let s = st.s.to_f64();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[p, s, 0.8, 3.0]), |o| {
+            px(o, flash::flash_ps(&fluid, x(p), x(s), x(0.8), x(3.0))?);
+            Ok(())
+        });
+        c!(check, scal(&[0.9, 0.5, 1.9, 0.3]), |o| {
+            qf(o, flash::flash_tq(&fluid, x(0.9), x(0.5), x(1.9), x(0.3))?);
+            Ok(())
+        });
+    }
+    fn cases_32<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let psat = saturation::saturation_t(&fluid, x(0.9), x(1.9), x(0.3))
+            .unwrap()
+            .p
+            .to_f64();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[psat, 0.5, 0.9, 1.9, 0.3]), |o| {
+            qf(
                 o,
-                &[
-                    s.drho_l_dt,
-                    s.drho_v_dt,
-                    s.dh_l_dt,
-                    s.dh_v_dt,
-                    s.c_sat_l,
-                    s.c_sat_v,
-                ],
-            ))
+                flash::flash_pq(&fluid, x(psat), x(0.5), x(0.9), x(1.9), x(0.3))?,
+            );
+            Ok(())
         });
-        c!(scal(&[p, h, 0.8, 3.0]), |o| Ok(px(
-            o,
-            flash::flash_ph(&fluid, x(p), x(h), x(0.8), x(3.0))?
-        )));
-        c!(scal(&[p, s, 0.8, 3.0]), |o| Ok(px(
-            o,
-            flash::flash_ps(&fluid, x(p), x(s), x(0.8), x(3.0))?
-        )));
-        c!(scal(&[0.9, 0.5, 1.9, 0.3]), |o| Ok(qf(
-            o,
-            flash::flash_tq(&fluid, x(0.9), x(0.5), x(1.9), x(0.3))?
-        )));
-        c!(scal(&[psat, 0.5, 0.9, 1.9, 0.3]), |o| Ok(qf(
-            o,
-            flash::flash_pq(&fluid, x(psat), x(0.5), x(0.9), x(1.9), x(0.3))?
-        )));
-        c!(scal(&[0.9, 1.0, 1.9, 0.3]), |o| match flash::flash_trho(
-            &fluid,
-            x(0.9),
-            x(1.0),
-            x(1.9),
-            x(0.3)
-        )? {
-            DensityFlash::Single(s) => Ok({
-                o.push(0.0);
-                sv(o, s);
-            }),
-            DensityFlash::TwoPhase { quality, flash } => Ok({
-                o.push(1.0);
-                put(o, &[quality]);
-                qf(o, flash);
-            }),
-            _ => Ok(()),
+        c!(
+            check,
+            scal(&[0.9, 1.0, 1.9, 0.3]),
+            |o| match flash::flash_trho(&fluid, x(0.9), x(1.0), x(1.9), x(0.3))? {
+                DensityFlash::Single(s) => {
+                    o.push(0.0);
+                    sv(o, s);
+                    Ok(())
+                }
+                DensityFlash::TwoPhase { quality, flash } => {
+                    o.push(1.0);
+                    put(o, &[quality]);
+                    qf(o, flash);
+                    Ok(())
+                }
+                _ => Ok(()),
+            }
+        );
+    }
+    fn cases_34<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let scal = |s: &[f64]| cat(&[&FLUID, s]);
+        c!(check, scal(&[0.9]), |o| {
+            put(o, &[virial::virial_b_dt(&fluid, x(0.9))?]);
+            Ok(())
         });
-        c!(scal(&[0.9]), |o| Ok(put(
-            o,
-            &[virial::virial_b_dt(&fluid, x(0.9))?]
-        )));
-        c!(scal(&[0.9]), |o| Ok(put(
-            o,
-            &[virial::joule_thomson_zero_density(&fluid, x(0.9))?]
-        )));
-        c!(cat(&[&FLUID2, &[0.3, 8.0]]), |o| Ok(put(
-            o,
-            &[virial::joule_thomson_inversion_zero_density(
-                &fluid2,
-                x(0.3),
-                x(8.0)
-            )?]
-        )));
+        c!(check, scal(&[0.9]), |o| {
+            put(o, &[virial::joule_thomson_zero_density(&fluid, x(0.9))?]);
+            Ok(())
+        });
+    }
+    fn cases_36<T: Float>(data: &CaseData<T>, check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let x = T::from_f64;
+        let fluid = data.fluid();
+        let power2 = [
+            data.power[0],
+            PowerTerm {
+                n: x(0.5),
+                d: 1,
+                t: x(0.0),
+                l: 0,
+                gamma: x(0.0),
+            },
+            data.power[1],
+        ];
+        let fluid2 = Fluid {
+            residual: Residual {
+                power: &power2,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+            ..fluid
+        };
+        c!(check, cat(&[&FLUID2, &[0.3, 8.0]]), |o| {
+            put(
+                o,
+                &[virial::joule_thomson_inversion_zero_density(
+                    &fluid2,
+                    x(0.3),
+                    x(8.0),
+                )?],
+            );
+            Ok(())
+        });
+    }
+    /// One valid call per function, in function-number order.
+    fn cases<T: Float>(check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
+        let data = CaseData::<T>::new();
+        cases_0(&data, check);
+        cases_2(&data, check);
+        cases_4(&data, check);
+        cases_6(&data, check);
+        cases_8(&data, check);
+        cases_10(&data, check);
+        cases_12(&data, check);
+        cases_14(&data, check);
+        cases_16(&data, check);
+        cases_18(&data, check);
+        cases_20(&data, check);
+        cases_22(&data, check);
+        cases_24(&data, check);
+        cases_26(&data, check);
+        cases_28(&data, check);
+        cases_30(&data, check);
+        cases_32(&data, check);
+        cases_34(&data, check);
+        cases_36(&data, check);
     }
     fn each<T: Float>() {
         let mut k = 0_u32;
