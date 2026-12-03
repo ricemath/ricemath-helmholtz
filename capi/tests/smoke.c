@@ -51,6 +51,16 @@ static void JOIN(run,S)(void) { \
     F(derivs,S) d = {0}; F(state_values,S) state = {0}; F(state_values,S) liquid = {0}; F(state_values,S) vapor = {0}; \
     F(saturation_values,S) sat = {0}; F(saturation_p_values,S) sp = {0}; F(flash_values,S) flash = {0}; T out = (T)0; \
     JOIN(layout,S)(); \
+    CHECK(F(surface_tension,S)(ap,4,(T)400,(T)300,&out,NULL)==0); CHECK(isfinite(out)); \
+    CHECK(F(surface_tension_dt,S)(ap,4,(T)400,(T)300,&out,NULL)==0); CHECK(isfinite(out)); \
+    CHECK(F(ancillary_pressure_dt,S)(ap,4,(T)400,(T)4000000,(T)300,&out,NULL)==0); CHECK(isfinite(out)); \
+    CHECK(F(ancillary_liquid_density_dt,S)(al,3,(T)400,(T)5000,(T)300,&out,NULL)==0); CHECK(isfinite(out)); \
+    CHECK(F(ancillary_vapor_density_dt,S)(av,3,(T)400,(T)5000,(T)300,&out,NULL)==0); CHECK(isfinite(out)); \
+    CHECK(F(ancillary_temperature,S)(ap,4,(T)400,(T)4000000,(T)40,(T)100000,&out,NULL)==0); CHECK(isfinite(out)); \
+    CHECK(F(sinh_cosh_terms,S)(planck,2,planck,2,(T)1,&d,NULL)==0); \
+    { const F(double_exp_term,S) term = {(T)0.5,1,(T)0.5,1,(T)1,1,(T)1}; CHECK(F(double_exp_terms,S)(&term,1,(T)0.5,(T)1,&d,NULL)==0); } \
+    { F(spinodal,S) roots; CHECK(F(spinodal_densities,S)(&fluid,(T)300,&roots,NULL)==0); } \
+    CHECK(F(saturation_p_from_ancillary,S)(&fluid,ap,4,al,3,av,3,(T)40,(T)100000,&sp,NULL)==0); \
     CHECK(F(alpha0,S)(&simple,(T)1,(T)1,&d,NULL)==0); \
     CHECK(fabs((double)d.a-1.5)<=(E) && fabs((double)d.a_d-1)<=(E) && fabs((double)d.a_t-7)<=(E) && fabs((double)d.a_dd+1)<=(E) && fabs((double)d.a_dt)<=(E) && fabs((double)d.a_tt+2.5)<=(E)); \
     CHECK(F(alphar,S)(&empty,(T)1,(T)1,&d,NULL)==0); \
