@@ -191,12 +191,11 @@ The state, saturation, flash and virial additions retain this order and have `_f
 | `joule_thomson_zero_density` | `fluid, t` | Scalar K/Pa |
 | `joule_thomson_inversion_zero_density` | `fluid, t_lo, t_hi` | Scalar K |
 
-Nested `sat` and `vap` use the existing saturation and vaporization layouts.
-Density flash phase 0 selects `state`; phase 1 selects `quality` and `flash`.
-Inactive density-flash fields are zero. All floating fields use the call precision.
-State-derived units are Pa^-1, K^-1, K/Pa, Pa^-1, dimensionless, dimensionless,
-in field order. Saturation density slopes use mol/(m^3 K); enthalpy and heat
-capacity slopes use J/(mol K). Vaporization uses J/mol, J/(mol K), and Pa/K.
+`density_flash.phase` selects `state` (0) or `quality, flash` (1); inactive fields are zero.
+Nested `sat` and `vap` use saturation and vaporization layouts; floats use call precision.
+Derived units in field order: Pa^-1, K^-1, K/Pa, Pa^-1, dimensionless, dimensionless.
+Saturation density slopes use mol/(m^3 K); enthalpy and heat capacity slopes use J/(mol K).
+Vaporization uses J/mol, J/(mol K), and Pa/K.
 
 ## Status codes and pointer rules
 
