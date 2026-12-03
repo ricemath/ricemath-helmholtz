@@ -20,7 +20,7 @@ def _f(x: object) -> float:
 
 
 def alpha0(ideal: dict, dl: float, tau: float) -> list:
-    """The textbook ideal part: ln(1 - exp(-x)) and exp(x) forms."""
+    """Return the textbook ideal part: ln(1 - exp(-x)) and exp(x) forms."""
     a = math.log(dl) + _f(ideal["a1"]) + _f(ideal["a2"]) * tau + _f(ideal["c"]) * math.log(tau)
     a_t = _f(ideal["a2"]) + _f(ideal["c"]) / tau
     a_tt = -_f(ideal["c"]) / tau**2
@@ -41,7 +41,7 @@ def alpha0(ideal: dict, dl: float, tau: float) -> list:
 
 
 def _term(kind: str, term: tuple, dl: float, tau: float) -> list:
-    """The textbook derivative forms of one term (they divide by delta)."""
+    """Return the textbook derivative forms of one term (they divide by delta)."""
     if kind == "power":
         n, d, t, l, g = term
         n, t, g = _f(n), _f(t), _f(g)
@@ -104,7 +104,7 @@ def _term(kind: str, term: tuple, dl: float, tau: float) -> list:
 
 
 def terms(kind: str, ts: list, dl: float, tau: float) -> list:
-    """A term set in float64 (NaN where a textbook form divides by 0)."""
+    """Return a term set in float64 (NaN where a textbook form divides by 0)."""
     s = [0.0] * 6
     with np.errstate(all="ignore"):
         for term in ts:
@@ -113,7 +113,7 @@ def terms(kind: str, ts: list, dl: float, tau: float) -> list:
 
 
 def alphar(fl: dict, dl: float, tau: float) -> list:
-    """The residual part in float64."""
+    """Return the residual part in float64."""
     s = [0.0] * 6
     for kind in ("power", "gauss", "nonanalytic"):
         s = [x + y for x, y in zip(s, terms(kind, fl[kind], dl, tau), strict=True)]
@@ -121,7 +121,7 @@ def alphar(fl: dict, dl: float, tau: float) -> list:
 
 
 def state(fl: dict, t: float, rho: float) -> list:
-    """The textbook property formulas in float64."""
+    """Return the textbook property formulas in float64."""
     dl, tau = rho / _f(fl["rho_red"]), _f(fl["t_red"]) / t
     i, r = alpha0(fl["ideal"], dl, tau), alphar(fl, dl, tau)
     big_r = _f(fl["r"])
@@ -198,7 +198,7 @@ def saturation_p(fl: dict, p: float, t0: float, rl0: float, rv0: float) -> list:
 
 
 def ancillary(kind: int, ts: list, t_crit: float, x_crit: float, t: float) -> float:
-    """The ancillary forms with theta = 1 - T / Tc."""
+    """Return the ancillary forms with theta = 1 - T / Tc."""
     th = 1 - t / t_crit
     s = sum(_f(n) * th ** _f(e) for n, e in ts)
     if kind == 0:
