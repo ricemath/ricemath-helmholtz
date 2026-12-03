@@ -14,3 +14,4 @@ Final Python suite: 232 passed in 2.12 s; configured lint, format, generated-hea
 C smoke passed all 235 checks and the microcontroller C static library built successfully. The gate is checking WebAssembly and remaining language integrations.
 - 2026-12-03T15:37:16Z launcher: no commit for 60 s; 698 s elapsed. Files changed so far: capi/include/ricemath_helmholtz.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-4d69da7beb8b42b7a8eb3fc07aaa6c12.md, python/ricemath_helmholtz/__init__.pyi, python/ricemath_helmholtz/_functions.py, python/tests/test_part1.py, python/tests/test_part2.py, wasm/src/lib.rs.
 WebAssembly replay passed all 12,056 reference rows with equal bits; Go integration checks are running before the gate's final Python steps.
+The gate stopped at Go staticcheck because its default external cache is read-only; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ to keep cache writes inside the checkout.
