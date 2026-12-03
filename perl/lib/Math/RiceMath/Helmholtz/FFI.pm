@@ -6,7 +6,8 @@ use File::Basename                   qw(dirname);
 use File::Spec                       ();
 use Math::RiceMath::Helmholtz::Error ();
 my ( $ffi, %classes, %functions );
-my %layouts = (
+my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
+my %layouts    = (
     ancillary   => 'n t',
     planck      => 'v theta',
     ideal_power => 'n t',
@@ -42,7 +43,7 @@ sub layout {
 
 sub init {
     return if $ffi;
-    my $root = dirname(__FILE__);
+    my $root = $module_dir;
     $root = dirname($root) for 1 .. 5;
     my $default = File::Spec->rel2abs(
         File::Spec->catfile(

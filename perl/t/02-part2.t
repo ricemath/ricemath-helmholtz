@@ -13,7 +13,7 @@ my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak $!;
 for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     ok( Math::RiceMath::Helmholtz->can($name), "$name callable" );
-    like( $pod, qr/=head2[^\n]*\b\Q$name\E\b/xms, "$name documented" );
+    like( $pod, qr/C<\Q$name\E>/xms, "$name documented" );
 }
 
 # Given a missing override, when invoked, then both search places are named.

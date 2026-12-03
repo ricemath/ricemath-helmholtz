@@ -65,43 +65,43 @@ Arguments follow the function table order: terms first, then scalar Rust argumen
 Derivative results contain C<a, a_d, a_t, a_dd, a_dt, a_tt>; spinodals contain
 C<rho_v, rho_l>; saturation results contain C<t, rho_l, rho_v, iterations>.
 
-=head2 ancillary_pressure, ancillary_pressure_f32
+C<ancillary_pressure> / C<ancillary_pressure_f32>: C<terms, t_crit, p_crit, t>.
 
-=head2 ancillary_liquid_density, ancillary_liquid_density_f32
+C<ancillary_liquid_density> / C<ancillary_liquid_density_f32>: C<terms, t_crit, rho_crit, t>.
 
-=head2 ancillary_vapor_density, ancillary_vapor_density_f32
+C<ancillary_vapor_density> / C<ancillary_vapor_density_f32>: C<terms, t_crit, rho_crit, t>.
 
-=head2 surface_tension, surface_tension_f32
+C<surface_tension> / C<surface_tension_f32>: C<terms, t_crit, t>.
 
-=head2 surface_tension_dt, surface_tension_dt_f32
+C<surface_tension_dt> / C<surface_tension_dt_f32>: C<terms, t_crit, t>.
 
-=head2 ancillary_pressure_dt, ancillary_pressure_dt_f32
+C<ancillary_pressure_dt> / C<ancillary_pressure_dt_f32>: C<terms, t_crit, p_crit, t>.
 
-=head2 ancillary_liquid_density_dt, ancillary_liquid_density_dt_f32
+C<ancillary_liquid_density_dt> / C<ancillary_liquid_density_dt_f32>: C<terms, t_crit, rho_crit, t>.
 
-=head2 ancillary_vapor_density_dt, ancillary_vapor_density_dt_f32
+C<ancillary_vapor_density_dt> / C<ancillary_vapor_density_dt_f32>: C<terms, t_crit, rho_crit, t>.
 
-=head2 alpha0, alpha0_f32
+C<alpha0> / C<alpha0_f32>: C<ideal, delta, tau>.
 
-=head2 sinh_cosh_terms, sinh_cosh_terms_f32
+C<sinh_cosh_terms> / C<sinh_cosh_terms_f32>: C<sinh, cosh, tau>.
 
-=head2 power_terms, power_terms_f32
+C<power_terms> / C<power_terms_f32>: C<terms, delta, tau>.
 
-=head2 gauss_terms, gauss_terms_f32
+C<gauss_terms> / C<gauss_terms_f32>: C<terms, delta, tau>.
 
-=head2 nonanalytic_terms, nonanalytic_terms_f32
+C<nonanalytic_terms> / C<nonanalytic_terms_f32>: C<terms, delta, tau>.
 
-=head2 alphar, alphar_f32
+C<alphar> / C<alphar_f32>: C<res, delta, tau>.
 
-=head2 double_exp_terms, double_exp_terms_f32
+C<double_exp_terms> / C<double_exp_terms_f32>: C<terms, delta, tau>.
 
-=head2 density_pt, density_pt_f32
+C<density_pt> / C<density_pt_f32>: C<fluid, p, t, phase>.
 
-=head2 spinodal_densities, spinodal_densities_f32
+C<spinodal_densities> / C<spinodal_densities_f32>: C<fluid, t>.
 
-=head2 saturation_p, saturation_p_f32
+C<saturation_p> / C<saturation_p_f32>: C<fluid, p, t0, rho_l0, vapor_start>.
 
-=head2 ancillary_temperature, ancillary_temperature_f32
+C<ancillary_temperature> / C<ancillary_temperature_f32>: C<terms, t_crit, p_crit, t_min, p>.
 
 =head2 saturation_p_from_ancillary, saturation_p_from_ancillary_f32
 
