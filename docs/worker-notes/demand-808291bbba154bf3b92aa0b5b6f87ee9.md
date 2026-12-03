@@ -5,3 +5,5 @@ Initial lint check reproduces 57 findings. CodeGraph has no indexed files; direc
 MANIFEST hashes the generator; changing its source requires a manifest refresh outside the named file scope. Investigating verification options before finalizing.
 Converted assigned lambdas with their default captures intact, changed append-only loops to extend, and extracted formatting from finish.
 Oracle packages are unavailable. Fixture manifest is protected by task scope, so full gate will need owner authorization for provenance refresh.
+Focused lint run now has four remaining long header lines; baseline removal is in place.
+Required gate was run and stops at generator SHA-256 mismatch. No fixture or manifest was modified.

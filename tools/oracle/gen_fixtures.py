@@ -172,7 +172,9 @@ def rows_terms(kind: str) -> list[Row]:
                 with mp.workdps(F.DPS_O):
                     got = F.terms_o(kind, terms, dl, tau)
 
-                def mirror(m, ts=terms, a=dl, b=tau):
+                def mirror(
+                    m: M.Mirror, ts: list = terms, a: mp.mpf = dl, b: mp.mpf = tau
+                ) -> list | None:
                     return m.terms(kind, ts, m.c(a), m.c(b))
 
                 if got is None:
@@ -233,7 +235,9 @@ def rows_alphar(fls: dict) -> list[Row]:
                 with mp.workdps(F.DPS_O):
                     got = F.alphar_o(fl, dl, tau)
 
-                def mirror(m, f=fl, a=dl, b=tau):
+                def mirror(
+                    m: M.Mirror, f: dict = fl, a: mp.mpf = dl, b: mp.mpf = tau
+                ) -> list | None:
                     return m.alphar(f, m.c(a), m.c(b))
 
                 if got is None:
@@ -316,7 +320,7 @@ def rows_state(fls: dict) -> list[Row]:
             with mp.workdps(F.DPS_O):
                 o = F.state_o(fl, t, rho)
 
-            def mirror(m, f=fl, a=t, b=rho):
+            def mirror(m: M.Mirror, f: dict = fl, a: mp.mpf = t, b: mp.mpf = rho) -> list | None:
                 return m.state(f, m.c(a), m.c(b))
 
             if o == "NoValue":
@@ -381,7 +385,9 @@ def rows_density(fls: dict, sats: dict) -> list[Row]:
             for phase in (0, 1, 2):
                 got = F.density_o(fl, p, t, phase)
 
-                def mirror(m, f=fl, a=p, b=t, ph=phase):
+                def mirror(
+                    m: M.Mirror, f: dict = fl, a: mp.mpf = p, b: mp.mpf = t, ph: int = phase
+                ) -> object:
                     return m.density(f, m.c(a), m.c(b), ph)
 
                 if got == "NoValue":
@@ -431,7 +437,9 @@ def rows_saturation_t(fls: dict, sats: dict) -> list[Row]:
         except (ValueError, ArithmeticError):
             xs = [None] * 3
 
-        def mirror(m, f=fl, a=t, b=rl0, c=rv0):
+        def mirror(
+            m: M.Mirror, f: dict = fl, a: mp.mpf = t, b: mp.mpf = rl0, c: mp.mpf = rv0
+        ) -> list | None:
             return m.saturation_t(f, m.c(a), m.c(b), m.c(c))
 
         rows.extend(
@@ -476,7 +484,8 @@ def rows_saturation_p(fls: dict, sats: dict) -> list[Row]:
             except (ValueError, ArithmeticError):
                 xs = [None] * 3
 
-            def mirror(m, f=fl, a=p, b=t0, c=rl0, d=rv0):
+            def mirror(m: M.Mirror, f: dict = fl, inputs: tuple = (p, t0, rl0, rv0)) -> list | None:
+                a, b, c, d = inputs
                 return m.saturation_p(f, m.c(a), m.c(b), m.c(c), m.c(d))
 
             for j in range(3):
@@ -614,7 +623,7 @@ def rows_flash(fls: dict, sats: dict) -> list[Row]:
             outs = [(rho, abs(rho) + noise), (mp.mpf(ph), mp.mpf(ph))]
             outs += list(zip(st, sc, strict=True))
 
-            def mirror(m, f=fl, a=p, b=t):
+            def mirror(m: M.Mirror, f: dict = fl, a: mp.mpf = p, b: mp.mpf = t) -> list | None:
                 return m.flash(f, m.c(a), m.c(b))
 
             for j, (o, scale) in enumerate(outs):
@@ -715,32 +724,42 @@ def header(tname: str, date: str, stats: dict, n: int) -> list[str]:
         ),
         (
             f"# type: {tname}; eps = {eps}; {n} data rows; arguments a1..a7 in the order of the fixture key "
-            "(spec files); codes: set and fluid codes of tests/fixtures/cases.tsv; phase 0 liquid, 1 vapor, 2 stable; "
+            "(spec files); codes: set and fluid codes of tests/fixtures/cases.tsv; phase 0 "
+            "liquid, 1 vapor, 2 stable; "
             "out = the output code of the spec"
         ),
         (
-            "# inputs are float32-exact (the same in both files); route O: mpmath at 60 digits of the method "
-            "formulas (tools/oracle/formulas.py); route S: mpmath.diff of the value-only Helmholtz functions at "
+            "# inputs are float32-exact (the same in both files); route O: mpmath at 60 "
+            "digits of the method "
+            "formulas (tools/oracle/formulas.py); route S: mpmath.diff of the value-only "
+            "Helmholtz functions at "
             "110 digits (and the defining equations of the solvers) agrees within 1e-30 * scale"
         ),
         (
-            "# bound: |y - o| <= k * eps * scale; scale = |o| plus the magnitude of the terms of the formula "
-            "(sums), or plus the propagated evaluation noise (solvers); a row with scale 0 must give exactly o"
+            "# bound: |y - o| <= k * eps * scale; scale = |o| plus the magnitude of the "
+            "terms of the formula "
+            "(sums), or plus the propagated evaluation noise (solvers); a row with scale 0 "
+            "must give exactly o"
         ),
         (
-            "# k: per function and output code, the smallest power of two at least 4 times the largest error of "
-            "the float mirror of the stated method (tools/oracle/mirror.py) in this type, at least 16"
+            "# k: per function and output code, the smallest power of two at least 4 times "
+            "the largest error of "
+            "the float mirror of the stated method (tools/oracle/mirror.py) in this type, at "
+            "least 16"
         ),
         (
-            "# route X: numpy float64 textbook forms and scipy brentq/fsolve (tools/oracle/routex.py) where "
+            "# route X: numpy float64 textbook forms and scipy brentq/fsolve "
+            "(tools/oracle/routex.py) where "
             "within 1e-9 * scale of o; check |y - x| <= k * eps * scale + |x - o|"
         ),
         (
-            "# route P: mono up/down over the rows of one group in file order: no step against the direction "
+            "# route P: mono up/down over the rows of one group in file order: no step "
+            "against the direction "
             "larger than 2 * k * eps * scale"
         ),
         (
-            "# error: NoValue or InvalidInput:<argument name>; rows where the f32 mirror gives no value, or where "
+            "# error: NoValue or InvalidInput:<argument name>; rows where the f32 mirror "
+            "gives no value, or where "
             f"k * eps * scale > {USELESS} |o|, are not written (counts: dropped {stats.get('dropped ' + tname, 0)}, "
             f"useless {stats.get('useless ' + tname, 0)}; scale below {TINY[tname]} (underflow), "
             f"tiny {stats.get('tiny ' + tname, 0)})"
@@ -754,9 +773,18 @@ def cases_lines(date: str, fls: dict) -> list[str]:
     """tests/fixtures/cases.tsv: every made-up set and the two fluids."""
     out = [
         f"# generator: tools/oracle/gen_fixtures.py {VERSION}; date {date}; the made-up coefficient sets",
-        "# values are float32-exact; a term is a comma-separated group of fields; terms are separated by ';'",
-        "# ideal: a1,a2,c | power n,t | planck v,theta; power: n,d,t,l,gamma; gauss: n,d,t,eta,beta,gamma,epsilon;",
-        "# nonanalytic: n,a,b,beta,big_a,big_b,big_c,big_d; ancillary: n,t; fluid: the scalar fields and the set codes",
+        (
+            "# values are float32-exact; a term is a comma-separated group of fields; terms are "
+            "separated by ';'"
+        ),
+        (
+            "# ideal: a1,a2,c | power n,t | planck v,theta; power: n,d,t,l,gamma; gauss: "
+            "n,d,t,eta,beta,gamma,epsilon;"
+        ),
+        (
+            "# nonanalytic: n,a,b,beta,big_a,big_b,big_c,big_d; ancillary: n,t; fluid: the "
+            "scalar fields and the set codes"
+        ),
         "# test inputs only: no set belongs to a real fluid",
         "kind\tcode\tfield\tvalues",
     ]
