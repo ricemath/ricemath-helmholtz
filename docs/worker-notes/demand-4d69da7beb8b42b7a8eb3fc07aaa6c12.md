@@ -15,3 +15,4 @@ The writable cache resolved staticcheck and golangci-lint (0 issues). Go race-te
 /tmp is a full 11 GB tmpfs, while the checkout filesystem has 11 TB available. Rerunning the exact gate with TMPDIR and XDG_CACHE_HOME under target/; no files are removed and gate settings remain unchanged.
 The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
 The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
+The full gate continues with writable cache and temporary directories on the checkout filesystem; awaiting completion.
