@@ -288,34 +288,24 @@ field = delta; reason = must be finite and greater than 0
 
 ## cgo package
 
-The optional package imports as
-`github.com/ricemath/ricemath-helmholtz-rust/go/cgo` (package `helmholtzcgo`).
-Build the Rust static library from the checkout root before building Go:
+Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`.
+Build the static library first: `cargo build --release -p ricemath-helmholtz-capi`.
+Then run `cd go && CGO_ENABLED=1 go test -race ./cgo` with a C compiler available.
+The 16 numerical wrappers return Rust results through the C library using existing `helmholtz` types.
+Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail.
+Errors support the same `errors.Is` categories and `errors.As` types and input names.
+Each C array allows at most 64 terms. The package comment lists the pure-Go-only functions.
+With `CGO_ENABLED=0`, only the documentation file builds; no wrappers are exposed.
 
-```sh
-cargo build --release -p ricemath-helmholtz-capi
-cd go && CGO_ENABLED=1 go test -race ./cgo
-```
-
-It returns Rust results through the C library for 16 numerical functions,
-using the existing `helmholtz` input and output types. Unsuffixed wrappers use
-`float64`; wrappers ending in `F32` use `float32`. See the package comment for
-functions available only in pure Go. Each call owns its error detail; errors
-support the same `errors.Is` categories and `errors.As` types and input names.
-C arrays allow at most 64 terms each. With `CGO_ENABLED=0`, the package builds
-its documentation file only and exposes no wrappers.
-
-One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, on CPU model
-Intel(R) Xeon(R) CPU @ 2.80GHz, measured:
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
-| FlashPtGo | 79652 |
-| FlashPtCgo | 73500 |
-| AncillaryPressureGo | 3137 |
-| AncillaryPressureCgo | 22590 |
+| FlashPtGo | 44579 |
+| FlashPtCgo | 63370 |
+| AncillaryPressureGo | 2965 |
+| AncillaryPressureCgo | 22581 |
 
-These single-iteration measurements include call and marshaling overhead and
-are not steady-state performance claims. Choose pure Go by default for all 37
-functions and builds without a C toolchain. Choose cgo when Rust result bits
-are required and a matching host static library and C compiler are available.
+Single-iteration measurements include call and marshaling overhead; they do not establish steady-state performance.
+Choose pure Go by default for all 37 functions and builds without a C toolchain.
+Choose cgo when Rust result bits are required and a matching host static library and C compiler are available.
