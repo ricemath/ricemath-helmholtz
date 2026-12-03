@@ -24,13 +24,13 @@ def alpha0(ideal: dict, dl: float, tau: float) -> list:
     a = math.log(dl) + _f(ideal["a1"]) + _f(ideal["a2"]) * tau + _f(ideal["c"]) * math.log(tau)
     a_t = _f(ideal["a2"]) + _f(ideal["c"]) / tau
     a_tt = -_f(ideal["c"]) / tau**2
-    for n, t in ideal["power"]:
-        n, t = _f(n), _f(t)
+    for n_raw, t_raw in ideal["power"]:
+        n, t = _f(n_raw), _f(t_raw)
         a += n * tau**t
         a_t += n * t * tau ** (t - 1)
         a_tt += n * t * (t - 1) * tau ** (t - 2)
-    for v, th in ideal["planck"]:
-        v, th = _f(v), _f(th)
+    for v_raw, th_raw in ideal["planck"]:
+        v, th = _f(v_raw), _f(th_raw)
         x = th * tau
         with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
             e = np.exp(np.float64(x))
@@ -43,12 +43,12 @@ def alpha0(ideal: dict, dl: float, tau: float) -> list:
 def _term(kind: str, term: tuple, dl: float, tau: float) -> list:
     """Return the textbook derivative forms of one term (they divide by delta)."""
     if kind == "power":
-        n, d, t, l, g = term
+        n, d, t, lam, g = term
         n, t, g = _f(n), _f(t), _f(g)
-        lg = l * g * dl**l if l else 0.0
-        f = n * dl**d * tau**t * (math.exp(-g * dl**l) if l else 1.0)
+        lg = lam * g * dl**lam if lam else 0.0
+        f = n * dl**d * tau**t * (math.exp(-g * dl**lam) if lam else 1.0)
         fd = f * (d - lg) / dl
-        fdd = f * ((d - lg) * (d - 1 - lg) - l * lg) / dl**2
+        fdd = f * ((d - lg) * (d - 1 - lg) - lam * lg) / dl**2
         ft = t / tau
         return [f, fd, f * ft, fdd, fd * ft, f * t * (t - 1) / tau**2]
     if kind == "gauss":

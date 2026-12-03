@@ -13,6 +13,7 @@ rounded to float32 by `f32` before use, so the same input is exact in both fixtu
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 import mpmath as mp
 import numpy as np
@@ -132,7 +133,7 @@ def ideal_set(code: int) -> dict:
 
 def power_set(code: int) -> list:
     """Return the power set `code` (n, d, t, l, gamma)."""
-    return [(f32(n), d, f32(t), l, f32(g)) for n, d, t, l, g in POWER[code]]
+    return [(f32(n), d, f32(t), lam, f32(g)) for n, d, t, lam, g in POWER[code]]
 
 
 def gauss_set(code: int) -> list:
@@ -155,7 +156,7 @@ def ancillary_set(code: int) -> list:
 
 
 def fluid(code: int, crit: dict | None = None) -> dict:
-    """Return the fluid `code`: the float32-exact values, the sets, and the critical point if given."""
+    """Return the fluid `code`: float32-exact values, the sets, and the critical point if given."""
     s = FLUID[code]
     out = {k: f32(s[k]) for k in ("t_red", "rho_red", "r", "molar_mass", "rho_max")}
     out["ideal"] = ideal_set(s["ideal"])
@@ -205,19 +206,19 @@ def alpha0_o(ideal: dict, dl: mp.mpf, tau: mp.mpf) -> tuple[list, list]:
 
 def power_term_o(term: tuple, dl: mp.mpf, tau: mp.mpf) -> list:
     """One power term (closed-form derivatives in the expanded form valid at delta = 0)."""
-    n, d, t, l, g = term
-    if l == 0:
+    n, d, t, lam, g = term
+    if lam == 0:
         gg, h, e = mp.mpf(0), mp.mpf(0), mp.mpf(1)
     else:
-        dll = g * dl**l
-        gg, h, e = l * dll, l * g * mp.power(dl, l - 1), mp.exp(-dll)
+        dll = g * dl**lam
+        gg, h, e = lam * dll, lam * g * mp.power(dl, lam - 1), mp.exp(-dll)
     c = n * mp.power(tau, t) * e
     dd = mp.power(dl, d)
     dd1 = mp.power(dl, d - 1)
     a = c * dd
     a_d = c * (d * dd1 - dd * h)
     a_dd = c * (
-        (d * (d - 1) * mp.power(dl, d - 2) if d >= 2 else 0) + dd1 * h * (gg - 2 * d + 1 - l)
+        (d * (d - 1) * mp.power(dl, d - 2) if d >= 2 else 0) + dd1 * h * (gg - 2 * d + 1 - lam)
     )
     return [a, a_d, t * a / tau, a_dd, t * a_d / tau, t * (t - 1) * a / tau**2]
 
@@ -326,8 +327,8 @@ def alpha0_value(ideal: dict, dl: mp.mpf, tau: mp.mpf) -> mp.mpf:
 def term_value(kind: str, term: tuple, dl: mp.mpf, tau: mp.mpf) -> mp.mpf:
     """One term, value only, straight from its definition."""
     if kind == "power":
-        n, d, t, l, g = term
-        e = mp.exp(-g * dl**l) if l else 1
+        n, d, t, lam, g = term
+        e = mp.exp(-g * dl**lam) if lam else 1
         return n * dl**d * mp.power(tau, t) * e
     if kind == "gauss":
         n, d, t, eta, beta, gamma, eps = term
@@ -499,7 +500,7 @@ def mech_roots(fl: dict, p: mp.mpf, t: mp.mpf) -> list:
     grid = [g for g in grid if 0 < g <= rmax]
     vals = [(g, *_scan_p(fl, t, g)) for g in grid]
     roots = []
-    for (g0, p0, s0), (g1, p1, s1) in zip(vals, vals[1:], strict=False):
+    for (g0, p0, s0), (g1, p1, s1) in pairwise(vals):
         if (p0 - float(p)) * (p1 - float(p)) <= 0 and s0 > 0 and s1 > 0 and p0 != p1:
             with mp.workdps(DPS_O):
                 r = mp.findroot(
@@ -525,7 +526,7 @@ def gibbs_res(fl: dict, t: mp.mpf, rho: mp.mpf) -> mp.mpf:
 
 
 def density_o(fl: dict, p: mp.mpf, t: mp.mpf, phase: int) -> tuple | str:
-    """Return the root of the phase (0 liquid, 1 vapor, 2 stable) and its noise scale, or NoValue."""
+    """Return the root of the phase (0 liquid, 1 vapor, 2 stable) and its noise scale or NoValue."""
     roots = mech_roots(fl, p, t)
     if not roots:
         return "NoValue"
@@ -582,7 +583,7 @@ def saturation_o(fl: dict, t: mp.mpf, start: tuple | None = None) -> tuple:
 
 
 def _saturation_start(fl: dict, t: mp.mpf) -> tuple:
-    """A start for the oracle from a float64 scan: the two roots of equal Gibbs energy."""
+    """Return a start for the oracle from a float64 scan: the two roots of equal Gibbs energy."""
     rmax = float(fl["rho_max"])
     grid = [rmax * k / 6000 for k in range(1, 6001)]
     vals = [(g, *_scan_p(fl, t, g)) for g in grid]
@@ -592,7 +593,7 @@ def _saturation_start(fl: dict, t: mp.mpf) -> tuple:
 
     def roots_at(pg: float) -> list:
         out = []
-        for (g0, p0, s0), (g1, p1, s1) in zip(vals, vals[1:], strict=False):
+        for (g0, p0, s0), (g1, p1, s1) in pairwise(vals):
             if (p0 - pg) * (p1 - pg) <= 0 and s0 > 0 and s1 > 0 and p0 != p1:
                 out.append(g0 + (g1 - g0) * (pg - p0) / (p1 - p0))
         return out
@@ -710,7 +711,7 @@ def virial_s(fl: dict, t: mp.mpf) -> tuple:
 
 
 def boyle_o(fl: dict, t_lo: mp.mpf, t_hi: mp.mpf) -> tuple | str:
-    """Return the Boyle temperature in [t_lo, t_hi] and its noise scale, or NoValue (no sign change)."""
+    """Return the Boyle temperature in [t_lo, t_hi] and its noise scale, or NoValue."""
     b_lo, b_hi = virial_o(fl, t_lo)[0][0], virial_o(fl, t_hi)[0][0]
     if b_lo * b_hi > 0:
         return "NoValue"
