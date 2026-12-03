@@ -1,0 +1,66 @@
+/** Flat record or term list, in the documented Wasm slot order. */
+export type Slots = ReadonlyArray<number> | Float64Array | Float32Array;
+export type Derivs = Readonly<{ a: number; a_d: number; a_t: number; a_dd: number; a_dt: number; a_tt: number }>;
+export type State = Readonly<{ p: number; z: number; u: number; h: number; s: number; a: number; g: number; cv: number; cp: number; w: number; dp_drho: number; dp_dt: number; ln_phi: number }>;
+export type Saturation = Readonly<{ p: number; rho_l: number; rho_v: number; iterations: number }>;
+export type SaturationP = Readonly<{ t: number; rho_l: number; rho_v: number; iterations: number }>;
+export type PtFlash = Readonly<{ phase: number; rho: number; state: State }>;
+export type StateDerived = Readonly<{ kappa_t: number; alpha_p: number; mu_jt: number; kappa_s: number; gamma: number; kappa_isentropic: number }>;
+export type Vaporization = Readonly<{ sat: Saturation; dh: number; ds: number; dp_dt: number }>;
+export type SaturationSlopes = Readonly<{ vap: Vaporization; drho_l_dt: number; drho_v_dt: number; dh_l_dt: number; dh_v_dt: number; c_sat_l: number; c_sat_v: number }>;
+export type QualityFlash = Readonly<{ t: number; p: number; rho_l: number; rho_v: number; rho: number; u: number; h: number; s: number }>;
+/** quality is NaN for a single phase, matching the ABI. */
+export type PxFlash = Readonly<{ t: number; rho: number; quality: number }>;
+export type DensityFlash = Readonly<{ tag: 0; state: State }> | Readonly<{ tag: 1; quality: number; flash: QualityFlash }>;
+export type SpinodalDensities = Readonly<{ low: number; high: number }>;
+export declare const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
+export declare class HelmholtzError extends Error {
+  status: number;
+  code: string;
+  input: string;
+  reason: string;
+  constructor(status: number, code: string, input: string, reason: string);
+}
+/** Both precisions accept f64 slots; f32 rounds within the module. */
+export interface Functions {
+  call(name: string, args: ArrayLike<number>): ReadonlyArray<number>;
+  alpha0(ideal: Slots, delta: number, tau: number): Derivs;
+  alphar(res: Slots, delta: number, tau: number): Derivs;
+  powerTerms(delta: number, tau: number, terms: Slots): Derivs;
+  gaussTerms(delta: number, tau: number, terms: Slots): Derivs;
+  nonanalyticTerms(delta: number, tau: number, terms: Slots): Derivs;
+  ancillaryPressure(t_crit: number, p_crit: number, t: number, terms: Slots): number;
+  ancillaryLiquidDensity(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  ancillaryVaporDensity(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  state(fluid: Slots, t: number, rho: number): State;
+  densityPt(fluid: Slots, p: number, t: number, phase: number): number;
+  flashPt(fluid: Slots, p: number, t: number): PtFlash;
+  saturationT(fluid: Slots, t: number, rho_l0: number, vapor_start: number): Saturation;
+  saturationP(fluid: Slots, p: number, t0: number, rho_l0: number, vapor_start: number): SaturationP;
+  virialB(fluid: Slots, t: number): number;
+  virialC(fluid: Slots, t: number): number;
+  boyleTemperature(fluid: Slots, t_lo: number, t_hi: number): number;
+  surfaceTension(t_crit: number, t: number, terms: Slots): number;
+  surfaceTensionDt(t_crit: number, t: number, terms: Slots): number;
+  ancillaryPressureDt(t_crit: number, p_crit: number, t: number, terms: Slots): number;
+  ancillaryLiquidDensityDt(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  ancillaryVaporDensityDt(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  sinhCoshTerms(tau: number, sinh: Slots, cosh: Slots): Derivs;
+  doubleExpTerms(delta: number, tau: number, terms: Slots): Derivs;
+  spinodalDensities(fluid: Slots, t: number): SpinodalDensities;
+  ancillaryTemperature(t_crit: number, p_crit: number, t_min: number, p: number, terms: Slots): number;
+  saturationPFromAncillary(fluid: Slots, t_min: number, p: number, pressure: Slots, liquid: Slots, vapor: Slots): SaturationP;
+  stateDerived(fluid: Slots, t: number, rho: number): StateDerived;
+  vaporization(fluid: Slots, t: number, rho_l0: number, rho_v0: number): Vaporization;
+  saturationSlopes(fluid: Slots, t: number, liquid0: number, vapor0: number): SaturationSlopes;
+  flashPh(fluid: Slots, p: number, h: number, t_lo: number, t_hi: number): PxFlash;
+  flashPs(fluid: Slots, p: number, s: number, t_lo: number, t_hi: number): PxFlash;
+  flashTq(fluid: Slots, t: number, quality: number, rho_l0: number, vapor_start: number): QualityFlash;
+  flashPq(fluid: Slots, p: number, quality: number, t0: number, rho_l0: number, vapor_start: number): QualityFlash;
+  flashTrho(fluid: Slots, t: number, rho: number, rho_l0: number, vapor_start: number): DensityFlash;
+  virialBDt(fluid: Slots, t: number): number;
+  jouleThomsonZeroDensity(fluid: Slots, t: number): number;
+  jouleThomsonInversionZeroDensity(fluid: Slots, t_lo: number, t_hi: number): number;
+}
+export type Loaded = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: ReadonlyArray<string>; f64: Readonly<Functions>; f32: Readonly<Functions> }>;
+export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;

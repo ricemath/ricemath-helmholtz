@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: module and 37 numbered functions | Implemented in `wasm/`; native tests compare f64 and f32 results with direct core calls. |
-| 2: JavaScript wrapper | Reserved for the next part. |
+| 2: JavaScript wrapper | done: ES module, named members and hand-written declarations in `wasm/js/`. |
 | 3: gate, type checks and fixture replay | Reserved for a later part. |
 | 4: wrapper documentation and example | Reserved for a later part. |
 
@@ -159,3 +159,56 @@ Scalar results below are one f64 slot; named result records expand as above.
 | 34 | virial_b_dt | Fluid, t | B derivative |
 | 35 | joule_thomson_zero_density | Fluid, t | Joule–Thomson coefficient |
 | 36 | joule_thomson_inversion_zero_density | Fluid, t_lo, t_hi | temperature |
+
+## JavaScript wrapper
+
+`wasm/js/helmholtz.js` exports `STATUS`, `HelmholtzError` and `load(source)`.
+The private package `@ricemath/helmholtz` supports Node 22 and browsers without
+dependencies. The caller supplies an `ArrayBuffer`, typed array (its byte offset
+and length are respected), or compiled `WebAssembly.Module`. Loading does no I/O
+and supplies no imports. The returned object has exactly `version`, `exports`,
+`functionNames`, `f64` and `f32`. `exports` provides the raw Wasm exports.
+Function numbers are discovered from the module's names, never hard-coded.
+
+Each precision has `call(name, args)` for a flat ABI list; it returns a frozen
+copy of the result slots. An unknown name throws status 100 without calling an
+export. Named members take positional arguments in the function table's order.
+Pass each record and term list as one flat array, `Float64Array` or `Float32Array`,
+using the record layouts above. Empty term lists are `[]`. Named members insert
+the counts for the `sinh` list and the pressure/liquid ancillary lists; embedded
+counts inside Ideal, Residual and Fluid remain part of those records.
+
+The member table is the function table above with snake_case converted to
+camelCase: for example `power_terms` becomes `powerTerms`, `density_pt` becomes
+`densityPt`, and `saturation_p_from_ancillary` becomes `saturationPFromAncillary`.
+`alpha0`, `alphar`, `state` and `vaporization` keep their names. All 37 functions
+have members in both precisions; `helmholtz.d.ts` lists every signature in
+`Functions` and exports the result types without adding runtime exports.
+
+Named members return a number for a scalar and frozen objects for structs, with
+the Rust field names. Nested `state`, `sat`, `vap` and `flash` objects are also
+frozen. `spinodalDensities` returns `{ low, high }`; `flashTrho` returns
+`{ tag: 0, state }` or `{ tag: 1, quality, flash }`. Phase codes and NaN quality
+follow the ABI above. Memory views are rebuilt after export calls and result
+objects survive later calls and memory growth. Calls on one instance must be
+sequential, including raw export calls.
+
+`HelmholtzError extends Error` exposes `status` (the complete encoded C status),
+`code` (the status name, such as `invalid_input`), `input` (the detail field),
+and `reason` (the detail explanation). `STATUS` is frozen and contains the C
+kinds `OK`, `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC`,
+`UNKNOWN_ERROR`, plus `BAD_CALL: 100`. Compare `status & 255` for the C kind.
+
+```js
+import { load, HelmholtzError } from './wasm/js/helmholtz.js';
+// Obtain bytes in the caller, e.g. readFile in Node or fetch in a browser.
+const m = await load(bytes);
+const d = m.f64.powerTerms(0.5, 1.2, []);
+const sigma = m.f32.surfaceTension(1, 0.5, []);
+console.log(d.a, sigma); // 0 0 (empty sums from the core)
+try { m.f64.powerTerms(-1, 1, []); }
+catch (error) {
+  if (!(error instanceof HelmholtzError)) throw error;
+  console.log(error.status, error.code, error.input); // 257 invalid_input delta
+}
+```
