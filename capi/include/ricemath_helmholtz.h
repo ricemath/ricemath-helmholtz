@@ -64,6 +64,18 @@ typedef struct rm_helmholtz_saturation_p_values { double t; double rho_l; double
 typedef struct rm_helmholtz_saturation_p_values_f32 { float t; float rho_l; float rho_v; uint32_t iterations; } rm_helmholtz_saturation_p_values_f32;
 typedef struct rm_helmholtz_flash_values { int32_t phase; double rho; rm_helmholtz_state_values state; } rm_helmholtz_flash_values;
 typedef struct rm_helmholtz_flash_values_f32 { int32_t phase; float rho; rm_helmholtz_state_values_f32 state; } rm_helmholtz_flash_values_f32;
+typedef struct rm_helmholtz_state_derived { double kappa_t; double alpha_p; double mu_jt; double kappa_s; double gamma; double kappa_isentropic; } rm_helmholtz_state_derived;
+typedef struct rm_helmholtz_state_derived_f32 { float kappa_t; float alpha_p; float mu_jt; float kappa_s; float gamma; float kappa_isentropic; } rm_helmholtz_state_derived_f32;
+typedef struct rm_helmholtz_vaporization { rm_helmholtz_saturation_values sat; double dh; double ds; double dp_dt; } rm_helmholtz_vaporization;
+typedef struct rm_helmholtz_vaporization_f32 { rm_helmholtz_saturation_values_f32 sat; float dh; float ds; float dp_dt; } rm_helmholtz_vaporization_f32;
+typedef struct rm_helmholtz_saturation_slopes { rm_helmholtz_vaporization vap; double drho_l_dt; double drho_v_dt; double dh_l_dt; double dh_v_dt; double c_sat_l; double c_sat_v; } rm_helmholtz_saturation_slopes;
+typedef struct rm_helmholtz_saturation_slopes_f32 { rm_helmholtz_vaporization_f32 vap; float drho_l_dt; float drho_v_dt; float dh_l_dt; float dh_v_dt; float c_sat_l; float c_sat_v; } rm_helmholtz_saturation_slopes_f32;
+typedef struct rm_helmholtz_px_flash { double t; double rho; double quality; } rm_helmholtz_px_flash;
+typedef struct rm_helmholtz_px_flash_f32 { float t; float rho; float quality; } rm_helmholtz_px_flash_f32;
+typedef struct rm_helmholtz_quality_flash { double t; double p; double rho_l; double rho_v; double rho; double u; double h; double s; } rm_helmholtz_quality_flash;
+typedef struct rm_helmholtz_quality_flash_f32 { float t; float p; float rho_l; float rho_v; float rho; float u; float h; float s; } rm_helmholtz_quality_flash_f32;
+typedef struct rm_helmholtz_density_flash { int32_t phase; double quality; rm_helmholtz_state_values state; rm_helmholtz_quality_flash flash; } rm_helmholtz_density_flash;
+typedef struct rm_helmholtz_density_flash_f32 { int32_t phase; float quality; rm_helmholtz_state_values_f32 state; rm_helmholtz_quality_flash_f32 flash; } rm_helmholtz_density_flash_f32;
 typedef struct rm_helmholtz_double_exp_term { double n; uint32_t d; double t; uint32_t ld; double gd; uint32_t lt; double gt; } rm_helmholtz_double_exp_term;
 typedef struct rm_helmholtz_double_exp_term_f32 { float n; uint32_t d; float t; uint32_t ld; float gd; uint32_t lt; float gt; } rm_helmholtz_double_exp_term_f32;
 typedef struct rm_helmholtz_spinodal { double rho_v; double rho_l; } rm_helmholtz_spinodal;
@@ -131,6 +143,29 @@ int32_t rm_helmholtz_sinh_cosh_terms_f32(const rm_helmholtz_planck_einstein_f32 
 int32_t rm_helmholtz_double_exp_terms_f32(const rm_helmholtz_double_exp_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_spinodal_densities_f32(const rm_helmholtz_fluid_f32 * fluid, float t, rm_helmholtz_spinodal_f32 * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_saturation_p_from_ancillary_f32(const rm_helmholtz_fluid_f32 * fluid, const rm_helmholtz_ancillary_term_f32 * pressure, size_t pressure_len, const rm_helmholtz_ancillary_term_f32 * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term_f32 * vapor, size_t vapor_len, float t_min, float p, rm_helmholtz_saturation_p_values_f32 * out, rm_helmholtz_error_detail * detail);
+/* Evaluates: fluid_export. */
+int32_t rm_helmholtz_state_derived(const rm_helmholtz_fluid * fluid, double t, double rho, rm_helmholtz_state_derived * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_vaporization(const rm_helmholtz_fluid * fluid, double t, double rho_l0, double rho_v0, rm_helmholtz_vaporization * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_saturation_slopes(const rm_helmholtz_fluid * fluid, double t, double liquid0, double vapor0, rm_helmholtz_saturation_slopes * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_ph(const rm_helmholtz_fluid * fluid, double p, double h, double t_lo, double t_hi, rm_helmholtz_px_flash * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_ps(const rm_helmholtz_fluid * fluid, double p, double s, double t_lo, double t_hi, rm_helmholtz_px_flash * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_tq(const rm_helmholtz_fluid * fluid, double t, double quality, double rho_l0, double vapor_start, rm_helmholtz_quality_flash * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_pq(const rm_helmholtz_fluid * fluid, double p, double quality, double t0, double rho_l0, double vapor_start, rm_helmholtz_quality_flash * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_trho(const rm_helmholtz_fluid * fluid, double t, double rho, double rho_l0, double vapor_start, rm_helmholtz_density_flash * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_virial_b_dt(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_joule_thomson_zero_density(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_joule_thomson_inversion_zero_density(const rm_helmholtz_fluid * fluid, double t_lo, double t_hi, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_state_derived_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho, rm_helmholtz_state_derived_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_vaporization_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho_l0, float rho_v0, rm_helmholtz_vaporization_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_saturation_slopes_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float liquid0, float vapor0, rm_helmholtz_saturation_slopes_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_ph_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float h, float t_lo, float t_hi, rm_helmholtz_px_flash_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_ps_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float s, float t_lo, float t_hi, rm_helmholtz_px_flash_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_tq_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float quality, float rho_l0, float vapor_start, rm_helmholtz_quality_flash_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_pq_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float quality, float t0, float rho_l0, float vapor_start, rm_helmholtz_quality_flash_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_flash_trho_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho, float rho_l0, float vapor_start, rm_helmholtz_density_flash_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_virial_b_dt_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_joule_thomson_zero_density_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_joule_thomson_inversion_zero_density_f32(const rm_helmholtz_fluid_f32 * fluid, float t_lo, float t_hi, float * out, rm_helmholtz_error_detail * detail);
 #ifdef __cplusplus
 }
 #endif

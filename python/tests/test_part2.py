@@ -10,11 +10,23 @@ import ricemath_helmholtz as helm
 from test_part1 import arguments, decode
 
 NAMES = {
-    8: "state", 10: "flash_pt", 11: "saturation_t", 13: "virial_b", 14: "virial_c",
-    15: "boyle_temperature", 26: "state_derived", 27: "vaporization",
-    28: "saturation_slopes", 29: "flash_ph", 30: "flash_ps", 31: "flash_tq",
-    32: "flash_pq", 33: "flash_trho", 34: "virial_b_dt",
-    35: "joule_thomson_zero_density", 36: "joule_thomson_inversion_zero_density",
+    8: "state",
+    10: "flash_pt",
+    11: "saturation_t",
+    13: "virial_b",
+    14: "virial_c",
+    15: "boyle_temperature",
+    26: "state_derived",
+    27: "vaporization",
+    28: "saturation_slopes",
+    29: "flash_ph",
+    30: "flash_ps",
+    31: "flash_tq",
+    32: "flash_pq",
+    33: "flash_trho",
+    34: "virial_b_dt",
+    35: "joule_thomson_zero_density",
+    36: "joule_thomson_inversion_zero_density",
 }
 
 
@@ -65,8 +77,7 @@ def test_core_bits(name: str, args: str, result: str) -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(
     ("name", "tail"),
-    [("state", [-1, 1]), ("saturation_t", [-1, 2, 1]),
-     ("flash_pt", [1, -1]), ("virial_b", [-1])],
+    [("state", [-1, 1]), ("saturation_t", [-1, 2, 1]), ("flash_pt", [1, -1]), ("virial_b", [-1])],
 )
 def test_errors(suffix: str, name: str, tail: list) -> None:
     """Given invalid temperature in each module, then preserve per-call C details."""
