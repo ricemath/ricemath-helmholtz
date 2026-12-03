@@ -20,3 +20,4 @@ First full gate reached Go staticcheck, then failed because its default cache is
 Malformed-stream checks finished: wrong END rejected in 4.143 seconds; missing function with corrected END rejected in 4.186 seconds. Waiting for the full gate rerun with writable tool caches.
 Gate rerun again passes native/no_std tests, lint, documentation, and fixture integrity; cross-target and Go checks remain. No implementation changes since the latest focused checks.
 - 2026-12-03T13:10:48Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-7a7e116e2b164afa8cb274875f7f1dcc.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
+Writable cache resolves the environment failure: staticcheck and golangci-lint pass with 0 issues. WebAssembly replay passes again; Go race tests, benchmarks, and cross-builds are the last gate steps.
