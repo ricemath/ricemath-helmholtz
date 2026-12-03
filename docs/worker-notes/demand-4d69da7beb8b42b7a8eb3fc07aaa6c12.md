@@ -7,3 +7,4 @@ Run focused binding tests, configured lint checks, and the repository gate.
 Added eleven missing C exports per precision and recursive immutable result conversion; the initial replay test exposed the old fixed public-name assertion, now adjusted for the expanded set.
 Python replay suite passed (220 tests); added C smoke calls, documented the new result layouts, and updated only fixed export/name assertions in existing tests. Running the complete gate next.
 Full gate started; reduced duplicate dispatch and initialization code to keep the change within the requested size while retaining explicit C layouts and tests.
+C lint caught typedef/function name collisions; renamed the new result structs with Values suffixes and regenerated the header. Wrapper selection now derives directly from fallible prototypes, removing duplicate name lists.

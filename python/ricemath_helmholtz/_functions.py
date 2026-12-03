@@ -57,41 +57,6 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         _native.argtypes, _native.restype = [ctype(kind) for _, kind in _args], ct.c_int32
 
 
-RESULTS = {
-    name: make_dataclass(
-        name,
-        [
-            (field, float if kind in (ct.c_double, ct.c_float) else int)
-            for field, kind in TYPES[name]._fields_
-        ],
-        frozen=True,
-    )
-    for name in (
-        *[
-            name
-            for name, kind in TYPES.items()
-            if issubclass(kind, ct.Structure)
-            and name
-            not in {
-                "error_detail",
-                "ideal",
-                "ideal_f32",
-                "residual",
-                "residual_f32",
-                "fluid",
-                "fluid_f32",
-            }
-        ],
-        "derivs",
-        "derivs_f32",
-        "saturation_p_values",
-        "saturation_p_values_f32",
-        "spinodal",
-        "spinodal_f32",
-    )
-}
-
-
 def build(kind: type, value: object) -> object:
     """Recursively build C data, retaining nested arrays through ctypes ownership."""
     if issubclass(kind, ct.Structure):
@@ -111,45 +76,6 @@ def build(kind: type, value: object) -> object:
     return value
 
 
-NAMES = [
-    "state",
-    "saturation_t",
-    "flash_pt",
-    "virial_b",
-    "virial_c",
-    "boyle_temperature",
-    "state_derived",
-    "vaporization",
-    "saturation_slopes",
-    "flash_ph",
-    "flash_ps",
-    "flash_tq",
-    "flash_pq",
-    "flash_trho",
-    "virial_b_dt",
-    "joule_thomson_zero_density",
-    "joule_thomson_inversion_zero_density",
-    "ancillary_pressure",
-    "ancillary_liquid_density",
-    "ancillary_vapor_density",
-    "surface_tension",
-    "surface_tension_dt",
-    "ancillary_pressure_dt",
-    "ancillary_liquid_density_dt",
-    "ancillary_vapor_density_dt",
-    "alpha0",
-    "sinh_cosh_terms",
-    "power_terms",
-    "gauss_terms",
-    "nonanalytic_terms",
-    "alphar",
-    "double_exp_terms",
-    "density_pt",
-    "spinodal_densities",
-    "saturation_p",
-    "ancillary_temperature",
-    "saturation_p_from_ancillary",
-]
 FUNCTIONS = [
     (
         name,
@@ -161,8 +87,29 @@ FUNCTIONS = [
         args,
     )
     for name, _, args in PROTOTYPES
-    if name.removesuffix("_f32") in NAMES
+    if args and args[-1][0] == "detail"
 ]
+
+
+RESULTS = {
+    kind.__name__: make_dataclass(
+        kind.__name__,
+        [
+            (
+                field,
+                object
+                if issubclass(member, ct.Structure)
+                else float
+                if member in (ct.c_float, ct.c_double)
+                else int,
+            )
+            for field, member in kind._fields_
+        ],
+        frozen=True,
+    )
+    for kind in {ctype(args[-2][1])._type_ for _, _, args in FUNCTIONS}
+    if issubclass(kind, ct.Structure)
+}
 
 
 def result_of(out: object) -> object:

@@ -434,32 +434,14 @@ c_struct!(RmHelmholtzPxFlash {
 });
 c_struct!(RmHelmholtzQualityFlash from QualityFlash { t: T, p: T, rho_l: T, rho_v: T, rho: T, u: T, h: T, s: T });
 c_struct!(RmHelmholtzDensityFlash { phase: i32, quality: T, state: RmHelmholtzState<T>, flash: RmHelmholtzQualityFlash<T> });
-fn vaporization_of<T: Float>(v: Vaporization<T>) -> RmHelmholtzVaporizationValues<T> {
-    RmHelmholtzVaporizationValues {
-        sat: v.sat.into(),
-        dh: v.dh,
-        ds: v.ds,
-        dp_dt: v.dp_dt,
-    }
+macro_rules! convert_value {
+    ($name:ident; $core:ident; $out:ident; $v:ident; $($field:ident: $value:expr),*) => {
+        fn $name<T: Float>($v: $core<T>) -> $out<T> { $out { $($field: $value,)* } }
+    };
 }
-fn slopes_of<T: Float>(v: SaturationSlopes<T>) -> RmHelmholtzSaturationSlopesValues<T> {
-    RmHelmholtzSaturationSlopesValues {
-        vap: vaporization_of(v.vap),
-        drho_l_dt: v.drho_l_dt,
-        drho_v_dt: v.drho_v_dt,
-        dh_l_dt: v.dh_l_dt,
-        dh_v_dt: v.dh_v_dt,
-        c_sat_l: v.c_sat_l,
-        c_sat_v: v.c_sat_v,
-    }
-}
-fn px_of<T: Float>(v: PxFlash<T>) -> RmHelmholtzPxFlash<T> {
-    RmHelmholtzPxFlash {
-        t: v.t,
-        rho: v.rho,
-        quality: v.quality.unwrap_or(T::from_f64(f64::NAN)),
-    }
-}
+convert_value!(vaporization_of; Vaporization; RmHelmholtzVaporizationValues; v; sat: v.sat.into(), dh: v.dh, ds: v.ds, dp_dt: v.dp_dt);
+convert_value!(slopes_of; SaturationSlopes; RmHelmholtzSaturationSlopesValues; v; vap: vaporization_of(v.vap), drho_l_dt: v.drho_l_dt, drho_v_dt: v.drho_v_dt, dh_l_dt: v.dh_l_dt, dh_v_dt: v.dh_v_dt, c_sat_l: v.c_sat_l, c_sat_v: v.c_sat_v);
+convert_value!(px_of; PxFlash; RmHelmholtzPxFlash; v; t: v.t, rho: v.rho, quality: v.quality.unwrap_or(T::from_f64(f64::NAN)));
 fn density_flash_of<T: Float>(v: DensityFlash<T>) -> Result<RmHelmholtzDensityFlash<T>, Fault> {
     macro_rules! zero {
         ($name:ident { $($field:ident),* }) => { $name { $($field: T::ZERO,)* } };
