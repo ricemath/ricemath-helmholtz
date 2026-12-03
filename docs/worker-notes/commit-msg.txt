@@ -1,8 +1,0 @@
-HELM-PERL-1: Perl dist perl/, lint configs and the Perl gate steps
-
-Add perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, Helmholtz.pm, t/00-dist.t),
-four Perl steps in tools/gate.sh before GATE GREEN, and AGENTS.md quality item 8.
-No public function changed; no signature or error of the 37 functions is touched.
-The new tests and gate steps were not run in this session (the commands needed approval).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
