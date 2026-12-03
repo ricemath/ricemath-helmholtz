@@ -51,8 +51,8 @@ fn check_python(body: &str) {
 #[test]
 fn generator_has_no_lint_baseline_or_diagnostics() {
     // Given the generator, when Ruff checks it, then no per-file exception is needed.
-    let baseline = std::fs::read_to_string(Path::new(ROOT).join("tools/lint/ruff-baseline.toml"))
-        .unwrap();
+    let baseline =
+        std::fs::read_to_string(Path::new(ROOT).join("tools/lint/ruff-baseline.toml")).unwrap();
     assert!(!baseline.contains("tools/oracle/gen_fixtures.py"));
     let output = Command::new("ruff")
         .args([
