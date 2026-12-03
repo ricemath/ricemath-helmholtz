@@ -630,6 +630,10 @@ mod mutants_1_tests {
             let sat = coexistence(&f, 0.1, lo, hi).unwrap();
             assert!((sat.t - reference.t).abs() < 1e-12);
         }
+        for factor in [0.99999, 1.00001] {
+            let edge = reference.t * factor;
+            assert!(coexistence(&f, 0.1, edge * 0.999999, edge * 1.000001).is_none());
+        }
         // Caller critical metadata can exceed the polynomial's physical critical point.
         let mut high_critical = f;
         high_critical.t_crit = 1000.0;
