@@ -166,8 +166,10 @@ building the C library. Empty residual terms describe this synthetic ideal gas;
 the empty ancillary sum demonstrates the critical-pressure endpoint only.
 
 ```perl
+package main;
 use strict;
 use warnings;
+use Carp                      qw(croak);
 use Math::RiceMath::Helmholtz qw(alpha0 state density_pt virial_b ancillary_pressure);
 
 # Synthetic ideal gas: these constants do not describe a real fluid.
@@ -195,12 +197,19 @@ printf "Ancillary pressure: %.3f Pa\n",             ancillary_pressure( [], 300,
 my $success = eval { state ( $fluid, -1, 1 ); 1; };
 if ( !$success ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::Helmholtz::Error::InvalidInput');
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::Helmholtz::Error::InvalidInput');
     printf "Caught InvalidInput: %s\n", $error->field;
 }
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
 
 ```text
+Reduced ideal energy: 0.000
+Pressure: 2494.200 Pa
+Vapor density: 1.000 mol/m^3
+Second virial coefficient: 0.000 m^3/mol
+Ancillary pressure: 1000000.000 Pa
+Caught InvalidInput: t
 ```

@@ -27,8 +27,8 @@ for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
 }
 
 # Given the example, when run, then every output line equals the marked document block.
-my ($expected)
-    = $doc =~ /<!--\ expected\ output\ of\ perl\/examples\/example\.pl\ -->\s*```text\n(.*?)```/xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)```/xms;
 ok( defined $expected, 'expected output block exists' );
 open my $pipe, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script
     or croak "cannot run example: $!";

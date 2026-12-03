@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Config     ();
+use Config     qw(%Config);
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Find ();
@@ -12,7 +12,7 @@ use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
 
-my $make = $Config::Config{make} || 'make';
+my $make = $Config{make} || 'make';
 my ($make_path) = grep { -f $_ && -x $_ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => 'make is not installed' if !$make_path;
