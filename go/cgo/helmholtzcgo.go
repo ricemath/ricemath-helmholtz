@@ -9,53 +9,32 @@ package helmholtzcgo
 // All buffers are private to this synchronous call. No pointer is retained.
 #define JOIN_(a,b) a##b
 #define JOIN(a,b) JOIN_(a,b)
-#define TYPE(n) JOIN(rm_helmholtz_##n, SUFFIX)
-#define FN(n) JOIN(rm_helmholtz_##n, SUFFIX)
+#define TYPE(n,s) JOIN(rm_helmholtz_##n, s)
 #define TAKE() (*data++)
-#define COPY_STATE(state_value, o) do { \
- (o)[0]=(state_value).p; (o)[1]=(state_value).z; (o)[2]=(state_value).u; (o)[3]=(state_value).h;(o)[4]=(state_value).s; (o)[5]=(state_value).a; (o)[6]=(state_value).g; (o)[7]=(state_value).cv;(o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho;(o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
+#define COPY_STATE(state_value, o) do { (o)[0]=(state_value).p; (o)[1]=(state_value).z; (o)[2]=(state_value).u; (o)[3]=(state_value).h;(o)[4]=(state_value).s; (o)[5]=(state_value).a; (o)[6]=(state_value).g; (o)[7]=(state_value).cv;(o)[8]=(state_value).cp; (o)[9]=(state_value).w; (o)[10]=(state_value).dp_drho;(o)[11]=(state_value).dp_dt; (o)[12]=(state_value).ln_phi; } while (0)
 // One marshaling implementation serves both header precisions.
-#define BRIDGE(NAME, REAL) \
-static int32_t NAME(int op, const double *data, const double *args, double *out, rm_helmholtz_error_detail *detail) { \
- TYPE(ideal_power) ip[64]; TYPE(planck_einstein) pe[64];TYPE(power_term) power[64]; TYPE(gauss_term) gauss[64];TYPE(nonanalytic_term) nonanalytic[64]; TYPE(ancillary_term) ancillary[64];TYPE(ideal) ideal = {0}; TYPE(residual) residual = {0}; TYPE(fluid) fluid = {0};TYPE(derivs) deriv = {0}; TYPE(state_values) state = {0};TYPE(saturation_values) sat = {0}; TYPE(saturation_p_values) satp = {0};TYPE(flash_values) flash = {0}; REAL value = 0; \
- int32_t status; size_t count = 0; \
+#define BRIDGE(NAME, REAL, S) static int32_t NAME(int op, const double *data, const double *args, double *out, rm_helmholtz_error_detail *detail) { \
+ TYPE(ideal_power,S) ip[64]; TYPE(planck_einstein,S) pe[64];TYPE(power_term,S) power[64]; TYPE(gauss_term,S) gauss[64];TYPE(nonanalytic_term,S) nonanalytic[64]; TYPE(ancillary_term,S) ancillary[64];TYPE(ideal,S) ideal = {0}; TYPE(residual,S) residual = {0}; TYPE(fluid,S) fluid = {0};TYPE(derivs,S) deriv = {0}; TYPE(state_values,S) state = {0};TYPE(saturation_values,S) sat = {0}; TYPE(saturation_p_values,S) satp = {0};TYPE(flash_values,S) flash = {0}; REAL value = 0; int32_t status; size_t count = 0; \
  if (op >= 5 && op <= 12) { fluid.t_red=TAKE(); fluid.rho_red=TAKE(); fluid.r=TAKE(); fluid.molar_mass=TAKE();fluid.t_crit=TAKE(); fluid.p_crit=TAKE(); fluid.rho_crit=TAKE(); fluid.rho_max=TAKE(); } \
  if (op == 0 || (op >= 5 && op <= 12)) { ideal.a1=TAKE(); ideal.a2=TAKE(); ideal.c=TAKE(); ideal.power_len=(size_t)TAKE(); ideal.planck_len=(size_t)TAKE(); for (size_t i=0; i<ideal.power_len && i<64; ++i) { ip[i].n=TAKE(); ip[i].t=TAKE(); }for (size_t i=0; i<ideal.planck_len && i<64; ++i) { pe[i].v=TAKE(); pe[i].theta=TAKE(); } ideal.power=ip; ideal.planck=pe; fluid.ideal=ideal; } \
  if (op >= 1 && op <= 12) { residual.power_len=(size_t)TAKE(); residual.gauss_len=(size_t)TAKE(); residual.nonanalytic_len=(size_t)TAKE(); for (size_t i=0; i<residual.power_len && i<64; ++i) { power[i].n=TAKE(); power[i].d=(uint32_t)TAKE(); power[i].t=TAKE(); power[i].l=(uint32_t)TAKE(); power[i].gamma=TAKE(); } for (size_t i=0; i<residual.gauss_len && i<64; ++i) { gauss[i].n=TAKE(); gauss[i].d=(uint32_t)TAKE(); gauss[i].t=TAKE(); gauss[i].eta=TAKE(); gauss[i].beta=TAKE(); gauss[i].gamma=TAKE(); gauss[i].epsilon=TAKE(); } for (size_t i=0; i<residual.nonanalytic_len && i<64; ++i) { nonanalytic[i].n=TAKE(); nonanalytic[i].a=TAKE(); nonanalytic[i].b=TAKE(); nonanalytic[i].beta=TAKE();nonanalytic[i].big_a=TAKE(); nonanalytic[i].big_b=TAKE(); nonanalytic[i].big_c=TAKE(); nonanalytic[i].big_d=TAKE(); } residual.power=power; residual.gauss=gauss; residual.nonanalytic=nonanalytic; fluid.residual=residual; } \
  if (op >= 13) { count=(size_t)TAKE(); for (size_t i=0; i<count && i<64; ++i) { ancillary[i].n=TAKE(); ancillary[i].t=TAKE(); } } \
  switch (op) { \
- case 0: status=FN(alpha0)(&ideal,args[0],args[1],&deriv,detail); break; \
- case 1: status=FN(alphar)(&residual,args[0],args[1],&deriv,detail); break; \
- case 2: status=FN(power_terms)(power,residual.power_len,args[0],args[1],&deriv,detail); break; \
- case 3: status=FN(gauss_terms)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break; \
- case 4: status=FN(nonanalytic_terms)(nonanalytic,residual.nonanalytic_len,args[0],args[1],&deriv,detail); break; \
- case 5: status=FN(state)(&fluid,args[0],args[1],&state,detail); break; \
- case 6: status=FN(density_pt)(&fluid,args[0],args[1],(int32_t)args[2],&value,detail); break; \
- case 7: status=FN(saturation_t)(&fluid,args[0],args[1],args[2],&sat,detail); break; \
- case 8: status=FN(saturation_p)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break; \
- case 9: status=FN(virial_b)(&fluid,args[0],&value,detail); break; \
- case 10: status=FN(virial_c)(&fluid,args[0],&value,detail); break; \
- case 11: status=FN(boyle_temperature)(&fluid,args[0],args[1],&value,detail); break; \
- case 12: status=FN(flash_pt)(&fluid,args[0],args[1],&flash,detail); break; \
- case 13: status=FN(ancillary_pressure)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
- case 14: status=FN(ancillary_liquid_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
- default: status=FN(ancillary_vapor_density)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
+ case 0: status=TYPE(alpha0,S)(&ideal,args[0],args[1],&deriv,detail); break; case 1: status=TYPE(alphar,S)(&residual,args[0],args[1],&deriv,detail); break; \
+ case 2: status=TYPE(power_terms,S)(power,residual.power_len,args[0],args[1],&deriv,detail); break; case 3: status=TYPE(gauss_terms,S)(gauss,residual.gauss_len,args[0],args[1],&deriv,detail); break; \
+ case 4: status=TYPE(nonanalytic_terms,S)(nonanalytic,residual.nonanalytic_len,args[0],args[1],&deriv,detail); break; case 5: status=TYPE(state,S)(&fluid,args[0],args[1],&state,detail); break; \
+ case 6: status=TYPE(density_pt,S)(&fluid,args[0],args[1],(int32_t)args[2],&value,detail); break; case 7: status=TYPE(saturation_t,S)(&fluid,args[0],args[1],args[2],&sat,detail); break; \
+ case 8: status=TYPE(saturation_p,S)(&fluid,args[0],args[1],args[2],args[3],&satp,detail); break; case 9: status=TYPE(virial_b,S)(&fluid,args[0],&value,detail); break; \
+ case 10: status=TYPE(virial_c,S)(&fluid,args[0],&value,detail); break; case 11: status=TYPE(boyle_temperature,S)(&fluid,args[0],args[1],&value,detail); break; \
+ case 12: status=TYPE(flash_pt,S)(&fluid,args[0],args[1],&flash,detail); break; case 13: status=TYPE(ancillary_pressure,S)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
+ case 14: status=TYPE(ancillary_liquid_density,S)(ancillary,count,args[0],args[1],args[2],&value,detail); break; default: status=TYPE(ancillary_vapor_density,S)(ancillary,count,args[0],args[1],args[2],&value,detail); break; \
  } \
  if (status != 0) return status; \
- if (op <= 4) { out[0]=deriv.a; out[1]=deriv.a_d; out[2]=deriv.a_t; out[3]=deriv.a_dd; out[4]=deriv.a_dt; out[5]=deriv.a_tt; } \
- else if (op == 5) { COPY_STATE(state,out); } \
- else if (op == 7) { out[0]=sat.p; out[1]=sat.rho_l; out[2]=sat.rho_v; out[3]=sat.iterations; } \
- else if (op == 8) { out[0]=satp.t; out[1]=satp.rho_l; out[2]=satp.rho_v; out[3]=satp.iterations; } \
- else if (op == 12) { out[0]=flash.phase; out[1]=flash.rho; COPY_STATE(flash.state,out+2); } \
- else out[0]=value; \
+ if (op <= 4) { out[0]=deriv.a; out[1]=deriv.a_d; out[2]=deriv.a_t; out[3]=deriv.a_dd; out[4]=deriv.a_dt; out[5]=deriv.a_tt; } else if (op == 5) { COPY_STATE(state,out); } else if (op == 7) { out[0]=sat.p; out[1]=sat.rho_l; out[2]=sat.rho_v; out[3]=sat.iterations; } else if (op == 8) { out[0]=satp.t; out[1]=satp.rho_l; out[2]=satp.rho_v; out[3]=satp.iterations; } else if (op == 12) { out[0]=flash.phase; out[1]=flash.rho; COPY_STATE(flash.state,out+2); } else out[0]=value; \
  return status; \
 }
-#define SUFFIX
-BRIDGE(bridge, double)
-#undef SUFFIX
-#define SUFFIX _f32
-BRIDGE(bridge_f32, float)
-#undef SUFFIX
+BRIDGE(bridge, double, )
+BRIDGE(bridge_f32, float, _f32)
 */
 import "C"
 
@@ -71,7 +50,8 @@ import (
 func pack(value any) []C.double { return packValue(nil, reflect.Indirect(reflect.ValueOf(value))) }
 
 func packValue(data []C.double, v reflect.Value) []C.double {
-	if v.Kind() == reflect.Struct {
+	switch {
+	case v.Kind() == reflect.Struct:
 		for i := 0; i < v.NumField(); i++ {
 			f := v.Field(i)
 			if f.Kind() == reflect.Slice {
@@ -86,11 +66,11 @@ func packValue(data []C.double, v reflect.Value) []C.double {
 				data = packElements(data, f)
 			}
 		}
-	} else if v.Kind() == reflect.Slice {
+	case v.Kind() == reflect.Slice:
 		data = packElements(append(data, C.double(v.Len())), v)
-	} else if v.Kind() == reflect.Uint32 {
+	case v.Kind() == reflect.Uint32:
 		data = append(data, C.double(v.Uint()))
-	} else {
+	default:
 		data = append(data, C.double(v.Float()))
 	}
 	return data

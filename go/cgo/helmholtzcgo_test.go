@@ -62,11 +62,7 @@ func field(kind string, code float64, name string) [][]float64 {
 
 func fixtureValue(typ reflect.Type, code float64) reflect.Value {
 	v := reflect.New(typ)
-	base := typ
-	if base.Kind() == reflect.Pointer || base.Kind() == reflect.Slice {
-		base = base.Elem()
-	}
-	kind := strings.Split(base.Name(), "[")[0]
+	kind := strings.Split(strings.TrimPrefix(strings.TrimLeft(typ.String(), "*[]"), "helmholtz."), "[")[0]
 	must(true, json.Unmarshal(must(json.Marshal(fixtureObject(kind, code))), v.Interface()))
 	return v.Elem()
 }
@@ -104,29 +100,29 @@ func fixtureObject(kind string, code float64) any {
 	return terms
 }
 
-func invoke(fn any, a []float64) (float64, error) {
+func arguments(fn any, a []float64) (reflect.Value, []reflect.Value) {
 	f := reflect.ValueOf(fn)
 	args := []reflect.Value{fixtureValue(f.Type().In(0), a[0])}
 	for i := 1; i < f.Type().NumIn(); i++ {
 		args = append(args, reflect.ValueOf(a[i]).Convert(f.Type().In(i)))
 	}
+	return f, args
+}
+
+func invoke(fn any, a []float64) (float64, error) {
+	f, args := arguments(fn, a)
 	result := f.Call(args)
-	var err error
-	if !result[1].IsNil() {
-		err = result[1].Interface().(error)
-	}
+	err, _ := result[1].Interface().(error)
 	v := result[0]
 	if v.Kind() == reflect.Struct {
 		idx := int(a[f.Type().NumIn()])
-		if v.Type().Name() == "PtFlash[float64]" || v.Type().Name() == "PtFlash[float32]" {
-			if idx < 2 {
-				v = v.FieldByName([]string{"Rho", "Phase"}[idx])
-			} else {
-				v = v.FieldByName("State").Field(idx - 2)
-			}
-		} else {
-			v = v.Field(idx)
+		if state := v.FieldByName("State"); state.IsValid() && idx >= 2 {
+			v, idx = state, idx-2
 		}
+		if v.Type().Field(0).Name == "Phase" && idx < 2 {
+			idx = 1 - idx
+		}
+		v = v.Field(idx)
 	}
 	return v.Convert(reflect.TypeFor[float64]()).Float(), err
 }
@@ -208,23 +204,15 @@ func benchmark(b *testing.B, name string, cgo bool) {
 			continue
 		}
 		a := must(fixture.Floats(strings.Join(r[1:5], ","), ","))
-		f := fixtureValue(reflect.TypeFor[h.Fluid[float64]](), 1).Interface().(h.Fluid[float64])
-		terms := []h.AncillaryTerm[float64](nil)
-		if name == "flash_pt" {
-			f = fixtureValue(reflect.TypeFor[h.Fluid[float64]](), a[0]).Interface().(h.Fluid[float64])
-		} else {
-			terms = fixtureValue(reflect.TypeFor[[]h.AncillaryTerm[float64]](), a[0]).Interface().([]h.AncillaryTerm[float64])
-		}
-		flash, pressure := h.FlashPt[float64], h.AncillaryPressure[float64]
+		index := 2
 		if cgo {
-			flash, pressure = FlashPt, AncillaryPressure
+			index = 0
 		}
+		f, args := arguments(functions[name][index], a)
 		b.ResetTimer()
 		for b.Loop() {
-			if name == "flash_pt" {
-				must(flash(&f, a[1], a[2]))
-			} else {
-				must(pressure(terms, a[1], a[2], a[3]))
+			if result := f.Call(args); !result[1].IsNil() {
+				b.Fatal(result[1].Interface())
 			}
 		}
 		return
