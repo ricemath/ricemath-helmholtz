@@ -23,3 +23,5 @@ Gate rerun again passes native/no_std tests, lint, documentation, and fixture in
 Writable cache resolves the environment failure: staticcheck and golangci-lint pass with 0 issues. WebAssembly replay passes again; Go race tests, benchmarks, and cross-builds are the last gate steps.
 Go race-test step is still running with no new diagnostics. All preceding gate steps pass; waiting for completion without changing code.
 Existing Go race tests and benchmarks pass. Only Go cross-builds remain before GATE GREEN; no source changes are pending.
+COMPLETE: full project gate exits 0 with final stdout line GATE GREEN in 287.694 seconds; XDG_CACHE_HOME points inside target/tool-cache and the existing Go build cache is preserved.
+Launcher commit evidence: 12,056 fixture rows across 26 value tables; native stream 27.185 seconds; Node replay 6.136 seconds; 3 runtime exports and 38 Functions members. Both required negative trials fail and are restored; both skip simulations and malformed-stream checks pass. No Git writes performed.
