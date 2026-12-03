@@ -18,7 +18,7 @@ use ricemath_helmholtz::{
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, FlashPhase, Float, Fluid, GaussTerm, Ideal, IdealPower,
     NonAnalyticTerm, Phase, PlanckEinstein, PowerTerm, PtFlash, Residual, Saturation, SaturationP,
-    State,
+    State, boyle_temperature, flash_pt, saturation_p, saturation_t, state, virial_b, virial_c,
 };
 use ricemath_helmholtz::{
     ancillary::{
@@ -461,31 +461,34 @@ fn px_of<T: Float>(v: PxFlash<T>) -> RmHelmholtzPxFlash<T> {
     }
 }
 fn density_flash_of<T: Float>(v: DensityFlash<T>) -> Result<RmHelmholtzDensityFlash<T>, Fault> {
-    let state = RmHelmholtzState {
-        p: T::ZERO,
-        z: T::ZERO,
-        u: T::ZERO,
-        h: T::ZERO,
-        s: T::ZERO,
-        a: T::ZERO,
-        g: T::ZERO,
-        cv: T::ZERO,
-        cp: T::ZERO,
-        w: T::ZERO,
-        dp_drho: T::ZERO,
-        dp_dt: T::ZERO,
-        ln_phi: T::ZERO,
-    };
-    let flash = RmHelmholtzQualityFlash {
-        t: T::ZERO,
-        p: T::ZERO,
-        rho_l: T::ZERO,
-        rho_v: T::ZERO,
-        rho: T::ZERO,
-        u: T::ZERO,
-        h: T::ZERO,
-        s: T::ZERO,
-    };
+    macro_rules! zero {
+        ($name:ident { $($field:ident),* }) => { $name { $($field: T::ZERO,)* } };
+    }
+    let state = zero!(RmHelmholtzState {
+        p,
+        z,
+        u,
+        h,
+        s,
+        a,
+        g,
+        cv,
+        cp,
+        w,
+        dp_drho,
+        dp_dt,
+        ln_phi
+    });
+    let flash = zero!(RmHelmholtzQualityFlash {
+        t,
+        p,
+        rho_l,
+        rho_v,
+        rho,
+        u,
+        h,
+        s
+    });
     match v {
         DensityFlash::Single(v) => Ok(RmHelmholtzDensityFlash {
             phase: 0,
@@ -602,41 +605,8 @@ Output must be writable and disjoint from inputs. Detail is null or writable, di
     (@call density_pt; $f:ident; $inputs:ident; $p:ident,$t:ident,$phase:ident) => {
         ricemath_helmholtz::density_pt(&$f,$p,$t,phase_of($phase)?).map_err(|e| fault_of(&e,$inputs))
     };
-    (@call state_derived; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        state_derived(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call vaporization; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        vaporization(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call saturation_slopes; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        saturation_slopes(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call flash_ph; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        flash_ph(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call flash_ps; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        flash_ps(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call flash_tq; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        flash_tq(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call flash_pq; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        flash_pq(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call flash_trho; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        flash_trho(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call virial_b_dt; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        virial_b_dt(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call joule_thomson_zero_density; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        joule_thomson_zero_density(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
-    (@call joule_thomson_inversion_zero_density; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        joule_thomson_inversion_zero_density(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
-    };
     (@call $core:ident; $f:ident; $inputs:ident; $($arg:ident),*) => {
-        ricemath_helmholtz::$core(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
+        $core(&$f,$($arg),*).map_err(|e| fault_of(&e,$inputs))
     };
 }
 macro_rules! ancillary_export {

@@ -69,19 +69,18 @@ RESULTS = {
     for name in (
         *[
             name
-            for name in TYPES
-            if name.removesuffix("_f32")
-            in [
-                "state_derived",
-                "vaporization",
-                "saturation_slopes",
-                "px_flash",
-                "quality_flash",
-                "density_flash",
-                "state_values",
-                "saturation_values",
-                "flash_values",
-            ]
+            for name, kind in TYPES.items()
+            if issubclass(kind, ct.Structure)
+            and name
+            not in {
+                "error_detail",
+                "ideal",
+                "ideal_f32",
+                "residual",
+                "residual_f32",
+                "fluid",
+                "fluid_f32",
+            }
         ],
         "derivs",
         "derivs_f32",
