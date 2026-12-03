@@ -61,125 +61,49 @@ Only requested names are exported. The C library is loaded on the first call.
 
 =head1 FUNCTIONS
 
+Arguments follow the function table order: terms first, then scalar Rust arguments.
+Derivative results contain C<a, a_d, a_t, a_dd, a_dt, a_tt>; spinodals contain
+C<rho_v, rho_l>; saturation results contain C<t, rho_l, rho_v, iterations>.
+
 =head2 ancillary_pressure, ancillary_pressure_f32
-
-    ancillary_pressure($terms, $t_crit, $p_crit, $t)
-
-Returns a scalar.
 
 =head2 ancillary_liquid_density, ancillary_liquid_density_f32
 
-    ancillary_liquid_density($terms, $t_crit, $rho_crit, $t)
-
-Returns a scalar.
-
 =head2 ancillary_vapor_density, ancillary_vapor_density_f32
-
-    ancillary_vapor_density($terms, $t_crit, $rho_crit, $t)
-
-Returns a scalar.
 
 =head2 surface_tension, surface_tension_f32
 
-    surface_tension($terms, $t_crit, $t)
-
-Returns a scalar.
-
 =head2 surface_tension_dt, surface_tension_dt_f32
-
-    surface_tension_dt($terms, $t_crit, $t)
-
-Returns a scalar.
 
 =head2 ancillary_pressure_dt, ancillary_pressure_dt_f32
 
-    ancillary_pressure_dt($terms, $t_crit, $p_crit, $t)
-
-Returns a scalar.
-
 =head2 ancillary_liquid_density_dt, ancillary_liquid_density_dt_f32
-
-    ancillary_liquid_density_dt($terms, $t_crit, $rho_crit, $t)
-
-Returns a scalar.
 
 =head2 ancillary_vapor_density_dt, ancillary_vapor_density_dt_f32
 
-    ancillary_vapor_density_dt($terms, $t_crit, $rho_crit, $t)
-
-Returns a scalar.
-
 =head2 alpha0, alpha0_f32
-
-    alpha0($ideal, $delta, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
 
 =head2 sinh_cosh_terms, sinh_cosh_terms_f32
 
-    sinh_cosh_terms($sinh, $cosh, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
-
 =head2 power_terms, power_terms_f32
-
-    power_terms($terms, $delta, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
 
 =head2 gauss_terms, gauss_terms_f32
 
-    gauss_terms($terms, $delta, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
-
 =head2 nonanalytic_terms, nonanalytic_terms_f32
-
-    nonanalytic_terms($terms, $delta, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
 
 =head2 alphar, alphar_f32
 
-    alphar($res, $delta, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
-
 =head2 double_exp_terms, double_exp_terms_f32
-
-    double_exp_terms($terms, $delta, $tau)
-
-Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt.
 
 =head2 density_pt, density_pt_f32
 
-    density_pt($fluid, $p, $t, $phase)
-
-Returns a scalar.
-
 =head2 spinodal_densities, spinodal_densities_f32
-
-    spinodal_densities($fluid, $t)
-
-Returns a hashref with rho_v, rho_l.
 
 =head2 saturation_p, saturation_p_f32
 
-    saturation_p($fluid, $p, $t0, $rho_l0, $vapor_start)
-
-Returns a hashref with t, rho_l, rho_v, iterations.
-
 =head2 ancillary_temperature, ancillary_temperature_f32
 
-    ancillary_temperature($terms, $t_crit, $p_crit, $t_min, $p)
-
-Returns a scalar.
-
 =head2 saturation_p_from_ancillary, saturation_p_from_ancillary_f32
-
-    saturation_p_from_ancillary($fluid, $pressure, $liquid, $vapor, $t_min, $p)
-
-Returns a hashref with t, rho_l, rho_v, iterations.
 
 =head1 ERRORS
 
