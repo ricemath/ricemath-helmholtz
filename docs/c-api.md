@@ -59,7 +59,7 @@ Do not free it or the strings returned by `rm_helmholtz_error_kind_name`.
 `float` (Rust `f32`), including all coefficient and result structs.
 Arguments follow the Rust function order, with each term slice replaced by a
 pointer followed by a `size_t` length, then an `out` pointer, then an optional
-`rm_helmholtz_error_detail *detail`. All 16 numerical functions return `int32_t`
+`rm_helmholtz_error_detail *detail`. All 26 numerical functions return `int32_t`
 status codes. The three fixed helpers `error_kind`, `error_kind_name` and
 `version` have no detail argument.
 
@@ -156,6 +156,25 @@ start densities with liquid greater than vapor; `t0` must be below `t_crit`.
 Ancillaries require `0 < t <= t_crit`. Boyle bounds require `0 < t_lo < t_hi`
 and a sign change in B, or a zero endpoint. Solvers search `(0, rho_max]`.
 See [spec/](../spec/) for full domains and numerical failure conditions.
+
+
+The appended exports also have `_f32` twins, use the same pointer and detail
+contract, and retain the existing export order:
+
+| C function | Inputs before `out, detail` | Output |
+|---|---|---|
+| `surface_tension`, `surface_tension_dt` | `terms, terms_len, t_crit, t` | Scalar N/m, or N/(m K) |
+| `ancillary_pressure_dt` | `terms, terms_len, t_crit, p_crit, t` | Scalar Pa/K |
+| `ancillary_liquid_density_dt`, `ancillary_vapor_density_dt` | `terms, terms_len, t_crit, rho_crit, t` | Scalar mol/(m^3 K) |
+| `sinh_cosh_terms` | `sinh, sinh_len, cosh, cosh_len, tau` | `derivs` |
+| `double_exp_terms` | `terms, terms_len, delta, tau` | `derivs` |
+| `spinodal_densities` | `fluid, t` | `spinodal`: two density roots in core order |
+| `ancillary_temperature` | `terms, terms_len, t_crit, p_crit, t_min, p` | Scalar K |
+| `saturation_p_from_ancillary` | `fluid, pressure, pressure_len, liquid, liquid_len, vapor, vapor_len, t_min, p` | `saturation_p_values` |
+
+`double_exp_term` fields are `n, d, t, ld, gd, lt, gt`; `d, ld, lt` are
+`uint32_t`, the others use the selected precision. Both damping coefficients
+are positive. `spinodal` fields `rho_v, rho_l` retain the core array order.
 
 ## Status codes and pointer rules
 
