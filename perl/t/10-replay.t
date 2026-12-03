@@ -33,7 +33,7 @@ for my $precision ( 53, 24 ) {
 
 # Given an unset variable, when this test is invoked, then it fails naming the variable.
 {
-    local $ENV{RICEMATH_HELMHOLTZ_RESULTS};
+    local $ENV{RICEMATH_HELMHOLTZ_RESULTS} = undef;
     my $error = dies {
         my $loaded = do "$Bin/10-replay.t";
         croak $@ if !defined $loaded;
