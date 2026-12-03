@@ -50,3 +50,6 @@ Final focused verification tested 72 variants: 59 caught, nine missed, four
 unbuildable constructor replacements, and no timeouts. All nine survivors are
 listed above: six equivalents and three unresolved cases. This confirms 18
 kills among the original 27.
+
+Validation: `tools/gate.sh` exited 0 and ended with `GATE GREEN`, using writable
+build and tool caches under `target/`. Both std and no_std regression tests pass.
