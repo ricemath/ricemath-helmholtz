@@ -1,5 +1,4 @@
 //! Native reference stream for the WebAssembly and other language replays.
-use core::fmt::Write as _;
 use ricemath_helmholtz::{Error, Float};
 use ricemath_helmholtz_capi::error_code;
 use ricemath_helmholtz_wasm::{FUNCTION_NAMES, Fault, call};
@@ -133,13 +132,14 @@ fn hyperbolic(r: &[&str]) -> Result<Vec<f64>> {
     } else {
         (vec![1.5, 0.01, -0.25, 2.0], vec![0.75, 0.5, 0.125, 40.0])
     };
-    let (v, i) = match code {
-        "3" => (f64::NAN, 0),
-        "4" => (0.0, 1),
-        "7" => (40.0, 1),
-        _ => (1.5, 0),
-    };
-    *s.get_mut(i).ok_or("sinh")? = v;
+    if let Some((i, v)) = match code {
+        "3" => Some((0, f64::NAN)),
+        "4" => Some((1, 0.0)),
+        "7" => Some((1, 40.0)),
+        _ => None,
+    } {
+        *s.get_mut(i).ok_or("sinh")? = v;
+    }
     if code == "5" {
         *c.first_mut().ok_or("cosh")? = f64::INFINITY;
     }
@@ -153,14 +153,12 @@ fn hyperbolic(r: &[&str]) -> Result<Vec<f64>> {
 }
 fn double_exp(r: &[&str]) -> Result<Vec<f64>> {
     let mut t = vec![0.75, 1.0, -0.5, 1.0, 0.5, 1.0, 0.25];
-    for (name, i, v) in [
-        ("n", 0, f64::NAN),
-        ("d", 1, 0.0),
-        ("ld", 3, 65.0),
-        ("gd", 4, 0.0),
-        ("lt", 5, 0.0),
-        ("gt", 6, 0.0),
-    ] {
+    for (i, name) in "n d t ld gd lt gt".split_whitespace().enumerate() {
+        let v = match name {
+            "n" => f64::NAN,
+            "ld" => 65.0,
+            _ => 0.0,
+        };
         if at(r, 2)? == name {
             *t.get_mut(i).ok_or("term")? = v;
         }
@@ -206,19 +204,16 @@ fn automatic(r: &[&str], k: usize) -> Result<Vec<f64>> {
     }
     Ok(a)
 }
-fn bits(a: &[f64]) -> Result<String> {
+fn bits(a: &[f64]) -> String {
     if a.is_empty() {
-        return Ok("-".into());
+        return "-".into();
     }
-    let mut s = String::new();
-    for x in a {
-        if !s.is_empty() {
-            s.push(',');
-        }
-        write!(s, "{:016x}", x.to_bits())?;
-    }
-    Ok(s)
+    a.iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
+
 fn emit<T: Float>(text: &str, label: &str, out: &mut impl Write) -> Result<usize> {
     let mut count = 0;
     for (i, r) in rows(text).enumerate() {
@@ -255,8 +250,8 @@ fn emit<T: Float>(text: &str, label: &str, out: &mut impl Write) -> Result<usize
             "R\t{}\t{k}\t{label}:{}\t{}\t{}\t{status}\t{field}",
             T::MANTISSA_DIGITS,
             i + 1,
-            bits(&a)?,
-            bits(&values)?
+            bits(&a),
+            bits(&values)
         )?;
         count += 1;
     }
@@ -273,18 +268,18 @@ fn inputs(k: usize) -> &'static str {
 fn main() -> Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
+    macro_rules! table {
+        ($base:literal, $suffix:literal, $t:ty) => {
+            emit::<$t>(
+                include_str!(concat!("../../tests/", $base, $suffix, ".tsv")),
+                concat!($base, $suffix),
+                &mut out,
+            )?
+        };
+    }
     macro_rules! replay {
         ($base:literal) => {
-            count += emit::<f64>(
-                include_str!(concat!("../../tests/", $base, ".tsv")),
-                $base,
-                &mut out,
-            )?;
-            count += emit::<f32>(
-                include_str!(concat!("../../tests/", $base, "_f32.tsv")),
-                concat!($base, "_f32"),
-                &mut out,
-            )?;
+            count += table!($base, "", f64) + table!($base, "_f32", f32);
         };
     }
     replay!("fixtures/values");
