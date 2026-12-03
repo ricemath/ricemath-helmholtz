@@ -1,5 +1,6 @@
 """Replay every native fixture row through the public Python package."""
 
+import math
 import os
 import re
 import struct
@@ -184,6 +185,36 @@ def arguments(number: int, values: list[float]) -> list:
     return inputs
 
 
+def c_status(row: Row, inputs: list) -> int:
+    """Translate reference logical positions to documented expanded C positions."""
+    kind, slot = row.status & 255, (row.status >> 8) - 1
+    _, layout, _, scalars = FUNCTIONS[row.number]
+    if slot >= 0:
+        if scalars:
+            positions = (*range(2, scalars + 2), 0)
+        elif layout == "hyperbolic":
+            positions = (4, 0, 2)  # tau, sinh pointer, cosh pointer
+        elif layout == "automatic":
+            positions = (0, 7, 8, 1, 3, 5)  # fluid, t_min, p, pressure, liquid, vapor
+        else:
+            return row.status
+        return kind + 256 * (positions[slot] + 1)
+    if kind == 1 and layout == "hyperbolic" and row.field in ("v", "theta"):
+        # The C boundary checks each array before calling the core function.
+        for terms, position in zip(inputs[:2], (0, 2), strict=True):
+            if any(
+                not math.isfinite(term[row.field])
+                or (row.field == "theta" and term[row.field] <= 0)
+                for term in terms
+            ):
+                return kind + 256 * (position + 1)
+        message = "reference coefficient error has no invalid hyperbolic coefficient"
+        raise AssertionError(message)
+    if kind == 1 and row.field in FIELDS.get(layout, ()):
+        return kind + 256  # A coefficient belongs to its enclosing model or term array.
+    return row.status
+
+
 def flatten(value: object) -> list:
     """Flatten immutable nested results in core field order without importing tests."""
     if is_dataclass(value) and not isinstance(value, type):
@@ -197,9 +228,11 @@ def compare_call(row: Row) -> str | None:
     """Replay one call; return a diagnostic on any status, bit or field difference."""
     name, *_ = FUNCTIONS[row.number]
     function = getattr(helm, name + ("_f32" if row.precision == "24" else ""))
-    got, status, field = "-", 0, "-"
+    inputs = arguments(row.number, decode(row.args))
+    expected_status = c_status(row, inputs)
+    got, status, field, kind, kind_name, position = "-", 0, "-", 0, "ok", None
     try:
-        result = function(*arguments(row.number, decode(row.args)))
+        result = function(*inputs)
         if name == "flash_trho":
             result = (
                 (result.phase, result.state)
@@ -209,8 +242,13 @@ def compare_call(row: Row) -> str | None:
         got = ",".join(struct.pack(">d", value).hex() for value in flatten(result))
     except helm.HelmholtzError as error:
         status, field = error.status, error.name or "-"
-    expected = (row.results, row.status, row.field)
-    actual = (got, status, field)
+        kind, kind_name = error.kind, error.kind_name
+        position = error.position
+    expected_kind = row.status & 255
+    kind_names = ("ok", "invalid_input", "no_value", "no_convergence")
+    expected = (row.results, expected_status, row.field, expected_kind, kind_names[expected_kind])
+    expected += ((expected_status >> 8) - 1 if expected_status >= 256 else None,)
+    actual = (got, status, field, kind, kind_name, position)
     if actual != expected:
         return f"{row.label} {row.precision}/{name}: got {actual}; expected {expected}"
     return None
@@ -227,7 +265,12 @@ def test_fixture_rows_replay() -> None:
             if len(first) < 10:
                 first.append(difference)
     assert differences == 0, f"{differences} fixture differences:\n" + "\n".join(first)
-    print(f"Python replay: {len(rows)} fixture rows with equal bits")
+    translated = sum(
+        c_status(row, arguments(row.number, decode(row.args))) != row.status for row in rows
+    )
+    print(
+        f"Python replay: {len(rows)} fixture rows with equal bits; {translated} translated statuses"
+    )
 
 
 def test_every_function_covered() -> None:
