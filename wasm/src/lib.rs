@@ -564,10 +564,16 @@ pub extern "C" fn rm_helmholtz_wasm_version() -> u32 {
 mod tests {
     use super::*;
 
-    type Want = Box<dyn Fn(&mut Vec<f64>) -> Result<(), Error>>;
+    type Want<'a> = dyn Fn(&mut Vec<f64>) -> Result<(), Error> + 'a;
     const FLUID: [f64; 26] = [
         1.0, 1.0, 1.0, 1.0, 1.0, 0.333_333_333_333_333_3, 1.0, 4.0, 0.0, 0.0, 1.5, 0.0, 0.0, 2.0,
         0.0, 0.0, -1.0, 1.0, 1.0, 0.0, 0.0, 0.166_666_666_666_666_66, 2.0, 0.0, 0.0, 0.0,
+    ];
+    /// The same fluid with a repulsive term, so that the second virial coefficient has a root.
+    const FLUID2: [f64; 31] = [
+        1.0, 1.0, 1.0, 1.0, 1.0, 0.333_333_333_333_333_3, 1.0, 4.0, 0.0, 0.0, 1.5, 0.0, 0.0, 3.0,
+        0.0, 0.0, -1.0, 1.0, 1.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, 0.166_666_666_666_666_66,
+        2.0, 0.0, 0.0, 0.0,
     ];
     fn cat(parts: &[&[f64]]) -> Vec<f64> {
         parts.concat()
@@ -576,7 +582,7 @@ mod tests {
         v.iter().map(|x| x.to_bits()).collect()
     }
     /// One valid call per function: the list, and the same call of the core made directly.
-    fn cases<T: Float>(check: &mut impl FnMut(Vec<f64>, &Want)) {
+    fn cases<T: Float>(check: &mut impl FnMut(Vec<f64>, &Want<'_>)) {
         let x = T::from_f64;
         let power = [
             PowerTerm { n: x(-1.0), d: 1, t: x(1.0), l: 0, gamma: x(0.0) },
@@ -622,7 +628,9 @@ mod tests {
         c!(scal(&[0.2, 0.9, 1.9, 0.3]), |o| Ok(sp(o, saturation_p(&fluid, x(0.2), x(0.9), x(1.9), x(0.3))?)));
         c!(scal(&[0.9]), |o| Ok(put(o, &[virial::virial_b(&fluid, x(0.9))?])));
         c!(scal(&[0.9]), |o| Ok(put(o, &[virial::virial_c(&fluid, x(0.9))?])));
-        c!(scal(&[0.3, 8.0]), |o| Ok(put(o, &[virial::boyle_temperature(&fluid, x(0.3), x(8.0))?])));
+        let power2 = [power[0], PowerTerm { n: x(0.5), d: 1, t: x(0.0), l: 0, gamma: x(0.0) }, power[1]];
+        let fluid2 = Fluid { residual: Residual { power: &power2, gauss: &[], nonanalytic: &[] }, ..fluid };
+        c!(cat(&[&FLUID2, &[0.3, 8.0]]), |o| Ok(put(o, &[virial::boyle_temperature(&fluid2, x(0.3), x(8.0))?])));
         c!(cat(&[&[1.0, 0.9], &tail]), |o| Ok(put(o, &[ancillary::surface_tension(&anc, x(1.0), x(0.9))?])));
         c!(cat(&[&[1.0, 0.9], &tail]), |o| Ok(put(o, &[ancillary::surface_tension_dt(&anc, x(1.0), x(0.9))?])));
         c!(cat(&[&a3, &tail]), |o| Ok(put(o, &[ancillary::ancillary_pressure_dt(&anc, x(1.0), x(1.0 / 3.0), x(0.9))?])));
