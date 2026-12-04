@@ -326,4 +326,32 @@ mod mutant_tests {
         }
     }
 
+    #[test]
+    fn stable_density_uses_vapor_on_an_exact_gibbs_tie() {
+        // Equal-pressure roots at 1 and 2 can also have equal Gibbs energy;
+        // search adjacent coefficients to account for rounding of ln(2).
+        let cubic = 6.0 * libm::log(2.0) - 4.0;
+        let linear = (-1.0 - 7.0 * cubic) / 3.0;
+        let mut found = false;
+        for offset in -100_i64..=100 {
+            let n = f64::from_bits(linear.to_bits().checked_add_signed(offset).unwrap());
+            let power = [
+                PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 },
+                PowerTerm { n: cubic / 2.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+            ];
+            let mut f = fluid(&power);
+            f.rho_max = 2.0;
+            let p = 2.0 * (1.0 + 2.0 * n + 4.0 * cubic);
+            let Some(l) = branch(&f, p, 1.0, 1.0, 2.0) else { continue };
+            let Some(v) = branch(&f, p, 1.0, 1.0, p) else { continue };
+            let kl = press(&f, p, 1.0, 1.0, l).unwrap().2;
+            let kv = press(&f, p, 1.0, 1.0, v).unwrap().2;
+            if (l - v).abs() > 0.5 && kl.to_bits() == kv.to_bits() {
+                found = true;
+                assert_eq!(super::density_pt(&f, p, 1.0, crate::Phase::Stable).unwrap().to_bits(), v.to_bits());
+            }
+        }
+        assert!(found);
+    }
+
 }
