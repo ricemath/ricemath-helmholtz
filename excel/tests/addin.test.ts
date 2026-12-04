@@ -29,7 +29,7 @@ await test("Given generated metadata, when checked, then all 37 functions match"
   assert.equal(metadata.functions.length, 37);
   assert.ok(json.endsWith("\n"));
 });
-await test("Given changed or empty JSDoc, when checked, then the function is named", (t): void => {
+await test("Given changed JSDoc, when checked, then the function is named", (t): void => {
   const dir = sandbox(t);
   const path = join(dir, "excel/src/functions.ts");
   const original = readFileSync(path, "utf8");
@@ -42,7 +42,7 @@ await test("Given changed or empty JSDoc, when checked, then the function is nam
   writeFileSync(path, original.replace("Vapor pressure from a caller-supplied ancillary fit.", ""));
   assert.match(String(run(dir, "functions-json").stderr), /ANCILLARY_PRESSURE/);
 });
-await test("Given a manifest, when checked, then invalid resources and XML fail", (t): void => {
+await test("Given a manifest, when checked, then invalid input fails", (t): void => {
   const dir = sandbox(t);
   const path = join(dir, "excel/manifest.xml");
   const original = readFileSync(path, "utf8");
@@ -60,7 +60,7 @@ await test("Given a manifest, when checked, then invalid resources and XML fail"
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
-await test("Given runtime registration, when Office is ready, then every id is associated", async (): Promise<void> => {
+await test("Given Office ready, when loaded, then all ids are associated", async (): Promise<void> => {
   const metadata = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as {
     functions: { id: string }[];
   };
@@ -94,7 +94,7 @@ await test("Given runtime registration, when Office is ready, then every id is a
   }
 });
 
-await test("Given build inputs, when built, then resources retain the repository layout", (t): void => {
+await test("Given inputs, when built, then resources retain their paths", (t): void => {
   const dir = sandbox(t);
   const out = join(dir, "dist");
   const result = run(dir, "build", out);

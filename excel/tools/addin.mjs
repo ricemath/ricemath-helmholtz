@@ -5,14 +5,16 @@ import { execFileSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (path) => readFileSync(resolve(root, path), "utf8");
-const fail = (message) => { throw new Error(message); };
+const fail = (message) => {
+  throw new Error(message);
+};
 const shape = (type) => ({ type: "number", dimensionality: type.includes("[][]") ? "matrix" : "scalar" });
 function metadata() {
   const functions = [];
   for (const file of readdirSync(resolve(root, "excel/src")).filter((p) => p.endsWith(".ts")).sort()) {
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*(number(?:\[\])*)/g)) {
-      const [, raw, symbol, signature, result] = match;
+      const [, raw, , signature, result] = match;
       const doc = raw.replace(/^\s*\* ?/gm, "").trim();
       const id = /@customfunction\s+(\w+)/.exec(doc)?.[1];
       if (!id) continue;
@@ -50,7 +52,8 @@ function functionsJson(check) {
 }
 // Parse the manifest's XML subset strictly; reject DTDs and undeclared entities.
 function xml(text) {
-  const stack = [], nodes = [];
+  const stack = [];
+  const nodes = [];
   let roots = 0;
   const tokens = text.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
   if (tokens.join("") !== text) fail("Malformed XML");
