@@ -24,3 +24,5 @@ Focused Go race tests passed, including cgo fixture agreement and concurrent err
 Go race/cgo verification is green. The gate continues through no_std tests; no new edits or failures.
 
 The gate passed no_std tests, documentation, microcontroller core/C builds, and the C smoke test (235 checks). WebAssembly build and Node replay are next.
+
+WebAssembly replay passed all 12056 rows with native-equal bits. The gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG_CACHE_HOME and tool caches under /tmp. No code failure occurred.
