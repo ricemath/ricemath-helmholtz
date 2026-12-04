@@ -19,23 +19,49 @@ fn null_terms_gives_kind_4_at_index_0() {
 
 #[test]
 fn null_output_gives_kind_4_at_last_input() {
-    let terms = [RmHelmholtzAncillaryTerm { n: 0.125_f64, t: 1.25 }];
+    let terms = [RmHelmholtzAncillaryTerm {
+        n: 0.125_f64,
+        t: 1.25,
+    }];
     // SAFETY: terms is live for its length; out is null and rejected before use.
     let code = unsafe {
-        rm_helmholtz_surface_tension(terms.as_ptr(), 1, 400.0, 300.0, ptr::null_mut(), ptr::null_mut())
+        rm_helmholtz_surface_tension(
+            terms.as_ptr(),
+            1,
+            400.0,
+            300.0,
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
     };
     assert_eq!(code, 4 + 256 * 5);
 }
 
 #[test]
 fn valid_call_matches_core() {
-    let terms = [RmHelmholtzAncillaryTerm { n: 0.125_f64, t: 1.25 }];
-    let core = [ricemath_helmholtz::AncillaryTerm { n: 0.125_f64, t: 1.25 }];
+    let terms = [RmHelmholtzAncillaryTerm {
+        n: 0.125_f64,
+        t: 1.25,
+    }];
+    let core = [ricemath_helmholtz::AncillaryTerm {
+        n: 0.125_f64,
+        t: 1.25,
+    }];
     let mut out = 0.0_f64;
     // SAFETY: all pointers are live, aligned and disjoint; detail is null.
     let code = unsafe {
-        rm_helmholtz_surface_tension(terms.as_ptr(), 1, 400.0, 300.0, &raw mut out, ptr::null_mut())
+        rm_helmholtz_surface_tension(
+            terms.as_ptr(),
+            1,
+            400.0,
+            300.0,
+            &raw mut out,
+            ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
-    assert_eq!(out, ricemath_helmholtz::ancillary::surface_tension(&core, 400.0, 300.0).unwrap());
+    assert_eq!(
+        out,
+        ricemath_helmholtz::ancillary::surface_tension(&core, 400.0, 300.0).unwrap()
+    );
 }
