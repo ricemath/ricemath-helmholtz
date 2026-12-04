@@ -22,3 +22,5 @@ Rust workspace fixture replays and solver edge tests are passing. The full gate 
 Focused Go race tests passed, including cgo fixture agreement and concurrent error checks. Rust workspace tests, C API fixture replays, doctests, and validation-report comparison passed; the gate is compiling no_std tests.
 
 Go race/cgo verification is green. The gate continues through no_std tests; no new edits or failures.
+
+The gate passed no_std tests, documentation, microcontroller core/C builds, and the C smoke test (235 checks). WebAssembly build and Node replay are next.
