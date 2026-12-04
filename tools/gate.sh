@@ -105,7 +105,7 @@ if title.startswith('"'):
     title = json.loads(title)
 elif title.startswith("'") and title.endswith("'"):
     title = title[1:-1].replace("''", "'")
-require(bool(title), "CITATION.cff must have a title")
+require(isinstance(title, str) and bool(title), "CITATION.cff must have a title")
 zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
 require(isinstance(zenodo, dict), ".zenodo.json must be an object")
 require(zenodo.get("title") == title, "release titles must match")
