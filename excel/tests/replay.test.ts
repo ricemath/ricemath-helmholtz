@@ -167,17 +167,14 @@ function checkCoverage(available: Readonly<Record<string, unknown>>, source: str
 await test("Given every f64 member, when coverage runs, then each has one custom function", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   checkCoverage(f, source);
-  for (const name of Object.keys(bindings)) {
+  for (const member of Object.keys(loaded.f64)) {
+    if (member === "call") continue;
+    const name = member
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+      .toLowerCase();
     const incomplete: Record<string, unknown> = { ...f };
     delete incomplete[name];
-    const member = Object.keys(loaded.f64).find(
-      (key): boolean =>
-        key
-          .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
-          .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
-          .toLowerCase() === name,
-    );
-    assert.ok(member);
     assert.throws(
       (): void => checkCoverage(incomplete, source),
       (error: unknown): boolean =>
