@@ -1,0 +1,63 @@
+import { load } from "../../wasm/js/helmholtz.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import * as functions from "./functions.ts";
+
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: unknown): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+
+export const associations = {
+  ANCILLARY_PRESSURE: functions.ancillary_pressure,
+  ANCILLARY_LIQUID_DENSITY: functions.ancillary_liquid_density,
+  ANCILLARY_VAPOR_DENSITY: functions.ancillary_vapor_density,
+  SURFACE_TENSION: functions.surface_tension,
+  SURFACE_TENSION_DT: functions.surface_tension_dt,
+  ANCILLARY_PRESSURE_DT: functions.ancillary_pressure_dt,
+  ANCILLARY_LIQUID_DENSITY_DT: functions.ancillary_liquid_density_dt,
+  ANCILLARY_VAPOR_DENSITY_DT: functions.ancillary_vapor_density_dt,
+  ALPHA0: functions.alpha0,
+  SINH_COSH_TERMS: functions.sinh_cosh_terms,
+  POWER_TERMS: functions.power_terms,
+  GAUSS_TERMS: functions.gauss_terms,
+  NONANALYTIC_TERMS: functions.nonanalytic_terms,
+  ALPHAR: functions.alphar,
+  DOUBLE_EXP_TERMS: functions.double_exp_terms,
+  DENSITY_PT: functions.density_pt,
+  SPINODAL_DENSITIES: functions.spinodal_densities,
+  SATURATION_P: functions.saturation_p,
+  ANCILLARY_TEMPERATURE: functions.ancillary_temperature,
+  SATURATION_P_FROM_ANCILLARY: functions.saturation_p_from_ancillary,
+  STATE_DERIVED: functions.state_derived,
+  STATE: functions.state,
+  VAPORIZATION: functions.vaporization,
+  SATURATION_SLOPES: functions.saturation_slopes,
+  SATURATION_T: functions.saturation_t,
+  FLASH_PT: functions.flash_pt,
+  FLASH_PH: functions.flash_ph,
+  FLASH_PS: functions.flash_ps,
+  FLASH_TQ: functions.flash_tq,
+  FLASH_PQ: functions.flash_pq,
+  FLASH_TRHO: functions.flash_trho,
+  VIRIAL_B: functions.virial_b,
+  VIRIAL_C: functions.virial_c,
+  BOYLE_TEMPERATURE: functions.boyle_temperature,
+  VIRIAL_B_DT: functions.virial_b_dt,
+  JOULE_THOMSON_ZERO_DENSITY: functions.joule_thomson_zero_density,
+  JOULE_THOMSON_INVERSION_ZERO_DENSITY: functions.joule_thomson_inversion_zero_density,
+};
+
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("./helmholtz.wasm", import.meta.url));
+  if (!response.ok) throw new Error(`Helmholtz module fetch failed: ${String(response.status)}`);
+  setEngine(await load(await response.arrayBuffer()));
+  const codes = {
+    "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+    "#N/A": CustomFunctions.ErrorCode.notAvailable,
+    "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+  };
+  setErrorFactory((code, message): Error => new CustomFunctions.Error(codes[code], message));
+  for (const [id, fn] of Object.entries(associations)) CustomFunctions.associate(id, fn);
+});
