@@ -310,7 +310,8 @@ if have mkoctfile; then
     clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$matlab_inc"
   fi
   if have cppcheck; then
-    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet '-D__has_builtin(x)=0' -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$matlab_inc" matlab/src/mex_core.c
+    # cppcheck supports -I, not -isystem; pass the Octave include search path only.
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -I "$matlab_inc" matlab/src/mex_core.c
   fi
 fi
 printf 'MATLAB C lint: %s seconds\n' "$((SECONDS - matlab_start))"
