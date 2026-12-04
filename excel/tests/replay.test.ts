@@ -18,8 +18,8 @@ type Value = number | number[][];
 type Replay = (args: number[]) => Value;
 function n(args: number[], index: number): number {
   const value = args[index];
-  assert.notEqual(value, undefined, `missing argument ${index}`);
-  return value as number;
+  assert.ok(value !== undefined, `missing argument ${String(index)}`);
+  return value;
 }
 function range(args: number[], start = 0, end = args.length): number[][] {
   return [args.slice(start, end)];
@@ -111,7 +111,9 @@ await test("Given native results, when bound functions replay, then every bit or
     replayed++;
   }
   assert.deepEqual([...seen].sort(), Object.keys(bindings).sort());
-  context.diagnostic(`Excel replay: ${replayed} f64 lines with equal bits or mapped errors`);
+  context.diagnostic(
+    `Excel replay: ${String(replayed)} f64 lines with equal bits or mapped errors`,
+  );
   context.diagnostic(`Unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
 });
 
