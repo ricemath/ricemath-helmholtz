@@ -12,6 +12,11 @@ FIXED = {
     "error_kind_name": ("const char *", "int32_t code"),
     "version": ("const char *", "void"),
 }
+OUTPUTS = {
+    "error_kind": "int32 array of low-byte kinds, with the input shape.",
+    "error_kind_name": "character row for a scalar; cell array with the input shape otherwise.",
+    "version": "character row containing the library version.",
+}
 
 
 def render() -> tuple[dict[Path, str], list[str]]:
@@ -36,7 +41,7 @@ def render() -> tuple[dict[Path, str], list[str]]:
             f"% {name.upper()} {help_text}\n"
             f"%   RESULT = ricemath.helmholtz.{name}({arg})\n"
             f"%   Input: {help_text if arg else 'none.'}\n"
-            "%   Output: C kind as int32, or text; code arrays retain their shape.\n"
+            f"%   Output: {OUTPUTS[name]}\n"
             "%   Errors: ricemath:helmholtz:invalid_input for invalid arguments.\n"
             "% Copyright (c) 2026 Kevin J. Rice\n\n"
             f"    result = ricemath_helmholtz_call('{name}'{', code' if arg else ''});\nend\n"
