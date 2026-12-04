@@ -33,11 +33,14 @@ await test("Given changed JSDoc, when checked, then the function is named", (t):
   const dir = sandbox(t);
   const path = join(dir, "excel/src/functions.ts");
   const original = readFileSync(path, "utf8");
+  const generated = join(dir, "excel/generated/functions.json");
+  const before = readFileSync(generated, "utf8");
   for (const replacement of ["@param terms Changed text.", "@param terms"]) {
     writeFileSync(path, original.replace(/@param terms[^\n]*/, replacement));
     const result = run(dir, "functions-json", "--check");
     assert.notEqual(result.status, 0);
     assert.match(String(result.stderr), /ANCILLARY_PRESSURE/);
+    assert.equal(readFileSync(generated, "utf8"), before);
   }
   writeFileSync(path, original.replace("Vapor pressure from a caller-supplied ancillary fit.", ""));
   assert.match(String(run(dir, "functions-json").stderr), /ANCILLARY_PRESSURE/);
@@ -84,7 +87,8 @@ await test("Given Office ready, when loaded, then all ids are associated", async
   const wasmPath = process.env.RICEMATH_HELMHOLTZ_WASM;
   if (!wasmPath) return;
   const fetchOriginal = globalThis.fetch;
-  globalThis.fetch = async (): Promise<Response> => new Response(readFileSync(wasmPath));
+  globalThis.fetch = (): Promise<Response> =>
+    Promise.resolve(new Response(Uint8Array.from(readFileSync(wasmPath))));
   try {
     await ready();
     assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
