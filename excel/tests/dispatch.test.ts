@@ -23,7 +23,10 @@ const loaded = await load(await readFile(path));
 setEngine(loaded);
 
 await test("four ancillary functions equal f64 members bit for bit", (): void => {
-  const terms = [[-0.5, 1.25], [0.125, 2]];
+  const terms = [
+    [-0.5, 1.25],
+    [0.125, 2],
+  ];
   for (const t of [200, 399.999999, 400]) {
     assert.equal(
       ancillary_pressure(terms, 400, 2e6, t),
@@ -57,15 +60,19 @@ await test("error kinds map through the injected factory; unrelated exceptions p
       const kind = status & 255;
       const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
       assert.throws(
-        (): never => call((): never => {
-          throw new HelmholtzError(status, "failure", "t", "test reason");
-        }),
+        (): never =>
+          call((): never => {
+            throw new HelmholtzError(status, "failure", "t", "test reason");
+          }),
         new RegExp(`${code}:.*t.*test reason`),
       );
     }
     const original = new Error("unrelated");
     assert.throws(
-      (): never => call((): never => { throw original; }),
+      (): never =>
+        call((): never => {
+          throw original;
+        }),
       (error: unknown): boolean => error === original,
     );
     assert.equal(call((): number => 42), 42);
@@ -82,19 +89,26 @@ await test("Excel gate skips absent tools and leaves Excel files unchanged", asy
   assert.ok(start > 0);
   const directory = new URL("../", import.meta.url);
   const files = [
-    "package.json", "tsconfig.json", "eslint.config.mjs", "src/engine.ts",
-    "src/functions.ts", "tests/dispatch.test.ts",
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
   ];
   const before = await Promise.all(
     files.map((file: string): Promise<string> => readFile(new URL(file, directory), "utf8")),
   );
   const output = execFileSync(
     "bash",
-    ["-c", `set -euo pipefail
+    [
+      "-c",
+      `set -euo pipefail
 step() { :; }
 have() { echo "SKIPPED: $1 is not installed"; return 1; }
 command() { return 1; }
-${gate.slice(start)}`],
+${gate.slice(start)}`,
+    ],
     { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
   );
   for (const tool of ["tsc", "eslint", "prettier", "node"]) assert.ok(output.includes(tool));
@@ -115,7 +129,9 @@ await test("Excel gate rejects lint exceptions without a rule or reason", async 
   const script = gate.slice(start, end).replace(" excel --include", ` '${directory}' --include`);
   const directive = ["eslint", "disable"].join("-");
   for (const comment of [
-    `// ${directive}`, `// ${directive}-next-line no-console`, `// ${directive}-next-line -- reason`,
+    `// ${directive}`,
+    `// ${directive}-next-line no-console`,
+    `// ${directive}-next-line -- reason`,
   ]) {
     await writeFile(source, comment);
     assert.throws(
