@@ -5,6 +5,12 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 
 static unsigned failures;
 static unsigned registrations;
