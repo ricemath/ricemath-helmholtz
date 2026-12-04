@@ -52,6 +52,8 @@ await test("Given a manifest, when checked, then invalid resources and XML fail"
     original.replaceAll("excel/src/functions.html", "missing.html"),
     original.replace("</OfficeApp>", "</Broken>"),
     original.replace("0.1.0.0", "0.2.0.0"),
+    original.replace("de029350-f563-42b7-9cf6-37bfc1a27170", "invalid-guid"),
+    original.replace("Functions.Metadata\"/>", "Missing.Metadata\"/>"),
     original.replaceAll("https://localhost:3000/", "https://example.invalid/"),
   ]) {
     writeFileSync(path, changed);
@@ -86,6 +88,7 @@ await test("Given runtime registration, when Office is ready, then every id is a
   try {
     await ready();
     assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
+    assert.throws(() => associations.VIRIAL_B([[]], NaN), { message: "#NUM!" });
   } finally {
     globalThis.fetch = fetchOriginal;
   }
