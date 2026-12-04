@@ -86,7 +86,7 @@ await test("error kinds map through the injected factory; unrelated exceptions p
   }
 });
 
-await test("Excel gate skips absent tools and leaves Excel files unchanged", async (): Promise<void> => {
+await test("Excel gate requires absent tools and leaves Excel files unchanged", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const start = gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:');
   assert.ok(start > 0);
@@ -102,20 +102,39 @@ await test("Excel gate skips absent tools and leaves Excel files unchanged", asy
   const before = await Promise.all(
     files.map((file: string): Promise<string> => readFile(new URL(file, directory), "utf8")),
   );
-  const output = execFileSync(
-    "bash",
-    [
-      "-c",
-      `set -euo pipefail
-step() { :; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
-command() { return 1; }
-${gate.slice(start)}`,
-    ],
-    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
-  );
-  for (const tool of ["tsc", "eslint", "prettier", "node"]) assert.ok(output.includes(tool));
-  assert.match(output, /GATE GREEN\n$/);
+  const end = gate.indexOf('step "gate prerequisite regression tests"', start);
+  assert.ok(end > start);
+  for (const tool of ["tsc", "eslint", "prettier", "node"]) {
+    assert.throws(
+      (): string =>
+        execFileSync(
+          "bash",
+          [
+            "-c",
+            `set -euo pipefail
+command() { [ "$2" != "${tool}" ]; }
+rustup() { printf '%s\\n' thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; }
+perl() { :; }
+python3() { :; }
+cargo() { case "$*" in "fmt --version"|"clippy --version") return 0;; esac; return 73; }
+${gate.slice(start, end)}`,
+          ],
+          {
+            encoding: "utf8",
+            stdio: "pipe",
+            env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" },
+          },
+        ),
+      (error: unknown): boolean =>
+        error instanceof Error &&
+        "status" in error &&
+        error.status === 1 &&
+        "stderr" in error &&
+        String(error.stderr).includes(`required tool ${tool} is not installed`) &&
+        "stdout" in error &&
+        !/SKIPPED|GATE GREEN/.test(String(error.stdout)),
+    );
+  }
   const after = await Promise.all(
     files.map((file: string): Promise<string> => readFile(new URL(file, directory), "utf8")),
   );
@@ -125,7 +144,7 @@ ${gate.slice(start)}`,
 await test("Excel gate rejects lint exceptions without a rule or reason", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const start = gate.indexOf("bad_excel=$(");
-  const end = gate.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]', start);
+  const end = gate.indexOf('eslint --config excel/eslint.config.mjs', start);
   assert.ok(start > 0 && end > start);
   const directory = await mkdtemp(join(tmpdir(), "helmholtz-excel-"));
   const source = join(directory, "invalid.ts");
