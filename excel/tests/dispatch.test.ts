@@ -43,9 +43,9 @@ await test("invalid input maps to NUM and names the input", (): void => {
 await test("error kinds map through the injected factory; unrelated exceptions pass", (): void => {
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   try {
-    for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE,
+    for (const status of [STATUS.INVALID_INPUT, 257, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE,
       STATUS.NULL_POINTER, STATUS.PANIC, STATUS.UNKNOWN_ERROR, STATUS.BAD_CALL]) {
-      const code = status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+      const code = (status & 255) === STATUS.INVALID_INPUT || (status & 255) === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
       assert.throws((): never => call((): never => {
         throw new HelmholtzError(status, "failure", "t", "test reason");
       }), new RegExp(`${code}:.*t.*test reason`));
