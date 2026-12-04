@@ -34,28 +34,42 @@ const bindings: Readonly<Record<string, Replay>> = {
   gauss_terms: (a): Value => f.gauss_terms(range(a, 2), n(a, 0), n(a, 1)),
   nonanalytic_terms: (a): Value => f.nonanalytic_terms(range(a, 2), n(a, 0), n(a, 1)),
   ancillary_pressure: (a): Value => f.ancillary_pressure(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
-  ancillary_liquid_density: (a): Value => f.ancillary_liquid_density(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
-  ancillary_vapor_density: (a): Value => f.ancillary_vapor_density(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
+  ancillary_liquid_density: (a): Value =>
+    f.ancillary_liquid_density(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
+  ancillary_vapor_density: (a): Value =>
+    f.ancillary_vapor_density(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
   density_pt: record(3, (r, a): Value => f.density_pt(r, n(a, 0), n(a, 1), n(a, 2))),
   saturation_p: record(4, (r, a): Value => f.saturation_p(r, n(a, 0), n(a, 1), n(a, 2), n(a, 3))),
   surface_tension: (a): Value => f.surface_tension(range(a, 2), n(a, 0), n(a, 1)),
   surface_tension_dt: (a): Value => f.surface_tension_dt(range(a, 2), n(a, 0), n(a, 1)),
-  ancillary_pressure_dt: (a): Value => f.ancillary_pressure_dt(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
-  ancillary_liquid_density_dt: (a): Value => f.ancillary_liquid_density_dt(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
-  ancillary_vapor_density_dt: (a): Value => f.ancillary_vapor_density_dt(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
+  ancillary_pressure_dt: (a): Value =>
+    f.ancillary_pressure_dt(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
+  ancillary_liquid_density_dt: (a): Value =>
+    f.ancillary_liquid_density_dt(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
+  ancillary_vapor_density_dt: (a): Value =>
+    f.ancillary_vapor_density_dt(range(a, 3), n(a, 0), n(a, 1), n(a, 2)),
   sinh_cosh_terms: (a): Value => {
     const end = 2 + 2 * n(a, 1);
     return f.sinh_cosh_terms(range(a, 2, end), range(a, end), n(a, 0));
   },
   double_exp_terms: (a): Value => f.double_exp_terms(range(a, 2), n(a, 0), n(a, 1)),
   spinodal_densities: record(1, (r, a): Value => f.spinodal_densities(r, n(a, 0))),
-  ancillary_temperature: (a): Value => f.ancillary_temperature(range(a, 4), n(a, 0), n(a, 1), n(a, 2), n(a, 3)),
+  ancillary_temperature: (a): Value =>
+    f.ancillary_temperature(range(a, 4), n(a, 0), n(a, 1), n(a, 2), n(a, 3)),
   saturation_p_from_ancillary: (a): Value => {
     const idealEnd = 13 + 2 * (n(a, 11) + n(a, 12));
-    const fluidEnd = idealEnd + 3 + 5 * n(a, idealEnd) + 7 * n(a, idealEnd + 1) + 8 * n(a, idealEnd + 2);
+    const fluidEnd =
+      idealEnd + 3 + 5 * n(a, idealEnd) + 7 * n(a, idealEnd + 1) + 8 * n(a, idealEnd + 2);
     const pressureEnd = fluidEnd + 3 + 2 * n(a, fluidEnd + 2);
     const liquidEnd = pressureEnd + 1 + 2 * n(a, pressureEnd);
-    return f.saturation_p_from_ancillary(range(a, 0, fluidEnd), range(a, fluidEnd + 3, pressureEnd), range(a, pressureEnd + 1, liquidEnd), range(a, liquidEnd), n(a, fluidEnd), n(a, fluidEnd + 1));
+    return f.saturation_p_from_ancillary(
+      range(a, 0, fluidEnd),
+      range(a, fluidEnd + 3, pressureEnd),
+      range(a, pressureEnd + 1, liquidEnd),
+      range(a, liquidEnd),
+      n(a, fluidEnd),
+      n(a, fluidEnd + 1),
+    );
   },
   state_derived: record(2, (r, a): Value => f.state_derived(r, n(a, 0), n(a, 1))),
 };
@@ -85,7 +99,14 @@ await test("Given native results, when bound functions replay, then every bit or
     } else {
       const kind = row.status & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws((): Value => invoke(row.args), (error: unknown): boolean => error instanceof Error && error.name === code && (row.field === "-" || error.message.includes(row.field)), row.label);
+      assert.throws(
+        (): Value => invoke(row.args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.name === code &&
+          (row.field === "-" || error.message.includes(row.field)),
+        row.label,
+      );
     }
     replayed++;
   }
