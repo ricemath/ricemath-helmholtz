@@ -400,4 +400,20 @@ mod mutant_tests {
             );
         }
     }
+
+    #[test]
+    fn probe_noise_floor_bits() {
+        let power = [PowerTerm { n: -0.125, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+        let f = fluid(&power);
+        for numerator in [1_u32, 2, 3, 5, 7, 11, 17, 31, 63, 127, 255, 511] {
+            let exact = 4.0 - f64::from(numerator) / 1024.0;
+            let p = exact * (1.0 - 0.125 * exact);
+            for start in [0.125, 1.0, 2.0, 3.0] {
+                if let Some(rho) = branch(&f, p, 1.0, 1.0, start) {
+                    assert_eq!(rho.to_bits(), exact.to_bits(), "numerator={numerator} start={start}");
+                }
+            }
+        }
+    }
+
 }
