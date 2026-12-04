@@ -71,3 +71,30 @@ end
 %!     caught = strcmp(err.identifier, 'ricemath:helmholtz:invalid_input');
 %! end
 %! assert(caught);
+
+%!test
+%! % Exercise generation in an isolated tree, without altering tracked outputs.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! sandbox = tempname(fullfile(root, 'target', 'matlab'));
+%! mkdir(fullfile(sandbox, 'tools', 'matlab'));
+%! mkdir(fullfile(sandbox, 'capi', 'include'));
+%! copyfile(fullfile(root, 'tools', 'matlab', 'gen_mex.py'), ...
+%!          fullfile(sandbox, 'tools', 'matlab'));
+%! copyfile(fullfile(root, 'capi', 'include', 'ricemath_helmholtz.h'), ...
+%!          fullfile(sandbox, 'capi', 'include'));
+%! command = ['python3 -I "', fullfile(sandbox, 'tools', 'matlab', 'gen_mex.py'), '"'];
+%! assert(system(command), 0);
+%! wrapper = fullfile(sandbox, 'matlab', 'generated', '+ricemath', ...
+%!                    '+helmholtz', 'version.m');
+%! fid = fopen(wrapper, 'a');
+%! fprintf(fid, '%% hand edit\n');
+%! fclose(fid);
+%! [status, difference] = system([command, ' --check']);
+%! assert(status, 1);
+%! assert(~isempty(strfind(difference, '-% hand edit')));
+%! assert(system(command), 0);
+%! fid = fopen(fullfile(sandbox, 'matlab', 'generated', 'stale.m'), 'w');
+%! fclose(fid);
+%! [status, difference] = system([command, ' --check']);
+%! assert(status, 1);
+%! assert(~isempty(strfind(difference, 'stale.m')));
