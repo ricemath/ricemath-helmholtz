@@ -144,7 +144,7 @@ ${gate.slice(start, end)}`,
 await test("Excel gate rejects lint exceptions without a rule or reason", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const start = gate.indexOf("bad_excel=$(");
-  const end = gate.indexOf('eslint --config excel/eslint.config.mjs', start);
+  const end = gate.indexOf("eslint --config excel/eslint.config.mjs", start);
   assert.ok(start > 0 && end > start);
   const directory = await mkdtemp(join(tmpdir(), "helmholtz-excel-"));
   const source = join(directory, "invalid.ts");
