@@ -70,7 +70,7 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
 }
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoOpen(void) {
-    excel = (Excel12v)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    LOAD_PROC(excel, GetModuleHandleW(NULL), "MdCallBack12");
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }

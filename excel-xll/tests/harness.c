@@ -55,9 +55,9 @@ int main(int argc, char **argv) {
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 2; }
-    Lifecycle open = (Lifecycle)GetProcAddress(dll, "xlAutoOpen");
-    Lifecycle close = (Lifecycle)GetProcAddress(dll, "xlAutoClose");
-    Manager manager = (Manager)GetProcAddress(dll, "xlAddInManagerInfo12");
+    Lifecycle open; LOAD_PROC(open, dll, "xlAutoOpen");
+    Lifecycle close; LOAD_PROC(close, dll, "xlAutoClose");
+    Manager manager; LOAD_PROC(manager, dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || manager == NULL) { return 2; }
     check(open() == 1); check(registrations == 4);
     for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
     XLOPER12 terms = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     double expected = 0;
 #define TEST_ANC(name) do { \
-    Ancillary udf = (Ancillary)GetProcAddress(dll, "xll_" #name); \
+    Ancillary udf; LOAD_PROC(udf, dll, "xll_" #name); \
     if (udf == NULL) { ++failures; break; } \
     check(rm_helmholtz_##name(&term, 1, 400, 200, 300, &expected, NULL) == 0); \
     numeric(udf(&terms, 400, 200, 300), expected); error(udf(&terms, 0, 200, 300), xlerrNum); \
@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
     terms.val.array.rows = 65; error(udf(&terms, 400, 200, 300), xlerrValue); terms.val.array.rows = 1; \
 } while (0)
 #define TEST_SURF(name) do { \
-    Surface udf = (Surface)GetProcAddress(dll, "xll_" #name); \
+    Surface udf; LOAD_PROC(udf, dll, "xll_" #name); \
     if (udf == NULL) { ++failures; break; } \
     check(rm_helmholtz_##name(&term, 1, 400, 300, &expected, NULL) == 0); \
     numeric(udf(&terms, 400, 300), expected); error(udf(&terms, 0, 300), xlerrNum); \
