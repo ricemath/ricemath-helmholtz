@@ -162,6 +162,6 @@ await test("Given every f64 member, when coverage runs, then each has one custom
     const incomplete: Record<string, unknown> = { ...f };
     delete incomplete[name];
     assert.throws((): void => checkCoverage(incomplete, source),
-      (error: unknown): boolean => error instanceof Error && error.message.includes("missing custom function for ")));
+      (error: unknown): boolean => error instanceof Error && error.message.includes("missing custom function for "));
   }
 });
