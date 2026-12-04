@@ -84,16 +84,15 @@ fn saturation_output_overflow_is_not_a_success() {
 fn vaporization_rejects_overflow_between_finite_phase_properties() {
     let power = [term(-1.0, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
     let mut f = fluid(&power);
-    f.rho_red = 0.001;
-    f.rho_crit = 0.001;
-    f.molar_mass = f64::MAX;
-    let t = 0.5;
-    let sat = saturation_t(&f, t, 0.006, 0.000_002).unwrap();
-    let liquid = ricemath_helmholtz::state(&f, t, sat.rho_l).unwrap();
-    let vapor = ricemath_helmholtz::state(&f, t, sat.rho_v).unwrap();
-    f.ideal.a1 = (liquid.s + vapor.s) / 2.0;
-    f.ideal.a2 = -(liquid.h + vapor.h) / 2.0;
-    f.r = f64::MAX / (0.75 * (vapor.s - liquid.s));
-    let result = vaporization(&f, t, 0.006, 0.000_002);
+    // A representable tiny temperature and huge density make the Clapeyron
+    // denominator underflow, although both phase states stay finite.
+    f.t_red = libm::ldexp(1.0, -600);
+    f.t_crit = f.t_red;
+    f.rho_red = libm::ldexp(1.0, 600);
+    f.rho_crit = f.rho_red;
+    f.rho_max = 4.0 * f.rho_red;
+    f.r = libm::ldexp(1.0, -100);
+    let t = 0.9 * f.t_red;
+    let result = vaporization(&f, t, 1.9 * f.rho_red, 0.3 * f.rho_red);
     assert!(matches!(result, Err(Error::NoValue { reason: "vaporization output is not finite" })), "{result:?}");
 }
