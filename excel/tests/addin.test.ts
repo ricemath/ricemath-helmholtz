@@ -8,7 +8,9 @@ import { test } from "node:test";
 const root = new URL("../../", import.meta.url);
 function sandbox(t: { after: (fn: () => void) => void }): string {
   const dir = mkdtempSync(join(tmpdir(), "helmholtz-addin-"));
-  t.after((): void => rmSync(dir, { recursive: true, force: true }));
+  t.after((): void => {
+    rmSync(dir, { recursive: true, force: true });
+  });
   for (const path of ["excel", "wasm/js"]) {
     cpSync(new URL(path, root), join(dir, path), { recursive: true });
   }
