@@ -401,15 +401,19 @@ mod mutant_tests {
         }
     }
 
-
-
     #[test]
     fn close_density_roots_keep_the_vapor_bits() {
         // Given two rounded versions of a unique large root, when their Gibbs
         // ordering differs by rounding, then Stable still returns the vapor bits.
         let mut found = false;
         for n in [0.01, 0.1, 1.0, 4.0] {
-            let power = [PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+            let power = [PowerTerm {
+                n,
+                d: 1,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            }];
             let mut f = fluid(&power);
             f.rho_max = 1e9;
             for index in 1..=100 {
@@ -417,9 +421,15 @@ mod mutant_tests {
                 let l = branch(&f, p, 1.0, 1.0, f.rho_max).unwrap();
                 let v = branch(&f, p, 1.0, 1.0, p).unwrap();
                 if l.to_bits() != v.to_bits()
-                    && press(&f, p, 1.0, 1.0, l).unwrap().2 < press(&f, p, 1.0, 1.0, v).unwrap().2 {
+                    && press(&f, p, 1.0, 1.0, l).unwrap().2 < press(&f, p, 1.0, 1.0, v).unwrap().2
+                {
                     found = true;
-                    assert_eq!(super::density_pt(&f, p, 1.0, crate::Phase::Stable).unwrap().to_bits(), v.to_bits());
+                    assert_eq!(
+                        super::density_pt(&f, p, 1.0, crate::Phase::Stable)
+                            .unwrap()
+                            .to_bits(),
+                        v.to_bits()
+                    );
                 }
             }
         }
@@ -427,22 +437,21 @@ mod mutant_tests {
     }
 
     #[test]
-    fn probe_noise_floor_bits() {
-        let power = [PowerTerm { n: 0.125, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+    fn decreasing_noise_step_is_not_premature_convergence() {
+        // Given p = rho + rho^2/8 with exact root 1/4, when the start is
+        // nine ulps above it, then a decreasing noise-size step must be refined.
+        let power = [PowerTerm {
+            n: 0.125,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
         let f = fluid(&power);
-        for exact in [0.25_f64, 0.5, 1.0, 1.5, 2.0, 3.0] {
-            let p = exact * (1.0 + 0.125 * exact);
-            for ulps in 8..1024 {
-                let start = f64::from_bits(exact.to_bits() + ulps);
-                let (residual, slope, _) = press(&f, p, 1.0, 1.0, start).unwrap();
-                let once = start - residual / slope;
-                let rho = branch(&f, p, 1.0, 1.0, start).unwrap();
-                if rho.to_bits() == exact.to_bits() && once.to_bits() != exact.to_bits() {
-                    std::println!("exact={exact} ulps={ulps}");
-                    return;
-                }
-            }
-        }
-        panic!("no discriminating start");
+        let start = f64::from_bits(0.25_f64.to_bits() + 9);
+        assert_eq!(
+            branch(&f, 33.0 / 128.0, 1.0, 1.0, start).unwrap().to_bits(),
+            0.25_f64.to_bits()
+        );
     }
 }
