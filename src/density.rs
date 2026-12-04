@@ -402,6 +402,30 @@ mod mutant_tests {
     }
 
 
+
+    #[test]
+    fn close_density_roots_keep_the_vapor_bits() {
+        // Given two rounded versions of a unique large root, when their Gibbs
+        // ordering differs by rounding, then Stable still returns the vapor bits.
+        let mut found = false;
+        for n in [0.01, 0.1, 1.0, 4.0] {
+            let power = [PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+            let mut f = fluid(&power);
+            f.rho_max = 1e9;
+            for index in 1..=100 {
+                let p = 1e6 * f64::from(index);
+                let l = branch(&f, p, 1.0, 1.0, f.rho_max).unwrap();
+                let v = branch(&f, p, 1.0, 1.0, p).unwrap();
+                if l.to_bits() != v.to_bits()
+                    && press(&f, p, 1.0, 1.0, l).unwrap().2 < press(&f, p, 1.0, 1.0, v).unwrap().2 {
+                    found = true;
+                    assert_eq!(super::density_pt(&f, p, 1.0, crate::Phase::Stable).unwrap().to_bits(), v.to_bits());
+                }
+            }
+        }
+        assert!(found);
+    }
+
     #[test]
     fn probe_noise_floor_bits() {
         let power = [PowerTerm { n: 0.125, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
