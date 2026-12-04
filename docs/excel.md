@@ -130,7 +130,13 @@ with the hover message. The coefficients are made up. `excel/tests/docs.test.ts`
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
-OUTPUT-PLACEHOLDER
+=HELMHOLTZ.ANCILLARY_PRESSURE(fit, 300, 1E6, 290)  785543.605055
+=HELMHOLTZ.ALPHA0(ideal, 1, 1)                     0.00000000000
+=HELMHOLTZ.POWER_TERMS(terms, 0.5, 1)              0.500000000000
+=HELMHOLTZ.STATE(fluid, 300, 1)                    2494.20000000
+=HELMHOLTZ.VIRIAL_B(fluid, 300)                    0.00000000000
+=HELMHOLTZ.ANCILLARY_PRESSURE(fit, 300, 1E6, 350)  #NUM! invalid_input (t): must be finite, greater than 0 and at most t_crit
+=HELMHOLTZ.DENSITY_PT(fluid, 1E5, 300, 7)          #VALUE! phase must be finite and whole: 0 liquid, 1 vapor, 2 stable
 ```
 
 The source of `excel/examples/example.ts`:
