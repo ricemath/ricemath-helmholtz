@@ -11,7 +11,7 @@ function metadata() {
   const functions = [];
   for (const file of readdirSync(resolve(root, "excel/src")).filter((p) => p.endsWith(".ts")).sort()) {
     const source = read(`excel/src/${file}`);
-    for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*(number(?:\[\])*)/g)) {
+    for (const match of source.matchAll(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*(number(?:\[\])*)/g)) {
       const [, raw, symbol, signature, result] = match;
       const doc = raw.replace(/^\s*\* ?/gm, "").trim();
       const id = /@customfunction\s+(\w+)/.exec(doc)?.[1];
@@ -40,9 +40,8 @@ function functionsJson(check) {
     const lines = output.split("\n");
     const index = Array.from({ length: Math.max(previous.length, lines.length) }, (_, i) => i).find((i) => previous[i] !== lines[i]);
     if (index !== undefined) {
-      const id = functions.find((f) => lines.slice(0, index + 1).lastIndexOf(`      "id": "${f.id}",`) >= 0 && lines.slice(index).includes(`      "name": "${f.id}",`))?.id;
       const active = [...lines.slice(0, index + 1)].reverse().find((line) => line.includes('"id":'));
-      fail(`${path}:${index + 1}: ${id ?? active ?? "metadata"} differs: expected ${lines[index]}; found ${previous[index]}`);
+      fail(`${path}:${index + 1}: ${active ?? "metadata"} differs: expected ${lines[index]}; found ${previous[index]}`);
     }
   } else {
     mkdirSync(resolve(root, "excel/generated"), { recursive: true });

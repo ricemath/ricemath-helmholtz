@@ -3,7 +3,7 @@
     {
       "id": "ANCILLARY_PRESSURE",
       "name": "ANCILLARY_PRESSURE",
-      "description": "Density branch numbers: liquid 0, vapor 1, stable 2. */\nexport const PHASE = Object.freeze({ liquid: 0, vapor: 1, stable: 2 } as const);\n\nfunction phaseCode(phase: number): number {\n  const codes: readonly number[] = [PHASE.liquid, PHASE.vapor, PHASE.stable];\n  if (!Number.isFinite(phase) || !Number.isInteger(phase) || !codes.includes(phase)) {\n    throw Object.assign(new Error(\"phase must be finite and whole: 0 liquid, 1 vapor, 2 stable\"), {\n      name: \"#VALUE!\",\n    });\n  }\n  return phase;\n}\n\nfunction derivs(load: () => Derivs): number[][] {\n  const value = call(load);\n  return [[value.a, value.a_d, value.a_t, value.a_dd, value.a_dt, value.a_tt]];\n}\n\nfunction saturation(load: () => SaturationP): number[][] {\n  const value = call(load);\n  return [[value.t, value.rho_l, value.rho_v, value.iterations]];\n}\n\n/**\nVapor pressure from a caller-supplied ancillary fit.",
+      "description": "Vapor pressure from a caller-supplied ancillary fit.",
       "parameters": [
         {
           "name": "terms",

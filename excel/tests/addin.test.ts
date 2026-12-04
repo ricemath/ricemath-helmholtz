@@ -65,9 +65,13 @@ await test("Given runtime registration, when Office is ready, then every id is a
   const ids: string[] = [];
   Object.assign(globalThis, {
     Office: { onReady: (fn: () => Promise<void>): void => { ready = fn; } },
-    CustomFunctions: { associate: (id: string): void => { ids.push(id); } },
+    CustomFunctions: {
+      associate: (id: string): void => { ids.push(id); },
+      Error, ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+    },
   });
-  await import("../src/register.ts");
+  const { associations } = await import("../src/register.ts");
+  assert.deepEqual(Object.keys(associations).sort(), metadata.functions.map((fn): string => fn.id).sort());
   assert.ok(ready);
   // Initialization uses a real module when supplied by the gate.
   const wasmPath = process.env.RICEMATH_HELMHOLTZ_WASM;
