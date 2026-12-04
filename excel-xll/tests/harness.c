@@ -5,7 +5,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static unsigned failures;
 static unsigned registrations;
@@ -57,8 +56,11 @@ static void numeric(const XLOPER12 *result, double expected) {
 static void error(const XLOPER12 *result, int expected) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == expected);
 }
-#define SETUP /* Made-up caller inputs, not oracle fixtures. */ \
-rm_helmholtz_ancillary_term term = {0.125, 1.5}; \
+/* Made-up caller inputs, not oracle fixtures. */
+static rm_helmholtz_ancillary_term example_term(void) {
+    const rm_helmholtz_ancillary_term term = {0.125, 1.5}; return term;
+}
+#define SETUP rm_helmholtz_ancillary_term term = example_term(); \
 XLOPER12 cells[2] = {{.val.num = term.n, .xltype = xltypeNum}, {.val.num = term.t, .xltype = xltypeNum}}; \
 XLOPER12 terms = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti}; \
 double expected = 0;

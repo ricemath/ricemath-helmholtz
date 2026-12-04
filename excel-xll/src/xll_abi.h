@@ -2,7 +2,7 @@
 #define RICEMATH_XLL_ABI_H
 /* Own declarations of interoperability facts; only 64-bit Windows is supported.
  * No SDK header or sample was consulted. Public reference recalled, not fetched. */
-#include <windows.h>
+#include <windows.h> // IWYU pragma: export
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>

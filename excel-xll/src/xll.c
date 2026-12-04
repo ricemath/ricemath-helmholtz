@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static ExcelCallback excel;
 /* Excel12v argument order differs from the exported host callback order. */
