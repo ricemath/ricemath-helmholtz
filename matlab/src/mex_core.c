@@ -90,7 +90,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
-        mxGetString(prhs[0], name, sizeof(name)) != 0) {
+        mxGetString(prhs[0], name, sizeof(name)) != 0 ||
+        strlen(name) != mxGetNumberOfElements(prhs[0])) {
         invalid("expected a function name and at most one output");
         return;
     }
