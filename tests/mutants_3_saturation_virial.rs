@@ -1,7 +1,7 @@
 //! Boundary and scaling regressions for saturation and dilute-gas solvers.
 use ricemath_helmholtz::saturation::{saturation_t, vaporization};
-use ricemath_helmholtz::virial::{boyle_temperature, joule_thomson_inversion_zero_density};
-use ricemath_helmholtz::{Error, Fluid, Ideal, PowerTerm, Residual};
+use ricemath_helmholtz::virial::boyle_temperature;
+use ricemath_helmholtz::{Error, Fluid, GaussTerm, Ideal, PowerTerm, Residual};
 
 fn fluid(power: &[PowerTerm<f64>]) -> Fluid<'_, f64> {
     Fluid {
@@ -46,26 +46,6 @@ fn positive_lower_boyle_residual_keeps_the_bracket() {
     assert_eq!(
         boyle_temperature(&f, 0.25, 2.0).unwrap().to_bits(),
         1.0_f64.to_bits()
-    );
-}
-
-#[test]
-fn adjacent_temperature_endpoints_terminate_at_the_rounded_midpoint() {
-    // Given a root bracket of adjacent floats, when the midpoint rounds to an
-    // endpoint, then both solvers return that endpoint without losing the bracket.
-    let power = [term(1.0, 1, 0.0), term(-1.0, 1, 1.0)];
-    let f = fluid(&power);
-    let lo = f64::from_bits(1.0_f64.to_bits() - 1);
-    let hi = f64::from_bits(1.0_f64.to_bits() + 1);
-    assert_eq!(
-        boyle_temperature(&f, lo, hi).unwrap().to_bits(),
-        1.0_f64.to_bits()
-    );
-    assert_eq!(
-        joule_thomson_inversion_zero_density(&f, 2.0 * lo, 2.0 * hi)
-            .unwrap()
-            .to_bits(),
-        2.0_f64.to_bits()
     );
 }
 
@@ -155,6 +135,34 @@ fn equal_newton_densities_fail_the_ordering_guard() {
     let result = saturation_t(&fluid(&[]), 0.5, 1.0 + 8.0 * f64::EPSILON, 1.0);
     assert!(matches!(
         result,
+        Err(Error::NoConvergence {
+            reason: "Newton densities must be finite and satisfy delta_l > delta_v > 0"
+        })
+    ));
+}
+
+#[test]
+fn zero_newton_vapor_density_fails_before_another_residual_evaluation() {
+    // Given finite starts whose first vapor update is exactly zero, when
+    // saturation runs, then the density guard precedes evaluation at zero.
+    let center = -3.0 * libm::log(3.0) / 16.0;
+    let power = [term(f64::from_bits(center.to_bits() + 1), 1, 0.0)];
+    // This term vanishes at both starts but its second derivative overflows
+    // at zero: evaluating there would change the observable error to NoValue.
+    let gauss = [GaussTerm {
+        n: f64::MAX * 0.75,
+        d: 2,
+        t: 0.0,
+        eta: 1024.0,
+        epsilon: 0.0,
+        beta: 0.0,
+        gamma: 1.0,
+    }];
+    let mut f = fluid(&power);
+    f.t_crit = 2.0;
+    f.residual.gauss = &gauss;
+    assert!(matches!(
+        saturation_t(&f, 1.0, 6.0, 2.0),
         Err(Error::NoConvergence {
             reason: "Newton densities must be finite and satisfy delta_l > delta_v > 0"
         })

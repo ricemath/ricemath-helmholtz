@@ -411,28 +411,3 @@ pub fn saturation_t<T: Float>(
         reason: "saturation iteration exceeded 100 steps",
     })
 }
-
-#[cfg(test)]
-mod boundary_probe {
-    #[test]
-    fn zero_vapor_update() {
-        for ratio in [1.5_f64, 2.0, 3.0, 4.0, 8.0] {
-            for density in [0.125, 0.5, 1.0, 2.0, 4.0] {
-                let center = -ratio * libm::log(ratio) / (ratio * ratio - 1.0) / density;
-                for offset in -256_i64..=256 {
-                    let n = f64::from_bits(center.to_bits().checked_add_signed(offset).unwrap());
-                    let power = [crate::PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
-                    let residual = crate::Residual { power: &power, gauss: &[], nonanalytic: &[] };
-                    let l = super::equilibrium(&residual, ratio * density, 1.0).unwrap();
-                    let v = super::equilibrium(&residual, density, 1.0).unwrap();
-                    let det = v.jd * l.kd - l.jd * v.kd;
-                    let sv = ((v.k - l.k) * l.jd - (v.j - l.j) * l.kd) / det;
-                    if (density + sv).to_bits() == 0.0_f64.to_bits() {
-                        std::println!("zero ratio={ratio} density={density} offset={offset}");
-                        return;
-                    }
-                }
-            }
-        }
-    }
-}
