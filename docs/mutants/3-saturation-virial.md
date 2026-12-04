@@ -29,8 +29,9 @@ returned-value equivalence rather than equal execution cost.
 Regressions use exact polynomial identities, exact endpoint mathematics, and changes
 of reduced coordinates; no fixture values were added or edited.
 
-The exact 33-site run initially caught 13 mutations; after adding the final four
-regressions, a separate four-site run caught all four (no timeouts).
+The exact 33-site run initially caught 13 mutations; the final iteration rechecked
+its 20 survivors and caught four, leaving precisely the 16 documented equivalents
+(no timeouts); a separate four-site run also caught all four added regressions.
 The broad 430-candidate scans were interrupted during validation; these counts
 cover the 33 mutations supplied with this task, not every possible mutation.
 
