@@ -25,40 +25,54 @@ setEngine(loaded);
 await test("four ancillary functions equal f64 members bit for bit", (): void => {
   const terms = [[-0.5, 1.25], [0.125, 2]];
   for (const t of [200, 399.999999, 400]) {
-    assert.equal(ancillary_pressure(terms, 400, 2e6, t),
-      loaded.f64.ancillaryPressure(400, 2e6, t, terms.flat()));
-    assert.equal(ancillary_liquid_density(terms, 400, 800, t),
-      loaded.f64.ancillaryLiquidDensity(400, 800, t, terms.flat()));
-    assert.equal(ancillary_vapor_density(terms, 400, 800, t),
-      loaded.f64.ancillaryVaporDensity(400, 800, t, terms.flat()));
-    assert.equal(surface_tension(terms, 400, t),
-      loaded.f64.surfaceTension(400, t, terms.flat()));
+    assert.equal(
+      ancillary_pressure(terms, 400, 2e6, t),
+      loaded.f64.ancillaryPressure(400, 2e6, t, terms.flat()),
+    );
+    assert.equal(
+      ancillary_liquid_density(terms, 400, 800, t),
+      loaded.f64.ancillaryLiquidDensity(400, 800, t, terms.flat()),
+    );
+    assert.equal(
+      ancillary_vapor_density(terms, 400, 800, t),
+      loaded.f64.ancillaryVaporDensity(400, 800, t, terms.flat()),
+    );
+    assert.equal(surface_tension(terms, 400, t), loaded.f64.surfaceTension(400, t, terms.flat()));
   }
   assert.equal(surface_tension([], 400, 200), loaded.f64.surfaceTension(400, 200, []));
 });
 
 await test("invalid input maps to NUM and names the input", (): void => {
-  assert.throws((): number => ancillary_pressure([], -1, 2e6, 200),
-    (error: unknown): boolean => error instanceof Error &&
-      error.name === "#NUM!" && error.message.includes("t_crit"));
+  assert.throws(
+    (): number => ancillary_pressure([], -1, 2e6, 200),
+    (error: unknown): boolean =>
+      error instanceof Error && error.name === "#NUM!" && error.message.includes("t_crit"),
+  );
 });
 
 await test("error kinds map through the injected factory; unrelated exceptions pass", (): void => {
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   try {
-    for (const status of [STATUS.INVALID_INPUT, 257, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE,
-      STATUS.NULL_POINTER, STATUS.PANIC, STATUS.UNKNOWN_ERROR, STATUS.BAD_CALL]) {
-      const code = (status & 255) === STATUS.INVALID_INPUT || (status & 255) === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
-      assert.throws((): never => call((): never => {
-        throw new HelmholtzError(status, "failure", "t", "test reason");
-      }), new RegExp(`${code}:.*t.*test reason`));
+    for (const status of [1, 257, 2, 3, 4, 5, 6, 100]) {
+      const kind = status & 255;
+      const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+      assert.throws(
+        (): never => call((): never => {
+          throw new HelmholtzError(status, "failure", "t", "test reason");
+        }),
+        new RegExp(`${code}:.*t.*test reason`),
+      );
     }
     const original = new Error("unrelated");
-    assert.throws((): never => call((): never => { throw original; }),
-      (error: unknown): boolean => error === original);
+    assert.throws(
+      (): never => call((): never => { throw original; }),
+      (error: unknown): boolean => error === original,
+    );
     assert.equal(call((): number => 42), 42);
   } finally {
-    setErrorFactory((code: string, message: string): Error => Object.assign(new Error(message), { name: code }));
+    setErrorFactory((code: string, message: string): Error =>
+      Object.assign(new Error(message), { name: code }),
+    );
   }
 });
 
@@ -67,21 +81,27 @@ await test("Excel gate skips absent tools and leaves Excel files unchanged", asy
   const start = gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:');
   assert.ok(start > 0);
   const directory = new URL("../", import.meta.url);
-  const files = ["package.json", "tsconfig.json", "eslint.config.mjs", "src/engine.ts",
-    "src/functions.ts", "tests/dispatch.test.ts"];
-  const before = await Promise.all(files.map((file: string): Promise<string> =>
-    readFile(new URL(file, directory), "utf8")));
-  const output = execFileSync("bash", ["-c", `set -euo pipefail
+  const files = [
+    "package.json", "tsconfig.json", "eslint.config.mjs", "src/engine.ts",
+    "src/functions.ts", "tests/dispatch.test.ts",
+  ];
+  const before = await Promise.all(
+    files.map((file: string): Promise<string> => readFile(new URL(file, directory), "utf8")),
+  );
+  const output = execFileSync(
+    "bash",
+    ["-c", `set -euo pipefail
 step() { :; }
 have() { echo "SKIPPED: $1 is not installed"; return 1; }
 command() { return 1; }
-${gate.slice(start)}`], { encoding: "utf8", env: {
-    ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools",
-  } });
+${gate.slice(start)}`],
+    { encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-excel-tools" } },
+  );
   for (const tool of ["tsc", "eslint", "prettier", "node"]) assert.ok(output.includes(tool));
   assert.match(output, /GATE GREEN\n$/);
-  const after = await Promise.all(files.map((file: string): Promise<string> =>
-    readFile(new URL(file, directory), "utf8")));
+  const after = await Promise.all(
+    files.map((file: string): Promise<string> => readFile(new URL(file, directory), "utf8")),
+  );
   assert.deepEqual(after, before);
 });
 
@@ -94,12 +114,15 @@ await test("Excel gate rejects lint exceptions without a rule or reason", async 
   const source = join(directory, "invalid.ts");
   const script = gate.slice(start, end).replace(" excel --include", ` '${directory}' --include`);
   const directive = ["eslint", "disable"].join("-");
-  for (const comment of [`// ${directive}`, `// ${directive}-next-line no-console`,
-    `// ${directive}-next-line -- reason`]) {
+  for (const comment of [
+    `// ${directive}`, `// ${directive}-next-line no-console`, `// ${directive}-next-line -- reason`,
+  ]) {
     await writeFile(source, comment);
-    assert.throws((): Buffer => execFileSync("bash", ["-c", script], { stdio: "pipe" }),
-      (error: unknown): boolean => error instanceof Error && "stdout" in error &&
-        String(error.stdout).includes(`${source}:1:`));
+    assert.throws(
+      (): Buffer => execFileSync("bash", ["-c", script], { stdio: "pipe" }),
+      (error: unknown): boolean =>
+        error instanceof Error && "stdout" in error && String(error.stdout).includes(`${source}:1:`),
+    );
   }
   await writeFile(source, `// ${directive}-next-line no-console -- justified`);
   execFileSync("bash", ["-c", script]);
