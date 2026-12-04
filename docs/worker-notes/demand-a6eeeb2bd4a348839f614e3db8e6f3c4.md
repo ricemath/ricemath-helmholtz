@@ -13,3 +13,5 @@ The gate passed Rust clippy and the lint baseline check. The two assertion edits
 Focused pure-Go tests passed (36.359 seconds for the main package). The release C library build passed; Go race/cgo agreement tests are now running.
 
 Review against the starting head confirms only go/fluid_test.go and this required notes file changed. The baseline, fixtures, production arithmetic and API files are byte-identical to the starting head.
+
+Rust workspace and Go race runs are still in progress with no reported failure; no further code changes are needed. I will wait for the gate result.
