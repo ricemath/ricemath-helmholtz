@@ -5,7 +5,7 @@ Only test modules in production files are changed.
 
 | Location | Mutation | Code fact establishing equivalent returned values |
 |---|---|---|
-| density.rs:71:29 | `||` to `&&` | Newly admitted nonpositive or NaN densities fail the following `press` evaluation, so the branch still returns `None`. |
+| density.rs:71:29 | `\|\|` to `&&` | Newly admitted nonpositive or NaN densities fail the following `press` evaluation, so the branch still returns `None`. |
 | density.rs:192:16 | `<` to `<=` | `sa == 0` returns before the sign comparison. |
 | density.rs:192:34 | `<` to `<=` | `sb == 0` returns before the sign comparison. |
 | density.rs:202:24 | `<` to `<=` | `sm == 0` returns before the sign comparison. |
@@ -19,8 +19,8 @@ Only test modules in production files are changed.
 | virial.rs:430:34 | `>` to `>=` | The upper endpoint's zero residual returns before this comparison. |
 | virial.rs:445:19 | `>` to `>=` | The midpoint's zero residual returns before this comparison. |
 | virial.rs:445:39 | `>` to `>=` | The lower residual is nonzero initially and is updated only from a nonzero midpoint. |
-| virial.rs:246:22 | `||` to `&&` | A rounded endpoint midpoint either returns as an exact root or leaves the bracket unchanged through the 200-step limit, returning the same midpoint. |
-| virial.rs:438:22 | `||` to `&&` | A rounded endpoint midpoint either returns as an exact root or leaves the bracket unchanged through the 200-step limit, returning the same midpoint. |
+| virial.rs:246:22 | `\|\|` to `&&` | A rounded endpoint midpoint either returns as an exact root or leaves the bracket unchanged through the 200-step limit, returning the same midpoint. |
+| virial.rs:438:22 | `\|\|` to `&&` | A rounded endpoint midpoint either returns as an exact root or leaves the bracket unchanged through the 200-step limit, returning the same midpoint. |
 
 The density input guard and last two mutations can add evaluations; the public return type exposes
 neither an evaluation count nor an iteration count, and these entries describe
@@ -41,11 +41,11 @@ cover the 33 mutations supplied with this task, not every possible mutation.
 | density.rs:142:70 | `*` to `/` | `close_density_roots_keep_the_vapor_bits` |
 | density.rs:150:26 | `<` to `<=` | `stable_density_uses_vapor_on_an_exact_gibbs_tie` |
 | density.rs:184:48 | `-` to `/` | `spinodal_scan_includes_the_upper_endpoint_from_both_directions` |
-| saturation.rs:141:25, 141:43 | `&&` to `||` (each) | `vaporization_rejects_overflow_between_finite_phase_properties` |
+| saturation.rs:141:25, 141:43 | `&&` to `\|\|` (each) | `vaporization_rejects_overflow_between_finite_phase_properties` |
 | saturation.rs:376:53 | `>` to `>=` | `equal_newton_densities_fail_the_ordering_guard` |
 | saturation.rs:376:64 | `>` to `>=` | `zero_newton_vapor_density_fails_before_another_residual_evaluation` |
 | saturation.rs:381:27, 382:27 | `/` to `*` (each) | `saturation_relative_steps_do_not_depend_on_density_units` |
 | saturation.rs:387:19 | `-` to `+`; `-` to `/` | `saturation_rejects_a_trivial_solution` |
 | saturation.rs:387:69 | `*` to `/` | `saturation_relative_steps_do_not_depend_on_density_units` |
-| saturation.rs:396:32, 396:53 | `&&` to `||` (each) | `saturation_output_overflow_is_not_a_success` |
+| saturation.rs:396:32, 396:53 | `&&` to `\|\|` (each) | `saturation_output_overflow_is_not_a_success` |
 | virial.rs:253:39 | `>` to `==` | `positive_lower_boyle_residual_keeps_the_bracket` |
