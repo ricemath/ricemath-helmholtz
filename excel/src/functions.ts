@@ -1,4 +1,4 @@
-import type { Derivs, SaturationP } from "../../wasm/js/helmholtz.js";
+import type { Derivs, SaturationP, Vaporization } from "../../wasm/js/helmholtz.js";
 import { call, engine } from "./engine.ts";
 
 /** Density branch numbers: liquid 0, vapor 1, stable 2. */
@@ -361,4 +361,258 @@ export function state_derived(fluid: number[][], t: number, rho: number): number
       ],
     ];
   });
+}
+
+function row(load: () => Readonly<Record<string, number>>): number[][] {
+  return [Object.values(call(load))];
+}
+
+function vaporRow(value: Vaporization): number[] {
+  return [...Object.values(value.sat), value.dh, value.ds, value.dp_dt];
+}
+/** Thermodynamic state at temperature and molar density.
+ * @customfunction STATE
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Molar density in mol/m^3, finite and > 0.
+ * @returns One row p (Pa), z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi; energies J/mol, s and capacities J/(mol K), w m/s, derivatives Pa m^3/mol and Pa/K.
+ */
+export function state(fluid: number[][], t: number, rho: number): number[][] {
+  return row(() => engine().f64.state(fluid.flat(), t, rho));
+}
+/** Latent heat, entropy change and saturation pressure slope.
+ * @customfunction VAPORIZATION
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and 0 < t < t_crit.
+ * @param rho_l0 Start liquid density in mol/m^3, finite and > 0.
+ * @param rho_v0 Start vapor density in mol/m^3, finite and 0 < rho_v0 < rho_l0.
+ * @returns One row p (Pa), rho_l, rho_v (mol/m^3), iterations, dh (J/mol), ds (J/(mol K)), dp_dt (Pa/K).
+ */
+export function vaporization(
+  fluid: number[][],
+  t: number,
+  rho_l0: number,
+  rho_v0: number,
+): number[][] {
+  return call(() => {
+    const value = engine().f64.vaporization(fluid.flat(), t, rho_l0, rho_v0);
+    return [vaporRow(value)];
+  });
+}
+/** Slopes of saturated properties along the saturation line.
+ * @customfunction SATURATION_SLOPES
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and 0 < t < t_crit.
+ * @param liquid0 Start liquid density in mol/m^3, finite and > 0.
+ * @param vapor0 Start vapor density in mol/m^3, finite and 0 < vapor0 < liquid0.
+ * @returns One row p (Pa), rho_l, rho_v (mol/m^3), iterations, dh (J/mol), ds (J/(mol K)), dp_dt (Pa/K), drho_l_dt, drho_v_dt (mol/(m^3 K)), dh_l_dt, dh_v_dt, c_sat_l, c_sat_v (J/(mol K)).
+ */
+export function saturation_slopes(
+  fluid: number[][],
+  t: number,
+  liquid0: number,
+  vapor0: number,
+): number[][] {
+  return call(() => {
+    const value = engine().f64.saturationSlopes(fluid.flat(), t, liquid0, vapor0);
+    return [
+      [
+        ...vaporRow(value.vap),
+        value.drho_l_dt,
+        value.drho_v_dt,
+        value.dh_l_dt,
+        value.dh_v_dt,
+        value.c_sat_l,
+        value.c_sat_v,
+      ],
+    ];
+  });
+}
+/** Saturation pressure and densities at a temperature.
+ * @customfunction SATURATION_T
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and 0 < t < t_crit.
+ * @param rho_l0 Start liquid density in mol/m^3, finite and > 0.
+ * @param vapor_start Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.
+ * @returns One row p (Pa), rho_l, rho_v (mol/m^3), iterations (1 to 100).
+ */
+export function saturation_t(
+  fluid: number[][],
+  t: number,
+  rho_l0: number,
+  vapor_start: number,
+): number[][] {
+  return row(() => engine().f64.saturationT(fluid.flat(), t, rho_l0, vapor_start));
+}
+/** Stable phase and state at pressure and temperature.
+ * @customfunction FLASH_PT
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param p Pressure in Pa, finite and > 0.
+ * @param t Temperature in K, finite and > 0.
+ * @returns One row phase (0 liquid, 1 vapor, 2 supercritical), rho (mol/m^3), then p (Pa), z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi; energies J/mol, s and capacities J/(mol K), w m/s, derivatives Pa m^3/mol and Pa/K.
+ */
+export function flash_pt(fluid: number[][], p: number, t: number): number[][] {
+  return call(() => {
+    const value = engine().f64.flashPt(fluid.flat(), p, t);
+    return [[value.phase, value.rho, ...Object.values(value.state)]];
+  });
+}
+/** Temperature and density at pressure and molar enthalpy.
+ * @customfunction FLASH_PH
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param p Pressure in Pa, finite and > 0.
+ * @param h Molar enthalpy in J/mol, finite.
+ * @param t_lo Lower bracket in K, finite and > 0.
+ * @param t_hi Upper bracket in K, finite and > t_lo; must bracket the target.
+ * @returns One row t (K), rho (mol/m^3), quality (mole fraction, NaN for single phase).
+ */
+export function flash_ph(
+  fluid: number[][],
+  p: number,
+  h: number,
+  t_lo: number,
+  t_hi: number,
+): number[][] {
+  return row(() => engine().f64.flashPh(fluid.flat(), p, h, t_lo, t_hi));
+}
+/** Temperature and density at pressure and molar entropy.
+ * @customfunction FLASH_PS
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param p Pressure in Pa, finite and > 0.
+ * @param s Molar entropy in J/(mol K), finite.
+ * @param t_lo Lower bracket in K, finite and > 0.
+ * @param t_hi Upper bracket in K, finite and > t_lo; must bracket the target.
+ * @returns One row t (K), rho (mol/m^3), quality (mole fraction, NaN for single phase).
+ */
+export function flash_ps(
+  fluid: number[][],
+  p: number,
+  s: number,
+  t_lo: number,
+  t_hi: number,
+): number[][] {
+  return row(() => engine().f64.flashPs(fluid.flat(), p, s, t_lo, t_hi));
+}
+/** Two-phase state at temperature and vapor mole fraction.
+ * @customfunction FLASH_TQ
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and 0 < t < t_crit.
+ * @param quality Vapor mole fraction, finite and in [0, 1].
+ * @param rho_l0 Start liquid density in mol/m^3, finite and > 0.
+ * @param vapor_start Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.
+ * @returns One row t (K), p (Pa), rho_l, rho_v, rho (mol/m^3), u, h (J/mol), s (J/(mol K)).
+ */
+export function flash_tq(
+  fluid: number[][],
+  t: number,
+  quality: number,
+  rho_l0: number,
+  vapor_start: number,
+): number[][] {
+  return row(() => engine().f64.flashTq(fluid.flat(), t, quality, rho_l0, vapor_start));
+}
+/** Two-phase state at pressure and vapor mole fraction.
+ * @customfunction FLASH_PQ
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param p Pressure in Pa, finite and 0 < p < p_crit.
+ * @param quality Vapor mole fraction, finite and in [0, 1].
+ * @param t0 Start temperature in K, finite and 0 < t0 < t_crit.
+ * @param rho_l0 Start liquid density in mol/m^3, finite and > 0.
+ * @param vapor_start Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.
+ * @returns One row t (K), p (Pa), rho_l, rho_v, rho (mol/m^3), u, h (J/mol), s (J/(mol K)).
+ */
+export function flash_pq(
+  fluid: number[][],
+  p: number,
+  quality: number,
+  t0: number,
+  rho_l0: number,
+  vapor_start: number,
+): number[][] {
+  return row(() => engine().f64.flashPq(fluid.flat(), p, quality, t0, rho_l0, vapor_start));
+}
+/** Single-phase state or vapor-liquid split at a bulk density.
+ * @customfunction FLASH_TRHO
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Molar density in mol/m^3, finite and > 0.
+ * @param rho_l0 Start liquid density in mol/m^3, finite and > 0.
+ * @param vapor_start Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.
+ * @returns One row: tag 0 then p (Pa), z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi; energies J/mol, s and capacities J/(mol K), w m/s, derivatives Pa m^3/mol and Pa/K. Tag 1 then quality, t (K), p (Pa), rho_l, rho_v, rho (mol/m^3), u, h (J/mol), s (J/(mol K)).
+ */
+export function flash_trho(
+  fluid: number[][],
+  t: number,
+  rho: number,
+  rho_l0: number,
+  vapor_start: number,
+): number[][] {
+  return call(() => {
+    const value = engine().f64.flashTrho(fluid.flat(), t, rho, rho_l0, vapor_start);
+    return [
+      value.tag === 0
+        ? [value.tag, ...Object.values(value.state)]
+        : [value.tag, value.quality, ...Object.values(value.flash)],
+    ];
+  });
+}
+/** Second molar virial coefficient.
+ * @customfunction VIRIAL_B
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @returns Second virial coefficient in m^3/mol.
+ */
+export function virial_b(fluid: number[][], t: number): number {
+  return call(() => engine().f64.virialB(fluid.flat(), t));
+}
+/** Third molar virial coefficient.
+ * @customfunction VIRIAL_C
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @returns Third virial coefficient in m^6/mol^2.
+ */
+export function virial_c(fluid: number[][], t: number): number {
+  return call(() => engine().f64.virialC(fluid.flat(), t));
+}
+/** Temperature where the second virial coefficient is zero.
+ * @customfunction BOYLE_TEMPERATURE
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t_lo Lower bracket in K, finite and > 0.
+ * @param t_hi Upper bracket in K, finite and > t_lo; must bracket the target.
+ * @returns Boyle temperature in K.
+ */
+export function boyle_temperature(fluid: number[][], t_lo: number, t_hi: number): number {
+  return call(() => engine().f64.boyleTemperature(fluid.flat(), t_lo, t_hi));
+}
+/** Temperature derivative of the second virial coefficient.
+ * @customfunction VIRIAL_B_DT
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @returns Derivative in m^3/(mol K).
+ */
+export function virial_b_dt(fluid: number[][], t: number): number {
+  return call(() => engine().f64.virialBDt(fluid.flat(), t));
+}
+/** Joule-Thomson coefficient in the zero-density limit.
+ * @customfunction JOULE_THOMSON_ZERO_DENSITY
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @returns Joule-Thomson coefficient in K/Pa.
+ */
+export function joule_thomson_zero_density(fluid: number[][], t: number): number {
+  return call(() => engine().f64.jouleThomsonZeroDensity(fluid.flat(), t));
+}
+/** Temperature of zero-density Joule-Thomson inversion.
+ * @customfunction JOULE_THOMSON_INVERSION_ZERO_DENSITY
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t_lo Lower bracket in K, finite and > 0.
+ * @param t_hi Upper bracket in K, finite and > t_lo; must bracket the target.
+ * @returns Inversion temperature in K.
+ */
+export function joule_thomson_inversion_zero_density(
+  fluid: number[][],
+  t_lo: number,
+  t_hi: number,
+): number {
+  return call(() => engine().f64.jouleThomsonInversionZeroDensity(fluid.flat(), t_lo, t_hi));
 }
