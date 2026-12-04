@@ -19,8 +19,8 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args);
-__declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int count, XLOPER12 **args) {
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
+__declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {7, 'h', 'o', 's', 't', '.', 'e', 'x'};
     if (fn == xlGetName) { result->xltype = xltypeStr; result->val.str = module; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
@@ -47,7 +47,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, XLOPER12 *result, int coun
 typedef XLOPER12 * (WINAPI *Ancillary)(XLOPER12 *, double, double, double);
 typedef XLOPER12 * (WINAPI *Surface)(XLOPER12 *, double, double);
 typedef int (WINAPI *Lifecycle)(void);
-typedef XLOPER12 * (WINAPI *Manager)(XLOPER12 *);
+typedef XLOPER12 * (WINAPI *Manager)(const XLOPER12 *);
 static void numeric(const XLOPER12 *result, double expected) {
     if (result == NULL || result->xltype != xltypeNum) { ++failures; return; }
     uint64_t actual_bits = 0; uint64_t expected_bits = 0;

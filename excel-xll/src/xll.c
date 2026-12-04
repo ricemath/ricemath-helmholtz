@@ -5,7 +5,11 @@
 #include <stdint.h>
 #include <windows.h>
 
-static Excel12v excel;
+static ExcelCallback excel;
+/* Excel12v argument order differs from the exported host callback order. */
+static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
+    return excel(fn, count, args, out);
+}
 static _Thread_local XLOPER12 result;
 static XLOPER12 *error_result(int code) {
     result.xltype = xltypeErr; result.val.err = code; return &result;
@@ -20,7 +24,7 @@ static XLOPER12 *finish(int32_t code, double value) {
 static int read_terms(XLOPER12 *input, rm_helmholtz_ancillary_term *terms, size_t *len) {
     XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
-    if (excel == NULL || input == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
+    if (excel == NULL || input == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
     int valid = (multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && multi.val.array.columns == 2 &&
         multi.val.array.rows >= 0 && multi.val.array.rows <= RM_HELMHOLTZ_MAX_TERMS &&
         (multi.val.array.rows == 0 || multi.val.array.lparray != NULL);
@@ -33,7 +37,7 @@ static int read_terms(XLOPER12 *input, rm_helmholtz_ancillary_term *terms, size_
         }
     }
     XLOPER12 *owned[] = {&multi};
-    (void)excel(xlFree, NULL, 1, owned);
+    (void)excel12v(xlFree, NULL, 1, owned);
     return valid;
 }
 #define EXPORT __declspec(dllexport)
@@ -69,19 +73,19 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
     /* macro_type is numeric; surface tension has three input names. */
     values[4].xltype = xltypeNum; values[4].val.num = 1;
     if (strcmp(types, SURF_TYPE) == 0) { text(&values[3], buffers[3], "terms,t_crit,t"); }
-    return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
+    return excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoOpen(void) {
     LOAD_PROC(excel, GetModuleHandleW(NULL), "MdCallBack12");
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define UDF(name, id, shape, help) ok = register_udf(&module, "xll_" #name, shape##_TYPE, "HELMHOLTZ." #id, help) && ok;
 #include "udf_list.h"
 #undef UDF
-    XLOPER12 *owned[] = {&module}; (void)excel(xlFree, NULL, 1, owned); return ok;
+    XLOPER12 *owned[] = {&module}; (void)excel12v(xlFree, NULL, 1, owned); return ok;
 }
 EXPORT int WINAPI xlAutoClose(void);
 EXPORT int WINAPI xlAutoClose(void) { return 1; }

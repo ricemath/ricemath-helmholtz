@@ -32,7 +32,7 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
-typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
+typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 /* Win64 function pointers have one representation; copy the loader address. */
 static inline void load_proc(void *dest, HMODULE module, const char *name) {
     FARPROC address = GetProcAddress(module, name);
