@@ -1,4 +1,4 @@
-//! Given/When/Then coverage for optional JavaScript lint gate steps.
+//! Given/When/Then coverage for JavaScript lint gate steps.
 
 use std::fs;
 use std::path::Path;
@@ -18,9 +18,13 @@ fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Outpu
         fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh")).unwrap();
     let (_, section) = gate.split_once("step \"JavaScript lint v1\"\n").unwrap();
     let (section, _) = section.split_once("step \"Python lint v1\"").unwrap();
+    let (_, helpers) = gate.split_once("fail() ").unwrap();
+    let (helpers, _) = helpers.split_once("for tool in c++").unwrap();
     Command::new("bash")
         .arg("-c")
-        .arg(format!("set -euo pipefail\n{tools}\n{section}"))
+        .arg(format!(
+            "set -euo pipefail\nfail() {helpers}\n{tools}\nrequire_tool node\n{section}"
+        ))
         .current_dir(root)
         .output()
         .unwrap()
@@ -29,31 +33,27 @@ fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Outpu
 #[test]
 fn javascript_without_sources_reports_why_it_is_skipped() {
     // Given no JavaScript source, when the gate runs, then it reports a successful skip.
-    let output = javascript_gate("no_sources", false, "have() { return 0; }");
+    let output = javascript_gate("no_sources", false, ":");
     assert!(output.status.success(), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("SKIPPED: no JavaScript files"));
 }
 
 #[test]
-fn javascript_without_node_reports_a_skip_and_succeeds() {
-    // Given a source and no Node, when the gate runs, then a missing tool does not fail it.
-    let output = javascript_gate(
-        "no_node",
-        true,
-        "have() { echo \"SKIPPED: $1 is not installed\"; return 1; }",
+fn javascript_without_node_reports_a_required_tool_failure() {
+    // Given a source and no Node, when the gate runs, then it fails before syntax checking.
+    let output = javascript_gate("no_node", true, "command() { return 1; }");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("gate: ERROR: required tool node is not installed")
     );
-    assert!(output.status.success(), "{output:?}");
-    assert!(String::from_utf8_lossy(&output.stdout).contains("SKIPPED: node is not installed"));
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
 }
 
 #[test]
 fn javascript_syntax_failure_fails_the_gate() {
     // Given a failed syntax check, when Node runs, then the gate preserves its failure.
-    let output = javascript_gate(
-        "bad_syntax",
-        true,
-        "have() { return 0; }\nnode() { echo checked; return 7; }",
-    );
+    let output = javascript_gate("bad_syntax", true, "node() { echo checked; return 7; }");
     assert_eq!(output.status.code(), Some(7), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("checked"));
 }

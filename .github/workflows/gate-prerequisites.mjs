@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { test } from 'node:test';
+
+const gate = resolve('tools/gate.sh');
+const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function isolated(options, check) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  try {
+    for (const tool of [...tools, 'dirname', 'eslint', 'prettier']) {
+      if (tool === options.missingTool) continue;
+      let body = 'exit 0';
+      if (tool === 'dirname') body = `printf '%s\\n' '${resolve('tools')}'`;
+      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo' && options.componentsReady) body = 'case "$*" in "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo' && options.missingComponent) body = `case "$*" in "${options.missingComponent} --version") exit 1;; "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73`;
+      if (tool === 'rustup') body = options.rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== options.missingTarget).join(' ')}`;
+      if (tool === 'perl' && options.missingModule) body = `case "$1" in -M${options.missingModule}) exit 1;; esac`;
+      if (tool === 'python3' && options.missingPytest) body = 'exit 1';
+      const path = join(bin, tool);
+      writeFileSync(path, `#!/bin/bash\n${body}\n`);
+      chmodSync(path, 0o755);
+    }
+    for (const module of ['@types/node', 'typescript-eslint']) {
+      if (module !== options.missingJsModule) mkdirSync(join(root, 'js-tools/node_modules', module), { recursive: true });
+    }
+    check({ root, bin });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function prerequisiteFailure(options, message) {
+  isolated(options, ({ root, bin }) => {
+    const result = spawnSync('/bin/bash', [gate], {
+      env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
+      encoding: 'utf8', timeout: 5000,
+    });
+    assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+}
+
+for (const tool of tools) {
+  test(`Given no ${tool}, when the gate runs, then it fails before cargo`, () => {
+    prerequisiteFailure({ missingTool: tool }, `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`Given no ${target}, when the gate runs, then it fails before cargo`, () => {
+    prerequisiteFailure({ missingTarget: target }, `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('Given rustup fails, when targets are checked, then the gate reports the failure', () => {
+  prerequisiteFailure({ rustupFails: true }, 'cannot list installed Rust targets');
+});
+for (const module of ['FFI::Platypus', 'Test2::V0']) {
+  test(`Given no ${module}, when the gate runs, then it fails before cargo`, () => {
+    prerequisiteFailure({ missingModule: module }, `required Perl module ${module} is missing`);
+  });
+}
+test('Given no pytest, when the gate runs, then it fails before cargo', () => {
+  prerequisiteFailure({ missingPytest: true }, 'required Python module pytest is missing');
+});
+
+for (const component of ['fmt', 'clippy']) {
+  test(`Given no ${component}, when the gate runs, then it reports the missing component`, () => {
+    prerequisiteFailure({ missingComponent: component }, `required Rust component ${component === 'fmt' ? 'rustfmt' : component} is not installed`);
+  });
+}
+for (const tool of ['eslint', 'prettier']) {
+  test(`Given no ${tool}, when the gate runs, then it reports the missing tool`, () => {
+    prerequisiteFailure({ missingTool: tool, componentsReady: true }, `required tool ${tool} is not installed`);
+  });
+}
+for (const module of ['@types/node', 'typescript-eslint']) {
+  test(`Given no ${module}, when the gate runs, then it reports the missing module`, () => {
+    prerequisiteFailure({ missingJsModule: module, componentsReady: true }, `required JavaScript module ${module} is missing`);
+  });
+}
+
+const source = readFileSync(gate, 'utf8');
+function workflowCheck(content) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
+  try {
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    if (content !== null) writeFileSync(join(root, '.github/workflows/ci.yml'), content);
+    const section = source.split('step "workflow actions are pinned by full commit hash"\n')[1]?.split('\nstep ')[0];
+    assert.ok(section, 'the gate must check workflow action pins');
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${section}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+test('Given an unpinned action, when checked, then the gate fails', () => {
+  assert.equal(workflowCheck('    - uses: actions/checkout@v4\n').status, 1);
+});
+test('Given a full action hash and tag, when checked, then the gate passes', () => {
+  const result = workflowCheck(`    - uses: actions/checkout@${'a'.repeat(40)} # v4\n`);
+  assert.equal(result.status, 0, result.stderr);
+});
+test('Given no workflows, when checked, then the gate passes', () => {
+  assert.equal(workflowCheck(null).status, 0);
+});
+
+for (const action of [
+  `actions/checkout@${'a'.repeat(39)} # v4`,
+  `actions/checkout@${'a'.repeat(41)} # v4`,
+  `actions/checkout@${'g'.repeat(40)} # v4`,
+  `actions/checkout@${'a'.repeat(40)}`,
+]) {
+  test(`Given invalid action pin ${action}, when checked, then the gate fails`, () => {
+    assert.equal(workflowCheck(`    - uses: ${action}\n`).status, 1);
+  });
+}
+test('Given a reusable action path and uppercase hash, when checked, then the gate passes', () => {
+  assert.equal(workflowCheck(`    uses: owner/repo/path@${'A'.repeat(40)} # v1\n`).status, 0);
+});
+test('Given remaining skip paths, when inspected, then they name repository files', () => {
+  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.ok(skips.length > 0);
+  for (const line of skips) assert.match(line, /SKIPPED: (no (C|JavaScript|wasm JavaScript) files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+  assert.doesNotMatch(source, /have(?:_go|_xll)?\(\)|if (?:!? )?(?:command -v|rustup target list)/);
+});
+
+test('Given XLL link commands, when compiling thread-local storage, then no compiler DLL is needed', () => {
+  const section = source.split('step "XLL: cross build with -Werror"\n')[1]?.split('\nstep ')[0];
+  assert.ok(section, 'the gate must cross build the XLL and its harness');
+  const links = section.split('\n').filter((line) => line.startsWith('"$XLL_CC"'));
+  assert.equal(links.length, 2, 'check both the XLL and its harness');
+  const root = mkdtempSync(join(tmpdir(), 'gate-xll-runtime-'));
+  try {
+    for (const [index, line] of links.entries()) {
+      const flags = line.split('$XLL_FLAGS ')[1]?.split('excel-xll/')[0].trim().split(/\s+/);
+      assert.ok(flags, 'the compiler flags precede the source path');
+      const output = join(root, `tls-${index}.exe`);
+      const result = spawnSync('x86_64-w64-mingw32-gcc', [...flags, '-x', 'c', '-', '-o', output], {
+        input: 'static _Thread_local int value; __declspec(dllexport) int *get_value(void) { return &value; } int main(void) { return *get_value(); }',
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      const runtime = readFileSync(output).toString('latin1').match(/libgcc_s[^\0]*\.dll/i)?.[0];
+      assert.equal(runtime, undefined, 'Windows artifacts must load without a compiler runtime DLL');
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
