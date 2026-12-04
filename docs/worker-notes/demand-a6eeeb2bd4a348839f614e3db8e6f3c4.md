@@ -18,3 +18,5 @@ Rust workspace and Go race runs are still in progress with no reported failure; 
 - 2026-12-04T14:00:56Z launcher: no commit for 61 s; 276 s elapsed. Files changed so far: docs/worker-notes/demand-a6eeeb2bd4a348839f614e3db8e6f3c4.md, go/fluid_test.go.
 
 Rust workspace fixture replays and solver edge tests are passing. The full gate and focused Go race run remain active without reported failures.
+
+Focused Go race tests passed, including cgo fixture agreement and concurrent error checks. Rust workspace tests, C API fixture replays, doctests, and validation-report comparison passed; the gate is compiling no_std tests.
