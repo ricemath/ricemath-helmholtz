@@ -61,3 +61,13 @@ end
 %! assert(any(strcmp(names, 'state_f32')));
 %! assert(~any(strcmp(names, 'version')));
 %! assert(system('python3 -I tools/matlab/gen_mex.py --check'), 0);
+
+%!test
+%! % Dispatch must reject a name with a hidden suffix rather than truncate it.
+%! caught = false;
+%! try
+%!     ricemath_helmholtz_call(['version', char(0), 'suffix']);
+%! catch err
+%!     caught = strcmp(err.identifier, 'ricemath:helmholtz:invalid_input');
+%! end
+%! assert(caught);
