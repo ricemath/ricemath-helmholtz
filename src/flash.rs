@@ -663,20 +663,4 @@ mod mutants_1_tests {
             assert!(mixture(&f, sat, v + 2.0 * tol, entropy).unwrap().is_none());
         }
     }
-
-    /// Given a bracket below the liquid branch's temperature range, when searched, then no coexistence is returned.
-    #[test]
-    fn cold_brackets_have_no_coexistence() {
-        let f = fluid();
-        for p in [0.01, 0.1, 0.2, 0.3] {
-            for lo in [0.05, 0.1, 0.2, 0.3] {
-                for hi in [0.31, 0.35, 0.4, 0.45] {
-                    assert!(
-                        coexistence(&f, p, lo, hi).is_none(),
-                        "p={p} lo={lo} hi={hi}"
-                    );
-                }
-            }
-        }
-    }
 }

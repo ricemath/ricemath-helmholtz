@@ -1,7 +1,7 @@
-Previously uncaught: 21; confirmed killed: pending verification; equivalent: 7.
+Previously uncaught: 21; killed: 10; equivalent: 8; unresolved: 3.
 
-Counts concern the 21 named variants; remaining variants are recorded separately
-until their outcomes are verified. Production code is unchanged.
+Counts concern the 21 named variants. The three unresolved survivors are not
+claimed equivalent. Production code is unchanged.
 
 | Equivalent location | Mutation | Checkable reason |
 |---|---|---|
@@ -13,22 +13,22 @@ until their outcomes are verified. Production code is unchanged.
 | `flash.rs:266:32`, `flash_px` | `>` to `>=` | The lower residual starts nonzero and can only be replaced by a midpoint residual that passed the zero-return check. |
 | `saturation_p.rs:141:29`, `halve_step` | `>` to `>=` | Each relative step is nonnegative with a strictly positive finite denominator, so assigning an equal maximum preserves its bits, including positive zero. |
 
-| Location awaiting confirmation | Mutation | Status |
+| `saturation_p.rs:292:21`, `ancillary_temperature` | `<` to `<=` | A zero residual has already returned at line 289 before the bracket-update comparison. |
+
+| Unresolved location | Mutation | Status |
 |---|---|---|
 | `flash.rs:176:14`, `coexistence` | `-` to `+` | Admits nearly coincident starts; no proof that those extra Newton starts are redundant. |
 | `flash.rs:183:30`, `coexistence` | `-` to `+` | Weakens final separation; no proof that nearly trivial outputs are unreachable. |
 | `flash.rs:183:42`, `coexistence` | `>` to `>=` | Changes acceptance at exactly the separation tolerance; reachability is unproved. |
-| `saturation_p.rs:221:42`, `saturation_p` | `*` to `+` | Oracle restart regression awaiting mutation verification. |
-| `saturation_p.rs:221:42`, `saturation_p` | `*` to `/` | Oracle restart regression awaiting mutation verification. |
 
 | Targeted location | Mutation | Regression |
 |---|---|---|
 | `fluid.rs:330:23` | `>` to `>=` | `nonanalytic_beta_excludes_zero` rejects both signed zeros. |
 | `fluid.rs:449:26` | `>` to `>=` | `maximum_density_must_strictly_exceed_critical` rejects equal limits. |
-| `saturation_p.rs:99:17`, `99:27` | `*` to `/` | `pressure_temperature_derivative_cancels_residual` checks the exact temperature derivative of a synthetic polynomial pressure. |
+| `saturation_p.rs:99:17`, `99:27` | `*` to `/` | `pressure_temperature_derivative_cancels_residual` checks exact temperature derivatives of two synthetic polynomial pressures. |
 | `saturation_p.rs:99:42` | `-` to `+` | The same derivative test checks cancellation of temperature-independent residual pressure. |
 | `saturation_p.rs:132:15`, `133:19`, `135:19` | `>` to `>=`, `<` to `<=`, `>` to `>=` | `step_halving_rejects_exact_boundaries` checks the bits after rejecting each exact domain boundary. |
-| `saturation_p.rs:292:21` | `<` to `<=` | `ancillary_lower_endpoint_is_included` checks the exact lower endpoint. |
+| `saturation_p.rs:221:42` | `*` to `+`, `*` to `/` | `saturation_restarts_preserve_oracle_equilibrium` checks successful restarts against the independent oracle rows. |
 
 An exploratory test exposed an existing production issue, which this tests-only
 row does not fix: for the polynomial model already defined in the `flash.rs`
