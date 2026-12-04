@@ -1,0 +1,1215 @@
+{
+  "functions": [
+    {
+      "id": "ANCILLARY_PRESSURE",
+      "name": "ANCILLARY_PRESSURE",
+      "description": "Density branch numbers: liquid 0, vapor 1, stable 2. */\nexport const PHASE = Object.freeze({ liquid: 0, vapor: 1, stable: 2 } as const);\n\nfunction phaseCode(phase: number): number {\n  const codes: readonly number[] = [PHASE.liquid, PHASE.vapor, PHASE.stable];\n  if (!Number.isFinite(phase) || !Number.isInteger(phase) || !codes.includes(phase)) {\n    throw Object.assign(new Error(\"phase must be finite and whole: 0 liquid, 1 vapor, 2 stable\"), {\n      name: \"#VALUE!\",\n    });\n  }\n  return phase;\n}\n\nfunction derivs(load: () => Derivs): number[][] {\n  const value = call(load);\n  return [[value.a, value.a_d, value.a_t, value.a_dd, value.a_dt, value.a_tt]];\n}\n\nfunction saturation(load: () => SaturationP): number[][] {\n  const value = call(load);\n  return [[value.t, value.rho_l, value.rho_v, value.iterations]];\n}\n\n/**\nVapor pressure from a caller-supplied ancillary fit.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit",
+          "description": "Critical pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANCILLARY_LIQUID_DENSITY",
+      "name": "ANCILLARY_LIQUID_DENSITY",
+      "description": "Saturated liquid density from a caller-supplied ancillary fit.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANCILLARY_VAPOR_DENSITY",
+      "name": "ANCILLARY_VAPOR_DENSITY",
+      "description": "Saturated vapor density from a caller-supplied ancillary fit.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURFACE_TENSION",
+      "name": "SURFACE_TENSION",
+      "description": "Surface tension from a caller-supplied sum of powers.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "n in N/m, dimensionless exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms n in N/m, dimensionless exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURFACE_TENSION_DT",
+      "name": "SURFACE_TENSION_DT",
+      "description": "Temperature slope of surface tension.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "n in N/m and exponent t, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms n in N/m and exponent t, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANCILLARY_PRESSURE_DT",
+      "name": "ANCILLARY_PRESSURE_DT",
+      "description": "Temperature slope of the ancillary pressure.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit",
+          "description": "Critical pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANCILLARY_LIQUID_DENSITY_DT",
+      "name": "ANCILLARY_LIQUID_DENSITY_DT",
+      "description": "Temperature slope of ancillary liquid density.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANCILLARY_VAPOR_DENSITY_DT",
+      "name": "ANCILLARY_VAPOR_DENSITY_DT",
+      "description": "Temperature slope of ancillary vapor density.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALPHA0",
+      "name": "ALPHA0",
+      "description": "Ideal-gas Helmholtz energy and its plain partial derivatives.",
+      "parameters": [
+        {
+          "name": "ideal",
+          "description": "Slots a1, a2, c, counts, then power n, t and Planck v, theta; finite, theta > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density rho/rho_red, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Inverse reduced temperature t_red/T, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SINH_COSH_TERMS",
+      "name": "SINH_COSH_TERMS",
+      "description": "Generalized ideal sinh and cosh terms and their plain partial derivatives.",
+      "parameters": [
+        {
+          "name": "sinh",
+          "description": "Rows v, theta; v finite, theta finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cosh",
+          "description": "Rows v, theta; v finite, theta finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tau",
+          "description": "Dimensionless tau, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_TERMS",
+      "name": "POWER_TERMS",
+      "description": "Sum of polynomial and exponential residual terms.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Rows n, d, t, l, gamma; n and t finite, integer d in 1..=64, integer l in 0..=64, gamma > 0 if l > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density rho/rho_red, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Inverse reduced temperature t_red/T, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSS_TERMS",
+      "name": "GAUSS_TERMS",
+      "description": "Sum of Gaussian bell-shaped residual terms.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Rows n, d, t, eta, beta, gamma, epsilon; finite, integer d in 1..=64, eta and beta >= 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density rho/rho_red, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Inverse reduced temperature t_red/T, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NONANALYTIC_TERMS",
+      "name": "NONANALYTIC_TERMS",
+      "description": "Sum of non-analytic residual terms.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Rows n, a, b, beta, A, B, C, D; a >= 1, b > 0, 0 < beta <= 1/2, A, B, C, D > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density rho/rho_red, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Inverse reduced temperature t_red/T, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALPHAR",
+      "name": "ALPHAR",
+      "description": "Residual Helmholtz energy and its plain partial derivatives.",
+      "parameters": [
+        {
+          "name": "res",
+          "description": "Power, gauss, and nonanalytic counts, then those term rows.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density rho/rho_red, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Inverse reduced temperature t_red/T, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DOUBLE_EXP_TERMS",
+      "name": "DOUBLE_EXP_TERMS",
+      "description": "Sum of double-exponential residual terms.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Rows n, d, t, ld, gd, lt, gt; n, t finite; integer d, ld in 1..=64, integer lt > 0, gd and gt finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density rho/rho_red, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Inverse reduced temperature t_red/T, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DENSITY_PT",
+      "name": "DENSITY_PT",
+      "description": "Molar density at pressure and temperature for one phase branch.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phase",
+          "description": "Finite integer: 0 liquid, 1 vapor, or 2 stable (PHASE table).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPINODAL_DENSITIES",
+      "name": "SPINODAL_DENSITIES",
+      "description": "Least and greatest spinodal densities at one temperature.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_P",
+      "name": "SATURATION_P",
+      "description": "Saturation temperature and densities at a pressure.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite, > 0, and below p_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Start temperature in K, finite, > 0, and below t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_l0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapor_start",
+          "description": "Start vapor density in mol/m^3, finite, > 0, and below rho_l0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANCILLARY_TEMPERATURE",
+      "name": "ANCILLARY_TEMPERATURE",
+      "description": "Temperature that an increasing ancillary pressure fit assigns to a pressure.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit",
+          "description": "Critical pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min",
+          "description": "Lower temperature in K, finite and 0 < t_min < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "_crit Critical pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SATURATION_P_FROM_ANCILLARY",
+      "name": "SATURATION_P_FROM_ANCILLARY",
+      "description": "Saturation at pressure, started from three ancillary fits.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pressure",
+          "description": "Ancillary pressure rows n, t; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "liquid",
+          "description": "Ancillary liquid-density rows n, t; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "vapor",
+          "description": "Ancillary vapor-density rows n, t; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_min",
+          "description": "Lower temperature in K, finite and 0 < t_min < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "ressure Ancillary pressure rows n, t; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_DERIVED",
+      "name": "STATE_DERIVED",
+      "description": "Derived response properties of a mechanically stable state.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE",
+      "name": "STATE",
+      "description": "Thermodynamic state at temperature and molar density.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VAPORIZATION",
+      "name": "VAPORIZATION",
+      "description": "Latent heat, entropy change and saturation pressure slope.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and 0 < t < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_l0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_v0",
+          "description": "Start vapor density in mol/m^3, finite and 0 < rho_v0 < rho_l0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_SLOPES",
+      "name": "SATURATION_SLOPES",
+      "description": "Slopes of saturated properties along the saturation line.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and 0 < t < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "liquid0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapor0",
+          "description": "Start vapor density in mol/m^3, finite and 0 < vapor0 < liquid0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_T",
+      "name": "SATURATION_T",
+      "description": "Saturation pressure and densities at a temperature.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and 0 < t < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_l0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapor_start",
+          "description": "Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLASH_PT",
+      "name": "FLASH_PT",
+      "description": "Stable phase and state at pressure and temperature.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLASH_PH",
+      "name": "FLASH_PH",
+      "description": "Temperature and density at pressure and molar enthalpy.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Molar enthalpy in J/mol, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket in K, finite and > t_lo; must bracket the target.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLASH_PS",
+      "name": "FLASH_PS",
+      "description": "Temperature and density at pressure and molar entropy.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s",
+          "description": "Molar entropy in J/(mol K), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket in K, finite and > t_lo; must bracket the target.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLASH_TQ",
+      "name": "FLASH_TQ",
+      "description": "Two-phase state at temperature and vapor mole fraction.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and 0 < t < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "quality",
+          "description": "Vapor mole fraction, finite and in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_l0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapor_start",
+          "description": "Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLASH_PQ",
+      "name": "FLASH_PQ",
+      "description": "Two-phase state at pressure and vapor mole fraction.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pressure in Pa, finite and 0 < p < p_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "quality",
+          "description": "Vapor mole fraction, finite and in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Start temperature in K, finite and 0 < t0 < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_l0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapor_start",
+          "description": "Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLASH_TRHO",
+      "name": "FLASH_TRHO",
+      "description": "Single-phase state or vapor-liquid split at a bulk density.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_l0",
+          "description": "Start liquid density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapor_start",
+          "description": "Start vapor density in mol/m^3, finite and 0 < vapor_start < rho_l0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VIRIAL_B",
+      "name": "VIRIAL_B",
+      "description": "Second molar virial coefficient.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VIRIAL_C",
+      "name": "VIRIAL_C",
+      "description": "Third molar virial coefficient.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOYLE_TEMPERATURE",
+      "name": "BOYLE_TEMPERATURE",
+      "description": "Temperature where the second virial coefficient is zero.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket in K, finite and > t_lo; must bracket the target.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VIRIAL_B_DT",
+      "name": "VIRIAL_B_DT",
+      "description": "Temperature derivative of the second virial coefficient.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOULE_THOMSON_ZERO_DENSITY",
+      "name": "JOULE_THOMSON_ZERO_DENSITY",
+      "description": "Joule-Thomson coefficient in the zero-density limit.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JOULE_THOMSON_INVERSION_ZERO_DENSITY",
+      "name": "JOULE_THOMSON_INVERSION_ZERO_DENSITY",
+      "description": "Temperature of zero-density Joule-Thomson inversion.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_lo",
+          "description": "Lower bracket in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_hi",
+          "description": "Upper bracket in K, finite and > t_lo; must bracket the target.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
