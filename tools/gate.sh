@@ -15,12 +15,34 @@ step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
 require_target() {
-  local installed
+  local installed active_rustc toolchain_root other other_rustc name
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+    *$'\n'"$1"$'\n'*) return 0 ;;
   esac
+  # The channel named in rust-toolchain.toml can be a second copy of the same
+  # rustc whose lib/rustlib lacks a target that the versioned toolchain has.
+  if [ -z "${RUSTUP_TOOLCHAIN:-}" ]; then
+    active_rustc=$(rustc --version 2>/dev/null || true)
+    toolchain_root="${HOME}/.rustup/toolchains"
+    if [ -n "$active_rustc" ] && [ -d "$toolchain_root" ]; then
+      for other in "$toolchain_root"/*; do
+        [ -d "$other/lib/rustlib/$1" ] || continue
+        [ -x "$other/bin/rustc" ] || continue
+        other_rustc=$("$other/bin/rustc" --version 2>/dev/null || true)
+        [ "$other_rustc" = "$active_rustc" ] || continue
+        name=${other##*/}
+        RUSTUP_TOOLCHAIN=$name
+        export RUSTUP_TOOLCHAIN
+        installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+        case $'\n'"$installed"$'\n' in
+          *$'\n'"$1"$'\n'*) return 0 ;;
+        esac
+        unset RUSTUP_TOOLCHAIN
+      done
+    fi
+  fi
+  fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
