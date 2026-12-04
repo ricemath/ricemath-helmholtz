@@ -149,7 +149,8 @@ test('Given XLL link commands, when compiling thread-local storage, then no comp
         encoding: 'utf8', timeout: 5000,
       });
       assert.equal(result.status, 0, result.stderr);
-      assert.doesNotMatch(readFileSync(output).toString('latin1'), /libgcc_s[^\0]*\.dll/i);
+      const runtime = readFileSync(output).toString('latin1').match(/libgcc_s[^\0]*\.dll/i)?.[0];
+      assert.equal(runtime, undefined, 'Windows artifacts must load without a compiler runtime DLL');
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
