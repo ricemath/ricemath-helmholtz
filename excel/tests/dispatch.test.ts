@@ -75,7 +75,10 @@ await test("error kinds map through the injected factory; unrelated exceptions p
         }),
       (error: unknown): boolean => error === original,
     );
-    assert.equal(call((): number => 42), 42);
+    assert.equal(
+      call((): number => 42),
+      42,
+    );
   } finally {
     setErrorFactory((code: string, message: string): Error =>
       Object.assign(new Error(message), { name: code }),
@@ -137,7 +140,9 @@ await test("Excel gate rejects lint exceptions without a rule or reason", async 
     assert.throws(
       (): Buffer => execFileSync("bash", ["-c", script], { stdio: "pipe" }),
       (error: unknown): boolean =>
-        error instanceof Error && "stdout" in error && String(error.stdout).includes(`${source}:1:`),
+        error instanceof Error &&
+        "stdout" in error &&
+        String(error.stdout).includes(`${source}:1:`),
     );
   }
   await writeFile(source, `// ${directive}-next-line no-console -- justified`);
