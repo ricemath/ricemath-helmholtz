@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/helmholtz.js";
 import { setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
 import { encode, readResults } from "./lib/fixtures.ts";
-
 const wasmPath = process.env.RICEMATH_HELMHOLTZ_WASM;
 const resultsPath = process.env.RICEMATH_HELMHOLTZ_RESULTS;
 assert.ok(wasmPath && resultsPath, "wasm and native results paths are required");
@@ -34,13 +33,11 @@ type Custom = (fluid: number[][], ...args: number[]) => number | number[][];
 type Member = (fluid: number[], ...args: number[]) => unknown;
 const custom = f as unknown as Readonly<Record<string, Custom>>;
 const wrapper = loaded.f64 as unknown as Readonly<Record<string, Member>>;
-
 function slots(value: unknown): number[] {
   if (typeof value === "number") return [value];
   assert.ok(value !== null && typeof value === "object");
   return Object.values(value).flatMap(slots);
 }
-
 for (const [name, member, tail] of members) {
   await test(`Given two valid inputs, when ${name} runs, then its bits equal ${member}`, (): void => {
     const invoke = custom[name];
@@ -63,7 +60,6 @@ for (const [name, member, tail] of members) {
     assert.equal(seen.size, 2, `two distinct successful inputs required for ${member}`);
   });
 }
-
 for (const name of ["state", "saturation_t", "flash_pt", "virial_b"]) {
   await test(`Given invalid temperature, when ${name} runs, then Excel returns NUM`, (): void => {
     const invoke = custom[name];

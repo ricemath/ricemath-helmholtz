@@ -153,11 +153,9 @@ function checkCoverage(available: Readonly<Record<string, unknown>>, source: str
       .toLowerCase();
     assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
     assert.ok(bindings[name], `missing replay for ${member}`);
-    const ids = [...source.matchAll(/@customfunction\s+(\w+)/g)].map(
-      (match): string | undefined => match[1],
-    );
+    const ids = source.match(/@customfunction \w+/g) ?? [];
     assert.equal(
-      ids.filter((id): boolean => id === name.toUpperCase()).length,
+      ids.filter((id): boolean => id === `@customfunction ${name.toUpperCase()}`).length,
       1,
       `expected one custom function ID for ${member}`,
     );
@@ -173,12 +171,9 @@ await test("Given every f64 member, when coverage runs, then each has one custom
       .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
       .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
       .toLowerCase();
-    const incomplete = Object.fromEntries(
-      Object.entries(f).filter(([key]): boolean => key !== name),
-    );
     assert.throws(
       (): void => {
-        checkCoverage(incomplete, source);
+        checkCoverage({ ...f, [name]: undefined }, source);
       },
       (error: unknown): boolean =>
         error instanceof Error && error.message.includes(`missing custom function for ${member}`),
