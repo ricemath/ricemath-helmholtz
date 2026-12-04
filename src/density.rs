@@ -380,4 +380,24 @@ mod mutant_tests {
         }
         assert!(found);
     }
+
+    #[test]
+    fn spinodal_scan_includes_the_upper_endpoint_from_both_directions() {
+        // Given stiffness 1 - rho/4, when scanning either way, then rho_max
+        // itself is included even though no interior grid point changes sign.
+        let power = [PowerTerm {
+            n: -0.125,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let f = fluid(&power);
+        for vapor in [false, true] {
+            assert_eq!(
+                spinodal(&f, 1.0, vapor).unwrap().to_bits(),
+                4.0_f64.to_bits()
+            );
+        }
+    }
 }
