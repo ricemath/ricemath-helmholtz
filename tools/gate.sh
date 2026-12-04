@@ -289,7 +289,10 @@ printf 'MATLAB generated check: %s seconds\n' "$((SECONDS - matlab_start))"
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 matlab_start=$SECONDS
-bad_matlab=$(grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^[:space:]].*|pragma Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);' || true)
+bad_matlab=$(
+  grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^[:space:]].*' || true
+  grep -rn 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_metric, "[^"]+", "[^"[:space:]][^"]*"\);' || true
+)
 if [ -n "$bad_matlab" ]; then printf '%s\n' "$bad_matlab"; exit 1; fi
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
