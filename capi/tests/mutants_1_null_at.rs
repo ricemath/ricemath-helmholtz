@@ -5,7 +5,7 @@ use ricemath_helmholtz_capi::*;
 #[test]
 fn null_terms_gives_kind_4_at_index_0() {
     let mut out = 0.0_f64;
-    let mut d = std::mem::MaybeUninit::<RmHelmholtzErrorDetail>::uninit();
+    let mut d = core::mem::MaybeUninit::<RmHelmholtzErrorDetail>::uninit();
     // SAFETY: terms is null and rejected before use; out and detail are live and disjoint.
     let code = unsafe {
         rm_helmholtz_surface_tension(ptr::null(), 0, 400.0, 300.0, &raw mut out, d.as_mut_ptr())
@@ -49,7 +49,7 @@ fn valid_call_matches_core() {
     }];
     let mut out = 0.0_f64;
     // SAFETY: all pointers are live, aligned and disjoint; detail is null.
-    let code = unsafe {
+    let status = unsafe {
         rm_helmholtz_surface_tension(
             terms.as_ptr(),
             1,
@@ -59,7 +59,7 @@ fn valid_call_matches_core() {
             ptr::null_mut(),
         )
     };
-    assert_eq!(code, 0);
+    assert_eq!(status, 0);
     assert_eq!(
         out,
         ricemath_helmholtz::ancillary::surface_tension(&core, 400.0, 300.0).unwrap()
