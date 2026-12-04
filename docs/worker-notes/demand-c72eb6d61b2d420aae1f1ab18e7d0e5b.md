@@ -8,3 +8,4 @@ Then run tools/gate.sh and commit.
 - 2026-12-04T17:22:57Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-c72eb6d61b2d420aae1f1ab18e7d0e5b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
 - 2026-12-04T17:23:57Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-c72eb6d61b2d420aae1f1ab18e7d0e5b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
 - 2026-12-04T17:24:58Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-c72eb6d61b2d420aae1f1ab18e7d0e5b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
+- 2026-12-04T17:25:59Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: README.md, docs/excel.md, docs/worker-notes/demand-c72eb6d61b2d420aae1f1ab18e7d0e5b.md, excel/examples/example.ts, excel/tests/docs.test.ts.
