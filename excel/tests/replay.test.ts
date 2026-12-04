@@ -71,6 +71,22 @@ const bindings: Readonly<Record<string, Replay>> = {
       n(a, fluidEnd + 1),
     );
   },
+  state: record(2, (r, a): Value => f.state(r, n(a, 0), n(a, 1))),
+  vaporization: record(3, (r, a): Value => f.vaporization(r, n(a, 0), n(a, 1), n(a, 2))),
+  saturation_slopes: record(3, (r, a): Value => f.saturation_slopes(r, n(a, 0), n(a, 1), n(a, 2))),
+  saturation_t: record(3, (r, a): Value => f.saturation_t(r, n(a, 0), n(a, 1), n(a, 2))),
+  flash_pt: record(2, (r, a): Value => f.flash_pt(r, n(a, 0), n(a, 1))),
+  flash_ph: record(4, (r, a): Value => f.flash_ph(r, n(a, 0), n(a, 1), n(a, 2), n(a, 3))),
+  flash_ps: record(4, (r, a): Value => f.flash_ps(r, n(a, 0), n(a, 1), n(a, 2), n(a, 3))),
+  flash_tq: record(4, (r, a): Value => f.flash_tq(r, n(a, 0), n(a, 1), n(a, 2), n(a, 3))),
+  flash_pq: record(5, (r, a): Value => f.flash_pq(r, n(a, 0), n(a, 1), n(a, 2), n(a, 3), n(a, 4))),
+  flash_trho: record(4, (r, a): Value => f.flash_trho(r, n(a, 0), n(a, 1), n(a, 2), n(a, 3))),
+  virial_b: record(1, (r, a): Value => f.virial_b(r, n(a, 0))),
+  virial_c: record(1, (r, a): Value => f.virial_c(r, n(a, 0))),
+  boyle_temperature: record(2, (r, a): Value => f.boyle_temperature(r, n(a, 0), n(a, 1))),
+  virial_b_dt: record(1, (r, a): Value => f.virial_b_dt(r, n(a, 0))),
+  joule_thomson_zero_density: record(1, (r, a): Value => f.joule_thomson_zero_density(r, n(a, 0))),
+  joule_thomson_inversion_zero_density: record(2, (r, a): Value => f.joule_thomson_inversion_zero_density(r, n(a, 0), n(a, 1))),
   state_derived: record(2, (r, a): Value => f.state_derived(r, n(a, 0), n(a, 1))),
 };
 
@@ -81,17 +97,13 @@ await test("Given native results, when bound functions replay, then every bit or
   }
   assert.equal((await readTable("fixtures/cases")).length, 43);
   const seen = new Set<string>();
-  const unbound = new Map<string, number>();
   let replayed = 0;
   for (const row of rows) {
     const name = loaded.functionNames[row.functionId];
     assert.ok(name);
     assert.equal(tables.get(row.table)?.[row.line - 1]?.[0], name, row.label);
     const invoke = bindings[name];
-    if (!invoke) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(invoke, `missing custom function for ${name}`);
     seen.add(name);
     if (row.status === 0) {
       const value = invoke(row.args);
@@ -114,7 +126,7 @@ await test("Given native results, when bound functions replay, then every bit or
   context.diagnostic(
     `Excel replay: ${String(replayed)} f64 lines with equal bits or mapped errors`,
   );
-  context.diagnostic(`Unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  assert.equal(replayed, rows.length, "every f64 R line must replay");
 });
 
 await test("Given bit fields, when decoded, then none stays empty and signed zero survives", (): void => {
@@ -128,4 +140,28 @@ await test("Given an invalid phase, when density is requested, then VALUE preced
     assert.throws((): number => f.density_pt([], 1, 1, phase), { name: "#VALUE!" });
   }
   assert.ok(Object.isFrozen(f.PHASE));
+});
+
+function checkCoverage(available: Readonly<Record<string, unknown>>, source: string): void {
+  for (const member of Object.keys(loaded.f64)) {
+    if (member === "call") continue;
+    const name = member.replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+    assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
+    assert.ok(bindings[name], `missing replay for ${member}`);
+    const ids = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((match): string | undefined => match[1]);
+    assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1,
+      `expected one custom function ID for ${member}`);
+  }
+}
+
+await test("Given every f64 member, when coverage runs, then each has one custom function", async (): Promise<void> => {
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  checkCoverage(f, source);
+  for (const name of Object.keys(bindings)) {
+    const incomplete: Record<string, unknown> = { ...f };
+    delete incomplete[name];
+    assert.throws((): void => checkCoverage(incomplete, source),
+      (error: unknown): boolean => error instanceof Error && error.message.includes("missing custom function for ")));
+  }
 });
