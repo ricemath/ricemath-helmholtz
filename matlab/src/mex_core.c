@@ -32,9 +32,9 @@ static mxArray *evaluate(const struct entry *entry, const mxArray *input)
         invalid("code could not be converted to double");
         return NULL;
     }
-    const mwSize count = mxGetNumberOfElements(input);
+    const size_t count = mxGetNumberOfElements(input);
     const double *values = mxGetPr(converted);
-    for (mwIndex idx = 0; idx < count; ++idx) {
+    for (size_t idx = 0; idx < count; ++idx) {
         if (!isfinite(values[idx]) || values[idx] < -2147483648.0 ||
             values[idx] > 2147483647.0 || trunc(values[idx]) != values[idx]) {
             mxDestroyArray(converted);
@@ -45,10 +45,10 @@ static mxArray *evaluate(const struct entry *entry, const mxArray *input)
     const int text = entry->kind == FIXED_ERROR_KIND_NAME;
     mxArray *result = text ? mxCreateCellArray(mxGetNumberOfDimensions(input), mxGetDimensions(input)) :
         mxCreateNumericArray(mxGetNumberOfDimensions(input), mxGetDimensions(input), mxINT32_CLASS, mxREAL);
-    for (mwIndex idx = 0; idx < count; ++idx) {
+    for (size_t idx = 0; idx < count; ++idx) {
         const int32_t code = (int32_t)values[idx];
         if (text) {
-            mxSetCell(result, idx, mxCreateString(rm_helmholtz_error_kind_name(code)));
+            mxSetCell(result, (mwIndex)idx, mxCreateString(rm_helmholtz_error_kind_name(code)));
         } else {
             int32_t *out = mxGetData(result);
             out[idx] = rm_helmholtz_error_kind(code);
@@ -63,6 +63,29 @@ static mxArray *evaluate(const struct entry *entry, const mxArray *input)
     return result;
 }
 
+static mxArray *dispatch(const char *name, int nrhs, const mxArray *prhs[])
+{
+    mxArray *result = NULL;
+    if (strcmp(name, "functions") == 0 && nrhs == 1) {
+        result = mxCreateCellMatrix(sizeof(entries) / sizeof(entries[0]), 1);
+        for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
+            mxSetCell(result, (mwIndex)idx, mxCreateString(entries[idx].name));
+        }
+    } else {
+        for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
+            if (strcmp(name, entries[idx].name) == 0) {
+                if (nrhs != entries[idx].argc + 1) {
+                    invalid("wrong number of arguments");
+                    return NULL;
+                }
+                result = evaluate(&entries[idx], nrhs > 1 ? prhs[1] : NULL);
+                return result;
+            }
+        }
+    }
+    return result;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
@@ -71,24 +94,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         invalid("expected a function name and at most one output");
         return;
     }
-    mxArray *result = NULL;
-    if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        result = mxCreateCellMatrix(sizeof(entries) / sizeof(entries[0]), 1);
-        for (mwIndex idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
-            mxSetCell(result, idx, mxCreateString(entries[idx].name));
-        }
-    } else {
-        for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
-            if (strcmp(name, entries[idx].name) == 0) {
-                if (nrhs != entries[idx].argc + 1) {
-                    invalid("wrong number of arguments");
-                    return;
-                }
-                result = evaluate(&entries[idx], nrhs > 1 ? prhs[1] : NULL);
-                break;
-            }
-        }
-    }
+    mxArray *result = dispatch(name, nrhs, prhs);
     if (result == NULL) {
         invalid("unknown fixed-interface function");
     } else if (nlhs == 1) {

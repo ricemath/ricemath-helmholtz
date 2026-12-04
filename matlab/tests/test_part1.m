@@ -1,7 +1,7 @@
 function test_part1()
-% TEST_PART1 Fixed-interface gateway checks; numerical marshalling is part 2.
-%   TEST_PART1() contains Octave test blocks run by RUN_TESTS.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Fixed-interface gateway checks; numerical marshalling is part 2.
+    %   TEST_PART1() contains Octave test blocks run by RUN_TESTS.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
