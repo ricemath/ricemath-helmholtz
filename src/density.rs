@@ -316,7 +316,13 @@ mod mutant_tests {
     fn branch_noise_floor_accepts_large_densities() {
         // Given a repulsive quadratic pressure, when Newton stalls at rounding
         // noise, then its root agrees with the independently solved quadratic.
-        let power = [PowerTerm { n: 0.125, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+        let power = [PowerTerm {
+            n: 0.125,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
         let mut f = fluid(&power);
         f.rho_max = 1e12;
         for p in [1e6, 1e8, 1e10] {
@@ -336,22 +342,42 @@ mod mutant_tests {
         for offset in -100_i64..=100 {
             let n = f64::from_bits(linear.to_bits().checked_add_signed(offset).unwrap());
             let power = [
-                PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 },
-                PowerTerm { n: cubic / 2.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+                PowerTerm {
+                    n,
+                    d: 1,
+                    t: 0.0,
+                    l: 0,
+                    gamma: 0.0,
+                },
+                PowerTerm {
+                    n: cubic / 2.0,
+                    d: 2,
+                    t: 0.0,
+                    l: 0,
+                    gamma: 0.0,
+                },
             ];
             let mut f = fluid(&power);
             f.rho_max = 2.0;
             let p = 2.0 * (1.0 + 2.0 * n + 4.0 * cubic);
-            let Some(l) = branch(&f, p, 1.0, 1.0, 2.0) else { continue };
-            let Some(v) = branch(&f, p, 1.0, 1.0, p) else { continue };
+            let Some(l) = branch(&f, p, 1.0, 1.0, 2.0) else {
+                continue;
+            };
+            let Some(v) = branch(&f, p, 1.0, 1.0, p) else {
+                continue;
+            };
             let kl = press(&f, p, 1.0, 1.0, l).unwrap().2;
             let kv = press(&f, p, 1.0, 1.0, v).unwrap().2;
             if (l - v).abs() > 0.5 && kl.to_bits() == kv.to_bits() {
                 found = true;
-                assert_eq!(super::density_pt(&f, p, 1.0, crate::Phase::Stable).unwrap().to_bits(), v.to_bits());
+                assert_eq!(
+                    super::density_pt(&f, p, 1.0, crate::Phase::Stable)
+                        .unwrap()
+                        .to_bits(),
+                    v.to_bits()
+                );
             }
         }
         assert!(found);
     }
-
 }
