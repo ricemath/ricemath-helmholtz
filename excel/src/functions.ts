@@ -183,7 +183,7 @@ export function sinh_cosh_terms(sinh: number[][], cosh: number[][], tau: number)
 /**
  * Sum of polynomial and exponential residual terms.
  * @customfunction POWER_TERMS
- * @param terms Rows n, d, t, l, gamma; n and t finite, d in 1..=64, l <= 64, gamma > 0 if l > 0.
+ * @param terms Rows n, d, t, l, gamma; n and t finite, integer d in 1..=64, integer l in 0..=64, gamma > 0 if l > 0.
  * @param delta Reduced density rho/rho_red, finite and >= 0.
  * @param tau Inverse reduced temperature t_red/T, finite and > 0.
  * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
@@ -195,7 +195,7 @@ export function power_terms(terms: number[][], delta: number, tau: number): numb
 /**
  * Sum of Gaussian bell-shaped residual terms.
  * @customfunction GAUSS_TERMS
- * @param terms Rows n, d, t, eta, beta, gamma, epsilon; finite, d in 1..=64, eta and beta >= 0.
+ * @param terms Rows n, d, t, eta, beta, gamma, epsilon; finite, integer d in 1..=64, eta and beta >= 0.
  * @param delta Reduced density rho/rho_red, finite and >= 0.
  * @param tau Inverse reduced temperature t_red/T, finite and > 0.
  * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
@@ -231,7 +231,7 @@ export function alphar(res: number[][], delta: number, tau: number): number[][] 
 /**
  * Sum of double-exponential residual terms.
  * @customfunction DOUBLE_EXP_TERMS
- * @param terms Rows n, d, t, ld, gd, lt, gt; d, ld in 1..=64, lt > 0, gd and gt finite and > 0.
+ * @param terms Rows n, d, t, ld, gd, lt, gt; n, t finite; integer d, ld in 1..=64, integer lt > 0, gd and gt finite and > 0.
  * @param delta Reduced density rho/rho_red, finite and >= 0.
  * @param tau Inverse reduced temperature t_red/T, finite and > 0.
  * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
@@ -246,7 +246,7 @@ export function double_exp_terms(terms: number[][], delta: number, tau: number):
  * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
  * @param p Pressure in Pa, finite and > 0.
  * @param t Temperature in K, finite and > 0.
- * @param phase 0 liquid, 1 vapor, or 2 stable.
+ * @param phase Finite integer: 0 liquid, 1 vapor, or 2 stable (PHASE table).
  * @returns Molar density in mol/m^3.
  */
 export function density_pt(fluid: number[][], p: number, t: number, phase: number): number {
