@@ -415,5 +415,18 @@ mod tests {
         // alphar = delta*tau gives p = 3*rho*T + 6*rho^2, hence dp/dT = 3*rho.
         let result = parts(&fluid, 2.0, 4.0).unwrap();
         assert_eq!(result.pt.to_bits(), 12.0_f64.to_bits());
+        // With alphar = delta instead, p = (3*rho + 1.5*rho^2)*T.
+        let power = [PowerTerm { t: 0.0, ..power[0] }];
+        let fluid = Fluid {
+            residual: Residual {
+                power: &power,
+                ..fluid.residual
+            },
+            ..fluid
+        };
+        assert_eq!(
+            parts(&fluid, 2.0, 4.0).unwrap().pt.to_bits(),
+            36.0_f64.to_bits()
+        );
     }
 }
