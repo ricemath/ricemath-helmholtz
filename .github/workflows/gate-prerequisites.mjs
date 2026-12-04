@@ -156,3 +156,32 @@ test('Given XLL link commands, when compiling thread-local storage, then no comp
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+function releaseCheck(citation, zenodo) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(root, 'CITATION.cff'), citation);
+    writeFileSync(join(root, '.zenodo.json'), zenodo);
+    const section = source.split('step "release files: CITATION.cff and .zenodo.json"\n')[1]?.split('\nstep ')[0];
+    assert.ok(section, 'the gate must check release metadata');
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${section}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('Given real release files, when checked, then blank owner metadata passes', () => {
+  const result = releaseCheck(readFileSync('CITATION.cff', 'utf8'), readFileSync('.zenodo.json', 'utf8'));
+  assert.equal(result.status, 0, result.stderr);
+});
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`Given a filled doi in ${file}, when checked, then the gate fails`, () => {
+    let citation = readFileSync('CITATION.cff', 'utf8');
+    const zenodo = JSON.parse(readFileSync('.zenodo.json', 'utf8'));
+    if (file === 'CITATION.cff') citation += '\ndoi: "filled"\n';
+    else zenodo.doi = 'filled';
+    assert.notEqual(releaseCheck(citation, JSON.stringify(zenodo)).status, 0);
+  });
+}
