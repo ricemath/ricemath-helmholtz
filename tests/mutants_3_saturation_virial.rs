@@ -72,7 +72,7 @@ fn adjacent_temperature_endpoints_terminate_at_the_rounded_midpoint() {
 #[test]
 fn saturation_relative_steps_do_not_depend_on_density_units() {
     // Given the same polynomial EOS expressed in different density units,
-    // when solving coexistence, then the Newton step count stays the same.
+    // when solving coexistence, then the physical densities stay the same.
     let power = [term(-1.0, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
     let f = fluid(&power);
     let reference = saturation_t(&f, 0.9, 1.9, 0.3).unwrap();
