@@ -11,12 +11,16 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const program = ts.createProgram({
   rootNames: ts.sys.readDirectory(root, [".ts"], undefined, ["src/**/*.ts", "tests/**/*.ts"]),
   options: {
-    ...ts.getParsedCommandLineOfConfigFile(resolve(root, "tsconfig.json"), {}, {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-        throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+    ...ts.getParsedCommandLineOfConfigFile(
+      resolve(root, "tsconfig.json"),
+      {},
+      {
+        ...ts.sys,
+        onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+          throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"));
+        },
       },
-    }).options,
+    ).options,
     types: ["node"],
     typeRoots: [resolve(prefix, "node_modules/@types")],
   },
