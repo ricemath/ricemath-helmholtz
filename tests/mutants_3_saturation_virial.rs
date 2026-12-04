@@ -46,28 +46,29 @@ fn saturation_relative_steps_do_not_depend_on_density_units() {
     for scale in [0.000_976_562_5, 1024.0] {
         let mut scaled = f;
         scaled.rho_red = scale;
-        scaled.rho_crit = scale;
-        scaled.rho_max = 4.0 * scale;
-        let result = saturation_t(&scaled, 0.9, 1.9 * scale, 0.3 * scale).unwrap();
+        let scaled_power = [term(-scale, 1, 1.0), term(scale * scale / 6.0, 2, 0.0)];
+        scaled.residual.power = &scaled_power;
+        let result = saturation_t(&scaled, 0.9, 1.9, 0.3).unwrap();
         assert_eq!(result.iterations, reference.iterations);
-        assert_eq!((result.rho_l / scale).to_bits(), reference.rho_l.to_bits());
-        assert_eq!((result.rho_v / scale).to_bits(), reference.rho_v.to_bits());
+        assert_eq!(result.rho_l.to_bits(), reference.rho_l.to_bits());
+        assert_eq!(result.rho_v.to_bits(), reference.rho_v.to_bits());
     }
 }
 
 #[test]
 fn saturation_rejects_a_trivial_ideal_gas_solution() {
-    // Given no phase split in an ideal gas, when starts approach each other,
-    // then convergence to the trivial solution is reported explicitly.
-    let f = fluid(&[]);
     let mut found = false;
-    for exponent in 10..50 {
-        let gap = libm::ldexp(1.0, -exponent);
-        for base in [0.125, 0.5, 1.0, 2.0, 8.0] {
-            let result = saturation_t(&f, 0.5, base * (1.0 + gap), base);
-            if matches!(result, Err(Error::NoConvergence { reason: "saturation iteration reached the trivial solution" })) {
-                println!("trivial base={base} exponent={exponent}");
-                found = true;
+    for n in [0.0, -1.0, 0.125] {
+        let power = [term(n, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+        let f = fluid(&power);
+        for exponent in 10..50 {
+            let gap = libm::ldexp(1.0, -exponent);
+            for base in [0.001, 0.1, 0.5, 1.0, 2.0, 8.0] {
+                let result = saturation_t(&f, 0.5, base * (1.0 + gap), base);
+                if matches!(result, Err(Error::NoConvergence { reason: "saturation iteration reached the trivial solution" })) {
+                    println!("trivial n={n} base={base} exponent={exponent}");
+                    found = true;
+                }
             }
         }
     }
