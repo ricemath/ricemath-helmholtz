@@ -26,3 +26,5 @@ Go race/cgo verification is green. The gate continues through no_std tests; no n
 The gate passed no_std tests, documentation, microcontroller core/C builds, and the C smoke test (235 checks). WebAssembly build and Node replay are next.
 
 WebAssembly replay passed all 12056 rows with native-equal bits. The gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG_CACHE_HOME and tool caches under /tmp. No code failure occurred.
+
+The rerun has passed clippy, fixture integrity and lint checks again with writable tool caches. The prior stop was an environment cache permission issue; source changes remain limited to the two assertions.
