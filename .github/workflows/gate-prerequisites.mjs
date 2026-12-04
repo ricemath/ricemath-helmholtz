@@ -19,12 +19,17 @@ function isolated(options, check) {
       let body = 'exit 0';
       if (tool === 'dirname') body = `printf '%s\\n' '${resolve('tools')}'`;
       if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo' && options.componentsReady) body = 'case "$*" in "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73';
+      if (tool === 'cargo' && options.missingComponent) body = `case "$*" in "${options.missingComponent} --version") exit 1;; "fmt --version"|"clippy --version") exit 0;; esac; echo "unexpected cargo invocation" >&2; exit 73`;
       if (tool === 'rustup') body = options.rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== options.missingTarget).join(' ')}`;
       if (tool === 'perl' && options.missingModule) body = `case "$1" in -M${options.missingModule}) exit 1;; esac`;
       if (tool === 'python3' && options.missingPytest) body = 'exit 1';
       const path = join(bin, tool);
       writeFileSync(path, `#!/bin/bash\n${body}\n`);
       chmodSync(path, 0o755);
+    }
+    for (const module of ['@types/node', 'typescript-eslint']) {
+      if (module !== options.missingJsModule) mkdirSync(join(root, 'js-tools/node_modules', module), { recursive: true });
     }
     check({ root, bin });
   } finally {
@@ -66,6 +71,22 @@ test('Given no pytest, when the gate runs, then it fails before cargo', () => {
   prerequisiteFailure({ missingPytest: true }, 'required Python module pytest is missing');
 });
 
+for (const component of ['fmt', 'clippy']) {
+  test(`Given no ${component}, when the gate runs, then it reports the missing component`, () => {
+    prerequisiteFailure({ missingComponent: component }, `required Rust component ${component === 'fmt' ? 'rustfmt' : component} is not installed`);
+  });
+}
+for (const tool of ['eslint', 'prettier']) {
+  test(`Given no ${tool}, when the gate runs, then it reports the missing tool`, () => {
+    prerequisiteFailure({ missingTool: tool, componentsReady: true }, `required tool ${tool} is not installed`);
+  });
+}
+for (const module of ['@types/node', 'typescript-eslint']) {
+  test(`Given no ${module}, when the gate runs, then it reports the missing module`, () => {
+    prerequisiteFailure({ missingJsModule: module, componentsReady: true }, `required JavaScript module ${module} is missing`);
+  });
+}
+
 const source = readFileSync(gate, 'utf8');
 function workflowCheck(content) {
   const root = mkdtempSync(join(tmpdir(), 'gate-workflows-'));
@@ -90,4 +111,24 @@ test('Given a full action hash and tag, when checked, then the gate passes', () 
 });
 test('Given no workflows, when checked, then the gate passes', () => {
   assert.equal(workflowCheck(null).status, 0);
+});
+
+for (const action of [
+  `actions/checkout@${'a'.repeat(39)} # v4`,
+  `actions/checkout@${'a'.repeat(41)} # v4`,
+  `actions/checkout@${'g'.repeat(40)} # v4`,
+  `actions/checkout@${'a'.repeat(40)}`,
+]) {
+  test(`Given invalid action pin ${action}, when checked, then the gate fails`, () => {
+    assert.equal(workflowCheck(`    - uses: ${action}\n`).status, 1);
+  });
+}
+test('Given a reusable action path and uppercase hash, when checked, then the gate passes', () => {
+  assert.equal(workflowCheck(`    uses: owner/repo/path@${'A'.repeat(40)} # v1\n`).status, 0);
+});
+test('Given remaining skip paths, when inspected, then they name repository files', () => {
+  const skips = source.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.ok(skips.length > 0);
+  for (const line of skips) assert.match(line, /SKIPPED: (no (C|JavaScript|wasm JavaScript) files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
+  assert.doesNotMatch(source, /have(?:_go|_xll)?\(\)|if (?:!? )?(?:command -v|rustup target list)/);
 });
