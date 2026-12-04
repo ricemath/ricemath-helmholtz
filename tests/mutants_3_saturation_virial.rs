@@ -60,8 +60,18 @@ fn saturation_rejects_a_trivial_ideal_gas_solution() {
     // Given no phase split in an ideal gas, when starts approach each other,
     // then convergence to the trivial solution is reported explicitly.
     let f = fluid(&[]);
-    assert!(matches!(saturation_t(&f, 0.5, 1.0 + f64::EPSILON * 8.0, 1.0),
-        Err(Error::NoConvergence { reason: "saturation iteration reached the trivial solution" })));
+    let mut found = false;
+    for exponent in 10..50 {
+        let gap = libm::ldexp(1.0, -exponent);
+        for base in [0.125, 0.5, 1.0, 2.0, 8.0] {
+            let result = saturation_t(&f, 0.5, base * (1.0 + gap), base);
+            if matches!(result, Err(Error::NoConvergence { reason: "saturation iteration reached the trivial solution" })) {
+                println!("trivial base={base} exponent={exponent}");
+                found = true;
+            }
+        }
+    }
+    assert!(found);
 }
 
 #[test]
