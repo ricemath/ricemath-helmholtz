@@ -132,3 +132,11 @@ test('Given remaining skip paths, when inspected, then they name repository file
   for (const line of skips) assert.match(line, /SKIPPED: (no (C|JavaScript|wasm JavaScript) files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
   assert.doesNotMatch(source, /have(?:_go|_xll)?\(\)|if (?:!? )?(?:command -v|rustup target list)/);
 });
+
+test('Given an XLL build, when linking Windows artifacts, then compiler runtime support is static', () => {
+  const section = source.split('step "XLL: cross build with -Werror"\n')[1]?.split('\nstep ')[0];
+  assert.ok(section, 'the gate must cross build the XLL and its harness');
+  const links = section.split('\n').filter((line) => line.startsWith('"$XLL_CC"'));
+  assert.equal(links.length, 2, 'check both the XLL and its harness');
+  for (const line of links) assert.match(line, / -static-libgcc /);
+});
