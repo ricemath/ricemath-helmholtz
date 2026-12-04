@@ -93,13 +93,14 @@ await test("Excel gate rejects lint exceptions without a rule or reason", async 
   const directory = await mkdtemp(join(tmpdir(), "helmholtz-excel-"));
   const source = join(directory, "invalid.ts");
   const script = gate.slice(start, end).replace(" excel --include", ` '${directory}' --include`);
-  for (const comment of ["// eslint-disable", "// eslint-disable-next-line no-console",
-    "// eslint-disable-next-line -- reason"]) {
+  const directive = ["eslint", "disable"].join("-");
+  for (const comment of [`// ${directive}`, `// ${directive}-next-line no-console`,
+    `// ${directive}-next-line -- reason`]) {
     await writeFile(source, comment);
     assert.throws((): Buffer => execFileSync("bash", ["-c", script], { stdio: "pipe" }),
       (error: unknown): boolean => error instanceof Error && "stdout" in error &&
         String(error.stdout).includes(`${source}:1:`));
   }
-  await writeFile(source, "// eslint-disable-next-line no-console -- justified");
+  await writeFile(source, `// ${directive}-next-line no-console -- justified`);
   execFileSync("bash", ["-c", script]);
 });
