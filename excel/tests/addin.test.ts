@@ -92,7 +92,8 @@ await test("Given Office ready, when loaded, then all ids are associated", async
   try {
     await ready();
     assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
-    assert.throws(() => associations.VIRIAL_B([[]], NaN), { message: "#NUM!" });
+    assert.throws(() => associations.ANCILLARY_PRESSURE([], NaN, NaN, NaN), { message: "#NUM!" });
+    assert.throws(() => associations.VIRIAL_B([[]], NaN), { message: "#VALUE!" });
   } finally {
     globalThis.fetch = fetchOriginal;
   }
