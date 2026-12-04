@@ -76,7 +76,7 @@ fn saturation_relative_steps_do_not_depend_on_density_units() {
     let power = [term(-1.0, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
     let f = fluid(&power);
     let reference = saturation_t(&f, 0.9, 1.9, 0.3).unwrap();
-    for scale in [0.000_976_562_5, 1024.0] {
+    for scale in [0.000_976_562_5, 1024.0, 65_536.0] {
         let mut scaled = f;
         scaled.rho_red = scale;
         let scaled_power = [term(-scale, 1, 1.0), term(scale * scale / 6.0, 2, 0.0)];
@@ -146,4 +146,17 @@ fn vaporization_rejects_overflow_between_finite_phase_properties() {
         ),
         "{result:?}"
     );
+}
+
+#[test]
+fn equal_newton_densities_fail_the_ordering_guard() {
+    // Given ideal-gas starts separated by eight ulps, when Newton collapses
+    // the phase densities, then the density-ordering error is returned.
+    let result = saturation_t(&fluid(&[]), 0.5, 1.0 + 8.0 * f64::EPSILON, 1.0);
+    assert!(matches!(
+        result,
+        Err(Error::NoConvergence {
+            reason: "Newton densities must be finite and satisfy delta_l > delta_v > 0"
+        })
+    ));
 }
