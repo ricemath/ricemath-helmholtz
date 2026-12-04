@@ -25,3 +25,5 @@ The Rust code is written new from the formulas in the module docs and the specs.
 Statement: the authors did not read, translate or run the source or tests of CoolProp, thermo, iapws, REFPROP,
 TREND or of any GPL or LGPL library while writing this repository, did not read the books and papers above, and
 copied no fluid data. Nothing was downloaded.
+
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
