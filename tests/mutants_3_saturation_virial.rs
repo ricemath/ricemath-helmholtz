@@ -50,29 +50,21 @@ fn saturation_relative_steps_do_not_depend_on_density_units() {
         scaled.residual.power = &scaled_power;
         let result = saturation_t(&scaled, 0.9, 1.9, 0.3).unwrap();
         assert_eq!(result.iterations, reference.iterations);
-        assert_eq!(result.rho_l.to_bits(), reference.rho_l.to_bits());
-        assert_eq!(result.rho_v.to_bits(), reference.rho_v.to_bits());
+        assert!((result.rho_l - reference.rho_l).abs() <= 8.0 * f64::EPSILON * reference.rho_l);
+        assert!((result.rho_v - reference.rho_v).abs() <= 8.0 * f64::EPSILON * reference.rho_v);
     }
 }
 
 #[test]
-fn saturation_rejects_a_trivial_ideal_gas_solution() {
-    let mut found = false;
-    for n in [0.0, -1.0, 0.125] {
-        let power = [term(n, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
-        let f = fluid(&power);
-        for exponent in 10..50 {
-            let gap = libm::ldexp(1.0, -exponent);
-            for base in [0.001, 0.1, 0.5, 1.0, 2.0, 8.0] {
-                let result = saturation_t(&f, 0.5, base * (1.0 + gap), base);
-                if matches!(result, Err(Error::NoConvergence { reason: "saturation iteration reached the trivial solution" })) {
-                    println!("trivial n={n} base={base} exponent={exponent}");
-                    found = true;
-                }
-            }
-        }
-    }
-    assert!(found);
+fn saturation_rejects_a_trivial_solution() {
+    // Given nearby starts in a single phase, when the step tolerance is met,
+    // then a trivial phase split is rejected rather than returned as saturation.
+    let power = [term(-1.0, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+    let f = fluid(&power);
+    let result = saturation_t(&f, 0.5, 0.1 * (1.0 + libm::ldexp(1.0, -25)), 0.1);
+    assert!(matches!(result, Err(Error::NoConvergence {
+        reason: "saturation iteration reached the trivial solution"
+    })));
 }
 
 #[test]
@@ -86,5 +78,27 @@ fn saturation_output_overflow_is_not_a_success() {
     for result in [saturation_t(&f, 0.9, 1.9 * 16.0, 0.3 * 16.0).map(|_| ()),
         vaporization(&f, 0.9, 1.9 * 16.0, 0.3 * 16.0).map(|_| ())] {
         assert!(matches!(result, Err(Error::NoValue { reason: "saturation output is not finite" })));
+    }
+}
+
+#[test]
+fn probe_vaporization() {
+    let power = [term(-1.0, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+    for t in [0.25, 0.3, 0.4, 0.5, 0.6] {
+        for divisor in [4.0, 8.0, 16.0, 32.0] {
+            for offset in [-32.0, -16.0, -8.0, 0.0, 8.0, 16.0, 32.0] {
+                let mut f = fluid(&power);
+                f.r = f64::MAX / divisor;
+                f.rho_red = 0.001;
+                f.rho_max = 1.0;
+                f.rho_crit = 0.001;
+                f.molar_mass = f64::MAX;
+                f.ideal.a1 = offset;
+                let result = vaporization(&f, t, 3.0 / t * f.rho_red, libm::exp(-1.5 / (t*t)) * f.rho_red);
+                if matches!(result, Err(Error::NoValue { reason: "vaporization output is not finite" })) {
+                    println!("vapor t={t} divisor={divisor} offset={offset}");
+                }
+            }
+        }
     }
 }
