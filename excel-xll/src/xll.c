@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_helmholtz.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static Excel12v excel;
 static _Thread_local XLOPER12 result;
@@ -15,7 +18,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     result.xltype = xltypeNum; result.val.num = value; return &result;
 }
 static int read_terms(XLOPER12 *input, rm_helmholtz_ancillary_term *terms, size_t *len) {
-    XLOPER12 multi = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (excel == NULL || input == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
     int valid = (multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && multi.val.array.columns == 2 &&
@@ -24,7 +27,7 @@ static int read_terms(XLOPER12 *input, rm_helmholtz_ancillary_term *terms, size_
     if (valid) {
         *len = (size_t)multi.val.array.rows;
         for (size_t i = 0; i < *len; ++i) {
-            const XLOPER12 *n = &multi.val.array.lparray[i * 2], *t = &multi.val.array.lparray[i * 2 + 1];
+            const XLOPER12 *n = &multi.val.array.lparray[i * 2]; const XLOPER12 *t = &multi.val.array.lparray[i * 2 + 1];
             if (n->xltype != xltypeNum || t->xltype != xltypeNum) { valid = 0; break; }
             terms[i].n = n->val.num; terms[i].t = t->val.num;
         }
@@ -60,7 +63,7 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
     const char *strings[] = {procedure, types, name, "terms,t_crit,critical_value,t", "1", "ricemath helmholtz", "", "", help};
-    XCHAR buffers[9][256]; XLOPER12 values[9], registered = {0}; XLOPER12 *args[10];
+    XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 registered = {0}; XLOPER12 *args[10];
     args[0] = module;
     for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
     /* macro_type is numeric; surface tension has three input names. */
@@ -82,8 +85,8 @@ EXPORT int WINAPI xlAutoOpen(void) {
 }
 EXPORT int WINAPI xlAutoClose(void);
 EXPORT int WINAPI xlAutoClose(void) { return 1; }
-EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
     text(&result, buffer, "ricemath helmholtz"); return &result;

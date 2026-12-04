@@ -6,7 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
 typedef uint16_t XCHAR;
@@ -34,11 +34,11 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *Excel12v)(int, XLOPER12 *, int, XLOPER12 **);
 /* Win64 function pointers have one representation; copy the loader address. */
-#define LOAD_PROC(dest, module, name) do { \
-    FARPROC address = GetProcAddress(module, name); \
-    _Static_assert(sizeof(dest) == sizeof address, "function pointer size"); \
-    memcpy(&(dest), &address, sizeof address); \
-} while (0)
+static inline void load_proc(void *dest, HMODULE module, const char *name) {
+    FARPROC address = GetProcAddress(module, name);
+    memcpy(dest, (const void *)&address, sizeof address);
+}
+#define LOAD_PROC(dest, module, name) load_proc((void *)&(dest), (module), (name))
 #define ANC_TYPE "QQBBB$"
 #define SURF_TYPE "QQBB$"
 #endif

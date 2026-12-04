@@ -3,8 +3,13 @@
 #include "ricemath_helmholtz.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
-static unsigned failures, registrations, frees;
+static unsigned failures;
+static unsigned registrations;
+static unsigned frees;
 static unsigned seen[4];
 static int fail_register;
 static int same_text(const XLOPER12 *value, const char *text) {
@@ -44,11 +49,39 @@ typedef XLOPER12 * (WINAPI *Surface)(XLOPER12 *, double, double);
 typedef int (WINAPI *Lifecycle)(void);
 typedef XLOPER12 * (WINAPI *Manager)(XLOPER12 *);
 static void numeric(const XLOPER12 *result, double expected) {
-    check(result != NULL && result->xltype == xltypeNum && memcmp(&result->val.num, &expected, sizeof expected) == 0);
+    if (result == NULL || result->xltype != xltypeNum) { ++failures; return; }
+    uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+    memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
+    memcpy(&expected_bits, &expected, sizeof expected_bits); check(actual_bits == expected_bits);
 }
 static void error(const XLOPER12 *result, int expected) {
     check(result != NULL && result->xltype == xltypeErr && result->val.err == expected);
 }
+#define SETUP /* Made-up caller inputs, not oracle fixtures. */ \
+rm_helmholtz_ancillary_term term = {0.125, 1.5}; \
+XLOPER12 cells[2] = {{.val.num = term.n, .xltype = xltypeNum}, {.val.num = term.t, .xltype = xltypeNum}}; \
+XLOPER12 terms = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti}; \
+double expected = 0;
+#define TEST_ANC(name) static void test_##name(HMODULE dll) { \
+    SETUP \
+    Ancillary udf; LOAD_PROC(udf, dll, "xll_" #name); \
+    if (udf == NULL) { ++failures; return; } \
+    check(rm_helmholtz_##name(&term, 1, 400, 200, 300, &expected, NULL) == 0); \
+    numeric(udf(&terms, 400, 200, 300), expected); error(udf(&terms, 0, 200, 300), xlerrNum); \
+    terms.val.array.columns = 1; error(udf(&terms, 400, 200, 300), xlerrValue); terms.val.array.columns = 2; \
+    terms.val.array.lparray[0].xltype = xltypeStr; error(udf(&terms, 400, 200, 300), xlerrValue); terms.val.array.lparray[0].xltype = xltypeNum; \
+    terms.val.array.rows = 65; error(udf(&terms, 400, 200, 300), xlerrValue); terms.val.array.rows = 1; \
+}
+#define TEST_SURF(name) static void test_##name(HMODULE dll) { \
+    SETUP \
+    Surface udf; LOAD_PROC(udf, dll, "xll_" #name); \
+    if (udf == NULL) { ++failures; return; } \
+    check(rm_helmholtz_##name(&term, 1, 400, 300, &expected, NULL) == 0); \
+    numeric(udf(&terms, 400, 300), expected); error(udf(&terms, 0, 300), xlerrNum); \
+}
+#define UDF(name, id, shape, help) TEST_##shape(name)
+#include "udf_list.h"
+#undef UDF
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[1024];
@@ -64,27 +97,7 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(same_text(manager(&action), "ricemath helmholtz"));
     action.val.num = 0; error(manager(&action), xlerrValue);
-    /* Made-up caller inputs, not oracle fixtures. */
-    rm_helmholtz_ancillary_term term = {0.125, 1.5};
-    XLOPER12 cells[2] = {{.val.num = term.n, .xltype = xltypeNum}, {.val.num = term.t, .xltype = xltypeNum}};
-    XLOPER12 terms = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
-    double expected = 0;
-#define TEST_ANC(name) do { \
-    Ancillary udf; LOAD_PROC(udf, dll, "xll_" #name); \
-    if (udf == NULL) { ++failures; break; } \
-    check(rm_helmholtz_##name(&term, 1, 400, 200, 300, &expected, NULL) == 0); \
-    numeric(udf(&terms, 400, 200, 300), expected); error(udf(&terms, 0, 200, 300), xlerrNum); \
-    terms.val.array.columns = 1; error(udf(&terms, 400, 200, 300), xlerrValue); terms.val.array.columns = 2; \
-    cells[0].xltype = xltypeStr; error(udf(&terms, 400, 200, 300), xlerrValue); cells[0].xltype = xltypeNum; \
-    terms.val.array.rows = 65; error(udf(&terms, 400, 200, 300), xlerrValue); terms.val.array.rows = 1; \
-} while (0)
-#define TEST_SURF(name) do { \
-    Surface udf; LOAD_PROC(udf, dll, "xll_" #name); \
-    if (udf == NULL) { ++failures; break; } \
-    check(rm_helmholtz_##name(&term, 1, 400, 300, &expected, NULL) == 0); \
-    numeric(udf(&terms, 400, 300), expected); error(udf(&terms, 0, 300), xlerrNum); \
-} while (0)
-#define UDF(name, id, shape, help) TEST_##shape(name);
+#define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
     check(frees > 1); check(close() == 1);
