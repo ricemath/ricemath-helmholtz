@@ -24,11 +24,11 @@ static mxArray *evaluate(const struct entry *entry, const mxArray *input)
         invalid("code must be a full real numeric array of int32 values");
         return NULL;
     }
-    const mxArray *conversion_args[] = {input};
     mxArray *converted = NULL;
-    /* mexCallMATLAB accepts mutable slots but does not modify the input array. */
-    mxArray *slot = (mxArray *)conversion_args[0]; /* NOLINT(readability-identifier-length): MEX input slot */
-    if (mexCallMATLAB(1, &converted, 1, &slot, "double") != 0 || converted == NULL) {
+    mxArray *slot = mxDuplicateArray(input);
+    const int failed = mexCallMATLAB(1, &converted, 1, &slot, "double");
+    mxDestroyArray(slot);
+    if (failed != 0 || converted == NULL) {
         invalid("code could not be converted to double");
         return NULL;
     }
