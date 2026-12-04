@@ -37,8 +37,10 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
     if (same_text(args[3], "HELMHOLTZ." #id)) { \
         ++seen[shape##_INDEX_##name]; \
         check(same_text(args[1], "xll_" #name)); \
-        check(same_text(args[2], shape##_TYPE)); check(same_text(args[9], help)); \
+        check(same_text(args[2], shape##_EXPECT)); check(same_text(args[9], help)); \
     }
+#define ANC_EXPECT "QQBBB$"
+#define SURF_EXPECT "QQBB$"
 #define ANC_INDEX_ancillary_pressure 0
 #define ANC_INDEX_ancillary_liquid_density 1
 #define ANC_INDEX_ancillary_vapor_density 2
