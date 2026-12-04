@@ -52,3 +52,13 @@ and three additional arithmetic variants, all three caught. Of the named set,
 unresolved entries above. Every reported MISSED variant has a table entry here.
 New tests passed in the focused run; its complete test phase took at most three
 seconds per variant. Full-sweep verification remains incomplete.
+
+Validation: `tools/gate.sh` exited 0 and ended with `GATE GREEN`. The successful
+run used writable XDG, golangci-lint, and ruff caches under `target/` after the
+first run encountered the read-only default staticcheck cache. Both std and
+no_std tests passed; the two new integration tests took 0.29 seconds together
+in the first full Rust run and 0.18 seconds together in the no_std rerun.
+Only `#[cfg(test)]` sections of `src/fluid.rs` and `src/saturation_p.rs` changed;
+`src/flash.rs` has no final diff. The task remains partial because the three
+coexistence survivors are unresolved and the full 469-variant sweep did not
+finish.
