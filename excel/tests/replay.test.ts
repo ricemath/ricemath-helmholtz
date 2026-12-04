@@ -161,7 +161,10 @@ await test("Given every f64 member, when coverage runs, then each has one custom
   for (const name of Object.keys(bindings)) {
     const incomplete: Record<string, unknown> = { ...f };
     delete incomplete[name];
+    const member = Object.keys(loaded.f64).find((key): boolean =>
+      key.replace(/([A-Z])([A-Z][a-z])/g, "$1_$2").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase() === name);
+    assert.ok(member);
     assert.throws((): void => checkCoverage(incomplete, source),
-      (error: unknown): boolean => error instanceof Error && error.message.includes("missing custom function for "));
+      (error: unknown): boolean => error instanceof Error && error.message.includes(`missing custom function for ${member}`));
   }
 });
