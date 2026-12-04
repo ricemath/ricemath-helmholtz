@@ -93,7 +93,9 @@ function checkManifest(out) {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value("Id") ?? "")) fail("Invalid manifest Id");
   if (value("Version") !== `${JSON.parse(read("excel/package.json")).version}.0`) fail("Invalid manifest Version");
   if (!nodes.some((n) => n.tag === "bt:String" && n.attrs.id === "Functions.Namespace" && n.attrs.DefaultValue === "HELMHOLTZ")) fail("Invalid HELMHOLTZ namespace");
-  const urls = nodes.map((n) => n.attrs.DefaultValue).filter((v) => v && /^https?:/.test(v));
+  const urls = nodes.filter((n) => n.tag === "bt:Url" || n.tag === "SourceLocation").map((n) => n.attrs.DefaultValue).filter((v) => v !== undefined);
+  const ids = new Set(nodes.map((n) => n.attrs.id));
+  if (nodes.some((n) => n.attrs.resid && !ids.has(n.attrs.resid))) fail("Missing manifest resource id");
   for (const url of urls) {
     if (!url.startsWith("https://localhost:3000/")) fail(`Invalid resource URL: ${url}`);
     const path = url.slice("https://localhost:3000/".length);
