@@ -48,7 +48,7 @@ await test("error kinds map through the injected factory; unrelated exceptions p
       const code = status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
       assert.throws((): never => call((): never => {
         throw new HelmholtzError(status, "failure", "t", "test reason");
-      }), new RegExp(`${code.replaceAll("!", "!")}:.*t.*test reason`));
+      }), new RegExp(`${code}:.*t.*test reason`));
     }
     const original = new Error("unrelated");
     assert.throws((): never => call((): never => { throw original; }),
