@@ -133,10 +133,25 @@ test('Given remaining skip paths, when inspected, then they name repository file
   assert.doesNotMatch(source, /have(?:_go|_xll)?\(\)|if (?:!? )?(?:command -v|rustup target list)/);
 });
 
-test('Given an XLL build, when linking Windows artifacts, then compiler runtime support is static', () => {
+test('Given XLL link commands, when compiling thread-local storage, then no compiler DLL is needed', () => {
   const section = source.split('step "XLL: cross build with -Werror"\n')[1]?.split('\nstep ')[0];
   assert.ok(section, 'the gate must cross build the XLL and its harness');
   const links = section.split('\n').filter((line) => line.startsWith('"$XLL_CC"'));
   assert.equal(links.length, 2, 'check both the XLL and its harness');
-  for (const line of links) assert.match(line, / -static-libgcc /);
+  const root = mkdtempSync(join(tmpdir(), 'gate-xll-runtime-'));
+  try {
+    for (const [index, line] of links.entries()) {
+      const flags = line.split('$XLL_FLAGS ')[1]?.split('excel-xll/')[0].trim().split(/\s+/);
+      assert.ok(flags, 'the compiler flags precede the source path');
+      const output = join(root, `tls-${index}.exe`);
+      const result = spawnSync('x86_64-w64-mingw32-gcc', [...flags, '-x', 'c', '-', '-o', output], {
+        input: 'static _Thread_local int value; __declspec(dllexport) int *get_value(void) { return &value; } int main(void) { return *get_value(); }',
+        encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.status, 0, result.stderr);
+      assert.doesNotMatch(readFileSync(output).toString('latin1'), /libgcc_s[^\0]*\.dll/i);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
