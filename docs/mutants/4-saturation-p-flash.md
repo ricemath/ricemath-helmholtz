@@ -44,3 +44,11 @@ build, 41 seconds test); the sweep was interrupted to prioritize the named
 variants. Focused verification uses the library unit tests and
 `tests/mutants_4_saturation_p_flash.rs`, with two workers and two jobserver tasks.
 The full project gate separately checks every existing test and no_std mode.
+
+Final focused verification: 24 variants tested in 81 seconds, 13 caught,
+11 missed, no timeouts or unviable variants. This includes all 21 named variants
+and three additional arithmetic variants, all three caught. Of the named set,
+10 are caught and the 11 survivors comprise the eight equivalents and three
+unresolved entries above. Every reported MISSED variant has a table entry here.
+New tests passed in the focused run; its complete test phase took at most three
+seconds per variant. Full-sweep verification remains incomplete.
