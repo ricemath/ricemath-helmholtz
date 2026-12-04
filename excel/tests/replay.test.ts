@@ -173,10 +173,13 @@ await test("Given every f64 member, when coverage runs, then each has one custom
       .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
       .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
       .toLowerCase();
-    const incomplete: Record<string, unknown> = { ...f };
-    delete incomplete[name];
+    const incomplete = Object.fromEntries(
+      Object.entries(f).filter(([key]): boolean => key !== name),
+    );
     assert.throws(
-      (): void => checkCoverage(incomplete, source),
+      (): void => {
+        checkCoverage(incomplete, source);
+      },
       (error: unknown): boolean =>
         error instanceof Error && error.message.includes(`missing custom function for ${member}`),
     );
