@@ -42,19 +42,27 @@ static int read_terms(XLOPER12 *input, rm_helmholtz_ancillary_term *terms, size_
     return valid;
 }
 #define EXPORT __declspec(dllexport)
+typedef int32_t (*AncillaryFunction)(const rm_helmholtz_ancillary_term *, size_t, double, double, double, double *, rm_helmholtz_error_detail *);
+typedef int32_t (*SurfaceFunction)(const rm_helmholtz_ancillary_term *, size_t, double, double, double *, rm_helmholtz_error_detail *);
+static XLOPER12 *call_ancillary(AncillaryFunction function, XLOPER12 *input, double tc, double xc, double t) {
+    rm_helmholtz_ancillary_term terms[RM_HELMHOLTZ_MAX_TERMS]; size_t len = 0; double value = 0;
+    if (!read_terms(input, terms, &len)) { return error_result(xlerrValue); }
+    int32_t code = function(terms, len, tc, xc, t, &value, NULL); return finish(code, value);
+}
+static XLOPER12 *call_surface(SurfaceFunction function, XLOPER12 *input, double tc, double t) {
+    rm_helmholtz_ancillary_term terms[RM_HELMHOLTZ_MAX_TERMS]; size_t len = 0; double value = 0;
+    if (!read_terms(input, terms, &len)) { return error_result(xlerrValue); }
+    int32_t code = function(terms, len, tc, t, &value, NULL); return finish(code, value);
+}
 #define MAKE_ANC(name) \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double xc, double t); \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double xc, double t) { \
-        rm_helmholtz_ancillary_term terms[RM_HELMHOLTZ_MAX_TERMS]; size_t len = 0; double value = 0; \
-        if (!read_terms(input, terms, &len)) { return error_result(xlerrValue); } \
-        int32_t code = rm_helmholtz_##name(terms, len, tc, xc, t, &value, NULL); return finish(code, value); \
+        return call_ancillary(rm_helmholtz_##name, input, tc, xc, t); \
     }
 #define MAKE_SURF(name) \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double t); \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double t) { \
-        rm_helmholtz_ancillary_term terms[RM_HELMHOLTZ_MAX_TERMS]; size_t len = 0; double value = 0; \
-        if (!read_terms(input, terms, &len)) { return error_result(xlerrValue); } \
-        int32_t code = rm_helmholtz_##name(terms, len, tc, t, &value, NULL); return finish(code, value); \
+        return call_surface(rm_helmholtz_##name, input, tc, t); \
     }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
@@ -93,6 +101,6 @@ EXPORT int WINAPI xlAutoClose(void) { return 1; }
 EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR buffer[256];
-    if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
+    if (action == NULL || !((action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.w == 1))) { return error_result(xlerrValue); }
     text(&result, buffer, "ricemath helmholtz"); return &result;
 }

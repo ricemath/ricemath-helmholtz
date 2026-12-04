@@ -107,6 +107,7 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(same_text(manager(&action), "ricemath helmholtz"));
     action.val.num = 0; error(manager(&action), xlerrValue);
+    action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
 #define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
