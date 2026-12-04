@@ -28,3 +28,5 @@ The gate passed no_std tests, documentation, microcontroller core/C builds, and 
 WebAssembly replay passed all 12056 rows with native-equal bits. The gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG_CACHE_HOME and tool caches under /tmp. No code failure occurred.
 
 The rerun has passed clippy, fixture integrity and lint checks again with writable tool caches. The prior stop was an environment cache permission issue; source changes remain limited to the two assertions.
+
+The second gate run is passing the repeated validation-report and no_std checks. No additional source changes are required.
