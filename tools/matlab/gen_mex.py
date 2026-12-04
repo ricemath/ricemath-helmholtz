@@ -17,8 +17,9 @@ FIXED = {
 def render() -> tuple[dict[Path, str], list[str]]:
     """Parse prototypes and produce deterministic generated contents."""
     header = (ROOT / "capi/include/ricemath_helmholtz.h").read_text()
-    prototypes = re.findall(r"^(int32_t|const char \*)\s+rm_helmholtz_(\w+)\(([^;]*)\);$",
-                            header, re.MULTILINE)
+    prototypes = re.findall(
+        r"^(int32_t|const char \*)\s+rm_helmholtz_(\w+)\(([^;]*)\);$", header, re.MULTILINE
+    )
     declarations = {name: (result, args) for result, name, args in prototypes}
     for name, signature in FIXED.items():
         if declarations.get(name) != signature:
@@ -61,13 +62,22 @@ def main() -> int:
     for path in sorted(files.keys() | {p for p in stale if p.is_file()}):
         actual = path.read_text() if path.exists() else ""
         expected = files.get(path, "")
-        if actual != expected:
+        if actual != expected or path not in files:
             different = True
             if args.check:
-                print("".join(difflib.unified_diff(
-                    actual.splitlines(keepends=True), expected.splitlines(keepends=True),
-                    fromfile=str(path.relative_to(ROOT)), tofile="regenerated",
-                )), end="")
+                if not actual and path not in files:
+                    actual = "<empty stale file>\n"
+                print(
+                    "".join(
+                        difflib.unified_diff(
+                            actual.splitlines(keepends=True),
+                            expected.splitlines(keepends=True),
+                            fromfile=str(path.relative_to(ROOT)),
+                            tofile="regenerated",
+                        )
+                    ),
+                    end="",
+                )
             elif path in files:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(expected)
