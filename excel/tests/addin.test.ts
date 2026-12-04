@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, unlinkSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -52,6 +52,7 @@ await test("Given a manifest, when checked, then invalid resources and XML fail"
     original.replaceAll("excel/src/functions.html", "missing.html"),
     original.replace("</OfficeApp>", "</Broken>"),
     original.replace("0.1.0.0", "0.2.0.0"),
+    original.replaceAll("https://localhost:3000/", "https://example.invalid/"),
   ]) {
     writeFileSync(path, changed);
     assert.notEqual(run(dir, "check-manifest").status, 0);
@@ -61,12 +62,16 @@ await test("Given runtime registration, when Office is ready, then every id is a
   const metadata = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as {
     functions: { id: string }[];
   };
+  const members = await import("../src/functions.ts");
   let ready: (() => Promise<void>) | undefined;
   const ids: string[] = [];
   Object.assign(globalThis, {
     Office: { onReady: (fn: () => Promise<void>): void => { ready = fn; } },
     CustomFunctions: {
-      associate: (id: string): void => { ids.push(id); },
+      associate: (id: string, fn: unknown): void => {
+        assert.equal(fn, Reflect.get(members, id.toLowerCase()));
+        ids.push(id);
+      },
       Error, ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
     },
   });
@@ -84,4 +89,17 @@ await test("Given runtime registration, when Office is ready, then every id is a
   } finally {
     globalThis.fetch = fetchOriginal;
   }
+});
+
+await test("Given build inputs, when built, then resources retain the repository layout", (t): void => {
+  const dir = sandbox(t);
+  const out = join(dir, "dist");
+  const result = run(dir, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const path of ["excel/src/register.js", "excel/src/engine.js", "excel/src/functions.js", "wasm/js/helmholtz.js", "excel/src/functions.html", "excel/generated/functions.json", "manifest.xml"]) {
+    assert.ok(existsSync(join(out, path)), path);
+  }
+  assert.match(String(result.stdout), /SKIPPED: helmholtz.wasm is not built/);
+  unlinkSync(join(dir, "excel/src/functions.html"));
+  assert.notEqual(run(dir, "build", out).status, 0);
 });

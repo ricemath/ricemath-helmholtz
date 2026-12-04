@@ -93,11 +93,12 @@ function checkManifest(out) {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value("Id") ?? "")) fail("Invalid manifest Id");
   if (value("Version") !== `${JSON.parse(read("excel/package.json")).version}.0`) fail("Invalid manifest Version");
   if (!nodes.some((n) => n.tag === "bt:String" && n.attrs.id === "Functions.Namespace" && n.attrs.DefaultValue === "HELMHOLTZ")) fail("Invalid HELMHOLTZ namespace");
-  const urls = nodes.flatMap((n) => Object.values(n.attrs).filter((v) => v.startsWith("https://localhost:3000/")));
+  const urls = nodes.map((n) => n.attrs.DefaultValue).filter((v) => v && /^https?:/.test(v));
   for (const url of urls) {
+    if (!url.startsWith("https://localhost:3000/")) fail(`Invalid resource URL: ${url}`);
     const path = url.slice("https://localhost:3000/".length);
     if (!(path in assets)) fail(`Missing build resource: ${path}`);
-    if (out ? !existsSync(resolve(out, path)) : assets[path] && !existsSync(resolve(root, assets[path]))) fail(`Missing manifest file: ${path}`);
+    if (out ? !existsSync(resolve(out, path)) : !existsSync(resolve(root, assets[path] ?? path.replace(/\.js$/, ".ts")))) fail(`Missing manifest file: ${path}`);
   }
 }
 function build(out) {
