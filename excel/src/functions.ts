@@ -1,4 +1,28 @@
+import type { Derivs, SaturationP } from "../../wasm/js/helmholtz.js";
 import { call, engine } from "./engine.ts";
+
+/** Density branch numbers: liquid 0, vapor 1, stable 2. */
+export const PHASE = Object.freeze({ liquid: 0, vapor: 1, stable: 2 } as const);
+
+function phaseCode(phase: number): number {
+  const codes: readonly number[] = [PHASE.liquid, PHASE.vapor, PHASE.stable];
+  if (!Number.isFinite(phase) || !Number.isInteger(phase) || !codes.includes(phase)) {
+    throw Object.assign(new Error("phase must be finite and whole: 0 liquid, 1 vapor, 2 stable"), {
+      name: "#VALUE!",
+    });
+  }
+  return phase;
+}
+
+function derivs(load: () => Derivs): number[][] {
+  const value = call(load);
+  return [[value.a, value.a_d, value.a_t, value.a_dd, value.a_dt, value.a_tt]];
+}
+
+function saturation(load: () => SaturationP): number[][] {
+  const value = call(load);
+  return [[value.t, value.rho_l, value.rho_v, value.iterations]];
+}
 
 /**
  * Vapor pressure from a caller-supplied ancillary fit.
@@ -64,4 +88,277 @@ export function ancillary_vapor_density(
  */
 export function surface_tension(terms: number[][], t_crit: number, t: number): number {
   return call(() => engine().f64.surfaceTension(t_crit, t, terms.flat()));
+}
+
+/**
+ * Temperature slope of surface tension.
+ * @customfunction SURFACE_TENSION_DT
+ * @param terms n in N/m and exponent t, row by row; n finite, t finite and > 0.
+ * @param t_crit Critical temperature in K, finite and > 0.
+ * @param t Temperature in K, finite and 0 < t <= t_crit.
+ * @returns Slope in N/(m K).
+ */
+export function surface_tension_dt(terms: number[][], t_crit: number, t: number): number {
+  return call(() => engine().f64.surfaceTensionDt(t_crit, t, terms.flat()));
+}
+
+/**
+ * Temperature slope of the ancillary pressure.
+ * @customfunction ANCILLARY_PRESSURE_DT
+ * @param terms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.
+ * @param t_crit Critical temperature in K, finite and > 0.
+ * @param p_crit Critical pressure in Pa, finite and > 0.
+ * @param t Temperature in K, finite and 0 < t <= t_crit.
+ * @returns Slope in Pa/K.
+ */
+export function ancillary_pressure_dt(
+  terms: number[][],
+  t_crit: number,
+  p_crit: number,
+  t: number,
+): number {
+  return call(() => engine().f64.ancillaryPressureDt(t_crit, p_crit, t, terms.flat()));
+}
+
+/**
+ * Temperature slope of ancillary liquid density.
+ * @customfunction ANCILLARY_LIQUID_DENSITY_DT
+ * @param terms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.
+ * @param t_crit Critical temperature in K, finite and > 0.
+ * @param rho_crit Critical molar density in mol/m^3, finite and > 0.
+ * @param t Temperature in K, finite and 0 < t <= t_crit.
+ * @returns Slope in mol/(m^3 K).
+ */
+export function ancillary_liquid_density_dt(
+  terms: number[][],
+  t_crit: number,
+  rho_crit: number,
+  t: number,
+): number {
+  return call(() => engine().f64.ancillaryLiquidDensityDt(t_crit, rho_crit, t, terms.flat()));
+}
+
+/**
+ * Temperature slope of ancillary vapor density.
+ * @customfunction ANCILLARY_VAPOR_DENSITY_DT
+ * @param terms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.
+ * @param t_crit Critical temperature in K, finite and > 0.
+ * @param rho_crit Critical molar density in mol/m^3, finite and > 0.
+ * @param t Temperature in K, finite and 0 < t <= t_crit.
+ * @returns Slope in mol/(m^3 K).
+ */
+export function ancillary_vapor_density_dt(
+  terms: number[][],
+  t_crit: number,
+  rho_crit: number,
+  t: number,
+): number {
+  return call(() => engine().f64.ancillaryVaporDensityDt(t_crit, rho_crit, t, terms.flat()));
+}
+
+/**
+ * Ideal-gas Helmholtz energy and its plain partial derivatives.
+ * @customfunction ALPHA0
+ * @param ideal Slots a1, a2, c, counts, then power n, t and Planck v, theta; finite, theta > 0.
+ * @param delta Reduced density rho/rho_red, finite and > 0.
+ * @param tau Inverse reduced temperature t_red/T, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function alpha0(ideal: number[][], delta: number, tau: number): number[][] {
+  return derivs(() => engine().f64.alpha0(ideal.flat(), delta, tau));
+}
+
+/**
+ * Generalized ideal sinh and cosh terms and their plain partial derivatives.
+ * @customfunction SINH_COSH_TERMS
+ * @param sinh Rows v, theta; v finite, theta finite and > 0.
+ * @param cosh Rows v, theta; v finite, theta finite and > 0.
+ * @param tau Dimensionless tau, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function sinh_cosh_terms(sinh: number[][], cosh: number[][], tau: number): number[][] {
+  return derivs(() => engine().f64.sinhCoshTerms(tau, sinh.flat(), cosh.flat()));
+}
+
+/**
+ * Sum of polynomial and exponential residual terms.
+ * @customfunction POWER_TERMS
+ * @param terms Rows n, d, t, l, gamma; n and t finite, integer d in 1..=64, integer l in 0..=64, gamma > 0 if l > 0.
+ * @param delta Reduced density rho/rho_red, finite and >= 0.
+ * @param tau Inverse reduced temperature t_red/T, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function power_terms(terms: number[][], delta: number, tau: number): number[][] {
+  return derivs(() => engine().f64.powerTerms(delta, tau, terms.flat()));
+}
+
+/**
+ * Sum of Gaussian bell-shaped residual terms.
+ * @customfunction GAUSS_TERMS
+ * @param terms Rows n, d, t, eta, beta, gamma, epsilon; finite, integer d in 1..=64, eta and beta >= 0.
+ * @param delta Reduced density rho/rho_red, finite and >= 0.
+ * @param tau Inverse reduced temperature t_red/T, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function gauss_terms(terms: number[][], delta: number, tau: number): number[][] {
+  return derivs(() => engine().f64.gaussTerms(delta, tau, terms.flat()));
+}
+
+/**
+ * Sum of non-analytic residual terms.
+ * @customfunction NONANALYTIC_TERMS
+ * @param terms Rows n, a, b, beta, A, B, C, D; a >= 1, b > 0, 0 < beta <= 1/2, A, B, C, D > 0.
+ * @param delta Reduced density rho/rho_red, finite and >= 0.
+ * @param tau Inverse reduced temperature t_red/T, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function nonanalytic_terms(terms: number[][], delta: number, tau: number): number[][] {
+  return derivs(() => engine().f64.nonanalyticTerms(delta, tau, terms.flat()));
+}
+
+/**
+ * Residual Helmholtz energy and its plain partial derivatives.
+ * @customfunction ALPHAR
+ * @param res Power, gauss, and nonanalytic counts, then those term rows.
+ * @param delta Reduced density rho/rho_red, finite and >= 0.
+ * @param tau Inverse reduced temperature t_red/T, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function alphar(res: number[][], delta: number, tau: number): number[][] {
+  return derivs(() => engine().f64.alphar(res.flat(), delta, tau));
+}
+
+/**
+ * Sum of double-exponential residual terms.
+ * @customfunction DOUBLE_EXP_TERMS
+ * @param terms Rows n, d, t, ld, gd, lt, gt; n, t finite; integer d, ld in 1..=64, integer lt > 0, gd and gt finite and > 0.
+ * @param delta Reduced density rho/rho_red, finite and >= 0.
+ * @param tau Inverse reduced temperature t_red/T, finite and > 0.
+ * @returns One row a, a_d, a_t, a_dd, a_dt, a_tt, dimensionless.
+ */
+export function double_exp_terms(terms: number[][], delta: number, tau: number): number[][] {
+  return derivs(() => engine().f64.doubleExpTerms(delta, tau, terms.flat()));
+}
+
+/**
+ * Molar density at pressure and temperature for one phase branch.
+ * @customfunction DENSITY_PT
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param p Pressure in Pa, finite and > 0.
+ * @param t Temperature in K, finite and > 0.
+ * @param phase Finite integer: 0 liquid, 1 vapor, or 2 stable (PHASE table).
+ * @returns Molar density in mol/m^3.
+ */
+export function density_pt(fluid: number[][], p: number, t: number, phase: number): number {
+  const code = phaseCode(phase);
+  return call(() => engine().f64.densityPt(fluid.flat(), p, t, code));
+}
+
+/**
+ * Least and greatest spinodal densities at one temperature.
+ * @customfunction SPINODAL_DENSITIES
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @returns One row low, high: spinodal molar densities in mol/m^3.
+ */
+export function spinodal_densities(fluid: number[][], t: number): number[][] {
+  return call(() => {
+    const value = engine().f64.spinodalDensities(fluid.flat(), t);
+    return [[value.low, value.high]];
+  });
+}
+
+/**
+ * Saturation temperature and densities at a pressure.
+ * @customfunction SATURATION_P
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param p Pressure in Pa, finite, > 0, and below p_crit.
+ * @param t0 Start temperature in K, finite, > 0, and below t_crit.
+ * @param rho_l0 Start liquid density in mol/m^3, finite and > 0.
+ * @param vapor_start Start vapor density in mol/m^3, finite, > 0, and below rho_l0.
+ * @returns One row t (K), rho_l, rho_v (mol/m^3), iterations (1 to 100).
+ */
+export function saturation_p(
+  fluid: number[][],
+  p: number,
+  t0: number,
+  rho_l0: number,
+  vapor_start: number,
+): number[][] {
+  return saturation(() => engine().f64.saturationP(fluid.flat(), p, t0, rho_l0, vapor_start));
+}
+
+/**
+ * Temperature that an increasing ancillary pressure fit assigns to a pressure.
+ * @customfunction ANCILLARY_TEMPERATURE
+ * @param terms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.
+ * @param t_crit Critical temperature in K, finite and > 0.
+ * @param p_crit Critical pressure in Pa, finite and > 0.
+ * @param t_min Lower temperature in K, finite and 0 < t_min < t_crit.
+ * @param p Pressure in Pa, finite and 0 < p < p_crit.
+ * @returns Temperature in K.
+ */
+export function ancillary_temperature(
+  terms: number[][],
+  t_crit: number,
+  p_crit: number,
+  t_min: number,
+  p: number,
+): number {
+  return call(() => engine().f64.ancillaryTemperature(t_crit, p_crit, t_min, p, terms.flat()));
+}
+
+/**
+ * Saturation at pressure, started from three ancillary fits.
+ * @customfunction SATURATION_P_FROM_ANCILLARY
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param pressure Ancillary pressure rows n, t; n finite, t finite and > 0.
+ * @param liquid Ancillary liquid-density rows n, t; n finite, t finite and > 0.
+ * @param vapor Ancillary vapor-density rows n, t; n finite, t finite and > 0.
+ * @param t_min Lower temperature in K, finite and 0 < t_min < t_crit.
+ * @param p Pressure in Pa, finite, > 0, and below p_crit.
+ * @returns One row t (K), rho_l, rho_v (mol/m^3), iterations (1 to 100).
+ */
+export function saturation_p_from_ancillary(
+  fluid: number[][],
+  pressure: number[][],
+  liquid: number[][],
+  vapor: number[][],
+  t_min: number,
+  p: number,
+): number[][] {
+  return saturation(() =>
+    engine().f64.saturationPFromAncillary(
+      fluid.flat(),
+      t_min,
+      p,
+      pressure.flat(),
+      liquid.flat(),
+      vapor.flat(),
+    ),
+  );
+}
+
+/**
+ * Derived response properties of a mechanically stable state.
+ * @customfunction STATE_DERIVED
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Molar density in mol/m^3, finite and > 0.
+ * @returns One row kappa_t (1/Pa), alpha_p (1/K), mu_jt (K/Pa), kappa_s (1/Pa), gamma, kappa_isentropic.
+ */
+export function state_derived(fluid: number[][], t: number, rho: number): number[][] {
+  return call(() => {
+    const value = engine().f64.stateDerived(fluid.flat(), t, rho);
+    return [
+      [
+        value.kappa_t,
+        value.alpha_p,
+        value.mu_jt,
+        value.kappa_s,
+        value.gamma,
+        value.kappa_isentropic,
+      ],
+    ];
+  });
 }
