@@ -7,3 +7,7 @@ Inspection: the Rust exception baseline already has no listed Go entries; I will
 Simplified the two double-negated equality assertions in fluid_test.go; no arithmetic changed. The initial Go lint run is still running.
 
 Go lint completed with zero issues. Only the two redundant negations needed edits; the other listed sites have no current findings or suppressions. Focused Go tests and the full gate are running.
+
+The gate passed Rust clippy and the lint baseline check. The two assertion edits preserve evaluation and equality semantics; production code and all public API files are untouched.
+
+Focused pure-Go tests passed (36.359 seconds for the main package). The release C library build passed; Go race/cgo agreement tests are now running.
