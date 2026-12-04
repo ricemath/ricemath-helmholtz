@@ -663,4 +663,25 @@ mod mutants_1_tests {
             assert!(mixture(&f, sat, v + 2.0 * tol, entropy).unwrap().is_none());
         }
     }
+
+    /// Given subcritical search brackets, when coexistence is found, then it straddles critical density.
+    #[test]
+    fn coexistence_never_returns_a_trivial_root() {
+        let f = fluid();
+        for p in [0.001, 0.01, 0.1, 0.2, 0.3, 0.33] {
+            for lo in [0.05, 0.3, 0.5, 0.7, 0.9, 0.99] {
+                for hi in [0.6, 0.8, 0.95, 1.0, 1.2] {
+                    if lo >= hi {
+                        continue;
+                    }
+                    if let Some(sat) = coexistence(&f, p, lo, hi) {
+                        assert!(
+                            sat.rho_l > f.rho_crit && sat.rho_v < f.rho_crit,
+                            "p={p} lo={lo} hi={hi}: {sat:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
 }

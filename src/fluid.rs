@@ -610,7 +610,7 @@ mod tests {
         assert!(matches!(bad.finite(), Err(Error::NoValue { .. })));
     }
 
-    /// Given equal maximum and critical densities, when checked, then rho_max is invalid.
+    /// Given equal maximum and critical densities, when checked, then `rho_max` is invalid.
     #[test]
     fn maximum_density_must_strictly_exceed_critical() {
         let mut f = fluid();
