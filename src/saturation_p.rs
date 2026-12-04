@@ -341,8 +341,9 @@ pub fn saturation_p_from_ancillary<T: Float>(
 
 #[cfg(test)]
 mod tests {
-    use super::{det3, halve_step};
+    use super::{det3, halve_step, parts};
     use crate::error::Error;
+    use crate::fluid::{Fluid, Ideal, PowerTerm, Residual};
 
     #[test]
     fn determinant_with_zero_diagonal_and_singular_matrix() {
@@ -364,5 +365,68 @@ mod tests {
             halve_step([0.5_f32, 3.0, 1.0], [f32::NAN, 0.0, 0.0], 1.0),
             Err(Error::NoConvergence { .. })
         ));
+    }
+
+    /// Given a step landing on a domain boundary, when halved, then it stays strictly inside.
+    #[test]
+    fn step_halving_rejects_exact_boundaries() {
+        for (step, expected) in [
+            ([-0.5, 0.0, 0.0], [0.25, 3.0, 1.0]),
+            ([0.5, 0.0, 0.0], [0.75, 3.0, 1.0]),
+            ([0.0, 0.0, -1.0], [0.5, 3.0, 0.5]),
+        ] {
+            let (new, _) = halve_step([0.5_f64, 3.0, 1.0], step, 1.0).unwrap();
+            assert_eq!(new.map(f64::to_bits), expected.map(f64::to_bits));
+        }
+    }
+
+    /// Given a temperature-independent residual pressure, when differentiated, then only ideal pressure contributes.
+    #[test]
+    fn pressure_temperature_derivative_cancels_residual() {
+        let power = [PowerTerm {
+            n: 1.0_f64,
+            d: 1,
+            t: 1.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let fluid = Fluid {
+            t_red: 4.0,
+            rho_red: 2.0,
+            r: 3.0,
+            molar_mass: 1.0,
+            t_crit: 4.0,
+            p_crit: 1.0,
+            rho_crit: 2.0,
+            rho_max: 8.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.5,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power: &power,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        };
+        // alphar = delta*tau gives p = 3*rho*T + 6*rho^2, hence dp/dT = 3*rho.
+        let result = parts(&fluid, 2.0, 4.0).unwrap();
+        assert_eq!(result.pt.to_bits(), 12.0_f64.to_bits());
+        // With alphar = delta instead, p = (3*rho + 1.5*rho^2)*T.
+        let power = [PowerTerm { t: 0.0, ..power[0] }];
+        let fluid = Fluid {
+            residual: Residual {
+                power: &power,
+                ..fluid.residual
+            },
+            ..fluid
+        };
+        assert_eq!(
+            parts(&fluid, 2.0, 4.0).unwrap().pt.to_bits(),
+            36.0_f64.to_bits()
+        );
     }
 }

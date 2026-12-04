@@ -609,4 +609,23 @@ mod tests {
         };
         assert!(matches!(bad.finite(), Err(Error::NoValue { .. })));
     }
+
+    /// Given equal maximum and critical densities, when checked, then `rho_max` is invalid.
+    #[test]
+    fn maximum_density_must_strictly_exceed_critical() {
+        let mut f = fluid();
+        f.rho_max = f.rho_crit;
+        assert_eq!(name(f.check()), "rho_max");
+    }
+
+    /// Given either signed zero beta, when checked, then the nonanalytic term is invalid.
+    #[test]
+    fn nonanalytic_beta_excludes_zero() {
+        for beta in [0.0, -0.0] {
+            let n = [NonAnalyticTerm { beta, ..N[0] }];
+            let mut f = fluid();
+            f.residual.nonanalytic = &n;
+            assert_eq!(name(f.check()), "beta");
+        }
+    }
 }
