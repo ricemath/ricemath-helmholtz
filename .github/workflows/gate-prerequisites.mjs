@@ -85,7 +85,8 @@ test('Given an unpinned action, when checked, then the gate fails', () => {
   assert.equal(workflowCheck('    - uses: actions/checkout@v4\n').status, 1);
 });
 test('Given a full action hash and tag, when checked, then the gate passes', () => {
-  assert.equal(workflowCheck(`    - uses: actions/checkout@${'a'.repeat(40)} # v4\n`).status, 0);
+  const result = workflowCheck(`    - uses: actions/checkout@${'a'.repeat(40)} # v4\n`);
+  assert.equal(result.status, 0, result.stderr);
 });
 test('Given no workflows, when checked, then the gate passes', () => {
   assert.equal(workflowCheck(null).status, 0);

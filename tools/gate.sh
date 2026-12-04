@@ -47,7 +47,7 @@ for workflow in .github/workflows/*.yml; do
   [ -f "$workflow" ] || continue
   while IFS= read -r line || [ -n "$line" ]; do
     if [[ "$line" =~ ^[[:space:]]*(-[[:space:]]*)?uses: ]]; then
-      [[ "$line" =~ ^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[[:xdigit:]]{40}[[:space:]]\ #[[:space:]][^[:space:]].*$ ]] || fail "workflow action must be pinned by full commit hash: $workflow: $line"
+      [[ "$line" =~ ^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[[:xdigit:]]{40}[[:space:]]+[#][[:space:]][^[:space:]].*$ ]] || fail "workflow action must be pinned by full commit hash: $workflow: $line"
     fi
   done < "$workflow"
 done
@@ -250,7 +250,8 @@ bad_matlab=$(
 )
 if [ -n "$bad_matlab" ]; then printf '%s\n' "$bad_matlab"; exit 1; fi
 for tool in mh_style mh_lint mh_metric; do
-  "$tool" --ci matlab/
+  if "$tool" --help | grep -q -- '--ci'; then "$tool" --ci matlab/
+  else "$tool" matlab/; fi
 done
 printf 'MATLAB miss_hit: %s seconds\n' "$((SECONDS - matlab_start))"
 
@@ -283,7 +284,7 @@ fi
 
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-  tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -293,7 +294,7 @@ if [ -n "$bad_excel" ]; then
   echo "FAIL: an eslint-disable needs a rule and -- <reason>"
   exit 1
 fi
-  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 prettier --config excel/package.json --check excel
 
