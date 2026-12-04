@@ -1,1 +1,0 @@
-- 2026-12-04T03:16:38Z claude: all computing functions take slices or fluid structs; part 1 binds none. Wrote NEEDS_OWNER.json; no code changed.
