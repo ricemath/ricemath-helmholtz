@@ -311,4 +311,19 @@ mod mutant_tests {
             assert!((spinodal(&f, 1.0, vapor).unwrap() - 1.5).abs() <= 8.0 * f64::EPSILON);
         }
     }
+
+    #[test]
+    fn branch_noise_floor_accepts_large_densities() {
+        // Given a repulsive quadratic pressure, when Newton stalls at rounding
+        // noise, then its root agrees with the independently solved quadratic.
+        let power = [PowerTerm { n: 0.125, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+        let mut f = fluid(&power);
+        f.rho_max = 1e12;
+        for p in [1e6, 1e8, 1e10] {
+            let rho = branch(&f, p, 1.0, 1.0, 1e6).unwrap();
+            let exact = 2.0 * p / (1.0 + libm::sqrt(1.0 + 0.5 * p));
+            assert!((rho - exact).abs() <= 4.0 * f64::EPSILON * exact);
+        }
+    }
+
 }
