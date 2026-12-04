@@ -36,7 +36,7 @@ await test("Given the example and the module, when run, then each output line eq
     assert.equal(
       actual[index],
       expected.lines[index],
-      `docs/excel.md line ${String(expected.start + index)} differs from the example output`,
+      `docs/excel.md line ${String(expected.start + index)} differs from the example output:\n${actual.join("\n")}`,
     );
   }
 });
