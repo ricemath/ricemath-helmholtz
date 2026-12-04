@@ -1301,7 +1301,8 @@ mod mutant_tests {
     #[test]
     fn is_null_per_type() {
         let x = 1.0_f64;
-        assert!(!IsNull::null(&raw const x));
+        let p: *const f64 = &raw const x;
+        assert!(!IsNull::null(p));
         assert!(IsNull::null(core::ptr::null::<f64>()));
         assert!(!IsNull::null(0.0_f64));
         assert!(!IsNull::null(1.5_f64));
