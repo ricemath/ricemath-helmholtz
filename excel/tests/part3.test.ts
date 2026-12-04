@@ -68,7 +68,9 @@ for (const name of ["state", "saturation_t", "flash_pt", "virial_b"]) {
   await test(`Given invalid temperature, when ${name} runs, then Excel returns NUM`, (): void => {
     const invoke = custom[name];
     assert.ok(invoke);
-    const row = rows.find((r): boolean => loaded.functionNames[r.functionId] === name && r.status === 0);
+    const row = rows.find(
+      (r): boolean => loaded.functionNames[r.functionId] === name && r.status === 0,
+    );
     assert.ok(row);
     const tail = name === "virial_b" ? 1 : name === "saturation_t" ? 3 : 2;
     const args = row.args.slice(-tail);

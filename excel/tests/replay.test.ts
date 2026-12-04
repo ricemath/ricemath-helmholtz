@@ -86,7 +86,9 @@ const bindings: Readonly<Record<string, Replay>> = {
   boyle_temperature: record(2, (r, a): Value => f.boyle_temperature(r, n(a, 0), n(a, 1))),
   virial_b_dt: record(1, (r, a): Value => f.virial_b_dt(r, n(a, 0))),
   joule_thomson_zero_density: record(1, (r, a): Value => f.joule_thomson_zero_density(r, n(a, 0))),
-  joule_thomson_inversion_zero_density: record(2, (r, a): Value => f.joule_thomson_inversion_zero_density(r, n(a, 0), n(a, 1))),
+  joule_thomson_inversion_zero_density: record(2, (r, a): Value =>
+    f.joule_thomson_inversion_zero_density(r, n(a, 0), n(a, 1)),
+  ),
   state_derived: record(2, (r, a): Value => f.state_derived(r, n(a, 0), n(a, 1))),
 };
 
@@ -145,13 +147,20 @@ await test("Given an invalid phase, when density is requested, then VALUE preced
 function checkCoverage(available: Readonly<Record<string, unknown>>, source: string): void {
   for (const member of Object.keys(loaded.f64)) {
     if (member === "call") continue;
-    const name = member.replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
-      .replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+    const name = member
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+      .toLowerCase();
     assert.equal(typeof available[name], "function", `missing custom function for ${member}`);
     assert.ok(bindings[name], `missing replay for ${member}`);
-    const ids = [...source.matchAll(/@customfunction\s+(\w+)/g)].map((match): string | undefined => match[1]);
-    assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1,
-      `expected one custom function ID for ${member}`);
+    const ids = [...source.matchAll(/@customfunction\s+(\w+)/g)].map(
+      (match): string | undefined => match[1],
+    );
+    assert.equal(
+      ids.filter((id): boolean => id === name.toUpperCase()).length,
+      1,
+      `expected one custom function ID for ${member}`,
+    );
   }
 }
 
@@ -161,10 +170,18 @@ await test("Given every f64 member, when coverage runs, then each has one custom
   for (const name of Object.keys(bindings)) {
     const incomplete: Record<string, unknown> = { ...f };
     delete incomplete[name];
-    const member = Object.keys(loaded.f64).find((key): boolean =>
-      key.replace(/([A-Z])([A-Z][a-z])/g, "$1_$2").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase() === name);
+    const member = Object.keys(loaded.f64).find(
+      (key): boolean =>
+        key
+          .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
+          .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+          .toLowerCase() === name,
+    );
     assert.ok(member);
-    assert.throws((): void => checkCoverage(incomplete, source),
-      (error: unknown): boolean => error instanceof Error && error.message.includes(`missing custom function for ${member}`));
+    assert.throws(
+      (): void => checkCoverage(incomplete, source),
+      (error: unknown): boolean =>
+        error instanceof Error && error.message.includes(`missing custom function for ${member}`),
+    );
   }
 });
