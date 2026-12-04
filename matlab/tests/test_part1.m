@@ -61,6 +61,9 @@ end
 %! assert(any(strcmp(names, 'state_f32')));
 %! assert(~any(strcmp(names, 'version')));
 %! assert(system('python3 -I tools/matlab/gen_mex.py --check'), 0);
+%! assert(~isempty(strfind(help('ricemath.helmholtz.error_kind'), 'int32 array')));
+%! assert(~isempty(strfind(help('ricemath.helmholtz.error_kind_name'), 'cell array')));
+%! assert(~isempty(strfind(help('ricemath.helmholtz.version'), 'character row')));
 
 %!test
 %! % Dispatch must reject a name with a hidden suffix rather than truncate it.
