@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, unlinkSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  unlinkSync,
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -58,7 +66,7 @@ await test("Given a manifest, when checked, then invalid input fails", (t): void
     original.replace("</OfficeApp>", "</Broken>"),
     original.replace("0.1.0.0", "0.2.0.0"),
     original.replace("de029350-f563-42b7-9cf6-37bfc1a27170", "invalid-guid"),
-    original.replace("Functions.Metadata\"/>", "Missing.Metadata\"/>"),
+    original.replace('Functions.Metadata"/>', 'Missing.Metadata"/>'),
     original.replaceAll("https://localhost:3000/", "https://example.invalid/"),
   ]) {
     writeFileSync(path, changed);
@@ -66,24 +74,34 @@ await test("Given a manifest, when checked, then invalid input fails", (t): void
   }
 });
 await test("Given Office ready, when loaded, then all ids are associated", async (): Promise<void> => {
-  const metadata = JSON.parse(readFileSync(new URL("excel/generated/functions.json", root), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const members = await import("../src/functions.ts");
   let ready: (() => Promise<void>) | undefined;
   const ids: string[] = [];
   Object.assign(globalThis, {
-    Office: { onReady: (fn: () => Promise<void>): void => { ready = fn; } },
+    Office: {
+      onReady: (fn: () => Promise<void>): void => {
+        ready = fn;
+      },
+    },
     CustomFunctions: {
       associate: (id: string, fn: unknown): void => {
         assert.equal(fn, Reflect.get(members, id.toLowerCase()));
         ids.push(id);
       },
-      Error, ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+      Error,
+      ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
     },
   });
   const { associations } = await import("../src/register.ts");
-  assert.deepEqual(Object.keys(associations).sort(), metadata.functions.map((fn): string => fn.id).sort());
+  assert.deepEqual(
+    Object.keys(associations).sort(),
+    metadata.functions.map((fn): string => fn.id).sort(),
+  );
   assert.ok(ready);
   // Initialization uses a real module when supplied by the gate.
   const wasmPath = process.env.RICEMATH_HELMHOLTZ_WASM;
@@ -106,7 +124,15 @@ await test("Given inputs, when built, then resources retain their paths", (t): v
   const out = join(dir, "dist");
   const result = run(dir, "build", out);
   assert.equal(result.status, 0, String(result.stderr));
-  for (const path of ["excel/src/register.js", "excel/src/engine.js", "excel/src/functions.js", "wasm/js/helmholtz.js", "excel/src/functions.html", "excel/generated/functions.json", "manifest.xml"]) {
+  for (const path of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/helmholtz.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "manifest.xml",
+  ]) {
     assert.ok(existsSync(join(out, path)), path);
   }
   assert.match(String(result.stdout), /SKIPPED: helmholtz.wasm is not built/);
