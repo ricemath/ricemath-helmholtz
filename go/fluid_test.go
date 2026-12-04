@@ -50,7 +50,7 @@ func TestFluidChecksNameTheField(t *testing.T) {
 func TestDerivsPlusAndArray(t *testing.T) {
 	// Given derivatives, when added and converted, then all six fields retain their order.
 	d := Derivs[float64]{1, 2, 3, 4, 5, 6}
-	requireFluid(t, !(d.Plus(DerivsZero[float64]()).Plus(d).ToArray() != [6]float64{2, 4, 6, 8, 10, 12}))
+	requireFluid(t, d.Plus(DerivsZero[float64]()).Plus(d).ToArray() == [6]float64{2, 4, 6, 8, 10, 12})
 	_, err := d.finite()
 	requireFluid(t, err == nil)
 	d.ATt = math.NaN()
@@ -60,7 +60,7 @@ func TestDerivsPlusAndArray(t *testing.T) {
 
 func TestPhaseAndAncillaryTerm(t *testing.T) {
 	requireFluid(t, PhaseLiquid.String() == "liquid" && PhaseVapor.String() == "vapor" && PhaseStable.String() == "stable" && Phase(-1).String() == "unknown")
-	requireFluid(t, !((AncillaryTerm[float32]{1, 2}).T != 2))
+	requireFluid(t, (AncillaryTerm[float32]{1, 2}).T == 2)
 }
 
 func TestFloatHelpers(t *testing.T) {
