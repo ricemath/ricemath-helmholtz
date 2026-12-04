@@ -74,7 +74,8 @@ const members = [
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source :
+    await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const { exports } = await WebAssembly.instantiate(module, {});
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
   /** @param {string} name @param {...number} args @returns {number} */
@@ -119,7 +120,8 @@ export async function load(source) {
     /** @type {{[name: string]: Function}} */
     const api = { call };
     for (const [member, name, arguments_, schema] of members) {
-      api[member] = (.../** @type {Argument[]} */ args) => {
+      /** @param {...Argument} args */
+      api[member] = (...args) => {
         const names = arguments_.split(' ');
         if (args.length !== names.length) return badCall(`${member} expects ${names.length} arguments`);
         const flat = args.flatMap((arg, i) => {
