@@ -61,8 +61,8 @@ await test("Given functions.json, when the document is read, then it names every
   }
 });
 
-await test("Given the document, when read, then it has no TODO and marks the owner steps", async (): Promise<void> => {
-  assert.ok(!/TODO/.test(doc), "docs/excel.md contains TODO");
+await test("Given the document, when read, then it has no TODO and marks the owner steps", (): void => {
+  assert.ok(!doc.includes("TODO"), "docs/excel.md contains TODO");
   for (const heading of [
     "Status",
     "Functions",
