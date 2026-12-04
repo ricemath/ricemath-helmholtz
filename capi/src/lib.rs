@@ -1227,3 +1227,96 @@ mod tests {
     layout!(flash_layout; RmHelmholtzFlash; 120,60; rho:8,4; state:16,8);
     layout!(#[cfg(target_pointer_width = "64")] fluid_layout; RmHelmholtzFluid; 168,128; ideal:64,32; residual:120,80);
 }
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+    fn state_of_ones() -> State<f64> {
+        State {
+            p: 1.0,
+            z: 2.0,
+            u: 3.0,
+            h: 4.0,
+            s: 5.0,
+            a: 6.0,
+            g: 7.0,
+            cv: 8.0,
+            cp: 9.0,
+            w: 10.0,
+            dp_drho: 11.0,
+            dp_dt: 12.0,
+            ln_phi: 13.0,
+        }
+    }
+    #[test]
+    fn at_keeps_kind_when_index_overflows() {
+        let f = Fault::new(260, "x", "y").at(i32::MAX as usize);
+        assert_eq!(f.code, 4);
+        let f = Fault::new(4, "x", "y").at(2);
+        assert_eq!(f.code, 4 + 256 * 3);
+    }
+    #[test]
+    fn density_flash_single_arm() {
+        let v = density_flash_of(DensityFlash::Single(state_of_ones())).unwrap();
+        assert_eq!(
+            (v.phase, v.quality, v.state.p, v.state.ln_phi),
+            (0, 0.0, 1.0, 13.0)
+        );
+        assert_eq!((v.flash.t, v.flash.rho), (0.0, 0.0));
+    }
+    #[test]
+    fn density_flash_two_phase_arm() {
+        let flash = QualityFlash {
+            t: 1.0,
+            p: 2.0,
+            rho_l: 3.0,
+            rho_v: 4.0,
+            rho: 5.0,
+            u: 6.0,
+            h: 7.0,
+            s: 8.0,
+        };
+        let v = density_flash_of(DensityFlash::TwoPhase {
+            quality: 0.25,
+            flash,
+        })
+        .unwrap();
+        assert_eq!(
+            (v.phase, v.quality, v.state.p, v.flash.t, v.flash.s),
+            (1, 0.25, 0.0, 1.0, 8.0)
+        );
+    }
+    #[test]
+    fn check_fields_reports_invalid_input_only() {
+        let bad: Result<f64, Error> = Err(Error::InvalidInput {
+            name: "terms",
+            reason: "r",
+        });
+        let f = check_fields(&bad, 3).unwrap_err();
+        assert_eq!(f.code, 1 + 256 * 4);
+        assert_eq!(f.field, "terms");
+        let none: Result<f64, Error> = Err(Error::NoValue { reason: "r" });
+        assert!(check_fields(&none, 0).is_ok());
+        assert!(check_fields(&Ok::<f64, Error>(1.0), 0).is_ok());
+    }
+    #[test]
+    fn is_null_per_type() {
+        let x = 1.0_f64;
+        let p: *const f64 = &raw const x;
+        assert!(!IsNull::null(p));
+        assert!(IsNull::null(core::ptr::null::<f64>()));
+        assert!(!IsNull::null(0.0_f64));
+        assert!(!IsNull::null(1.5_f64));
+        assert!(!IsNull::null(0.0_f32));
+        assert!(!IsNull::null(0_usize));
+        assert!(!IsNull::null(7_usize));
+    }
+    #[test]
+    fn copy_text_cuts_at_char_boundary_and_keeps_nul() {
+        let mut out = [0; 2];
+        copy_text("é", &mut out);
+        assert_eq!(out, [0, 0]);
+        let mut out = [0; 4];
+        copy_text("abcdef", &mut out);
+        assert_eq!(out.map(|c| c.to_ne_bytes()[0]), [b'a', b'b', b'c', 0]);
+    }
+}
