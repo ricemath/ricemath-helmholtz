@@ -7,10 +7,9 @@ export const PHASE = Object.freeze({ liquid: 0, vapor: 1, stable: 2 } as const);
 function phaseCode(phase: number): number {
   const codes: readonly number[] = [PHASE.liquid, PHASE.vapor, PHASE.stable];
   if (!Number.isFinite(phase) || !Number.isInteger(phase) || !codes.includes(phase)) {
-    throw Object.assign(
-      new Error("phase must be finite and whole: 0 liquid, 1 vapor, 2 stable"),
-      { name: "#VALUE!" },
-    );
+    throw Object.assign(new Error("phase must be finite and whole: 0 liquid, 1 vapor, 2 stable"), {
+      name: "#VALUE!",
+    });
   }
   return phase;
 }
