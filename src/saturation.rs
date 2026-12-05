@@ -122,17 +122,13 @@ pub struct Vaporization<T> {
 /// - [`saturation_t`]: the coexistence solver used before evaluating properties.
 /// - [`Vaporization`]: the returned properties and a runnable example.
 /// - [`state`]: the phase enthalpy and entropy calculations.
-#[expect(
-    clippy::similar_names,
-    reason = "the public inputs follow saturation_t's required signature"
-)]
 pub fn vaporization<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
     rho_l0: T,
-    rho_v0: T,
+    vapor_start: T,
 ) -> Result<Vaporization<T>, Error> {
-    let sat = saturation_t(fluid, t, rho_l0, rho_v0)?;
+    let sat = saturation_t(fluid, t, rho_l0, vapor_start)?;
     let l = state(fluid, t, sat.rho_l)?;
     let v = state(fluid, t, sat.rho_v)?;
     let dh = v.h - l.h;
