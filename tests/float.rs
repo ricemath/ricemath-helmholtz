@@ -12,7 +12,7 @@ fn narrowing_preserves_exact_values_and_rounds_midpoints_to_even() {
             let lower_bits = (exponent << 23) | fraction;
             let lower = f32::from_bits(lower_bits);
             let upper = f32::from_bits(lower_bits + 1);
-            let midpoint = (f64::from(lower) + f64::from(upper)) * 0.5;
+            let midpoint = f64::from(lower).midpoint(f64::from(upper));
             let tie = if lower_bits & 1 == 0 {
                 lower_bits
             } else {
