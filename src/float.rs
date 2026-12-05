@@ -160,12 +160,37 @@ macro_rules! impl_float {
 }
 
 /// The `f32` nearest to `v` (IEEE 754 round to nearest, even on a tie).
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the narrowing to f32 is the purpose of this function"
-)]
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = u32::from(v.is_sign_negative()) << 31;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    if exponent == 0x7ff {
+        // Keep the high payload bits and quiet NaNs, as with a narrowing cast.
+        let payload = u32::try_from(fraction >> 29).unwrap_or_default();
+        let quiet = if fraction == 0 { 0 } else { 0x0040_0000 };
+        return f32::from_bits(sign | 0x7f80_0000 | payload | quiet);
+    }
+    if exponent > 1150 {
+        return f32::from_bits(sign | 0x7f80_0000);
+    }
+    if exponent < 873 {
+        return f32::from_bits(sign);
+    }
+    // A normal f64 has 53 significand bits. Discard 29 for a normal
+    // f32, or more for a subnormal; the exponent bounds keep shifts <= 53.
+    let significand = fraction | (1 << 52);
+    let shift = if exponent < 897 { 926 - exponent } else { 29 };
+    let retained = significand >> shift;
+    let discarded = significand & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    let round_up = discarded > halfway || (discarded == halfway && retained & 1 != 0);
+    let rounded = retained + u64::from(round_up);
+    // Include the hidden bit in the addition, so rounding carries into the
+    // exponent at normal/subnormal boundaries and at overflow alike.
+    let biased = exponent.saturating_sub(897) << 23;
+    let magnitude = u32::try_from(biased + rounded).unwrap_or_default();
+    f32::from_bits(sign | magnitude)
 }
 
 /// The identity: the `f64` value itself.
