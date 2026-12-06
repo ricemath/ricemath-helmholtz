@@ -1,8 +1,14 @@
 Previously uncaught: 34; killed by new tests: 2; proven equivalent: 30.
 
-One new kill is `f32_from_f64` at 170:46 (`>>` to `<<`): `narrowing_preserves_nan_payload_and_quiets_signaling_nan`
-checks the payload and quiet bits of signed signaling and quiet NaNs.
-Locations below use the work packet's unchanged production line numbers.
+Two returned-gap mutations remain unresolved, so this row is partial.
+Production code, fixtures, and dependencies are unchanged.
+
+| Killed location | Mutation | Regression |
+|---|---|---|
+| float.rs:170:46 | `>>` to `<<` | `tests/mutants_5_virial_flash.rs::narrowing_preserves_nan_payload_and_quiets_signaling_nan` checks signed NaN payload bits. |
+| flash.rs:176:14 | `-` to `+` | `flash::mutants_1_tests::near_critical_f32_phases_are_distinct` rejects false splits near the exact critical density. |
+
+Locations use the packet's unchanged production line numbers.
 
 | Location | Mutation | Code fact establishing equivalence |
 |---|---|---|
@@ -37,37 +43,26 @@ Locations below use the work packet's unchanged production line numbers.
 | virial.rs:445:19 | `>` to `>=` | The finite midpoint inversion residual has already returned on zero. |
 | virial.rs:445:39 | `>` to `>=` | The saved lower inversion residual is nonzero initially and after every update. |
 
-The `flash.rs:176:14` subtraction mutant is killed by
-`near_critical_f32_phases_are_distinct`; the returned-gap mutations at
-`flash.rs:183:30,42` remain unresolved and are not claimed equivalent.
-
-The unrestricted six-module scan was started with two workers (the repository
-CPU limit) and its unmutated baseline passed; its 928 mutations exceed the
-session budget. A second scan selected exactly the packet's 34 mutations and
-ran the unit tests and relevant integration suites; its first two results confirmed
-the payload-shift kill and the equivalent payload/exponent XOR. It was stopped
-to prioritize the three unresolved coexistence mutations in a third scan. Neither scan's output is
-committed. These limitations must not be interpreted as a completed full scan.
-
-The first coexistence-only baseline failed at linking with a rust-lld signal 7
-crash while `/tmp` was nearly full; a retry uses scratch space under `target/`
-and `--cargo-arg=--lib` to avoid compiling unrelated integration tests.
-
-The unresolved cases are explicitly separate from the equivalent count:
-
-| Location | Mutation | Remaining proof |
+| Unresolved location | Mutation | Remaining proof |
 |---|---|---|
-| flash.rs:183:30 | `-` to `+` | This removes the returned-density separation filter; the phase-stability grids have not exposed a false split. |
+| flash.rs:183:30 | `-` to `+` | This removes the returned-density separation filter; the phase-stability grids have not exposed a false split specific to this change. |
 | flash.rs:183:42 | `>` to `>=` | A witness must return a gap exactly equal to `1024 eps rho_l`; no witness or equivalence proof is established. |
 
-The final coexistence-only retry passed its unmutated baseline and reported
-all three operators MISSED with a 120-second timeout; there were no timeouts.
-All 13 private flash tests pass together in 3.34 seconds on the real code.
+The unrestricted six-module scan was started with two workers (the repository
+CPU limit); its baseline passed, but its 928 mutations exceed the session budget.
+A filtered scan completed all 34 packet mutations: 1 caught, 33 missed, no timeouts.
+That scan preceded the near-critical test. The final coexistence-only scan with
+that test completed three mutations: 1 caught (`176:14`), 2 missed, no timeouts.
+The 30 equivalent mutants and the two unresolved mutants account for the remaining
+32 misses. Mutation output and build artifacts are not committed.
 
-The near-critical f32 regression kills `flash.rs:176:14` (`-` to `+`).
+All new conversion tests pass; all private flash tests pass. The final near-critical
+test takes 0.67 seconds. Other private flash tests passed together in 3.34 seconds.
+The declared gate is run with writable caches under ignored `target/`, because
+the default staticcheck cache is read-only in the execution environment.
 
-A broader exploratory case exposed an existing production defect, left unchanged:
-with the unit-test polynomial fluid in f32, `p = p_crit * (1 - 64 eps)` and
+An exploratory f32 case exposed an existing production defect, left unchanged:
+with the unit-test polynomial fluid, `p = p_crit * (1 - 64 eps)` and
 `coexistence(fluid, p, 0.9999, 1)` returns temperature `0.99999845`, liquid
 `0.9883764`, vapor `0.98824084`, and one iteration. Both densities are below
 the exact critical density 1, so this is a spurious split on the vapor branch.
