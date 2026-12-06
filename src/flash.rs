@@ -682,4 +682,60 @@ mod mutants_1_tests {
             }
         }
     }
+
+    fn repulsive_grid<T: crate::Float>(degrees: [u32; 2]) {
+        let cv = T::from_f64;
+        for d in degrees {
+            for n in [0.125, 0.5, 2.0, 16.0] {
+                let power = [PowerTerm {
+                    n: cv(n),
+                    d,
+                    t: T::ZERO,
+                    l: 0,
+                    gamma: T::ZERO,
+                }];
+                let f = Fluid {
+                    t_red: T::ONE,
+                    rho_red: T::ONE,
+                    r: T::ONE,
+                    molar_mass: T::ONE,
+                    t_crit: T::ONE,
+                    p_crit: T::ONE,
+                    rho_crit: T::ONE,
+                    rho_max: cv(4.0),
+                    ideal: Ideal {
+                        a1: T::ZERO,
+                        a2: T::ZERO,
+                        c: cv(1.5),
+                        power: &[],
+                        planck: &[],
+                    },
+                    residual: Residual {
+                        power: &power,
+                        gauss: &[],
+                        nonanalytic: &[],
+                    },
+                };
+                for p in [0.03125, 0.125, 0.5, 0.875] {
+                    // Positive residual powers give strictly increasing pressure and Gibbs energy.
+                    assert!(
+                        coexistence(&f, cv(p), cv(0.5), cv(0.9)).is_none(),
+                        "d={d}, n={n}, p={p}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// Given increasing repulsive pressure, when searched in f32, then no phases coexist.
+    #[test]
+    fn repulsive_powers_f32() {
+        repulsive_grid::<f32>([2, 4]);
+    }
+
+    /// Given increasing repulsive pressure, when searched in f64, then no phases coexist.
+    #[test]
+    fn repulsive_powers_f64() {
+        repulsive_grid::<f64>([2, 4]);
+    }
 }
