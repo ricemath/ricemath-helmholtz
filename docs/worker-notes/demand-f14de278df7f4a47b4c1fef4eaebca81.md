@@ -9,3 +9,4 @@ The focused Octave replay has entered its 12,056-row comparison; initial wrapper
 - 2026-12-06T23:30:35Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-f14de278df7f4a47b4c1fef4eaebca81.md, tools/matlab/gen_mex.py.
 All Rust workspace tests and doctests passed in the gate. The focused Octave suite remains in replay with no differences reported yet; waiting for its measured completion before deciding whether runtime needs attention.
 Focused suite exposed 461 replay differences (first rows 601/602, power_terms) and 122-second runtime. Inspecting concrete row inputs and C argument positions before repairing replay; no fixtures or core formulas will change.
+First differences are status positions: shared wasm stream counts logical inputs, C counts pointer/length parameters. Added explicit C-position translation to replay expectations; replaced repeated hex2dec calls and growing coverage cells to reduce replay runtime.

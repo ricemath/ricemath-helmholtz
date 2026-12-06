@@ -11,8 +11,10 @@ end
 %!    return
 %!  end
 %!  words = strsplit(text, ',');
-%!  hex = reshape([words{:}], 2, []).';
-%!  big = reshape(uint8(hex2dec(hex)), 8, []);
+%!  digits = uint8([words{:}]) - uint8('0');
+%!  letters = digits > 9;
+%!  digits(letters) = digits(letters) - 39;
+%!  big = reshape(16 * digits(1:2:end) + digits(2:2:end), 8, []);
 %!  bytes = reshape(flipud(big), [], 1);
 %!endfunction
 
@@ -109,6 +111,24 @@ end
 %!  words = typecast(double(result(:)), 'uint64');
 %!endfunction
 
+%!function code = replay_status(k, code)
+%!  % Shared stream uses logical wasm inputs; C codes count pointer/length arguments.
+%!  if mod(code, 256) ~= 1
+%!    return
+%!  end
+%!  position = floor(code / 256);
+%!  if any(k == [2:7, 16:20, 22, 24])
+%!    maps = {[3, 4, 1], [3, 4, 5, 1], [3, 4, 5, 6, 1]};
+%!    group = 1 + any(k == [5:7, 18:20]) + 2 * (k == 24);
+%!    position = maps{group}(position);
+%!  elseif k == 21
+%!    position = [5, 1, 3](position);
+%!  elseif k == 25
+%!    position = [1, 8, 9, 2, 4, 6](position);
+%!  end
+%!  code = 256 * position + 1;
+%!endfunction
+
 %!function names = replay_names()
 %!  % Function names in wasm function-number order.
 %!  names = strsplit(['alpha0 alphar power_terms gauss_terms nonanalytic_terms ancillary_pressure ', ...
@@ -140,7 +160,7 @@ end
 %! assert(~isempty(path), 'RICEMATH_HELMHOLTZ_RESULTS is not set');
 %! lines = strsplit(strtrim(fileread(path)), "\n");
 %! names = replay_names();
-%! seen = {};
+%! seen = false(2, numel(names));
 %! count = 0;
 %! differences = {};
 %! expected_count = -1;
@@ -164,12 +184,13 @@ end
 %!             detail = '-';
 %!         end
 %!     end
-%!     bad = ~isequal(words(:), replay_words(f{6})(:)) || status ~= str2double(f{7}) ...
+%!     expected_status = replay_status(k, str2double(f{7}));
+%!     bad = ~isequal(words(:), replay_words(f{6})(:)) || status ~= expected_status ...
 %!           || ~strcmp(detail, f{8});
 %!     if bad
 %!         differences{end + 1} = sprintf('line %d, %s', idx, names{k + 1}); %#ok<AGROW>
 %!     end
-%!     seen{end + 1} = sprintf('%d/%d', type, k); %#ok<AGROW>
+%!     seen(1 + (type == 24), k + 1) = true;
 %!     count = count + 1;
 %! end
 %! printf('replayed %d lines, %d differences\n', count, numel(differences));
@@ -178,6 +199,6 @@ end
 %! assert(count, expected_count);
 %! for type = [53, 24]
 %!     for k = 0:numel(names) - 1
-%!         assert(any(strcmp(seen, sprintf('%d/%d', type, k))), sprintf('no line for %d/%d', type, k));
+%!         assert(seen(1 + (type == 24), k + 1), sprintf('no line for %d/%d', type, k));
 %!     end
 %! end
