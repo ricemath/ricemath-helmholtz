@@ -14,3 +14,4 @@ Replay now translates logical wasm argument positions to C signature positions w
 Optimized replay completed in 42.502 seconds, below the one-minute limit, but one test still fails. Re-running with verbose diagnostics after fixing the ancillary-temperature position map; full gate passed WebAssembly replay (12,056 equal-bit rows).
 MISS_HIT style now passes for replay. Waiting for verbose replay diagnostics and remaining language-binding gate checks; no library coefficients or fixtures changed.
 Verbose replay found positionless core coefficient errors; these map to the first C argument. Added that case. Gate reached Go but staticcheck could not write its external cache; restarted unchanged gate with writable XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
+- 2026-12-06T23:35:38Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: docs/worker-notes/demand-f14de278df7f4a47b4c1fef4eaebca81.md, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
