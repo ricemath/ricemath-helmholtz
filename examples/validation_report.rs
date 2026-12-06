@@ -231,26 +231,16 @@ mod common {
         PlanckEinstein, PowerTerm, Residual,
     };
 
-    /// One data row of a fixture file.
     #[derive(Clone, Debug)]
     pub(crate) struct Row {
-        /// The function name.
         pub(crate) function: String,
-        /// The arguments `a1` to `a7` that are not `-`, as `f64` (exact values of the type).
         pub(crate) args: Vec<f64>,
-        /// `None`, or the expected error: `NoValue` or `InvalidInput:<name>`.
         pub(crate) error: Option<String>,
-        /// Route O: the oracle value (rounded to `f64`).
         pub(crate) o: f64,
-        /// The scale of the bound.
         pub(crate) scale: f64,
-        /// The tolerance factor of the bound.
         pub(crate) k: f64,
-        /// Route X: the numpy/scipy value, where the row has one.
         pub(crate) x: Option<f64>,
-        /// Route P: `up`, `down` or `-`.
         pub(crate) mono: String,
-        /// The group of the monotonic check.
         pub(crate) group: String,
     }
 
@@ -259,10 +249,6 @@ mod common {
             name: "fixture",
             reason: "invalid fixture data",
         }
-    }
-
-    fn item<T>(values: &[T], position: usize) -> Result<&T, Error> {
-        values.get(position).ok_or_else(invalid)
     }
 
     fn num(field: &str) -> Result<f64, Error> {
@@ -280,7 +266,6 @@ mod common {
         fs::read_to_string(&path).map_err(|_| invalid())
     }
 
-    /// The name of the fixture file of the type `T`.
     pub(crate) fn file_of<T: Float>() -> &'static str {
         if T::MANTISSA_DIGITS == 53 {
             "values.tsv"
@@ -289,7 +274,6 @@ mod common {
         }
     }
 
-    /// Reads every data row of the fixture file of the type `T` (the `#` lines are the header).
     pub(crate) fn rows<T: Float>() -> Result<Vec<Row>, Error> {
         let name = file_of::<T>();
         let text = fixture_text(name)?;
@@ -336,7 +320,6 @@ mod common {
             .collect()
     }
 
-    /// A small non-negative integer code as `usize` (set, fluid, phase, output index).
     pub(crate) fn index(code: f64) -> Result<usize, Error> {
         if !(0.0..=1e6).contains(&code) || code.fract().to_bits() != 0 {
             return Err(invalid());
@@ -344,7 +327,6 @@ mod common {
         format!("{code:.0}").parse().map_err(|_| invalid())
     }
 
-    /// The phase of a code: 0 liquid, 1 vapor, 2 stable.
     pub(crate) fn phase(code: f64) -> Result<Phase, Error> {
         match index(code)? {
             0 => Ok(Phase::Liquid),
@@ -354,7 +336,6 @@ mod common {
         }
     }
 
-    /// The groups of one field of `cases.tsv`: each group is a list of numbers.
     fn field(kind: &str, code: f64, name: &str) -> Result<Vec<Vec<f64>>, Error> {
         let text = fixture_text("cases.tsv")?;
         let want = index(code)?.to_string();
@@ -384,7 +365,6 @@ mod common {
         u32::try_from(index(v)?).map_err(|_| invalid())
     }
 
-    /// An ideal set with owned term vectors.
     #[derive(Clone, Debug)]
     pub(crate) struct IdealData<T> {
         consts: [T; 3],
@@ -393,7 +373,6 @@ mod common {
     }
 
     impl<T: Float> IdealData<T> {
-        /// The borrowed form that the crate takes.
         pub(crate) fn ideal(&self) -> Ideal<'_, T> {
             let [a1, a2, c] = self.consts;
             Ideal {
@@ -406,106 +385,104 @@ mod common {
         }
     }
 
-    /// The ideal set of a code.
-    pub(crate) fn ideal_data<T: Float>(code: f64) -> Result<IdealData<T>, Error> {
-        let constants = field("ideal", code, "const")?;
-        let c = item(&constants, 0)?;
-        Ok(IdealData {
-            consts: [t(*item(c, 0)?), t(*item(c, 1)?), t(*item(c, 2)?)],
-            power: field("ideal", code, "power")?
-                .iter()
-                .map(|g| {
-                    Ok(IdealPower {
-                        n: t(*item(g, 0)?),
-                        t: t(*item(g, 1)?),
-                    })
-                })
-                .collect::<Result<_, _>>()?,
-            planck: field("ideal", code, "planck")?
-                .iter()
-                .map(|g| {
-                    Ok(PlanckEinstein {
-                        v: t(*item(g, 0)?),
-                        theta: t(*item(g, 1)?),
-                    })
-                })
-                .collect::<Result<_, _>>()?,
-        })
-    }
-
-    /// The power set of a code.
-    pub(crate) fn power_set<T: Float>(code: f64) -> Result<Vec<PowerTerm<T>>, Error> {
-        field("power", code, "terms")?
-            .iter()
-            .map(|g| {
-                Ok(PowerTerm {
-                    n: t(*item(g, 0)?),
-                    d: u(*item(g, 1)?)?,
-                    t: t(*item(g, 2)?),
-                    l: u(*item(g, 3)?)?,
-                    gamma: t(*item(g, 4)?),
-                })
-            })
+    // Decode each fixed-width coefficient group once, before constructing a term.
+    fn terms<U, const N: usize>(
+        kind: &str,
+        code: f64,
+        name: &str,
+        make: impl Fn([f64; N]) -> Result<U, Error>,
+    ) -> Result<Vec<U>, Error> {
+        field(kind, code, name)?
+            .into_iter()
+            .map(|group| make(group.try_into().map_err(|_| invalid())?))
             .collect()
     }
 
-    /// The Gaussian set of a code (code 0: no terms).
+    pub(crate) fn ideal_data<T: Float>(code: f64) -> Result<IdealData<T>, Error> {
+        let constants = terms("ideal", code, "const", |values: [f64; 3]| Ok(values.map(t)))?;
+        Ok(IdealData {
+            consts: constants.into_iter().next().ok_or_else(invalid)?,
+            power: terms("ideal", code, "power", |[n, exponent]| {
+                Ok(IdealPower {
+                    n: t(n),
+                    t: t(exponent),
+                })
+            })?,
+            planck: terms("ideal", code, "planck", |[v, theta]| {
+                Ok(PlanckEinstein {
+                    v: t(v),
+                    theta: t(theta),
+                })
+            })?,
+        })
+    }
+
+    pub(crate) fn power_set<T: Float>(code: f64) -> Result<Vec<PowerTerm<T>>, Error> {
+        terms("power", code, "terms", |[n, d, exponent, l, gamma]| {
+            Ok(PowerTerm {
+                n: t(n),
+                d: u(d)?,
+                t: t(exponent),
+                l: u(l)?,
+                gamma: t(gamma),
+            })
+        })
+    }
+
     pub(crate) fn gauss_set<T: Float>(code: f64) -> Result<Vec<GaussTerm<T>>, Error> {
         if index(code)? == 0 {
             return Ok(Vec::new());
         }
-        field("gauss", code, "terms")?
-            .iter()
-            .map(|g| {
+        terms(
+            "gauss",
+            code,
+            "terms",
+            |[n, d, exponent, eta, beta, gamma, epsilon]| {
                 Ok(GaussTerm {
-                    n: t(*item(g, 0)?),
-                    d: u(*item(g, 1)?)?,
-                    t: t(*item(g, 2)?),
-                    eta: t(*item(g, 3)?),
-                    beta: t(*item(g, 4)?),
-                    gamma: t(*item(g, 5)?),
-                    epsilon: t(*item(g, 6)?),
+                    n: t(n),
+                    d: u(d)?,
+                    t: t(exponent),
+                    eta: t(eta),
+                    beta: t(beta),
+                    gamma: t(gamma),
+                    epsilon: t(epsilon),
                 })
-            })
-            .collect()
+            },
+        )
     }
 
-    /// The non-analytic set of a code (code 0: no terms).
     pub(crate) fn nonanalytic_set<T: Float>(code: f64) -> Result<Vec<NonAnalyticTerm<T>>, Error> {
         if index(code)? == 0 {
             return Ok(Vec::new());
         }
-        field("nonanalytic", code, "terms")?
-            .iter()
-            .map(|g| {
+        terms(
+            "nonanalytic",
+            code,
+            "terms",
+            |[n, a, b, beta, big_a, big_b, big_c, big_d]| {
                 Ok(NonAnalyticTerm {
-                    n: t(*item(g, 0)?),
-                    a: t(*item(g, 1)?),
-                    b: t(*item(g, 2)?),
-                    beta: t(*item(g, 3)?),
-                    big_a: t(*item(g, 4)?),
-                    big_b: t(*item(g, 5)?),
-                    big_c: t(*item(g, 6)?),
-                    big_d: t(*item(g, 7)?),
+                    n: t(n),
+                    a: t(a),
+                    b: t(b),
+                    beta: t(beta),
+                    big_a: t(big_a),
+                    big_b: t(big_b),
+                    big_c: t(big_c),
+                    big_d: t(big_d),
                 })
-            })
-            .collect()
+            },
+        )
     }
 
-    /// The ancillary set of a code.
     pub(crate) fn ancillary_set<T: Float>(code: f64) -> Result<Vec<AncillaryTerm<T>>, Error> {
-        field("ancillary", code, "terms")?
-            .iter()
-            .map(|g| {
-                Ok(AncillaryTerm {
-                    n: t(*item(g, 0)?),
-                    t: t(*item(g, 1)?),
-                })
+        terms("ancillary", code, "terms", |[n, exponent]| {
+            Ok(AncillaryTerm {
+                n: t(n),
+                t: t(exponent),
             })
-            .collect()
+        })
     }
 
-    /// A test fluid with owned sets.
     #[derive(Clone, Debug)]
     pub(crate) struct FluidData<T> {
         scalars: [T; 8],
@@ -516,7 +493,6 @@ mod common {
     }
 
     impl<T: Float> FluidData<T> {
-        /// The borrowed form that the crate takes.
         pub(crate) fn fluid(&self) -> Fluid<'_, T> {
             let [
                 t_red,
@@ -558,11 +534,14 @@ mod common {
         "rho_max",
     ];
 
-    /// The test fluid of a code.
     pub(crate) fn fluid_data<T: Float>(code: f64) -> Result<FluidData<T>, Error> {
         let one = |name: &str| -> Result<f64, Error> {
             let groups = field("fluid", code, name)?;
-            Ok(*item(item(&groups, 0)?, 0)?)
+            groups
+                .first()
+                .and_then(|group| group.first())
+                .copied()
+                .ok_or_else(invalid)
         };
         let scalars = SCALARS
             .into_iter()
@@ -577,27 +556,20 @@ mod common {
         })
     }
 
-    /// What a replay did. A test compares the counts with the numbers of the fixture.
     #[derive(Clone, Copy, Debug, Default, PartialEq)]
     pub(crate) struct Report {
-        /// The rows of the function.
         pub(crate) rows: usize,
-        /// The rows that must give an error (`NoValue` or `InvalidInput`).
         pub(crate) error_rows: usize,
-        /// The rows with a route X value.
         pub(crate) x_rows: usize,
-        /// The largest error of route O, in units of `eps * scale` of its row (the bound is `k`).
         pub(crate) worst: f64,
     }
 
     impl Report {
-        /// `(rows, error_rows, x_rows)`: the counts that a test compares with the fixture.
         pub(crate) fn counts(&self) -> (usize, usize, usize) {
             (self.rows, self.error_rows, self.x_rows)
         }
     }
 
-    /// `err <= bound`, false for NaN: the form of every bound check of the helper.
     fn within(err: f64, bound: f64) -> bool {
         err <= bound
     }
@@ -612,7 +584,6 @@ mod common {
         }
     }
 
-    /// A self-check of the readers of `cases.tsv` (it also keeps every reader in use).
     fn self_check<T: Float>() -> Result<(), Error> {
         assert_eq!(phase(2.0)?, Phase::Stable);
         assert_eq!(ideal_data::<T>(2.0)?.ideal().power.len(), 3);
@@ -627,16 +598,6 @@ mod common {
         Ok(())
     }
 
-    /// Replays every row of `function` through `f(args)`, in the type `T`.
-    ///
-    /// - Column `error`: `NoValue` must give `Error::NoValue` or `Error::NoConvergence`;
-    ///   `InvalidInput:<name>` must give `Error::InvalidInput` with that name.
-    /// - Route O, other rows: `|y - o| <= k * eps * scale` (a row with scale 0 must give
-    ///   exactly `o`).
-    /// - Route X: `|y - x| <= k * eps * scale + |x - o|` where the row has an `x`.
-    /// - Route P, column `mono` (`up` or `down`): over the rows of one `group` in the order of
-    ///   the file, no step against the direction larger than `2 * k * eps * scale` (the larger
-    ///   bound of the two rows).
     pub(crate) fn replay<T: Float, F: Fn(&[T]) -> Result<T, Error>>(
         function: &str,
         f: F,
