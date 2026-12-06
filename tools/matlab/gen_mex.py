@@ -62,30 +62,33 @@ def parse_call(args: str, structs: dict[str, list[tuple[str, str]]]) -> list[tup
 DETAIL = "rm_helmholtz_error_detail * detail"
 
 
+def unpack(src: str, tag: str, term: str, fields: list, indent: str) -> list[str]:
+    """Emit C that copies a term table into a calloc'd array of structs."""
+    lines = []
+    for col, (kind, field) in enumerate(fields):
+        raw = f"p_{tag}[i + {col} * n_{tag}]"
+        value = f"u32_field({raw})" if kind == "uint32_t" else f"({kind}){raw}"
+        lines.append(f"{indent}    v_{tag}[i].{field} = {value};")
+    return [
+        f"{indent}mxArray *h_{tag} = NULL;",
+        f"{indent}size_t n_{tag} = 0;",
+        f"{indent}(void)table_arg({src}, {len(fields)}, &n_{tag}, &h_{tag});",
+        f"{indent}{term} *v_{tag} = mxCalloc(n_{tag} + 1U, sizeof(*v_{tag}));",
+        f"{indent}const double *p_{tag} = mxGetPr(h_{tag});",
+        f"{indent}for (size_t i = 0; i < n_{tag}; ++i) {{",
+        *lines,
+        f"{indent}}}",
+    ]
+
+
 def thunk(name: str, plan: list[tuple]) -> str:
     """Render the C function that marshals the MATLAB inputs of one supported function."""
     decl, body, call = [], [], []
     for pos, step in enumerate(plan, start=1):
         if step[0] == "array":
             _, _, struct, fields = step
-            decl += [
-                f"    mxArray *h{pos} = NULL;",
-                f"    size_t n{pos} = 0;",
-            ]
-            args = f"prhs[{pos}], {len(fields)}, &n{pos}, &h{pos}"
-            body.extend(
-                (
-                    f"    const double *v{pos} = table_arg({args});",
-                    f"    {struct} *t{pos} = mxCalloc(n{pos} + 1U, sizeof(*t{pos}));",
-                )
-            )
-            body.append(f"    for (size_t i = 0; i < n{pos}; ++i) {{")
-            for col, (kind, field) in enumerate(fields):
-                value = f"v{pos}[i + {col} * n{pos}]"
-                value = f"u32_field({value})" if kind == "uint32_t" else f"({kind}){value}"
-                body.append(f"        t{pos}[i].{field} = {value};")
-            body.append("    }")
-            call += [f"t{pos}", f"n{pos}"]
+            body += unpack(f"prhs[{pos}]", str(pos), struct, fields, "    ")
+            call += [f"v_{pos}", f"n_{pos}"]
         elif step[0] == "struct":
             body.append(f"    {step[2]} s{pos} = read_{step[2]}(prhs[{pos}]);")
             call.append(f"&s{pos}")
@@ -104,7 +107,7 @@ def thunk(name: str, plan: list[tuple]) -> str:
     release = []
     for n, step in enumerate(plan, 1):
         if step[0] == "array":
-            release += [f"    mxFree(t{n});", f"    mxDestroyArray(h{n});"]
+            release += [f"    mxFree(v_{n});", f"    mxDestroyArray(h_{n});"]
     last = plan[-1]
     result = (
         "mxCreateDoubleScalar(out)"
@@ -149,25 +152,9 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
             if field_type.startswith("const "):
                 term = field_type.split()[1]
                 _, length = next(fields)
-                args = f"{value}, {len(structs[term])}, &n_{field}, &h_{field}"
-                body += [
-                    f"    mxArray *h_{field} = NULL;",
-                    f"    size_t n_{field} = 0;",
-                    f"    (void)table_arg({args});",
-                    f"    {term} *v_{field} = mxCalloc(n_{field} + 1U, sizeof(*v_{field}));",
-                    f"    const double *p_{field} = mxGetPr(h_{field});",
-                    f"    for (size_t i = 0; i < n_{field}; ++i) {{",
-                ]
-                for col, (ftype, fname) in enumerate(structs[term]):
-                    raw = f"p_{field}[i + {col} * n_{field}]"
-                    expr = f"u32_field({raw})" if ftype == "uint32_t" else f"({ftype}){raw}"
-                    body.append(f"        v_{field}[i].{fname} = {expr};")
-                body += [
-                    "    }",
-                    f"    out.{field} = v_{field};",
-                    f"    out.{length} = n_{field};",
-                    f"    mxDestroyArray(h_{field});",
-                ]
+                body += unpack(value, field, term, structs[term], "    ")
+                body += [f"    out.{field} = v_{field};", f"    out.{length} = n_{field};"]
+                body.append(f"    mxDestroyArray(h_{field});")
             elif field_type in structs:
                 reader(field_type)
                 body.append(f"    out.{field} = read_{field_type}({value});")
