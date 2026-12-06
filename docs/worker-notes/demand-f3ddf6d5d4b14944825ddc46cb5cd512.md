@@ -30,3 +30,4 @@ Waiting on race-test command with fresh temporary caches; no new output or failu
 Go race tests and one-shot benchmarks passed for pure Go and cgo. Gate now checks all declared Go cross-build targets.
 Go cross-build command continues; all task-specific lint, formatting, replay and race checks are complete and passing. Awaiting remaining full-gate validation.
 All Go cross-builds passed. Gate passed Python binding lint/format checks and is running existing ctypes package tests.
+Python binding tests progressed beyond 88 percent without failures; remaining full gate covers Perl, MATLAB/Octave and Excel bindings.
