@@ -834,16 +834,25 @@ mod mutants_1_tests {
                 nonanalytic: &[],
             },
         };
-        for k in [16.0, 64.0, 256.0, 1024.0] {
-            let p = f.p_crit * (1.0 - k * f32::EPSILON);
-            for lo in [0.875, 0.9375, 0.96875] {
-                if let Some(sat) = coexistence(&f, p, lo, 1.0) {
-                    assert!(
-                        sat.rho_v < 1.0 && sat.rho_l > 1.0,
-                        "k={k}, lo={lo}, sat={sat:?}"
-                    );
-                    assert!(state(&f, sat.t, sat.rho_l).is_ok());
-                    assert!(state(&f, sat.t, sat.rho_v).is_ok());
+        let regimes: [(&[f32], &[f32]); 2] = [
+            (&[16.0, 64.0, 256.0, 1024.0], &[0.875, 0.9375, 0.96875]),
+            (
+                &[1.0, 2.0, 4.0, 8.0, 16.0, 32.0],
+                &[0.99, 0.995, 0.999, 0.9999],
+            ),
+        ];
+        for (pressures, starts) in regimes {
+            for &k in pressures {
+                let p = f.p_crit * (1.0 - k * f32::EPSILON);
+                for &lo in starts {
+                    if let Some(sat) = coexistence(&f, p, lo, 1.0) {
+                        assert!(
+                            sat.rho_v < 1.0 && sat.rho_l > 1.0,
+                            "k={k}, lo={lo}, sat={sat:?}"
+                        );
+                        assert!(state(&f, sat.t, sat.rho_l).is_ok());
+                        assert!(state(&f, sat.t, sat.rho_v).is_ok());
+                    }
                 }
             }
         }
