@@ -197,7 +197,9 @@ end
 %!     bad = ~isequal(words(:), replay_words(f{6})(:)) || status ~= expected_status ...
 %!           || ~strcmp(detail, f{8});
 %!     if bad
-%!         differences{end + 1} = sprintf('line %d, %s', idx, names{k + 1}); %#ok<AGROW>
+%!         differences{end + 1} = sprintf('line %d, %s: status %d/%d, field %s/%s, bits %d', ...
+%!             idx, names{k + 1}, status, expected_status, detail, f{8}, ...
+%!             isequal(words(:), replay_words(f{6})(:))); %#ok<AGROW>
 %!     end
 %!     seen(1 + (type == 24), k + 1) = true;
 %!     count = count + 1;
