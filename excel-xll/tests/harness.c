@@ -134,6 +134,7 @@ static unsigned check_exports(void) {
     (void)fclose(file); return missing + (exports != 37 ? 1U : 0U);
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];
@@ -152,7 +153,8 @@ int main(int argc, char **argv) {
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
     test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll);
     failures += check_exports();
-    failures += replay(dll, argv[2]);
+    failures += check_document(dll);
+    if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }
     check(frees > 1); check(close() == 1);
     fail_register = 1; check(open() == 0);
     check(FreeLibrary(dll) != 0);
