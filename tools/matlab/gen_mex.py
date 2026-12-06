@@ -133,7 +133,7 @@ def describe(plan: list[tuple]) -> str:
 
 def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> list[str]:
     """Generate recursive input structs and flattened output columns from the header."""
-    lines, readers, writers = [], set(), set()
+    lines, readers = [], set()
 
     def reader(kind: str) -> None:
         if kind in readers:
@@ -177,38 +177,38 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
                 body.append(f"    out.{field} = {expr};")
         lines.append("\n".join([*body, "    return out;", "}"]))
 
-    def members(kind: str, prefix: str) -> list[str]:
+    kinds = {step[2] for plan in plans.values() for step in plan if step[0] == "struct"}
+    for kind in sorted(kinds):
+        reader(kind)
+    outputs = {plan[-1][2] for plan in plans.values()} & structs.keys()
+    return lines + [result_helper(kind, structs) for kind in sorted(outputs)]
+
+
+def result_helper(kind: str, structs: dict) -> str:
+    """Flatten one output struct recursively in header field order."""
+
+    def members(name: str, prefix: str) -> list[str]:
         return [
             item
-            for ft, fn in structs[kind]
+            for ft, fn in structs[name]
             for item in (members(ft, f"{prefix}{fn}.") if ft in structs else [f"{prefix}{fn}"])
         ]
 
-    for plan in plans.values():
-        for step in plan:
-            if step[0] == "struct":
-                reader(step[2])
-        kind = plan[-1][2]
-        if kind in structs and kind not in writers:
-            writers.add(kind)
-            precision = "float" if kind.endswith("_f32") else "double"
-            fields = members(kind, "value->")
-            cls = "mxSINGLE_CLASS" if precision == "float" else "mxDOUBLE_CLASS"
-            values = ", ".join(f"({precision}){f}" for f in fields)
-            lines.append(
-                "\n".join(
-                    [
-                        f"static mxArray *result_{kind}(const {kind} *value)",
-                        "{",
-                        f"    mxArray *result = mxCreateNumericMatrix({len(fields)}, 1, {cls}, mxREAL);",
-                        f"    const {precision} all[] = {{{values}}};",
-                        "    memcpy(mxGetData(result), all, sizeof(all));",
-                        "    return result;",
-                        "}",
-                    ]
-                )
-            )
-    return lines
+    precision = "float" if kind.endswith("_f32") else "double"
+    fields = members(kind, "value->")
+    cls = "mxSINGLE_CLASS" if precision == "float" else "mxDOUBLE_CLASS"
+    values = ", ".join(f"({precision}){f}" for f in fields)
+    return "\n".join(
+        [
+            f"static mxArray *result_{kind}(const {kind} *value)",
+            "{",
+            f"    mxArray *result = mxCreateNumericMatrix({len(fields)}, 1, {cls}, mxREAL);",
+            f"    const {precision} all[] = {{{values}}};",
+            "    memcpy(mxGetData(result), all, sizeof(all));",
+            "    return result;",
+            "}",
+        ]
+    )
 
 
 def render() -> tuple[dict[Path, str], list[str], list[str]]:

@@ -31,52 +31,6 @@ static rm_helmholtz_ideal read_rm_helmholtz_ideal(const mxArray *input)
     mxDestroyArray(h_planck);
     return out;
 }
-static mxArray *result_rm_helmholtz_derivs(const rm_helmholtz_derivs *value)
-{
-    mxArray *result = mxCreateNumericMatrix(6, 1, mxDOUBLE_CLASS, mxREAL);
-    const double all[] = {(double)value->a, (double)value->a_d, (double)value->a_t, (double)value->a_dd, (double)value->a_dt, (double)value->a_tt};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
-static rm_helmholtz_ideal_f32 read_rm_helmholtz_ideal_f32(const mxArray *input)
-{
-    rm_helmholtz_ideal_f32 out;
-    out.a1 = (float)scalar_arg(struct_field(input, "a1"));
-    out.a2 = (float)scalar_arg(struct_field(input, "a2"));
-    out.c = (float)scalar_arg(struct_field(input, "c"));
-    mxArray *h_power = NULL;
-    size_t n_power = 0;
-    (void)table_arg(struct_field(input, "power"), 2, &n_power, &h_power);
-    rm_helmholtz_ideal_power_f32 *v_power = mxCalloc(n_power + 1U, sizeof(*v_power));
-    const double *p_power = mxGetPr(h_power);
-    for (size_t i = 0; i < n_power; ++i) {
-        v_power[i].n = (float)p_power[i + 0 * n_power];
-        v_power[i].t = (float)p_power[i + 1 * n_power];
-    }
-    out.power = v_power;
-    out.power_len = n_power;
-    mxDestroyArray(h_power);
-    mxArray *h_planck = NULL;
-    size_t n_planck = 0;
-    (void)table_arg(struct_field(input, "planck"), 2, &n_planck, &h_planck);
-    rm_helmholtz_planck_einstein_f32 *v_planck = mxCalloc(n_planck + 1U, sizeof(*v_planck));
-    const double *p_planck = mxGetPr(h_planck);
-    for (size_t i = 0; i < n_planck; ++i) {
-        v_planck[i].v = (float)p_planck[i + 0 * n_planck];
-        v_planck[i].theta = (float)p_planck[i + 1 * n_planck];
-    }
-    out.planck = v_planck;
-    out.planck_len = n_planck;
-    mxDestroyArray(h_planck);
-    return out;
-}
-static mxArray *result_rm_helmholtz_derivs_f32(const rm_helmholtz_derivs_f32 *value)
-{
-    mxArray *result = mxCreateNumericMatrix(6, 1, mxSINGLE_CLASS, mxREAL);
-    const float all[] = {(float)value->a, (float)value->a_d, (float)value->a_t, (float)value->a_dd, (float)value->a_dt, (float)value->a_tt};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
 static rm_helmholtz_residual read_rm_helmholtz_residual(const mxArray *input)
 {
     rm_helmholtz_residual out;
@@ -130,6 +84,53 @@ static rm_helmholtz_residual read_rm_helmholtz_residual(const mxArray *input)
     out.nonanalytic = v_nonanalytic;
     out.nonanalytic_len = n_nonanalytic;
     mxDestroyArray(h_nonanalytic);
+    return out;
+}
+static rm_helmholtz_fluid read_rm_helmholtz_fluid(const mxArray *input)
+{
+    rm_helmholtz_fluid out;
+    out.t_red = (double)scalar_arg(struct_field(input, "t_red"));
+    out.rho_red = (double)scalar_arg(struct_field(input, "rho_red"));
+    out.r = (double)scalar_arg(struct_field(input, "r"));
+    out.molar_mass = (double)scalar_arg(struct_field(input, "molar_mass"));
+    out.t_crit = (double)scalar_arg(struct_field(input, "t_crit"));
+    out.p_crit = (double)scalar_arg(struct_field(input, "p_crit"));
+    out.rho_crit = (double)scalar_arg(struct_field(input, "rho_crit"));
+    out.rho_max = (double)scalar_arg(struct_field(input, "rho_max"));
+    out.ideal = read_rm_helmholtz_ideal(struct_field(input, "ideal"));
+    out.residual = read_rm_helmholtz_residual(struct_field(input, "residual"));
+    return out;
+}
+static rm_helmholtz_ideal_f32 read_rm_helmholtz_ideal_f32(const mxArray *input)
+{
+    rm_helmholtz_ideal_f32 out;
+    out.a1 = (float)scalar_arg(struct_field(input, "a1"));
+    out.a2 = (float)scalar_arg(struct_field(input, "a2"));
+    out.c = (float)scalar_arg(struct_field(input, "c"));
+    mxArray *h_power = NULL;
+    size_t n_power = 0;
+    (void)table_arg(struct_field(input, "power"), 2, &n_power, &h_power);
+    rm_helmholtz_ideal_power_f32 *v_power = mxCalloc(n_power + 1U, sizeof(*v_power));
+    const double *p_power = mxGetPr(h_power);
+    for (size_t i = 0; i < n_power; ++i) {
+        v_power[i].n = (float)p_power[i + 0 * n_power];
+        v_power[i].t = (float)p_power[i + 1 * n_power];
+    }
+    out.power = v_power;
+    out.power_len = n_power;
+    mxDestroyArray(h_power);
+    mxArray *h_planck = NULL;
+    size_t n_planck = 0;
+    (void)table_arg(struct_field(input, "planck"), 2, &n_planck, &h_planck);
+    rm_helmholtz_planck_einstein_f32 *v_planck = mxCalloc(n_planck + 1U, sizeof(*v_planck));
+    const double *p_planck = mxGetPr(h_planck);
+    for (size_t i = 0; i < n_planck; ++i) {
+        v_planck[i].v = (float)p_planck[i + 0 * n_planck];
+        v_planck[i].theta = (float)p_planck[i + 1 * n_planck];
+    }
+    out.planck = v_planck;
+    out.planck_len = n_planck;
+    mxDestroyArray(h_planck);
     return out;
 }
 static rm_helmholtz_residual_f32 read_rm_helmholtz_residual_f32(const mxArray *input)
@@ -187,21 +188,6 @@ static rm_helmholtz_residual_f32 read_rm_helmholtz_residual_f32(const mxArray *i
     mxDestroyArray(h_nonanalytic);
     return out;
 }
-static rm_helmholtz_fluid read_rm_helmholtz_fluid(const mxArray *input)
-{
-    rm_helmholtz_fluid out;
-    out.t_red = (double)scalar_arg(struct_field(input, "t_red"));
-    out.rho_red = (double)scalar_arg(struct_field(input, "rho_red"));
-    out.r = (double)scalar_arg(struct_field(input, "r"));
-    out.molar_mass = (double)scalar_arg(struct_field(input, "molar_mass"));
-    out.t_crit = (double)scalar_arg(struct_field(input, "t_crit"));
-    out.p_crit = (double)scalar_arg(struct_field(input, "p_crit"));
-    out.rho_crit = (double)scalar_arg(struct_field(input, "rho_crit"));
-    out.rho_max = (double)scalar_arg(struct_field(input, "rho_max"));
-    out.ideal = read_rm_helmholtz_ideal(struct_field(input, "ideal"));
-    out.residual = read_rm_helmholtz_residual(struct_field(input, "residual"));
-    return out;
-}
 static rm_helmholtz_fluid_f32 read_rm_helmholtz_fluid_f32(const mxArray *input)
 {
     rm_helmholtz_fluid_f32 out;
@@ -216,6 +202,48 @@ static rm_helmholtz_fluid_f32 read_rm_helmholtz_fluid_f32(const mxArray *input)
     out.ideal = read_rm_helmholtz_ideal_f32(struct_field(input, "ideal"));
     out.residual = read_rm_helmholtz_residual_f32(struct_field(input, "residual"));
     return out;
+}
+static mxArray *result_rm_helmholtz_density_flash(const rm_helmholtz_density_flash *value)
+{
+    mxArray *result = mxCreateNumericMatrix(23, 1, mxDOUBLE_CLASS, mxREAL);
+    const double all[] = {(double)value->phase, (double)value->quality, (double)value->state.p, (double)value->state.z, (double)value->state.u, (double)value->state.h, (double)value->state.s, (double)value->state.a, (double)value->state.g, (double)value->state.cv, (double)value->state.cp, (double)value->state.w, (double)value->state.dp_drho, (double)value->state.dp_dt, (double)value->state.ln_phi, (double)value->flash.t, (double)value->flash.p, (double)value->flash.rho_l, (double)value->flash.rho_v, (double)value->flash.rho, (double)value->flash.u, (double)value->flash.h, (double)value->flash.s};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_density_flash_f32(const rm_helmholtz_density_flash_f32 *value)
+{
+    mxArray *result = mxCreateNumericMatrix(23, 1, mxSINGLE_CLASS, mxREAL);
+    const float all[] = {(float)value->phase, (float)value->quality, (float)value->state.p, (float)value->state.z, (float)value->state.u, (float)value->state.h, (float)value->state.s, (float)value->state.a, (float)value->state.g, (float)value->state.cv, (float)value->state.cp, (float)value->state.w, (float)value->state.dp_drho, (float)value->state.dp_dt, (float)value->state.ln_phi, (float)value->flash.t, (float)value->flash.p, (float)value->flash.rho_l, (float)value->flash.rho_v, (float)value->flash.rho, (float)value->flash.u, (float)value->flash.h, (float)value->flash.s};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_derivs(const rm_helmholtz_derivs *value)
+{
+    mxArray *result = mxCreateNumericMatrix(6, 1, mxDOUBLE_CLASS, mxREAL);
+    const double all[] = {(double)value->a, (double)value->a_d, (double)value->a_t, (double)value->a_dd, (double)value->a_dt, (double)value->a_tt};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_derivs_f32(const rm_helmholtz_derivs_f32 *value)
+{
+    mxArray *result = mxCreateNumericMatrix(6, 1, mxSINGLE_CLASS, mxREAL);
+    const float all[] = {(float)value->a, (float)value->a_d, (float)value->a_t, (float)value->a_dd, (float)value->a_dt, (float)value->a_tt};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_flash_values(const rm_helmholtz_flash_values *value)
+{
+    mxArray *result = mxCreateNumericMatrix(15, 1, mxDOUBLE_CLASS, mxREAL);
+    const double all[] = {(double)value->phase, (double)value->rho, (double)value->state.p, (double)value->state.z, (double)value->state.u, (double)value->state.h, (double)value->state.s, (double)value->state.a, (double)value->state.g, (double)value->state.cv, (double)value->state.cp, (double)value->state.w, (double)value->state.dp_drho, (double)value->state.dp_dt, (double)value->state.ln_phi};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_flash_values_f32(const rm_helmholtz_flash_values_f32 *value)
+{
+    mxArray *result = mxCreateNumericMatrix(15, 1, mxSINGLE_CLASS, mxREAL);
+    const float all[] = {(float)value->phase, (float)value->rho, (float)value->state.p, (float)value->state.z, (float)value->state.u, (float)value->state.h, (float)value->state.s, (float)value->state.a, (float)value->state.g, (float)value->state.cv, (float)value->state.cp, (float)value->state.w, (float)value->state.dp_drho, (float)value->state.dp_dt, (float)value->state.ln_phi};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
 }
 static mxArray *result_rm_helmholtz_px_flash(const rm_helmholtz_px_flash *value)
 {
@@ -242,34 +270,6 @@ static mxArray *result_rm_helmholtz_quality_flash_f32(const rm_helmholtz_quality
 {
     mxArray *result = mxCreateNumericMatrix(8, 1, mxSINGLE_CLASS, mxREAL);
     const float all[] = {(float)value->t, (float)value->p, (float)value->rho_l, (float)value->rho_v, (float)value->rho, (float)value->u, (float)value->h, (float)value->s};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
-static mxArray *result_rm_helmholtz_flash_values(const rm_helmholtz_flash_values *value)
-{
-    mxArray *result = mxCreateNumericMatrix(15, 1, mxDOUBLE_CLASS, mxREAL);
-    const double all[] = {(double)value->phase, (double)value->rho, (double)value->state.p, (double)value->state.z, (double)value->state.u, (double)value->state.h, (double)value->state.s, (double)value->state.a, (double)value->state.g, (double)value->state.cv, (double)value->state.cp, (double)value->state.w, (double)value->state.dp_drho, (double)value->state.dp_dt, (double)value->state.ln_phi};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
-static mxArray *result_rm_helmholtz_flash_values_f32(const rm_helmholtz_flash_values_f32 *value)
-{
-    mxArray *result = mxCreateNumericMatrix(15, 1, mxSINGLE_CLASS, mxREAL);
-    const float all[] = {(float)value->phase, (float)value->rho, (float)value->state.p, (float)value->state.z, (float)value->state.u, (float)value->state.h, (float)value->state.s, (float)value->state.a, (float)value->state.g, (float)value->state.cv, (float)value->state.cp, (float)value->state.w, (float)value->state.dp_drho, (float)value->state.dp_dt, (float)value->state.ln_phi};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
-static mxArray *result_rm_helmholtz_density_flash(const rm_helmholtz_density_flash *value)
-{
-    mxArray *result = mxCreateNumericMatrix(23, 1, mxDOUBLE_CLASS, mxREAL);
-    const double all[] = {(double)value->phase, (double)value->quality, (double)value->state.p, (double)value->state.z, (double)value->state.u, (double)value->state.h, (double)value->state.s, (double)value->state.a, (double)value->state.g, (double)value->state.cv, (double)value->state.cp, (double)value->state.w, (double)value->state.dp_drho, (double)value->state.dp_dt, (double)value->state.ln_phi, (double)value->flash.t, (double)value->flash.p, (double)value->flash.rho_l, (double)value->flash.rho_v, (double)value->flash.rho, (double)value->flash.u, (double)value->flash.h, (double)value->flash.s};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
-static mxArray *result_rm_helmholtz_density_flash_f32(const rm_helmholtz_density_flash_f32 *value)
-{
-    mxArray *result = mxCreateNumericMatrix(23, 1, mxSINGLE_CLASS, mxREAL);
-    const float all[] = {(float)value->phase, (float)value->quality, (float)value->state.p, (float)value->state.z, (float)value->state.u, (float)value->state.h, (float)value->state.s, (float)value->state.a, (float)value->state.g, (float)value->state.cv, (float)value->state.cp, (float)value->state.w, (float)value->state.dp_drho, (float)value->state.dp_dt, (float)value->state.ln_phi, (float)value->flash.t, (float)value->flash.p, (float)value->flash.rho_l, (float)value->flash.rho_v, (float)value->flash.rho, (float)value->flash.u, (float)value->flash.h, (float)value->flash.s};
     memcpy(mxGetData(result), all, sizeof(all));
     return result;
 }
@@ -329,13 +329,6 @@ static mxArray *result_rm_helmholtz_spinodal_f32(const rm_helmholtz_spinodal_f32
     memcpy(mxGetData(result), all, sizeof(all));
     return result;
 }
-static mxArray *result_rm_helmholtz_state_values(const rm_helmholtz_state_values *value)
-{
-    mxArray *result = mxCreateNumericMatrix(13, 1, mxDOUBLE_CLASS, mxREAL);
-    const double all[] = {(double)value->p, (double)value->z, (double)value->u, (double)value->h, (double)value->s, (double)value->a, (double)value->g, (double)value->cv, (double)value->cp, (double)value->w, (double)value->dp_drho, (double)value->dp_dt, (double)value->ln_phi};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
-}
 static mxArray *result_rm_helmholtz_state_derived_values(const rm_helmholtz_state_derived_values *value)
 {
     mxArray *result = mxCreateNumericMatrix(6, 1, mxDOUBLE_CLASS, mxREAL);
@@ -347,6 +340,13 @@ static mxArray *result_rm_helmholtz_state_derived_values_f32(const rm_helmholtz_
 {
     mxArray *result = mxCreateNumericMatrix(6, 1, mxSINGLE_CLASS, mxREAL);
     const float all[] = {(float)value->kappa_t, (float)value->alpha_p, (float)value->mu_jt, (float)value->kappa_s, (float)value->gamma, (float)value->kappa_isentropic};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_state_values(const rm_helmholtz_state_values *value)
+{
+    mxArray *result = mxCreateNumericMatrix(13, 1, mxDOUBLE_CLASS, mxREAL);
+    const double all[] = {(double)value->p, (double)value->z, (double)value->u, (double)value->h, (double)value->s, (double)value->a, (double)value->g, (double)value->cv, (double)value->cp, (double)value->w, (double)value->dp_drho, (double)value->dp_dt, (double)value->ln_phi};
     memcpy(mxGetData(result), all, sizeof(all));
     return result;
 }
