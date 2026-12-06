@@ -37,3 +37,4 @@ All 38351 Perl tests passed. MATLAB generated-file, style, lint, metrics and C g
 MATLAB/Octave build and tests passed. Gate now checks Excel metadata/TypeScript before the XLL stages.
 All 39 Excel tests passed, including 6089 replay lines with equal bits or mapped errors; Excel static checks also passed. Add-in build and XLL checks remain.
 Excel add-in build and Windows C static library build passed. Gate now runs XLL cross compilation with warnings as errors.
+XLL cross-build passed. XLL static analysis is running before final harness checks; task source files and baseline remain unchanged.
