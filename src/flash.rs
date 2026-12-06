@@ -32,11 +32,11 @@
 //! (the tie rule of `density_pt`). No two-phase state is formed in release 0.1.
 
 use crate::density::density_pt;
-use crate::error::{Error, check_positive};
+use crate::error::{check_positive, Error};
 use crate::float::Float;
 use crate::fluid::{Fluid, Phase};
-use crate::saturation_p::{SaturationP, saturation_p};
-use crate::state::{State, state};
+use crate::saturation_p::{saturation_p, SaturationP};
+use crate::state::{state, State};
 
 /// The phase label of a `(p, T)` flash.
 ///
@@ -547,7 +547,7 @@ pub fn flash_trho<T: Float>(
 #[cfg(test)]
 mod mutants_1_tests {
     use super::{coexistence, mixture};
-    use crate::{Fluid, Ideal, PowerTerm, Residual, saturation_p, state};
+    use crate::{saturation_p, state, Fluid, Ideal, PowerTerm, Residual};
 
     const POWER: [PowerTerm<f64>; 2] = [
         PowerTerm {
@@ -668,7 +668,13 @@ mod mutants_1_tests {
     #[test]
     fn repulsive_fluid_has_no_coexistence() {
         for n in [0.125, 0.5, 1.0, 2.0] {
-            let power = [PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+            let power = [PowerTerm {
+                n,
+                d: 1,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            }];
             let mut f = fluid();
             f.residual.power = &power;
             for p in [0.03125, 0.0625, 0.125, 0.25] {
@@ -676,5 +682,4 @@ mod mutants_1_tests {
             }
         }
     }
-
 }
