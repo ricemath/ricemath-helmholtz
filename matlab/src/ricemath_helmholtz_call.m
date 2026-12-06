@@ -36,7 +36,7 @@ function err = status_error(caught)
                  'message', '', 'field', parts{9}, 'reason', parts{10});
     names = {'expected', 'found', 'index', 'expected_value', 'found_value'};
     for idx = 1:numel(names)
-        if bitand(set, 2 ^ (idx - 1))
+        if bitand(set, 2^(idx - 1))
             err.(names{idx}) = str2double(parts{3 + idx});
         end
     end
@@ -51,7 +51,8 @@ function text = display_text(err)
     end
     text = sprintf('%s: %s', text, err.reason);
     if isfield(err, 'expected') && isfield(err, 'found')
-        text = sprintf('%s (expected %s, found %s)', text, shortest(err.expected), shortest(err.found));
+        text = sprintf('%s (expected %s, found %s)', text, ...
+                       shortest(err.expected), shortest(err.found));
     end
 end
 
