@@ -142,4 +142,4 @@ end
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
 %! assert(skipped, '');
-%! assert(exist('ricemath.helmholtz.saturation_p_from_ancillary', 'file') ~= 0);
+%! assert(~isempty(which('ricemath.helmholtz.saturation_p_from_ancillary')));

@@ -172,7 +172,7 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
                 expr = (
                     f"u32_field(scalar_arg({value}))"
                     if field_type == "uint32_t"
-                    else f"({field_type})scalar_arg({value})"
+                    else f"{'' if field_type == 'double' else '(float)'}scalar_arg({value})"
                 )
                 body.append(f"    out.{field} = {expr};")
         lines.append("\n".join([*body, "    return out;", "}"]))

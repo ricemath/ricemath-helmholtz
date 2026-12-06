@@ -2,9 +2,9 @@
 static rm_helmholtz_ideal read_rm_helmholtz_ideal(const mxArray *input)
 {
     rm_helmholtz_ideal out;
-    out.a1 = (double)scalar_arg(struct_field(input, "a1"));
-    out.a2 = (double)scalar_arg(struct_field(input, "a2"));
-    out.c = (double)scalar_arg(struct_field(input, "c"));
+    out.a1 = scalar_arg(struct_field(input, "a1"));
+    out.a2 = scalar_arg(struct_field(input, "a2"));
+    out.c = scalar_arg(struct_field(input, "c"));
     mxArray *h_power = NULL;
     size_t n_power = 0;
     (void)table_arg(struct_field(input, "power"), 2, &n_power, &h_power);
@@ -89,14 +89,14 @@ static rm_helmholtz_residual read_rm_helmholtz_residual(const mxArray *input)
 static rm_helmholtz_fluid read_rm_helmholtz_fluid(const mxArray *input)
 {
     rm_helmholtz_fluid out;
-    out.t_red = (double)scalar_arg(struct_field(input, "t_red"));
-    out.rho_red = (double)scalar_arg(struct_field(input, "rho_red"));
-    out.r = (double)scalar_arg(struct_field(input, "r"));
-    out.molar_mass = (double)scalar_arg(struct_field(input, "molar_mass"));
-    out.t_crit = (double)scalar_arg(struct_field(input, "t_crit"));
-    out.p_crit = (double)scalar_arg(struct_field(input, "p_crit"));
-    out.rho_crit = (double)scalar_arg(struct_field(input, "rho_crit"));
-    out.rho_max = (double)scalar_arg(struct_field(input, "rho_max"));
+    out.t_red = scalar_arg(struct_field(input, "t_red"));
+    out.rho_red = scalar_arg(struct_field(input, "rho_red"));
+    out.r = scalar_arg(struct_field(input, "r"));
+    out.molar_mass = scalar_arg(struct_field(input, "molar_mass"));
+    out.t_crit = scalar_arg(struct_field(input, "t_crit"));
+    out.p_crit = scalar_arg(struct_field(input, "p_crit"));
+    out.rho_crit = scalar_arg(struct_field(input, "rho_crit"));
+    out.rho_max = scalar_arg(struct_field(input, "rho_max"));
     out.ideal = read_rm_helmholtz_ideal(struct_field(input, "ideal"));
     out.residual = read_rm_helmholtz_residual(struct_field(input, "residual"));
     return out;

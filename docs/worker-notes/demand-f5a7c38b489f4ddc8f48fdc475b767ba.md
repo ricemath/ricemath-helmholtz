@@ -4,3 +4,4 @@ I will change only authorized implementation files if a correction is needed; pr
 Inspection found 14 of 15 requested families bound; saturation_p_from_ancillary and other fluid-struct APIs are still skipped. The full gate is running to reproduce the retained finding.
 The reported metadata regression passes in a focused Rust run. Added the missing no-skipped-exports regression first; next extend header-driven struct marshalling to bind the remaining requested wrapper.
 The first no-skipped test failed as expected. Implemented recursive struct inputs and flattened result columns from the C header; generated wrappers now cover all exports. Resolving lint diagnostics before the next focused Octave run.
+All 11 fn_docs_check tests now pass after the generator lint fixes. A protected-path conflict remains: test_part1.m requires state to remain skipped, contradicting this task’s empty list-skipped criterion; that test file is not in the exact authorized file list.
