@@ -8,3 +8,4 @@ The gate exposed an edition mismatch from standalone rustfmt; reran rustfmt with
 The full scan baseline passed, but 928 mutants exceed the session budget; a focused cargo-mutants run now covers exactly the 34 requested operators. The first gate found only formatting in the new test; corrected it and reran the gate. Added a single-phase coexistence regression.
 Focused builds currently contend on the shared Cargo build lock; equivalence analysis continues while the existing commands finish. Production code remains unchanged after edition-correct formatting.
 The new private single-phase test passes in 0.30 s. Wrote the mutation report with two new bit-test kills and 28 code-proven equivalents; three coexistence cases remain explicitly unresolved pending mutation results.
+All new focused tests pass; waiting for the filtered mutation baseline and the full gate's lint/build stages. No production bug or fixture problem has been found.
