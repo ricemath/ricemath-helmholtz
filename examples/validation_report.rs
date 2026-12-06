@@ -1,4 +1,4 @@
-//! Deterministic validation measurements from the shared fixture replay.
+//! Deterministic validation measurements from generated fixtures.
 
 use ricemath_helmholtz::{
     Derivs, Error, FlashPhase, Float, alpha0, alphar, ancillary_liquid_density, ancillary_pressure,
