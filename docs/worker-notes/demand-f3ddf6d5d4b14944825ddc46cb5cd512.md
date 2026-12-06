@@ -39,3 +39,6 @@ All 39 Excel tests passed, including 6089 replay lines with equal bits or mapped
 Excel add-in build and Windows C static library build passed. Gate now runs XLL cross compilation with warnings as errors.
 XLL cross-build passed. XLL static analysis is running before final harness checks; task source files and baseline remain unchanged.
 XLL cross-build and static analysis passed. Gate stopped at Wine because /run/user/1000 is read-only. Completing the remaining gate stages with a writable temporary runtime directory; no source/configuration changes.
+Resumed the exact gate suffix from its Wine harness stage with XDG_RUNTIME_DIR under /tmp; all preceding stages already passed. The gate script itself is unchanged.
+Wine harness continues with writable runtime directory and no repeated directory-permission error. All earlier gate stages passed.
+Wine ignored the temporary runtime override and still attempted /run/user/1000. Checking executable resolution to determine whether a wrapper resets runtime settings; about seven minutes remain.
