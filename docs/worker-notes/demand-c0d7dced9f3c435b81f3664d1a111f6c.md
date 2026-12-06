@@ -1,3 +1,4 @@
 I will examine the six assigned modules and existing tests, then add boundary regression tests.
 I will preserve production code, fixtures, dependencies, and the existing task scope.
 I will check representative mutations, document equivalent cases, and run the declared gate.
+Initial mutation run started with two workers under the repository CPU limit; inspecting equality guards and conversion bit fields before adding tests.
