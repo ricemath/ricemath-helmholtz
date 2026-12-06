@@ -51,3 +51,11 @@ committed. These limitations must not be interpreted as a completed full scan.
 The first coexistence-only baseline failed at linking with a rust-lld signal 7
 crash while `/tmp` was nearly full; a retry uses scratch space under `target/`
 and `--cargo-arg=--lib` to avoid compiling unrelated integration tests.
+
+The unresolved cases are explicitly separate from the equivalent count:
+
+| Location | Mutation | Remaining proof |
+|---|---|---|
+| flash.rs:176:14 | `-` to `+` | This admits nearly coincident density starts to the pressure solver; the monotonic-fluid and phase-stability grids have not distinguished the result. |
+| flash.rs:183:30 | `-` to `+` | This removes the returned-density separation filter; the phase-stability grids have not exposed a false split. |
+| flash.rs:183:42 | `>` to `>=` | A witness must return a gap exactly equal to `1024 eps rho_l`; no witness or equivalence proof is established. |
