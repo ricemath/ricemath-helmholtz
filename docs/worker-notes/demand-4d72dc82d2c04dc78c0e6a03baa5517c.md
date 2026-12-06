@@ -19,3 +19,5 @@ WebAssembly release build and type checks passed. No code changes remain; waitin
 Wasm replay passed all 12056 rows with equal bits. Gate stopped at Go Staticcheck because its default cache is read-only; rerunning the unchanged gate with XDG_CACHE_HOME set to target/check-cache.
 - 2026-12-06T05:03:44Z launcher: no commit for 60 s; 742 s elapsed. Files changed so far: docs/worker-notes/demand-4d72dc82d2c04dc78c0e6a03baa5517c.md, examples/validation_report.rs, tools/lint/baseline.txt.
 The cache-adjusted gate rerun passed prerequisite and lint stages and is repeating Rust tests successfully. Fixture hashes and the exception baseline were checked again and pass.
+Cache-adjusted gate continues through repeated no_std tests; workspace tests and the committed report comparison passed again. No source edits were needed for the environment issue.
+The writable cache resolved Staticcheck; both Go lint tools pass. Wasm replay again passed 12056 rows with equal bits. Go race tests and remaining wrappers are next.
