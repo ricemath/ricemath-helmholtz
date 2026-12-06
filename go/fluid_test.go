@@ -65,7 +65,7 @@ func TestPhaseAndAncillaryTerm(t *testing.T) {
 
 func TestFloatHelpers(t *testing.T) {
 	type single float32
-	requireFluid(t, !(!is32[single]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 || fromU32[float32](7) != 7 || toF64(fromF64[float32](0.5)) != 0.5))
+	requireFluid(t, is32[single]() && !is32[float64]() && epsilon[float32]() == 0x1p-23 && epsilon[float64]() == 0x1p-52 && fromU32[float32](7) == 7 && toF64(fromF64[float32](0.5)) == 0.5)
 	requireFluid(t, !(abs(math.Copysign(0, -1)) != 0 || math.Signbit(abs(math.Copysign(0, -1))) || sqrt(4.0) != 2 || exp(float32(0)) != 1 || powi(3.0, 3) != 27 || powf(0.0, 0.0) != 1 || mulAdd(2.0, 3.0, 1.0) != 7))
 	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		requireFluid(t, !(isFinite(v) || checkFinite("v", v) == nil || checkPositive("v", v) == nil || checkNonNegative("v", v) == nil))
