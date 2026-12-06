@@ -1,6 +1,6 @@
 function result = surface_tension_f32(terms, t_crit, t)
 % SURFACE_TENSION_F32 C function rm_helmholtz_surface_tension_f32.
-%   Input: terms (N-by-2 real matrix, N <= 64, columns n, t); t_crit (real scalar); t (real scalar). Output: single scalar.
+%   Input: terms (array, see docs/c-api.md); t_crit (scalar, see docs/c-api.md); t (scalar, see docs/c-api.md). Output: single scalar.
 %   RESULT = ricemath.helmholtz.surface_tension_f32(terms, t_crit, t)
 %   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
 % Copyright (c) 2026 Kevin J. Rice

@@ -1,6 +1,6 @@
 function result = ancillary_pressure_f32(terms, t_crit, p_crit, t)
 % ANCILLARY_PRESSURE_F32 C function rm_helmholtz_ancillary_pressure_f32.
-%   Input: terms (N-by-2 real matrix, N <= 64, columns n, t); t_crit (real scalar); p_crit (real scalar); t (real scalar). Output: single scalar.
+%   Input: terms (array, see docs/c-api.md); t_crit (scalar, see docs/c-api.md); p_crit (scalar, see docs/c-api.md); t (scalar, see docs/c-api.md). Output: single scalar.
 %   RESULT = ricemath.helmholtz.ancillary_pressure_f32(terms, t_crit, p_crit, t)
 %   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
 % Copyright (c) 2026 Kevin J. Rice
