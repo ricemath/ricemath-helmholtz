@@ -9,3 +9,4 @@ Captured both precisions of saturation_p_from_ancillary from a Rust C-entry-poin
 Focused Octave shape suite passes 7/7 blocks, including both saturation wrapper precisions and bad lengths. Generated check and empty list-skipped pass. Running full Octave suite and full gate to confirm the protected test conflict.
 Full Octave suite confirms one failure: test_part1.m requires state in list-skipped. No protected test was changed. Recorded two owner options in NEEDS_OWNER.json; recommend permission for the narrow legacy assertion update.
 Final generator check, Python lint and diff whitespace check pass. The full gate is still running; awaiting its exit while keeping the protected legacy test unchanged.
+Owner question locator corrected to test_part1.m:60-61. No further source edits are planned until the owner resolves that protected-path conflict.
