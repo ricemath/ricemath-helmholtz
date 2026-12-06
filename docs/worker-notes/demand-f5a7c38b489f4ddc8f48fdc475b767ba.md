@@ -15,3 +15,4 @@ The full gate has passed standard Rust tests, including the retained metadata re
 The gate has passed no_std tests and is building documentation. The owner decision remains the narrow protected legacy-test update; generated coverage and shape tests pass.
 The gate has passed documentation, microcontroller builds and the C smoke checks; it is building WebAssembly. No new source changes; owner scope question is recorded.
 The WebAssembly release build has passed and its type check is running. The gate is still active; retaining the completed, focused-tested implementation pending the owner exception.
+Full gate stopped at Go staticcheck because its host cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no repository configuration changed. The retained Rust metadata finding passed in the gate.
