@@ -132,17 +132,42 @@ func arguments(fn any, a []float64) (function reflect.Value, values []reflect.Va
 	return f, args
 }
 
+// Given fixture return values, when decoded, then nil and errors survive and malformed values panic.
+func TestFixtureError(t *testing.T) {
+	want := errors.New("fixture error")
+	if got := fixtureError(nil); got != nil {
+		t.Fatalf("nil error = %v", got)
+	}
+	if got := fixtureError(want); got != want {
+		t.Fatalf("error = %v, want original %v", got, want)
+	}
+	for _, value := range []any{"error", 0, false} {
+		t.Run(fmt.Sprintf("%T", value), func(t *testing.T) {
+			defer func() {
+				if got := recover(); got != "fixture function result is not an error" {
+					t.Fatalf("panic = %v", got)
+				}
+			}()
+			fixtureError(value)
+		})
+	}
+}
+
+func fixtureError(value any) error {
+	if value == nil {
+		return nil
+	}
+	err, ok := value.(error)
+	if !ok {
+		panic("fixture function result is not an error")
+	}
+	return err
+}
+
 func invoke(fn any, a []float64) (float64, error) {
 	f, args := arguments(fn, a)
 	result := f.Call(args)
-	var err error
-	if value := result[1].Interface(); value != nil {
-		var ok bool
-		err, ok = value.(error)
-		if !ok {
-			panic("fixture function result is not an error")
-		}
-	}
+	err := fixtureError(result[1].Interface())
 	v := result[0]
 	if v.Kind() == reflect.Struct {
 		idx := int(a[f.Type().NumIn()])
