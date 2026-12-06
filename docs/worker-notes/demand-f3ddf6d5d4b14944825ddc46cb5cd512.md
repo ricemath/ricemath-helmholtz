@@ -3,3 +3,4 @@ I will preserve generated fixtures and use the declared gate to validate the cha
 I will record skipped sites already fixed in the base and any validation limits.
 Inspection: the Rust baseline already contains none of the listed Go paths; the Go files contain no lint suppressions. Running the Go linter to identify remaining findings before edits.
 Validation started: Go lint and the full declared gate are running. Existing code already checks or explicitly discards several reported errors; waiting for concrete diagnostics before making changes.
+Go lint returned 0 issues on the unchanged base. Reverted the tentative boolean simplification because the task explicitly skips already-fixed sites. No baseline reduction is possible: none of the eight files has an entry. Full gate remains in progress.
