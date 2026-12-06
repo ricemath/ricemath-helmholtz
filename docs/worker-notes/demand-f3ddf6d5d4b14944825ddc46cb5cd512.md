@@ -14,3 +14,4 @@ Workspace Rust tests and doctests passed, including native C and wasm wrappers. 
 Committed validation report matches generated measurements. Waiting for no_std host tests and remaining cross-language gate stages.
 No_std compilation continues under the gate two-job limit; no new failure reported.
 No_std build completed; host replay/property tests are passing. Go findings remain zero and all focused Go tests have passed.
+No_std tests, docs, thumb core build, generated C header check, and 235 C smoke checks passed. Gate now builds the thumb C static library.
