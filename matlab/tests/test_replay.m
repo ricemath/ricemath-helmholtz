@@ -117,6 +117,10 @@ end
 %!    return
 %!  end
 %!  position = floor(code / 256);
+%!  if position == 0
+%!    code = 257;
+%!    return
+%!  end
 %!  if any(k == [2:7, 16:20, 22, 24])
 %!    maps = {[3, 4, 1], [3, 4, 5, 1], [3, 4, 5, 6, 1]};
 %!    group = 1 + any(k == [5:7, 18:20]) + 2 * (k == 24);
