@@ -21,3 +21,4 @@ The resource-conscious scan finished in 12 s, confirming all three coexistence m
 - 2026-12-06T16:50:12Z launcher: no commit for 60 s; 903 s elapsed. Files changed so far: docs/mutants/5-virial-flash.md, docs/worker-notes/demand-c0d7dced9f3c435b81f3664d1a111f6c.md, src/flash.rs, tests/mutants_5_virial_flash.rs.
 The gate passed standard Rust tests and reached no_std tests. Restarted all 34 requested mutants with reduced debug output and explicit Cargo build target filters; this avoids the earlier unnecessary integration builds.
 All-34 baseline passed with the repulsive grids. Added a polynomial phase-ordering grid: any returned coexisting pair must straddle the exact critical density and both states must be mechanically stable.
+All eight private flash tests pass together in 0.50 s, including all new grids; f32/f64 repulsive grids together take 0.43 s. Retesting the three coexistence operators against the expanded phase-ordering coverage.
