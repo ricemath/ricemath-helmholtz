@@ -24,3 +24,4 @@ Go race tests, benchmark smoke runs, and cross builds passed; Python wrapper che
 Python wrapper test progress reports no failures; waiting for the remaining gate stages without further source changes.
 All 244 Python wrapper tests passed; Perl syntax, documentation, lint, and formatting passed, and Perl tests are running.
 Perl distribution and API tests passed so far; its fixture replay is still running. No new code issues have appeared.
+All 38,351 Perl checks passed. MATLAB generation and lint passed; MEX build and Octave tests are running.
