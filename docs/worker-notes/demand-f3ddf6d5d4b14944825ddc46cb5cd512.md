@@ -1,3 +1,4 @@
 I will inspect the plan and listed Go lint sites, then clear findings without changing arithmetic or API signatures.
 I will preserve generated fixtures and use the declared gate to validate the change.
 I will record skipped sites already fixed in the base and any validation limits.
+Inspection: the Rust baseline already contains none of the listed Go paths; the Go files contain no lint suppressions. Running the Go linter to identify remaining findings before edits.
