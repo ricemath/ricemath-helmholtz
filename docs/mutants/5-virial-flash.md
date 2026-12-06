@@ -48,3 +48,7 @@ ran the unit tests and relevant integration suites; its first two results confir
 the payload-shift kill and the equivalent payload/exponent XOR. It was stopped
 to prioritize the three unresolved coexistence mutations in a third scan. Neither scan's output is
 committed. These limitations must not be interpreted as a completed full scan.
+
+The first coexistence-only baseline failed at linking with a rust-lld signal 7
+crash while `/tmp` was nearly full; a retry uses scratch space under `target/`
+and `--cargo-arg=--lib` to avoid compiling unrelated integration tests.
