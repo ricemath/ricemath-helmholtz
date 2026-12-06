@@ -4,3 +4,4 @@ Write error tests first, verify they fail, then implement and run focused tests 
 Record replay counts, timing, and any environment limitations here for the launcher commit.
 Confirmed generated wrappers expose one output and generated MEX calls pass NULL for detail; wrote public-wrapper regression tests before implementation.
 Focused Octave regression confirms the public wrapper rejects two outputs before calling the gateway; building the C library to confirm the one-output message failure with the real MEX.
+Compiled the real MEX: both regression tests fail in 0.097 seconds (two outputs rejected; one output reports only code 769). Recorded the protected-path decision in NEEDS_OWNER.json; full gate is running.
