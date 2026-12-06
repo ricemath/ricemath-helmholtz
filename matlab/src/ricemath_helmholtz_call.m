@@ -10,11 +10,10 @@ function [result, err] = ricemath_helmholtz_call(name, varargin)
         result = ricemath_helmholtz_mex(name, varargin{:});
     catch caught
         err = status_error(caught);
-        if isempty(err) || nargout < 2
-            if ~isempty(err)
-                caught = MException(caught.identifier, '%s', err.message);
-            end
+        if isempty(err)
             rethrow(caught);
+        elseif nargout < 2
+            error(caught.identifier, '%s', err.message);
         end
         result = [];
     end
@@ -23,8 +22,12 @@ end
 function err = status_error(caught)
     % Build the error struct of a C status, or [] for any other error.
     err = [];
-    parts = strsplit(caught.message, "\t", 'CollapseDelimiters', false);
-    if numel(parts) ~= 10 || ~strcmp(parts{1}, 'RM_STATUS')
+    start = strfind(caught.message, ['RM_STATUS', char(9)]);
+    if isempty(start)
+        return
+    end
+    parts = strsplit(caught.message(start(1):end), char(9), 'CollapseDelimiters', false);
+    if numel(parts) ~= 10
         return
     end
     kind = regexprep(caught.identifier, '^ricemath:helmholtz:', '');
