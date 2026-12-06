@@ -28,3 +28,4 @@ Go race tests passed (main package 106.409 seconds; existing tests), and benchma
 All Go cross builds passed. Python binding lint and formatting passed; the gate is now running its existing binding tests.
 Python binding tests have progressed beyond 88 percent without a failure. Continue through the remaining declared gate stages; implementation and focused checks are complete.
 All 244 existing Python binding tests passed in 53.65 seconds. Perl syntax, documentation, critic, and formatting checks passed; Perl tests are running.
+Perl passed all 38351 checks. MATLAB generated-file, style, lint, and metric checks passed; the gate is checking the MEX gateway next.
