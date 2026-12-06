@@ -57,7 +57,8 @@ The 30 equivalent mutants and the two unresolved mutants account for the remaini
 32 misses. Mutation output and build artifacts are not committed.
 
 All new conversion tests pass; all private flash tests pass. The final near-critical
-test takes 0.67 seconds. Other private flash tests passed together in 3.34 seconds.
+test takes 0.67 seconds. The final no_std run passes all 38 unit tests in 2.34
+seconds and both new integration tests in under 0.01 seconds.
 The declared gate is run with writable caches under ignored `target/`, because
 the default staticcheck cache is read-only in the execution environment.
 
