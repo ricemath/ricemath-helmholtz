@@ -32,3 +32,4 @@ Go cross-build command continues; all task-specific lint, formatting, replay and
 All Go cross-builds passed. Gate passed Python binding lint/format checks and is running existing ctypes package tests.
 Python binding tests progressed beyond 88 percent without failures; remaining full gate covers Perl, MATLAB/Octave and Excel bindings.
 All 244 Python binding tests passed. Perl syntax and pod checks passed; Perl lint is running.
+Perl lint and formatting checks passed; Perl test suite is running. All implementation and fixture files remain unchanged.
