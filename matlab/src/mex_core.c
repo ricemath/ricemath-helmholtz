@@ -70,14 +70,19 @@ static uint32_t u32_field(double value)
     }
     return (uint32_t)value;
 }
-/* Turn a nonzero C code into an error whose identifier names the C error kind. */
-static void check_code(int32_t code)
+/* Turn a nonzero C code into an error. The message holds the C detail for the call helper. */
+static void check_code(int32_t code, const rm_helmholtz_error_detail *detail)
 {
     if (code != 0) {
         char identifier[64];
+        char text[512];
         (void)snprintf(identifier, sizeof(identifier), "ricemath:helmholtz:%s",
                        rm_helmholtz_error_kind_name(rm_helmholtz_error_kind(code)));
-        mexErrMsgIdAndTxt(identifier, "rm_helmholtz call failed with code %d", (int)code);
+        (void)snprintf(text, sizeof(text), "RM_STATUS\t%d\t%u\t%llu\t%llu\t%llu\t%.17g\t%.17g\t%s\t%s",
+                       (int)code, (unsigned)detail->set, (unsigned long long)detail->expected,
+                       (unsigned long long)detail->found, (unsigned long long)detail->index,
+                       detail->expected_value, detail->found_value, detail->field, detail->reason);
+        mexErrMsgIdAndTxt(identifier, "%s", text);
     }
 }
 static mxArray *single_scalar(float value)

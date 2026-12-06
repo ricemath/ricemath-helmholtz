@@ -103,8 +103,9 @@ def thunk(name: str, plan: list[tuple]) -> str:
     last = plan[-1]
     scalars = {"double": "mxCreateDoubleScalar(out)", "float": "single_scalar(out)"}
     result = scalars.get(last[2], f"result_{last[2]}(&out)")
+    decl.append("    rm_helmholtz_error_detail detail = {0};")
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
-    lines.append(f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));")
+    lines.append(f"    check_code(rm_helmholtz_{name}({', '.join(call)}, &detail), &detail);")
     return "\n".join([*lines, f"    return {result};", "}", ""])
 
 
@@ -216,12 +217,12 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
         calls.append(thunk(name, plan))
     for name, (arg, text) in wrappers.items():
         files[DEST / f"+ricemath/+helmholtz/{name}.m"] = (
-            f"function result = {name}({arg})\n"
+            f"function varargout = {name}({arg})\n"
             f"% {name.upper()} {text}\n"
-            f"%   RESULT = ricemath.helmholtz.{name}({arg})\n"
-            "%   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.\n"
+            f"%   [RESULT, ERR] = ricemath.helmholtz.{name}({arg})\n"
+            "%   One output throws ricemath:helmholtz:<kind> for a C status; two outputs return ERR.\n"
             "% Copyright (c) 2026 Kevin J. Rice\n\n"
-            f"    result = ricemath_helmholtz_call('{name}'{', ' + arg if arg else ''});\nend\n"
+            f"    [varargout{{1:max(nargout, 1)}}] = ricemath_helmholtz_call('{name}'{', ' + arg if arg else ''});\nend\n"
         )
     files[DEST / "ricemath_helmholtz_mex_table.h"] = "\n".join(table) + "\n"
     files[DEST / "ricemath_helmholtz_mex_calls.h"] = "\n".join(calls)
