@@ -792,4 +792,60 @@ mod mutants_1_tests {
     fn coexistence_with_high_density_ceiling() {
         check_coexistence_brackets(8.0);
     }
+
+    /// Given near-critical pressure in f32, when phases are found, then they straddle the critical density.
+    #[test]
+    fn near_critical_f32_phases_are_distinct() {
+        let power = [
+            PowerTerm {
+                n: -1.0_f32,
+                d: 1,
+                t: 1.0,
+                l: 0,
+                gamma: 0.0,
+            },
+            PowerTerm {
+                n: 1.0 / 6.0,
+                d: 2,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            },
+        ];
+        let f = Fluid {
+            t_red: 1.0,
+            rho_red: 1.0,
+            r: 1.0,
+            molar_mass: 1.0,
+            t_crit: 1.0,
+            p_crit: 1.0 / 3.0,
+            rho_crit: 1.0,
+            rho_max: 4.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.5,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power: &power,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        };
+        for k in [16.0, 64.0, 256.0, 1024.0] {
+            let p = f.p_crit * (1.0 - k * f32::EPSILON);
+            for lo in [0.875, 0.9375, 0.96875] {
+                if let Some(sat) = coexistence(&f, p, lo, 1.0) {
+                    assert!(
+                        sat.rho_v < 1.0 && sat.rho_l > 1.0,
+                        "k={k}, lo={lo}, sat={sat:?}"
+                    );
+                    assert!(state(&f, sat.t, sat.rho_l).is_ok());
+                    assert!(state(&f, sat.t, sat.rho_v).is_ok());
+                }
+            }
+        }
+    }
 }
