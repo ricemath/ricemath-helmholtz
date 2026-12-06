@@ -1,7 +1,6 @@
-Previously uncaught: 34; killed by new tests: 2; proven equivalent: 28.
+Previously uncaught: 34; killed by new tests: 1; proven equivalent: 29.
 
-The two new kills are `f32_from_f64` at 170:46 (`>>` to `<<`) and
-172:50 (`|` to `^`): `narrowing_preserves_nan_payload_and_quiets_signaling_nan`
+The new kill is `f32_from_f64` at 170:46 (`>>` to `<<`): `narrowing_preserves_nan_payload_and_quiets_signaling_nan`
 checks the payload and quiet bits of signed signaling and quiet NaNs.
 Locations below use the work packet's unchanged production line numbers.
 
@@ -17,11 +16,12 @@ Locations below use the work packet's unchanged production line numbers.
 | flash.rs:251:28 | `>` to `>=` | The upper endpoint residual has already returned on zero. |
 | flash.rs:266:15 | `>` to `>=` | The midpoint residual has already returned on zero. |
 | flash.rs:266:32 | `>` to `>=` | The saved lower residual is nonzero initially and after every update. |
-| float.rs:172:36 | `|` to `^` | The exponent mask and the payload occupy disjoint bits. |
-| float.rs:175:36 | `|` to `^` | The sign and infinity exponent occupy disjoint bits. |
-| float.rs:182:32 | `|` to `^` | The masked fraction excludes the inserted hidden bit at position 52. |
+| float.rs:172:36 | OR to XOR | The sign and infinity exponent occupy disjoint bits. |
+| float.rs:172:50 | OR to XOR | The sign/exponent mask and the payload occupy disjoint bits. |
+| float.rs:175:36 | OR to XOR | The sign and infinity exponent occupy disjoint bits. |
+| float.rs:182:32 | OR to XOR | The masked fraction excludes the inserted hidden bit at position 52. |
 | float.rs:183:29 | `<` to `<=` | At exponent 897 both shift expressions produce 29. |
-| float.rs:193:25 | `|` to `^` | The rounded magnitude never sets the sign bit. |
+| float.rs:193:25 | OR to XOR | The rounded magnitude never sets the sign bit. |
 | saturation.rs:379:23 | `>` to `>=` | Equal finite nonnegative relative steps give the same maximum whichever operand is selected. |
 | saturation_p.rs:141:29 | `>` to `>=` | Assigning an equal nonnegative relative error preserves the running maximum. |
 | saturation_p.rs:292:21 | `<` to `<=` | The zero residual has already returned before the sign comparison. |
@@ -43,6 +43,8 @@ remain under investigation; they are not claimed equivalent.
 
 The unrestricted six-module scan was started with two workers (the repository
 CPU limit) and its unmutated baseline passed; its 928 mutations exceed the
-session budget. A second scan selects exactly the packet's 34 mutations and
-runs the unit tests and relevant integration suites. Neither scan's output is
+session budget. A second scan selected exactly the packet's 34 mutations and
+ran the unit tests and relevant integration suites; its first two results confirmed
+the payload-shift kill and the equivalent payload/exponent XOR. It was stopped
+to prioritize the three unresolved coexistence mutations in a third scan. Neither scan's output is
 committed. These limitations must not be interpreted as a completed full scan.
