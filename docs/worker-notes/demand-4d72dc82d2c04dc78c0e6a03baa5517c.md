@@ -5,3 +5,4 @@ Run focused tests, lint checks, and the declared gate; record the results here.
 Initial workspace Clippy passed; fn_docs_check has no remaining baseline entry. The report exceptions cover shared helper panics and indexing, so replace that dependency locally with checked access while keeping calculations intact.
 - 2026-12-06T04:53:23Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-4d72dc82d2c04dc78c0e6a03baa5517c.md, examples/validation_report.rs.
 The new invalid-code test failed against the original infallible helper as intended. Added local fallible fixture parsing and retained replay arithmetic; removed both report exceptions and its baseline entry. Focused tests and Clippy are now running.
+Focused example tests passed (3 tests, 12.65 seconds), including byte-identical committed output. Workspace Clippy and the lint checker pass; baseline exceptions fell from 3 to 1. Started the full gate.
