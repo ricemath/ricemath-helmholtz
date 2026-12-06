@@ -25,3 +25,4 @@ Gate remains in Go race-test compilation without additional failures. Source wor
 - 2026-12-06T05:07:16Z launcher: no commit for 60 s; 954 s elapsed. Files changed so far: docs/worker-notes/demand-4d72dc82d2c04dc78c0e6a03baa5517c.md, examples/validation_report.rs, tools/lint/baseline.txt.
 Go race tests remain active with a fresh writable cache and no new error output. At 05:07 UTC the session has ample time remaining; continue waiting for the declared full gate.
 Go race tests passed (main package 106.409 seconds; existing tests), and benchmarks passed. Gate moved to cross-platform Go builds before the remaining bindings.
+All Go cross builds passed. Python binding lint and formatting passed; the gate is now running its existing binding tests.
