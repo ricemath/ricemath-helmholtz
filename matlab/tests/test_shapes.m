@@ -139,3 +139,10 @@ end
 %! assert(~any(strcmp(names, 'ancillary_temperature')));
 %! assert(any(strcmp(names, 'saturation_p_from_ancillary')));
 %! assert(system('python3 -I tools/matlab/gen_mex.py --check'), 0);
+
+%!test
+%! % Given all header prototypes, generation leaves no unbound exports.
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! assert(skipped, '');
+%! assert(exist('ricemath.helmholtz.saturation_p_from_ancillary', 'file') ~= 0);
