@@ -25,3 +25,5 @@ Python wrapper test progress reports no failures; waiting for the remaining gate
 All 244 Python wrapper tests passed; Perl syntax, documentation, lint, and formatting passed, and Perl tests are running.
 Perl distribution and API tests passed so far; its fixture replay is still running. No new code issues have appeared.
 All 38,351 Perl checks passed. MATLAB generation and lint passed; MEX build and Octave tests are running.
+MATLAB/Octave and all 39 Excel tests passed; Excel replay matched 6,089 f64 results/errors. Final Windows XLL checks are running.
+Windows XLL cross-build and static checks passed; waiting on the Wine UDF harness to finish the gate.
