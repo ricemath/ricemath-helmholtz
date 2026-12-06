@@ -10,12 +10,7 @@ end
 %!    bytes = zeros(0, 1, 'uint8');
 %!    return
 %!  end
-%!  words = strsplit(text, ',');
-%!  digits = uint8([words{:}]) - uint8('0');
-%!  letters = digits > 9;
-%!  digits(letters) = digits(letters) - 39;
-%!  big = reshape(16 * digits(1:2:end) + digits(2:2:end), 8, []);
-%!  bytes = reshape(flipud(big), [], 1);
+%!  bytes = typecast(hex2num(char(strsplit(text, ','))), 'uint8');
 %!endfunction
 
 %!function words = replay_words(text)
@@ -128,7 +123,11 @@ end
 %!  end
 %!  position = floor(code / 256);
 %!  if position == 0
-%!    code = 257 + 768 * (k == 11 && strcmp(field, 'rho_v0'));
+%!    position = 1;
+%!    if strcmp(field, 'rho_v0')
+%!      position = 4 * (k == 11) + 5 * any(k == [12, 31, 33]) + 6 * (k == 32);
+%!    end
+%!    code = 256 * position + 1;
 %!    return
 %!  end
 %!  if any(k == [2:7, 16:20, 22, 24])
