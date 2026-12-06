@@ -1,37 +1,124 @@
 /* Fixed-interface MEX gateway. Copyright (c) 2026 Kevin J. Rice */
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include <mex.h>
 #include "ricemath_helmholtz.h"
 
-enum fixed_kind { FIXED_ERROR_KIND, FIXED_ERROR_KIND_NAME, FIXED_VERSION };
-struct entry { const char *name; int argc; enum fixed_kind kind; };
-static const struct entry entries[] = {
-#include "ricemath_helmholtz_mex_table.h"
-};
+enum fixed_kind { FIXED_NONE, FIXED_ERROR_KIND, FIXED_ERROR_KIND_NAME, FIXED_VERSION };
+struct entry { const char *name; int argc; enum fixed_kind kind; mxArray *(*call)(const mxArray *[]); };
 
 static void invalid(const char *reason)
 {
     mexErrMsgIdAndTxt("ricemath:helmholtz:invalid_input", "%s", reason);
 }
 
-static mxArray *evaluate(const struct entry *entry, const mxArray *input)
+/* Convert one input to a full real double array; any other input is invalid. */
+static mxArray *real_input(const mxArray *input, const char *what)
 {
-    if (entry->kind == FIXED_VERSION) {
-        return mxCreateString(rm_helmholtz_version());
-    }
     if (!mxIsNumeric(input) || mxIsComplex(input) || mxIsSparse(input)) {
-        invalid("code must be a full real numeric array of int32 values");
+        invalid(what);
         return NULL;
+    }
+    if (mxIsDouble(input)) {
+        return mxDuplicateArray(input);
     }
     mxArray *converted = NULL;
     mxArray *slot = mxDuplicateArray(input);
     const int failed = mexCallMATLAB(1, &converted, 1, &slot, "double");
     mxDestroyArray(slot);
     if (failed != 0 || converted == NULL) {
-        invalid("code could not be converted to double");
+        invalid(what);
         return NULL;
     }
+    return converted;
+}
+
+/* A scalar argument; NaN and infinities reach the C function, which judges them. */
+static double scalar_arg(const mxArray *input)
+{
+    mxArray *converted = real_input(input, "argument must be a full real numeric value");
+    if (mxGetNumberOfElements(input) != 1) {
+        invalid("argument must be a real scalar");
+        return 0.0;
+    }
+    const double value = mxGetPr(converted)[0];
+    mxDestroyArray(converted);
+    return value;
+}
+
+/* A term table: an empty array or a rows-by-cols real matrix with at most MAX_TERMS rows. */
+static const double *table_arg(const mxArray *input, size_t cols, size_t *rows, mxArray **holder)
+{
+    *holder = real_input(input, "term table must be a full real numeric matrix");
+    *rows = 0;
+    if (mxGetNumberOfElements(input) == 0) {
+        return NULL;
+    }
+    if (mxGetNumberOfDimensions(input) != 2 || mxGetN(input) != cols ||
+        mxGetM(input) > RM_HELMHOLTZ_MAX_TERMS) {
+        invalid("term table has the wrong number of columns or more than 64 rows");
+        return NULL;
+    }
+    *rows = mxGetM(input);
+    return mxGetPr(*holder);
+}
+
+static uint32_t u32_field(double value)
+{
+    if (!(value >= 0.0 && value <= 4294967295.0) || trunc(value) != value) {
+        invalid("integer term field out of range");
+        return 0U;
+    }
+    return (uint32_t)value;
+}
+
+/* Turn a nonzero C code into an error whose identifier names the C error kind. */
+static void check_code(int32_t code)
+{
+    if (code != 0) {
+        char identifier[64];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:helmholtz:%s",
+                       rm_helmholtz_error_kind_name(rm_helmholtz_error_kind(code)));
+        mexErrMsgIdAndTxt(identifier, "rm_helmholtz call failed with code %d", (int)code);
+    }
+}
+
+static mxArray *single_scalar(float value)
+{
+    mxArray *result = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(result) = value;
+    return result;
+}
+
+static mxArray *derivs_result(const rm_helmholtz_derivs *value)
+{
+    mxArray *result = mxCreateDoubleMatrix(6, 1, mxREAL);
+    const double all[6] = {value->a, value->a_d, value->a_t, value->a_dd, value->a_dt, value->a_tt};
+    memcpy(mxGetPr(result), all, sizeof(all));
+    return result;
+}
+
+static mxArray *derivs_result_f32(const rm_helmholtz_derivs_f32 *value)
+{
+    mxArray *result = mxCreateNumericMatrix(6, 1, mxSINGLE_CLASS, mxREAL);
+    const float all[6] = {value->a, value->a_d, value->a_t, value->a_dd, value->a_dt, value->a_tt};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+
+#include "ricemath_helmholtz_mex_calls.h"
+
+static const struct entry entries[] = {
+#include "ricemath_helmholtz_mex_table.h"
+};
+
+static mxArray *evaluate(const struct entry *entry, const mxArray *input)
+{
+    if (entry->kind == FIXED_VERSION) {
+        return mxCreateString(rm_helmholtz_version());
+    }
+    mxArray *converted = real_input(input, "code must be a full real numeric array of int32 values");
     const size_t count = mxGetNumberOfElements(input);
     const double *values = mxGetPr(converted);
     for (size_t idx = 0; idx < count; ++idx) {
@@ -63,27 +150,39 @@ static mxArray *evaluate(const struct entry *entry, const mxArray *input)
     return result;
 }
 
-static mxArray *dispatch(const char *name, int nrhs, const mxArray *prhs[])
+static mxArray *function_names(void)
 {
-    mxArray *result = NULL;
-    if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        result = mxCreateCellMatrix(sizeof(entries) / sizeof(entries[0]), 1);
-        for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
-            mxSetCell(result, (mwIndex)idx, mxCreateString(entries[idx].name));
-        }
-    } else {
-        for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
-            if (strcmp(name, entries[idx].name) == 0) {
-                if (nrhs != entries[idx].argc + 1) {
-                    invalid("wrong number of arguments");
-                    return NULL;
-                }
-                result = evaluate(&entries[idx], nrhs > 1 ? prhs[1] : NULL);
-                return result;
-            }
-        }
+    mxArray *result = mxCreateCellMatrix(sizeof(entries) / sizeof(entries[0]), 1);
+    for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
+        mxSetCell(result, (mwIndex)idx, mxCreateString(entries[idx].name));
     }
     return result;
+}
+
+static const struct entry *find_entry(const char *name)
+{
+    for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
+        if (strcmp(name, entries[idx].name) == 0) {
+            return &entries[idx];
+        }
+    }
+    return NULL;
+}
+
+static mxArray *dispatch(const char *name, int nrhs, const mxArray *prhs[])
+{
+    if (strcmp(name, "functions") == 0 && nrhs == 1) {
+        return function_names();
+    }
+    const struct entry *entry = find_entry(name);
+    if (entry == NULL) {
+        return NULL;
+    }
+    if (nrhs != entry->argc + 1) {
+        invalid("wrong number of arguments");
+        return NULL;
+    }
+    return entry->call != NULL ? entry->call(prhs) : evaluate(entry, nrhs > 1 ? prhs[1] : NULL);
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])

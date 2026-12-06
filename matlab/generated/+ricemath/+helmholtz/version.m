@@ -1,9 +1,9 @@
 function result = version()
 % VERSION Library version string.
-%   RESULT = ricemath.helmholtz.version()
 %   Input: none.
 %   Output: character row containing the library version.
-%   Errors: ricemath:helmholtz:invalid_input for invalid arguments.
+%   RESULT = ricemath.helmholtz.version()
+%   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
 % Copyright (c) 2026 Kevin J. Rice
 
     result = ricemath_helmholtz_call('version');

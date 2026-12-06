@@ -19,9 +19,109 @@ OUTPUTS = {
 }
 
 
-def render() -> tuple[dict[Path, str], list[str]]:
+SCALARS = {"double": "double", "float": "float"}
+FIELDS = {"double": "double", "float": "float", "uint32_t": "uint32_t"}
+
+
+def parse_structs(header: str) -> dict[str, list[tuple[str, str]]]:
+    """Return each typedef struct as an ordered list of (type, field) pairs."""
+    structs = {}
+    for body, name in re.findall(r"typedef struct \w+ \{([^}]*)\} (\w+);", header):
+        fields = [tuple(item.split()[:2]) for item in body.split(";") if item.strip()]
+        structs[name] = [(kind, field) for kind, field in fields if "[" not in field]
+    return structs
+
+
+def parse_call(args: str, structs: dict[str, list[tuple[str, str]]]) -> list[tuple] | None:
+    """Return the argument plan of a supported prototype, or None when it is not supported."""
+    plan = []
+    items = [item.strip() for item in args.split(",")]
+    while items:
+        item = items.pop(0)
+        array = re.fullmatch(r"const (\w+) \* (\w+)", item)
+        if array and array[1] in structs and items and items[0] == f"size_t {array[2]}_len":
+            fields = structs[array[1]]
+            if not all(kind in FIELDS for kind, _ in fields):
+                return None
+            items.pop(0)
+            plan.append(("array", array[2], array[1], fields))
+        elif re.fullmatch(r"(double|float) \w+", item):
+            plan.append(("scalar", item.split()[1], item.split()[0]))
+        elif re.fullmatch(r"(double|float) \* out", item) and items == [DETAIL]:
+            plan.append(("out", "out", item.split()[0]))
+        elif re.fullmatch(r"rm_helmholtz_derivs(_f32)? \* out", item) and items == [DETAIL]:
+            plan.append(("derivs", "out", item.split()[0]))
+        elif item == DETAIL and not items and plan and plan[-1][0] in ("out", "derivs"):
+            return plan
+        else:
+            return None
+    return None
+
+
+DETAIL = "rm_helmholtz_error_detail * detail"
+
+
+def thunk(name: str, plan: list[tuple]) -> str:
+    """Render the C function that marshals the MATLAB inputs of one supported function."""
+    decl, body, call = [], [], []
+    for pos, step in enumerate(plan, start=1):
+        if step[0] == "array":
+            _, _, struct, fields = step
+            decl += [
+                f"    mxArray *h{pos} = NULL;",
+                f"    size_t n{pos} = 0;",
+            ]
+            args = f"prhs[{pos}], {len(fields)}, &n{pos}, &h{pos}"
+            body.append(f"    const double *v{pos} = table_arg({args});")
+            body.append(f"    {struct} *t{pos} = mxCalloc(n{pos} + 1U, sizeof(*t{pos}));")
+            body.append(f"    for (size_t i = 0; i < n{pos}; ++i) {{")
+            for col, (kind, field) in enumerate(fields):
+                value = f"v{pos}[i + {col} * n{pos}]"
+                value = f"u32_field({value})" if kind == "uint32_t" else f"({kind}){value}"
+                body.append(f"        t{pos}[i].{field} = {value};")
+            body.append("    }")
+            call += [f"t{pos}", f"n{pos}"]
+        elif step[0] == "scalar":
+            cast = "(float)" if step[2] == "float" else ""
+            body.append(f"    const {step[2]} s{pos} = {cast}scalar_arg(prhs[{pos}]);")
+            call.append(f"s{pos}")
+        else:
+            decl.append(f"    {step[2]} out{' = 0' if step[0] == 'out' else ''};")
+            call.append("&out")
+    release = []
+    for n, step in enumerate(plan, 1):
+        if step[0] == "array":
+            release += [f"    mxFree(t{n});", f"    mxDestroyArray(h{n});"]
+    last = plan[-1]
+    result = {
+        "double": "mxCreateDoubleScalar(out)",
+        "float": "single_scalar(out)",
+        "rm_helmholtz_derivs": "derivs_result(&out)",
+        "rm_helmholtz_derivs_f32": "derivs_result_f32(&out)",
+    }[last[2]]
+    lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
+    lines += [f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));", *release]
+    return "\n".join([*lines, f"    return {result};", "}", ""])
+
+
+def describe(plan: list[tuple]) -> str:
+    """Describe the inputs and output of a supported function for the wrapper help."""
+    inputs = []
+    for step in plan[:-1]:
+        if step[0] == "array":
+            cols = ", ".join(field for _, field in step[3])
+            inputs.append(f"{step[1]} (N-by-{len(step[3])} real matrix, N <= 64, columns {cols})")
+        else:
+            inputs.append(f"{step[1]} (real scalar)")
+    single = plan[-1][2].endswith(("float", "_f32"))
+    shape = "6-by-1 column" if plan[-1][0] == "derivs" else "scalar"
+    return f"{'; '.join(inputs)}. Output: {'single' if single else 'double'} {shape}"
+
+
+def render() -> tuple[dict[Path, str], list[str], list[str]]:
     """Parse prototypes and produce deterministic generated contents."""
     header = (ROOT / "capi/include/ricemath_helmholtz.h").read_text()
+    structs = parse_structs(header)
     prototypes = re.findall(
         r"^(int32_t|const char \*)\s+rm_helmholtz_(\w+)\(([^;]*)\);$", header, re.MULTILINE
     )
@@ -32,23 +132,35 @@ def render() -> tuple[dict[Path, str], list[str]]:
             raise ValueError(msg)
     files = {DEST / "miss_hit.cfg": "enable: false\n"}
     table = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */"]
-    for name, (_, args) in FIXED.items():
-        arg = "" if args == "void" else "code"
-        table.append(f'{{"{name}", {int(bool(arg))}, FIXED_{name.upper()}}},')
-        help_text = "Library version string." if not arg else "C status code (dimensionless int32)."
+    calls = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */"]
+    plans = {n: parse_call(a, structs) for n, (r, a) in declarations.items() if n not in FIXED}
+    supported = {name: plan for name, plan in sorted(plans.items()) if plan}
+    wrappers = {}
+    for name in FIXED:
+        arg = "" if FIXED[name][1] == "void" else "code"
+        text = "Library version string." if not arg else "C status code (dimensionless int32)."
+        given = text if arg else "none."
+        wrappers[name] = (arg, f"{text}\n%   Input: {given}\n%   Output: {OUTPUTS[name]}")
+        table.append(f'{{"{name}", {int(bool(arg))}, FIXED_{name.upper()}, NULL}},')
+    for name, plan in supported.items():
+        args = [step[1] for step in plan[:-1]]
+        text = f"C function rm_helmholtz_{name}.\n%   Input: {describe(plan)}."
+        wrappers[name] = (", ".join(args), text)
+        table.append(f'{{"{name}", {len(args)}, FIXED_NONE, call_{name}}},')
+        calls.append(thunk(name, plan))
+    for name, (arg, text) in wrappers.items():
         files[DEST / f"+ricemath/+helmholtz/{name}.m"] = (
             f"function result = {name}({arg})\n"
-            f"% {name.upper()} {help_text}\n"
+            f"% {name.upper()} {text}\n"
             f"%   RESULT = ricemath.helmholtz.{name}({arg})\n"
-            f"%   Input: {help_text if arg else 'none.'}\n"
-            f"%   Output: {OUTPUTS[name]}\n"
-            "%   Errors: ricemath:helmholtz:invalid_input for invalid arguments.\n"
+            "%   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.\n"
             "% Copyright (c) 2026 Kevin J. Rice\n\n"
-            f"    result = ricemath_helmholtz_call('{name}'{', code' if arg else ''});\nend\n"
+            f"    result = ricemath_helmholtz_call('{name}'{', ' + arg if arg else ''});\nend\n"
         )
     files[DEST / "ricemath_helmholtz_mex_table.h"] = "\n".join(table) + "\n"
-    skipped = sorted(name for name in declarations if name not in FIXED)
-    return files, skipped
+    files[DEST / "ricemath_helmholtz_mex_calls.h"] = "\n".join(calls)
+    skipped = sorted(name for name in declarations if name not in FIXED and name not in supported)
+    return files, [*FIXED, *supported], skipped
 
 
 def main() -> int:
@@ -58,9 +170,10 @@ def main() -> int:
     for flag in ("check", "list", "list-skipped"):
         modes.add_argument(f"--{flag}", action="store_true")
     args = parser.parse_args()
-    files, skipped = render()
+    files, listed, skipped = render()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else FIXED))
+        names = skipped if args.list_skipped else listed
+        print("\n".join(names), end="\n" if names else "")
         return 0
     stale = set(DEST.rglob("*")) - files.keys() if DEST.exists() else set()
     different = False
