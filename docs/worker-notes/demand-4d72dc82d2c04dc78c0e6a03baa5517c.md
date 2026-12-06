@@ -20,3 +20,4 @@ Rerun confirmed byte-identical report output and passed no_std tests; binding va
 C header generation, both C library targets, and the 235-check smoke test passed again. Waiting on the native/WebAssembly fixture comparison.
 Second WebAssembly replay matched all 12,056 rows; Go build, vet, and formatting passed. Go analyzers are now running with writable caches.
 Writable-cache rerun passed Go analyzers with zero issues; race-detector tests and remaining language bindings are next.
+Go race tests, benchmark smoke runs, and cross builds passed; Python wrapper checks and the remaining bindings continue.
