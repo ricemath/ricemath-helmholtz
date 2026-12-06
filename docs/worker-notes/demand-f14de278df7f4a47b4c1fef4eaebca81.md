@@ -23,3 +23,4 @@ Error-only diagnostics narrowed discrepancies to 42 cases: rho_v0 alias position
 - 2026-12-06T23:40:12Z launcher: no commit for 60 s; 819 s elapsed. Files changed so far: docs/worker-notes/demand-f14de278df7f4a47b4c1fef4eaebca81.md, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
 Added rho_v0 alias and ancillary term-validation position handling to the C-status comparison. Go race tests and one-shot benchmarks passed; gate is cross-building Go while successful-result diagnostics run.
 Successful mismatches are flash_trho layout: C includes zero-filled storage for both enum arms, while wasm streams only the active arm. Replay now checks unused C fields are zero and compares the active arm bit-for-bit.
+Expanded error tests to validate both public output forms for each of the three fixture error kinds during replay. MATLAB style, lint, and metric checks pass. Gate is finishing Python binding tests; awaiting corrected replay results.
