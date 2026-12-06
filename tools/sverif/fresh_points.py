@@ -12,33 +12,24 @@ Run from the repository root: python3 -I tools/sverif/fresh_points.py --date YYY
 from __future__ import annotations
 
 import argparse
-import importlib.util
+import importlib
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 ORACLE = ROOT / "tools" / "oracle"
 
 
-def load(name: str) -> ModuleType:
-    """Import a module of tools/oracle (python -I does not put the folder on the path)."""
-    spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
-    if spec is None or spec.loader is None:
-        raise ImportError(name)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+sys.path.insert(0, str(ORACLE))  # python -I does not put the oracle folder on the path
 
+importlib.import_module("mirror")
+F = importlib.import_module("formulas")
 
-load("mirror")
-F = load("formulas")
 mp = F.mp
 
 DELTAS = ["0.0000013", "0.00137", "0.0731", "0.731", "1.37", "2.49"]
