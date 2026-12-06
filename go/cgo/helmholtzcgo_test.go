@@ -72,6 +72,24 @@ func fixtureCode(object map[string]any, name string) float64 {
 	return code
 }
 
+// Given valid or malformed fixture codes, when decoded, then only float64 codes succeed.
+func TestFixtureCode(t *testing.T) {
+	object := map[string]any{"valid": float64(0), "wrong": "0"}
+	if code := fixtureCode(object, "valid"); code != 0 {
+		t.Fatalf("code = %g, want 0", code)
+	}
+	for _, name := range []string{"wrong", "missing"} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Fatal("malformed fixture code did not panic")
+				}
+			}()
+			fixtureCode(object, name)
+		})
+	}
+}
+
 func fixtureObject(kind string, code float64) any {
 	object := map[string]any{}
 	if kind == "Ideal" {
