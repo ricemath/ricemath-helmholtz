@@ -30,3 +30,4 @@ Python binding tests have progressed beyond 88 percent without a failure. Contin
 All 244 existing Python binding tests passed in 53.65 seconds. Perl syntax, documentation, critic, and formatting checks passed; Perl tests are running.
 Perl passed all 38351 checks. MATLAB generated-file, style, lint, and metric checks passed; the gate is checking the MEX gateway next.
 MATLAB validation completed successfully. The gate reached Excel tests, with function bit comparisons passing; awaiting the final XLL and gate result.
+Excel passed all 39 tests and 6089 replay lines with equal bits or mapped errors. Windows C library and XLL cross builds passed; XLL lint and final harness checks are running.
