@@ -1,4 +1,4 @@
-/* Given a console Excel host, verify registration and the four ancillary exports. */
+/* Given a console Excel host, verify registration and all numerical exports. */
 #include "xll_abi.h"
 #include "ricemath_helmholtz.h"
 #include <stdio.h>
@@ -15,7 +15,13 @@
 static unsigned failures;
 static unsigned registrations;
 static unsigned frees;
-static unsigned seen[4];
+enum {
+#define UDF(name, id, shape, help) INDEX_##name,
+#include "udf_list.h"
+#undef UDF
+    UDF_COUNT
+};
+static unsigned seen[UDF_COUNT];
 static int fail_register;
 static int same_text(const XLOPER12 *value, const char *text) {
     size_t len = strlen(text);
@@ -24,6 +30,38 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
+#define ANC_EXPECT "QQBBB$"
+#define SURF_EXPECT "QQBB$"
+#define AT_EXPECT "QQBBBB$"
+#define PW_EXPECT "QQBB$"
+#define GA_EXPECT "QQBB$"
+#define NA_EXPECT "QQBB$"
+#define DE_EXPECT "QQBB$"
+#define ID_EXPECT "QQBB$"
+#define RE_EXPECT "QQBB$"
+#define SC_EXPECT "QQQB$"
+#define F2_STATE_VALUES_EXPECT "QQBB$"
+#define F2_STATE_DERIVED_VALUES_EXPECT "QQBB$"
+#define DENS_EXPECT "QQBBB$"
+#define F1_SPINODAL_EXPECT "QQB$"
+#define F3_SATURATION_VALUES_EXPECT "QQBBB$"
+#define F4_SATURATION_P_VALUES_EXPECT "QQBBBB$"
+#define F3_VAPORIZATION_VALUES_EXPECT "QQBBB$"
+#define F3_SATURATION_SLOPES_VALUES_EXPECT "QQBBB$"
+#define F2_FLASH_VALUES_EXPECT "QQBB$"
+#define F4_PX_FLASH_EXPECT "QQBBBB$"
+#define F4_QUALITY_FLASH_EXPECT "QQBBBB$"
+#define F5_QUALITY_FLASH_EXPECT "QQBBBBB$"
+#define F4_DENSITY_FLASH_EXPECT "QQBBBB$"
+#define F1_SCALAR_EXPECT "QQB$"
+#define F2_SCALAR_EXPECT "QQBB$"
+#define AUTO_EXPECT "QQQQQBB$"
+typedef struct { const char *procedure; const char *types; const char *name; const char *help; } ExpectedRegistration;
+static const ExpectedRegistration expected_registry[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, shape##_EXPECT, "HELMHOLTZ." #id, help},
+#include "udf_list.h"
+#undef UDF
+};
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     static XCHAR module[] = {7, 'h', 'o', 's', 't', '.', 'e', 'x'};
@@ -33,20 +71,10 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
     if (fn != xlfRegister || count != 10) { ++failures; return 1; }
     ++registrations;
     check(same_text(args[6], "ricemath helmholtz"));
-#define UDF(name, id, shape, help) \
-    if (same_text(args[3], "HELMHOLTZ." #id)) { \
-        ++seen[shape##_INDEX_##name]; \
-        check(same_text(args[1], "xll_" #name)); \
-        check(same_text(args[2], shape##_EXPECT)); check(same_text(args[9], help)); \
+    for (size_t i = 0; i < UDF_COUNT; ++i) {
+        const ExpectedRegistration *r = &expected_registry[i]; if (!same_text(args[3], r->name)) { continue; }
+        ++seen[i]; check(same_text(args[1], r->procedure)); check(same_text(args[2], r->types)); check(same_text(args[9], r->help));
     }
-#define ANC_EXPECT "QQBBB$"
-#define SURF_EXPECT "QQBB$"
-#define ANC_INDEX_ancillary_pressure 0
-#define ANC_INDEX_ancillary_liquid_density 1
-#define ANC_INDEX_ancillary_vapor_density 2
-#define SURF_INDEX_surface_tension 3
-#include "udf_list.h"
-#undef UDF
     result->xltype = fail_register ? xltypeErr : xltypeNum;
     result->val.num = 1;
     return xlretSuccess;
@@ -89,11 +117,25 @@ double expected = 0;
     check(rm_helmholtz_##name(&term, 1, 400, 300, &expected, NULL) == 0); \
     numeric(udf(&terms, 400, 300), expected); error(udf(&terms, 0, 300), xlerrNum); \
 }
-#define UDF(name, id, shape, help) TEST_##shape(name)
-#include "udf_list.h"
-#undef UDF
+TEST_ANC(ancillary_pressure)
+TEST_ANC(ancillary_liquid_density)
+TEST_ANC(ancillary_vapor_density)
+TEST_SURF(surface_tension)
+/* Given a header export without a registration row, fail and name it. */
+static unsigned check_exports(void) {
+    FILE *file = fopen("capi/include/ricemath_helmholtz.h", "r"); if (file == NULL) { return 1; }
+    char line[2048]; unsigned missing = 0; unsigned exports = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        char name[128]; if (sscanf(line, "int32_t rm_helmholtz_%127[a-z0-9_]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        ++exports; int found = 0;
+        for (size_t i = 0; i < UDF_COUNT; ++i) { if (strcmp(name, expected_registry[i].procedure + 4) == 0) { found = 1; } }
+        if (!found) { fprintf(stderr, "Missing UDF row: rm_helmholtz_%s\n", name); ++missing; }
+    }
+    (void)fclose(file); return missing + (exports != 37 ? 1U : 0U);
+}
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE dll = LoadLibraryW(path);
@@ -102,15 +144,15 @@ int main(int argc, char **argv) {
     Lifecycle close; LOAD_PROC(close, dll, "xlAutoClose");
     Manager manager; LOAD_PROC(manager, dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || manager == NULL) { return 2; }
-    check(open() == 1); check(registrations == 4);
-    for (size_t i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    check(open() == 1); check(registrations == 37);
+    for (size_t i = 0; i < UDF_COUNT; ++i) { check(seen[i] == 1); check(GetProcAddress(dll, expected_registry[i].procedure) != NULL); }
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(same_text(manager(&action), "ricemath helmholtz"));
     action.val.num = 0; error(manager(&action), xlerrValue);
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
-#define UDF(name, id, shape, help) test_##name(dll);
-#include "udf_list.h"
-#undef UDF
+    test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll);
+    failures += check_exports();
+    failures += replay(dll, argv[2]);
     check(frees > 1); check(close() == 1);
     fail_register = 1; check(open() == 0);
     check(FreeLibrary(dll) != 0);
