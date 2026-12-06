@@ -1,6 +1,6 @@
 function result = flash_trho(fluid, t, rho, rho_l0, vapor_start)
 % FLASH_TRHO C function rm_helmholtz_flash_trho.
-%   Input: fluid (struct, see docs/c-api.md); t (scalar, see docs/c-api.md); rho (scalar, see docs/c-api.md); rho_l0 (scalar, see docs/c-api.md); vapor_start (scalar, see docs/c-api.md). Output: double column in C header field order.
+%   Input: fluid (struct, see docs/c-api.md); t (scalar, see docs/c-api.md); rho (scalar, see docs/c-api.md); rho_l0 (scalar, see docs/c-api.md); vapor_start (scalar, see docs/c-api.md). Output: double column.
 %   RESULT = ricemath.helmholtz.flash_trho(fluid, t, rho, rho_l0, vapor_start)
 %   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
 % Copyright (c) 2026 Kevin J. Rice
