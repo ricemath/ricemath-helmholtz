@@ -21,3 +21,4 @@ Gate passed 12056 equal-bit WebAssembly rows, Go build/vet, and Go formatting. I
 Gate rerun is in progress with temporary writable lint caches. The prior run confirmed native/wasm equal-bit replay and Go formatting before its cache-permission stop.
 Gate rerun passed lint stages and is repeating Rust validation successfully; temporary cache environment is the only execution adjustment.
 Rerun workspace tests and validation report passed again; no_std tests continue before revisiting Go with writable caches.
+No_std tests and documentation checks passed in rerun. Gate continues through cross-target builds toward Go lint/race tests.
