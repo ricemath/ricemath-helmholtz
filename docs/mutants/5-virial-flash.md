@@ -70,3 +70,6 @@ the exact critical density 1, so this is a spurious split on the vapor branch.
 The returned-gap filter at `flash.rs:183` admits it; `saturation_p` can accept
 rounded zero Newton steps for nearly coincident starts. The failing exploratory
 case is recorded here rather than committing a failing test or changing production.
+
+The full gate did not finish within the session budget. Its last observed stage
+was Python binding tests, after Go cross builds passed; GATE GREEN was not observed.
