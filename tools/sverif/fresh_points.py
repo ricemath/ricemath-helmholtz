@@ -121,6 +121,7 @@ def main() -> int:
     )
     cols = "# function\ta1\ta2\ta3\ta4\toracle\tscale\tupstream"
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join([head, cols, *rows]) + "\n")
     print(f"{len(rows)} rows")
     return 0
