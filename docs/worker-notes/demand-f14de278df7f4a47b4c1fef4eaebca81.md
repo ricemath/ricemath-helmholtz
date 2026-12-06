@@ -29,3 +29,4 @@ Gate passed Python (244 tests) and Perl (38,351 checks), then exposed two retain
 All MATLAB static checks pass after helper formatting fixes. Restarted the full gate with writable caches and GOMAXPROCS=2 to keep Go builds CPU-limited. Full focused Octave suite is exercising corrected active-arm results and both error forms.
 No further static-check failures. Waiting for focused replay totals and the CPU-limited gate; retain complete bit comparisons and full per-function/per-precision coverage.
 Focused full replay is down to 28 differences, all shown as flash_trho rho_v0 aliases; every successful result now matches. Generalized alias positions for all fluid solvers and replaced manual hex parsing with bit-preserving hex2num to reduce per-row overhead.
+All successful fixture outputs match after the enum-layout fix; static MATLAB checks remain green. Running the final status-alias correction with hex2num decoding while the gate progresses through its cached checks.
