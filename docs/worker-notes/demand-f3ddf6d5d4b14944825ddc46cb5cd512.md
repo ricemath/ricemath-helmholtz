@@ -35,3 +35,4 @@ All 244 Python binding tests passed. Perl syntax and pod checks passed; Perl lin
 Perl lint and formatting checks passed; Perl test suite is running. All implementation and fixture files remain unchanged.
 All 38351 Perl tests passed. MATLAB generated-file, style, lint, metrics and C gateway checks passed; Octave tests are running.
 MATLAB/Octave build and tests passed. Gate now checks Excel metadata/TypeScript before the XLL stages.
+All 39 Excel tests passed, including 6089 replay lines with equal bits or mapped errors; Excel static checks also passed. Add-in build and XLL checks remain.
