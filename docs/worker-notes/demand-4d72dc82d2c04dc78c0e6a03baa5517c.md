@@ -11,3 +11,4 @@ Consolidated checked coefficient-group decoding; workspace Clippy passes. Furthe
 Focused Rust tests passed. The first gate caught an inline-format lint introduced during trimming; corrected it and retained all replay bounds and arithmetic order.
 Workspace Clippy and lint-standard checks pass. Replaced repetitive term constructors with a local declaration macro that retains coefficient column order and checked integer conversions.
 Retained the original deterministic report test alongside byte equality. The example now has 399 added lines against the dependency; full gate has passed lints, workspace tests, and report verification.
+Gate passed both standard and no_std Rust suites and documentation; C and language-wrapper validation is next. Public API and fixture files are untouched.
