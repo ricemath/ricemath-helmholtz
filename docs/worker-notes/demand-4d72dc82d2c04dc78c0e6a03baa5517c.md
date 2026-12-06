@@ -27,3 +27,4 @@ Perl distribution and API tests passed so far; its fixture replay is still runni
 All 38,351 Perl checks passed. MATLAB generation and lint passed; MEX build and Octave tests are running.
 MATLAB/Octave and all 39 Excel tests passed; Excel replay matched 6,089 f64 results/errors. Final Windows XLL checks are running.
 Windows XLL cross-build and static checks passed; waiting on the Wine UDF harness to finish the gate.
+Gate reached its last Wine harness, which could not create its runtime socket under read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR as well as caches under writable target/.
