@@ -18,3 +18,4 @@ Full gate rerun uses writable cache directories; no source edits since final foc
 Gate rerun passed lint and workspace tests with final source. Waiting through the no_std replay suite and binding checks with writable caches.
 Rerun confirmed byte-identical report output and passed no_std tests; binding validation continues.
 C header generation, both C library targets, and the 235-check smoke test passed again. Waiting on the native/WebAssembly fixture comparison.
+Second WebAssembly replay matched all 12,056 rows; Go build, vet, and formatting passed. Go analyzers are now running with writable caches.
