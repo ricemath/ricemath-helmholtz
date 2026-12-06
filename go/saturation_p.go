@@ -52,7 +52,7 @@ func newtonStep[T Float](a, b *satParts[T], p T) [3]T {
 	return [3]T{col(0, rhs), col(1, rhs), col(2, rhs)}
 }
 
-func haltStep[T Float](x, s [3]T, tc T) ([3]T, T, error) {
+func haltStep[T Float](x, s [3]T, tc T) (nextPoint [3]T, relativeStep T, err error) {
 	lam := T(1)
 	for range 30 {
 		next := [3]T{x[0] + T(lam*s[0]), x[1] + T(lam*s[1]), x[2] + T(lam*s[2])}

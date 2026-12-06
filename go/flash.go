@@ -170,7 +170,7 @@ func FlashTrho[T Float](fluid *Fluid[T], t, rho, rhoL0, vaporStart T) (DensityFl
 }
 
 // evaluateNext records the first error and skips later calls in the same calculation.
-func evaluateNext[V any](err *error, fn func() (V, error)) (v V) {
+func evaluateNext[V any, E *error](err E, fn func() (V, error)) (v V) {
 	if *err == nil {
 		v, *err = fn()
 	}

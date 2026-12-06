@@ -64,6 +64,32 @@ func fixtureValue(typ reflect.Type, code float64) reflect.Value {
 	return v.Elem()
 }
 
+func fixtureCode(object map[string]any, name string) float64 {
+	code, ok := object[name].(float64)
+	if !ok {
+		panic("fixture code is not a float64: " + name)
+	}
+	return code
+}
+
+// Given valid or malformed fixture codes, when decoded, then only float64 codes succeed.
+func TestFixtureCode(t *testing.T) {
+	object := map[string]any{"valid": float64(0), "wrong": "0"}
+	if code := fixtureCode(object, "valid"); code != 0 {
+		t.Fatalf("code = %g, want 0", code)
+	}
+	for _, name := range []string{"wrong", "missing"} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Fatal("malformed fixture code did not panic")
+				}
+			}()
+			fixtureCode(object, name)
+		})
+	}
+}
+
 func fixtureObject(kind string, code float64) any {
 	object := map[string]any{}
 	if kind == "Ideal" {
@@ -76,11 +102,11 @@ func fixtureObject(kind string, code float64) any {
 				object[strings.ReplaceAll(r[2], "_", "")] = number(r[3])
 			}
 		}
-		residual := map[string]any{"Power": fixtureObject("PowerTerm", object["power"].(float64)), "Gauss": fixtureObject("GaussTerm", object["gauss"].(float64)), "Nonanalytic": fixtureObject("NonAnalyticTerm", object["nonanalytic"].(float64))}
+		residual := map[string]any{"Power": fixtureObject("PowerTerm", fixtureCode(object, "power")), "Gauss": fixtureObject("GaussTerm", fixtureCode(object, "gauss")), "Nonanalytic": fixtureObject("NonAnalyticTerm", fixtureCode(object, "nonanalytic"))}
 		if kind == "Residual" {
 			return residual
 		}
-		object["ideal"], object["residual"] = fixtureObject("Ideal", object["ideal"].(float64)), residual
+		object["ideal"], object["residual"] = fixtureObject("Ideal", fixtureCode(object, "ideal")), residual
 		return object
 	}
 	schema := map[string][]string{"IdealPower": {"ideal", "power", "N", "T"}, "PlanckEinstein": {"ideal", "planck", "V", "Theta"}, "PowerTerm": {"power", "terms", "N", "D", "T", "L", "Gamma"}, "GaussTerm": {"gauss", "terms", "N", "D", "T", "Eta", "Beta", "Gamma", "Epsilon"}, "NonAnalyticTerm": {"nonanalytic", "terms", "N", "A", "B", "Beta", "BigA", "BigB", "BigC", "BigD"}, "AncillaryTerm": {"ancillary", "terms", "N", "T"}}[kind]
@@ -97,7 +123,7 @@ func fixtureObject(kind string, code float64) any {
 	return terms
 }
 
-func arguments(fn any, a []float64) (reflect.Value, []reflect.Value) {
+func arguments(fn any, a []float64) (function reflect.Value, values []reflect.Value) {
 	f := reflect.ValueOf(fn)
 	args := []reflect.Value{fixtureValue(f.Type().In(0), a[0])}
 	for i := 1; i < f.Type().NumIn(); i++ {
@@ -106,10 +132,44 @@ func arguments(fn any, a []float64) (reflect.Value, []reflect.Value) {
 	return f, args
 }
 
+// Given fixture return values, when decoded, then nil and errors survive and malformed values panic.
+func TestFixtureError(t *testing.T) {
+	want := errors.New("fixture error")
+	if got := fixtureError(nil); got != nil {
+		t.Fatalf("nil error = %v", got)
+	}
+	if got := fixtureError(want); !errors.Is(got, want) {
+		t.Fatalf("error = %v, want original %v", got, want)
+	}
+	for _, value := range []any{"error", 0, false} {
+		t.Run(fmt.Sprintf("%T", value), func(t *testing.T) {
+			defer func() {
+				if got := recover(); got != "fixture function result is not an error" {
+					t.Fatalf("panic = %v", got)
+				}
+			}()
+			if got := fixtureError(value); got != nil {
+				t.Fatalf("malformed error = %v", got)
+			}
+		})
+	}
+}
+
+func fixtureError(value any) error {
+	if value == nil {
+		return nil
+	}
+	err, ok := value.(error)
+	if !ok {
+		panic("fixture function result is not an error")
+	}
+	return err
+}
+
 func invoke(fn any, a []float64) (float64, error) {
 	f, args := arguments(fn, a)
 	result := f.Call(args)
-	err, _ := result[1].Interface().(error)
+	err := fixtureError(result[1].Interface())
 	v := result[0]
 	if v.Kind() == reflect.Struct {
 		idx := int(a[f.Type().NumIn()])
