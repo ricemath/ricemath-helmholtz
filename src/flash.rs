@@ -686,7 +686,7 @@ mod mutants_1_tests {
     fn repulsive_grid<T: crate::Float>(degrees: [u32; 2]) {
         let cv = T::from_f64;
         for d in degrees {
-            for n in [0.125, 0.5, 2.0, 16.0] {
+            for n in [1e-10, 0.125, 0.5, 2.0, 16.0, 1e10] {
                 let power = [PowerTerm {
                     n: cv(n),
                     d,
@@ -737,6 +737,18 @@ mod mutants_1_tests {
     #[test]
     fn repulsive_powers_f64() {
         repulsive_grid::<f64>([2, 4]);
+    }
+
+    /// Given steep repulsive pressure in f32, when searched, then no phases coexist.
+    #[test]
+    fn steep_repulsive_powers_f32() {
+        repulsive_grid::<f32>([8, 16]);
+    }
+
+    /// Given steep repulsive pressure in f64, when searched, then no phases coexist.
+    #[test]
+    fn steep_repulsive_powers_f64() {
+        repulsive_grid::<f64>([8, 16]);
     }
 
     fn check_coexistence_brackets(rho_max: f64) {
