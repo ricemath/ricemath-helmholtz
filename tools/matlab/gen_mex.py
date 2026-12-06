@@ -94,20 +94,12 @@ def thunk(name: str, plan: list[tuple]) -> str:
             call.append(f"&s{pos}")
         elif step[0] == "scalar":
             cast = f"({step[2]})" if step[2] == "float" else ""
-            value = (
-                f"i32_arg(prhs[{pos}])"
-                if step[2] == "int32_t"
-                else f"{cast}scalar_arg(prhs[{pos}])"
-            )
+            value = f"{'i32_arg' if step[2] == 'int32_t' else cast + 'scalar_arg'}(prhs[{pos}])"
             body.append(f"    const {step[2]} s{pos} = {value};")
             call.append(f"s{pos}")
         else:
             decl.append(f"    {step[2]} out{' = 0' if step[0] == 'out' else ''};")
             call.append("&out")
-    release = []
-    for n, step in enumerate(plan, 1):
-        if step[0] == "array":
-            release += [f"    mxFree(v_{n});", f"    mxDestroyArray(h_{n});"]
     last = plan[-1]
     result = (
         "mxCreateDoubleScalar(out)"
@@ -117,10 +109,7 @@ def thunk(name: str, plan: list[tuple]) -> str:
         else f"result_{last[2]}(&out)"
     )
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
-    lines += [
-        f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));",
-        *release,
-    ]
+    lines.append(f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));")
     return "\n".join([*lines, f"    return {result};", "}", ""])
 
 
@@ -156,7 +145,6 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
                     f"    out.{field} = v_{field};",
                     f"    out.{length} = n_{field};",
                 ]
-                body.append(f"    mxDestroyArray(h_{field});")
             elif field_type in structs:
                 reader(field_type)
                 body.append(f"    out.{field} = read_{field_type}({value});")
