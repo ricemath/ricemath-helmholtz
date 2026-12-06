@@ -151,8 +151,7 @@ fn line<T: Float>((name, f): Entry<T>, kind: &str) -> Result<String, Error> {
         worst,
     } = report;
     Ok(format!(
-        "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{:.3e},\"k\":{k:.3e}}}",
-        worst
+        "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst:.3e},\"k\":{k:.3e}}}",
     ))
 }
 
@@ -359,11 +358,8 @@ mod common {
         let constants = terms("ideal", code, "const", |values: [f64; 3]| Ok(values.map(t)))?;
         Ok(IdealData {
             consts: constants.into_iter().next().ok_or_else(invalid)?,
-            power: terms("ideal", code, "power", |[n, exponent]| {
-                Ok(IdealPower {
-                    n: t(n),
-                    t: t(exponent),
-                })
+            power: terms("ideal", code, "power", |[n, e]| {
+                Ok(IdealPower { n: t(n), t: t(e) })
             })?,
             planck: terms("ideal", code, "planck", |[v, theta]| {
                 Ok(PlanckEinstein {
@@ -375,11 +371,11 @@ mod common {
     }
 
     pub(crate) fn power_set<T: Float>(code: f64) -> Result<Vec<PowerTerm<T>>, Error> {
-        terms("power", code, "terms", |[n, d, exponent, l, gamma]| {
+        terms("power", code, "terms", |[n, d, e, l, gamma]| {
             Ok(PowerTerm {
                 n: t(n),
                 d: u(d)?,
-                t: t(exponent),
+                t: t(e),
                 l: u(l)?,
                 gamma: t(gamma),
             })
@@ -394,11 +390,11 @@ mod common {
             "gauss",
             code,
             "terms",
-            |[n, d, exponent, eta, beta, gamma, epsilon]| {
+            |[n, d, e, eta, beta, gamma, epsilon]| {
                 Ok(GaussTerm {
                     n: t(n),
                     d: u(d)?,
-                    t: t(exponent),
+                    t: t(e),
                     eta: t(eta),
                     beta: t(beta),
                     gamma: t(gamma),
@@ -432,11 +428,8 @@ mod common {
     }
 
     pub(crate) fn ancillary_set<T: Float>(code: f64) -> Result<Vec<AncillaryTerm<T>>, Error> {
-        terms("ancillary", code, "terms", |[n, exponent]| {
-            Ok(AncillaryTerm {
-                n: t(n),
-                t: t(exponent),
-            })
+        terms("ancillary", code, "terms", |[n, e]| {
+            Ok(AncillaryTerm { n: t(n), t: t(e) })
         })
     }
 
@@ -542,7 +535,6 @@ mod common {
         let file = file_of::<T>();
         let eps = T::EPSILON.to_f64();
         let mut report = Report::default();
-        let mut failures = Vec::new();
         let mut last: HashMap<String, (f64, f64)> = HashMap::new();
         for r in rows::<T>()?.iter().filter(|r| r.function == function) {
             report.rows += 1;
@@ -551,53 +543,35 @@ mod common {
             let got = f(&a).map(Float::to_f64);
             if let Some(want) = &r.error {
                 report.error_rows += 1;
-                if !error_matches(want, got) {
-                    failures.push(format!("{at}: expected {want}, got {got:?}"));
-                }
+                assert!(
+                    error_matches(want, got),
+                    "{at}: expected {want}, got {got:?}"
+                );
                 continue;
             }
-            let y = match got {
-                Ok(y) => y,
-                Err(err) => {
-                    failures.push(format!("{at}: expected {:e}, got the error {err:?}", r.o));
-                    continue;
-                }
-            };
+            let y = got?;
             let unit = eps * r.scale;
             let bound = r.k * unit;
             if unit > 0.0 {
                 report.worst = report.worst.max((y - r.o).abs() / unit);
             }
-            if !within((y - r.o).abs(), bound) {
-                failures.push(format!(
-                    "{at}: route O: got {y:e}, oracle {:e}, error {:e}, bound {bound:e}",
-                    r.o,
-                    (y - r.o).abs()
-                ));
-            }
+            assert!(within((y - r.o).abs(), bound), "{at}: route O: got {y:e}");
             if let Some(x) = r.x {
                 report.x_rows += 1;
-                if !within((y - x).abs(), bound + (x - r.o).abs()) {
-                    failures.push(format!("{at}: route X: got {y:e}, numpy {x:e}"));
-                }
+                assert!(
+                    within((y - x).abs(), bound + (x - r.o).abs()),
+                    "{at}: route X"
+                );
             }
             if r.mono != "-" {
                 if let Some(&(py, pb)) = last.get(&r.group) {
                     let step = if r.mono == "up" { y - py } else { py - y };
-                    if !within(-step, 2.0 * bound.max(pb)) {
-                        failures.push(format!("{at}: route P: not {}: {py:e} then {y:e}", r.mono));
-                    }
+                    assert!(within(-step, 2.0 * bound.max(pb)), "{at}: route P");
                 }
                 last.insert(r.group.clone(), (y, bound));
             }
         }
         assert!(report.rows > 0, "{file}: no rows of {function}");
-        assert!(
-            failures.is_empty(),
-            "{file} {function}: {} failed rows:\n{}",
-            failures.len(),
-            failures.join("\n")
-        );
         Ok(report)
     }
 }
