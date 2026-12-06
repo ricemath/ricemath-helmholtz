@@ -18,3 +18,4 @@ Verbose replay found positionless core coefficient errors; these map to the firs
 Replay source passes MISS_HIT style, lint, and metrics with no exceptions. Restarted gate again passes Rust tests and report validation with writable caches; checking full replay completion next.
 Full optimized replay found 327 remaining differences; added per-difference status, field, and bit diagnostics and an untracked target-only error-row diagnostic test. Remaining initial mismatches involve saturation details and appended-function error positions.
 - 2026-12-06T23:37:41Z launcher: no commit for 61 s; 668 s elapsed. Files changed so far: docs/worker-notes/demand-f14de278df7f4a47b4c1fef4eaebca81.md, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
+Writable cache configuration resolved staticcheck: Go lint reports 0 issues. Error-row-only replay diagnostics are still running while the gate runs Go race tests; waiting for actual status/field pairs to avoid assumptions.
