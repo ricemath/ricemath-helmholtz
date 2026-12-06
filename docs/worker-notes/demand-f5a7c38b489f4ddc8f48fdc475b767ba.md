@@ -16,3 +16,4 @@ The gate has passed no_std tests and is building documentation. The owner decisi
 The gate has passed documentation, microcontroller builds and the C smoke checks; it is building WebAssembly. No new source changes; owner scope question is recorded.
 The WebAssembly release build has passed and its type check is running. The gate is still active; retaining the completed, focused-tested implementation pending the owner exception.
 Full gate stopped at Go staticcheck because its host cache is read-only. Rerunning with XDG_CACHE_HOME inside target; no repository configuration changed. The retained Rust metadata finding passed in the gate.
+The gate rerun uses a writable target/task-cache; standard Rust and validation checks pass. Awaiting the later language checks and the expected legacy MATLAB test conflict.
