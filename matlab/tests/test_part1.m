@@ -56,10 +56,7 @@ end
 %!test
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! names = strsplit(strtrim(skipped));
-%! assert(any(strcmp(names, 'state')));
-%! assert(any(strcmp(names, 'state_f32')));
-%! assert(~any(strcmp(names, 'version')));
+%! assert(isempty(strtrim(skipped)));
 %! assert(system('python3 -I tools/matlab/gen_mex.py --check'), 0);
 %! assert(~isempty(strfind(help('ricemath.helmholtz.error_kind'), 'int32 array')));
 %! assert(~isempty(strfind(help('ricemath.helmholtz.error_kind_name'), 'cell array')));

@@ -1,0 +1,9 @@
+function result = sinh_cosh_terms_f32(sinh, cosh, tau)
+% SINH_COSH_TERMS_F32 C function rm_helmholtz_sinh_cosh_terms_f32.
+%   Input: sinh (array, see docs/c-api.md); cosh (array, see docs/c-api.md); tau (scalar, see docs/c-api.md). Output: single column.
+%   RESULT = ricemath.helmholtz.sinh_cosh_terms_f32(sinh, cosh, tau)
+%   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
+% Copyright (c) 2026 Kevin J. Rice
+
+    result = ricemath_helmholtz_call('sinh_cosh_terms_f32', sinh, cosh, tau);
+end
