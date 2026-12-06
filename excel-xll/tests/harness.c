@@ -134,7 +134,7 @@ static unsigned check_exports(void) {
     (void)fclose(file); return missing + (exports != 37 ? 1U : 0U);
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit
+#include "docs.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];
