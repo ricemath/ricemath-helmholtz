@@ -1,4 +1,4 @@
-Previously uncaught: 34; killed by new tests: 1; proven equivalent: 29.
+Previously uncaught: 34; killed by new tests: 1; proven equivalent: 30.
 
 The new kill is `f32_from_f64` at 170:46 (`>>` to `<<`): `narrowing_preserves_nan_payload_and_quiets_signaling_nan`
 checks the payload and quiet bits of signed signaling and quiet NaNs.
@@ -6,6 +6,7 @@ Locations below use the work packet's unchanged production line numbers.
 
 | Location | Mutation | Code fact establishing equivalence |
 |---|---|---|
+| density.rs:71:29 | `||` to `&&` | A newly admitted nonpositive density cannot meet the nonnegative step tolerance and the next pressure evaluation rejects its domain or nonfinite logarithm, so the branch still returns None. |
 | density.rs:192:16 | `<` to `<=` | Both endpoint stiffnesses have already returned on zero and are finite. |
 | density.rs:192:34 | `<` to `<=` | Both endpoint stiffnesses have already returned on zero and are finite. |
 | density.rs:202:24 | `<` to `<=` | Midpoint stiffness has already returned on zero and is finite. |
@@ -36,8 +37,6 @@ Locations below use the work packet's unchanged production line numbers.
 | virial.rs:445:19 | `>` to `>=` | The finite midpoint inversion residual has already returned on zero. |
 | virial.rs:445:39 | `>` to `>=` | The saved lower inversion residual is nonzero initially and after every update. |
 
-`density.rs:71:29` (`||` to `&&`) is already covered by
-`branch_rejects_nonpositive_and_outside_newton_steps` in the existing unit tests.
 The three coexistence mutations at `flash.rs:176:14` and `183:30,42`
 remain under investigation; they are not claimed equivalent.
 
