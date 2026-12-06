@@ -1,9 +1,9 @@
-function result = sinh_cosh_terms(sinh, cosh, tau)
+function varargout = sinh_cosh_terms(sinh, cosh, tau)
 % SINH_COSH_TERMS C function rm_helmholtz_sinh_cosh_terms.
 %   Input: sinh (array, see docs/c-api.md); cosh (array, see docs/c-api.md); tau (scalar, see docs/c-api.md). Output: double column.
-%   RESULT = ricemath.helmholtz.sinh_cosh_terms(sinh, cosh, tau)
-%   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
+%   [RESULT, ERR] = ricemath.helmholtz.sinh_cosh_terms(sinh, cosh, tau)
+%   One output throws ricemath:helmholtz:<kind> for a C status; two outputs return ERR.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_helmholtz_call('sinh_cosh_terms', sinh, cosh, tau);
+    [varargout{1:max(nargout, 1)}] = ricemath_helmholtz_call('sinh_cosh_terms', sinh, cosh, tau);
 end
