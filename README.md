@@ -111,6 +111,7 @@ The WebAssembly module and JavaScript wrapper in `wasm/` provide named functions
 The package is private and not published; build and run the example from the checkout as described in [docs/wasm.md](docs/wasm.md).
 
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 A pure Go port of every function is in `go/` (package `helmholtz`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
