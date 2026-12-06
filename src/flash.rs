@@ -739,21 +739,45 @@ mod mutants_1_tests {
         repulsive_grid::<f64>([2, 4]);
     }
 
-    /// Given the polynomial's two stable phases, when found, then they straddle its critical density.
-    #[test]
-    fn coexistence_straddles_critical_density() {
-        let f = fluid();
-        for p in [0.03125, 0.0625, 0.125, 0.25] {
-            for lo in [0.25, 0.5, 0.75, 0.875] {
+    fn check_coexistence_brackets(rho_max: f64) {
+        let mut f = fluid();
+        f.rho_max = rho_max;
+        for p in [0.001, 0.01, 0.03125, 0.0625, 0.125, 0.25, 0.3] {
+            for lo in [0.1, 0.25, 0.5, 0.75, 0.875, 0.9375] {
                 if let Some(sat) = coexistence(&f, p, lo, 1.2) {
+                    // The polynomial's two spinodals straddle its exact critical density, 1.
                     assert!(
                         sat.rho_v < 1.0 && sat.rho_l > 1.0,
-                        "p={p}, lo={lo}, sat={sat:?}"
+                        "max={rho_max}, p={p}, lo={lo}, sat={sat:?}"
                     );
                     assert!(state(&f, sat.t, sat.rho_l).is_ok());
                     assert!(state(&f, sat.t, sat.rho_v).is_ok());
                 }
             }
         }
+    }
+
+    /// Given a low density ceiling, when phases are found, then both are stable and distinct.
+    #[test]
+    fn coexistence_with_low_density_ceiling() {
+        check_coexistence_brackets(1.25);
+    }
+
+    /// Given a moderate density ceiling, when phases are found, then both are stable and distinct.
+    #[test]
+    fn coexistence_with_moderate_density_ceiling() {
+        check_coexistence_brackets(2.0);
+    }
+
+    /// Given the polynomial's two stable phases, when found, then they straddle its critical density.
+    #[test]
+    fn coexistence_straddles_critical_density() {
+        check_coexistence_brackets(4.0);
+    }
+
+    /// Given a high density ceiling, when phases are found, then both are stable and distinct.
+    #[test]
+    fn coexistence_with_high_density_ceiling() {
+        check_coexistence_brackets(8.0);
     }
 }
