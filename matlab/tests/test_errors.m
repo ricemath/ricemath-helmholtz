@@ -1,7 +1,23 @@
-function test_errors()
+function test_errors(wrapper, args, expected)
     % TEST_ERRORS Public wrappers preserve error details in both output forms.
     %   TEST_ERRORS() contains Octave test blocks run by RUN_TESTS.
     % Copyright (c) 2026 Kevin J. Rice
+
+    if nargin == 0
+        return
+    end
+    [result, err] = wrapper(args{:});
+    assert(isempty(result));
+    assert(err, expected);
+    caught = false;
+    try
+        result = wrapper(args{:});
+    catch failure
+        assert(failure.identifier, ['ricemath:helmholtz:', expected.kind_name]);
+        assert(failure.message, expected.message);
+        caught = true;
+    end
+    assert(caught);
 end
 
 %!test

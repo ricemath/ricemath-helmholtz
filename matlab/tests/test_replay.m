@@ -183,6 +183,7 @@ end
 %! lines = strsplit(strtrim(fileread(path)), "\n");
 %! names = replay_names();
 %! seen = false(2, numel(names));
+%! kinds = false(1, 3);
 %! count = 0;
 %! differences = {};
 %! expected_count = -1;
@@ -202,6 +203,16 @@ end
 %!     detail = '-';
 %!     if ~isempty(err)
 %!         status = err.status;
+%!         kind = mod(status, 256);
+%!         if ~kinds(kind)
+%!             suffix = '';
+%!             if type == 24
+%!                 suffix = '_f32';
+%!             end
+%!             wrapper = str2func(['ricemath.helmholtz.', names{k + 1}, suffix]);
+%!             test_errors(wrapper, args, err);
+%!             kinds(kind) = true;
+%!         end
 %!         detail = err.field;
 %!         if isempty(detail)
 %!             detail = '-';
@@ -222,6 +233,7 @@ end
 %! printf('%s\n', differences{1:min(10, numel(differences))});
 %! assert(numel(differences), 0);
 %! assert(count, expected_count);
+%! assert(all(kinds));
 %! for type = [53, 24]
 %!     for k = 0:numel(names) - 1
 %!         assert(seen(1 + (type == 24), k + 1), sprintf('no line for %d/%d', type, k));
