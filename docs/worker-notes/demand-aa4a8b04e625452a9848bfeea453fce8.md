@@ -17,3 +17,7 @@ Gate continues through existing project checks; implementation remains paused fo
 Gate continues through existing project checks; implementation remains paused for the protected gateway/wrapper prerequisite.
 Gate continues through existing project checks; implementation remains paused for the protected gateway/wrapper prerequisite.
 Gate remains active in the existing binding checks; no production-code changes while awaiting owner scope decision.
+Gate remains active in the existing binding checks; no production-code changes while awaiting owner scope decision.
+Gate remains active in the existing binding checks; no production-code changes while awaiting owner scope decision.
+Gate exited 1 before MATLAB: staticcheck could not write its cache on the read-only filesystem. Earlier Rust, no_std, embedded, C, and WebAssembly checks passed; WebAssembly replay covered 12056 rows.
+Stopped pending the owner decision in NEEDS_OWNER.json. Two focused MATLAB regression tests are written and fail in 0.097 seconds; MATLAB replay and production error handling remain unwritten because the necessary generator/generated/MEX paths are protected. No GATE GREEN was obtained.
