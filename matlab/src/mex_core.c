@@ -91,20 +91,28 @@ static mxArray *single_scalar(float value)
     return result;
 }
 
-static mxArray *derivs_result(const rm_helmholtz_derivs *value)
+/* Allocations used by nested coefficient slices are reclaimed on MEX return or error. */
+static const mxArray *struct_field(const mxArray *input, const char *name)
 {
-    mxArray *result = mxCreateDoubleMatrix(6, 1, mxREAL);
-    const double all[6] = {value->a, value->a_d, value->a_t, value->a_dd, value->a_dt, value->a_tt};
-    memcpy(mxGetPr(result), all, sizeof(all));
-    return result;
+    if (!mxIsStruct(input) || mxGetNumberOfElements(input) != 1) {
+        invalid("argument must be a scalar struct");
+        return NULL;
+    }
+    const mxArray *field = mxGetField(input, 0, name);
+    if (field == NULL) {
+        invalid("missing C struct field");
+    }
+    return field;
 }
 
-static mxArray *derivs_result_f32(const rm_helmholtz_derivs_f32 *value)
+static int32_t i32_arg(const mxArray *input)
 {
-    mxArray *result = mxCreateNumericMatrix(6, 1, mxSINGLE_CLASS, mxREAL);
-    const float all[6] = {value->a, value->a_d, value->a_t, value->a_dd, value->a_dt, value->a_tt};
-    memcpy(mxGetData(result), all, sizeof(all));
-    return result;
+    const double value = scalar_arg(input);
+    if (!(value >= -2147483648.0 && value <= 2147483647.0) || trunc(value) != value) {
+        invalid("integer argument out of range");
+        return 0;
+    }
+    return (int32_t)value;
 }
 
 #include "ricemath_helmholtz_mex_calls.h"

@@ -131,13 +131,10 @@ end
 %! assert(failure_id('ancillary_pressure', {[-7.8, 1], 300, 4e6, NaN}), id);
 
 %!test
-%! % The generator lists every wrapper and still names the unbound functions.
+%! % The generator covers all header functions.
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! names = strsplit(strtrim(skipped));
-%! assert(~any(strcmp(names, 'power_terms_f32')));
-%! assert(~any(strcmp(names, 'ancillary_temperature')));
-%! assert(any(strcmp(names, 'saturation_p_from_ancillary')));
+%! assert(skipped, '');
 %! assert(system('python3 -I tools/matlab/gen_mex.py --check'), 0);
 
 %!test

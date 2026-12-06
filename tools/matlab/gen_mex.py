@@ -88,7 +88,11 @@ def thunk(name: str, plan: list[tuple]) -> str:
             call.append(f"&s{pos}")
         elif step[0] == "scalar":
             cast = f"({step[2]})" if step[2] == "float" else ""
-            value = f"i32_arg(prhs[{pos}])" if step[2] == "int32_t" else f"{cast}scalar_arg(prhs[{pos}])"
+            value = (
+                f"i32_arg(prhs[{pos}])"
+                if step[2] == "int32_t"
+                else f"{cast}scalar_arg(prhs[{pos}])"
+            )
             body.append(f"    const {step[2]} s{pos} = {value};")
             call.append(f"s{pos}")
         else:
@@ -100,8 +104,11 @@ def thunk(name: str, plan: list[tuple]) -> str:
             release += [f"    mxFree(t{n});", f"    mxDestroyArray(h{n});"]
     last = plan[-1]
     result = (
-        "mxCreateDoubleScalar(out)" if last[2] == "double" else
-        "single_scalar(out)" if last[2] == "float" else f"result_{last[2]}(&out)"
+        "mxCreateDoubleScalar(out)"
+        if last[2] == "double"
+        else "single_scalar(out)"
+        if last[2] == "float"
+        else f"result_{last[2]}(&out)"
     )
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
     lines += [f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));", *release]
@@ -138,30 +145,44 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
             value = f'struct_field(input, "{field}")'
             if field_type.startswith("const "):
                 term = field_type.split()[1]
-                reader(term)
                 _, length = next(fields)
-                body += [f"    mxArray *h_{field} = NULL;", f"    size_t n_{field} = 0;",
-                         f"    (void)table_arg({value}, {len(structs[term])}, &n_{field}, &h_{field});",
-                         f"    {term} *v_{field} = mxCalloc(n_{field} + 1U, sizeof(*v_{field}));",
-                         f"    const double *p_{field} = mxGetPr(h_{field});",
-                         f"    for (size_t i = 0; i < n_{field}; ++i) {{"]
+                args = f"{value}, {len(structs[term])}, &n_{field}, &h_{field}"
+                body += [
+                    f"    mxArray *h_{field} = NULL;",
+                    f"    size_t n_{field} = 0;",
+                    f"    (void)table_arg({args});",
+                    f"    {term} *v_{field} = mxCalloc(n_{field} + 1U, sizeof(*v_{field}));",
+                    f"    const double *p_{field} = mxGetPr(h_{field});",
+                    f"    for (size_t i = 0; i < n_{field}; ++i) {{",
+                ]
                 for col, (ftype, fname) in enumerate(structs[term]):
                     raw = f"p_{field}[i + {col} * n_{field}]"
                     expr = f"u32_field({raw})" if ftype == "uint32_t" else f"({ftype}){raw}"
                     body.append(f"        v_{field}[i].{fname} = {expr};")
-                body += ["    }", f"    out.{field} = v_{field};", f"    out.{length} = n_{field};",
-                         f"    mxDestroyArray(h_{field});"]
+                body += [
+                    "    }",
+                    f"    out.{field} = v_{field};",
+                    f"    out.{length} = n_{field};",
+                    f"    mxDestroyArray(h_{field});",
+                ]
             elif field_type in structs:
                 reader(field_type)
                 body.append(f"    out.{field} = read_{field_type}({value});")
             else:
-                expr = f"u32_field(scalar_arg({value}))" if field_type == "uint32_t" else f"({field_type})scalar_arg({value})"
+                expr = (
+                    f"u32_field(scalar_arg({value}))"
+                    if field_type == "uint32_t"
+                    else f"({field_type})scalar_arg({value})"
+                )
                 body.append(f"    out.{field} = {expr};")
         lines.append("\n".join([*body, "    return out;", "}"]))
 
     def members(kind: str, prefix: str) -> list[str]:
-        return [item for ft, fn in structs[kind] for item in
-                (members(ft, f"{prefix}{fn}.") if ft in structs else [f"{prefix}{fn}"])]
+        return [
+            item
+            for ft, fn in structs[kind]
+            for item in (members(ft, f"{prefix}{fn}.") if ft in structs else [f"{prefix}{fn}"])
+        ]
 
     for plan in plans.values():
         for step in plan:
@@ -173,18 +194,21 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
             precision = "float" if kind.endswith("_f32") else "double"
             fields = members(kind, "value->")
             cls = "mxSINGLE_CLASS" if precision == "float" else "mxDOUBLE_CLASS"
-            lines.append("\n".join([
-                f"static mxArray *result_{kind}(const {kind} *value)", "{",
-                f"    mxArray *result = mxCreateNumericMatrix({len(fields)}, 1, {cls}, mxREAL);",
-                f"    const {precision} all[] = {{{', '.join(f'({precision}){f}' for f in fields)}}};",
-                "    memcpy(mxGetData(result), all, sizeof(all));", "    return result;", "}"]))
-    # Term structs are filled directly from tables, so only emit readers actually called.
-    return [line for line in lines if not any(
-        line.startswith(f"static {kind} read_{kind}(") and kind not in {
-            step[2] for plan in plans.values() for step in plan if step[0] == "struct"
-        } and not any(ft == kind for fields in structs.values() for ft, _ in fields)
-        for kind in readers
-    )]
+            values = ", ".join(f"({precision}){f}" for f in fields)
+            lines.append(
+                "\n".join(
+                    [
+                        f"static mxArray *result_{kind}(const {kind} *value)",
+                        "{",
+                        f"    mxArray *result = mxCreateNumericMatrix({len(fields)}, 1, {cls}, mxREAL);",
+                        f"    const {precision} all[] = {{{values}}};",
+                        "    memcpy(mxGetData(result), all, sizeof(all));",
+                        "    return result;",
+                        "}",
+                    ]
+                )
+            )
+    return lines
 
 
 def render() -> tuple[dict[Path, str], list[str], list[str]]:
