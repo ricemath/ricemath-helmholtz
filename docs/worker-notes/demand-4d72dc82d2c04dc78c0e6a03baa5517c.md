@@ -23,3 +23,4 @@ Writable-cache rerun passed Go analyzers with zero issues; race-detector tests a
 Go race tests, benchmark smoke runs, and cross builds passed; Python wrapper checks and the remaining bindings continue.
 Python wrapper test progress reports no failures; waiting for the remaining gate stages without further source changes.
 All 244 Python wrapper tests passed; Perl syntax, documentation, lint, and formatting passed, and Perl tests are running.
+Perl distribution and API tests passed so far; its fixture replay is still running. No new code issues have appeared.
