@@ -12,3 +12,4 @@ Continuing validation of unchanged sources; no API, arithmetic, baseline, genera
 Focused Go tests passed for all packages, including cgo agreement. Full gate is running Rust replay and property tests; completed cases pass.
 Workspace Rust tests and doctests passed, including native C and wasm wrappers. The gate is comparing the validation report before no_std and cross-target checks.
 Committed validation report matches generated measurements. Waiting for no_std host tests and remaining cross-language gate stages.
+No_std compilation continues under the gate two-job limit; no new failure reported.
