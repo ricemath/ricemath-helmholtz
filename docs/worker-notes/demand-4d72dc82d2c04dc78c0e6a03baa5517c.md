@@ -13,3 +13,4 @@ Workspace Rust tests and doctests passed, including all 11 fn_docs_check tests. 
 Gate still running after successful workspace tests and exact report comparison; awaiting remaining no_std and wrapper stages.
 Gate still running after successful workspace tests and exact report comparison; awaiting remaining no_std and wrapper stages.
 Gate still running after successful workspace tests and exact report comparison; awaiting remaining no_std and wrapper stages.
+Gate still running after successful workspace tests and exact report comparison; awaiting remaining no_std and wrapper stages.
