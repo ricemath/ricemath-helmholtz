@@ -15,15 +15,18 @@ import argparse
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 ORACLE = ROOT / "tools" / "oracle"
 
 
-def load(name: str) -> object:
+def load(name: str) -> Any:
     """Import a module of tools/oracle (python -I does not put the folder on the path)."""
     spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise ImportError(name)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -63,23 +66,8 @@ def num(v: object) -> str:
     return mp.nstr(v, 17, min_fixed=-30, max_fixed=30)
 
 
-def main() -> int:
-    """Write the file."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    ap.add_argument("--upstream-src", default=None)
-    ns = ap.parse_args()
-    used = fixture_keys()
-    rows = []
-
-    def add(name: str, args: list, o: object, sc: object) -> None:
-        key = (name, tuple(float(a) for a in args))
-        if key in used:
-            return
-        pad = ["-"] * (4 - len(args))
-        rows.append("\t".join([name, *[num(a) for a in args], *pad, num(o), num(sc), "-"]))
-
-    mp.mp.dps = F.DPS_O
+def collect(add: Any) -> None:
+    """Call add(name, args, oracle, scale) for every fresh point."""
     for code in F.IDEAL:
         ideal = F.ideal_set(code)
         for d in DELTAS:
@@ -102,7 +90,27 @@ def main() -> int:
             o, sc = F.virial_o(fl, t)
             add("virial_b", [code, t], o[0], sc[0])
             add("virial_c", [code, t], o[1], sc[1])
-    up = "none" if ns.upstream_src is None else "not-imported"
+
+
+def main() -> int:
+    """Write the file."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--upstream-src", default=None)
+    ns = ap.parse_args()
+    used = fixture_keys()
+    rows: list[str] = []
+
+    def add(name: str, args: list, o: object, sc: object) -> None:
+        key = (name, tuple(float(a) for a in args))
+        if key in used:
+            return
+        pad = ["-"] * (4 - len(args))
+        rows.append("\t".join([name, *[num(a) for a in args], *pad, num(o), num(sc), "-"]))
+
+    with mp.workdps(F.DPS_O):
+        collect(add)
+    up ="none" if ns.upstream_src is None else "not-imported"
     head = f"# generator: tools/sverif/fresh_points.py {ns.date} mpmath {mp.__version__} upstream {up}"
     cols = "# function\ta1\ta2\ta3\ta4\toracle\tscale\tupstream"
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
