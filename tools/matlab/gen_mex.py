@@ -1,4 +1,4 @@
-"""Generate the part-1 fixed-interface MEX table and namespace wrappers."""
+"""Generate the header-driven MEX table and namespace wrappers."""
 
 import argparse
 import difflib
@@ -27,7 +27,7 @@ def parse_structs(header: str) -> dict[str, list[tuple[str, str]]]:
     """Return each typedef struct as an ordered list of (type, field) pairs."""
     structs = {}
     for body, name in re.findall(r"typedef struct \w+ \{([^}]*)\} (\w+);", header):
-        fields = [tuple(item.split()[:2]) for item in body.split(";") if item.strip()]
+        fields = [tuple(item.strip().rsplit(" ", 1)) for item in body.split(";") if item.strip()]
         structs[name] = [(kind, field) for kind, field in fields if "[" not in field]
     return structs
 
@@ -45,11 +45,13 @@ def parse_call(args: str, structs: dict[str, list[tuple[str, str]]]) -> list[tup
                 return None
             items.pop(0)
             plan.append(("array", array[2], array[1], fields))
-        elif re.fullmatch(r"(double|float) \w+", item):
+        elif array and array[1] in structs:
+            plan.append(("struct", array[2], array[1]))
+        elif re.fullmatch(r"(double|float|int32_t) \w+", item):
             plan.append(("scalar", item.split()[1], item.split()[0]))
         elif re.fullmatch(r"(double|float) \* out", item) and items == [DETAIL]:
             plan.append(("out", "out", item.split()[0]))
-        elif re.fullmatch(r"rm_helmholtz_derivs(_f32)? \* out", item) and items == [DETAIL]:
+        elif re.fullmatch(r"rm_helmholtz_\w+ \* out", item) and items == [DETAIL]:
             plan.append(("derivs", "out", item.split()[0]))
         elif item == DETAIL and not items and plan and plan[-1][0] in ("out", "derivs"):
             return plan
@@ -81,9 +83,13 @@ def thunk(name: str, plan: list[tuple]) -> str:
                 body.append(f"        t{pos}[i].{field} = {value};")
             body.append("    }")
             call += [f"t{pos}", f"n{pos}"]
+        elif step[0] == "struct":
+            body.append(f"    {step[2]} s{pos} = read_{step[2]}(prhs[{pos}]);")
+            call.append(f"&s{pos}")
         elif step[0] == "scalar":
-            cast = "(float)" if step[2] == "float" else ""
-            body.append(f"    const {step[2]} s{pos} = {cast}scalar_arg(prhs[{pos}]);")
+            cast = f"({step[2]})" if step[2] == "float" else ""
+            value = f"i32_arg(prhs[{pos}])" if step[2] == "int32_t" else f"{cast}scalar_arg(prhs[{pos}])"
+            body.append(f"    const {step[2]} s{pos} = {value};")
             call.append(f"s{pos}")
         else:
             decl.append(f"    {step[2]} out{' = 0' if step[0] == 'out' else ''};")
@@ -93,12 +99,10 @@ def thunk(name: str, plan: list[tuple]) -> str:
         if step[0] == "array":
             release += [f"    mxFree(t{n});", f"    mxDestroyArray(h{n});"]
     last = plan[-1]
-    result = {
-        "double": "mxCreateDoubleScalar(out)",
-        "float": "single_scalar(out)",
-        "rm_helmholtz_derivs": "derivs_result(&out)",
-        "rm_helmholtz_derivs_f32": "derivs_result_f32(&out)",
-    }[last[2]]
+    result = (
+        "mxCreateDoubleScalar(out)" if last[2] == "double" else
+        "single_scalar(out)" if last[2] == "float" else f"result_{last[2]}(&out)"
+    )
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
     lines += [f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));", *release]
     return "\n".join([*lines, f"    return {result};", "}", ""])
@@ -111,11 +115,76 @@ def describe(plan: list[tuple]) -> str:
         if step[0] == "array":
             cols = ", ".join(field for _, field in step[3])
             inputs.append(f"{step[1]} (N-by-{len(step[3])} real matrix, N <= 64, columns {cols})")
+        elif step[0] == "struct":
+            inputs.append(f"{step[1]} (scalar struct with C header field names)")
         else:
             inputs.append(f"{step[1]} (real scalar)")
     single = plan[-1][2].endswith(("float", "_f32"))
-    shape = "6-by-1 column" if plan[-1][0] == "derivs" else "scalar"
+    shape = "column in C header field order" if plan[-1][0] == "derivs" else "scalar"
     return f"{'; '.join(inputs)}. Output: {'single' if single else 'double'} {shape}"
+
+
+def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> list[str]:
+    """Generate recursive input structs and flattened output columns from the header."""
+    lines, readers, writers = [], set(), set()
+
+    def reader(kind: str) -> None:
+        if kind in readers:
+            return
+        readers.add(kind)
+        body = [f"static {kind} read_{kind}(const mxArray *input)", "{", f"    {kind} out;"]
+        fields = iter(structs[kind])
+        for field_type, field in fields:
+            value = f'struct_field(input, "{field}")'
+            if field_type.startswith("const "):
+                term = field_type.split()[1]
+                reader(term)
+                _, length = next(fields)
+                body += [f"    mxArray *h_{field} = NULL;", f"    size_t n_{field} = 0;",
+                         f"    (void)table_arg({value}, {len(structs[term])}, &n_{field}, &h_{field});",
+                         f"    {term} *v_{field} = mxCalloc(n_{field} + 1U, sizeof(*v_{field}));",
+                         f"    const double *p_{field} = mxGetPr(h_{field});",
+                         f"    for (size_t i = 0; i < n_{field}; ++i) {{"]
+                for col, (ftype, fname) in enumerate(structs[term]):
+                    raw = f"p_{field}[i + {col} * n_{field}]"
+                    expr = f"u32_field({raw})" if ftype == "uint32_t" else f"({ftype}){raw}"
+                    body.append(f"        v_{field}[i].{fname} = {expr};")
+                body += ["    }", f"    out.{field} = v_{field};", f"    out.{length} = n_{field};",
+                         f"    mxDestroyArray(h_{field});"]
+            elif field_type in structs:
+                reader(field_type)
+                body.append(f"    out.{field} = read_{field_type}({value});")
+            else:
+                expr = f"u32_field(scalar_arg({value}))" if field_type == "uint32_t" else f"({field_type})scalar_arg({value})"
+                body.append(f"    out.{field} = {expr};")
+        lines.append("\n".join([*body, "    return out;", "}"]))
+
+    def members(kind: str, prefix: str) -> list[str]:
+        return [item for ft, fn in structs[kind] for item in
+                (members(ft, f"{prefix}{fn}.") if ft in structs else [f"{prefix}{fn}"])]
+
+    for plan in plans.values():
+        for step in plan:
+            if step[0] == "struct":
+                reader(step[2])
+        kind = plan[-1][2]
+        if kind in structs and kind not in writers:
+            writers.add(kind)
+            precision = "float" if kind.endswith("_f32") else "double"
+            fields = members(kind, "value->")
+            cls = "mxSINGLE_CLASS" if precision == "float" else "mxDOUBLE_CLASS"
+            lines.append("\n".join([
+                f"static mxArray *result_{kind}(const {kind} *value)", "{",
+                f"    mxArray *result = mxCreateNumericMatrix({len(fields)}, 1, {cls}, mxREAL);",
+                f"    const {precision} all[] = {{{', '.join(f'({precision}){f}' for f in fields)}}};",
+                "    memcpy(mxGetData(result), all, sizeof(all));", "    return result;", "}"]))
+    # Term structs are filled directly from tables, so only emit readers actually called.
+    return [line for line in lines if not any(
+        line.startswith(f"static {kind} read_{kind}(") and kind not in {
+            step[2] for plan in plans.values() for step in plan if step[0] == "struct"
+        } and not any(ft == kind for fields in structs.values() for ft, _ in fields)
+        for kind in readers
+    )]
 
 
 def render() -> tuple[dict[Path, str], list[str], list[str]]:
@@ -135,6 +204,7 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
     calls = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */"]
     plans = {n: parse_call(a, structs) for n, (r, a) in declarations.items() if n not in FIXED}
     supported = {name: plan for name, plan in sorted(plans.items()) if plan}
+    calls.extend(struct_helpers(structs, supported))
     wrappers = {}
     for name in FIXED:
         arg = "" if FIXED[name][1] == "void" else "code"
