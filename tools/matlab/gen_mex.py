@@ -101,13 +101,8 @@ def thunk(name: str, plan: list[tuple]) -> str:
             decl.append(f"    {step[2]} out{' = 0' if step[0] == 'out' else ''};")
             call.append("&out")
     last = plan[-1]
-    result = (
-        "mxCreateDoubleScalar(out)"
-        if last[2] == "double"
-        else "single_scalar(out)"
-        if last[2] == "float"
-        else f"result_{last[2]}(&out)"
-    )
+    scalars = {"double": "mxCreateDoubleScalar(out)", "float": "single_scalar(out)"}
+    result = scalars.get(last[2], f"result_{last[2]}(&out)")
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
     lines.append(f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));")
     return "\n".join([*lines, f"    return {result};", "}", ""])
@@ -116,9 +111,8 @@ def thunk(name: str, plan: list[tuple]) -> str:
 def describe(plan: list[tuple]) -> str:
     """Describe the inputs and output of a supported function for the wrapper help."""
     inputs = "; ".join(f"{step[1]} ({step[0]}, see docs/c-api.md)" for step in plan[:-1])
-    single = plan[-1][2].endswith(("float", "_f32"))
-    shape = "column in C header field order" if plan[-1][0] == "derivs" else "scalar"
-    return f"{inputs}. Output: {'single' if single else 'double'} {shape}"
+    single = "single" if plan[-1][2].endswith(("float", "_f32")) else "double"
+    return f"{inputs}. Output: {single} {'column' if plan[-1][0] == 'derivs' else 'scalar'}"
 
 
 def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> list[str]:
@@ -129,11 +123,7 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
         if kind in readers:
             return
         readers.add(kind)
-        body = [
-            f"static {kind} read_{kind}(const mxArray *input)",
-            "{",
-            f"    {kind} out;",
-        ]
+        body = [f"static {kind} read_{kind}(const mxArray *input)", "{", f"    {kind} out;"]
         fields = iter(structs[kind])
         for field_type, field in fields:
             value = f'struct_field(input, "{field}")'
@@ -141,10 +131,7 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
                 term = field_type.split()[1]
                 _, length = next(fields)
                 body += unpack(value, field, term, structs[term], "    ")
-                body += [
-                    f"    out.{field} = v_{field};",
-                    f"    out.{length} = n_{field};",
-                ]
+                body += [f"    out.{field} = v_{field};", f"    out.{length} = n_{field};"]
             elif field_type in structs:
                 reader(field_type)
                 body.append(f"    out.{field} = read_{field_type}({value});")

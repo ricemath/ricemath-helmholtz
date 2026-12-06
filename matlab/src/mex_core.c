@@ -33,7 +33,6 @@ static mxArray *real_input(const mxArray *input, const char *what)
     }
     return converted;
 }
-
 /* A scalar argument; NaN and infinities reach the C function, which judges them. */
 static double scalar_arg(const mxArray *input)
 {
@@ -63,7 +62,6 @@ static const double *table_arg(const mxArray *input, size_t cols, size_t *rows, 
     *rows = mxGetM(input);
     return mxGetPr(*holder);
 }
-
 static uint32_t u32_field(double value)
 {
     if (!(value >= 0.0 && value <= 4294967295.0) || trunc(value) != value) {
@@ -72,7 +70,6 @@ static uint32_t u32_field(double value)
     }
     return (uint32_t)value;
 }
-
 /* Turn a nonzero C code into an error whose identifier names the C error kind. */
 static void check_code(int32_t code)
 {
@@ -83,14 +80,12 @@ static void check_code(int32_t code)
         mexErrMsgIdAndTxt(identifier, "rm_helmholtz call failed with code %d", (int)code);
     }
 }
-
 static mxArray *single_scalar(float value)
 {
     mxArray *result = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
     *(float *)mxGetData(result) = value;
     return result;
 }
-
 /* Allocations used by nested coefficient slices are reclaimed on MEX return or error. */
 static const mxArray *struct_field(const mxArray *input, const char *name)
 {
@@ -104,7 +99,6 @@ static const mxArray *struct_field(const mxArray *input, const char *name)
     }
     return field;
 }
-
 static int32_t i32_arg(const mxArray *input)
 {
     const double value = scalar_arg(input);
@@ -114,7 +108,6 @@ static int32_t i32_arg(const mxArray *input)
     }
     return (int32_t)value;
 }
-
 #include "ricemath_helmholtz_mex_calls.h"
 
 static const struct entry entries[] = {
@@ -157,7 +150,6 @@ static mxArray *evaluate(const struct entry *entry, const mxArray *input)
     }
     return result;
 }
-
 static mxArray *function_names(void)
 {
     mxArray *result = mxCreateCellMatrix(sizeof(entries) / sizeof(entries[0]), 1);
@@ -166,7 +158,6 @@ static mxArray *function_names(void)
     }
     return result;
 }
-
 static const struct entry *find_entry(const char *name)
 {
     for (size_t idx = 0; idx < sizeof(entries) / sizeof(entries[0]); ++idx) {
