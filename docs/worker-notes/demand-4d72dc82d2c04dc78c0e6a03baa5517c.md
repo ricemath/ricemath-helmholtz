@@ -13,3 +13,4 @@ Workspace Clippy and lint-standard checks pass. Replaced repetitive term constru
 Retained the original deterministic report test alongside byte equality. The example now has 399 added lines against the dependency; full gate has passed lints, workspace tests, and report verification.
 Gate passed both standard and no_std Rust suites and documentation; C and language-wrapper validation is next. Public API and fixture files are untouched.
 All three final validation-example tests passed in 10.47 seconds; C smoke reported 235 checks. Waiting for the gate's WebAssembly and remaining bindings.
+WebAssembly matched all 12,056 fixture rows bit-for-bit. Gate stopped at Go Staticcheck because its default cache is read-only; rerun with XDG and Go lint caches under target/.
