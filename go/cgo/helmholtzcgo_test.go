@@ -76,11 +76,11 @@ func fixtureObject(kind string, code float64) any {
 				object[strings.ReplaceAll(r[2], "_", "")] = number(r[3])
 			}
 		}
-		residual := map[string]any{"Power": fixtureObject("PowerTerm", object["power"].(float64)), "Gauss": fixtureObject("GaussTerm", object["gauss"].(float64)), "Nonanalytic": fixtureObject("NonAnalyticTerm", object["nonanalytic"].(float64))}
+		residual := map[string]any{"Power": fixtureObject("PowerTerm", reflect.ValueOf(object["power"]).Float()), "Gauss": fixtureObject("GaussTerm", reflect.ValueOf(object["gauss"]).Float()), "Nonanalytic": fixtureObject("NonAnalyticTerm", reflect.ValueOf(object["nonanalytic"]).Float())}
 		if kind == "Residual" {
 			return residual
 		}
-		object["ideal"], object["residual"] = fixtureObject("Ideal", object["ideal"].(float64)), residual
+		object["ideal"], object["residual"] = fixtureObject("Ideal", reflect.ValueOf(object["ideal"]).Float()), residual
 		return object
 	}
 	schema := map[string][]string{"IdealPower": {"ideal", "power", "N", "T"}, "PlanckEinstein": {"ideal", "planck", "V", "Theta"}, "PowerTerm": {"power", "terms", "N", "D", "T", "L", "Gamma"}, "GaussTerm": {"gauss", "terms", "N", "D", "T", "Eta", "Beta", "Gamma", "Epsilon"}, "NonAnalyticTerm": {"nonanalytic", "terms", "N", "A", "B", "Beta", "BigA", "BigB", "BigC", "BigD"}, "AncillaryTerm": {"ancillary", "terms", "N", "T"}}[kind]
