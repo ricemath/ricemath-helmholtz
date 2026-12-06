@@ -10,3 +10,4 @@ The listed lint sites are already cleared; the oversized change duplicates fixtu
 Consolidated checked coefficient-group decoding; workspace Clippy passes. Further trim redundant report checks and helper boilerplate to reach the 400-line change budget.
 Focused Rust tests passed. The first gate caught an inline-format lint introduced during trimming; corrected it and retained all replay bounds and arithmetic order.
 Workspace Clippy and lint-standard checks pass. Replaced repetitive term constructors with a local declaration macro that retains coefficient column order and checked integer conversions.
+Retained the original deterministic report test alongside byte equality. The example now has 399 added lines against the dependency; full gate has passed lints, workspace tests, and report verification.
