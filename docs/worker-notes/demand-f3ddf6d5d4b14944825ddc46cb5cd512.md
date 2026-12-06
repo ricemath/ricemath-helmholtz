@@ -7,3 +7,4 @@ Go lint returned 0 issues on the unchanged base. Reverted the tentative boolean 
 Focused test command at the repository root found no Go module; reran it from go/. Rust clippy and lint-standard checks passed in the gate.
 Fixture manifest check passes; working tree has only worker notes. Focused Go tests reached cgo linking before the gate had made its required static library; will rerun after the C release build.
 Gate passed C analysis and reached JavaScript checks; the C release library now builds. No source changes are needed for this packet.
+Pure Go fixture tests passed (26.7 s); cgo is being rerun now that its static library exists. Full gate has reached workspace Rust tests after passing JavaScript, Python, and shell lint checks.
