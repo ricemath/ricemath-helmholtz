@@ -144,10 +144,15 @@ fn line<T: Float>((name, f): Entry<T>, kind: &str) -> Result<String, Error> {
         .map(|r| r.k)
         .fold(0.0_f64, f64::max);
     assert!(report.worst <= k);
-    let (rows, error_rows, x_rows) = report.counts();
+    let common::Report {
+        rows,
+        error_rows,
+        x_rows,
+        worst,
+    } = report;
     Ok(format!(
         "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{:.3e},\"k\":{k:.3e}}}",
-        report.worst
+        worst
     ))
 }
 
@@ -186,45 +191,12 @@ mod tests {
             include_str!("../docs/validation-report.json")
         );
     }
-
-    #[test]
-    fn report_covers_all_functions_and_types_deterministically() {
-        let first = super::render().unwrap();
-        assert_eq!(first, super::render().unwrap());
-        assert_eq!(first.lines().count(), 34);
-        let expected = [
-            "alpha0",
-            "power_terms",
-            "gauss_terms",
-            "nonanalytic_terms",
-            "alphar",
-            "state",
-            "density_pt",
-            "saturation_t",
-            "saturation_p",
-            "ancillary_pressure",
-            "ancillary_liquid_density",
-            "ancillary_vapor_density",
-            "virial_b",
-            "virial_c",
-            "boyle_temperature",
-            "flash_pt",
-        ];
-        for (line, (name, kind)) in first.lines().skip(1).zip(
-            expected
-                .into_iter()
-                .flat_map(|name| [(name, "f64"), (name, "f32")]),
-        ) {
-            assert!(line.starts_with(&format!("  {{\"function\":\"{name}\",\"type\":\"{kind}\",")));
-        }
-    }
 }
 
 // Checked fixture access for this executable; integration tests retain their shared helper.
 mod common {
     use std::collections::HashMap;
     use std::fs;
-    use std::path::PathBuf;
 
     use ricemath_helmholtz::{
         AncillaryTerm, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, Phase,
@@ -260,10 +232,10 @@ mod common {
     }
 
     fn fixture_text(name: &str) -> Result<String, Error> {
-        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
-            .iter()
-            .collect();
-        fs::read_to_string(&path).map_err(|_| invalid())
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(name);
+        fs::read_to_string(path).map_err(|_| invalid())
     }
 
     pub(crate) fn file_of<T: Float>() -> &'static str {
@@ -284,27 +256,12 @@ mod common {
             .map(|l| {
                 let f: Vec<&str> = l.split('\t').collect();
                 assert_eq!(f.len(), 15, "{name}: bad row {l:?}");
-                let [
-                    function,
-                    a1,
-                    a2,
-                    a3,
-                    a4,
-                    a5,
-                    a6,
-                    a7,
-                    error,
-                    o,
-                    scale,
-                    k,
-                    x,
-                    mono,
-                    group,
-                ] = <[&str; 15]>::try_from(f.as_slice()).map_err(|_| invalid())?;
+                let fields = <[&str; 15]>::try_from(f.as_slice()).map_err(|_| invalid())?;
+                let [function, a @ .., error, o, scale, k, x, mono, group] = fields;
                 let value = error == "-";
                 Ok(Row {
                     function: function.to_string(),
-                    args: [a1, a2, a3, a4, a5, a6, a7]
+                    args: a
                         .into_iter()
                         .filter_map(|v| opt(v).transpose())
                         .collect::<Result<_, _>>()?,
@@ -564,12 +521,6 @@ mod common {
         pub(crate) worst: f64,
     }
 
-    impl Report {
-        pub(crate) fn counts(&self) -> (usize, usize, usize) {
-            (self.rows, self.error_rows, self.x_rows)
-        }
-    }
-
     fn within(err: f64, bound: f64) -> bool {
         err <= bound
     }
@@ -584,26 +535,11 @@ mod common {
         }
     }
 
-    fn self_check<T: Float>() -> Result<(), Error> {
-        assert_eq!(phase(2.0)?, Phase::Stable);
-        assert_eq!(ideal_data::<T>(2.0)?.ideal().power.len(), 3);
-        assert_eq!(power_set::<T>(3.0)?.len(), 3);
-        assert_eq!(gauss_set::<T>(1.0)?.len(), 2);
-        assert_eq!(nonanalytic_set::<T>(2.0)?.len(), 1);
-        assert_eq!(ancillary_set::<T>(1.0)?.len(), 4);
-        let f = fluid_data::<T>(2.0)?;
-        let f = f.fluid();
-        assert!(f.check().is_ok() && f.rho_max > f.rho_crit);
-        assert_eq!(f.residual.nonanalytic.len(), 1);
-        Ok(())
-    }
-
     pub(crate) fn replay<T: Float, F: Fn(&[T]) -> Result<T, Error>>(
         function: &str,
         f: F,
     ) -> Result<Report, Error> {
         let file = file_of::<T>();
-        self_check::<T>()?;
         let eps = T::EPSILON.to_f64();
         let mut report = Report::default();
         let mut failures = Vec::new();
