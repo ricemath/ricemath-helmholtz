@@ -15,3 +15,4 @@ Gate passed both standard and no_std Rust suites and documentation; C and langua
 All three final validation-example tests passed in 10.47 seconds; C smoke reported 235 checks. Waiting for the gate's WebAssembly and remaining bindings.
 WebAssembly matched all 12,056 fixture rows bit-for-bit. Gate stopped at Go Staticcheck because its default cache is read-only; rerun with XDG and Go lint caches under target/.
 Full gate rerun uses writable cache directories; no source edits since final focused tests passed.
+Gate rerun passed lint and workspace tests with final source. Waiting through the no_std replay suite and binding checks with writable caches.
