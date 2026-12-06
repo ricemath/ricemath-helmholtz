@@ -8,3 +8,4 @@ The new invalid-code test failed against the original infallible helper as inten
 Focused example tests passed (3 tests, 12.65 seconds), including byte-identical committed output. Workspace Clippy and the lint checker pass; baseline exceptions fell from 3 to 1. Started the full gate.
 Gate prerequisite tests, fixture manifest, specs, docs, formatting, Clippy, and lint self-tests passed. C lint is in progress; no public API or fixture file was changed.
 C, JavaScript, Python, and shell lint stages passed. Workspace Rust tests are building; updated the example module description to reflect its local checked replay reader.
+The gate remains in the workspace Rust test build with no failure reported. The explicit fn_docs_check run is waiting on the same Cargo build lock; next verify the gate replay and wrapper stages.
