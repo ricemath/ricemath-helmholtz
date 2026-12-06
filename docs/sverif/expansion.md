@@ -67,6 +67,8 @@ separately sized rows too; these estimates do not silently include their work.
 Drafts are C1–C4 in proposed/. They have the existing spec keys, status proposed,
 future fixture/test paths (not files promised to exist now), and explicit GWT validations.
 Those tests belong to later implementation rows; this docs row adds no runtime tests.
+Each new test must finish in under one minute, using bounded generated cases; oracle
+generation is a separate owner-environment operation, not part of a test invocation.
 C5 is deliberately below them until its root-selection contract is settled.
 
 Remaining-source decisions precede implementation: pin an allowed source, obtain permission
