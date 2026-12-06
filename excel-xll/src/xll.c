@@ -22,48 +22,165 @@ static XLOPER12 *finish(int32_t code, double value) {
     }
     result.xltype = xltypeNum; result.val.num = value; return &result;
 }
-static int read_terms(XLOPER12 *input, rm_helmholtz_ancillary_term *terms, size_t *len) {
-    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
-    XLOPER12 *args[] = {input, &type};
+/* Structured slices use the native stream order: constants, counts, then terms.
+ * Term tables have one term per row; model slices are single-column vectors. */
+static int read_flat(XLOPER12 *input, double *out, size_t width, size_t limit, size_t *len) {
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
     if (excel == NULL || input == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
-    int valid = (multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && multi.val.array.columns == 2 &&
-        multi.val.array.rows >= 0 && multi.val.array.rows <= RM_HELMHOLTZ_MAX_TERMS &&
-        (multi.val.array.rows == 0 || multi.val.array.lparray != NULL);
-    if (valid) {
-        *len = (size_t)multi.val.array.rows;
-        for (size_t i = 0; i < *len; ++i) {
-            const XLOPER12 *n = &multi.val.array.lparray[i * 2]; const XLOPER12 *t = &multi.val.array.lparray[i * 2 + 1];
-            if (n->xltype != xltypeNum || t->xltype != xltypeNum) { valid = 0; break; }
-            terms[i].n = n->val.num; terms[i].t = t->val.num;
-        }
-    }
-    XLOPER12 *owned[] = {&multi};
-    (void)excel12v(xlFree, NULL, 1, owned);
-    return valid;
+    int valid = (multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && multi.val.array.columns == (int32_t)width && multi.val.array.rows >= 0 && (size_t)multi.val.array.rows <= limit;
+    size_t n = valid ? (size_t)multi.val.array.rows * width : 0;
+    if (n != 0 && multi.val.array.lparray == NULL) { valid = 0; }
+    for (size_t i = 0; valid && i < n; ++i) { if (multi.val.array.lparray[i].xltype != xltypeNum) { valid = 0; } else { out[i] = multi.val.array.lparray[i].val.num; } }
+    XLOPER12 *owned[] = {&multi}; (void)excel12v(xlFree, NULL, 1, owned); *len = n; return valid;
 }
+static int integer(double x, uint32_t *out) {
+    if (!(x >= 0 && x <= UINT32_MAX)) { return 0; } *out = (uint32_t)x; return (double)*out == x;
+}
+static XLOPER12 *numbers(int32_t code, const double *values, size_t n) {
+    static _Thread_local XLOPER12 cells[32];
+    if (code != 0 || n == 1) { return finish(code, values[0]); }
+    for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
+}
+static int parse_ancillary_term(const double *a, rm_helmholtz_ancillary_term *out) { out->n = a[0]; out->t = a[1]; return 1; }
+static int parse_ideal_power(const double *a, rm_helmholtz_ideal_power *out) { out->n = a[0]; out->t = a[1]; return 1; }
+static int parse_planck_einstein(const double *a, rm_helmholtz_planck_einstein *out) { out->v = a[0]; out->theta = a[1]; return 1; }
+static int parse_power_term(const double *a, rm_helmholtz_power_term *out) { if (!(integer(a[1], &out->d) && integer(a[3], &out->l))) { return 0; } out->n = a[0]; out->t = a[2]; out->gamma = a[4]; return 1; }
+static int parse_gauss_term(const double *a, rm_helmholtz_gauss_term *out) { if (!(integer(a[1], &out->d))) { return 0; } out->n = a[0]; out->t = a[2]; out->eta = a[3]; out->beta = a[4]; out->gamma = a[5]; out->epsilon = a[6]; return 1; }
+static int parse_nonanalytic_term(const double *a, rm_helmholtz_nonanalytic_term *out) { out->n = a[0]; out->a = a[1]; out->b = a[2]; out->beta = a[3]; out->big_a = a[4]; out->big_b = a[5]; out->big_c = a[6]; out->big_d = a[7]; return 1; }
+static int parse_double_exp_term(const double *a, rm_helmholtz_double_exp_term *out) { if (!(integer(a[1], &out->d) && integer(a[3], &out->ld) && integer(a[5], &out->lt))) { return 0; } out->n = a[0]; out->t = a[2]; out->gd = a[4]; out->gt = a[6]; return 1; }
+typedef struct {
+    rm_helmholtz_ideal_power ip[64]; rm_helmholtz_planck_einstein pe[64];
+    rm_helmholtz_power_term pw[64]; rm_helmholtz_gauss_term ga[64]; rm_helmholtz_nonanalytic_term na[64];
+} ModelTerms;
+static int take_count(const double *a, size_t n, size_t pos, size_t *out) {
+    uint32_t value = 0; if (pos >= n || !integer(a[pos], &value) || value > 64) { return 0; } *out = value; return 1;
+}
+#define MODEL_PARSER(field, ty, width) \
+static int list_##field(const double *a, size_t n, size_t *pos, ModelTerms *storage, size_t count) { \
+    if (*pos > n || count > (n - *pos) / (width)) { return 0; } \
+    for (size_t j = 0; j < count; ++j) { if (!parse_##ty(a + *pos, &storage->field[j])) { return 0; } *pos += (width); } return 1; }
+MODEL_PARSER(ip, ideal_power, 2)
+MODEL_PARSER(pe, planck_einstein, 2)
+MODEL_PARSER(pw, power_term, 5)
+MODEL_PARSER(ga, gauss_term, 7)
+MODEL_PARSER(na, nonanalytic_term, 8)
+static int parse_ideal(const double *a, size_t n, size_t *pos, ModelTerms *storage, rm_helmholtz_ideal *out) {
+    size_t np = 0; size_t ne = 0; if (*pos > n || n - *pos < 5 || !take_count(a, n, *pos + 3, &np) || !take_count(a, n, *pos + 4, &ne)) { return 0; }
+    out->a1 = a[*pos]; out->a2 = a[*pos + 1]; out->c = a[*pos + 2]; *pos += 5;
+    if (!list_ip(a, n, pos, storage, np) || !list_pe(a, n, pos, storage, ne)) { return 0; }
+    out->power = storage->ip; out->power_len = np; out->planck = storage->pe; out->planck_len = ne; return 1;
+}
+static int parse_residual(const double *a, size_t n, size_t *pos, ModelTerms *storage, rm_helmholtz_residual *out) {
+    size_t np = 0; size_t ng = 0; size_t nn = 0;
+    if (!take_count(a, n, *pos, &np) || !take_count(a, n, *pos + 1, &ng) || !take_count(a, n, *pos + 2, &nn)) { return 0; } *pos += 3;
+    if (!list_pw(a, n, pos, storage, np) || !list_ga(a, n, pos, storage, ng) || !list_na(a, n, pos, storage, nn)) { return 0; }
+    out->power = storage->pw; out->power_len = np; out->gauss = storage->ga; out->gauss_len = ng; out->nonanalytic = storage->na; out->nonanalytic_len = nn; return 1;
+}
+static int parse_fluid(const double *a, size_t n, size_t *pos, ModelTerms *storage, rm_helmholtz_fluid *out) {
+    if (n < 8) { return 0; }
+    out->t_red = a[0]; out->rho_red = a[1]; out->r = a[2]; out->molar_mass = a[3]; out->t_crit = a[4]; out->p_crit = a[5]; out->rho_crit = a[6]; out->rho_max = a[7];
+    *pos = 8; return parse_ideal(a, n, pos, storage, &out->ideal) && parse_residual(a, n, pos, storage, &out->residual);
+}
+static XLOPER12 *pack_derivs(int32_t code, rm_helmholtz_derivs out) { const double values[] = {out.a, out.a_d, out.a_t, out.a_dd, out.a_dt, out.a_tt}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_state_values(int32_t code, rm_helmholtz_state_values out) { const double values[] = {out.p, out.z, out.u, out.h, out.s, out.a, out.g, out.cv, out.cp, out.w, out.dp_drho, out.dp_dt, out.ln_phi}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_saturation_values(int32_t code, rm_helmholtz_saturation_values out) { const double values[] = {out.p, out.rho_l, out.rho_v, out.iterations}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_saturation_p_values(int32_t code, rm_helmholtz_saturation_p_values out) { const double values[] = {out.t, out.rho_l, out.rho_v, out.iterations}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_flash_values(int32_t code, rm_helmholtz_flash_values out) { const double values[] = {out.phase, out.rho, out.state.p, out.state.z, out.state.u, out.state.h, out.state.s, out.state.a, out.state.g, out.state.cv, out.state.cp, out.state.w, out.state.dp_drho, out.state.dp_dt, out.state.ln_phi}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_spinodal(int32_t code, rm_helmholtz_spinodal out) { const double values[] = {out.rho_v, out.rho_l}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_state_derived_values(int32_t code, rm_helmholtz_state_derived_values out) { const double values[] = {out.kappa_t, out.alpha_p, out.mu_jt, out.kappa_s, out.gamma, out.kappa_isentropic}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_vaporization_values(int32_t code, rm_helmholtz_vaporization_values out) { const double values[] = {out.sat.p, out.sat.rho_l, out.sat.rho_v, out.sat.iterations, out.dh, out.ds, out.dp_dt}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_saturation_slopes_values(int32_t code, rm_helmholtz_saturation_slopes_values out) { const double values[] = {out.vap.sat.p, out.vap.sat.rho_l, out.vap.sat.rho_v, out.vap.sat.iterations, out.vap.dh, out.vap.ds, out.vap.dp_dt, out.drho_l_dt, out.drho_v_dt, out.dh_l_dt, out.dh_v_dt, out.c_sat_l, out.c_sat_v}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_px_flash(int32_t code, rm_helmholtz_px_flash out) { const double values[] = {out.t, out.rho, out.quality}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_quality_flash(int32_t code, rm_helmholtz_quality_flash out) { const double values[] = {out.t, out.p, out.rho_l, out.rho_v, out.rho, out.u, out.h, out.s}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_scalar(int32_t code, double out) { return finish(code, out); }
+static XLOPER12 *pack_density_flash(int32_t code, rm_helmholtz_density_flash out) { if (code != 0) { return finish(code, 0); } if (out.phase == 0) { const double single[] = {0, out.state.p, out.state.z, out.state.u, out.state.h, out.state.s, out.state.a, out.state.g, out.state.cv, out.state.cp, out.state.w, out.state.dp_drho, out.state.dp_dt, out.state.ln_phi}; return numbers(0, single, sizeof single / sizeof single[0]); } const double v[] = {1, out.quality, out.flash.t, out.flash.p, out.flash.rho_l, out.flash.rho_v, out.flash.rho, out.flash.u, out.flash.h, out.flash.s}; return numbers(0, v, sizeof v / sizeof v[0]); }
 #define EXPORT __declspec(dllexport)
-typedef int32_t (*AncillaryFunction)(const rm_helmholtz_ancillary_term *, size_t, double, double, double, double *, rm_helmholtz_error_detail *);
-typedef int32_t (*SurfaceFunction)(const rm_helmholtz_ancillary_term *, size_t, double, double, double *, rm_helmholtz_error_detail *);
-static XLOPER12 *call_ancillary(AncillaryFunction function, XLOPER12 *input, double tc, double xc, double t) {
-    rm_helmholtz_ancillary_term terms[RM_HELMHOLTZ_MAX_TERMS]; size_t len = 0; double value = 0;
-    if (!read_terms(input, terms, &len)) { return error_result(xlerrValue); }
-    int32_t code = function(terms, len, tc, xc, t, &value, NULL); return finish(code, value);
-}
-static XLOPER12 *call_surface(SurfaceFunction function, XLOPER12 *input, double tc, double t) {
-    rm_helmholtz_ancillary_term terms[RM_HELMHOLTZ_MAX_TERMS]; size_t len = 0; double value = 0;
-    if (!read_terms(input, terms, &len)) { return error_result(xlerrValue); }
-    int32_t code = function(terms, len, tc, t, &value, NULL); return finish(code, value);
-}
+#define READ_TABLE(input, ty, width, array, count) \
+    rm_helmholtz_##ty array[64]; double array##_flat[64 * (width)]; size_t array##_n = 0; \
+    if (!read_flat(input, array##_flat, width, 64, &array##_n)) { return error_result(xlerrValue); } \
+    size_t count = array##_n / (width); \
+    for (size_t j = 0; j < (count); ++j) { if (!parse_##ty(array##_flat + j * (width), &(array)[j])) { return error_result(xlerrNum); } }
+#define READ_MODEL(kind) \
+    double flat[2048]; size_t n = 0; size_t pos = 0; ModelTerms storage; rm_helmholtz_##kind model; \
+    if (!read_flat(input, flat, 1, 2048, &n)) { return error_result(xlerrValue); } \
+    if (!parse_##kind(flat, n, &pos, &storage, &model) || pos != n) { return error_result(xlerrNum); }
 #define MAKE_ANC(name) \
-    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double xc, double t); \
-    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double xc, double t) { \
-        return call_ancillary(rm_helmholtz_##name, input, tc, xc, t); \
-    }
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c) { READ_TABLE(input, ancillary_term, 2, terms, len) double out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, c, &out, NULL); return pack_scalar(code, out); }
 #define MAKE_SURF(name) \
-    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double t); \
-    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *input, double tc, double t) { \
-        return call_surface(rm_helmholtz_##name, input, tc, t); \
-    }
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_TABLE(input, ancillary_term, 2, terms, len) double out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, &out, NULL); return pack_scalar(code, out); }
+#define AT_TYPE "QQBBBB$"
+#define MAKE_AT(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d) { READ_TABLE(input, ancillary_term, 2, terms, len) double out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, c, d, &out, NULL); return pack_scalar(code, out); }
+#define PW_TYPE "QQBB$"
+#define MAKE_PW(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_TABLE(input, power_term, 5, terms, len) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, &out, NULL); return pack_derivs(code, out); }
+#define GA_TYPE "QQBB$"
+#define MAKE_GA(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_TABLE(input, gauss_term, 7, terms, len) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, &out, NULL); return pack_derivs(code, out); }
+#define NA_TYPE "QQBB$"
+#define MAKE_NA(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_TABLE(input, nonanalytic_term, 8, terms, len) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, &out, NULL); return pack_derivs(code, out); }
+#define DE_TYPE "QQBB$"
+#define MAKE_DE(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_TABLE(input, double_exp_term, 7, terms, len) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, &out, NULL); return pack_derivs(code, out); }
+#define ID_TYPE "QQBB$"
+#define MAKE_ID(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(ideal) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_derivs(code, out); }
+#define RE_TYPE "QQBB$"
+#define MAKE_RE(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(residual) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_derivs(code, out); }
+#define SC_TYPE "QQQB$"
+#define MAKE_SC(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * sinh, XLOPER12 * cosh, double a); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * sinh, XLOPER12 * cosh, double a) { READ_TABLE(sinh, planck_einstein, 2, s, ns) READ_TABLE(cosh, planck_einstein, 2, c, nc) rm_helmholtz_derivs out = {0}; int32_t code = rm_helmholtz_##name(s, ns, c, nc, a, &out, NULL); return pack_derivs(code, out); }
+#define F2_STATE_VALUES_TYPE "QQBB$"
+#define MAKE_F2_STATE_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(fluid) rm_helmholtz_state_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_state_values(code, out); }
+#define F2_STATE_DERIVED_VALUES_TYPE "QQBB$"
+#define MAKE_F2_STATE_DERIVED_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(fluid) rm_helmholtz_state_derived_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_state_derived_values(code, out); }
+#define DENS_TYPE "QQBBB$"
+#define MAKE_DENS(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c) { READ_MODEL(fluid) uint32_t phase = 0; if (!integer(c, &phase) || phase > 2) { return error_result(xlerrNum); } double out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, (int32_t)phase, &out, NULL); return pack_scalar(code, out); }
+#define F1_SPINODAL_TYPE "QQB$"
+#define MAKE_F1_SPINODAL(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a) { READ_MODEL(fluid) rm_helmholtz_spinodal out = {0}; int32_t code = rm_helmholtz_##name(&model, a, &out, NULL); return pack_spinodal(code, out); }
+#define F3_SATURATION_VALUES_TYPE "QQBBB$"
+#define MAKE_F3_SATURATION_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c) { READ_MODEL(fluid) rm_helmholtz_saturation_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, &out, NULL); return pack_saturation_values(code, out); }
+#define F4_SATURATION_P_VALUES_TYPE "QQBBBB$"
+#define MAKE_F4_SATURATION_P_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d) { READ_MODEL(fluid) rm_helmholtz_saturation_p_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, d, &out, NULL); return pack_saturation_p_values(code, out); }
+#define F3_VAPORIZATION_VALUES_TYPE "QQBBB$"
+#define MAKE_F3_VAPORIZATION_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c) { READ_MODEL(fluid) rm_helmholtz_vaporization_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, &out, NULL); return pack_vaporization_values(code, out); }
+#define F3_SATURATION_SLOPES_VALUES_TYPE "QQBBB$"
+#define MAKE_F3_SATURATION_SLOPES_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c) { READ_MODEL(fluid) rm_helmholtz_saturation_slopes_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, &out, NULL); return pack_saturation_slopes_values(code, out); }
+#define F2_FLASH_VALUES_TYPE "QQBB$"
+#define MAKE_F2_FLASH_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(fluid) rm_helmholtz_flash_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_flash_values(code, out); }
+#define F4_PX_FLASH_TYPE "QQBBBB$"
+#define MAKE_F4_PX_FLASH(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d) { READ_MODEL(fluid) rm_helmholtz_px_flash out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, d, &out, NULL); return pack_px_flash(code, out); }
+#define F4_QUALITY_FLASH_TYPE "QQBBBB$"
+#define MAKE_F4_QUALITY_FLASH(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d) { READ_MODEL(fluid) rm_helmholtz_quality_flash out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, d, &out, NULL); return pack_quality_flash(code, out); }
+#define F5_QUALITY_FLASH_TYPE "QQBBBBB$"
+#define MAKE_F5_QUALITY_FLASH(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d, double e); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d, double e) { READ_MODEL(fluid) rm_helmholtz_quality_flash out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, d, e, &out, NULL); return pack_quality_flash(code, out); }
+#define F4_DENSITY_FLASH_TYPE "QQBBBB$"
+#define MAKE_F4_DENSITY_FLASH(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, double d) { READ_MODEL(fluid) rm_helmholtz_density_flash out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, c, d, &out, NULL); return pack_density_flash(code, out); }
+#define F1_SCALAR_TYPE "QQB$"
+#define MAKE_F1_SCALAR(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a) { READ_MODEL(fluid) double out = {0}; int32_t code = rm_helmholtz_##name(&model, a, &out, NULL); return pack_scalar(code, out); }
+#define F2_SCALAR_TYPE "QQBB$"
+#define MAKE_F2_SCALAR(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(fluid) double out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_scalar(code, out); }
+#define AUTO_TYPE "QQQQQBB$"
+#define MAKE_AUTO(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * pressure, XLOPER12 * liquid, XLOPER12 * vapor, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * pressure, XLOPER12 * liquid, XLOPER12 * vapor, double a, double b) { READ_MODEL(fluid) READ_TABLE(pressure, ancillary_term, 2, p, np) READ_TABLE(liquid, ancillary_term, 2, l, nl) READ_TABLE(vapor, ancillary_term, 2, v, nv) rm_helmholtz_saturation_p_values out = {0}; int32_t code = rm_helmholtz_##name(&model, p, np, l, nl, v, nv, a, b, &out, NULL); return pack_saturation_p_values(code, out); }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -75,15 +192,22 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii) {
     out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    const char *strings[] = {procedure, types, name, "terms,t_crit,critical_value,t", "1", "ricemath helmholtz", "", "", help};
+    char argument_names[] = "input,a,b,c,d,e"; size_t commas = strlen(types) - 3;
+    for (char *c = argument_names; *c != '\0'; ++c) { if (*c == ',' && commas-- == 0) { *c = '\0'; break; } }
+    const char *strings[] = {procedure, types, name, argument_names, "1", "ricemath helmholtz", "", "", help};
     XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 registered = {0}; XLOPER12 *args[10];
     args[0] = module;
-    for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
-    /* macro_type is numeric; surface tension has three input names. */
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
-    if (strcmp(types, SURF_TYPE) == 0) { text(&values[3], buffers[3], "terms,t_crit,t"); }
+    for (size_t i = 0; i < 9; ++i) { if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; } else { text(&values[i], buffers[i], strings[i]); } args[i + 1] = &values[i]; }
+    /* Numeric macro type registers worksheet functions. */
+
     return excel12v(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype == xltypeNum;
 }
+typedef struct { const char *procedure; const char *types; const char *name; const char *help; } Registration;
+static const Registration registry[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, shape##_TYPE, "HELMHOLTZ." #id, help},
+#include "udf_list.h"
+#undef UDF
+};
 EXPORT int WINAPI xlAutoOpen(void);
 EXPORT int WINAPI xlAutoOpen(void) {
     LOAD_PROC(excel, GetModuleHandleW(NULL), "MdCallBack12");
@@ -91,9 +215,7 @@ EXPORT int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) ok = register_udf(&module, "xll_" #name, shape##_TYPE, "HELMHOLTZ." #id, help) && ok;
-#include "udf_list.h"
-#undef UDF
+    for (size_t i = 0; i < sizeof registry / sizeof registry[0]; ++i) { const Registration *r = &registry[i]; ok = register_udf(&module, r->procedure, r->types, r->name, r->help) & ok; }
     XLOPER12 *owned[] = {&module}; (void)excel12v(xlFree, NULL, 1, owned); return ok;
 }
 EXPORT int WINAPI xlAutoClose(void);
