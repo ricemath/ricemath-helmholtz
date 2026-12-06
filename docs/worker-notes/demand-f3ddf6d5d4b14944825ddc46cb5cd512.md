@@ -24,3 +24,4 @@ Rerun workspace tests and validation report passed again; no_std tests continue 
 No_std tests and documentation checks passed in rerun. Gate continues through cross-target builds toward Go lint/race tests.
 Gate remains in cross-target stage without new output or reported failure; retaining all sources unchanged because the task sites are already clear.
 Cross-target rerun has been quiet longer than first run; started a bounded check of the same thumb build to detect a lock or environmental stall while gate remains active.
+Cross-target checks completed; repeated wasm replay again matched 12056 rows bit-for-bit. Go staticcheck/golangci-lint passed with writable caches and zero issues; gate now runs Go race tests and benchmarks.
