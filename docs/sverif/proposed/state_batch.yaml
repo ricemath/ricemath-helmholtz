@@ -1,0 +1,29 @@
+name: state_batch
+module: state
+status: proposed
+row: HELM-PROPOSED-STATE-BATCH
+functions: [state_batch]
+signatures: |
+  pub fn state_batch<T: Float>(fluid: &Fluid<'_, T>, inputs: &[(T, T)], out: &mut [Result<State<T>, Error>]) -> Result<(), Error>
+summary: "Caller-buffer homogeneous states in input order; each pair is temperature K and molar density mol/m^3"
+fixture: "proposed: state_batch.tsv and state_batch_f32.tsv; generated, not present"
+formula: "Check fluid and equal slice lengths before writes; evaluate each input independently in order; store its state or Error in the matching output slot and continue"
+range_note: "Bad fluid or unequal lengths is an outer error and leaves all slots unchanged; length error is InvalidInput named out. Valid empty buffers return Ok after fluid validation. Per-point rules match state; element errors do not make the outer result fail. No allocation, SIMD, threads or added dependency; arithmetic stays in caller T. Rust references enforce nonaliasing; bindings require separate reviewed contracts."
+citations:
+  - source: "Repository spec/state.yaml; original caller-buffer API design from PLAN.md G2"
+    locator: "spec/state.yaml: signatures and range_note; PLAN.md: Design points, G2"
+    read: direct
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; values only, no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated ordered arrays of made-up states, when oracle_batch_f64_f32 replays independent 60-digit values, then all successful slots meet mirror-derived bounds and generated error slots match; S checks state derivatives at 110 digits."
+    test: tests/state_batch.rs
+  - route: X
+    what: "Given independent numpy state values per slot, when route_x_batch runs, then all retained x columns agree within fixture bounds without calling Rust for expectations."
+    test: tests/state_batch.rs
+  - route: P
+    what: "Given empty, mismatched and mixed-validity buffers, when batch_buffer_contract runs, then empty is accepted, outer errors preserve sentinels, and a middle invalid point does not stop later points; successful slots match scalar state bits in both precisions."
+    test: tests/state_batch.rs
+types: [f32, f64]

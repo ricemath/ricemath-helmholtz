@@ -1,0 +1,29 @@
+name: state_mass_density
+module: state
+status: proposed
+row: HELM-PROPOSED-STATE-MASS-DENSITY
+functions: [state_mass_density]
+signatures: |
+  pub fn state_mass_density<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_mass: T) -> Result<State<T>, Error>
+summary: "Homogeneous molar-SI State from temperature K and mass density kg/m^3; outputs retain state units"
+fixture: "proposed: state_mass_density.tsv and state_mass_density_f32.tsv; generated, not present"
+formula: "rho = rho_mass / M with M in kg/mol from fluid; evaluate state(fluid,t,rho) with no output conversion"
+range_note: "Check fluid, finite positive t, then finite positive rho_mass; InvalidInput names original arguments. Nonfinite or zero converted rho gives NoValue; propagate state stability and finite-output errors. Compute in caller T; no allocation or new dependency. This does not select equilibrium phases."
+citations:
+  - source: "Repository PLAN.md molar SI units and spec/state.yaml; original wrapper design"
+    locator: "PLAN.md: Scope of release 0.1; spec/state.yaml: signatures and formula"
+    read: direct
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; values only, no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated made-up fluids and mass densities, when oracle_mass_density_f64_f32 replays independently converted 60-digit states, then every field meets mirror-derived k eps scale; S checks dimensional energy derivatives at 110 digits."
+    test: tests/state_mass_density.rs
+  - route: X
+    what: "Given independent numpy conversion and state formulas, when route_x_mass_density runs, then retained x values agree within the declared fixture bounds; never call Rust for expected values."
+    test: tests/state_mass_density.rs
+  - route: P
+    what: "Given corresponding molar/mass inputs, when mass_density_round_trip runs, then states agree within propagated conversion error; reject NaN/infinities/nonpositive inputs and conversion overflow/underflow with typed errors; verify fluid-first validation and unchanged molar output units."
+    test: tests/state_mass_density.rs
+types: [f32, f64]
