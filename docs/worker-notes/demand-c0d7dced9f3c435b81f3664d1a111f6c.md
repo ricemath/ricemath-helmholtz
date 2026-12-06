@@ -2,3 +2,4 @@ I will examine the six assigned modules and existing tests, then add boundary re
 I will preserve production code, fixtures, dependencies, and the existing task scope.
 I will check representative mutations, document equivalent cases, and run the declared gate.
 Initial mutation run started with two workers under the repository CPU limit; inspecting equality guards and conversion bit fields before adding tests.
+Added NaN payload and IEEE tie regression tests; focused Rust test build is running. Most original sign-boundary mutants are guarded by exact-zero returns.
