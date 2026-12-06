@@ -38,3 +38,4 @@ MATLAB/Octave build and tests passed. Gate now checks Excel metadata/TypeScript 
 All 39 Excel tests passed, including 6089 replay lines with equal bits or mapped errors; Excel static checks also passed. Add-in build and XLL checks remain.
 Excel add-in build and Windows C static library build passed. Gate now runs XLL cross compilation with warnings as errors.
 XLL cross-build passed. XLL static analysis is running before final harness checks; task source files and baseline remain unchanged.
+XLL cross-build and static analysis passed. Gate stopped at Wine because /run/user/1000 is read-only. Completing the remaining gate stages with a writable temporary runtime directory; no source/configuration changes.
