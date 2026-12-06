@@ -13,3 +13,4 @@ Focused Go tests passed for all packages, including cgo agreement. Full gate is 
 Workspace Rust tests and doctests passed, including native C and wasm wrappers. The gate is comparing the validation report before no_std and cross-target checks.
 Committed validation report matches generated measurements. Waiting for no_std host tests and remaining cross-language gate stages.
 No_std compilation continues under the gate two-job limit; no new failure reported.
+No_std build completed; host replay/property tests are passing. Go findings remain zero and all focused Go tests have passed.
