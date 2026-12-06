@@ -17,3 +17,4 @@ No_std build completed; host replay/property tests are passing. Go findings rema
 No_std tests, docs, thumb core build, generated C header check, and 235 C smoke checks passed. Gate now builds the thumb C static library.
 Thumb C static library and both documented C example link modes passed. WebAssembly release build is running for native-bit fixture comparison.
 WebAssembly release build and type checks passed; gate is running generated fixture comparison under Node.
+Gate passed 12056 equal-bit WebAssembly rows, Go build/vet, and Go formatting. It stopped at staticcheck because its default cache is read-only. Rerunning the declared gate with writable temporary caches; no repository configuration changes.
