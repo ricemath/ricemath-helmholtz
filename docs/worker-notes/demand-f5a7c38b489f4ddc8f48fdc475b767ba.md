@@ -10,3 +10,4 @@ Focused Octave shape suite passes 7/7 blocks, including both saturation wrapper 
 Full Octave suite confirms one failure: test_part1.m requires state in list-skipped. No protected test was changed. Recorded two owner options in NEEDS_OWNER.json; recommend permission for the narrow legacy assertion update.
 Final generator check, Python lint and diff whitespace check pass. The full gate is still running; awaiting its exit while keeping the protected legacy test unchanged.
 Owner question locator corrected to test_part1.m:60-61. No further source edits are planned until the owner resolves that protected-path conflict.
+The full gate has passed standard Rust tests, including the retained metadata regression, and validation report checks; it is progressing through no_std checks. The separately run full Octave suite still has exactly the protected legacy assertion failure.
