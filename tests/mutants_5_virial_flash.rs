@@ -10,7 +10,10 @@ fn narrowing_preserves_nan_payload_and_quiets_signaling_nan() {
         (0x7ff0_0000_2000_0000, 0x7fc0_0001),
         (0xfff0_0000_0000_0001, 0xffc0_0000),
     ] {
-        assert_eq!(<f32 as Float>::from_f64(f64::from_bits(wide)).to_bits(), narrow);
+        assert_eq!(
+            <f32 as Float>::from_f64(f64::from_bits(wide)).to_bits(),
+            narrow
+        );
     }
 }
 
