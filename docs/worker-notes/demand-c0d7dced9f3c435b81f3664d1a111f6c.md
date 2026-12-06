@@ -11,3 +11,5 @@ The new private single-phase test passes in 0.30 s. Wrote the mutation report wi
 All new focused tests pass; waiting for the filtered mutation baseline and the full gate's lint/build stages. No production bug or fixture problem has been found.
 - 2026-12-06T16:44:26Z launcher: no commit for 65 s; 556 s elapsed. Files changed so far: docs/mutants/5-virial-flash.md, docs/worker-notes/demand-c0d7dced9f3c435b81f3664d1a111f6c.md, src/flash.rs, tests/mutants_5_virial_flash.rs.
 Filtered mutation baseline passed (193 s build, 48 s tests); mutants are running. Gate passed Rust lint standard v1 and is building C lint prerequisites.
+C lint prerequisites built successfully; mutation workers continue. The report distinguishes existing density coverage from the two new NaN kills and retains unresolved coexistence cases honestly.
+First mutation results arrived: payload-shift mutation is caught; payload/exponent XOR remains missed. Rechecking operator columns before finalizing equivalence counts. Gate has advanced to workspace cargo tests.
