@@ -22,3 +22,4 @@ Second WebAssembly replay matched all 12,056 rows; Go build, vet, and formatting
 Writable-cache rerun passed Go analyzers with zero issues; race-detector tests and remaining language bindings are next.
 Go race tests, benchmark smoke runs, and cross builds passed; Python wrapper checks and the remaining bindings continue.
 Python wrapper test progress reports no failures; waiting for the remaining gate stages without further source changes.
+All 244 Python wrapper tests passed; Perl syntax, documentation, lint, and formatting passed, and Perl tests are running.
