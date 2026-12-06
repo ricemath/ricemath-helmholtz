@@ -18,7 +18,7 @@ end
 
 %!function words = replay_words(text)
 %!  % The 64-bit words of a hex list.
-%!  words = typecast(replay_bytes(text), 'uint64');
+%!  words = typecast(replay_bytes(text), 'uint64').';
 %!endfunction
 
 %!function [table, pos] = replay_table(flat, pos, rows, cols)
@@ -153,7 +153,7 @@ end
 %!     assert(numel(f), 8);
 %!     type = str2double(f{2});
 %!     k = str2double(f{3});
-%!     flat = typecast(replay_bytes(f{5}), 'double');
+%!     flat = typecast(replay_bytes(f{5}), 'double').';
 %!     [words, err] = replay_call(names, type, k, replay_args(k, flat));
 %!     status = 0;
 %!     detail = '-';
