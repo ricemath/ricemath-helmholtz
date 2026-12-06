@@ -220,9 +220,11 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
             f"function varargout = {name}({arg})\n"
             f"% {name.upper()} {text}\n"
             f"%   [RESULT, ERR] = ricemath.helmholtz.{name}({arg})\n"
-            "%   One output throws ricemath:helmholtz:<kind> for a C status; two outputs return ERR.\n"
+            "%   One output throws ricemath:helmholtz:<kind> for a C status; "
+            "two outputs return ERR.\n"
             "% Copyright (c) 2026 Kevin J. Rice\n\n"
-            f"    [varargout{{1:max(nargout, 1)}}] = ricemath_helmholtz_call('{name}'{', ' + arg if arg else ''});\nend\n"
+            f"    [varargout{{1:max(nargout, 1)}}] = "
+            f"ricemath_helmholtz_call('{name}'{', ' + arg if arg else ''});\nend\n"
         )
     files[DEST / "ricemath_helmholtz_mex_table.h"] = "\n".join(table) + "\n"
     files[DEST / "ricemath_helmholtz_mex_calls.h"] = "\n".join(calls)
