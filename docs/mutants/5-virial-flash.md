@@ -6,12 +6,12 @@ Locations below use the work packet's unchanged production line numbers.
 
 | Location | Mutation | Code fact establishing equivalence |
 |---|---|---|
-| density.rs:71:29 | `||` to `&&` | A newly admitted nonpositive density cannot meet the nonnegative step tolerance and the next pressure evaluation rejects its domain or nonfinite logarithm, so the branch still returns None. |
+| density.rs:71:29 | logical OR to AND | A newly admitted nonpositive density cannot meet the nonnegative step tolerance and the next pressure evaluation rejects its domain or nonfinite logarithm, so the branch still returns None. |
 | density.rs:192:16 | `<` to `<=` | Both endpoint stiffnesses have already returned on zero and are finite. |
 | density.rs:192:34 | `<` to `<=` | Both endpoint stiffnesses have already returned on zero and are finite. |
 | density.rs:202:24 | `<` to `<=` | Midpoint stiffness has already returned on zero and is finite. |
 | density.rs:202:42 | `<` to `<=` | The saved endpoint stiffness is finite and nonzero, including after each update. |
-| flash.rs:164:26 | `||` to `&&` | If either guard alone holds, saturation_p rejects supercritical pressure or its subcritical returned temperature cannot satisfy the lower bound. |
+| flash.rs:164:26 | logical OR to AND | If either guard alone holds, saturation_p rejects supercritical pressure or its subcritical returned temperature cannot satisfy the lower bound. |
 | flash.rs:167:21 | `<` to `<=` | At equality both branches assign the identical critical temperature. |
 | flash.rs:251:11 | `>` to `>=` | The lower endpoint residual has already returned on zero. |
 | flash.rs:251:28 | `>` to `>=` | The upper endpoint residual has already returned on zero. |
@@ -28,12 +28,12 @@ Locations below use the work packet's unchanged production line numbers.
 | saturation_p.rs:292:21 | `<` to `<=` | The zero residual has already returned before the sign comparison. |
 | virial.rs:235:14 | `>` to `>=` | The finite lower Boyle residual has already returned on zero. |
 | virial.rs:235:34 | `>` to `>=` | The finite upper Boyle residual has already returned on zero. |
-| virial.rs:246:22 | `||` to `&&` | A rounded midpoint at an endpoint repeats that successfully evaluated endpoint with an unchanged bracket until the same midpoint is returned after 200 steps. |
+| virial.rs:246:22 | logical OR to AND | A rounded midpoint at an endpoint repeats that successfully evaluated endpoint with an unchanged bracket until the same midpoint is returned after 200 steps. |
 | virial.rs:253:19 | `>` to `>=` | The finite midpoint Boyle residual has already returned on zero. |
 | virial.rs:253:39 | `>` to `>=` | The saved lower Boyle residual is nonzero initially and after every update. |
 | virial.rs:430:14 | `>` to `>=` | The finite lower inversion residual has already returned on zero. |
 | virial.rs:430:34 | `>` to `>=` | The finite upper inversion residual has already returned on zero. |
-| virial.rs:438:22 | `||` to `&&` | A rounded midpoint at an endpoint repeats that successfully evaluated endpoint with an unchanged bracket until the same midpoint is returned after 200 steps. |
+| virial.rs:438:22 | logical OR to AND | A rounded midpoint at an endpoint repeats that successfully evaluated endpoint with an unchanged bracket until the same midpoint is returned after 200 steps. |
 | virial.rs:445:19 | `>` to `>=` | The finite midpoint inversion residual has already returned on zero. |
 | virial.rs:445:39 | `>` to `>=` | The saved lower inversion residual is nonzero initially and after every update. |
 
@@ -59,3 +59,7 @@ The unresolved cases are explicitly separate from the equivalent count:
 | flash.rs:176:14 | `-` to `+` | This admits nearly coincident density starts to the pressure solver; the monotonic-fluid and phase-stability grids have not distinguished the result. |
 | flash.rs:183:30 | `-` to `+` | This removes the returned-density separation filter; the phase-stability grids have not exposed a false split. |
 | flash.rs:183:42 | `>` to `>=` | A witness must return a gap exactly equal to `1024 eps rho_l`; no witness or equivalence proof is established. |
+
+The final coexistence-only retry passed its unmutated baseline and reported
+all three operators MISSED with a 120-second timeout; there were no timeouts.
+All 13 private flash tests pass together in 3.34 seconds on the real code.
