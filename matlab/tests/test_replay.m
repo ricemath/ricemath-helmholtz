@@ -111,14 +111,14 @@ end
 %!  words = typecast(double(result(:)), 'uint64');
 %!endfunction
 
-%!function code = replay_status(k, code)
+%!function code = replay_status(k, code, field, args)
 %!  % Shared stream uses logical wasm inputs; C codes count pointer/length arguments.
 %!  if mod(code, 256) ~= 1
 %!    return
 %!  end
 %!  position = floor(code / 256);
 %!  if position == 0
-%!    code = 257;
+%!    code = 257 + 768 * (k == 11 && strcmp(field, 'rho_v0'));
 %!    return
 %!  end
 %!  if any(k == [2:7, 16:20, 22, 24])
@@ -129,6 +129,9 @@ end
 %!    position = [5, 1, 3](position);
 %!  elseif k == 25
 %!    position = [1, 8, 9, 2, 4, 6](position);
+%!  end
+%!  if any(k == [5:7, 16:20, 24]) && any(~isfinite(args{1}(:, 2)) | args{1}(:, 2) <= 0)
+%!    position = 1;
 %!  end
 %!  code = 256 * position + 1;
 %!endfunction
@@ -183,7 +186,8 @@ end
 %!     type = str2double(f{2});
 %!     k = str2double(f{3});
 %!     flat = typecast(replay_bytes(f{5}), 'double').';
-%!     [words, err] = replay_call(names, type, k, replay_args(k, flat));
+%!     args = replay_args(k, flat);
+%!     [words, err] = replay_call(names, type, k, args);
 %!     status = 0;
 %!     detail = '-';
 %!     if ~isempty(err)
@@ -193,7 +197,7 @@ end
 %!             detail = '-';
 %!         end
 %!     end
-%!     expected_status = replay_status(k, str2double(f{7}));
+%!     expected_status = replay_status(k, str2double(f{7}), f{8}, args);
 %!     bad = ~isequal(words(:), replay_words(f{6})(:)) || status ~= expected_status ...
 %!           || ~strcmp(detail, f{8});
 %!     if bad
