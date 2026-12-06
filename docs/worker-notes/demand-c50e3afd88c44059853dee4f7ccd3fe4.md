@@ -1,0 +1,2 @@
+- Plan: C status detail through the MEX message, call helper builds err; wrappers use varargout (gen_mex.py regenerated, owner hint allows it).
+- Then test_replay.m (flat args -> wrapper args), test_errors.m, run gate steps by hand.
