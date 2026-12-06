@@ -108,6 +108,16 @@ end
 %!  end
 %!  wrapper = str2func(['ricemath.helmholtz.', name]);
 %!  [result, err] = wrapper(args{:});
+%!  if k == 33 && isempty(err)
+%!    % C has storage for both enum arms; the shared stream carries the active arm.
+%!    if result(1) == 0
+%!      assert(all(result([2, 16:24]) == 0));
+%!      result = result([1, 3:15]);
+%!    else
+%!      assert(all(result(3:15) == 0));
+%!      result = result([1:2, 16:24]);
+%!    end
+%!  end
 %!  words = typecast(double(result(:)), 'uint64');
 %!endfunction
 
