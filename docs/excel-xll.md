@@ -197,3 +197,8 @@ Numbers are formatted with 12 significant digits (`%.12g`).
 
 <!-- expected output of the XLL harness example -->
 ```text
+HELMHOLTZ.ANCILLARY_PRESSURE = 204.210372429
+HELMHOLTZ.ALPHA0 (a) = -0.135288302274
+HELMHOLTZ.POWER_TERMS (a) = 0.0436732026855
+HELMHOLTZ.ANCILLARY_PRESSURE (invalid t_crit) = #NUM!
+```
