@@ -26,19 +26,30 @@ def parse_structs(header: str) -> dict[str, list[tuple[str, str]]]:
     """Return each typedef struct as an ordered list of (type, field) pairs."""
     structs = {}
     for body, name in re.findall(r"typedef struct \w+ \{([^}]*)\} (\w+);", header):
-        fields = [tuple(item.strip().rsplit(" ", 1)) for item in body.split(";") if item.strip()]
+        fields = [
+            tuple(item.strip().rsplit(" ", 1))
+            for item in body.split(";")
+            if item.strip()
+        ]
         structs[name] = [(kind, field) for kind, field in fields if "[" not in field]
     return structs
 
 
-def parse_call(args: str, structs: dict[str, list[tuple[str, str]]]) -> list[tuple] | None:
+def parse_call(
+    args: str, structs: dict[str, list[tuple[str, str]]]
+) -> list[tuple] | None:
     """Return the argument plan of a supported prototype, or None when it is not supported."""
     plan = []
     items = [item.strip() for item in args.split(",")]
     while items:
         item = items.pop(0)
         array = re.fullmatch(r"const (\w+) \* (\w+)", item)
-        if array and array[1] in structs and items and items[0] == f"size_t {array[2]}_len":
+        if (
+            array
+            and array[1] in structs
+            and items
+            and items[0] == f"size_t {array[2]}_len"
+        ):
             fields = structs[array[1]]
             if not all(kind in FIELDS for kind, _ in fields):
                 return None
@@ -117,7 +128,10 @@ def thunk(name: str, plan: list[tuple]) -> str:
         else f"result_{last[2]}(&out)"
     )
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
-    lines += [f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));", *release]
+    lines += [
+        f"    check_code(rm_helmholtz_{name}({', '.join(call)}, NULL));",
+        *release,
+    ]
     return "\n".join([*lines, f"    return {result};", "}", ""])
 
 
@@ -127,7 +141,9 @@ def describe(plan: list[tuple]) -> str:
     for step in plan[:-1]:
         if step[0] == "array":
             cols = ", ".join(field for _, field in step[3])
-            inputs.append(f"{step[1]} (N-by-{len(step[3])} real matrix, N <= 64, columns {cols})")
+            inputs.append(
+                f"{step[1]} (N-by-{len(step[3])} real matrix, N <= 64, columns {cols})"
+            )
         elif step[0] == "struct":
             inputs.append(f"{step[1]} (scalar struct with C header field names)")
         else:
@@ -145,7 +161,11 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
         if kind in readers:
             return
         readers.add(kind)
-        body = [f"static {kind} read_{kind}(const mxArray *input)", "{", f"    {kind} out;"]
+        body = [
+            f"static {kind} read_{kind}(const mxArray *input)",
+            "{",
+            f"    {kind} out;",
+        ]
         fields = iter(structs[kind])
         for field_type, field in fields:
             value = f'struct_field(input, "{field}")'
@@ -153,7 +173,10 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
                 term = field_type.split()[1]
                 _, length = next(fields)
                 body += unpack(value, field, term, structs[term], "    ")
-                body += [f"    out.{field} = v_{field};", f"    out.{length} = n_{field};"]
+                body += [
+                    f"    out.{field} = v_{field};",
+                    f"    out.{length} = n_{field};",
+                ]
                 body.append(f"    mxDestroyArray(h_{field});")
             elif field_type in structs:
                 reader(field_type)
@@ -181,7 +204,9 @@ def result_helper(kind: str, structs: dict) -> str:
         return [
             item
             for ft, fn in structs[name]
-            for item in (members(ft, f"{prefix}{fn}.") if ft in structs else [f"{prefix}{fn}"])
+            for item in (
+                members(ft, f"{prefix}{fn}.") if ft in structs else [f"{prefix}{fn}"]
+            )
         ]
 
     precision = "float" if kind.endswith("_f32") else "double"
@@ -206,25 +231,40 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
     header = (ROOT / "capi/include/ricemath_helmholtz.h").read_text()
     structs = parse_structs(header)
     prototypes = re.findall(
-        r"^(int32_t|const char \*)\s+rm_helmholtz_(\w+)\(([^;]*)\);$", header, re.MULTILINE
+        r"^(int32_t|const char \*)\s+rm_helmholtz_(\w+)\(([^;]*)\);$",
+        header,
+        re.MULTILINE,
     )
     declarations = {name: (result, args) for result, name, args in prototypes}
     for name, signature in FIXED.items():
         if declarations.get(name) != signature:
-            msg = f"Fixed interface changed or missing: {name}: {declarations.get(name)}"
+            msg = (
+                f"Fixed interface changed or missing: {name}: {declarations.get(name)}"
+            )
             raise ValueError(msg)
     files = {DEST / "miss_hit.cfg": "enable: false\n"}
     table = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */"]
     calls = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */"]
-    plans = {n: parse_call(a, structs) for n, (_, a) in declarations.items() if n not in FIXED}
+    plans = {
+        n: parse_call(a, structs)
+        for n, (_, a) in declarations.items()
+        if n not in FIXED
+    }
     supported = {name: plan for name, plan in sorted(plans.items()) if plan}
     calls.extend(struct_helpers(structs, supported))
     wrappers = {}
     for name in FIXED:
         arg = "" if FIXED[name][1] == "void" else "code"
-        text = "Library version string." if not arg else "C status code (dimensionless int32)."
+        text = (
+            "Library version string."
+            if not arg
+            else "C status code (dimensionless int32)."
+        )
         given = text if arg else "none."
-        wrappers[name] = (arg, f"{text}\n%   Input: {given}\n%   Output: {OUTPUTS[name]}")
+        wrappers[name] = (
+            arg,
+            f"{text}\n%   Input: {given}\n%   Output: {OUTPUTS[name]}",
+        )
         table.append(f'{{"{name}", {int(bool(arg))}, FIXED_{name.upper()}, NULL}},')
     for name, plan in supported.items():
         args = [step[1] for step in plan[:-1]]
@@ -243,7 +283,9 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
         )
     files[DEST / "ricemath_helmholtz_mex_table.h"] = "\n".join(table) + "\n"
     files[DEST / "ricemath_helmholtz_mex_calls.h"] = "\n".join(calls)
-    skipped = sorted(name for name in declarations if name not in FIXED and name not in supported)
+    skipped = sorted(
+        name for name in declarations if name not in FIXED and name not in supported
+    )
     return files, [*FIXED, *supported], skipped
 
 

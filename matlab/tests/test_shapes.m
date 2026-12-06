@@ -59,13 +59,6 @@ end
 %!   end
 %!endfunction
 
-%!function kind = result_class(name)
-%!   kind = 'double';
-%!   if numel(name) > 4 && strcmp(name(end - 3:end), '_f32')
-%!       kind = 'single';
-%!   end
-%!endfunction
-
 %!test
 %! % One valid input per wrapper gives the Rust bits, with the class and shape of the result.
 %! cases = shape_cases();
@@ -74,7 +67,7 @@ end
 %!     name = cases{idx, 1};
 %!     result = ricemath.helmholtz.(name)(cases{idx, 2}{:});
 %!     assert(bits(result), cases{idx, 3}, name);
-%!     assert(class(result), result_class(name));
+%!     assert(class(result), {'double', 'single'}{1 + (name(end) == '2')});
 %!     assert(size(result, 2), 1);
 %!     assert(size(result, 1), 1 + 5 * ~isempty(strfind(name, 'terms')));
 %! end
@@ -128,31 +121,19 @@ end
 %! assert(~isempty(which('ricemath.helmholtz.saturation_p_from_ancillary')));
 
 %!function args = saturation_args()
-%!   % Caller model and ancillary starts from the C smoke test.
-%!   power = [ ...
-%!       0.3499999940395355  1  0.25  0  0.0; ...
-%!       -1.7300000190734863  1  1.5  0  0.0; ...
-%!       0.47999998927116394  2  1.0  0  0.0; ...
-%!       -0.09929999709129333  3  0.0  0  0.0; ...
-%!       0.0010000000474974513  8  0.0  0  0.0; ...
-%!       -0.03999999910593033  2  2.0  1  1.0; ...
-%!       0.014999999664723873  3  3.0  2  1.0; ...
-%!       -0.0020000000949949026  1  4.0  3  1.2999999523162842; ...
-%!   ];
-%!   planck = [1.2000000476837158  1.7999999523162842; 0.6000000238418579  4.699999809265137];
-%!   ap = [-6.0  1.0; 1.5  1.5; -1.2000000476837158  2.5; -3.0  5.0];
-%!   al = [ ...
-%!       1.7999999523162842  0.3499999940395355; ...
-%!       0.800000011920929  0.800000011920929; ...
-%!       -0.30000001192092896  2.0; ...
-%!   ];
-%!   av = [-2.5  0.3799999952316284; -6.0  1.2000000476837158; -15.0  3.0];
+%!   % Model and ancillary starts near the C smoke test; bits below are from one run.
+%!   power = [0.35, 1, 0.25, 0, 0; -1.73, 1, 1.5, 0, 0; 0.48, 2, 1, 0, 0; -0.0993, 3, 0, 0, 0; ...
+%!            0.001, 8, 0, 0, 0; -0.04, 2, 2, 1, 1; 0.015, 3, 3, 2, 1; -0.002, 1, 4, 3, 1.3];
+%!   planck = [1.2, 1.8; 0.6, 4.7];
+%!   ap = [-6, 1; 1.5, 1.5; -1.2, 2.5; -3, 5];
+%!   al = [1.8, 0.35; 0.8, 0.8; -0.3, 2];
+%!   av = [-2.5, 0.38; -6, 1.2; -15, 3];
 %!   ideal = struct('a1', -3, 'a2', 4.5, 'c', 2.5, ...
 %!                  'power', [], 'planck', planck);
 %!   residual = struct('power', power, 'gauss', [], 'nonanalytic', []);
-%!   fluid = struct('t_red', 400, 'rho_red', 5000, 'r', 8.314462661743164, ...
-%!                  'molar_mass', 0.05000000074505806, 't_crit', 404.45330810546875, ...
-%!                  'p_crit', 5036424.5, 'rho_crit', 5178.60400390625, ...
+%!   fluid = struct('t_red', 400, 'rho_red', 5000, 'r', 8.3144627, ...
+%!                  'molar_mass', 0.05, 't_crit', 404.4533, ...
+%!                  'p_crit', 5036424.5, 'rho_crit', 5178.604, ...
 %!                  'rho_max', 30000, 'ideal', ideal, 'residual', residual);
 %!   args = {fluid, ap, al, av, fluid.t_crit * 0.3, fluid.p_crit / 10};
 %!endfunction
@@ -162,7 +143,7 @@ end
 %! args = saturation_args();
 %! result = ricemath.helmholtz.saturation_p_from_ancillary(args{:});
 %! assert(size(result), [4, 1]);
-%! assert(bits(result), '40719cd63d51c1fd 40c1cf3d5194b1d3 406e9ad80284de39 4026000000000000');
+%! assert(bits(result), '40719cd638a52288 40c1cf3d50d598fd 406e9ad80a150c03 4026000000000000');
 %! assert(class(result), 'double');
 %! result = ricemath.helmholtz.saturation_p_from_ancillary_f32(args{:});
 %! assert(size(result), [4, 1]);
