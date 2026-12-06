@@ -413,283 +413,297 @@ static mxArray *call_alphar_f32(const mxArray *prhs[])
 
 static mxArray *call_ancillary_liquid_density(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_liquid_density(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_liquid_density(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_liquid_density_dt(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_liquid_density_dt(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_liquid_density_dt(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_liquid_density_dt_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_liquid_density_dt_f32(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_liquid_density_dt_f32(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_ancillary_liquid_density_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_liquid_density_f32(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_liquid_density_f32(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_ancillary_pressure(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_pressure(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_pressure(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_pressure_dt(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_pressure_dt(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_pressure_dt(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_pressure_dt_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_pressure_dt_f32(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_pressure_dt_f32(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_ancillary_pressure_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_pressure_f32(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_pressure_f32(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_ancillary_temperature(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
     const double s5 = scalar_arg(prhs[5]);
-    check_code(rm_helmholtz_ancillary_temperature(t1, n1, s2, s3, s4, s5, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_temperature(v_1, n_1, s2, s3, s4, s5, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_temperature_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
     const float s5 = (float)scalar_arg(prhs[5]);
-    check_code(rm_helmholtz_ancillary_temperature_f32(t1, n1, s2, s3, s4, s5, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_temperature_f32(v_1, n_1, s2, s3, s4, s5, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_ancillary_vapor_density(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_vapor_density(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_vapor_density(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_vapor_density_dt(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
     const double s4 = scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_vapor_density_dt(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_vapor_density_dt(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_ancillary_vapor_density_dt_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_vapor_density_dt_f32(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_vapor_density_dt_f32(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_ancillary_vapor_density_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
-    check_code(rm_helmholtz_ancillary_vapor_density_f32(t1, n1, s2, s3, s4, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_ancillary_vapor_density_f32(v_1, n_1, s2, s3, s4, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
@@ -737,49 +751,51 @@ static mxArray *call_density_pt_f32(const mxArray *prhs[])
 
 static mxArray *call_double_exp_terms(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs out;
-    const double *v1 = table_arg(prhs[1], 7, &n1, &h1);
-    rm_helmholtz_double_exp_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].d = u32_field(v1[i + 1 * n1]);
-        t1[i].t = (double)v1[i + 2 * n1];
-        t1[i].ld = u32_field(v1[i + 3 * n1]);
-        t1[i].gd = (double)v1[i + 4 * n1];
-        t1[i].lt = u32_field(v1[i + 5 * n1]);
-        t1[i].gt = (double)v1[i + 6 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 7, &n_1, &h_1);
+    rm_helmholtz_double_exp_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].d = u32_field(p_1[i + 1 * n_1]);
+        v_1[i].t = (double)p_1[i + 2 * n_1];
+        v_1[i].ld = u32_field(p_1[i + 3 * n_1]);
+        v_1[i].gd = (double)p_1[i + 4 * n_1];
+        v_1[i].lt = u32_field(p_1[i + 5 * n_1]);
+        v_1[i].gt = (double)p_1[i + 6 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_double_exp_terms(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_double_exp_terms(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs(&out);
 }
 
 static mxArray *call_double_exp_terms_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs_f32 out;
-    const double *v1 = table_arg(prhs[1], 7, &n1, &h1);
-    rm_helmholtz_double_exp_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].d = u32_field(v1[i + 1 * n1]);
-        t1[i].t = (float)v1[i + 2 * n1];
-        t1[i].ld = u32_field(v1[i + 3 * n1]);
-        t1[i].gd = (float)v1[i + 4 * n1];
-        t1[i].lt = u32_field(v1[i + 5 * n1]);
-        t1[i].gt = (float)v1[i + 6 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 7, &n_1, &h_1);
+    rm_helmholtz_double_exp_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].d = u32_field(p_1[i + 1 * n_1]);
+        v_1[i].t = (float)p_1[i + 2 * n_1];
+        v_1[i].ld = u32_field(p_1[i + 3 * n_1]);
+        v_1[i].gd = (float)p_1[i + 4 * n_1];
+        v_1[i].lt = u32_field(p_1[i + 5 * n_1]);
+        v_1[i].gt = (float)p_1[i + 6 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_double_exp_terms_f32(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_double_exp_terms_f32(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs_f32(&out);
 }
 
@@ -927,49 +943,51 @@ static mxArray *call_flash_trho_f32(const mxArray *prhs[])
 
 static mxArray *call_gauss_terms(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs out;
-    const double *v1 = table_arg(prhs[1], 7, &n1, &h1);
-    rm_helmholtz_gauss_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].d = u32_field(v1[i + 1 * n1]);
-        t1[i].t = (double)v1[i + 2 * n1];
-        t1[i].eta = (double)v1[i + 3 * n1];
-        t1[i].beta = (double)v1[i + 4 * n1];
-        t1[i].gamma = (double)v1[i + 5 * n1];
-        t1[i].epsilon = (double)v1[i + 6 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 7, &n_1, &h_1);
+    rm_helmholtz_gauss_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].d = u32_field(p_1[i + 1 * n_1]);
+        v_1[i].t = (double)p_1[i + 2 * n_1];
+        v_1[i].eta = (double)p_1[i + 3 * n_1];
+        v_1[i].beta = (double)p_1[i + 4 * n_1];
+        v_1[i].gamma = (double)p_1[i + 5 * n_1];
+        v_1[i].epsilon = (double)p_1[i + 6 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_gauss_terms(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_gauss_terms(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs(&out);
 }
 
 static mxArray *call_gauss_terms_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs_f32 out;
-    const double *v1 = table_arg(prhs[1], 7, &n1, &h1);
-    rm_helmholtz_gauss_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].d = u32_field(v1[i + 1 * n1]);
-        t1[i].t = (float)v1[i + 2 * n1];
-        t1[i].eta = (float)v1[i + 3 * n1];
-        t1[i].beta = (float)v1[i + 4 * n1];
-        t1[i].gamma = (float)v1[i + 5 * n1];
-        t1[i].epsilon = (float)v1[i + 6 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 7, &n_1, &h_1);
+    rm_helmholtz_gauss_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].d = u32_field(p_1[i + 1 * n_1]);
+        v_1[i].t = (float)p_1[i + 2 * n_1];
+        v_1[i].eta = (float)p_1[i + 3 * n_1];
+        v_1[i].beta = (float)p_1[i + 4 * n_1];
+        v_1[i].gamma = (float)p_1[i + 5 * n_1];
+        v_1[i].epsilon = (float)p_1[i + 6 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_gauss_terms_f32(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_gauss_terms_f32(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs_f32(&out);
 }
 
@@ -1013,95 +1031,99 @@ static mxArray *call_joule_thomson_zero_density_f32(const mxArray *prhs[])
 
 static mxArray *call_nonanalytic_terms(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs out;
-    const double *v1 = table_arg(prhs[1], 8, &n1, &h1);
-    rm_helmholtz_nonanalytic_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].a = (double)v1[i + 1 * n1];
-        t1[i].b = (double)v1[i + 2 * n1];
-        t1[i].beta = (double)v1[i + 3 * n1];
-        t1[i].big_a = (double)v1[i + 4 * n1];
-        t1[i].big_b = (double)v1[i + 5 * n1];
-        t1[i].big_c = (double)v1[i + 6 * n1];
-        t1[i].big_d = (double)v1[i + 7 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 8, &n_1, &h_1);
+    rm_helmholtz_nonanalytic_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].a = (double)p_1[i + 1 * n_1];
+        v_1[i].b = (double)p_1[i + 2 * n_1];
+        v_1[i].beta = (double)p_1[i + 3 * n_1];
+        v_1[i].big_a = (double)p_1[i + 4 * n_1];
+        v_1[i].big_b = (double)p_1[i + 5 * n_1];
+        v_1[i].big_c = (double)p_1[i + 6 * n_1];
+        v_1[i].big_d = (double)p_1[i + 7 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_nonanalytic_terms(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_nonanalytic_terms(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs(&out);
 }
 
 static mxArray *call_nonanalytic_terms_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs_f32 out;
-    const double *v1 = table_arg(prhs[1], 8, &n1, &h1);
-    rm_helmholtz_nonanalytic_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].a = (float)v1[i + 1 * n1];
-        t1[i].b = (float)v1[i + 2 * n1];
-        t1[i].beta = (float)v1[i + 3 * n1];
-        t1[i].big_a = (float)v1[i + 4 * n1];
-        t1[i].big_b = (float)v1[i + 5 * n1];
-        t1[i].big_c = (float)v1[i + 6 * n1];
-        t1[i].big_d = (float)v1[i + 7 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 8, &n_1, &h_1);
+    rm_helmholtz_nonanalytic_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].a = (float)p_1[i + 1 * n_1];
+        v_1[i].b = (float)p_1[i + 2 * n_1];
+        v_1[i].beta = (float)p_1[i + 3 * n_1];
+        v_1[i].big_a = (float)p_1[i + 4 * n_1];
+        v_1[i].big_b = (float)p_1[i + 5 * n_1];
+        v_1[i].big_c = (float)p_1[i + 6 * n_1];
+        v_1[i].big_d = (float)p_1[i + 7 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_nonanalytic_terms_f32(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_nonanalytic_terms_f32(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs_f32(&out);
 }
 
 static mxArray *call_power_terms(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs out;
-    const double *v1 = table_arg(prhs[1], 5, &n1, &h1);
-    rm_helmholtz_power_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].d = u32_field(v1[i + 1 * n1]);
-        t1[i].t = (double)v1[i + 2 * n1];
-        t1[i].l = u32_field(v1[i + 3 * n1]);
-        t1[i].gamma = (double)v1[i + 4 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 5, &n_1, &h_1);
+    rm_helmholtz_power_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].d = u32_field(p_1[i + 1 * n_1]);
+        v_1[i].t = (double)p_1[i + 2 * n_1];
+        v_1[i].l = u32_field(p_1[i + 3 * n_1]);
+        v_1[i].gamma = (double)p_1[i + 4 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_power_terms(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_power_terms(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs(&out);
 }
 
 static mxArray *call_power_terms_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     rm_helmholtz_derivs_f32 out;
-    const double *v1 = table_arg(prhs[1], 5, &n1, &h1);
-    rm_helmholtz_power_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].d = u32_field(v1[i + 1 * n1]);
-        t1[i].t = (float)v1[i + 2 * n1];
-        t1[i].l = u32_field(v1[i + 3 * n1]);
-        t1[i].gamma = (float)v1[i + 4 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 5, &n_1, &h_1);
+    rm_helmholtz_power_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].d = u32_field(p_1[i + 1 * n_1]);
+        v_1[i].t = (float)p_1[i + 2 * n_1];
+        v_1[i].l = u32_field(p_1[i + 3 * n_1]);
+        v_1[i].gamma = (float)p_1[i + 4 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_power_terms_f32(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_power_terms_f32(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return result_rm_helmholtz_derivs_f32(&out);
 }
 
@@ -1131,81 +1153,87 @@ static mxArray *call_saturation_p_f32(const mxArray *prhs[])
 
 static mxArray *call_saturation_p_from_ancillary(const mxArray *prhs[])
 {
-    mxArray *h2 = NULL;
-    size_t n2 = 0;
-    mxArray *h3 = NULL;
-    size_t n3 = 0;
-    mxArray *h4 = NULL;
-    size_t n4 = 0;
     rm_helmholtz_saturation_p_values out;
     rm_helmholtz_fluid s1 = read_rm_helmholtz_fluid(prhs[1]);
-    const double *v2 = table_arg(prhs[2], 2, &n2, &h2);
-    rm_helmholtz_ancillary_term *t2 = mxCalloc(n2 + 1U, sizeof(*t2));
-    for (size_t i = 0; i < n2; ++i) {
-        t2[i].n = (double)v2[i + 0 * n2];
-        t2[i].t = (double)v2[i + 1 * n2];
+    mxArray *h_2 = NULL;
+    size_t n_2 = 0;
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
+    rm_helmholtz_ancillary_term *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
+    const double *p_2 = mxGetPr(h_2);
+    for (size_t i = 0; i < n_2; ++i) {
+        v_2[i].n = (double)p_2[i + 0 * n_2];
+        v_2[i].t = (double)p_2[i + 1 * n_2];
     }
-    const double *v3 = table_arg(prhs[3], 2, &n3, &h3);
-    rm_helmholtz_ancillary_term *t3 = mxCalloc(n3 + 1U, sizeof(*t3));
-    for (size_t i = 0; i < n3; ++i) {
-        t3[i].n = (double)v3[i + 0 * n3];
-        t3[i].t = (double)v3[i + 1 * n3];
+    mxArray *h_3 = NULL;
+    size_t n_3 = 0;
+    (void)table_arg(prhs[3], 2, &n_3, &h_3);
+    rm_helmholtz_ancillary_term *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
+    const double *p_3 = mxGetPr(h_3);
+    for (size_t i = 0; i < n_3; ++i) {
+        v_3[i].n = (double)p_3[i + 0 * n_3];
+        v_3[i].t = (double)p_3[i + 1 * n_3];
     }
-    const double *v4 = table_arg(prhs[4], 2, &n4, &h4);
-    rm_helmholtz_ancillary_term *t4 = mxCalloc(n4 + 1U, sizeof(*t4));
-    for (size_t i = 0; i < n4; ++i) {
-        t4[i].n = (double)v4[i + 0 * n4];
-        t4[i].t = (double)v4[i + 1 * n4];
+    mxArray *h_4 = NULL;
+    size_t n_4 = 0;
+    (void)table_arg(prhs[4], 2, &n_4, &h_4);
+    rm_helmholtz_ancillary_term *v_4 = mxCalloc(n_4 + 1U, sizeof(*v_4));
+    const double *p_4 = mxGetPr(h_4);
+    for (size_t i = 0; i < n_4; ++i) {
+        v_4[i].n = (double)p_4[i + 0 * n_4];
+        v_4[i].t = (double)p_4[i + 1 * n_4];
     }
     const double s5 = scalar_arg(prhs[5]);
     const double s6 = scalar_arg(prhs[6]);
-    check_code(rm_helmholtz_saturation_p_from_ancillary(&s1, t2, n2, t3, n3, t4, n4, s5, s6, &out, NULL));
-    mxFree(t2);
-    mxDestroyArray(h2);
-    mxFree(t3);
-    mxDestroyArray(h3);
-    mxFree(t4);
-    mxDestroyArray(h4);
+    check_code(rm_helmholtz_saturation_p_from_ancillary(&s1, v_2, n_2, v_3, n_3, v_4, n_4, s5, s6, &out, NULL));
+    mxFree(v_2);
+    mxDestroyArray(h_2);
+    mxFree(v_3);
+    mxDestroyArray(h_3);
+    mxFree(v_4);
+    mxDestroyArray(h_4);
     return result_rm_helmholtz_saturation_p_values(&out);
 }
 
 static mxArray *call_saturation_p_from_ancillary_f32(const mxArray *prhs[])
 {
-    mxArray *h2 = NULL;
-    size_t n2 = 0;
-    mxArray *h3 = NULL;
-    size_t n3 = 0;
-    mxArray *h4 = NULL;
-    size_t n4 = 0;
     rm_helmholtz_saturation_p_values_f32 out;
     rm_helmholtz_fluid_f32 s1 = read_rm_helmholtz_fluid_f32(prhs[1]);
-    const double *v2 = table_arg(prhs[2], 2, &n2, &h2);
-    rm_helmholtz_ancillary_term_f32 *t2 = mxCalloc(n2 + 1U, sizeof(*t2));
-    for (size_t i = 0; i < n2; ++i) {
-        t2[i].n = (float)v2[i + 0 * n2];
-        t2[i].t = (float)v2[i + 1 * n2];
+    mxArray *h_2 = NULL;
+    size_t n_2 = 0;
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
+    rm_helmholtz_ancillary_term_f32 *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
+    const double *p_2 = mxGetPr(h_2);
+    for (size_t i = 0; i < n_2; ++i) {
+        v_2[i].n = (float)p_2[i + 0 * n_2];
+        v_2[i].t = (float)p_2[i + 1 * n_2];
     }
-    const double *v3 = table_arg(prhs[3], 2, &n3, &h3);
-    rm_helmholtz_ancillary_term_f32 *t3 = mxCalloc(n3 + 1U, sizeof(*t3));
-    for (size_t i = 0; i < n3; ++i) {
-        t3[i].n = (float)v3[i + 0 * n3];
-        t3[i].t = (float)v3[i + 1 * n3];
+    mxArray *h_3 = NULL;
+    size_t n_3 = 0;
+    (void)table_arg(prhs[3], 2, &n_3, &h_3);
+    rm_helmholtz_ancillary_term_f32 *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
+    const double *p_3 = mxGetPr(h_3);
+    for (size_t i = 0; i < n_3; ++i) {
+        v_3[i].n = (float)p_3[i + 0 * n_3];
+        v_3[i].t = (float)p_3[i + 1 * n_3];
     }
-    const double *v4 = table_arg(prhs[4], 2, &n4, &h4);
-    rm_helmholtz_ancillary_term_f32 *t4 = mxCalloc(n4 + 1U, sizeof(*t4));
-    for (size_t i = 0; i < n4; ++i) {
-        t4[i].n = (float)v4[i + 0 * n4];
-        t4[i].t = (float)v4[i + 1 * n4];
+    mxArray *h_4 = NULL;
+    size_t n_4 = 0;
+    (void)table_arg(prhs[4], 2, &n_4, &h_4);
+    rm_helmholtz_ancillary_term_f32 *v_4 = mxCalloc(n_4 + 1U, sizeof(*v_4));
+    const double *p_4 = mxGetPr(h_4);
+    for (size_t i = 0; i < n_4; ++i) {
+        v_4[i].n = (float)p_4[i + 0 * n_4];
+        v_4[i].t = (float)p_4[i + 1 * n_4];
     }
     const float s5 = (float)scalar_arg(prhs[5]);
     const float s6 = (float)scalar_arg(prhs[6]);
-    check_code(rm_helmholtz_saturation_p_from_ancillary_f32(&s1, t2, n2, t3, n3, t4, n4, s5, s6, &out, NULL));
-    mxFree(t2);
-    mxDestroyArray(h2);
-    mxFree(t3);
-    mxDestroyArray(h3);
-    mxFree(t4);
-    mxDestroyArray(h4);
+    check_code(rm_helmholtz_saturation_p_from_ancillary_f32(&s1, v_2, n_2, v_3, n_3, v_4, n_4, s5, s6, &out, NULL));
+    mxFree(v_2);
+    mxDestroyArray(h_2);
+    mxFree(v_3);
+    mxDestroyArray(h_3);
+    mxFree(v_4);
+    mxDestroyArray(h_4);
     return result_rm_helmholtz_saturation_p_values_f32(&out);
 }
 
@@ -1255,57 +1283,61 @@ static mxArray *call_saturation_t_f32(const mxArray *prhs[])
 
 static mxArray *call_sinh_cosh_terms(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
-    mxArray *h2 = NULL;
-    size_t n2 = 0;
     rm_helmholtz_derivs out;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_planck_einstein *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].v = (double)v1[i + 0 * n1];
-        t1[i].theta = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_planck_einstein *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].v = (double)p_1[i + 0 * n_1];
+        v_1[i].theta = (double)p_1[i + 1 * n_1];
     }
-    const double *v2 = table_arg(prhs[2], 2, &n2, &h2);
-    rm_helmholtz_planck_einstein *t2 = mxCalloc(n2 + 1U, sizeof(*t2));
-    for (size_t i = 0; i < n2; ++i) {
-        t2[i].v = (double)v2[i + 0 * n2];
-        t2[i].theta = (double)v2[i + 1 * n2];
+    mxArray *h_2 = NULL;
+    size_t n_2 = 0;
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
+    rm_helmholtz_planck_einstein *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
+    const double *p_2 = mxGetPr(h_2);
+    for (size_t i = 0; i < n_2; ++i) {
+        v_2[i].v = (double)p_2[i + 0 * n_2];
+        v_2[i].theta = (double)p_2[i + 1 * n_2];
     }
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_sinh_cosh_terms(t1, n1, t2, n2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
-    mxFree(t2);
-    mxDestroyArray(h2);
+    check_code(rm_helmholtz_sinh_cosh_terms(v_1, n_1, v_2, n_2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
+    mxFree(v_2);
+    mxDestroyArray(h_2);
     return result_rm_helmholtz_derivs(&out);
 }
 
 static mxArray *call_sinh_cosh_terms_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
-    mxArray *h2 = NULL;
-    size_t n2 = 0;
     rm_helmholtz_derivs_f32 out;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_planck_einstein_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].v = (float)v1[i + 0 * n1];
-        t1[i].theta = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_planck_einstein_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].v = (float)p_1[i + 0 * n_1];
+        v_1[i].theta = (float)p_1[i + 1 * n_1];
     }
-    const double *v2 = table_arg(prhs[2], 2, &n2, &h2);
-    rm_helmholtz_planck_einstein_f32 *t2 = mxCalloc(n2 + 1U, sizeof(*t2));
-    for (size_t i = 0; i < n2; ++i) {
-        t2[i].v = (float)v2[i + 0 * n2];
-        t2[i].theta = (float)v2[i + 1 * n2];
+    mxArray *h_2 = NULL;
+    size_t n_2 = 0;
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
+    rm_helmholtz_planck_einstein_f32 *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
+    const double *p_2 = mxGetPr(h_2);
+    for (size_t i = 0; i < n_2; ++i) {
+        v_2[i].v = (float)p_2[i + 0 * n_2];
+        v_2[i].theta = (float)p_2[i + 1 * n_2];
     }
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_sinh_cosh_terms_f32(t1, n1, t2, n2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
-    mxFree(t2);
-    mxDestroyArray(h2);
+    check_code(rm_helmholtz_sinh_cosh_terms_f32(v_1, n_1, v_2, n_2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
+    mxFree(v_2);
+    mxDestroyArray(h_2);
     return result_rm_helmholtz_derivs_f32(&out);
 }
 
@@ -1369,77 +1401,81 @@ static mxArray *call_state_f32(const mxArray *prhs[])
 
 static mxArray *call_surface_tension(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_surface_tension(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_surface_tension(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_surface_tension_dt(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     double out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (double)v1[i + 0 * n1];
-        t1[i].t = (double)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
     }
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_surface_tension_dt(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_surface_tension_dt(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return mxCreateDoubleScalar(out);
 }
 
 static mxArray *call_surface_tension_dt_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_surface_tension_dt_f32(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_surface_tension_dt_f32(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
 static mxArray *call_surface_tension_f32(const mxArray *prhs[])
 {
-    mxArray *h1 = NULL;
-    size_t n1 = 0;
     float out = 0;
-    const double *v1 = table_arg(prhs[1], 2, &n1, &h1);
-    rm_helmholtz_ancillary_term_f32 *t1 = mxCalloc(n1 + 1U, sizeof(*t1));
-    for (size_t i = 0; i < n1; ++i) {
-        t1[i].n = (float)v1[i + 0 * n1];
-        t1[i].t = (float)v1[i + 1 * n1];
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term_f32 *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (float)p_1[i + 0 * n_1];
+        v_1[i].t = (float)p_1[i + 1 * n_1];
     }
     const float s2 = (float)scalar_arg(prhs[2]);
     const float s3 = (float)scalar_arg(prhs[3]);
-    check_code(rm_helmholtz_surface_tension_f32(t1, n1, s2, s3, &out, NULL));
-    mxFree(t1);
-    mxDestroyArray(h1);
+    check_code(rm_helmholtz_surface_tension_f32(v_1, n_1, s2, s3, &out, NULL));
+    mxFree(v_1);
+    mxDestroyArray(h_1);
     return single_scalar(out);
 }
 
