@@ -209,7 +209,7 @@ static void replay_row(HMODULE dll, char **f, ReplayCounts *counts) {
     size_t k = (size_t)strtoul(f[2], NULL, 10); if (k >= 37) { ++counts->differences; return; }
     char procedure[128]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_shapes[k].name);
     if (GetProcAddress(dll, procedure) == NULL) { ++counts->skipped; return; }
-    double args[2048]; double expected[32]; size_t n = decode_bits(f[4], args, 2048); size_t m = decode_bits(f[5], expected, 32);
+    double args[2048] = {0}; double expected[32] = {0}; size_t n = decode_bits(f[4], args, 2048); size_t m = decode_bits(f[5], expected, 32);
     if (n > 2048 || m > 32) { ++counts->differences; return; }
     int status = (int)strtol(f[6], NULL, 10); XLOPER12 got = replay_call(dll, procedure, k, args, n); ++counts->count;
     if (!replay_equal(&got, expected, m, status)) { if (counts->differences++ < 10) { fprintf(stderr, "%s: %s differs\n", f[3], procedure); } }
