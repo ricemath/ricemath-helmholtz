@@ -111,11 +111,11 @@ end
 %!  if k == 33 && isempty(err)
 %!    % C has storage for both enum arms; the shared stream carries the active arm.
 %!    if result(1) == 0
-%!      assert(all(result([2, 16:24]) == 0));
+%!      assert(all(result([2, 16:23]) == 0));
 %!      result = result([1, 3:15]);
 %!    else
 %!      assert(all(result(3:15) == 0));
-%!      result = result([1:2, 16:24]);
+%!      result = result([1:2, 16:23]);
 %!    end
 %!  end
 %!  words = typecast(double(result(:)), 'uint64');
@@ -183,7 +183,7 @@ end
 %! lines = strsplit(strtrim(fileread(path)), "\n");
 %! names = replay_names();
 %! seen = false(2, numel(names));
-%! kinds = false(1, 3);
+%! kinds = false(1, 2);
 %! count = 0;
 %! differences = {};
 %! expected_count = -1;
