@@ -24,3 +24,4 @@ The writable cache resolved Staticcheck; both Go lint tools pass. Wasm replay ag
 Gate remains in Go race-test compilation without additional failures. Source work is complete and the required Rust and exact report checks remain green.
 - 2026-12-06T05:07:16Z launcher: no commit for 60 s; 954 s elapsed. Files changed so far: docs/worker-notes/demand-4d72dc82d2c04dc78c0e6a03baa5517c.md, examples/validation_report.rs, tools/lint/baseline.txt.
 Go race tests remain active with a fresh writable cache and no new error output. At 05:07 UTC the session has ample time remaining; continue waiting for the declared full gate.
+Go race tests passed (main package 106.409 seconds; existing tests), and benchmarks passed. Gate moved to cross-platform Go builds before the remaining bindings.
