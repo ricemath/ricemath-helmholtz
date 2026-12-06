@@ -32,11 +32,11 @@
 //! (the tie rule of `density_pt`). No two-phase state is formed in release 0.1.
 
 use crate::density::density_pt;
-use crate::error::{check_positive, Error};
+use crate::error::{Error, check_positive};
 use crate::float::Float;
 use crate::fluid::{Fluid, Phase};
-use crate::saturation_p::{saturation_p, SaturationP};
-use crate::state::{state, State};
+use crate::saturation_p::{SaturationP, saturation_p};
+use crate::state::{State, state};
 
 /// The phase label of a `(p, T)` flash.
 ///
@@ -547,7 +547,7 @@ pub fn flash_trho<T: Float>(
 #[cfg(test)]
 mod mutants_1_tests {
     use super::{coexistence, mixture};
-    use crate::{saturation_p, state, Fluid, Ideal, PowerTerm, Residual};
+    use crate::{Fluid, Ideal, PowerTerm, Residual, saturation_p, state};
 
     const POWER: [PowerTerm<f64>; 2] = [
         PowerTerm {
