@@ -663,4 +663,198 @@ mod mutants_1_tests {
             assert!(mixture(&f, sat, v + 2.0 * tol, entropy).unwrap().is_none());
         }
     }
+
+    /// Given a repulsive single phase, when coexistence is searched, then no split is returned.
+    #[test]
+    fn repulsive_fluid_has_no_coexistence() {
+        for n in [0.125, 0.5, 1.0, 2.0] {
+            let power = [PowerTerm {
+                n,
+                d: 1,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            }];
+            let mut f = fluid();
+            f.residual.power = &power;
+            for p in [0.03125, 0.0625, 0.125, 0.25] {
+                assert!(coexistence(&f, p, 0.5, 0.9).is_none(), "n={n}, p={p}");
+            }
+        }
+    }
+
+    fn repulsive_grid<T: crate::Float>(degrees: [u32; 2]) {
+        let cv = T::from_f64;
+        for d in degrees {
+            for n in [1e-10, 0.125, 0.5, 2.0, 16.0, 1e10] {
+                let power = [PowerTerm {
+                    n: cv(n),
+                    d,
+                    t: T::ZERO,
+                    l: 0,
+                    gamma: T::ZERO,
+                }];
+                let f = Fluid {
+                    t_red: T::ONE,
+                    rho_red: T::ONE,
+                    r: T::ONE,
+                    molar_mass: T::ONE,
+                    t_crit: T::ONE,
+                    p_crit: T::ONE,
+                    rho_crit: T::ONE,
+                    rho_max: cv(4.0),
+                    ideal: Ideal {
+                        a1: T::ZERO,
+                        a2: T::ZERO,
+                        c: cv(1.5),
+                        power: &[],
+                        planck: &[],
+                    },
+                    residual: Residual {
+                        power: &power,
+                        gauss: &[],
+                        nonanalytic: &[],
+                    },
+                };
+                for p in [0.03125, 0.125, 0.5, 0.875] {
+                    // Positive residual powers give strictly increasing pressure and Gibbs energy.
+                    assert!(
+                        coexistence(&f, cv(p), cv(0.5), cv(0.9)).is_none(),
+                        "d={d}, n={n}, p={p}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// Given increasing repulsive pressure, when searched in f32, then no phases coexist.
+    #[test]
+    fn repulsive_powers_f32() {
+        repulsive_grid::<f32>([2, 4]);
+    }
+
+    /// Given increasing repulsive pressure, when searched in f64, then no phases coexist.
+    #[test]
+    fn repulsive_powers_f64() {
+        repulsive_grid::<f64>([2, 4]);
+    }
+
+    /// Given steep repulsive pressure in f32, when searched, then no phases coexist.
+    #[test]
+    fn steep_repulsive_powers_f32() {
+        repulsive_grid::<f32>([8, 16]);
+    }
+
+    /// Given steep repulsive pressure in f64, when searched, then no phases coexist.
+    #[test]
+    fn steep_repulsive_powers_f64() {
+        repulsive_grid::<f64>([8, 16]);
+    }
+
+    fn check_coexistence_brackets(rho_max: f64) {
+        let mut f = fluid();
+        f.rho_max = rho_max;
+        for p in [0.001, 0.01, 0.03125, 0.0625, 0.125, 0.25, 0.3] {
+            for lo in [0.1, 0.25, 0.5, 0.75, 0.875, 0.9375] {
+                if let Some(sat) = coexistence(&f, p, lo, 1.2) {
+                    // The polynomial's two spinodals straddle its exact critical density, 1.
+                    assert!(
+                        sat.rho_v < 1.0 && sat.rho_l > 1.0,
+                        "max={rho_max}, p={p}, lo={lo}, sat={sat:?}"
+                    );
+                    assert!(state(&f, sat.t, sat.rho_l).is_ok());
+                    assert!(state(&f, sat.t, sat.rho_v).is_ok());
+                }
+            }
+        }
+    }
+
+    /// Given a low density ceiling, when phases are found, then both are stable and distinct.
+    #[test]
+    fn coexistence_with_low_density_ceiling() {
+        check_coexistence_brackets(1.25);
+    }
+
+    /// Given a moderate density ceiling, when phases are found, then both are stable and distinct.
+    #[test]
+    fn coexistence_with_moderate_density_ceiling() {
+        check_coexistence_brackets(2.0);
+    }
+
+    /// Given the polynomial's two stable phases, when found, then they straddle its critical density.
+    #[test]
+    fn coexistence_straddles_critical_density() {
+        check_coexistence_brackets(4.0);
+    }
+
+    /// Given a high density ceiling, when phases are found, then both are stable and distinct.
+    #[test]
+    fn coexistence_with_high_density_ceiling() {
+        check_coexistence_brackets(8.0);
+    }
+
+    /// Given near-critical pressure in f32, when phases are found, then they straddle the critical density.
+    #[test]
+    fn near_critical_f32_phases_are_distinct() {
+        let power = [
+            PowerTerm {
+                n: -1.0_f32,
+                d: 1,
+                t: 1.0,
+                l: 0,
+                gamma: 0.0,
+            },
+            PowerTerm {
+                n: 1.0 / 6.0,
+                d: 2,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            },
+        ];
+        let f = Fluid {
+            t_red: 1.0,
+            rho_red: 1.0,
+            r: 1.0,
+            molar_mass: 1.0,
+            t_crit: 1.0,
+            p_crit: 1.0 / 3.0,
+            rho_crit: 1.0,
+            rho_max: 4.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.5,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power: &power,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        };
+        let regimes: [(&[f32], &[f32]); 2] = [
+            (&[16.0, 64.0, 256.0, 1024.0], &[0.875, 0.9375, 0.96875]),
+            (
+                &[1.0, 2.0, 4.0, 8.0, 16.0, 32.0],
+                &[0.99, 0.995, 0.999, 0.9999],
+            ),
+        ];
+        for (pressures, starts) in regimes {
+            for &k in pressures {
+                let p = f.p_crit * (1.0 - k * f32::EPSILON);
+                for &lo in starts {
+                    if let Some(sat) = coexistence(&f, p, lo, 1.0) {
+                        assert!(
+                            sat.rho_v < 1.0 && sat.rho_l > 1.0,
+                            "k={k}, lo={lo}, sat={sat:?}"
+                        );
+                        assert!(state(&f, sat.t, sat.rho_l).is_ok());
+                        assert!(state(&f, sat.t, sat.rho_v).is_ok());
+                    }
+                }
+            }
+        }
+    }
 }
