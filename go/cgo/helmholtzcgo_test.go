@@ -138,7 +138,7 @@ func TestFixtureError(t *testing.T) {
 	if got := fixtureError(nil); got != nil {
 		t.Fatalf("nil error = %v", got)
 	}
-	if got := fixtureError(want); got != want {
+	if got := fixtureError(want); !errors.Is(got, want) {
 		t.Fatalf("error = %v, want original %v", got, want)
 	}
 	for _, value := range []any{"error", 0, false} {
@@ -148,7 +148,9 @@ func TestFixtureError(t *testing.T) {
 					t.Fatalf("panic = %v", got)
 				}
 			}()
-			fixtureError(value)
+			if got := fixtureError(value); got != nil {
+				t.Fatalf("malformed error = %v", got)
+			}
 		})
 	}
 }
