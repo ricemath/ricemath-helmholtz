@@ -1,0 +1,29 @@
+name: saturation_t_from_ancillary
+module: saturation
+status: proposed
+row: HELM-PROPOSED-SATURATION-T-ANCILLARY
+functions: [saturation_t_from_ancillary]
+signatures: |
+  pub fn saturation_t_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t: T) -> Result<Saturation<T>, Error>
+summary: "Saturation at temperature K using caller-provided liquid and vapor density ancillary fits"
+fixture: "proposed: saturation_t_from_ancillary.tsv and saturation_t_from_ancillary_f32.tsv; generated, not present"
+formula: "Evaluate ancillary_liquid_density and ancillary_vapor_density at t using fluid critical constants; pass their densities unchanged to saturation_t; return the EOS equilibrium, not the fit values"
+range_note: "Check fluid, liquid terms, vapor terms, then finite 0 < t < t_crit. Apply existing ancillary checks; nonfinite/nonpositive starts or rho_v0 >= rho_l0 give NoValue. Propagate saturation errors including NoConvergence. Fit quality is caller responsibility; no global convergence promise. Caller T, no allocation, libm only; no real fluid coefficients."
+citations:
+  - source: "Repository specs for ancillary density, saturation and pressure-based automatic starts; original temperature wrapper design"
+    locator: "spec/ancillary.yaml: signatures and formula; spec/saturation.yaml: signatures; spec/saturation_auto.yaml: formula"
+    read: direct
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; values only, no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated made-up fits over convergent test temperatures, when oracle_ancillary_starts_f64_f32 replays independent 60-digit equilibrium roots, then outputs meet mirror-derived bounds; S checks equal pressure/Gibbs residuals at 110 digits."
+    test: tests/saturation_t_from_ancillary.rs
+  - route: X
+    what: "Given independent numpy fits and scipy equilibrium roots, when route_x_ancillary_starts runs, then retained x values meet fixture bounds without calling Rust for expectations."
+    test: tests/saturation_t_from_ancillary.rs
+  - route: P
+    what: "Given the same ancillary starts passed explicitly, when automatic_explicit_starts runs, then results and iteration counts match bits; equal-pressure/Gibbs closure holds; invalid terms, critical endpoint, reversed/equal/overflowed starts and a generated nonconvergent case produce the specified errors."
+    test: tests/saturation_t_from_ancillary.rs
+types: [f32, f64]

@@ -1,0 +1,29 @@
+name: state_tv
+module: state
+status: proposed
+row: HELM-PROPOSED-STATE-T-V
+functions: [state_tv]
+signatures: |
+  pub fn state_tv<T: Float>(fluid: &Fluid<'_, T>, t: T, v: T) -> Result<State<T>, Error>
+summary: "Homogeneous molar-SI State from temperature K and molar volume m^3/mol"
+fixture: "proposed: state_tv.tsv and state_tv_f32.tsv; generated, not present"
+formula: "rho = 1/v; evaluate state(fluid,t,rho); outputs keep existing molar-SI units"
+range_note: "Check fluid, finite positive t, then finite positive v; InvalidInput names original arguments. Nonfinite or zero reciprocal gives NoValue; propagate state errors. Compute in caller T; no allocation or new dependency; no two-phase equilibrium inference."
+citations:
+  - source: "Repository PLAN.md molar SI units and spec/state.yaml; reciprocal density wrapper design"
+    locator: "PLAN.md: Scope of release 0.1; spec/state.yaml: signatures and range_note"
+    read: direct
+  - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; BSD-3-Clause per PROVENANCE.md; values only, no external text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated volumes and made-up fluids, when oracle_tv_f64_f32 replays 60-digit reciprocal-volume states, then all fields meet mirror-derived k eps scale; S checks pressure against the volume derivative of dimensional Helmholtz energy at 110 digits."
+    test: tests/state_tv.rs
+  - route: X
+    what: "Given independent numpy reciprocal-volume and state formulas, when route_x_tv runs, then retained x columns meet the fixture bounds without Rust expected values."
+    test: tests/state_tv.rs
+  - route: P
+    what: "Given v and its representable reciprocal rho, when volume_density_closure runs, then state_tv and state agree within propagated reciprocal error; invalid volume, nonfinite temperature, fluid-first errors, subnormal reciprocal overflow and unstable states yield the specified typed errors."
+    test: tests/state_tv.rs
+types: [f32, f64]
