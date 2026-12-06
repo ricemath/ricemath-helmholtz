@@ -179,6 +179,20 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn fixture_codes_reject_invalid_values() {
+        for code in [-1.0, 0.5, f64::NAN, f64::INFINITY, 1_000_001.0] {
+            assert!(super::common::index(code).is_err());
+        }
+        assert_eq!(super::common::index(0.0).unwrap(), 0);
+        assert_eq!(super::common::index(1_000_000.0).unwrap(), 1_000_000);
+    }
+
+    #[test]
+    fn report_matches_committed_measurements_byte_for_byte() {
+        assert_eq!(super::render(), include_str!("../docs/validation-report.json"));
+    }
+
+    #[test]
     fn report_covers_all_functions_and_types_deterministically() {
         let first = super::render();
         assert_eq!(first, super::render());
