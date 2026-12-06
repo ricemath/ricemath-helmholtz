@@ -1,12 +1,4 @@
-//! Deterministic validation measurements from the shared fixture replay.
-
-#[expect(
-    clippy::panic,
-    clippy::indexing_slicing,
-    reason = "shared test helper reused by the validation report example"
-)]
-#[path = "../tests/common/mod.rs"]
-mod common;
+//! Deterministic validation measurements from generated fixtures.
 
 use ricemath_helmholtz::{
     Derivs, Error, FlashPhase, Float, alpha0, alphar, ancillary_liquid_density, ancillary_pressure,
@@ -28,7 +20,7 @@ fn args<T: Float, const N: usize>(a: &[T]) -> Result<[T; N], Error> {
 fn pick<T: Float>(values: impl IntoIterator<Item = T>, code: T) -> Result<T, Error> {
     values
         .into_iter()
-        .nth(index(code.to_f64()))
+        .nth(index(code.to_f64())?)
         .ok_or(Error::InvalidInput {
             name: "fixture",
             reason: "invalid output code",
@@ -43,26 +35,26 @@ fn energies<T: Float>() -> [Entry<T>; 5] {
     [
         ("alpha0", |a| {
             let [set, d, t, out] = args(a)?;
-            deriv(alpha0(&ideal_data::<T>(set.to_f64()).ideal(), d, t)?, out)
+            deriv(alpha0(&ideal_data::<T>(set.to_f64())?.ideal(), d, t)?, out)
         }),
         ("power_terms", |a| {
             let [set, d, t, out] = args(a)?;
-            deriv(power_terms(&power_set::<T>(set.to_f64()), d, t)?, out)
+            deriv(power_terms(&power_set::<T>(set.to_f64())?, d, t)?, out)
         }),
         ("gauss_terms", |a| {
             let [set, d, t, out] = args(a)?;
-            deriv(gauss_terms(&gauss_set::<T>(set.to_f64()), d, t)?, out)
+            deriv(gauss_terms(&gauss_set::<T>(set.to_f64())?, d, t)?, out)
         }),
         ("nonanalytic_terms", |a| {
             let [set, d, t, out] = args(a)?;
             deriv(
-                nonanalytic_terms(&nonanalytic_set::<T>(set.to_f64()), d, t)?,
+                nonanalytic_terms(&nonanalytic_set::<T>(set.to_f64())?, d, t)?,
                 out,
             )
         }),
         ("alphar", |a| {
             let [set, d, t, out] = args(a)?;
-            let f = fluid_data::<T>(set.to_f64());
+            let f = fluid_data::<T>(set.to_f64())?;
             deriv(alphar(&f.fluid().residual, d, t)?, out)
         }),
     ]
@@ -72,23 +64,23 @@ fn states<T: Float>() -> [Entry<T>; 4] {
     [
         ("state", |a| {
             let [set, t, rho, out] = args(a)?;
-            let f = fluid_data::<T>(set.to_f64());
+            let f = fluid_data::<T>(set.to_f64())?;
             pick(state(&f.fluid(), t, rho)?.to_array(), out)
         }),
         ("density_pt", |a| {
             let [set, p, t, phase] = args(a)?;
-            let f = fluid_data::<T>(set.to_f64());
-            density_pt(&f.fluid(), p, t, common::phase(phase.to_f64()))
+            let f = fluid_data::<T>(set.to_f64())?;
+            density_pt(&f.fluid(), p, t, common::phase(phase.to_f64())?)
         }),
         ("saturation_t", |a| {
             let [set, t, liquid, vapor, out] = args(a)?;
-            let f = fluid_data::<T>(set.to_f64());
+            let f = fluid_data::<T>(set.to_f64())?;
             let s = saturation_t(&f.fluid(), t, liquid, vapor)?;
             pick([s.p, s.rho_l, s.rho_v], out)
         }),
         ("saturation_p", |a| {
             let [set, p, t, liquid, vapor, out] = args(a)?;
-            let f = fluid_data::<T>(set.to_f64());
+            let f = fluid_data::<T>(set.to_f64())?;
             let s = saturation_p(&f.fluid(), p, t, liquid, vapor)?;
             pick([s.t, s.rho_l, s.rho_v], out)
         }),
@@ -99,31 +91,31 @@ fn remaining<T: Float>() -> [Entry<T>; 7] {
     [
         ("ancillary_pressure", |a| {
             let [set, tc, pc, t] = args(a)?;
-            ancillary_pressure(&ancillary_set::<T>(set.to_f64()), tc, pc, t)
+            ancillary_pressure(&ancillary_set::<T>(set.to_f64())?, tc, pc, t)
         }),
         ("ancillary_liquid_density", |a| {
             let [set, tc, rc, t] = args(a)?;
-            ancillary_liquid_density(&ancillary_set::<T>(set.to_f64()), tc, rc, t)
+            ancillary_liquid_density(&ancillary_set::<T>(set.to_f64())?, tc, rc, t)
         }),
         ("ancillary_vapor_density", |a| {
             let [set, tc, rc, t] = args(a)?;
-            ancillary_vapor_density(&ancillary_set::<T>(set.to_f64()), tc, rc, t)
+            ancillary_vapor_density(&ancillary_set::<T>(set.to_f64())?, tc, rc, t)
         }),
         ("virial_b", |a| {
             let [set, t] = args(a)?;
-            virial_b(&fluid_data::<T>(set.to_f64()).fluid(), t)
+            virial_b(&fluid_data::<T>(set.to_f64())?.fluid(), t)
         }),
         ("virial_c", |a| {
             let [set, t] = args(a)?;
-            virial_c(&fluid_data::<T>(set.to_f64()).fluid(), t)
+            virial_c(&fluid_data::<T>(set.to_f64())?.fluid(), t)
         }),
         ("boyle_temperature", |a| {
             let [set, lo, hi] = args(a)?;
-            boyle_temperature(&fluid_data::<T>(set.to_f64()).fluid(), lo, hi)
+            boyle_temperature(&fluid_data::<T>(set.to_f64())?.fluid(), lo, hi)
         }),
         ("flash_pt", |a| {
             let [set, p, t, out] = args(a)?;
-            let f = fluid_data::<T>(set.to_f64());
+            let f = fluid_data::<T>(set.to_f64())?;
             let r = flash_pt(&f.fluid(), p, t)?;
             let phase = match r.phase {
                 FlashPhase::Liquid => T::ZERO,
@@ -144,44 +136,65 @@ fn entries<T: Float>() -> impl Iterator<Item = Entry<T>> {
     energies().into_iter().chain(states()).chain(remaining())
 }
 
-fn line<T: Float>((name, f): Entry<T>, kind: &str) -> String {
-    let report = common::replay::<T, _>(name, f);
-    let k = common::rows::<T>()
+fn line<T: Float>((name, f): Entry<T>, kind: &str) -> Result<String, Error> {
+    let report = common::replay::<T, _>(name, f)?;
+    let k = common::rows::<T>()?
         .into_iter()
         .filter(|r| r.function == name && r.error.is_none())
         .map(|r| r.k)
         .fold(0.0_f64, f64::max);
     assert!(report.worst <= k);
-    let (rows, error_rows, x_rows) = report.counts();
-    format!(
-        "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{:.3e},\"k\":{k:.3e}}}",
-        report.worst
-    )
+    let common::Report {
+        rows,
+        error_rows,
+        x_rows,
+        worst,
+    } = report;
+    Ok(format!(
+        "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst:.3e},\"k\":{k:.3e}}}",
+    ))
 }
 
-fn render() -> String {
+fn render() -> Result<String, Error> {
     let mut lines = Vec::new();
     for (f64_entry, f32_entry) in entries::<f64>().zip(entries::<f32>()) {
-        lines.push(line(f64_entry, "f64"));
-        lines.push(line(f32_entry, "f32"));
+        lines.push(line(f64_entry, "f64")?);
+        lines.push(line(f32_entry, "f32")?);
     }
-    format!("[\n{}\n]\n", lines.join(",\n"))
+    Ok(format!("[\n{}\n]\n", lines.join(",\n")))
 }
 
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or("expected output path as first argument")?;
-    std::fs::write(path, render())?;
+    std::fs::write(path, render()?)?;
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
+    fn fixture_codes_reject_invalid_values() {
+        for code in [-1.0, 0.5, f64::NAN, f64::INFINITY, 1_000_001.0] {
+            assert!(super::common::index(code).is_err());
+        }
+        assert_eq!(super::common::index(0.0).unwrap(), 0);
+        assert_eq!(super::common::index(1_000_000.0).unwrap(), 1_000_000);
+    }
+
+    #[test]
+    fn report_matches_committed_measurements_byte_for_byte() {
+        assert_eq!(
+            super::render().unwrap(),
+            include_str!("../docs/validation-report.json")
+        );
+    }
+
+    #[test]
     fn report_covers_all_functions_and_types_deterministically() {
-        let first = super::render();
-        assert_eq!(first, super::render());
+        let first = super::render().unwrap();
+        assert_eq!(first, super::render().unwrap());
         assert_eq!(first.lines().count(), 34);
         let expected = [
             "alpha0",
@@ -208,5 +221,349 @@ mod tests {
         ) {
             assert!(line.starts_with(&format!("  {{\"function\":\"{name}\",\"type\":\"{kind}\",")));
         }
+    }
+}
+
+// Checked fixture access for this executable; integration tests retain their shared helper.
+mod common {
+    use std::collections::HashMap;
+    use std::fs;
+
+    use ricemath_helmholtz::{
+        AncillaryTerm, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, Phase,
+        PlanckEinstein, PowerTerm, Residual,
+    };
+
+    #[derive(Clone, Debug)]
+    pub(crate) struct Row {
+        pub(crate) function: String,
+        pub(crate) args: Vec<f64>,
+        pub(crate) error: Option<String>,
+        pub(crate) o: f64,
+        pub(crate) scale: f64,
+        pub(crate) k: f64,
+        pub(crate) x: Option<f64>,
+        pub(crate) mono: String,
+        pub(crate) group: String,
+    }
+
+    fn invalid() -> Error {
+        Error::InvalidInput {
+            name: "fixture",
+            reason: "invalid fixture data",
+        }
+    }
+
+    fn num(field: &str) -> Result<f64, Error> {
+        field.parse().map_err(|_| invalid())
+    }
+
+    fn opt(field: &str) -> Result<Option<f64>, Error> {
+        (field != "-").then(|| num(field)).transpose()
+    }
+
+    fn fixture_text(name: &str) -> Result<String, Error> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(name);
+        fs::read_to_string(path).map_err(|_| invalid())
+    }
+
+    pub(crate) fn file_of<T: Float>() -> &'static str {
+        if T::MANTISSA_DIGITS == 53 {
+            "values.tsv"
+        } else {
+            "values_f32.tsv"
+        }
+    }
+
+    pub(crate) fn rows<T: Float>() -> Result<Vec<Row>, Error> {
+        let name = file_of::<T>();
+        let text = fixture_text(name)?;
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let columns = "function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\terror\to\tscale\tk\tx\tmono\tgroup";
+        assert_eq!(lines.next(), Some(columns), "{name}: column line");
+        lines
+            .map(|l| {
+                let f: Vec<&str> = l.split('\t').collect();
+                assert_eq!(f.len(), 15, "{name}: bad row {l:?}");
+                let fields = <[&str; 15]>::try_from(f.as_slice()).map_err(|_| invalid())?;
+                let [function, a @ .., error, o, scale, k, x, mono, group] = fields;
+                let value = error == "-";
+                Ok(Row {
+                    function: function.to_string(),
+                    args: a
+                        .into_iter()
+                        .filter_map(|v| opt(v).transpose())
+                        .collect::<Result<_, _>>()?,
+                    error: (!value).then(|| error.to_string()),
+                    o: if value { num(o)? } else { f64::NAN },
+                    scale: if value { num(scale)? } else { f64::NAN },
+                    k: if value { num(k)? } else { f64::NAN },
+                    x: opt(x)?,
+                    mono: mono.to_string(),
+                    group: group.to_string(),
+                })
+            })
+            .collect()
+    }
+
+    pub(crate) fn index(code: f64) -> Result<usize, Error> {
+        if !(0.0..=1e6).contains(&code) || code.fract().to_bits() != 0 {
+            return Err(invalid());
+        }
+        format!("{code:.0}").parse().map_err(|_| invalid())
+    }
+
+    pub(crate) fn phase(code: f64) -> Result<Phase, Error> {
+        match index(code)? {
+            0 => Ok(Phase::Liquid),
+            1 => Ok(Phase::Vapor),
+            2 => Ok(Phase::Stable),
+            _ => Err(invalid()),
+        }
+    }
+
+    fn field(kind: &str, code: f64, name: &str) -> Result<Vec<Vec<f64>>, Error> {
+        if matches!(kind, "gauss" | "nonanalytic") && index(code)? == 0 {
+            return Ok(Vec::new());
+        }
+        let text = fixture_text("cases.tsv")?;
+        let want = index(code)?.to_string();
+        for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            assert_eq!(f.len(), 4, "cases.tsv: bad row {line:?}");
+            let [row_kind, row_code, row_name, value] =
+                <[&str; 4]>::try_from(f.as_slice()).map_err(|_| invalid())?;
+            if row_kind == kind && row_code == want && row_name == name {
+                if value == "-" {
+                    return Ok(Vec::new());
+                }
+                return value
+                    .split(';')
+                    .map(|g| g.split(',').map(num).collect::<Result<_, _>>())
+                    .collect();
+            }
+        }
+        Err(invalid())
+    }
+
+    fn t<T: Float>(v: f64) -> T {
+        T::from_f64(v)
+    }
+
+    fn u(v: f64) -> Result<u32, Error> {
+        u32::try_from(index(v)?).map_err(|_| invalid())
+    }
+
+    #[derive(Clone, Debug)]
+    pub(crate) struct IdealData<T> {
+        consts: [T; 3],
+        power: Vec<IdealPower<T>>,
+        planck: Vec<PlanckEinstein<T>>,
+    }
+
+    impl<T: Float> IdealData<T> {
+        pub(crate) fn ideal(&self) -> Ideal<'_, T> {
+            let [a1, a2, c] = self.consts;
+            Ideal {
+                a1,
+                a2,
+                c,
+                power: &self.power,
+                planck: &self.planck,
+            }
+        }
+    }
+
+    // Decode each fixed-width coefficient group once, before constructing a term.
+    fn terms<U, const N: usize>(
+        kind: &str,
+        code: f64,
+        name: &str,
+        make: impl Fn([f64; N]) -> Result<U, Error>,
+    ) -> Result<Vec<U>, Error> {
+        field(kind, code, name)?
+            .into_iter()
+            .map(|group| make(group.try_into().map_err(|_| invalid())?))
+            .collect()
+    }
+
+    pub(crate) fn ideal_data<T: Float>(code: f64) -> Result<IdealData<T>, Error> {
+        let constants = terms("ideal", code, "const", |values: [f64; 3]| Ok(values.map(t)))?;
+        Ok(IdealData {
+            consts: constants.into_iter().next().ok_or_else(invalid)?,
+            power: terms("ideal", code, "power", |[n, e]| {
+                Ok(IdealPower { n: t(n), t: t(e) })
+            })?,
+            planck: terms("ideal", code, "planck", |[v, theta]| {
+                Ok(PlanckEinstein {
+                    v: t(v),
+                    theta: t(theta),
+                })
+            })?,
+        })
+    }
+
+    // Each declaration preserves the case-file column order and conversion type.
+    macro_rules! term_set {
+        (@value t, $v:ident) => { t($v) };
+        (@value u, $v:ident) => { u($v)? };
+        ($reader:ident, $kind:literal, $term:ident, $( $field:ident: $convert:ident ),+) => {
+            pub(crate) fn $reader<T: Float>(code: f64) -> Result<Vec<$term<T>>, Error> {
+                terms($kind, code, "terms", |[$($field),+]| {
+                    Ok($term { $($field: term_set!(@value $convert, $field)),+ })
+                })
+            }
+        };
+    }
+
+    term_set!(power_set, "power", PowerTerm, n: t, d: u, t: t, l: u, gamma: t);
+    term_set!(gauss_set, "gauss", GaussTerm,
+        n: t, d: u, t: t, eta: t, beta: t, gamma: t, epsilon: t);
+    term_set!(nonanalytic_set, "nonanalytic", NonAnalyticTerm,
+        n: t, a: t, b: t, beta: t, big_a: t, big_b: t, big_c: t, big_d: t);
+    term_set!(ancillary_set, "ancillary", AncillaryTerm, n: t, t: t);
+
+    #[derive(Clone, Debug)]
+    pub(crate) struct FluidData<T> {
+        scalars: [T; 8],
+        ideal: IdealData<T>,
+        power: Vec<PowerTerm<T>>,
+        gauss: Vec<GaussTerm<T>>,
+        nonanalytic: Vec<NonAnalyticTerm<T>>,
+    }
+
+    impl<T: Float> FluidData<T> {
+        pub(crate) fn fluid(&self) -> Fluid<'_, T> {
+            let [
+                t_red,
+                rho_red,
+                r,
+                molar_mass,
+                t_crit,
+                p_crit,
+                rho_crit,
+                rho_max,
+            ] = self.scalars;
+            Fluid {
+                t_red,
+                rho_red,
+                r,
+                molar_mass,
+                t_crit,
+                p_crit,
+                rho_crit,
+                rho_max,
+                ideal: self.ideal.ideal(),
+                residual: Residual {
+                    power: &self.power,
+                    gauss: &self.gauss,
+                    nonanalytic: &self.nonanalytic,
+                },
+            }
+        }
+    }
+
+    const SCALARS: [&str; 8] = [
+        "t_red",
+        "rho_red",
+        "r",
+        "molar_mass",
+        "t_crit",
+        "p_crit",
+        "rho_crit",
+        "rho_max",
+    ];
+
+    pub(crate) fn fluid_data<T: Float>(code: f64) -> Result<FluidData<T>, Error> {
+        let one = |name: &str| -> Result<f64, Error> {
+            let groups = field("fluid", code, name)?;
+            groups
+                .first()
+                .and_then(|group| group.first())
+                .copied()
+                .ok_or_else(invalid)
+        };
+        let scalars = SCALARS
+            .into_iter()
+            .map(|name| one(name).map(t))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(FluidData {
+            scalars: scalars.try_into().map_err(|_| invalid())?,
+            ideal: ideal_data(one("ideal")?)?,
+            power: power_set(one("power")?)?,
+            gauss: gauss_set(one("gauss")?)?,
+            nonanalytic: nonanalytic_set(one("nonanalytic")?)?,
+        })
+    }
+
+    #[derive(Clone, Copy, Debug, Default, PartialEq)]
+    pub(crate) struct Report {
+        pub(crate) rows: usize,
+        pub(crate) error_rows: usize,
+        pub(crate) x_rows: usize,
+        pub(crate) worst: f64,
+    }
+
+    fn within(err: f64, bound: f64) -> bool {
+        err <= bound
+    }
+
+    fn error_matches(want: &str, got: Result<f64, Error>) -> bool {
+        match want.strip_prefix("InvalidInput:") {
+            Some(name) => matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name),
+            None => matches!(
+                got,
+                Err(Error::NoValue { .. } | Error::NoConvergence { .. })
+            ),
+        }
+    }
+
+    pub(crate) fn replay<T: Float, F: Fn(&[T]) -> Result<T, Error>>(
+        function: &str,
+        f: F,
+    ) -> Result<Report, Error> {
+        let file = file_of::<T>();
+        let eps = T::EPSILON.to_f64();
+        let mut report = Report::default();
+        let mut last: HashMap<String, (f64, f64)> = HashMap::new();
+        for r in rows::<T>()?.iter().filter(|r| r.function == function) {
+            report.rows += 1;
+            let at = format!("{file} {function}{:?}", r.args);
+            let a: Vec<T> = r.args.iter().map(|&v| T::from_f64(v)).collect();
+            let got = f(&a).map(Float::to_f64);
+            if let Some(want) = &r.error {
+                report.error_rows += 1;
+                assert!(
+                    error_matches(want, got),
+                    "{at}: expected {want}, got {got:?}"
+                );
+                continue;
+            }
+            let y = got?;
+            let unit = eps * r.scale;
+            let bound = r.k * unit;
+            if unit > 0.0 {
+                report.worst = report.worst.max((y - r.o).abs() / unit);
+            }
+            assert!(within((y - r.o).abs(), bound), "{at}: route O: got {y:e}");
+            if let Some(x) = r.x {
+                report.x_rows += 1;
+                assert!(
+                    within((y - x).abs(), bound + (x - r.o).abs()),
+                    "{at}: route X"
+                );
+            }
+            if r.mono != "-" {
+                if let Some(&(py, pb)) = last.get(&r.group) {
+                    let step = if r.mono == "up" { y - py } else { py - y };
+                    assert!(within(-step, 2.0 * bound.max(pb)), "{at}: route P");
+                }
+                last.insert(r.group.clone(), (y, bound));
+            }
+        }
+        assert!(report.rows > 0, "{file}: no rows of {function}");
+        Ok(report)
     }
 }
