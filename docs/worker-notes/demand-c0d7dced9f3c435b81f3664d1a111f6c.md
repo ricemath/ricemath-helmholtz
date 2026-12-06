@@ -22,3 +22,4 @@ The resource-conscious scan finished in 12 s, confirming all three coexistence m
 The gate passed standard Rust tests and reached no_std tests. Restarted all 34 requested mutants with reduced debug output and explicit Cargo build target filters; this avoids the earlier unnecessary integration builds.
 All-34 baseline passed with the repulsive grids. Added a polynomial phase-ordering grid: any returned coexisting pair must straddle the exact critical density and both states must be mechanically stable.
 All eight private flash tests pass together in 0.50 s, including all new grids; f32/f64 repulsive grids together take 0.43 s. Retesting the three coexistence operators against the expanded phase-ordering coverage.
+The declared gate passed no_std host tests and the microcontroller build and reached C library checks. The all-34 run continues, with the expected disjoint-bit XOR equivalent reported as missed.
