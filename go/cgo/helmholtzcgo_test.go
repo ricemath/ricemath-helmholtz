@@ -64,6 +64,14 @@ func fixtureValue(typ reflect.Type, code float64) reflect.Value {
 	return v.Elem()
 }
 
+func fixtureCode(object map[string]any, name string) float64 {
+	code, ok := object[name].(float64)
+	if !ok {
+		panic("fixture code is not a float64: " + name)
+	}
+	return code
+}
+
 func fixtureObject(kind string, code float64) any {
 	object := map[string]any{}
 	if kind == "Ideal" {
@@ -76,11 +84,11 @@ func fixtureObject(kind string, code float64) any {
 				object[strings.ReplaceAll(r[2], "_", "")] = number(r[3])
 			}
 		}
-		residual := map[string]any{"Power": fixtureObject("PowerTerm", reflect.ValueOf(object["power"]).Float()), "Gauss": fixtureObject("GaussTerm", reflect.ValueOf(object["gauss"]).Float()), "Nonanalytic": fixtureObject("NonAnalyticTerm", reflect.ValueOf(object["nonanalytic"]).Float())}
+		residual := map[string]any{"Power": fixtureObject("PowerTerm", fixtureCode(object, "power")), "Gauss": fixtureObject("GaussTerm", fixtureCode(object, "gauss")), "Nonanalytic": fixtureObject("NonAnalyticTerm", fixtureCode(object, "nonanalytic"))}
 		if kind == "Residual" {
 			return residual
 		}
-		object["ideal"], object["residual"] = fixtureObject("Ideal", reflect.ValueOf(object["ideal"]).Float()), residual
+		object["ideal"], object["residual"] = fixtureObject("Ideal", fixtureCode(object, "ideal")), residual
 		return object
 	}
 	schema := map[string][]string{"IdealPower": {"ideal", "power", "N", "T"}, "PlanckEinstein": {"ideal", "planck", "V", "Theta"}, "PowerTerm": {"power", "terms", "N", "D", "T", "L", "Gamma"}, "GaussTerm": {"gauss", "terms", "N", "D", "T", "Eta", "Beta", "Gamma", "Epsilon"}, "NonAnalyticTerm": {"nonanalytic", "terms", "N", "A", "B", "Beta", "BigA", "BigB", "BigC", "BigD"}, "AncillaryTerm": {"ancillary", "terms", "N", "T"}}[kind]
@@ -97,7 +105,7 @@ func fixtureObject(kind string, code float64) any {
 	return terms
 }
 
-func arguments(fn any, a []float64) (reflect.Value, []reflect.Value) {
+func arguments(fn any, a []float64) (function reflect.Value, values []reflect.Value) {
 	f := reflect.ValueOf(fn)
 	args := []reflect.Value{fixtureValue(f.Type().In(0), a[0])}
 	for i := 1; i < f.Type().NumIn(); i++ {
@@ -109,7 +117,14 @@ func arguments(fn any, a []float64) (reflect.Value, []reflect.Value) {
 func invoke(fn any, a []float64) (float64, error) {
 	f, args := arguments(fn, a)
 	result := f.Call(args)
-	err, _ := result[1].Interface().(error)
+	var err error
+	if value := result[1].Interface(); value != nil {
+		var ok bool
+		err, ok = value.(error)
+		if !ok {
+			panic("fixture function result is not an error")
+		}
+	}
 	v := result[0]
 	if v.Kind() == reflect.Struct {
 		idx := int(a[f.Type().NumIn()])

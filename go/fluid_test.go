@@ -104,7 +104,7 @@ func exerciseSinhCosh[T Float](s, c []PlanckEinstein[T], tau T) (Derivs[T], erro
 	return d.finite()
 }
 
-func sinhTerms[T Float](code string) ([]PlanckEinstein[T], []PlanckEinstein[T]) {
+func sinhTerms[T Float](code string) (sinh, cosh []PlanckEinstein[T]) {
 	pairs := [][2]float64{{1.5, 0.01}, {-0.25, 2}, {0.75, 0.5}, {0.125, 40}}
 	if code == "2" {
 		pairs = [][2]float64{{0.5, 40}, {2, 0.25}, {-0.5, 0.01}, {1.25, 2}}

@@ -65,7 +65,7 @@ func virialRoot[T Float](fluid *Fluid[T], lo, hi T, fn func(T) (T, error), reaso
 }
 
 // temperatureRoot carries a density payload for flashes. Virial roots stop before evaluating a rounded endpoint; flashes evaluate it and report iteration exhaustion.
-func temperatureRoot[T Float](lo, hi T, fn func(T) (T, T, error), reason string, flash bool) (T, T, error) {
+func temperatureRoot[T Float](lo, hi T, fn func(T) (T, T, error), reason string, flash bool) (temperature T, density T, err error) {
 	a, rl, e := fn(lo)
 	if e != nil {
 		return 0, 0, e

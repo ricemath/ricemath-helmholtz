@@ -18,13 +18,17 @@ type Table struct {
 }
 
 // Read skips comments and rejects missing headers or inconsistent row widths.
-func Read(path string) (*Table, error) {
+func Read(path string) (table *Table, err error) {
 	f, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = f.Close() }()
-	table := new(Table)
+	defer func() {
+		if closeErr := f.Close(); closeErr != nil && err == nil {
+			table, err = nil, fmt.Errorf("close fixture: %w", closeErr)
+		}
+	}()
+	table = new(Table)
 	scanner := bufio.NewScanner(f)
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()

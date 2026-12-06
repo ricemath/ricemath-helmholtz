@@ -72,7 +72,7 @@ func packElements(data []C.double, v reflect.Value) []C.double {
 
 func wrap[F any](op int, signature F) F {
 	typ := reflect.TypeOf(signature)
-	return reflect.MakeFunc(typ, func(args []reflect.Value) []reflect.Value {
+	wrapped := reflect.MakeFunc(typ, func(args []reflect.Value) []reflect.Value {
 		data := packValue(nil, reflect.Indirect(args[0]))
 		if op >= 2 && op <= 4 {
 			lengths := make([]C.double, 3, len(data)+2)
@@ -101,7 +101,12 @@ func wrap[F any](op int, signature F) F {
 			unpack(value, output[:])
 		}
 		return []reflect.Value{value, err}
-	}).Interface().(F)
+	}).Interface()
+	result, ok := wrapped.(F)
+	if !ok {
+		panic("wrapped function does not match its signature")
+	}
+	return result
 }
 
 func unpack(v reflect.Value, data []C.double) []C.double {
