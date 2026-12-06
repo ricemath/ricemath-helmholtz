@@ -20,3 +20,4 @@ WebAssembly release build and type checks passed; gate is running generated fixt
 Gate passed 12056 equal-bit WebAssembly rows, Go build/vet, and Go formatting. It stopped at staticcheck because its default cache is read-only. Rerunning the declared gate with writable temporary caches; no repository configuration changes.
 Gate rerun is in progress with temporary writable lint caches. The prior run confirmed native/wasm equal-bit replay and Go formatting before its cache-permission stop.
 Gate rerun passed lint stages and is repeating Rust validation successfully; temporary cache environment is the only execution adjustment.
+Rerun workspace tests and validation report passed again; no_std tests continue before revisiting Go with writable caches.
