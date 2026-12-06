@@ -24,3 +24,4 @@ All-34 baseline passed with the repulsive grids. Added a polynomial phase-orderi
 All eight private flash tests pass together in 0.50 s, including all new grids; f32/f64 repulsive grids together take 0.43 s. Retesting the three coexistence operators against the expanded phase-ordering coverage.
 The declared gate passed no_std host tests and the microcontroller build and reached C library checks. The all-34 run continues, with the expected disjoint-bit XOR equivalent reported as missed.
 The expanded three-case scan still missed all coexistence operators. Broadened the exact critical-density/stability invariant across four density ceilings and 42 pressure/bracket pairs per test, keeping each test independently small.
+All 11 private flash tests pass together in 1.25 s, including all four density ceilings. Retesting the remaining three mutants against these broader, mathematically grounded phase checks.
