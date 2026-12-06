@@ -293,6 +293,9 @@ mod common {
     }
 
     fn field(kind: &str, code: f64, name: &str) -> Result<Vec<Vec<f64>>, Error> {
+        if matches!(kind, "gauss" | "nonanalytic") && index(code)? == 0 {
+            return Ok(Vec::new());
+        }
         let text = fixture_text("cases.tsv")?;
         let want = index(code)?.to_string();
         for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -370,68 +373,25 @@ mod common {
         })
     }
 
-    pub(crate) fn power_set<T: Float>(code: f64) -> Result<Vec<PowerTerm<T>>, Error> {
-        terms("power", code, "terms", |[n, d, e, l, gamma]| {
-            Ok(PowerTerm {
-                n: t(n),
-                d: u(d)?,
-                t: t(e),
-                l: u(l)?,
-                gamma: t(gamma),
-            })
-        })
-    }
-
-    pub(crate) fn gauss_set<T: Float>(code: f64) -> Result<Vec<GaussTerm<T>>, Error> {
-        if index(code)? == 0 {
-            return Ok(Vec::new());
-        }
-        terms(
-            "gauss",
-            code,
-            "terms",
-            |[n, d, e, eta, beta, gamma, epsilon]| {
-                Ok(GaussTerm {
-                    n: t(n),
-                    d: u(d)?,
-                    t: t(e),
-                    eta: t(eta),
-                    beta: t(beta),
-                    gamma: t(gamma),
-                    epsilon: t(epsilon),
+    // Each declaration preserves the case-file column order and conversion type.
+    macro_rules! term_set {
+        (@value t, $v:ident) => { t($v) };
+        (@value u, $v:ident) => { u($v)? };
+        ($reader:ident, $kind:literal, $term:ident, $( $field:ident: $convert:ident ),+) => {
+            pub(crate) fn $reader<T: Float>(code: f64) -> Result<Vec<$term<T>>, Error> {
+                terms($kind, code, "terms", |[$($field),+]| {
+                    Ok($term { $($field: term_set!(@value $convert, $field)),+ })
                 })
-            },
-        )
+            }
+        };
     }
 
-    pub(crate) fn nonanalytic_set<T: Float>(code: f64) -> Result<Vec<NonAnalyticTerm<T>>, Error> {
-        if index(code)? == 0 {
-            return Ok(Vec::new());
-        }
-        terms(
-            "nonanalytic",
-            code,
-            "terms",
-            |[n, a, b, beta, big_a, big_b, big_c, big_d]| {
-                Ok(NonAnalyticTerm {
-                    n: t(n),
-                    a: t(a),
-                    b: t(b),
-                    beta: t(beta),
-                    big_a: t(big_a),
-                    big_b: t(big_b),
-                    big_c: t(big_c),
-                    big_d: t(big_d),
-                })
-            },
-        )
-    }
-
-    pub(crate) fn ancillary_set<T: Float>(code: f64) -> Result<Vec<AncillaryTerm<T>>, Error> {
-        terms("ancillary", code, "terms", |[n, e]| {
-            Ok(AncillaryTerm { n: t(n), t: t(e) })
-        })
-    }
+    term_set!(power_set, "power", PowerTerm, n: t, d: u, t: t, l: u, gamma: t);
+    term_set!(gauss_set, "gauss", GaussTerm,
+        n: t, d: u, t: t, eta: t, beta: t, gamma: t, epsilon: t);
+    term_set!(nonanalytic_set, "nonanalytic", NonAnalyticTerm,
+        n: t, a: t, b: t, beta: t, big_a: t, big_b: t, big_c: t, big_d: t);
+    term_set!(ancillary_set, "ancillary", AncillaryTerm, n: t, t: t);
 
     #[derive(Clone, Debug)]
     pub(crate) struct FluidData<T> {
