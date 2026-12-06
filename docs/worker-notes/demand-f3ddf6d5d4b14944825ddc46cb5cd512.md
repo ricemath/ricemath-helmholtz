@@ -8,3 +8,5 @@ Focused test command at the repository root found no Go module; reran it from go
 Fixture manifest check passes; working tree has only worker notes. Focused Go tests reached cgo linking before the gate had made its required static library; will rerun after the C release build.
 Gate passed C analysis and reached JavaScript checks; the C release library now builds. No source changes are needed for this packet.
 Pure Go fixture tests passed (26.7 s); cgo is being rerun now that its static library exists. Full gate has reached workspace Rust tests after passing JavaScript, Python, and shell lint checks.
+Continuing validation of unchanged sources; no API, arithmetic, baseline, generator, or fixture changes were made.
+Focused Go tests passed for all packages, including cgo agreement. Full gate is running Rust replay and property tests; completed cases pass.
