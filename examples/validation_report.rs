@@ -190,6 +190,38 @@ mod tests {
             include_str!("../docs/validation-report.json")
         );
     }
+
+    #[test]
+    fn report_covers_all_functions_and_types_deterministically() {
+        let first = super::render().unwrap();
+        assert_eq!(first, super::render().unwrap());
+        assert_eq!(first.lines().count(), 34);
+        let expected = [
+            "alpha0",
+            "power_terms",
+            "gauss_terms",
+            "nonanalytic_terms",
+            "alphar",
+            "state",
+            "density_pt",
+            "saturation_t",
+            "saturation_p",
+            "ancillary_pressure",
+            "ancillary_liquid_density",
+            "ancillary_vapor_density",
+            "virial_b",
+            "virial_c",
+            "boyle_temperature",
+            "flash_pt",
+        ];
+        for (line, (name, kind)) in first.lines().skip(1).zip(
+            expected
+                .into_iter()
+                .flat_map(|name| [(name, "f64"), (name, "f32")]),
+        ) {
+            assert!(line.starts_with(&format!("  {{\"function\":\"{name}\",\"type\":\"{kind}\",")));
+        }
+    }
 }
 
 // Checked fixture access for this executable; integration tests retain their shared helper.
