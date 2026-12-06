@@ -6,3 +6,4 @@ Added NaN payload and IEEE tie regression tests; focused Rust test build is runn
 Both new tests pass in under a millisecond. Started the declared gate while the baseline mutation build proceeds; inspecting private coexistence coverage next.
 The gate exposed an edition mismatch from standalone rustfmt; reran rustfmt with edition 2024 to preserve production imports. Focused mutation baseline and private regression build continue.
 The full scan baseline passed, but 928 mutants exceed the session budget; a focused cargo-mutants run now covers exactly the 34 requested operators. The first gate found only formatting in the new test; corrected it and reran the gate. Added a single-phase coexistence regression.
+Focused builds currently contend on the shared Cargo build lock; equivalence analysis continues while the existing commands finish. Production code remains unchanged after edition-correct formatting.
