@@ -11,3 +11,4 @@ Pure Go fixture tests passed (26.7 s); cgo is being rerun now that its static li
 Continuing validation of unchanged sources; no API, arithmetic, baseline, generator, or fixture changes were made.
 Focused Go tests passed for all packages, including cgo agreement. Full gate is running Rust replay and property tests; completed cases pass.
 Workspace Rust tests and doctests passed, including native C and wasm wrappers. The gate is comparing the validation report before no_std and cross-target checks.
+Committed validation report matches generated measurements. Waiting for no_std host tests and remaining cross-language gate stages.
