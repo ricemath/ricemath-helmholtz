@@ -32,3 +32,4 @@ Perl passed all 38351 checks. MATLAB generated-file, style, lint, and metric che
 MATLAB validation completed successfully. The gate reached Excel tests, with function bit comparisons passing; awaiting the final XLL and gate result.
 Excel passed all 39 tests and 6089 replay lines with equal bits or mapped errors. Windows C library and XLL cross builds passed; XLL lint and final harness checks are running.
 Second gate passed through XLL lint, then Wine failed because /run/user/1000 is read-only. Prepare a task-specific writable XDG runtime directory, verify the harness there, and rerun the unchanged full gate with both environment fixes.
+Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR and TMPDIR. Investigating installed executable locations and supported runtime setup without reading third-party source or changing repository settings.
