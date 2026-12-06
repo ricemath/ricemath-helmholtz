@@ -14,3 +14,4 @@ Filtered mutation baseline passed (193 s build, 48 s tests); mutants are running
 C lint prerequisites built successfully; mutation workers continue. The report distinguishes existing density coverage from the two new NaN kills and retains unresolved coexistence cases honestly.
 First mutation results arrived: payload-shift mutation is caught; payload/exponent XOR remains missed. Rechecking operator columns before finalizing equivalence counts. Gate has advanced to workspace cargo tests.
 Corrected the XOR column analysis: the listed XORs all join disjoint fields, so the report now records one new kill and 29 equivalents. Started a third scan of only the three unresolved coexistence mutations to prioritize useful evidence.
+The third mutation baseline failed before tests: rust-lld crashed with signal 7 while linking existing integration tests. Checking available space and narrowing Cargo build arguments before retrying; this is not a regression assertion failure.
