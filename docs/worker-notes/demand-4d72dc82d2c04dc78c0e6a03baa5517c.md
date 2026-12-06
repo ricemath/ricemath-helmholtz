@@ -9,3 +9,4 @@ Focused example tests passed (3 tests, 12.65 seconds), including byte-identical 
 Gate prerequisite tests, fixture manifest, specs, docs, formatting, Clippy, and lint self-tests passed. C lint is in progress; no public API or fixture file was changed.
 C, JavaScript, Python, and shell lint stages passed. Workspace Rust tests are building; updated the example module description to reflect its local checked replay reader.
 The gate remains in the workspace Rust test build with no failure reported. The explicit fn_docs_check run is waiting on the same Cargo build lock; next verify the gate replay and wrapper stages.
+Workspace Rust tests and doctests passed, including all 11 fn_docs_check tests. The gate is checking the validation report output, followed by no_std and language wrapper checks.
