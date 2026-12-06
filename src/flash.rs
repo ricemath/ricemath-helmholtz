@@ -663,4 +663,18 @@ mod mutants_1_tests {
             assert!(mixture(&f, sat, v + 2.0 * tol, entropy).unwrap().is_none());
         }
     }
+
+    /// Given a repulsive single phase, when coexistence is searched, then no split is returned.
+    #[test]
+    fn repulsive_fluid_has_no_coexistence() {
+        for n in [0.125, 0.5, 1.0, 2.0] {
+            let power = [PowerTerm { n, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
+            let mut f = fluid();
+            f.residual.power = &power;
+            for p in [0.03125, 0.0625, 0.125, 0.25] {
+                assert!(coexistence(&f, p, 0.5, 0.9).is_none(), "n={n}, p={p}");
+            }
+        }
+    }
+
 }
