@@ -20,3 +20,4 @@ Full optimized replay found 327 remaining differences; added per-difference stat
 - 2026-12-06T23:37:41Z launcher: no commit for 61 s; 668 s elapsed. Files changed so far: docs/worker-notes/demand-f14de278df7f4a47b4c1fef4eaebca81.md, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
 Writable cache configuration resolved staticcheck: Go lint reports 0 issues. Error-row-only replay diagnostics are still running while the gate runs Go race tests; waiting for actual status/field pairs to avoid assumptions.
 Error-only diagnostics narrowed discrepancies to 42 cases: rho_v0 alias positions and invalid ancillary term exponents sharing the scalar name t. Investigating successful-result differences separately before choosing the final reference comparison.
+- 2026-12-06T23:40:12Z launcher: no commit for 60 s; 819 s elapsed. Files changed so far: docs/worker-notes/demand-f14de278df7f4a47b4c1fef4eaebca81.md, matlab/tests/test_replay.m, tools/matlab/gen_mex.py.
