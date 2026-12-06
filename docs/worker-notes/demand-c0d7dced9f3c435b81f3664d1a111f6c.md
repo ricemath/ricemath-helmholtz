@@ -19,3 +19,5 @@ The third mutation baseline failed before tests: rust-lld crashed with signal 7 
 The resource-conscious mutation retry is running; the declared gate continues its full Rust suite. Existing builds and generated artifacts stay ignored and no cleanup or protected-path change was made.
 The resource-conscious scan finished in 12 s, confirming all three coexistence mutations survive. Added a broader monotonic repulsive-pressure grid in f32 and f64 to probe false phase splits without relying on reference solver formulas.
 - 2026-12-06T16:50:12Z launcher: no commit for 60 s; 903 s elapsed. Files changed so far: docs/mutants/5-virial-flash.md, docs/worker-notes/demand-c0d7dced9f3c435b81f3664d1a111f6c.md, src/flash.rs, tests/mutants_5_virial_flash.rs.
+The gate passed standard Rust tests and reached no_std tests. Restarted all 34 requested mutants with reduced debug output and explicit Cargo build target filters; this avoids the earlier unnecessary integration builds.
+All-34 baseline passed with the repulsive grids. Added a polynomial phase-ordering grid: any returned coexisting pair must straddle the exact critical density and both states must be mechanically stable.

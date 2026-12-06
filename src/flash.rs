@@ -738,4 +738,22 @@ mod mutants_1_tests {
     fn repulsive_powers_f64() {
         repulsive_grid::<f64>([2, 4]);
     }
+
+    /// Given the polynomial's two stable phases, when found, then they straddle its critical density.
+    #[test]
+    fn coexistence_straddles_critical_density() {
+        let f = fluid();
+        for p in [0.03125, 0.0625, 0.125, 0.25] {
+            for lo in [0.25, 0.5, 0.75, 0.875] {
+                if let Some(sat) = coexistence(&f, p, lo, 1.2) {
+                    assert!(
+                        sat.rho_v < 1.0 && sat.rho_l > 1.0,
+                        "p={p}, lo={lo}, sat={sat:?}"
+                    );
+                    assert!(state(&f, sat.t, sat.rho_l).is_ok());
+                    assert!(state(&f, sat.t, sat.rho_v).is_ok());
+                }
+            }
+        }
+    }
 }
