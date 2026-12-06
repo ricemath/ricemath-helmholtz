@@ -15,14 +15,18 @@ import argparse
 import importlib.util
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 ORACLE = ROOT / "tools" / "oracle"
 
 
-def load(name: str) -> Any:
+def load(name: str) -> ModuleType:
     """Import a module of tools/oracle (python -I does not put the folder on the path)."""
     spec = importlib.util.spec_from_file_location(name, ORACLE / f"{name}.py")
     if spec is None or spec.loader is None:
@@ -66,7 +70,7 @@ def num(v: object) -> str:
     return mp.nstr(v, 17, min_fixed=-30, max_fixed=30)
 
 
-def collect(add: Any) -> None:
+def collect(add: Callable[..., None]) -> None:
     """Call add(name, args, oracle, scale) for every fresh point."""
     for code in F.IDEAL:
         ideal = F.ideal_set(code)
@@ -111,7 +115,10 @@ def main() -> int:
     with mp.workdps(F.DPS_O):
         collect(add)
     up ="none" if ns.upstream_src is None else "not-imported"
-    head = f"# generator: tools/sverif/fresh_points.py {ns.date} mpmath {mp.__version__} upstream {up}"
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {ns.date} "
+        f"mpmath {mp.__version__} upstream {up}"
+    )
     cols = "# function\ta1\ta2\ta3\ta4\toracle\tscale\tupstream"
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.write_text("\n".join([head, cols, *rows]) + "\n")
