@@ -1,5 +1,5 @@
-//! SVERIF-2: replay of the fresh oracle points (tests/sverif/generated/fresh_points.tsv) and
-//! checks of statements of docs/sverif/dod.md that had no test yet.
+//! SVERIF-2: replay of the fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and
+//! checks of statements of `docs/sverif/dod.md` that had no test yet.
 
 mod common;
 
