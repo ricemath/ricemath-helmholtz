@@ -12,8 +12,10 @@ function test_pkg(root, mex_file)
                              strrep(root, '''', ''''''), strrep(mex_file, '''', ''''''));
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ', ...
                    shell_quote(expression)];
+        before = source_snapshot(root);
         [status, output] = system(command);
         assert(status == 0, output);
+        assert(source_snapshot(root), before);
         return
     end
     % Package installation changes directories and caches package lookups in Octave.
@@ -21,9 +23,7 @@ function test_pkg(root, mex_file)
     addpath(fullfile(root, 'matlab', 'pkg'));
     work = tempname();
     mkdir(work);
-    [prefix, arch] = pkg('prefix');
-    state = struct('work', work, 'prefix', prefix, 'arch', arch, ...
-                   'list', pkg('local_list'), 'name', 'ricemath-helmholtz');
+    state = struct('work', work, 'name', 'ricemath-helmholtz');
     guard = onCleanup(@() restore_state(state));
     tarball = build_pkg(fullfile(work, 'out'), mex_file);
     assert(exist(tarball, 'file'), 2);
@@ -42,16 +42,28 @@ function test_pkg(root, mex_file)
 end
 
 function restore_state(state)
-    % Uninstall from the temporary prefix before restoring package settings.
+    % Uninstall and remove temporary files before the child process exits.
     installed = pkg('list');
     if any(cellfun(@(item) strcmp(item.name, state.name), installed))
         pkg('unload', state.name);
         pkg('uninstall', state.name);
     end
-    pkg('prefix', state.prefix, state.arch);
-    pkg('local_list', state.list);
     confirm_recursive_rmdir(false, 'local');
     rmdir(state.work, 's');
+end
+
+function snapshot = source_snapshot(root)
+    % Compare names and contents independently of concurrent source commits.
+    command = ['git -C ', shell_quote(root), ...
+               ' ls-files -co --exclude-standard -- matlab docs/matlab.md README.md'];
+    [status, listed] = system(command);
+    assert(status, 0);
+    names = sort(unique(strsplit(strtrim(listed), char(10))));
+    snapshot = cell(numel(names), 2);
+    for idx = 1:numel(names)
+        snapshot{idx, 1} = names{idx};
+        snapshot{idx, 2} = hash('sha256', fileread(fullfile(root, names{idx})));
+    end
 end
 
 function quoted = shell_quote(value)
@@ -64,10 +76,6 @@ end
 %! original_path = path();
 %! original_list = pkg('local_list');
 %! [prefix, arch] = pkg('prefix');
-%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
-%! command = ['git -C "', root, '" status --porcelain --untracked-files=all'];
-%! [status, before] = system(command);
-%! assert(status, 0);
 %! test_pkg();
 %! assert(path(), original_path);
 %! assert(pkg('local_list'), original_list);
@@ -76,6 +84,3 @@ end
 %! assert(after_arch, arch);
 %! assert(~isempty(which('ricemath.helmholtz.saturation_p_from_ancillary')));
 %! assert(ricemath.helmholtz.version(), '0.1.0');
-%! [status, after] = system(command);
-%! assert(status, 0);
-%! assert(after, before);
