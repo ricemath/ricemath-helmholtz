@@ -1,0 +1,52 @@
+function test_docs()
+    % TEST_DOCS docs/matlab.md keeps its example, its output and its function list true.
+    %   TEST_DOCS() contains Octave test blocks run by RUN_TESTS.
+    % Copyright (c) 2026 Kevin J. Rice
+end
+
+%!function lines = doc_lines(root)
+%!   lines = strsplit(fileread(fullfile(root, 'docs', 'matlab.md')), "\n", ...
+%!                    'CollapseDelimiters', false);
+%!endfunction
+%!function block = fenced(lines, start, lang)
+%!   % Return the lines of the first fenced block of language LANG at or after line START.
+%!   first = start + find(strcmp(lines(start:end), ['```', lang]), 1);
+%!   last = first - 1 + find(strcmp(lines(first:end), '```'), 1) - 1;
+%!   block = lines(first:last);
+%!endfunction
+%!test
+%! % Given the example script, when it runs, then each output line equals the document line.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! lines = doc_lines(root);
+%! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
+%! assert(numel(marker), 1);
+%! expected = fenced(lines, marker, 'text');
+%! output = evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))');
+%! actual = strsplit(strtrim(output), "\n", 'CollapseDelimiters', false);
+%! for idx = 1:max(numel(actual), numel(expected))
+%!     if idx > numel(actual) || idx > numel(expected) || !strcmp(actual{idx}, expected{idx})
+%!         error('test_docs:output', 'docs/matlab.md output line %d differs from the example', ...
+%!               idx);
+%!     end
+%! end
+%!test
+%! % Given the Example section, when its matlab block is read, then it equals example.m.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! lines = doc_lines(root);
+%! heading = find(strcmp(lines, '## Example'));
+%! assert(numel(heading), 1);
+%! block = fenced(lines, heading, 'matlab');
+%! script = strsplit(strtrim(fileread(fullfile(root, 'matlab', 'examples', 'example.m'))), ...
+%!                   "\n", 'CollapseDelimiters', false);
+%! assert(block(:), script(:));
+%!test
+%! % Given the list of gateway functions, when the document is read, then it names each one.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! text = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! [status, listed] = system(['python3 -I ', fullfile(root, 'tools', 'matlab', 'gen_mex.py'), ...
+%!                            ' --list']);
+%! assert(status, 0);
+%! names = strsplit(strtrim(listed));
+%! for idx = 1:numel(names)
+%!     assert(!isempty(strfind(text, ['`', names{idx}, '`'])), names{idx});
+%! end
