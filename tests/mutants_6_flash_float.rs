@@ -1,7 +1,7 @@
 //! Regressions for the sixth mutation group: the coexistence guard of the PH/PS flash.
 use ricemath_helmholtz::flash::{flash_ph, flash_ps};
 use ricemath_helmholtz::{
-    Fluid, Float, Ideal, Phase, PowerTerm, Residual, density_pt, saturation_p, state,
+    Float, Fluid, Ideal, Phase, PowerTerm, Residual, density_pt, saturation_p, state,
 };
 
 /// A made-up van der Waals-like fluid with a two-phase region below `t_crit = 1`.
