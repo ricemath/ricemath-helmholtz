@@ -1,0 +1,168 @@
+//! SVERIF-2: replay of the fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and
+//! checks of statements of `docs/sverif/dod.md` that had no test yet.
+
+mod common;
+
+use common::{ancillary_set, fluid_data, ideal_data, index};
+use ricemath_helmholtz::ancillary::{
+    ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density,
+};
+use ricemath_helmholtz::virial::{virial_b, virial_c};
+use ricemath_helmholtz::{Error, Float, alpha0};
+
+const K: f64 = 16.0;
+
+struct Point {
+    function: String,
+    a: Vec<f64>,
+    oracle: f64,
+    scale: f64,
+}
+
+fn num(s: &str) -> f64 {
+    s.parse::<f64>().unwrap_or_else(|e| panic!("{s}: {e}"))
+}
+
+fn points() -> Vec<Point> {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+        .map(|l| {
+            let c: Vec<&str> = l.split('\t').collect();
+            let n = c.len();
+            Point {
+                function: c[0].to_string(),
+                a: c[1..n - 3]
+                    .iter()
+                    .filter(|s| **s != "-")
+                    .map(|s| num(s))
+                    .collect(),
+                oracle: num(c[n - 3]),
+                scale: num(c[n - 2]),
+            }
+        })
+        .collect()
+}
+
+fn eval<T: Float>(p: &Point) -> Result<T, Error> {
+    let a: Vec<T> = p.a.iter().map(|&v| T::from_f64(v)).collect();
+    match p.function.as_str() {
+        "alpha0" => {
+            let data = ideal_data::<T>(p.a[0]);
+            Ok(alpha0(&data.ideal(), a[1], a[2])?.to_array()[index(p.a[3])])
+        }
+        "ancillary_pressure" => ancillary_pressure(&ancillary_set::<T>(p.a[0]), a[1], a[2], a[3]),
+        "ancillary_liquid_density" => {
+            ancillary_liquid_density(&ancillary_set::<T>(p.a[0]), a[1], a[2], a[3])
+        }
+        "ancillary_vapor_density" => {
+            ancillary_vapor_density(&ancillary_set::<T>(p.a[0]), a[1], a[2], a[3])
+        }
+        "virial_b" => virial_b(&fluid_data::<T>(p.a[0]).fluid(), a[1]),
+        "virial_c" => virial_c(&fluid_data::<T>(p.a[0]).fluid(), a[1]),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn replay_fresh<T: Float>() -> usize {
+    let eps = T::EPSILON.to_f64();
+    let mut failures = Vec::new();
+    let all = points();
+    for p in &all {
+        let bound = K * eps * p.scale;
+        match eval::<T>(p) {
+            Ok(y) => {
+                let err = (y.to_f64() - p.oracle).abs();
+                if err.is_nan() || err > bound {
+                    failures.push(format!(
+                        "{}{:?}: got {:e}, oracle {:e}, err {err:e}, bound {bound:e}",
+                        p.function,
+                        p.a,
+                        y.to_f64(),
+                        p.oracle
+                    ));
+                }
+            }
+            Err(e) => failures.push(format!("{}{:?}: error {e:?}", p.function, p.a)),
+        }
+    }
+    assert!(failures.is_empty(), "failed fresh points: {failures:#?}");
+    all.len()
+}
+
+#[test]
+fn fresh_points_f64() {
+    assert!(replay_fresh::<f64>() >= 500);
+}
+
+#[test]
+fn fresh_points_f32() {
+    assert!(replay_fresh::<f32>() >= 500);
+}
+
+#[test]
+fn fresh_points_header_names_the_generator() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let first = text.lines().next().unwrap_or("");
+    assert!(first.starts_with("# generator: tools/sverif/fresh_points.py "));
+    assert!(first.contains(" mpmath "));
+}
+
+#[test]
+fn fresh_points_are_not_fixture_rows() {
+    let mut keys: std::collections::HashSet<(String, Vec<u64>)> = std::collections::HashSet::new();
+    for text in [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ] {
+        for l in text.lines().filter(|l| !l.starts_with('#')) {
+            let c: Vec<&str> = l.split('\t').collect();
+            let args: Vec<u64> = c[1..]
+                .iter()
+                .take(4)
+                .filter_map(|s| s.parse::<f64>().ok())
+                .map(f64::to_bits)
+                .collect();
+            keys.insert((c[0].to_string(), args));
+        }
+    }
+    for p in points() {
+        let args: Vec<u64> = p.a.iter().map(|v| v.to_bits()).collect();
+        assert!(
+            !keys.contains(&(p.function.clone(), args)),
+            "{} {:?} is a fixture row",
+            p.function,
+            p.a
+        );
+    }
+}
+
+/// Keeps the shared helper in use (every item of `common` is reachable from `replay`).
+#[test]
+fn shared_replay_helper_runs_virial() {
+    let r = common::replay::<f64, _>("virial_b", |a| {
+        virial_b(&fluid_data::<f64>(a[0].to_f64()).fluid(), a[1])
+    });
+    assert!(r.counts().0 > 0);
+}
+
+#[test]
+fn virial_rejects_bad_temperature() {
+    let f = fluid_data::<f64>(1.0);
+    let fl = f.fluid();
+    for t in [0.0, -1.0, f64::NAN] {
+        assert!(
+            matches!(virial_b(&fl, t), Err(Error::InvalidInput { .. })),
+            "{t}"
+        );
+    }
+}
+
+#[test]
+fn ancillary_at_critical_is_critical_value() {
+    let terms = ancillary_set::<f64>(1.0);
+    assert_eq!(
+        ancillary_pressure(&terms, 400.0, 4.0e6, 400.0).ok(),
+        Some(4.0e6)
+    );
+}
