@@ -121,6 +121,9 @@ The gate runs these steps for `matlab/`:
 - The C lint of `matlab/src/mex_core.c` (gcc warnings, clang-tidy and cppcheck).
 - The `mkoctfile --mex` build, then `matlab/tests/run_tests.m`, which runs every `matlab/tests/test_*.m`. The replay test runs every fixture row and compares bits, codes and detail fields.
 
+The package test builds, installs, loads and uninstalls in a separate Octave process with a temporary prefix and package list.
+It checks that source files and the test runner's paths and package settings stay unchanged.
+
 An exception to a miss_hit rule needs a reason on the same line: `% mh:ignore_style -- <reason>` and `pragma Justify(mh_metric, "<metric>", "<reason>");`.
 A new test is a `%!test` block in a file `matlab/tests/test_<name>.m`.
 

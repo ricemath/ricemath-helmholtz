@@ -14,6 +14,14 @@ end
 %!   last = first - 1 + find(strcmp(lines(first:end), '```'), 1) - 1;
 %!   block = lines(first:last);
 %!endfunction
+%!function compare_output(actual, expected)
+%!   for idx = 1:max(numel(actual), numel(expected))
+%!       if idx > numel(actual) || idx > numel(expected) || !strcmp(actual{idx}, expected{idx})
+%!           error('test_docs:output', 'docs/matlab.md output line %d differs from the example', ...
+%!                 idx);
+%!       end
+%!   end
+%!endfunction
 %!test
 %! % Given the example script, when it runs, then each output line equals the document line.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
@@ -22,14 +30,24 @@ end
 %! assert(numel(marker), 1);
 %! expected = fenced(lines, marker, 'text');
 %! script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
+%! original_path = path();
+%! original_dir = pwd();
 %! output = evalc('eval(script)');
+%! assert(path(), original_path);
+%! assert(pwd(), original_dir);
 %! actual = strsplit(strtrim(output), "\n", 'CollapseDelimiters', false);
-%! for idx = 1:max(numel(actual), numel(expected))
-%!     if idx > numel(actual) || idx > numel(expected) || !strcmp(actual{idx}, expected{idx})
-%!         error('test_docs:output', 'docs/matlab.md output line %d differs from the example', ...
-%!               idx);
-%!     end
+%! compare_output(actual, expected);
+%! % Given one changed output line, when compared, then the error names that line.
+%! expected{2} = [expected{2}, ' changed'];
+%! caught = false;
+%! try
+%!     compare_output(actual, expected);
+%! catch err
+%!     assert(err.identifier, 'test_docs:output');
+%!     assert(~isempty(strfind(err.message, 'output line 2')));
+%!     caught = true;
 %! end
+%! assert(caught);
 %!test
 %! % Given the Example section, when its matlab block is read, then it equals example.m.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
