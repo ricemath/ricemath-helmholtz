@@ -106,25 +106,30 @@ fn fresh_points_header_names_the_generator() {
 
 #[test]
 fn fresh_points_are_not_fixture_rows() {
-    let fixtures = [
+    let mut keys: std::collections::HashSet<(String, Vec<u64>)> = std::collections::HashSet::new();
+    for text in [
         include_str!("fixtures/values.tsv"),
         include_str!("fixtures/values_f32.tsv"),
-    ];
-    for p in points() {
-        for text in fixtures {
-            for l in text.lines() {
-                let c: Vec<&str> = l.split('\t').collect();
-                if c[0] != p.function {
-                    continue;
-                }
-                let args: Vec<f64> = c[1..]
-                    .iter()
-                    .take(p.a.len())
-                    .filter_map(|s| s.parse().ok())
-                    .collect();
-                assert!(args != p.a, "{} {:?} is a fixture row", p.function, p.a);
-            }
+    ] {
+        for l in text.lines().filter(|l| !l.starts_with('#')) {
+            let c: Vec<&str> = l.split('\t').collect();
+            let args: Vec<u64> = c[1..]
+                .iter()
+                .take(4)
+                .filter_map(|s| s.parse::<f64>().ok())
+                .map(f64::to_bits)
+                .collect();
+            keys.insert((c[0].to_string(), args));
         }
+    }
+    for p in points() {
+        let args: Vec<u64> = p.a.iter().map(|v| v.to_bits()).collect();
+        assert!(
+            !keys.contains(&(p.function.clone(), args)),
+            "{} {:?} is a fixture row",
+            p.function,
+            p.a
+        );
     }
 }
 
