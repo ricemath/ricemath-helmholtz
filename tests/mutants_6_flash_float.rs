@@ -15,16 +15,16 @@ fn scan<T: Float + core::fmt::Debug>(power: &[PowerTerm<T>]) {
         residual: Residual { power, gauss: &[], nonanalytic: &[] },
     };
     let mut hits = 0;
-    for k in 1..60 {
-        let p = c(1.0 / 3.0 * (1.0 - (0.5f64).powi(k)));
-        for i in 0..400u32 {
-            let t = c(0.2 + f64::from(i) * 0.002);
+    for k in 0..200u32 {
+        let p = c(0.2 + f64::from(k) * 0.00066);
+        for i in 0..200u32 {
+            let t = c(0.6 + f64::from(i) * 0.002);
             let (Ok(l), Ok(v)) = (density_pt(&f, p, t, Phase::Liquid), density_pt(&f, p, t, Phase::Vapor)) else { continue };
             if l - v <= c(1024.0) * T::EPSILON * l { continue; }
             if let Ok(s) = saturation_p(&f, p, t, l, v) {
                 if s.rho_l - s.rho_v <= c(1024.0) * T::EPSILON * s.rho_l {
                     hits += 1;
-                    if hits < 20 { println!("HIT k={k} i={i} {:?} {:?} {:?} t={:?}", p, l, v, s); }
+                    if s.t >= t && hits < 40 { println!("HIT k={k} i={i} {:?} {:?} {:?} t={:?}", p, l, v, s); }
                 }
             }
         }
@@ -34,7 +34,6 @@ fn scan<T: Float + core::fmt::Debug>(power: &[PowerTerm<T>]) {
 
 #[test]
 fn scratch() {
-    scan::<f64>(&POWER);
     let p32: Vec<PowerTerm<f32>> = POWER.iter().map(|q| PowerTerm { n: q.n as f32, d: q.d, t: q.t as f32, l: q.l, gamma: q.gamma as f32 }).collect();
     scan::<f32>(&p32);
 }
