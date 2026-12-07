@@ -16,12 +16,13 @@ end
 %!endfunction
 %!test
 %! % Given the example script, when it runs, then each output line equals the document line.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! lines = doc_lines(root);
 %! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
 %! assert(numel(marker), 1);
 %! expected = fenced(lines, marker, 'text');
-%! output = evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))');
+%! script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
+%! output = evalc('eval(script)');
 %! actual = strsplit(strtrim(output), "\n", 'CollapseDelimiters', false);
 %! for idx = 1:max(numel(actual), numel(expected))
 %!     if idx > numel(actual) || idx > numel(expected) || !strcmp(actual{idx}, expected{idx})
@@ -31,7 +32,7 @@ end
 %! end
 %!test
 %! % Given the Example section, when its matlab block is read, then it equals example.m.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! lines = doc_lines(root);
 %! heading = find(strcmp(lines, '## Example'));
 %! assert(numel(heading), 1);
@@ -41,7 +42,7 @@ end
 %! assert(block(:), script(:));
 %!test
 %! % Given the list of gateway functions, when the document is read, then it names each one.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! text = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! [status, listed] = system(['python3 -I ', fullfile(root, 'tools', 'matlab', 'gen_mex.py'), ...
 %!                            ' --list']);

@@ -6,7 +6,7 @@ end
 
 %!function state = save_state(work, dirs)
 %!   [prefix, arch] = pkg('prefix');
-%!   state = struct('work', work, 'dirs', {dirs}, 'prefix', prefix, 'arch', arch, ...
+%!   state = struct('work', work, 'path', path(), 'prefix', prefix, 'arch', arch, ...
 %!                  'list', pkg('local_list'), 'name', 'ricemath-helmholtz');
 %!endfunction
 %!function restore_state(state)
@@ -18,7 +18,7 @@ end
 %!   end
 %!   pkg('prefix', state.prefix, state.arch);
 %!   pkg('local_list', state.list);
-%!   addpath(state.dirs{:});
+%!   path(state.path);
 %!   clear functions;
 %!   rehash();
 %!   confirm_recursive_rmdir(false, 'local');
@@ -26,7 +26,7 @@ end
 %!endfunction
 %!test
 %! % Given the built package, when it is installed in a temporary prefix, then it loads and runs.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
 %! mex_file = which('ricemath_helmholtz_mex');
 %! assert(!isempty(mex_file));
 %! [status, before] = system(['git -C ', root, ' status --porcelain --untracked-files=all']);
@@ -37,6 +37,7 @@ end
 %!         fullfile(root, 'matlab', 'generated')};
 %! state = save_state(work, dirs);
 %! guard = onCleanup(@() restore_state(state));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
 %! tarball = build_pkg(fullfile(work, 'out'), mex_file);
 %! assert(exist(tarball, 'file'), 2);
 %! assert(!isempty(regexp(tarball, 'ricemath-helmholtz-[0-9.]+\.tar\.gz$', 'once')));
