@@ -1,10 +1,10 @@
-function result = version()
+function varargout = version()
 % VERSION Library version string.
 %   Input: none.
 %   Output: character row containing the library version.
-%   RESULT = ricemath.helmholtz.version()
-%   Errors: ricemath:helmholtz:<kind> for the C error kind, such as invalid_input.
+%   [RESULT, ERR] = ricemath.helmholtz.version()
+%   One output throws ricemath:helmholtz:<kind> for a C status; two outputs return ERR.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_helmholtz_call('version');
+    [varargout{1:max(nargout, 1)}] = ricemath_helmholtz_call('version');
 end
