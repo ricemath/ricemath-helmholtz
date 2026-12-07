@@ -1,39 +1,28 @@
 //! scratch
-use ricemath_helmholtz::{Fluid, Float, Ideal, Phase, PowerTerm, Residual, density_pt, saturation_p};
-
-const POWER: [PowerTerm<f64>; 2] = [
-    PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 },
-    PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
-];
-
-fn scan<T: Float + core::fmt::Debug>(power: &[PowerTerm<T>]) {
-    let c = |x: f64| T::from_f64(x);
-    let f = Fluid {
-        t_red: c(1.0), rho_red: c(1.0), r: c(1.0), molar_mass: c(1.0),
-        t_crit: c(1.0), p_crit: c(1.0 / 3.0), rho_crit: c(1.0), rho_max: c(4.0),
-        ideal: Ideal { a1: c(0.0), a2: c(0.0), c: c(1.5), power: &[], planck: &[] },
-        residual: Residual { power, gauss: &[], nonanalytic: &[] },
-    };
-    let mut hits = 0;
-    for k in 0..200u32 {
-        let p = c(0.2 + f64::from(k) * 0.00066);
-        for i in 0..200u32 {
-            let t = c(0.6 + f64::from(i) * 0.002);
-            let (Ok(l), Ok(v)) = (density_pt(&f, p, t, Phase::Liquid), density_pt(&f, p, t, Phase::Vapor)) else { continue };
-            if l - v <= c(1024.0) * T::EPSILON * l { continue; }
-            if let Ok(s) = saturation_p(&f, p, t, l, v) {
-                if s.rho_l - s.rho_v <= c(1024.0) * T::EPSILON * s.rho_l {
-                    hits += 1;
-                    if s.t >= t && hits < 40 { println!("HIT k={k} i={i} {:?} {:?} {:?} t={:?}", p, l, v, s); }
-                }
-            }
-        }
-    }
-    println!("hits {hits}");
-}
+use ricemath_helmholtz::flash::{flash_ph, flash_ps};
+use ricemath_helmholtz::{Fluid, Float, Ideal, Phase, PowerTerm, Residual, density_pt, saturation_p, state};
 
 #[test]
 fn scratch() {
-    let p32: Vec<PowerTerm<f32>> = POWER.iter().map(|q| PowerTerm { n: q.n as f32, d: q.d, t: q.t as f32, l: q.l, gamma: q.gamma as f32 }).collect();
-    scan::<f32>(&p32);
+    let power = [
+        PowerTerm { n: -1.0_f32, d: 1, t: 1.0, l: 0, gamma: 0.0 },
+        PowerTerm { n: 1.0 / 6.0, d: 2, t: 0.0, l: 0, gamma: 0.0 },
+    ];
+    let f = Fluid {
+        t_red: 1.0_f32, rho_red: 1.0, r: 1.0, molar_mass: 1.0,
+        t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0,
+        ideal: Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] },
+        residual: Residual { power: &power, gauss: &[], nonanalytic: &[] },
+    };
+    for (k, i) in [(26u32, 170u32), (32, 171), (137, 179)] {
+        let p = <f32 as Float>::from_f64(0.2 + f64::from(k) * 0.00066);
+        let t = <f32 as Float>::from_f64(0.6 + f64::from(i) * 0.002);
+        let l = density_pt(&f, p, t, Phase::Liquid).unwrap();
+        let v = density_pt(&f, p, t, Phase::Vapor).unwrap();
+        let s = saturation_p(&f, p, t, l, v).unwrap();
+        let st = state(&f, s.t, s.rho_l).unwrap();
+        println!("P {} {} {:?}", p.to_bits(), t.to_bits(), s);
+        println!("PH {:?}", flash_ph(&f, p, st.h, t, 0.99));
+        println!("PS {:?}", flash_ps(&f, p, st.s, t, 0.99));
+    }
 }

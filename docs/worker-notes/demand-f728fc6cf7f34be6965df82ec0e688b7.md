@@ -4,3 +4,4 @@ Plan: read src/flash.rs, float.rs, density.rs at the 19 MISSED sites; write kill
 - start: reading code
 - mutants run started in background; analysis: float(6), spinodal(4), flash_px(4), 167 look equivalent; test 71, 164, 183
 - density:71 is the !finite||<=0 guard: equivalent (press gives None on next pass)
+- killed flash:183 '-' via f32 trivial saturation_p pair (p=f32(0.2+26*0.00066), t0=f32(0.94)); 183 '>=' needs exact equality, not found
