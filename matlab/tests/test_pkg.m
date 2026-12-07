@@ -54,3 +54,8 @@ end
 %! [status, after] = system(['git -C ', root, ' status --porcelain --untracked-files=all']);
 %! assert(status, 0);
 %! assert(after, before);
+%! % Given package cleanup, when a source wrapper is called, then it remains available.
+%! clear guard;
+%! [result, err] = ricemath.helmholtz.saturation_p_from_ancillary([], [], [], [], 0, 0);
+%! assert(isempty(result));
+%! assert(err.kind_name, 'invalid_input');
