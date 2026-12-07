@@ -7,3 +7,4 @@ Edit test_pkg.m restore_state: clear functions + rehash after addpath (stale pkg
 - 2026-12-07T01:14:17Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-54851561e63d4cf28dff49cae9ce9c4f.md, matlab/tests/test_pkg.m.
 - 2026-12-07T01:15:18Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-54851561e63d4cf28dff49cae9ce9c4f.md, matlab/tests/test_pkg.m.
 - 2026-12-07T01:16:18Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/worker-notes/demand-54851561e63d4cf28dff49cae9ce9c4f.md, matlab/tests/test_pkg.m.
+- 2026-12-07T01:17:19Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-54851561e63d4cf28dff49cae9ce9c4f.md, matlab/tests/test_pkg.m.
