@@ -1,5 +1,5 @@
 //! scratch
-use ricemath_helmholtz::{Fluid, Float, Ideal, Phase, PowerTerm, Residual, density_pt};
+use ricemath_helmholtz::{Fluid, Float, Ideal, Phase, PowerTerm, Residual, density_pt, saturation_p};
 
 const POWER: [PowerTerm<f64>; 2] = [
     PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 },
@@ -14,15 +14,22 @@ fn scan<T: Float + core::fmt::Debug>(power: &[PowerTerm<T>]) {
         ideal: Ideal { a1: c(0.0), a2: c(0.0), c: c(1.5), power: &[], planck: &[] },
         residual: Residual { power, gauss: &[], nonanalytic: &[] },
     };
-    for i in 1..200u32 {
-        for j in 1..200u32 {
-            let t = c(0.3 + f64::from(i) * 0.005);
-            let p = c(0.4 * f64::from(j) / 200.0);
-            for ph in [Phase::Liquid, Phase::Vapor] {
-                println!("R {i} {j} {:?} {:?}", ph, density_pt(&f, p, t, ph).ok());
+    let mut hits = 0;
+    for k in 1..60 {
+        let p = c(1.0 / 3.0 * (1.0 - (0.5f64).powi(k)));
+        for i in 0..400u32 {
+            let t = c(0.2 + f64::from(i) * 0.002);
+            let (Ok(l), Ok(v)) = (density_pt(&f, p, t, Phase::Liquid), density_pt(&f, p, t, Phase::Vapor)) else { continue };
+            if l - v <= c(1024.0) * T::EPSILON * l { continue; }
+            if let Ok(s) = saturation_p(&f, p, t, l, v) {
+                if s.rho_l - s.rho_v <= c(1024.0) * T::EPSILON * s.rho_l {
+                    hits += 1;
+                    if hits < 20 { println!("HIT k={k} i={i} {:?} {:?} {:?} t={:?}", p, l, v, s); }
+                }
             }
         }
     }
+    println!("hits {hits}");
 }
 
 #[test]
