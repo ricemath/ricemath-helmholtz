@@ -120,6 +120,7 @@ A pure Go port of every function is in `go/` (package `helmholtz`, standard libr
 The package `python/ricemath_helmholtz/` calls the C library through `ctypes` (standard library only), with the bits of the Rust result.
 The package is not published and has no wheel; see [docs/python.md](docs/python.md).
 The Perl binding `Math::RiceMath::Helmholtz` uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+- The MATLAB and Octave functions `ricemath.helmholtz.*` call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
