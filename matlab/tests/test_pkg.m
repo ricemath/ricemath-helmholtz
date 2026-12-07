@@ -19,6 +19,8 @@ end
 %!   pkg('prefix', state.prefix, state.arch);
 %!   pkg('local_list', state.list);
 %!   addpath(state.dirs{:});
+%!   clear functions;
+%!   rehash();
 %!   confirm_recursive_rmdir(false, 'local');
 %!   rmdir(state.work, 's');
 %!endfunction
