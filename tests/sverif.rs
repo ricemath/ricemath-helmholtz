@@ -32,7 +32,11 @@ fn points() -> Vec<Point> {
             let n = c.len();
             Point {
                 function: c[0].to_string(),
-                a: c[1..n - 3].iter().filter(|s| **s != "-").map(|s| num(s)).collect(),
+                a: c[1..n - 3]
+                    .iter()
+                    .filter(|s| **s != "-")
+                    .map(|s| num(s))
+                    .collect(),
                 oracle: num(c[n - 3]),
                 scale: num(c[n - 2]),
             }
