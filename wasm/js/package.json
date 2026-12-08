@@ -1,9 +1,26 @@
 {
   "name": "@ricemath/helmholtz",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Pure-fluid thermodynamics from multiparameter Helmholtz equations of state, as a WebAssembly module with a plain JavaScript wrapper. Caller data; no fluid data.",
   "type": "module",
   "main": "./helmholtz.js",
   "types": "./helmholtz.d.ts",
   "exports": { ".": { "types": "./helmholtz.d.ts", "import": "./helmholtz.js" } },
+  "files": [
+    "helmholtz.js",
+    "helmholtz.d.ts",
+    "helmholtz.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-helmholtz-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

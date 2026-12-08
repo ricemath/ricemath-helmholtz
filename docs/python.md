@@ -2,23 +2,61 @@
 
 ## Status
 
-The package `python/ricemath_helmholtz/` is not published: there is no wheel, no PyPI upload and no
-version promise. Use it from a checkout of this repository. It needs Python 3.10 or later and only the
-standard library.
+The package `python/pyrmhelmholtz/` is built as platform wheels named `pyrmhelmholtz` (version 0.1.0,
+tag `cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module `pyrmhelmholtz._native_pyo3`
+(abi3, CPython 3.11 or later) and also holds the ctypes layer with the C library. It needs only the
+standard library at run time. This repository builds the wheels but does not upload them.
+
+## Install
+
+```sh
+pip install pyrmhelmholtz
+```
+
+```python
+import pyrmhelmholtz
+```
+
+The wheel holds the pyo3 module `pyrmhelmholtz/_native_pyo3.abi3.so` (`.pyd` on Windows) and the C
+library in `pyrmhelmholtz/_lib/`. The build backend is maturin (`python/pyproject.toml`: `bindings = "pyo3"`,
+`module-name = "pyrmhelmholtz._native_pyo3"`, feature `abi3-py311`; the crate is `python/pyo3/`). To build a
+wheel from a checkout (needs cargo and maturin): build the C library
+(`cargo build --release --locked -p ricemath-helmholtz-capi`), copy it into `python/pyrmhelmholtz/_lib/`
+(git-ignored), then run `maturin build --release --locked --out ../target/wheels` in `python/`.
+`tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment and checks that the
+package uses `pyrmhelmholtz._native_pyo3` and replays the fixtures. The workflow `.github/workflows/wheels.yml`
+builds the Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64) wheels with
+maturin-action.
+
+## pyo3 module and ctypes layer
+
+`import pyrmhelmholtz` imports `pyrmhelmholtz._native_pyo3` when it is present. Each public function comes
+from the pyo3 module when the module has it, else from the ctypes layer; today the pyo3 module has the 16
+term, ideal, residual and ancillary functions (f64 and `_f32`), and the fluid functions (`state`, the flash
+and saturation functions, the virial functions) still go through ctypes. Without the pyo3 module (a
+source checkout with `PYTHONPATH=python`), every function goes through ctypes. The public names, the
+signatures and the error classes are the same in both cases: the pyo3 module raises the classes of the
+package (`InvalidInputError` and the others). Both call the same Rust core, so the results have the same
+bits; the fixture replay of `python/tests/test_replay.py` runs through each of them.
+
+Call overhead, ctypes vs pyo3 (best of 5 runs of 20000 calls, CPython 3.14, Linux x86_64, release build):
+`alpha0` with one power and one Planck term takes 49.6 us per call through ctypes and 6.5 us through
+pyo3; `power_terms` with one term takes 33.1 us and 5.4 us. The ctypes layer spends most of the time
+on the conversion of the mappings to C structs; pyo3 reads them directly.
 
 ## Why ctypes
 
-The package calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. It has no compiled
+The ctypes layer calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. It has no compiled
 extension and no second implementation of the maths, so every result has the bits of the Rust core.
-The standard library is enough, and the package needs no build tool and no third-party package.
+It needs only the standard library, and it is the fallback when the pyo3 module is not built.
 
 ## Setup
 
 1. Build the C library: `cargo build --release -p ricemath-helmholtz-capi`. This writes
    `target/release/libricemath_helmholtz_capi.so` (`.dylib` on macOS, `ricemath_helmholtz_capi.dll` on Windows).
 2. Make the package importable with `PYTHONPATH=python` from the repository root.
-3. The package loads the library from `target/release/`. To load another build, set
-   `RICEMATH_HELMHOLTZ_LIB` to the full path of the shared library.
+3. The package loads `RICEMATH_HELMHOLTZ_LIB` when it is set (and only that path), else
+   `pyrmhelmholtz/_lib/` of an installed wheel, else `target/release/` of the checkout.
 
 A missing library raises `LibraryNotFoundError` (an `OSError`) when the package is imported.
 

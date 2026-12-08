@@ -11,20 +11,34 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the explicit path, or the platform repository release artifact."""
-    root = Path(__file__).resolve().parents[2]
+    """Load the explicit path, else the wheel's bundled library, else the repository build.
+
+    A set RICEMATH_HELMHOLTZ_LIB is the only candidate, so a wrong path fails loudly.
+    """
+    here = Path(__file__).resolve().parent
     filename = {
         "darwin": "libricemath_helmholtz_capi.dylib",
         "win32": "ricemath_helmholtz_capi.dll",
     }.get(sys.platform, "libricemath_helmholtz_capi.so")
-    default = root / "target" / "release" / filename
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_HELMHOLTZ_LIB")
-    path = Path(explicit) if explicit else default
-    try:
-        return ct.CDLL(str(path))
-    except OSError as error:
-        message = f"Cannot load RICEMATH_HELMHOLTZ_LIB={explicit!r}; repository default: {default}"
-        raise LibraryNotFoundError(message) from error
+    candidates = [Path(explicit)] if explicit else [bundled, default]
+    errors = []
+    for path in candidates:
+        if not explicit and not path.is_file():
+            continue
+        try:
+            return ct.CDLL(str(path))
+        except OSError as error:
+            errors.append(f"{path}: {error}")
+    message = (
+        f"Cannot load RICEMATH_HELMHOLTZ_LIB={explicit!r}; installed wheel library: {bundled}; "
+        f"repository default: {default}"
+    )
+    if errors:
+        message += " (" + "; ".join(errors) + ")"
+    raise LibraryNotFoundError(message)
 
 
 TYPES = {

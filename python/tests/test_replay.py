@@ -4,12 +4,14 @@ import math
 import os
 import re
 import struct
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import ModuleType
 from unittest.mock import patch
 
+import pyrmhelmholtz as helm
 import pytest
-import ricemath_helmholtz as helm
 from test_part1 import FIELDS, decode
 from test_part1 import arguments as core_arguments
 from test_part2 import NAMES as FLUID_FUNCTIONS
@@ -150,10 +152,10 @@ def c_status(row: Row, inputs: list) -> int:
     return row.status
 
 
-def compare_call(row: Row) -> str | None:
-    """Replay one call; return a diagnostic on any status, bit or field difference."""
+def compare_call(row: Row, module: ModuleType = helm) -> str | None:
+    """Replay one call through `module`; report any status, bit or field difference."""
     name, *_ = FUNCTIONS[row.number]
-    function = getattr(helm, name + ("_f32" if row.precision == "24" else ""))
+    function = getattr(module, name + ("_f32" if row.precision == "24" else ""))
     inputs = arguments(row.number, decode(row.args))
     expected_status = c_status(row, inputs)
     got, status, field, kind, kind_name, position = "-", 0, "-", 0, "ok", None
@@ -197,6 +199,31 @@ def test_fixture_rows_replay() -> None:
     print(
         f"Python replay: {len(rows)} fixture rows with equal bits; {translated} translated statuses"
     )
+
+
+def native_module() -> ModuleType:
+    """Return the pyo3 module; skip without it, unless RICEMATH_HELMHOLTZ_REQUIRE_PYO3 is set."""
+    native = sys.modules.get("pyrmhelmholtz._native_pyo3")
+    if native is None:
+        assert not os.environ.get("RICEMATH_HELMHOLTZ_REQUIRE_PYO3"), "the pyo3 module is missing"
+        pytest.skip("the pyo3 module pyrmhelmholtz._native_pyo3 is not built here")
+    return native
+
+
+@pytest.mark.parametrize("precision", ["53", "24"])
+def test_fixture_rows_replay_through_pyo3(precision: str) -> None:
+    """Given the pyo3 module, when its functions replay the stream, then the bits are equal."""
+    native = native_module()
+    rows = [
+        row
+        for row in read_rows()
+        if row.precision == precision and hasattr(native, FUNCTIONS[row.number][0])
+    ]
+    assert rows, "the pyo3 module replays no fixture row"
+    differences = [d for d in (compare_call(row, native) for row in rows) if d is not None]
+    assert not differences, f"{len(differences)} pyo3 differences:\n" + "\n".join(differences[:10])
+    names = sorted({FUNCTIONS[row.number][0] for row in rows})
+    print(f"pyo3 replay ({precision}): {len(rows)} rows of {len(names)} functions with equal bits")
 
 
 def test_every_function_covered() -> None:

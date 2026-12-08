@@ -5,8 +5,8 @@ import struct
 from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
+import pyrmhelmholtz as helm
 import pytest
-import ricemath_helmholtz as helm
 from test_part1 import arguments, decode
 
 NAMES = {

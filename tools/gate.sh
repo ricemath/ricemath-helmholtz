@@ -54,6 +54,7 @@ done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 for tool in eslint prettier; do require_tool "$tool"; done
@@ -117,6 +118,66 @@ require(isinstance(creators, list) and bool(creators), ".zenodo.json must have c
 for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "each creator orcid must be an empty string")
 PY_RELEASE
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+LIMIT = 5_000_000
+TOP = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
+    "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list: files that tests/doc_examples.rs reads or links.
+EXTRA = (
+    "PLAN.md", "spec/", "docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
+    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+def allowed(path):
+    if path in TOP or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"], capture_output=True, text=True, check=False
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed with exit {result.returncode}: {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = Path(archive).stat().st_size
+finally:
+    Path(archive).unlink()
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -264,6 +325,41 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed"
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmhelmholtz/_lib
+# The ctypes layer of the wheel loads the C library from pyrmhelmholtz/_lib/ (git-ignored).
+mkdir -p python/pyrmhelmholtz/_lib
+cp target/release/libricemath_helmholtz_capi.so python/pyrmhelmholtz/_lib/
+(cd python && maturin build --quiet --release --offline --locked --compatibility linux \
+  --interpreter python3 --out ../target/wheels)
+rm -rf python/pyrmhelmholtz/_lib
+wheels=$(find target/wheels -maxdepth 1 -name 'pyrmhelmholtz-*.whl' | sort)
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmhelmholtz wheel, found: $wheels"
+case "$(basename "$wheels")" in
+  pyrmhelmholtz-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "unexpected wheel name $wheels (expected an abi3 wheel for CPython 3.11 and later)" ;;
+esac
+wheel_files=$(python3 -m zipfile -l "$wheels")
+for member in pyrmhelmholtz/_native_pyo3 pyrmhelmholtz/_lib/libricemath_helmholtz_capi.so \
+  pyrmhelmholtz/_native.py pyrmhelmholtz/_functions.py pyrmhelmholtz/_errors.py pyrmhelmholtz/__init__.py; do
+  printf '%s\n' "$wheel_files" | grep -q "$member" || fail "the wheel holds no $member"
+done
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheels"
+mkdir -p target/wheel-run
+wheel_python="$PWD/target/wheel-venv/bin/python"
+(cd target/wheel-run && env -u RICEMATH_HELMHOLTZ_LIB -u PYTHONPATH "$wheel_python" -c \
+  'import pathlib, pyrmhelmholtz, pyrmhelmholtz._native_pyo3 as n; assert pyrmhelmholtz._NATIVE is n; assert "wheel-venv" in pathlib.Path(n.__file__).as_posix(); assert "wheel-venv" in pathlib.Path(pyrmhelmholtz.__file__).as_posix()')
+(cd target/wheel-run && env -u RICEMATH_HELMHOLTZ_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_HELMHOLTZ_RESULTS="$OLDPWD/target/python/fixture_results.tsv" RICEMATH_HELMHOLTZ_REQUIRE_PYO3=1 \
+  "$wheel_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
+
+step "Python: pyo3 package python/pyo3 builds outside the root workspace; fmt, clippy and tests"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo build --offline $J --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 

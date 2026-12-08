@@ -9,20 +9,20 @@ readme = "README.md"
 keywords = ["thermodynamics", "equation-of-state", "helmholtz", "fluid-properties", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-helmholtz-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Extra paths read by tests/doc_examples.rs (metadata, guide pages and the README and guide links).
+    "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/validation-report.json", "/docs/guide/**",
+    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    # Tests of the repository tools (they read tools/, .cargo/, capi/ and excel-xll/): not packed.
+    "!/tests/fn_docs_check.rs", "!/tests/gen_fixtures.rs", "!/tests/lint_gate.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_helmholtz"
 
@@ -40,6 +40,7 @@ workspace = true
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

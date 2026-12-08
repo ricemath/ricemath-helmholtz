@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_helmholtz as helm
+import pyrmhelmholtz as helm
 
 ROOT = Path(__file__).resolve().parents[2]
 

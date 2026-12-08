@@ -70,12 +70,33 @@ const members = [
   ['jouleThomsonInversionZeroDensity', 'joule_thomson_inversion_zero_density', 'fluid t_lo t_hi', null],
 ];
 
-/** Instantiate bytes or a compiled module without imports, I/O, or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** Read the helmholtz.wasm file packaged next to this file: node:fs in Node, fetch in a browser.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL('helmholtz.wasm', import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables: browsers and bundlers never resolve the Node modules.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */
+    const fs = await import(fsName);
+    /** @type {{fileURLToPath: (url: URL) => string}} */
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate bytes or a compiled module without imports. With no argument, read the packaged
+ * helmholtz.wasm file next to this file; the module itself does no I/O and no network access.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source :
-    await WebAssembly.compile(/** @type {BufferSource} */ (source));
+    await WebAssembly.compile(source === undefined ? await packagedBytes() : /** @type {BufferSource} */ (source));
   const { exports } = await WebAssembly.instantiate(module, {});
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
   /** @param {string} name @param {...number} args @returns {number} */

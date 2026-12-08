@@ -1,0 +1,38 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmhelmholtz"
+version = "0.1.0"
+description = "Helmholtz-energy equations of state: a pyo3 module, with a ctypes layer over the C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-helmholtz-rust"
+
+# The wheel holds the pyo3 module (abi3, CPython 3.11 and later) and the ctypes layer.
+# The ctypes layer loads the C library from pyrmhelmholtz/_lib/; the build copies it there first.
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmhelmholtz._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+features = ["pyo3/abi3-py311"]
+include = [{ path = "pyrmhelmholtz/_lib/*", format = "wheel" }]

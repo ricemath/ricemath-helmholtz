@@ -63,4 +63,5 @@ export interface Functions {
   jouleThomsonInversionZeroDensity(fluid: Slots, t_lo: number, t_hi: number): number;
 }
 export type Loaded = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: ReadonlyArray<string>; f64: Readonly<Functions>; f32: Readonly<Functions> }>;
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;
+/** With no argument, load the helmholtz.wasm file packaged next to helmholtz.js. */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Loaded>;

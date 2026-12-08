@@ -234,3 +234,62 @@ test('Given the CI workflow, when inspected, then pinned actions prepare and run
   const syntax = spawnSync('/bin/bash', ['-n', '.github/workflows/gate-setup.sh'], { encoding: 'utf8', timeout: 5000 });
   assert.equal(syntax.status, 0, syntax.stderr);
 });
+
+function packageCheck(list, exitCode = 0) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-package-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(root, 'list.txt'), list);
+    writeFileSync(join(bin, 'cargo'), `#!/bin/sh\ncat "${join(root, 'list.txt')}"\nexit ${exitCode}\n`);
+    chmodSync(join(bin, 'cargo'), 0o755);
+    const section = source.split('step "crates.io package: file list and size"\n')[1]?.split('\nstep ')[0];
+    assert.ok(section, 'the gate must check the crates.io package');
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${section}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+const packageList = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], { encoding: 'utf8', timeout: 30000 }).stdout;
+
+test('Given the package list of this repository, when checked, then the gate passes', () => {
+  assert.match(packageList, /^src\/lib\.rs$/m);
+  const result = packageCheck(packageList);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+test('Given an extra path in the package, when checked, then the gate fails and names it', () => {
+  const result = packageCheck(`${packageList}tools/gate.sh\n`);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /path not allowed in the package: tools\/gate\.sh/);
+});
+test('Given a package without LICENSE-MIT, when checked, then the gate fails', () => {
+  const result = packageCheck(packageList.replace(/^LICENSE-MIT\n/m, ''));
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /required path missing from the package: LICENSE-MIT/);
+});
+test('Given a failing cargo, when the package is checked, then the gate fails', () => {
+  const result = packageCheck(packageList, 1);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+test('Given the release workflow, when inspected, then only a tag publishes with a scoped OIDC token', () => {
+  const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  const [before, publish] = workflow.split(/^  publish-crate:$/m);
+  assert.ok(publish && !before.includes('id-token'));
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /id-token: write/);
+  for (const line of workflow.match(/uses: .*/g)) assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # v\d/);
+  assert.equal(workflowCheck(workflow).status, 0);
+  assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(workflow, /cargo publish --dry-run --locked/);
+  assert.equal(workflow.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.match(workflow, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+});

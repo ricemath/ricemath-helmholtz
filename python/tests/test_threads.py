@@ -3,7 +3,7 @@
 import struct
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_helmholtz as helm
+import pyrmhelmholtz as helm
 from test_part1 import decode
 from test_part2 import flatten
 from test_replay import FUNCTIONS, Row, arguments, read_rows
