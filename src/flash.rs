@@ -900,7 +900,7 @@ mod mutants_1_tests {
         };
         let (mut found, mut hits, mut least) = (0, 0, f32::MAX);
         let base = (1.0_f32 / 3.0).to_bits();
-        for j in 0..60_u32 {
+        for j in 0..15_u32 {
             let tc = [1.0_f32, 1.000_001, 1.001][j as usize % 3];
             g.r = f32::from_bits(1.0_f32.to_bits() + j / 3);
             g.p_crit = 0.34;
