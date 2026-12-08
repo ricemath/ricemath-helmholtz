@@ -97,7 +97,14 @@ if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
     fail("workflow_dispatch trigger is missing")
 jobs = {}
 current = None
+in_jobs = False
 for line in lines:
+    if re.match(r"^[A-Za-z_][A-Za-z0-9_-]*:", line):
+        in_jobs = line.strip() == "jobs:"
+        current = None
+        continue
+    if not in_jobs:
+        continue
     match = re.fullmatch(r"  ([A-Za-z0-9_-]+):\s*", line)
     if match:
         current = match.group(1)
