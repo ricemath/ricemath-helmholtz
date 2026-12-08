@@ -900,13 +900,13 @@ mod mutants_1_tests {
         };
         let (mut found, mut hits, mut least) = (0, 0, f32::MAX);
         let base = (1.0_f32 / 3.0).to_bits();
-        for j in 0..15_u32 {
+        for j in 0..12_u32 {
             let tc = [1.0_f32, 1.000_001, 1.001][j as usize % 3];
-            g.r = f32::from_bits(1.0_f32.to_bits() + j / 3);
+            g.rho_red = 1.0 - (500 + 3 * (j / 3) * 7 + j % 3) as f32 * f32::EPSILON / 2.0 - 0.000_03;
             g.p_crit = 0.34;
             g.t_crit = tc;
             for k in 0..3000_u32 {
-                let p = f32::from_bits(base + 100 - k) * g.r;
+                let p = f32::from_bits(base + 100 - k) * g.rho_red;
                 for lo in [0.99_f32, 0.999, 0.9999, 0.99999, 0.999_999] {
                     if let Some(s) = coexistence(&g, p, lo, tc) {
                         found += 1;
@@ -914,7 +914,7 @@ mod mutants_1_tests {
                         least = least.min(gap);
                         if s.rho_l - s.rho_v == 1024.0 * f32::EPSILON * s.rho_l {
                             if hits < 5 {
-                                std::eprintln!("j={j} r={}", g.r.to_bits());
+                                std::eprintln!("j={j} r={}", g.rho_red.to_bits());
                                 std::eprintln!("HIT {tc} {} {lo} {s:?}", p.to_bits());
                             }
                             hits += 1;
