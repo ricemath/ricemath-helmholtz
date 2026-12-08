@@ -21,8 +21,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, arch: x86_64, manylinux: "2_28" }
           - { os: ubuntu-24.04-arm, arch: aarch64, manylinux: "2_28" }
-          - { os: macos-13, arch: x86_64, manylinux: "" }
-          - { os: macos-14, arch: arm64, manylinux: "" }
+          - { os: macos-15-intel, arch: x86_64, manylinux: "" }
+          - { os: macos-15, arch: arm64, manylinux: "" }
           - { os: windows-2022, arch: AMD64, manylinux: "" }
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"

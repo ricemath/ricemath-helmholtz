@@ -11,8 +11,8 @@ The Python tag is `cp311` and the ABI tag is `abi3`.
 |---|---|---|---|
 | Linux | x86_64 | `ubuntu-24.04` | `manylinux_2_28_x86_64` |
 | Linux | aarch64 | `ubuntu-24.04-arm` | `manylinux_2_28_aarch64` |
-| macOS | x86_64 | `macos-13` | `macosx_11_0_x86_64` |
-| macOS | arm64 | `macos-14` | `macosx_11_0_arm64` |
+| macOS | x86_64 | `macos-15-intel` | `macosx_11_0_x86_64` |
+| macOS | arm64 | `macos-15` | `macosx_11_0_arm64` |
 | Windows | AMD64 | `windows-2022` | `win_amd64` |
 
 The workflow sets `manylinux` to `2_28` on Linux, so the Linux wheels need glibc 2.28 or later.

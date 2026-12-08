@@ -112,6 +112,30 @@ test('Given a full action hash and tag, when checked, then the gate passes', () 
 test('Given no workflows, when checked, then the gate passes', () => {
   assert.equal(workflowCheck(null).status, 0);
 });
+function runnerCheck(content) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-runner-'));
+  try {
+    mkdirSync(join(root, '.github/workflows'), { recursive: true });
+    writeFileSync(join(root, '.github/workflows/wheels.yml'), content);
+    const section = source.split('step "workflows name no retired macOS runner (macos-13, macos-14)"\n')[1]?.split('\nstep ')[0];
+    assert.ok(section, 'the gate must check for retired macOS runners');
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${section}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+test('Given a workflow that names macos-13, when checked, then the gate fails', () => {
+  assert.equal(runnerCheck('    runs-on: macos-13\n').status, 1);
+});
+test('Given a workflow that names macos-14, when checked, then the gate fails', () => {
+  assert.equal(runnerCheck('    runs-on: macos-14\n').status, 1);
+});
+test('Given a workflow that names macos-15-intel and macos-15, when checked, then the gate passes', () => {
+  const result = runnerCheck('    - { os: macos-15-intel }\n    - { os: macos-15 }\n');
+  assert.equal(result.status, 0, result.stderr);
+});
 
 for (const action of [
   `actions/checkout@${'a'.repeat(39)} # v4`,
