@@ -1767,3 +1767,26 @@ perl/t/lib/Replay.pm source OK
     Finished `release` profile [optimized] target(s) in 0.02s
 perl/t/00-dist.t .... ok
 perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=38351, 15 wallclock secs ( 3.11 usr  0.13 sys + 14.06 cusr  0.42 csys = 17.72 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB generated check: 0 seconds
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 77 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 77 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 77 file(s) excluded from analysis
+MATLAB miss_hit: 3 seconds
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+MATLAB C lint: 9 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.03s
