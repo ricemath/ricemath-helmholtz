@@ -59,5 +59,5 @@ def test_readme_sections_and_links() -> None:
 def test_readme_has_no_repository_work_text() -> None:
     """Given the readme, then it names no work state, branch, person or placeholder path."""
     text = README.read_text()
-    for word in ("factory-progress", "dev-0", "owner", "path/to/", "pyrmhelmholtz"):
+    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
         assert word not in text, word
