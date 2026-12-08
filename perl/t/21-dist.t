@@ -53,7 +53,7 @@ run_in_temp( $^X, 'Makefile.PL' );
 my $checked = run_in_temp( $make_path, 'distcheck' );
 unlike( $checked, qr/(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)/ixms, 'distcheck is clean' );
 run_in_temp( $make_path, 'dist' );
-ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-0.1.0.tar.gz' ),
+ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-0.1.1.tar.gz' ),
     'dist tarball exists' );
 done_testing;
 1;

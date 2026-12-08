@@ -83,4 +83,4 @@ end
 %! assert(after_prefix, prefix);
 %! assert(after_arch, arch);
 %! assert(~isempty(which('ricemath.helmholtz.saturation_p_from_ancillary')));
-%! assert(ricemath.helmholtz.version(), '0.1.0');
+%! assert(ricemath.helmholtz.version(), '0.1.1');
