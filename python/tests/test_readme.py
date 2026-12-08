@@ -31,8 +31,8 @@ def test_readme_example_prints_documented_output() -> None:
         cwd=ROOT,
         env=environment,
     )
-    assert documented.strip()
     assert run.stdout == documented
+    assert documented.strip()
 
 
 def test_pyproject_uses_readme_file() -> None:

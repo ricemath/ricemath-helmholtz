@@ -37,6 +37,8 @@ except helm.InvalidInputError as error:
 ```
 
 ```text
+a=0.480000 a_d=0.600000 a_t=0.400000
+InvalidInputError: position=2 field=delta
 ```
 
 ## What you can calculate
