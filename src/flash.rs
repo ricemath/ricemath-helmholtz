@@ -841,28 +841,6 @@ mod mutants_1_tests {
                 &[0.99, 0.995, 0.999, 0.9999],
             ),
         ];
-        // TMP SEARCH
-        {
-            let mut g = f;
-            g.t_crit = 1.001;
-            g.p_crit = 0.34;
-            let (mut found, mut hits, mut least) = (0, 0, f32::MAX);
-            let base = (1.0_f32 / 3.0).to_bits();
-            for k in 0..6000_u32 {
-                let p = f32::from_bits(base + 300 - k);
-                for lo in [0.99_f32, 0.999, 0.9999, 0.99999, 1.0] {
-                    if let Some(s) = coexistence(&g, p, lo, 1.001) {
-                        found += 1;
-                        let gap = (s.rho_l - s.rho_v) / s.rho_l / f32::EPSILON;
-                        least = least.min(gap);
-                        if gap == 1024.0 {
-                            hits += 1;
-                        }
-                    }
-                }
-            }
-            std::eprintln!("found {found} hits {hits} least {least}");
-        }
         for (pressures, starts) in regimes {
             for &k in pressures {
                 let p = f.p_crit * (1.0 - k * f32::EPSILON);
