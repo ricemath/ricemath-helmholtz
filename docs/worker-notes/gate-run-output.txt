@@ -1615,3 +1615,47 @@ wasm replay: 12056 fixture rows with equal bits
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go	94.042s
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	15.160s
+?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go	0.043s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-helmholtz-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFlashPtGo-88               	       1	    131441 ns/op
+BenchmarkFlashPtCgo-88              	       1	    137242 ns/op
+BenchmarkAncillaryPressureGo-88     	       1	     12362 ns/op
+BenchmarkAncillaryPressureCgo-88    	       1	     90564 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	0.120s
+?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (116 > 100)
+  --> python/tests/test_pyo3_wheel.py:95:101
+   |
+94 | def test_wheels_workflow_builds_without_publish() -> None:
+95 |     """Given wheels.yml, when it is read, then maturin-action builds every platform; publish only in job publish."""
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+96 |     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
+97 |     assert "PyO3/maturin-action@" in text
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_readme.py:26:11
+   |
+24 |     code, documented = example()
+25 |     environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
+26 |     run = subprocess.run(
+   |           ^^^^^^^^^^^^^^
+27 |         [sys.executable, "-c", code],
+28 |         capture_output=True,
+   |
+
+Found 2 errors.
+
+== Python: package tests under pytest (ctypes over the C library)
