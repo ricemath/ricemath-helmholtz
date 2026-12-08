@@ -92,13 +92,15 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds every platform, no publish."""
+    """Given wheels.yml, when it is read, then maturin-action builds every platform; publish only in job publish."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
     assert "PyO3/maturin-action@" in text
     assert "cibuildwheel" not in text
     assert "secrets" not in text
+    build_part, publish_part = text.split("\n  publish:\n", 1)
     publish = r"pypi-publish|maturin publish|command: publish|upload-pypi|twine"
-    assert not re.search(publish, text, re.IGNORECASE)
+    assert not re.search(publish, build_part, re.IGNORECASE)
+    assert re.search("pypa/gh-action-pypi-publish@", publish_part)
     matrix = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+)", text))
     assert matrix == PLATFORMS
     uses = re.findall(r"uses: ([\w./-]+)@(\S+)", text)
