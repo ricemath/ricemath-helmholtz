@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathhelmholtz"
 version = "0.1.0"
-description = "Helmholtz-energy equations of state: a pyo3 module, with a ctypes layer over the C library."
+description = "Thermodynamic properties from Helmholtz-energy equations of state, calculated by a Rust core."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-helmholtz-rust"
+Homepage = "https://github.com/ricemath/ricemath-helmholtz"
+Documentation = "https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-helmholtz"
+Issues = "https://github.com/ricemath/ricemath-helmholtz/issues"
 
 # The wheel holds the pyo3 module (abi3, CPython 3.11 and later) and the ctypes layer.
 # The ctypes layer loads the C library from pyrmathhelmholtz/_lib/; the build copies it there first.
