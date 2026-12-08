@@ -125,7 +125,9 @@ It has 3,390 f64 rows (77 expected errors, 2,845 X comparisons) and 3,295 f32 ro
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmhelmholtz`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathhelmholtz`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The package `python/pyrmathhelmholtz/` calls the C library through `ctypes` (standard library only), with the bits of the Rust result.
+The PyPI package is `pyrmathhelmholtz` (platform wheels with the C library inside: `pip install pyrmathhelmholtz`); see [docs/python.md](docs/python.md).
 
 ### C
 
@@ -141,7 +143,7 @@ The repository of this crate also contains a complete port for Go (package `helm
 
 ### Perl
 
-The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Helmholtz`). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Helmholtz`, uses FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 
 ### Excel (Office add-in)
 
@@ -153,7 +155,7 @@ The repository of this crate also contains a binding over the C library for 64-b
 
 ### MATLAB and Octave
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (package `ricemath.helmholtz`). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (package `ricemath.helmholtz`; functions `ricemath.helmholtz.*` call the C library through a MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 

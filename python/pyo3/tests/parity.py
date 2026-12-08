@@ -1,7 +1,7 @@
-"""Parity of pyrmhelmholtz._native_pyo3 with the ctypes package pyrmhelmholtz.
+"""Parity of pyrmathhelmholtz._native_pyo3 with the ctypes package pyrmathhelmholtz.
 
 Run by python/pyo3/tests/pyo3_parity.rs as: python3 parity.py <dir> <check>, where <dir> holds
-pyrmhelmholtz/_native_pyo3.abi3.so. The coefficients below are made up; they are no fluid data.
+pyrmathhelmholtz/_native_pyo3.abi3.so. The coefficients below are made up; they are no fluid data.
 """
 
 import array
@@ -13,10 +13,10 @@ import struct
 import sys
 from pathlib import Path
 
-import pyrmhelmholtz as c
+import pyrmathhelmholtz as c
 
-c.__path__.append(sys.argv[1] + "/pyrmhelmholtz")
-n = importlib.import_module("pyrmhelmholtz._native_pyo3")
+c.__path__.append(sys.argv[1] + "/pyrmathhelmholtz")
+n = importlib.import_module("pyrmathhelmholtz._native_pyo3")
 
 STUB = Path(c.__file__).with_name("_native_pyo3.pyi")
 

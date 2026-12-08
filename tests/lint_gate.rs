@@ -17,7 +17,9 @@ fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Outpu
     let gate =
         fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh")).unwrap();
     let (_, section) = gate.split_once("step \"JavaScript lint v1\"\n").unwrap();
-    let (section, _) = section.split_once("step \"Python lint v1\"").unwrap();
+    let (section, _) = section
+        .split_once("step \"Python: package name prefix")
+        .unwrap();
     let (_, helpers) = gate.split_once("fail() ").unwrap();
     let (helpers, _) = helpers.split_once("for tool in c++").unwrap();
     Command::new("bash")

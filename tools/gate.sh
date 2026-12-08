@@ -220,6 +220,13 @@ if [ -z "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then
 else
   tsc -p tools/lint/tsconfig.lint.json
 fi
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so this gate file does not name it; matching is case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -327,22 +334,22 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HELMHOLTZ_LIB="$PWD/target/
 
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed"
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmhelmholtz/_lib
-# The ctypes layer of the wheel loads the C library from pyrmhelmholtz/_lib/ (git-ignored).
-mkdir -p python/pyrmhelmholtz/_lib
-cp target/release/libricemath_helmholtz_capi.so python/pyrmhelmholtz/_lib/
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathhelmholtz/_lib
+# The ctypes layer of the wheel loads the C library from pyrmathhelmholtz/_lib/ (git-ignored).
+mkdir -p python/pyrmathhelmholtz/_lib
+cp target/release/libricemath_helmholtz_capi.so python/pyrmathhelmholtz/_lib/
 (cd python && maturin build --quiet --release --offline --locked --compatibility linux \
   --interpreter python3 --out ../target/wheels)
-rm -rf python/pyrmhelmholtz/_lib
-wheels=$(find target/wheels -maxdepth 1 -name 'pyrmhelmholtz-*.whl' | sort)
-[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmhelmholtz wheel, found: $wheels"
+rm -rf python/pyrmathhelmholtz/_lib
+wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathhelmholtz-*.whl' | sort)
+[ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathhelmholtz wheel, found: $wheels"
 case "$(basename "$wheels")" in
-  pyrmhelmholtz-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathhelmholtz-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name $wheels (expected an abi3 wheel for CPython 3.11 and later)" ;;
 esac
 wheel_files=$(python3 -m zipfile -l "$wheels")
-for member in pyrmhelmholtz/_native_pyo3 pyrmhelmholtz/_lib/libricemath_helmholtz_capi.so \
-  pyrmhelmholtz/_native.py pyrmhelmholtz/_functions.py pyrmhelmholtz/_errors.py pyrmhelmholtz/__init__.py; do
+for member in pyrmathhelmholtz/_native_pyo3 pyrmathhelmholtz/_lib/libricemath_helmholtz_capi.so \
+  pyrmathhelmholtz/_native.py pyrmathhelmholtz/_functions.py pyrmathhelmholtz/_errors.py pyrmathhelmholtz/__init__.py; do
   printf '%s\n' "$wheel_files" | grep -q "$member" || fail "the wheel holds no $member"
 done
 python3 -m venv --system-site-packages target/wheel-venv
@@ -350,7 +357,7 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheels"
 mkdir -p target/wheel-run
 wheel_python="$PWD/target/wheel-venv/bin/python"
 (cd target/wheel-run && env -u RICEMATH_HELMHOLTZ_LIB -u PYTHONPATH "$wheel_python" -c \
-  'import pathlib, pyrmhelmholtz, pyrmhelmholtz._native_pyo3 as n; assert pyrmhelmholtz._NATIVE is n; assert "wheel-venv" in pathlib.Path(n.__file__).as_posix(); assert "wheel-venv" in pathlib.Path(pyrmhelmholtz.__file__).as_posix()')
+  'import pathlib, pyrmathhelmholtz, pyrmathhelmholtz._native_pyo3 as n; assert pyrmathhelmholtz._NATIVE is n; assert "wheel-venv" in pathlib.Path(n.__file__).as_posix(); assert "wheel-venv" in pathlib.Path(pyrmathhelmholtz.__file__).as_posix()')
 (cd target/wheel-run && env -u RICEMATH_HELMHOLTZ_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
   RICEMATH_HELMHOLTZ_RESULTS="$OLDPWD/target/python/fixture_results.tsv" RICEMATH_HELMHOLTZ_REQUIRE_PYO3=1 \
   "$wheel_python" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")

@@ -10,7 +10,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 
-import pyrmhelmholtz as helm
+import pyrmathhelmholtz as helm
 import pytest
 from test_part1 import FIELDS, decode
 from test_part1 import arguments as core_arguments
@@ -203,10 +203,10 @@ def test_fixture_rows_replay() -> None:
 
 def native_module() -> ModuleType:
     """Return the pyo3 module; skip without it, unless RICEMATH_HELMHOLTZ_REQUIRE_PYO3 is set."""
-    native = sys.modules.get("pyrmhelmholtz._native_pyo3")
+    native = sys.modules.get("pyrmathhelmholtz._native_pyo3")
     if native is None:
         assert not os.environ.get("RICEMATH_HELMHOLTZ_REQUIRE_PYO3"), "the pyo3 module is missing"
-        pytest.skip("the pyo3 module pyrmhelmholtz._native_pyo3 is not built here")
+        pytest.skip("the pyo3 module pyrmathhelmholtz._native_pyo3 is not built here")
     return native
 
 

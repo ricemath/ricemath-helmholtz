@@ -5,7 +5,7 @@ import struct
 from dataclasses import astuple, is_dataclass
 from pathlib import Path
 
-import pyrmhelmholtz as helm
+import pyrmathhelmholtz as helm
 import pytest
 from test_part1 import arguments, decode
 

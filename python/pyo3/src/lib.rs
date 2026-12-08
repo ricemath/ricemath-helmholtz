@@ -1,7 +1,7 @@
-//! The Python extension module `pyrmhelmholtz._native_pyo3` over `ricemath-helmholtz`.
+//! The Python extension module `pyrmathhelmholtz._native_pyo3` over `ricemath-helmholtz`.
 //!
 //! This part holds the exception classes. They have the names, base classes, fields and status
-//! numbers of `python/pyrmhelmholtz/_errors.py`. A core [`Error`] or a C status raises the class
+//! numbers of `python/pyrmathhelmholtz/_errors.py`. A core [`Error`] or a C status raises the class
 //! that the ctypes layer raises for the same C status.
 
 use pyo3::exceptions::PyRuntimeError;
@@ -20,7 +20,7 @@ const ERRORS_SOURCE: &core::ffi::CStr =
     };
 
 /// The full name of this module; the classes carry it as `__module__`.
-const MODULE_NAME: &str = "pyrmhelmholtz._native_pyo3";
+const MODULE_NAME: &str = "pyrmathhelmholtz._native_pyo3";
 
 /// The class names, at the index of their status kind (0 is the base class).
 pub const CLASS_NAMES: [&str; 7] = [

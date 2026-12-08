@@ -1,5 +1,5 @@
-//! Criteria of HELM-PYTHON-PYO3-PYRMHELMHOLTZ-1: the package, the import of the module and the
-//! exception classes, compared with the ctypes layer `python/pyrmhelmholtz/_errors.py`.
+//! Criteria of HELM-PYTHON-PYO3-PYRMATHHELMHOLTZ-1: the package, the import of the module and the
+//! exception classes, compared with the ctypes layer `python/pyrmathhelmholtz/_errors.py`.
 //!
 //! The Python checks run `python3` on the cdylib that cargo built for this test run. The ctypes
 //! layer loads the C library of the repository build (`target/release`), or the library that
@@ -23,7 +23,7 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
-/// Copies the built cdylib to `<dir>/pyrmhelmholtz/_native_pyo3.abi3.so` and returns `<dir>`.
+/// Copies the built cdylib to `<dir>/pyrmathhelmholtz/_native_pyo3.abi3.so` and returns `<dir>`.
 fn module_dir(test: &str) -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
     // The test binary is in target/<profile>/deps or, with the newer build-dir layout, in
@@ -41,7 +41,7 @@ fn module_dir(test: &str) -> PathBuf {
         built.display()
     );
     let dir = profile.join(format!("pyo3-test-{test}"));
-    let package = dir.join("pyrmhelmholtz");
+    let package = dir.join("pyrmathhelmholtz");
     assert!(
         std::fs::create_dir_all(&package).is_ok(),
         "cannot create {}",
@@ -56,9 +56,9 @@ fn module_dir(test: &str) -> PathBuf {
 /// returns the exit success and the output.
 fn run_python(test: &str, body: &str) -> (bool, String) {
     let dir = module_dir(test);
-    let prelude = "import sys\nimport types\nimport pyrmhelmholtz\n\
-        pyrmhelmholtz.__path__.append(sys.argv[1] + '/pyrmhelmholtz')\n\
-        import pyrmhelmholtz._native_pyo3 as n\nfrom pyrmhelmholtz import _errors as c\n";
+    let prelude = "import sys\nimport types\nimport pyrmathhelmholtz\n\
+        pyrmathhelmholtz.__path__.append(sys.argv[1] + '/pyrmathhelmholtz')\n\
+        import pyrmathhelmholtz._native_pyo3 as n\nfrom pyrmathhelmholtz import _errors as c\n";
     let output = Command::new("python3")
         .arg("-c")
         .arg(format!("{prelude}{body}"))
@@ -97,7 +97,7 @@ fn table(text: &str, name: &str) -> Vec<String> {
 fn pyo3_package_builds_outside_the_root_workspace() {
     // This test binary exists only if the package built; module_dir checks the cdylib.
     let dir = module_dir("build");
-    assert!(dir.join("pyrmhelmholtz/_native_pyo3.abi3.so").is_file());
+    assert!(dir.join("pyrmathhelmholtz/_native_pyo3.abi3.so").is_file());
     let root = read(&repo_root().join("Cargo.toml"));
     let workspace = table(&root, "workspace");
     assert!(
@@ -136,7 +136,7 @@ fn pyo3_package_builds_outside_the_root_workspace() {
         "the root workspace metadata lists no capi package"
     );
     assert!(
-        !text.contains("pyrmhelmholtz-pyo3"),
+        !text.contains("pyrmathhelmholtz-pyo3"),
         "the root workspace includes python/pyo3"
     );
 }
@@ -193,7 +193,7 @@ fn pyo3_manifest_settings() {
 fn native_module_imports() {
     let (ok, out) = run_python(
         "import",
-        "assert n.__name__ == 'pyrmhelmholtz._native_pyo3', n.__name__\nprint('imported')\n",
+        "assert n.__name__ == 'pyrmathhelmholtz._native_pyo3', n.__name__\nprint('imported')\n",
     );
     assert!(ok && out.contains("imported"), "{out}");
 }
@@ -207,7 +207,7 @@ assert len(c.ERRORS) == 7
 d = types.SimpleNamespace(field=b'tau', reason=b'r', set=31, expected=1, found=2, index=3, expected_value=1.5, found_value=2.5)
 for status, (ours, theirs) in enumerate(zip(n.ERRORS, c.ERRORS)):
     assert getattr(n, theirs.__name__) is ours, theirs.__name__
-    assert ours.__module__ == 'pyrmhelmholtz._native_pyo3'
+    assert ours.__module__ == 'pyrmathhelmholtz._native_pyo3'
     assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__], ours
     assert [b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__], ours
     assert ours.__annotations__ == theirs.__annotations__, ours

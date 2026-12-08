@@ -1,2 +1,2 @@
 # The C library that the wheel build copies in for the ctypes layer.
-pyrmhelmholtz/_lib/
+pyrmathhelmholtz/_lib/

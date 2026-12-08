@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmhelmholtz as helm
+import pyrmathhelmholtz as helm
 
 # Made-up fluid 1 from tests/fixtures/cases.tsv; no real-fluid data.
 FLUID = {

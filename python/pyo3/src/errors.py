@@ -1,4 +1,4 @@
-"""Typed failures of pyrmhelmholtz._native_pyo3, as the classes of pyrmhelmholtz._errors."""
+"""Typed failures of pyrmathhelmholtz._native_pyo3, as the classes of pyrmathhelmholtz._errors."""
 
 KIND_NAMES = (
     "ok",

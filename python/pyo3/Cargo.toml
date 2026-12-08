@@ -1,13 +1,13 @@
 [package]
-name = "pyrmhelmholtz-pyo3"
+name = "pyrmathhelmholtz-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The pyo3 extension module pyrmhelmholtz._native_pyo3 over ricemath-helmholtz."
+description = "The pyo3 extension module pyrmathhelmholtz._native_pyo3 over ricemath-helmholtz."
 license = "MIT OR Apache-2.0"
 publish = false
 
-# A cdylib only: the Python import machinery loads it as pyrmhelmholtz/_native_pyo3.abi3.so.
+# A cdylib only: the Python import machinery loads it as pyrmathhelmholtz/_native_pyo3.abi3.so.
 [lib]
 name = "_native_pyo3"
 crate-type = ["cdylib"]
