@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-helmholtz"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Pure-fluid thermodynamics from multiparameter Helmholtz equations of state: density, saturation, flash, enthalpy, heat capacities and virial coefficients. Caller data; f32, f64, no_std."
@@ -20,9 +20,6 @@ include = [
     # Tests of the repository tools (they read tools/, .cargo/, capi/ and excel-xll/): not packed.
     "!/tests/fn_docs_check.rs", "!/tests/gen_fixtures.rs", "!/tests/lint_gate.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_helmholtz"
 
