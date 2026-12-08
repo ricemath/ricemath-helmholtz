@@ -1660,3 +1660,19 @@ ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	0.043s
 ?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: ruff check and ruff format --check (python/)
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_readme.py:26:11
+   |
+24 |     code, documented = example()
+25 |     environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
+26 |     run = subprocess.run(
+   |           ^^^^^^^^^^^^^^
+27 |         [sys.executable, "-c", code],
+28 |         capture_output=True,
+   |
+
+Found 1 error.
+
+== Python: package tests under pytest (ctypes over the C library)
