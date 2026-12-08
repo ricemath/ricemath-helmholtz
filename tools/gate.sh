@@ -91,7 +91,7 @@ text = path.read_text(encoding="utf-8")
 lines = text.splitlines()
 if not re.search(r'^\s*tags:\s*\[\s*"py-v\*"\s*\]\s*$', text, re.MULTILINE):
     fail("the push trigger must be the tag pattern py-v*")
-if re.search(r'''["']?v\*["']?''', text.replace('"py-v*"', "").replace("'py-v*'", "")):
+if re.search(r'''["']?v\*["']?''', text.replace("py-v*", "")):
     fail("a v* tag trigger must not be present")
 if not re.search(r"^  workflow_dispatch:\s*$", text, re.MULTILINE):
     fail("workflow_dispatch trigger is missing")
