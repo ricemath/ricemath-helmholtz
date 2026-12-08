@@ -16,6 +16,8 @@ pip install pyrmathhelmholtz
 - Wheels: Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel has no runtime dependency. It needs only the Python standard library.
 
+Read the [install guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-notes.md).
+
 The wheel holds a compiled pyo3 module and a C library in `pyrmathhelmholtz/_lib/`.
 To load a different build of the C library, set `RICEMATH_HELMHOLTZ_LIB` to the full path of the shared library.
 
