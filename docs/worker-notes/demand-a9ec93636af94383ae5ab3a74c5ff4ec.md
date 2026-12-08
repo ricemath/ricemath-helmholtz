@@ -1,0 +1,3 @@
+# Worker notes demand-a9ec93636af94383ae5ab3a74c5ff4ec
+Plan: kill 28 missed mutants in virial/flash/density/float/saturation(_p) with tests in tests/mutants_7_virial_flash.rs; list equivalents in docs/mutants/7-virial-flash.md.
+Why: task row HELM-MUTANTS-7. Tests only, no src change outside cfg(test).
