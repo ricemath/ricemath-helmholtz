@@ -1627,3 +1627,11 @@ all doctests ran in 0.76s; merged doctests compilation took 0.73s
    Compiling libm v0.2.16
    Compiling ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
    Compiling ricemath-helmholtz-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/capi)
+   Compiling ricemath-helmholtz-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/wasm)
+    Finished `release` profile [optimized] target(s) in 28.65s
+types check: 3 value exports, 38 Functions members
+wasm replay: 12056 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
