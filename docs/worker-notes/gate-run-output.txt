@@ -1690,3 +1690,75 @@ Found 2 errors.
    Compiling pyo3 v0.30.1
    Compiling once_cell v1.21.4
    Compiling ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhelmholtz-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.84s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
+    Checking pyo3-ffi v0.30.1
+    Checking pyo3 v0.30.1
+    Checking pyrmathhelmholtz-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.98s
+   Compiling pyrmathhelmholtz-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.34s
+     Running unittests src/lib.rs (python/pyo3/target/debug/build/pyrmathhelmholtz-pyo3/b806152963447891/out/_native_pyo3-b806152963447891)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pyo3_module.rs (python/pyo3/target/debug/build/pyrmathhelmholtz-pyo3/8f208780b5179c72/out/pyo3_module-8f208780b5179c72)
+
+running 5 tests
+test pyo3_manifest_settings ... ok
+test pyo3_package_builds_outside_the_root_workspace ... ok
+test error_classes_match_the_ctypes_layer ... ok
+test native_module_imports ... ok
+test status_maps_to_the_same_class ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/pyo3_parity.rs (python/pyo3/target/debug/build/pyrmathhelmholtz-pyo3/cb3f079a3af8419a/out/pyo3_parity-cb3f079a3af8419a)
+
+running 6 tests
+test no_numpy_and_no_unsafe ... ok
+test stubs_match_the_module ... ok
+test error_classes_match_per_function ... ok
+test f64_and_f32_forms_agree_with_ctypes ... ok
+test public_names_and_signatures_match ... ok
+test buffer_protocol_inputs_and_empty_slices ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Helmholtz/Error.pm syntax OK
+perl/lib/Math/RiceMath/Helmholtz/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Helmholtz.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Helmholtz/Error.pm source OK
+perl/lib/Math/RiceMath/Helmholtz/FFI.pm source OK
+perl/lib/Math/RiceMath/Helmholtz.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
