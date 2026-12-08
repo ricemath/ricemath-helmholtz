@@ -36,11 +36,8 @@ tag `cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module `pyrmathhe
 
 The wheel holds the pyo3 module `pyrmathhelmholtz/_native_pyo3.abi3.so` (`.pyd` on Windows) and the C
 library in `pyrmathhelmholtz/_lib/`. The build backend is maturin (`python/pyproject.toml`: `bindings = "pyo3"`,
-`module-name = "pyrmathhelmholtz._native_pyo3"`, feature `abi3-py311`; the crate is `python/pyo3/`). To build a
-wheel from a checkout (needs cargo and maturin): build the C library
-(`cargo build --release --locked -p ricemath-helmholtz-capi`), copy it into `python/pyrmathhelmholtz/_lib/`
-(git-ignored), then run `maturin build --release --locked --out ../target/wheels` in `python/`.
-`tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment and checks that the
+`module-name = "pyrmathhelmholtz._native_pyo3"`, feature `abi3-py311`; the crate is `python/pyo3/`). The folder
+`python/pyrmathhelmholtz/_lib/` is git-ignored. `tools/gate.sh` does the build steps of the Install section, installs the wheel in a fresh virtual environment and checks that the
 package uses `pyrmathhelmholtz._native_pyo3` and replays the fixtures. The workflow `.github/workflows/wheels.yml`
 builds the Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64) wheels with
 maturin-action.
