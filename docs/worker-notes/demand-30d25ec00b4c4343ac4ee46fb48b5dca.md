@@ -1,0 +1,2 @@
+- Plan: run the owner's rename script at repo root, then add the gate step before first Python step, then run tools/gate.sh.
+- Keep: no alias; lock file must still build with --locked.
