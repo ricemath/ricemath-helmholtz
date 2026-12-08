@@ -39,7 +39,10 @@ fn main_headings_are_in_order() {
     assert!(install < example && example < citations);
     let add = README.find("cargo add ricemath-helmholtz");
     assert!(add.is_some(), "missing cargo add line");
-    assert!(add > install && add < example, "cargo add is not under Install");
+    assert!(
+        add > install && add < example,
+        "cargo add is not under Install"
+    );
 }
 
 #[test]
