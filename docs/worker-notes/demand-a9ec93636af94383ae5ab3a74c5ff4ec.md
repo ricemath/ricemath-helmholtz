@@ -26,3 +26,4 @@ Why: task row HELM-MUTANTS-7. Tests only, no src change outside cfg(test).
 - 2026-12-08T06:11:05Z launcher: no commit for 61 s; 1392 s elapsed. Files changed so far: docs/mutants/7-virial-flash.md, docs/worker-notes/demand-a9ec93636af94383ae5ab3a74c5ff4ec.md, tests/mutants_7_virial_flash.rs.
 - 2026-12-08T06:12:06Z launcher: no commit for 60 s; 1454 s elapsed. Files changed so far: docs/mutants/7-virial-flash.md, docs/worker-notes/demand-a9ec93636af94383ae5ab3a74c5ff4ec.md, tests/mutants_7_virial_flash.rs.
 - 2026-12-08T06:13:06Z launcher: no commit for 60 s; 1514 s elapsed. Files changed so far: docs/mutants/7-virial-flash.md, docs/worker-notes/demand-a9ec93636af94383ae5ab3a74c5ff4ec.md, tests/mutants_7_virial_flash.rs.
+- 2026-12-08T06:14:08Z launcher: no commit for 60 s; 1575 s elapsed. Files changed so far: docs/mutants/7-virial-flash.md, docs/worker-notes/demand-a9ec93636af94383ae5ab3a74c5ff4ec.md, tests/mutants_7_virial_flash.rs.
