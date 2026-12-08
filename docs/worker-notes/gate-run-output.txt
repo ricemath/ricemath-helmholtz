@@ -1670,3 +1670,23 @@ Found 2 errors.
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathhelmholtz/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathhelmholtz-0.1.0-cp311-abi3-linux_x86_64.whl
+.................                                                        [100%]
+17 passed in 12.24s
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace; fmt, clippy and tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
