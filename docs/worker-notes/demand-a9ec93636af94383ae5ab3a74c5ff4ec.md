@@ -4,3 +4,4 @@ Why: task row HELM-MUTANTS-7. Tests only, no src change outside cfg(test).
 - started cargo mutants run in background; survivors match equivalents of rows 3-6; writing doc + boundary tests
 - wrote docs/mutants/7-virial-flash.md (27 equivalent, 1 open: flash 183:42); checking line refs, then gate
 - 2026-12-08T05:50:54Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/mutants/7-virial-flash.md, docs/worker-notes/demand-a9ec93636af94383ae5ab3a74c5ff4ec.md, tests/mutants_7_virial_flash.rs.
+- 2026-12-08T05:51:55Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/mutants/7-virial-flash.md, docs/worker-notes/demand-a9ec93636af94383ae5ab3a74c5ff4ec.md, tests/mutants_7_virial_flash.rs.
