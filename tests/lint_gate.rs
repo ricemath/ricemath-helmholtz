@@ -101,7 +101,11 @@ fn equal_python_and_crate_versions_pass_the_gate() {
 #[test]
 fn different_python_and_crate_versions_fail_the_gate() {
     // Given a Python version unlike the crate version, when the gate checks them, then it fails.
-    for (name, python) in [("older", "2.3.3"), ("newer", "2.3.5"), ("suffix", "2.3.4rc1")] {
+    for (name, python) in [
+        ("older", "2.3.3"),
+        ("newer", "2.3.5"),
+        ("suffix", "2.3.4rc1"),
+    ] {
         let output = version_gate(name, "2.3.4", python);
         assert_eq!(output.status.code(), Some(1), "{output:?}");
         assert!(
