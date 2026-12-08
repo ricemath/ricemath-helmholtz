@@ -857,4 +857,68 @@ mod mutants_1_tests {
             }
         }
     }
+
+    #[test]
+    fn tmp_search() {
+        let power = [
+            PowerTerm {
+                n: -1.0_f32,
+                d: 1,
+                t: 1.0,
+                l: 0,
+                gamma: 0.0,
+            },
+            PowerTerm {
+                n: 1.0 / 6.0,
+                d: 2,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            },
+        ];
+        let mut g = Fluid {
+            t_red: 1.0_f32,
+            rho_red: 1.0,
+            r: 1.0,
+            molar_mass: 1.0,
+            t_crit: 1.001,
+            p_crit: 0.34,
+            rho_crit: 1.0,
+            rho_max: 4.0,
+            ideal: Ideal {
+                a1: 0.0,
+                a2: 0.0,
+                c: 1.5,
+                power: &[],
+                planck: &[],
+            },
+            residual: Residual {
+                power: &power,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        };
+        let (mut found, mut hits, mut least) = (0, 0, f32::MAX);
+        let base = (1.0_f32 / 3.0).to_bits();
+        for tc in [1.0_f32, 1.000_001, 1.001] {
+            g.t_crit = tc;
+            for k in 0..3000_u32 {
+                let p = f32::from_bits(base + 100 - k);
+                for lo in [0.99_f32, 0.999, 0.9999, 0.99999, 0.999_999] {
+                    if let Some(s) = coexistence(&g, p, lo, tc) {
+                        found += 1;
+                        let gap = (s.rho_l - s.rho_v) / s.rho_l / f32::EPSILON;
+                        least = least.min(gap);
+                        if s.rho_l - s.rho_v == 1024.0 * f32::EPSILON * s.rho_l {
+                            if hits < 5 {
+                                std::eprintln!("HIT {tc} {} {lo} {s:?}", p.to_bits());
+                            }
+                            hits += 1;
+                        }
+                    }
+                }
+            }
+        }
+        std::eprintln!("found {found} hits {hits} least {least}");
+    }
 }
