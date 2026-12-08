@@ -1642,3 +1642,21 @@ wasm replay: 12056 fixture rows with equal bits
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go	75.238s
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	12.946s
+?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go	0.009s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-helmholtz-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFlashPtGo-88               	       1	    136873 ns/op
+BenchmarkFlashPtCgo-88              	       1	    164866 ns/op
+BenchmarkAncillaryPressureGo-88     	       1	     14872 ns/op
+BenchmarkAncillaryPressureCgo-88    	       1	     83030 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	0.043s
+?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
