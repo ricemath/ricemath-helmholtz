@@ -1,4 +1,4 @@
-# Wheels of the Python package pyrmhelmholtz: the pyo3 module (abi3) and the ctypes layer with the
+# Wheels of the Python package pyrmathhelmholtz: the pyo3 module (abi3) and the ctypes layer with the
 # C library of capi/ inside. Built with maturin-action. Builds and tests only: no publish step and no
 # secret. The wheels are kept as a workflow artifact.
 name: wheels
@@ -34,15 +34,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # macOS and Windows: build the C library on the runner and copy it into pyrmhelmholtz/_lib/.
+      # macOS and Windows: build the C library on the runner and copy it into pyrmathhelmholtz/_lib/.
       - name: C library for the ctypes layer
         if: runner.os != 'Linux'
         run: |
           cargo build --release --locked -p ricemath-helmholtz-capi
-          mkdir -p python/pyrmhelmholtz/_lib
+          mkdir -p python/pyrmathhelmholtz/_lib
           case "$RUNNER_OS" in
-            macOS) cp target/release/libricemath_helmholtz_capi.dylib python/pyrmhelmholtz/_lib/ ;;
-            Windows) cp target/release/ricemath_helmholtz_capi.dll python/pyrmhelmholtz/_lib/ ;;
+            macOS) cp target/release/libricemath_helmholtz_capi.dylib python/pyrmathhelmholtz/_lib/ ;;
+            Windows) cp target/release/ricemath_helmholtz_capi.dll python/pyrmathhelmholtz/_lib/ ;;
           esac
       - name: Build the wheel with maturin
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -54,12 +54,12 @@ jobs:
           before-script-linux: |
             cd ..
             cargo build --release --locked -p ricemath-helmholtz-capi
-            mkdir -p python/pyrmhelmholtz/_lib
-            cp target/release/libricemath_helmholtz_capi.so python/pyrmhelmholtz/_lib/
+            mkdir -p python/pyrmathhelmholtz/_lib
+            cp target/release/libricemath_helmholtz_capi.so python/pyrmathhelmholtz/_lib/
       # Replay test from the installed wheel, outside the checkout, with RICEMATH_HELMHOLTZ_LIB unset.
       - name: Install the wheel and replay the fixtures through the pyo3 module
         run: |
-          rm -rf python/pyrmhelmholtz/_lib
+          rm -rf python/pyrmathhelmholtz/_lib
           python -m pip install pytest
           python -m pip install --no-deps --no-index wheelhouse/*.whl
           cargo run --locked --quiet -p ricemath-helmholtz-wasm --example fixture_results > fixture_results.tsv

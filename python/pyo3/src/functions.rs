@@ -1,5 +1,5 @@
-//! The numerical functions of `pyrmhelmholtz._native_pyo3`, with the names, parameter names and
-//! defaults of the ctypes package `pyrmhelmholtz`.
+//! The numerical functions of `pyrmathhelmholtz._native_pyo3`, with the names, parameter names and
+//! defaults of the ctypes package `pyrmathhelmholtz`.
 //!
 //! Source modules done here: `ideal` and `residual` (the derivative functions) and `ancillary`
 //! (with `ancillary_temperature` of `saturation_p`). Each function has an f64 form and an `_f32`

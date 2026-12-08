@@ -9,10 +9,10 @@ import sys
 from dataclasses import FrozenInstanceError, astuple
 from pathlib import Path
 
-import pyrmhelmholtz as helm
+import pyrmathhelmholtz as helm
 import pytest
-from pyrmhelmholtz._errors import check
-from pyrmhelmholtz._native import LAYOUTS, PROTOTYPES, TYPES
+from pyrmathhelmholtz._errors import check
+from pyrmathhelmholtz._native import LAYOUTS, PROTOTYPES, TYPES
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = [
@@ -174,7 +174,7 @@ def test_core_bits(name: str, k: int, args: str, result: str) -> None:
 
 def test_surface() -> None:
     """Given public names, stubs and runtime signatures agree and versions match."""
-    stub = ast.parse((ROOT / "python/pyrmhelmholtz/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmathhelmholtz/__init__.pyi").read_text())
     signatures = {
         n.name: [a.arg for a in n.args.args] for n in stub.body if isinstance(n, ast.FunctionDef)
     }
@@ -186,7 +186,7 @@ def test_surface() -> None:
     assert TYPES["error_detail"].field.offset == 48
     env = dict(os.environ, RICEMATH_HELMHOLTZ_LIB="/missing/helmholtz.so")
     process = subprocess.run(
-        [sys.executable, "-c", "import pyrmhelmholtz"],
+        [sys.executable, "-c", "import pyrmathhelmholtz"],
         env=env,
         capture_output=True,
         text=True,

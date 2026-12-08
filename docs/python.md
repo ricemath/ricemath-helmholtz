@@ -2,35 +2,35 @@
 
 ## Status
 
-The package `python/pyrmhelmholtz/` is built as platform wheels named `pyrmhelmholtz` (version 0.1.0,
-tag `cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module `pyrmhelmholtz._native_pyo3`
+The package `python/pyrmathhelmholtz/` is built as platform wheels named `pyrmathhelmholtz` (version 0.1.0,
+tag `cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module `pyrmathhelmholtz._native_pyo3`
 (abi3, CPython 3.11 or later) and also holds the ctypes layer with the C library. It needs only the
 standard library at run time. This repository builds the wheels but does not upload them.
 
 ## Install
 
 ```sh
-pip install pyrmhelmholtz
+pip install pyrmathhelmholtz
 ```
 
 ```python
-import pyrmhelmholtz
+import pyrmathhelmholtz
 ```
 
-The wheel holds the pyo3 module `pyrmhelmholtz/_native_pyo3.abi3.so` (`.pyd` on Windows) and the C
-library in `pyrmhelmholtz/_lib/`. The build backend is maturin (`python/pyproject.toml`: `bindings = "pyo3"`,
-`module-name = "pyrmhelmholtz._native_pyo3"`, feature `abi3-py311`; the crate is `python/pyo3/`). To build a
+The wheel holds the pyo3 module `pyrmathhelmholtz/_native_pyo3.abi3.so` (`.pyd` on Windows) and the C
+library in `pyrmathhelmholtz/_lib/`. The build backend is maturin (`python/pyproject.toml`: `bindings = "pyo3"`,
+`module-name = "pyrmathhelmholtz._native_pyo3"`, feature `abi3-py311`; the crate is `python/pyo3/`). To build a
 wheel from a checkout (needs cargo and maturin): build the C library
-(`cargo build --release --locked -p ricemath-helmholtz-capi`), copy it into `python/pyrmhelmholtz/_lib/`
+(`cargo build --release --locked -p ricemath-helmholtz-capi`), copy it into `python/pyrmathhelmholtz/_lib/`
 (git-ignored), then run `maturin build --release --locked --out ../target/wheels` in `python/`.
 `tools/gate.sh` does these steps, installs the wheel in a fresh virtual environment and checks that the
-package uses `pyrmhelmholtz._native_pyo3` and replays the fixtures. The workflow `.github/workflows/wheels.yml`
+package uses `pyrmathhelmholtz._native_pyo3` and replays the fixtures. The workflow `.github/workflows/wheels.yml`
 builds the Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64) wheels with
 maturin-action.
 
 ## pyo3 module and ctypes layer
 
-`import pyrmhelmholtz` imports `pyrmhelmholtz._native_pyo3` when it is present. Each public function comes
+`import pyrmathhelmholtz` imports `pyrmathhelmholtz._native_pyo3` when it is present. Each public function comes
 from the pyo3 module when the module has it, else from the ctypes layer; today the pyo3 module has the 16
 term, ideal, residual and ancillary functions (f64 and `_f32`), and the fluid functions (`state`, the flash
 and saturation functions, the virial functions) still go through ctypes. Without the pyo3 module (a
@@ -56,7 +56,7 @@ It needs only the standard library, and it is the fallback when the pyo3 module 
    `target/release/libricemath_helmholtz_capi.so` (`.dylib` on macOS, `ricemath_helmholtz_capi.dll` on Windows).
 2. Make the package importable with `PYTHONPATH=python` from the repository root.
 3. The package loads `RICEMATH_HELMHOLTZ_LIB` when it is set (and only that path), else
-   `pyrmhelmholtz/_lib/` of an installed wheel, else `target/release/` of the checkout.
+   `pyrmathhelmholtz/_lib/` of an installed wheel, else `target/release/` of the checkout.
 
 A missing library raises `LibraryNotFoundError` (an `OSError`) when the package is imported.
 

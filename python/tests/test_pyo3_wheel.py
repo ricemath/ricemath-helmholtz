@@ -9,9 +9,9 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 
-import pyrmhelmholtz as helm
+import pyrmathhelmholtz as helm
 import pytest
-from pyrmhelmholtz import _errors, _functions
+from pyrmathhelmholtz import _errors, _functions
 from test_replay import native_module
 
 PYTHON = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ def public_names(module: ModuleType) -> set[str]:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package is imported, then pyo3 functions are in use."""
     native = native_module()
-    assert native.__name__ == "pyrmhelmholtz._native_pyo3"
+    assert native.__name__ == "pyrmathhelmholtz._native_pyo3"
     assert native.__file__ is not None
     assert Path(native.__file__).suffix in (".so", ".pyd")
     used = [name for name in helm.__all__ if getattr(helm, name) is getattr(native, name, None)]
@@ -49,7 +49,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
     """Given no importable pyo3 module, when the package is imported, then ctypes is in use."""
     before = public_names(helm)
     try:
-        with patch.dict(sys.modules, {"pyrmhelmholtz._native_pyo3": None}):
+        with patch.dict(sys.modules, {"pyrmathhelmholtz._native_pyo3": None}):
             fallback = importlib.reload(helm)
             assert all(
                 getattr(fallback, name) is getattr(_functions, name) for name in helm.__all__
@@ -83,9 +83,9 @@ def test_pyproject_builds_with_maturin() -> None:
     assert project["build-system"]["build-backend"] == "maturin"
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmhelmholtz._native_pyo3"
+    assert maturin["module-name"] == "pyrmathhelmholtz._native_pyo3"
     assert any("abi3" in feature for feature in maturin["features"])
-    assert {"path": "pyrmhelmholtz/_lib/*", "format": "wheel"} in maturin["include"]
+    assert {"path": "pyrmathhelmholtz/_lib/*", "format": "wheel"} in maturin["include"]
     cargo = tomllib.loads((PYTHON / "pyo3" / "Cargo.toml").read_text())
     assert "abi3-py311" in cargo["dependencies"]["pyo3"]["features"]
     assert "setuptools" not in str(project["build-system"])
@@ -109,7 +109,7 @@ def test_wheels_workflow_builds_without_publish() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it names the pyo3 module and the overhead."""
     text = (ROOT / "docs" / "python.md").read_text()
-    assert "pyrmhelmholtz._native_pyo3" in text
+    assert "pyrmathhelmholtz._native_pyo3" in text
     assert "maturin" in text
     assert re.search(r"call overhead", text, re.IGNORECASE)
     assert re.search(r"ctypes.*pyo3|pyo3.*ctypes", text)

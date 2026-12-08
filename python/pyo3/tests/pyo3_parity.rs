@@ -1,4 +1,4 @@
-//! Criteria of HELM-PYTHON-PYO3-PYRMHELMHOLTZ-2: the functions of the pyo3 module compared with
+//! Criteria of HELM-PYTHON-PYO3-PYRMATHHELMHOLTZ-2: the functions of the pyo3 module compared with
 //! the ctypes package (names, signatures, error classes, result bits, buffer inputs, stubs), and
 //! the package has no numpy and no `unsafe`.
 //!
@@ -14,7 +14,7 @@ fn package_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-/// Copies the built cdylib to `<dir>/pyrmhelmholtz/_native_pyo3.abi3.so` and returns `<dir>`.
+/// Copies the built cdylib to `<dir>/pyrmathhelmholtz/_native_pyo3.abi3.so` and returns `<dir>`.
 fn module_dir(test: &str) -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_default();
     let profile = exe
@@ -30,7 +30,7 @@ fn module_dir(test: &str) -> PathBuf {
         built.display()
     );
     let dir = profile.join(format!("pyo3-parity-{test}"));
-    let package = dir.join("pyrmhelmholtz");
+    let package = dir.join("pyrmathhelmholtz");
     assert!(std::fs::create_dir_all(&package).is_ok());
     let copied = std::fs::copy(&built, package.join("_native_pyo3.abi3.so"));
     assert!(copied.is_ok(), "cannot copy the cdylib: {copied:?}");
