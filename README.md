@@ -125,7 +125,7 @@ It has 3,390 f64 rows (77 expected errors, 2,845 X comparisons) and 3,295 f32 ro
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmhelmholtz`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathhelmholtz`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 The package `python/pyrmathhelmholtz/` calls the C library through `ctypes` (standard library only), with the bits of the Rust result.
 The PyPI package is `pyrmathhelmholtz` (platform wheels with the C library inside: `pip install pyrmathhelmholtz`); see [docs/python.md](docs/python.md).
 
