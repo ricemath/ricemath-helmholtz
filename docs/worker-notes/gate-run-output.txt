@@ -2618,3 +2618,13 @@ Excel steps: 24 seconds
 158769 warnings generated.
 
 == XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/target/xll/wine'
+HELMHOLTZ.ANCILLARY_PRESSURE = 204.210372429
+HELMHOLTZ.ALPHA0 (a) = -0.135288302274
+HELMHOLTZ.POWER_TERMS (a) = 0.0436732026855
+HELMHOLTZ.ANCILLARY_PRESSURE (invalid t_crit) = #NUM!
+XLL replay: 6089 f64 rows; 0 unregistered; 0 differences
+XLL: 74 registrations; 0 failures
+XLL steps: 107 seconds
+
+GATE GREEN
