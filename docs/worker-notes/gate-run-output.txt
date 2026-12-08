@@ -1619,3 +1619,11 @@ all doctests ran in 0.76s; merged doctests compilation took 0.73s
    Compiling libm v0.2.16
    Compiling ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
    Compiling ricemath-helmholtz-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/capi)
+    Finished `release` profile [optimized] target(s) in 30.21s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
+   Compiling ricemath-helmholtz-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/capi)
