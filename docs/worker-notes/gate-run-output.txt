@@ -1524,3 +1524,82 @@ test oracle_replay_f64_and_f32 ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 
    Doc-tests ricemath_helmholtz
+
+running 49 tests
+test src/ancillary.rs - ancillary::ancillary_pressure_dt (line 262) ... ok
+test src/ancillary.rs - ancillary::ancillary_vapor_density (line 196) ... ok
+test src/density.rs - density::spinodal_densities (line 234) - compile ... ok
+test src/ancillary.rs - ancillary::ancillary_liquid_density (line 150) ... ok
+test src/ancillary.rs - ancillary::ancillary_liquid_density_dt (line 286) ... ok
+test src/density.rs - density::density_pt (line 109) ... ok
+test src/ancillary.rs - ancillary::surface_tension (line 225) ... ok
+test src/ancillary.rs - ancillary::ancillary_vapor_density_dt (line 308) ... ok
+test src/flash.rs - flash::flash_ph (line 293) ... ok
+test src/flash.rs - flash::flash_ps (line 340) ... ok
+test src/ancillary.rs - ancillary::ancillary_pressure (line 104) ... ok
+test src/flash.rs - flash::FlashPhase (line 52) ... ok
+test src/fluid.rs - fluid::Derivs<T>::to_array (line 107) ... ok
+test src/flash.rs - flash::flash_pq (line 462) ... ok
+test src/fluid.rs - fluid::Fluid<'_,T>::check (line 423) ... ok
+test src/flash.rs - flash::flash_trho (line 512) ... ok
+test src/flash.rs - flash::flash_pt (line 108) ... ok
+test src/flash.rs - flash::flash_tq (line 431) ... ok
+test src/fluid.rs - fluid::Derivs<T>::plus (line 74) ... ok
+test src/fluid.rs - fluid::Derivs<T>::zero (line 43) ... ok
+test src/fluid.rs - fluid::Residual<'_,T>::check (line 360) ... ok
+test src/ancillary.rs - ancillary::surface_tension_dt (line 241) ... ok
+test src/fluid.rs - fluid::Ideal<'_,T>::check (line 185) ... ok
+test src/ideal.rs - ideal::sinh_cosh_terms (line 116) ... ok
+test src/ideal.rs - ideal::alpha0 (line 48) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/residual.rs - residual::power_terms (line 236) ... ok
+test src/residual.rs - residual::alphar (line 374) ... ok
+test src/residual.rs - residual::gauss_terms (line 281) ... ok
+test src/saturation.rs - saturation::saturation_slopes (line 203) ... ok
+test src/residual.rs - residual::nonanalytic_terms (line 325) ... ok
+test src/saturation.rs - saturation::saturation_t (line 325) ... ok
+test src/saturation_p.rs - saturation_p::SaturationP (line 64) ... ok
+test src/state.rs - state::State<T>::to_array (line 233) ... ok
+test src/saturation_p.rs - saturation_p::saturation_p_from_ancillary (line 316) ... ok
+test src/residual.rs - residual::double_exp_terms (line 432) ... ok
+test src/saturation.rs - saturation::Vaporization (line 68) ... ok
+test src/state.rs - state::state (line 296) ... ok
+test src/saturation_p.rs - saturation_p::saturation_p (line 177) ... ok
+test src/state.rs - state::StateDerived<T>::to_array (line 126) ... ok
+test src/state.rs - state::state_derived (line 170) ... ok
+test src/virial.rs - virial::joule_thomson_inversion_zero_density (line 383) ... ok
+test src/saturation_p.rs - saturation_p::ancillary_temperature (line 252) ... ok
+test src/virial.rs - virial::virial_b (line 96) ... ok
+test src/virial.rs - virial::boyle_temperature (line 194) ... ok
+test src/virial.rs - virial::joule_thomson_zero_density (line 331) ... ok
+test src/virial.rs - virial::virial_b_dt (line 282) ... ok
+test src/virial.rs - virial::virial_c (line 143) ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.98s; merged doctests compilation took 0.93s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/target/doc/ricemath_helmholtz/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+235 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 value exports, 38 Functions members
