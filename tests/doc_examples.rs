@@ -5,8 +5,9 @@ fn readme_sections_and_root_function_index() {
     // Given the public root API, when reading the README, then every function has an index row.
     let readme = include_str!("../README.md");
     let headings = [
-        "## What you can compute",
-        "## Install and compute a state",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
         "## Accuracy and validation",
