@@ -1231,3 +1231,296 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/flash_ph.rs (target/debug/build/ricemath-helmholtz/12480ed9d318d8b5/out/flash_ph-12480ed9d318d8b5)
 
 running 3 tests
+test coexistence_endpoints_and_interior ... ok
+test single_phase_round_trip ... ok
+test reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.65s
+
+     Running tests/flash_quality.rs (target/debug/build/ricemath-helmholtz/1b9d2e1da2d969d8/out/flash_quality-1b9d2e1da2d969d8)
+
+running 3 tests
+test validation_order ... ok
+test thermodynamic_round_trips ... ok
+test reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
+
+     Running tests/flash_trho.rs (target/debug/build/ricemath-helmholtz/bc1ffd04987269e4/out/flash_trho-bc1ffd04987269e4)
+
+running 3 tests
+test validation_order ... ok
+test thermodynamic_properties ... ok
+test reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+     Running tests/float.rs (target/debug/build/ricemath-helmholtz/c9c2e72e636dc148/out/float-c9c2e72e636dc148)
+
+running 2 tests
+test narrowing_handles_signed_zero_underflow_overflow_and_nonfinite_values ... ok
+test narrowing_preserves_exact_values_and_rounds_midpoints_to_even ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs_check.rs (target/debug/build/ricemath-helmholtz/c382894ad4e601dd/out/fn_docs_check-c382894ad4e601dd)
+
+running 11 tests
+test a_crate_internal_function_is_not_checked ... ok
+test a_result_argument_needs_no_errors_section ... ok
+test attributes_and_methods_keep_their_doc_block ... ok
+test the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors ... ok
+test a_function_without_sections_fails_with_file_and_line ... ok
+test errors_section_is_required_for_a_result ... ok
+test a_heading_inside_a_code_fence_does_not_count ... ok
+test the_crate_passes ... ok
+test a_doc_block_does_not_carry_to_the_next_function ... ok
+test each_section_is_required ... ok
+test lint_self_test_ignores_unavailable_checkout_metadata ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/gen_fixtures.rs (target/debug/build/ricemath-helmholtz/c4ca6b63a06ad970/out/gen_fixtures-c4ca6b63a06ad970)
+
+running 5 tests
+test formatting_preserves_bounds_order_and_drop_counters ... ok
+test invalid_mirrors_keep_their_error_messages ... ok
+test generator_lint_driver_preserves_failures ... ok
+test headers_match_committed_fixture_bytes ... ok
+test generator_has_no_lint_baseline_or_diagnostics ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/ideal.rs (target/debug/build/ricemath-helmholtz/83d0826822721126/out/ideal-83d0826822721126)
+
+running 5 tests
+test planck_einstein_limits ... ok
+test derivatives_agree_with_differences ... ok
+test input_checks ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/lint_gate.rs (target/debug/build/ricemath-helmholtz/05ef8892e92178d6/out/lint_gate-05ef8892e92178d6)
+
+running 3 tests
+test javascript_without_node_reports_a_required_tool_failure ... ok
+test javascript_syntax_failure_fails_the_gate ... ok
+test javascript_without_sources_reports_why_it_is_skipped ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_1_flash.rs (target/debug/build/ricemath-helmholtz/af63e7723831c978/out/mutants_1_flash-af63e7723831c978)
+
+running 4 tests
+test decreasing_enthalpy_bracket ... ok
+test equal_temperature_bracket ... ok
+test critical_equalities ... ok
+test endpoint_and_sign_brackets ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_density_virial.rs (target/debug/build/ricemath-helmholtz/3b62632d11edd529/out/mutants_2_density_virial-3b62632d11edd529)
+
+running 5 tests
+test density_includes_the_upper_limit ... ok
+test distinct_roots_choose_the_lower_gibbs_energy ... ok
+test inversion_rejects_equal_and_nonfinite_upper_limits ... ok
+test roots_at_exact_endpoints_and_midpoints ... ok
+test a_unique_repulsive_root_uses_the_vapor_bits_for_stable ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mutants_3_saturation_virial.rs (target/debug/build/ricemath-helmholtz/ea3213db659c9aaa/out/mutants_3_saturation_virial-ea3213db659c9aaa)
+
+running 7 tests
+test saturation_output_overflow_is_not_a_success ... ok
+test saturation_relative_steps_do_not_depend_on_density_units ... ok
+test vaporization_rejects_overflow_between_finite_phase_properties ... ok
+test equal_newton_densities_fail_the_ordering_guard ... ok
+test saturation_rejects_a_trivial_solution ... ok
+test positive_lower_boyle_residual_keeps_the_bracket ... ok
+test zero_newton_vapor_density_fails_before_another_residual_evaluation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_saturation_p_flash.rs (target/debug/build/ricemath-helmholtz/05f2fb9dfa6ba6ad/out/mutants_4_saturation_p_flash-05f2fb9dfa6ba6ad)
+
+running 2 tests
+test ancillary_endpoint_and_midpoint_are_exact ... ok
+test saturation_restarts_preserve_oracle_equilibrium ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/mutants_5_virial_flash.rs (target/debug/build/ricemath-helmholtz/33bb229cbde2c16b/out/mutants_5_virial_flash-33bb229cbde2c16b)
+
+running 2 tests
+test narrowing_preserves_nan_payload_and_quiets_signaling_nan ... ok
+test narrowing_rounds_subnormal_normal_and_overflow_ties_to_even ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_flash_float.rs (target/debug/build/ricemath-helmholtz/5527a46a79a64129/out/mutants_6_flash_float-5527a46a79a64129)
+
+running 1 test
+test trivial_saturation_pair_is_not_coexistence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_7_virial_flash.rs (target/debug/build/ricemath-helmholtz/fb21707baadb4e6f/out/mutants_7_virial_flash-fb21707baadb4e6f)
+
+running 2 tests
+test narrowing_at_the_smallest_normal_exponent ... ok
+test narrowing_sets_sign_and_exponent_bits_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-helmholtz/a86e06bc6c9be7f4/out/readme_for_users-a86e06bc6c9be7f4)
+
+running 5 tests
+test first_line_is_the_crate_name ... ok
+test introduction_describes_the_crate_before_install ... ok
+test main_headings_are_in_order ... ok
+test no_repository_work_text ... ok
+test other_languages_follow_the_example ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-helmholtz/22398622e0e4f0cb/out/replay_guard-22398622e0e4f0cb)
+
+running 7 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_direction - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/residual.rs (target/debug/build/ricemath-helmholtz/c0bd29219dff642e/out/residual-c0bd29219dff642e)
+
+running 5 tests
+test input_checks_and_the_critical_point_of_a_term ... ok
+test limits_and_differences ... ok
+test alphar_is_the_sum_of_the_kinds ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/saturation.rs (target/debug/build/ricemath-helmholtz/9ece6983fd166ddd/out/saturation-9ece6983fd166ddd)
+
+running 5 tests
+test input_checks_in_signature_order ... ok
+test nearly_equal_starts_do_not_converge ... ok
+test equilibrium_and_iteration_bounds ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/saturation_auto.rs (target/debug/build/ricemath-helmholtz/c3b8dbbe39b62aa1/out/saturation_auto-c3b8dbbe39b62aa1)
+
+running 3 tests
+test inversion_input_checks_and_lower_endpoint ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/saturation_p.rs (target/debug/build/ricemath-helmholtz/1a040ef8cd37535f/out/saturation_p-1a040ef8cd37535f)
+
+running 5 tests
+test input_checks_in_signature_order ... ok
+test first_invalid_input_is_reported ... ok
+test phase_equilibrium_and_iteration_bounds ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/saturation_slopes.rs (target/debug/build/ricemath-helmholtz/dc2992fba7dc8b38/out/saturation_slopes-dc2992fba7dc8b38)
+
+running 4 tests
+test signs_and_central_differences ... ok
+test input_errors_pass_through ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/sinh_cosh.rs (target/debug/build/ricemath-helmholtz/fa86c958e2165784/out/sinh_cosh-fa86c958e2165784)
+
+running 3 tests
+test identities_limits_and_inputs ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state.rs (target/debug/build/ricemath-helmholtz/facc57280d1673f6/out/state-facc57280d1673f6)
+
+running 6 tests
+test dilute_gas_limits ... ok
+test input_checks_and_instability ... ok
+test pressure_derivatives_agree_with_differences ... ok
+test energy_identities_and_heat_capacities ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/state_derived.rs (target/debug/build/ricemath-helmholtz/ea88339ebd7b493f/out/state_derived-ea88339ebd7b493f)
+
+running 3 tests
+test dilute_limits_and_identities ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-helmholtz/5ed405be654160de/out/sverif-5ed405be654160de)
+
+running 7 tests
+test ancillary_at_critical_is_critical_value ... ok
+test fresh_points_header_names_the_generator ... ok
+test virial_rejects_bad_temperature ... ok
+test shared_replay_helper_runs_virial ... ok
+test fresh_points_are_not_fixture_rows ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/vaporization.rs (target/debug/build/ricemath-helmholtz/704bfc3cec79157e/out/vaporization-704bfc3cec79157e)
+
+running 3 tests
+test clapeyron_identity_and_pressure_difference ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/virial.rs (target/debug/build/ricemath-helmholtz/c4b6313b611b35a3/out/virial-c4b6313b611b35a3)
+
+running 5 tests
+test input_checks_and_no_sign_change ... ok
+test dilute_limit_matches_the_virial_expansion ... ok
+test second_virial_is_zero_at_the_boyle_temperature ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/virial_dt.rs (target/debug/build/ricemath-helmholtz/c5bdaedad92a3563/out/virial_dt-c5bdaedad92a3563)
+
+running 2 tests
+test derivative_matches_central_difference_and_inversion_zeroes_mu ... ok
+test oracle_replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Doc-tests ricemath_helmholtz
