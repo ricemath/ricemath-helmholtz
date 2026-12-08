@@ -495,3 +495,197 @@ lint standard v1: ok, 2 baseline exceptions
 1512 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work/capi/tests/smoke.c.
 5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (target/debug/build/ricemath-helmholtz/4e8b6a45194bf15e/out/ricemath_helmholtz-4e8b6a45194bf15e)
+
+running 39 tests
+test density::mutant_tests::decreasing_noise_step_is_not_premature_convergence ... ok
+test density::mutant_tests::logarithmic_grid_has_exact_endpoints ... ok
+test ancillary::tests::sum_at_the_critical_temperature_is_zero ... ok
+test density::mutant_tests::pressure_rejects_partial_overflow ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test density::mutant_tests::spinodal_bisection_finds_an_exact_linear_stiffness_zero ... ok
+test density::mutant_tests::spinodal_scan_includes_the_upper_endpoint_from_both_directions ... ok
+test density::mutant_tests::stable_density_uses_vapor_on_an_exact_gibbs_tie ... ok
+test flash::mutants_1_tests::density_scales ... ok
+test density::mutant_tests::branch_rejects_nonpositive_and_outside_newton_steps ... ok
+test flash::mutants_1_tests::mixture_tolerance_endpoints ... ok
+test flash::mutants_1_tests::distinct_coexistence_and_bounds ... ok
+test density::mutant_tests::close_density_roots_keep_the_vapor_bits ... ok
+test flash::mutants_1_tests::repulsive_fluid_has_no_coexistence ... ok
+test flash::mutants_1_tests::coexistence_with_low_density_ceiling ... ok
+test flash::mutants_1_tests::coexistence_with_moderate_density_ceiling ... ok
+test flash::mutants_1_tests::subcritical_search_brackets ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test fluid::tests::a_valid_fluid_passes ... ok
+test fluid::tests::checks_name_the_field ... ok
+test fluid::tests::derivs_plus_and_array ... ok
+test fluid::tests::maximum_density_must_strictly_exceed_critical ... ok
+test fluid::tests::nonanalytic_beta_excludes_zero ... ok
+test ideal::tests::planck_einstein_limits ... ok
+test saturation_p::tests::determinant_with_zero_diagonal_and_singular_matrix ... ok
+test saturation_p::tests::pressure_temperature_derivative_cancels_residual ... ok
+test saturation_p::tests::step_halving_preserves_the_domain ... ok
+test saturation_p::tests::step_halving_rejects_exact_boundaries ... ok
+test tests::version_is_set ... ok
+test virial::tests::a_non_finite_coefficient_is_no_value ... ok
+test flash::mutants_1_tests::coexistence_with_high_density_ceiling ... ok
+test flash::mutants_1_tests::coexistence_straddles_critical_density ... ok
+test flash::mutants_1_tests::near_critical_f32_phases_are_distinct ... ok
+test flash::mutants_1_tests::repulsive_powers_f64 ... ok
+test flash::mutants_1_tests::repulsive_powers_f32 ... ok
+test flash::mutants_1_tests::steep_repulsive_powers_f64 ... ok
+test flash::mutants_1_tests::steep_repulsive_powers_f32 ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/ancillary.rs (target/debug/build/ricemath-helmholtz/8047bb2ab68a198c/out/ancillary-8047bb2ab68a198c)
+
+running 5 tests
+test one_term_liquid_density_is_the_linear_form ... ok
+test at_critical_temperature_the_value_is_the_critical_value ... ok
+test input_checks ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/ancillary_slopes.rs (target/debug/build/ricemath-helmholtz/515b50d4d9866ecf/out/ancillary_slopes-515b50d4d9866ecf)
+
+running 1 test
+test oracle_and_route_x_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/critical.rs (target/debug/build/ricemath-helmholtz/4650b3178f01e1fe/out/critical-4650b3178f01e1fe)
+
+running 5 tests
+test selects_outermost_roots_in_both_precisions ... ok
+test thermodynamic_identities_and_inputs_f64 ... ok
+test thermodynamic_identities_and_inputs_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/density.rs (target/debug/build/ricemath-helmholtz/65a8917c73d635ae/out/density-65a8917c73d635ae)
+
+running 5 tests
+test no_root_and_input_checks ... ok
+test two_roots_and_least_gibbs_energy ... ok
+test pressure_equation_and_positive_slope ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-helmholtz/f1d984f665a21de1/out/doc_examples-f1d984f665a21de1)
+
+running 12 tests
+test helmholtz_energy_and_derivatives_block_1 ... ok
+test saturation_from_temperature_or_pressure_block_1 ... ok
+test guide_index_covers_readme_tasks_and_questions ... ok
+test density_and_flash_from_pressure_and_temperature_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test package_metadata_is_search_ready ... ok
+test state_from_temperature_and_density_block_1 ... ok
+test vapor_pressure_and_saturated_densities_block_1 ... ok
+test guide_pages_have_sections_and_tested_blocks ... ok
+test readme_sections_and_root_function_index ... ok
+test virial_coefficients_and_boyle_temperature_block_1 ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/double_exp.rs (target/debug/build/ricemath-helmholtz/e8e388d9650a3c6e/out/double_exp-e8e388d9650a3c6e)
+
+running 4 tests
+test input_boundaries_and_nonfinite_results ... ok
+test limiting_power_sum_and_empty ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-helmholtz/e13c12b5359c0a5f/out/fixtures-e13c12b5359c0a5f)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test the_ideal_part_replays ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/flash.rs (target/debug/build/ricemath-helmholtz/c3c5343ee6e768aa/out/flash-c3c5343ee6e768aa)
+
+running 5 tests
+test input_checks ... ok
+test phase_labels ... ok
+test state_pressure_equals_p ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/flash_ph.rs (target/debug/build/ricemath-helmholtz/c3359df3628a81ef/out/flash_ph-c3359df3628a81ef)
+
+running 3 tests
+test coexistence_endpoints_and_interior ... ok
+test single_phase_round_trip ... ok
+test reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.04s
+
+     Running tests/flash_quality.rs (target/debug/build/ricemath-helmholtz/50092b6ed690eb7c/out/flash_quality-50092b6ed690eb7c)
+
+running 3 tests
+test validation_order ... ok
+test thermodynamic_round_trips ... ok
+test reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+
+     Running tests/flash_trho.rs (target/debug/build/ricemath-helmholtz/fe64e9b9d63f1bf2/out/flash_trho-fe64e9b9d63f1bf2)
+
+running 3 tests
+test validation_order ... ok
+test thermodynamic_properties ... ok
+test reference_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/float.rs (target/debug/build/ricemath-helmholtz/198bba14785bb6f3/out/float-198bba14785bb6f3)
+
+running 2 tests
+test narrowing_handles_signed_zero_underflow_overflow_and_nonfinite_values ... ok
+test narrowing_preserves_exact_values_and_rounds_midpoints_to_even ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fn_docs_check.rs (target/debug/build/ricemath-helmholtz/20ab75062ec7aa66/out/fn_docs_check-20ab75062ec7aa66)
+
+running 11 tests
+test attributes_and_methods_keep_their_doc_block ... ok
+test a_result_argument_needs_no_errors_section ... ok
+test the_crate_passes ... ok
+test the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors ... ok
+test a_heading_inside_a_code_fence_does_not_count ... ok
+test each_section_is_required ... ok
+test a_crate_internal_function_is_not_checked ... ok
+test errors_section_is_required_for_a_result ... ok
+test a_function_without_sections_fails_with_file_and_line ... ok
+test a_doc_block_does_not_carry_to_the_next_function ... ok
