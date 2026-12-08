@@ -1107,3 +1107,42 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-helmholtz v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109417-67d3f0bd5b7b4aa1a7001af52448c45f/demand-5376b00fa70941b69a20a64b3076fb61-20261208-141024/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.30s
+     Running unittests src/lib.rs (target/debug/build/ricemath-helmholtz/7eaa30fb0887608e/out/ricemath_helmholtz-7eaa30fb0887608e)
+
+running 38 tests
+test ancillary::tests::sum_at_the_critical_temperature_is_zero ... ok
+test density::mutant_tests::branch_rejects_nonpositive_and_outside_newton_steps ... ok
+test density::mutant_tests::decreasing_noise_step_is_not_premature_convergence ... ok
+test density::mutant_tests::logarithmic_grid_has_exact_endpoints ... ok
+test density::mutant_tests::pressure_rejects_partial_overflow ... ok
+test error::tests::checks ... ok
+test density::mutant_tests::spinodal_scan_includes_the_upper_endpoint_from_both_directions ... ok
+test density::mutant_tests::spinodal_bisection_finds_an_exact_linear_stiffness_zero ... ok
+test flash::mutants_1_tests::density_scales ... ok
+test flash::mutants_1_tests::mixture_tolerance_endpoints ... ok
+test density::mutant_tests::stable_density_uses_vapor_on_an_exact_gibbs_tie ... ok
+test flash::mutants_1_tests::distinct_coexistence_and_bounds ... ok
+test density::mutant_tests::close_density_roots_keep_the_vapor_bits ... ok
+test flash::mutants_1_tests::coexistence_with_low_density_ceiling ... ok
+test flash::mutants_1_tests::coexistence_with_moderate_density_ceiling ... ok
+test flash::mutants_1_tests::repulsive_fluid_has_no_coexistence ... ok
+test flash::mutants_1_tests::subcritical_search_brackets ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test fluid::tests::a_valid_fluid_passes ... ok
+test fluid::tests::checks_name_the_field ... ok
+test fluid::tests::derivs_plus_and_array ... ok
+test fluid::tests::maximum_density_must_strictly_exceed_critical ... ok
+test fluid::tests::nonanalytic_beta_excludes_zero ... ok
+test ideal::tests::planck_einstein_limits ... ok
+test saturation_p::tests::determinant_with_zero_diagonal_and_singular_matrix ... ok
+test saturation_p::tests::pressure_temperature_derivative_cancels_residual ... ok
+test saturation_p::tests::step_halving_preserves_the_domain ... ok
+test saturation_p::tests::step_halving_rejects_exact_boundaries ... ok
+test tests::version_is_set ... ok
+test virial::tests::a_non_finite_coefficient_is_no_value ... ok
+test flash::mutants_1_tests::coexistence_straddles_critical_density ... ok
+test flash::mutants_1_tests::coexistence_with_high_density_ceiling ... ok
+test flash::mutants_1_tests::near_critical_f32_phases_are_distinct ... ok
+test flash::mutants_1_tests::repulsive_powers_f32 ... ok
