@@ -22,7 +22,7 @@ def example() -> tuple[str, str]:
 def test_readme_example_prints_documented_output() -> None:
     """Given the readme, when its example runs, then it prints the output block."""
     code, documented = example()
-    environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
+    environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     run = subprocess.run(
         [sys.executable, "-c", code],
         capture_output=True,
