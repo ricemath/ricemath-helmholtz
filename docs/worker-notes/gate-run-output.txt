@@ -1662,4 +1662,11 @@ Found 2 errors.
 ........................................................................ [ 28%]
 ........................................................................ [ 56%]
 ........................................................................ [ 84%]
-..................s.s........ss........
+..................s.s........ss.........                                 [100%]
+252 passed, 4 skipped in 49.85s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
