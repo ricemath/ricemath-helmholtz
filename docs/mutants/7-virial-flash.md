@@ -18,7 +18,7 @@ equivalent narrowing mutant below, as an equivalent mutant must.
 | flash.rs:167:21 | `coexistence` | `<` to `<=` | At `hi == t_crit` both branches assign the same value `t_crit` to `top`. |
 | flash.rs:251:11 | `flash_px` | `>` to `>=` | A zero lower-end residual has already returned in the endpoint loop. |
 | flash.rs:251:28 | `flash_px` | `>` to `>=` | A zero upper-end residual has already returned in the endpoint loop. |
-| flash.rs:266:15 | `flash_px` | `>` to `>=` | A zero midpoint residual returns at line 256 before this comparison. |
+| flash.rs:266:15 | `flash_px` | `>` to `>=` | A zero midpoint residual returns at line 259 before this comparison. |
 | flash.rs:266:32 | `flash_px` | `>` to `>=` | `a` is nonzero after the endpoint loop and is replaced only by a nonzero midpoint residual. |
 | float.rs:172:36 | `f32_from_f64` | `\|` to `^` | `sign` is bit 31 only and `0x7f80_0000` has bit 31 clear, so the bits are disjoint. |
 | float.rs:172:50 | `f32_from_f64` | `\|` to `^` | `payload` is `fraction >> 29`, at most 23 bits, disjoint from the sign and exponent bits. |
@@ -48,7 +48,7 @@ equivalent narrowing mutant below, as an equivalent mutant must.
 
 | Location | Function | Mutation | Loop limit |
 |---|---|---|---|
-| density.rs:202:24 | `spinodal` | `<` to `<=` | Equivalent (`sm == 0` returns at line 197 first); the bisection is `for _ in 0..200` inside `for i in 1..=512`, so it always stops. |
+| density.rs:202:24 | `spinodal` | `<` to `<=` | Equivalent (`sm == 0` returns at line 199 first); the bisection is `for _ in 0..200` inside `for i in 1..=512`, so it always stops. |
 | float.rs:175:36 | `f32_from_f64` | `\|` to `^` | Equivalent (sign bit and `0x7f80_0000` are disjoint); the function has no loop. |
 | float.rs:182:32 | `f32_from_f64` | `\|` to `^` | Equivalent (`fraction` is masked below bit 52, the hidden bit is bit 52); the function has no loop. |
 
