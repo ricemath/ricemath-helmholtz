@@ -137,7 +137,7 @@ The repository of this crate also contains a C library for C, a thin layer over 
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers. Install it from npm with `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers. Status: complete, not yet published. Install it from npm with `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
