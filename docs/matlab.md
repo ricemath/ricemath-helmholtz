@@ -33,7 +33,7 @@ To install an Octave package instead, build the tarball and install it:
 ```octave
 addpath('matlab/pkg');
 tarball = build_pkg('/tmp/ricemath-pkg', 'target/matlab/ricemath_helmholtz_mex.mex');
-pkg install -local /tmp/ricemath-pkg/ricemath-helmholtz-0.1.0.tar.gz
+pkg install -local /tmp/ricemath-pkg/ricemath-helmholtz-0.1.1.tar.gz
 pkg load ricemath-helmholtz
 ```
 
@@ -154,7 +154,7 @@ Its output:
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-version 0.1.0
+version 0.1.1
 ancillary_pressure 2342650.16434
 ancillary_liquid_density 5006.5591118
 surface_tension -0.49934408882
