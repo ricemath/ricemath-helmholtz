@@ -25,6 +25,8 @@ ricemath-helmholtz = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency.
 
+For JavaScript, run `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates a state from temperature (K) and molar density (mol/m³).
