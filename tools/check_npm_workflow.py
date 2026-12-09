@@ -60,7 +60,11 @@ def check_text(name: str, text: str) -> list[str]:
             job = owner[number]
             block = job_block(lines, owner, job)
             gate = next((IF_LINE.match(b).group(1) for b in block if IF_LINE.match(b)), "")
-            if "github.ref_type == 'tag'" not in gate or "||" in gate or "workflow_dispatch" in gate:
+            if (
+                "github.ref_type == 'tag'" not in gate
+                or "||" in gate
+                or "workflow_dispatch" in gate
+            ):
                 problems.append(
                     f"{name}:{number}: rule 1: the publish runs in job '{job}' "
                     "whose if: does not require a tag, so it can run on workflow_dispatch")
@@ -112,10 +116,13 @@ jobs:
 def self_test() -> None:
     """One good file and one bad file per rule; each bad file must fail with its rule."""
     assert not check_text("good.yml", GOOD), "good file must pass"
-    dispatch = GOOD.replace("  publish:\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
-                            "  publish:\n    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'\n")
+    old_if = "  publish:\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+    new_if = "  publish:\n    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'\n"
+    dispatch = GOOD.replace(old_if, new_if)
     problems = check_text("dispatch.yml", dispatch)
-    assert any("dispatch.yml:" in p and "rule 1" in p and "workflow_dispatch" in p for p in problems), problems
+    assert any(
+        "dispatch.yml:" in p and "rule 1" in p and "workflow_dispatch" in p for p in problems
+    ), problems
     no_env = GOOD.replace("    environment: npm\n", "")
     problems = check_text("noenv.yml", no_env)
     assert any("noenv.yml:" in p and "environment: npm" in p for p in problems), problems
