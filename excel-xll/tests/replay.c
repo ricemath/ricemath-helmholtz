@@ -1,6 +1,16 @@
 /* Given the native stream, every f64 UDF result must preserve bits and errors. */
+#if !defined(_WIN64)
+/* The XLL ABI exists on 64-bit Windows only; another host compiles this unit with no code. */
+typedef int replay_requires_win64;
+#else
+#include "xll_abi.h"
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <inttypes.h>
+unsigned replay(HMODULE dll, const char *path);
 typedef struct { const char *name; size_t model; size_t scalars; size_t width; } ReplayShape;
 static const ReplayShape replay_shapes[] = {
     {"alpha0", 1, 2, 1},     {"alphar", 2, 2, 1},     {"power_terms", 0, 2, 5},     {"gauss_terms", 0, 2, 7},     {"nonanalytic_terms", 0, 2, 8},     {"ancillary_pressure", 0, 3, 2},     {"ancillary_liquid_density", 0, 3, 2},     {"ancillary_vapor_density", 0, 3, 2},
@@ -74,13 +84,13 @@ static void replay_row(HMODULE dll, char **f, ReplayCounts *counts) {
     size_t k = (size_t)strtoul(f[2], NULL, 10); if (k >= 37) { ++counts->differences; return; }
     char procedure[128]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_shapes[k].name);
     if (GetProcAddress(dll, procedure) == NULL) { ++counts->skipped; return; }
-    double args[2048]; double expected[32]; size_t n = decode_bits(f[4], args, 2048); size_t m = decode_bits(f[5], expected, 32);
+    double args[2048] = {0}; double expected[32] = {0}; size_t n = decode_bits(f[4], args, 2048); size_t m = decode_bits(f[5], expected, 32);
     if (n > 2048 || m > 32) { ++counts->differences; return; }
     int status = (int)strtol(f[6], NULL, 10); XLOPER12 got = replay_call(dll, procedure, k, args, n); ++counts->count;
     if (!replay_equal(&got, expected, m, status)) { if (counts->differences++ < 10) { fprintf(stderr, "%s: %s differs\n", f[3], procedure); } }
     else if (status == 0) { ++counts->valid[k]; }
 }
-static unsigned replay(HMODULE dll, const char *path) {
+unsigned replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { fprintf(stderr, "Missing results file: %s\n", path); return 1; }
     char line[65536]; size_t end = 0; ReplayCounts counts = {0}; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
@@ -95,3 +105,4 @@ static unsigned replay(HMODULE dll, const char *path) {
     for (size_t k = 0; k < 37; ++k) { char procedure[128]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_shapes[k].name); if (GetProcAddress(dll, procedure) != NULL && counts.valid[k] == 0) { fprintf(stderr, "No valid replay: rm_helmholtz_%s\n", replay_shapes[k].name); ++counts.differences; } }
     printf("XLL replay: %llu f64 rows; %llu unregistered; %u differences\n", (unsigned long long)counts.count, (unsigned long long)counts.skipped, counts.differences); return counts.differences;
 }
+#endif
