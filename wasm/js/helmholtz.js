@@ -79,7 +79,7 @@ async function packagedBytes() {
     // Specifiers in variables: browsers and bundlers never resolve the Node modules.
     const fsName = 'node:fs/promises';
     const urlName = 'node:url';
-    /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */
+    /** @type {{readFile: (path: string) => Promise<Uint8Array<ArrayBuffer>>}} */
     const fs = await import(fsName);
     /** @type {{fileURLToPath: (url: URL) => string}} */
     const nodeUrl = await import(urlName);
