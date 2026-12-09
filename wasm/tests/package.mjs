@@ -36,6 +36,17 @@ test('package.json is public, versioned as the crate, and lists the shipped file
   assert.equal(pkg.engines.node, '>=22');
 });
 
+test('package.json repository, homepage, bugs, keywords and version match the repository', async () => {
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository = "([^"]+)"$/m)?.[1];
+  assert.ok(repository, 'Cargo.toml has no repository field');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'field repository.url must equal "git+" + Cargo.toml repository + ".git"');
+  assert.ok(pkg.homepage?.startsWith(repository), 'field homepage must start with the Cargo.toml repository');
+  assert.ok(pkg.bugs?.url?.startsWith(repository), 'field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field keywords must be a non-empty list');
+  assert.equal(pkg.version, cargo.match(/^version = "([^"]+)"$/m)?.[1], 'field version must equal the Cargo.toml version');
+});
+
 test('build-npm.sh output: module and licence files are staged in wasm/js', async () => {
   const wasm = await readFile(join(js, 'helmholtz.wasm'));
   assert.ok(WebAssembly.validate(wasm), 'wasm/js/helmholtz.wasm is not a valid module; run wasm/build-npm.sh');
@@ -54,6 +65,13 @@ test('npm pack tarball installs offline; load() and load(bytes) match the fixtur
     assert.ok(listed.includes('helmholtz.wasm'), 'tarball has no helmholtz.wasm');
     assert.deepEqual(listed.filter(path => path !== 'package.json' && !pkg.files.includes(path)), []);
     assert.deepEqual(listed, [...pkg.files, 'package.json'].sort());
+    const unpacked = join(tmp, 'unpacked');
+    await mkdir(unpacked);
+    execFileSync('tar', ['-xzf', join(tmp, packed.filename), '-C', unpacked]);
+    for (const path of listed) {
+      const text = await readFile(join(unpacked, 'package', path));
+      assert.ok(!text.includes('ricemath-helmholtz-rust'), `packed file ${path} still names ricemath-helmholtz-rust`);
+    }
     const app = join(tmp, 'app');
     await mkdir(app);
     await writeFile(join(app, 'package.json'), '{"name": "probe", "private": true, "type": "module"}\n');
