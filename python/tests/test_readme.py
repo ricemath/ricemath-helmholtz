@@ -24,7 +24,8 @@ def test_readme_example_prints_documented_output() -> None:
     code, documented = example()
     environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     run = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         capture_output=True,
         text=True,
         check=True,
