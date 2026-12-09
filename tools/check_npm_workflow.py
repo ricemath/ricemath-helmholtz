@@ -116,8 +116,9 @@ jobs:
 def self_test() -> None:
     """One good file and one bad file per rule; each bad file must fail with its rule."""
     assert not check_text("good.yml", GOOD), "good file must pass"
-    old_if = "  publish:\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
-    new_if = "  publish:\n    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'\n"
+    head = "  publish:\n    if: "
+    old_if = head + "github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+    new_if = head + "github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'\n"
     dispatch = GOOD.replace(old_if, new_if)
     problems = check_text("dispatch.yml", dispatch)
     assert any(
