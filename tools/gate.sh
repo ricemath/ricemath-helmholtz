@@ -276,6 +276,10 @@ step "workflow action pins are 40-character shas, none is the known-bad pypi pin
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm workflow: publish only on tag npm-v* in environment npm; manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
