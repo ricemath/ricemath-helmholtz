@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::RiceMath::Helmholtz::FFI ();
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @table = (
     [qw(ancillary_pressure scalar terms:ancillary[] t_crit:real p_crit:real t:real)],
