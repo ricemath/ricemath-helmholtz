@@ -272,6 +272,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "workflow action pins are 40-character shas, none is the known-bad pypi pin (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "each public function has its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
