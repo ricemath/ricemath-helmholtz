@@ -18,9 +18,12 @@
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-helmholtz-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-helmholtz.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-helmholtz/issues" },
+  "keywords": ["thermodynamics", "equation-of-state", "helmholtz", "fluid-properties", "no-std", "webassembly", "wasm"],
   "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
