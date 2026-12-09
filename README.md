@@ -25,6 +25,8 @@ ricemath-helmholtz = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency.
 
+For JavaScript, run `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates a state from temperature (K) and molar density (mol/m³).
@@ -135,7 +137,7 @@ The repository of this crate also contains a C library for C, a thin layer over 
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers. Status: complete, not yet published. Install it from npm with `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

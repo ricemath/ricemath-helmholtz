@@ -9,6 +9,17 @@
 | 3: gate, type checks and fixture replay | done: native fixture stream, declaration checks and Node replay. |
 | 4: wrapper documentation and example | done: Node example and output comparison in the gate. |
 
+## Install from npm
+
+Install the package with:
+
+```sh
+npm install @ricemath/helmholtz
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/helmholtz.
+The sections below tell how to build from source.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
