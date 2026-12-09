@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/helmholtz",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pure-fluid thermodynamics from multiparameter Helmholtz equations of state, as a WebAssembly module with a plain JavaScript wrapper. Caller data; no fluid data.",
   "type": "module",
   "main": "./helmholtz.js",
