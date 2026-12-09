@@ -377,6 +377,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_helmholtz_wasm.wasm target/was
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/helmholtz.wasm > target/wasm/example.actual
