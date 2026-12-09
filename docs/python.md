@@ -30,7 +30,7 @@ On macOS the C library is `libricemath_helmholtz_capi.dylib`; on Windows it is `
 
 ## Wheel contents
 
-The package `python/pyrmathhelmholtz/` is built as platform wheels named `pyrmathhelmholtz` (version 0.1.0,
+The package `python/pyrmathhelmholtz/` is built as platform wheels named `pyrmathhelmholtz` (version 0.1.1,
 tag `cp311-abi3-<platform>`). The wheel uses the compiled pyo3 module `pyrmathhelmholtz._native_pyo3`
 (abi3, CPython 3.11 or later) and also holds the ctypes layer with the C library.
 

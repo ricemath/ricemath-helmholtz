@@ -194,6 +194,18 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "each creator orcid must be an empty string")
 PY_RELEASE
 
+step "versions: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PY_VERSIONS'
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    raise SystemExit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+print(f"versions: python/pyproject.toml and Cargo.toml both state {crate}")
+PY_VERSIONS
+
 step "crates.io package: file list and size"
 python3 -I - <<'PY_PACKAGE'
 import os
@@ -419,7 +431,7 @@ rm -rf python/pyrmathhelmholtz/_lib
 wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathhelmholtz-*.whl' | sort)
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathhelmholtz wheel, found: $wheels"
 case "$(basename "$wheels")" in
-  pyrmathhelmholtz-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathhelmholtz-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name $wheels (expected an abi3 wheel for CPython 3.11 and later)" ;;
 esac
 wheel_files=$(python3 -m zipfile -l "$wheels")

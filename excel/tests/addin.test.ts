@@ -64,7 +64,7 @@ await test("Given a manifest, when checked, then invalid input fails", (t): void
     original.replace("HELMHOLTZ", "OTHER"),
     original.replaceAll("excel/src/functions.html", "missing.html"),
     original.replace("</OfficeApp>", "</Broken>"),
-    original.replace("0.1.0.0", "0.2.0.0"),
+    original.replace("0.1.1.0", "0.2.0.0"),
     original.replace("de029350-f563-42b7-9cf6-37bfc1a27170", "invalid-guid"),
     original.replace('Functions.Metadata"/>', 'Missing.Metadata"/>'),
     original.replaceAll("https://localhost:3000/", "https://example.invalid/"),
