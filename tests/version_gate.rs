@@ -40,11 +40,11 @@ fn version_gate(name: &str, crate_version: &str, python_version: &str) -> std::p
 #[test]
 fn differing_python_version_fails_the_gate() {
     // Given a pyproject version that differs from Cargo.toml, when the gate step runs, then it fails.
-    let output = version_gate("differ", "0.1.1", "0.1.0");
+    let output = version_gate("differ", "0.1.1", "0.0.9");
     assert!(!output.status.success(), "{output:?}");
     assert!(
         String::from_utf8_lossy(&output.stderr)
-            .contains("python/pyproject.toml version 0.1.0 differs from Cargo.toml version 0.1.1")
+            .contains("python/pyproject.toml version 0.0.9 differs from Cargo.toml version 0.1.1")
     );
 }
 
