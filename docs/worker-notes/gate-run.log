@@ -1758,3 +1758,13 @@ ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	0.021s
 ?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+23 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 82%]
+..................s.s..............
