@@ -1767,4 +1767,13 @@ All checks passed!
 ........................................................................ [ 27%]
 ........................................................................ [ 54%]
 ........................................................................ [ 82%]
-..................s.s...............ss........
+..................s.s...............ss.........                          [100%]
+259 passed, 4 skipped in 37.74s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathhelmholtz/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathhelmholtz-0.1.1-cp311-abi3-linux_x86_64.whl
