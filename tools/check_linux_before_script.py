@@ -149,8 +149,8 @@ def self_test() -> None:
         "          chmod a+rwx other/dir\n"
     )
     assert check_mkdir_chmod("mk_bare.yml", mk_bare), "mkdir without chmod must fail"
-    assert not check_mkdir_chmod("mk_ok.yml", mk_ok), "mkdir with chmod on the same folder must pass"
-    assert check_mkdir_chmod("mk_other.yml", mk_other), "chmod on another folder must not satisfy mkdir"
+    assert not check_mkdir_chmod("mk_ok.yml", mk_ok), "mkdir with chmod must pass"
+    assert check_mkdir_chmod("mk_other.yml", mk_other), "chmod elsewhere must not pass"
     print("check_linux_before_script self-test: 6 cases passed")
 
 
