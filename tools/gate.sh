@@ -276,7 +276,7 @@ step "workflow action pins are 40-character shas, none is the known-bad pypi pin
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
-step "workflow before-script-linux changes directory only inside a subshell (standard-library check)"
+step "workflow before-script-linux: cd only inside a subshell; mkdir folder has a chmod (standard-library check)"
 python3 -I tools/check_linux_before_script.py --self-test
 python3 -I tools/check_linux_before_script.py
 

@@ -66,16 +66,56 @@ def check_text(name: str, text: str) -> list[str]:
     return problems
 
 
+def _operands(line: str, command: str) -> list[str]:
+    """Return the non-flag arguments of a `command` on one line, without shell punctuation."""
+    code = line.split("#", 1)[0]
+    found: list[str] = []
+    for part in re.split(r"&&|\|\||[;()|]", code):
+        words = [w.strip("'\"") for w in part.split()]
+        if command not in words:
+            continue
+        args = words[words.index(command) + 1 :]
+        found += [a.rstrip("/") for a in args if a and not a.startswith("-")]
+    return found
+
+
+def check_mkdir_chmod(name: str, text: str) -> list[str]:
+    """Return problems for each folder that a before-script-linux block makes with mkdir.
+
+    The folder must also appear as an operand of a chmod in the same block, because a
+    folder made as root inside a build container is not writable by the runner's user.
+    Only the chmod operands are compared; the mode itself is not checked here.
+    """
+    problems: list[str] = []
+    made: list[tuple[int, str]] = []
+    changed: set[str] = set()
+    for number, line in script_lines(text):
+        if number == 0:
+            for folder_number, folder in made:
+                if folder not in changed:
+                    problems.append(
+                        f"{name}:{folder_number}: before-script-linux makes {folder} with mkdir "
+                        "and has no chmod for it; add chmod a+rwx on the same folder"
+                    )
+            made, changed = [], set()
+            continue
+        made += [(number, folder) for folder in _operands(line, "mkdir")]
+        changed.update(_operands(line, "chmod"))
+    return problems
+
+
 def check_root(root: str) -> list[str]:
     """Check every workflow file under root/.github/workflows."""
     problems: list[str] = []
     for path in sorted((Path(root) / ".github" / "workflows").glob("*.yml")):
-        problems += check_text(str(path), path.read_text())
+        text = path.read_text()
+        problems += check_text(str(path), text)
+        problems += check_mkdir_chmod(str(path), text)
     return problems
 
 
 def self_test() -> None:
-    """Three cases: bare cd fails, cd in a one-line subshell passes, multi-line subshell passes."""
+    """Cases for cd and for mkdir without chmod, with and without a matching chmod."""
     bare = "        before-script-linux: |\n          cd ..\n          make\n"
     sub = "        before-script-linux: |\n          ( cd .. && make )\n"
     block = (
@@ -88,7 +128,30 @@ def self_test() -> None:
     assert check_text("bare.yml", bare), "bare cd must fail"
     assert not check_text("sub.yml", sub), "cd in a subshell must pass"
     assert not check_text("block.yml", block), "cd in a multi-line subshell must pass"
-    print("check_linux_before_script self-test: 3 cases passed")
+    mk_bare = (
+        "        before-script-linux: |\n"
+        "          (\n"
+        "            mkdir -p python/pyrmathhelmholtz/_lib\n"
+        "            cp a.so python/pyrmathhelmholtz/_lib/\n"
+        "          )\n"
+    )
+    mk_ok = (
+        "        before-script-linux: |\n"
+        "          (\n"
+        "            mkdir -p python/pyrmathhelmholtz/_lib\n"
+        "            cp a.so python/pyrmathhelmholtz/_lib/\n"
+        "            chmod a+rwx python/pyrmathhelmholtz/_lib\n"
+        "          )\n"
+    )
+    mk_other = (
+        "        before-script-linux: |\n"
+        "          mkdir -p out/lib\n"
+        "          chmod a+rwx other/dir\n"
+    )
+    assert check_mkdir_chmod("mk_bare.yml", mk_bare), "mkdir without chmod must fail"
+    assert not check_mkdir_chmod("mk_ok.yml", mk_ok), "mkdir with chmod must pass"
+    assert check_mkdir_chmod("mk_other.yml", mk_other), "chmod elsewhere must not pass"
+    print("check_linux_before_script self-test: 6 cases passed")
 
 
 def main(argv: list[str]) -> int:
