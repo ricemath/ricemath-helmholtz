@@ -2,7 +2,8 @@
 
 The Linux wheel jobs run before-script-linux and then maturin in one shell, so a bare
 `cd` in the script leaves maturin in the wrong folder. A `cd` inside ( ... ) is fine.
-Standard library only. Usage: python3 -I tools/check_linux_before_script.py [--root DIR] | --self-test
+Standard library only.
+Usage: python3 -I tools/check_linux_before_script.py [--root DIR] | --self-test
 """
 
 import re
@@ -59,10 +60,9 @@ def check_text(name: str, text: str) -> list[str]:
                 depth += 1
             elif char == ")":
                 depth = max(0, depth - 1)
-            elif depth == 0 and code.startswith("cd", pos):
-                if CD.match(code[max(0, pos - 1) : pos + 3]):
-                    problems.append(MSG.format(name=name, number=number))
-                    break
+            elif depth == 0 and CD.match(code[max(0, pos - 1) : pos + 3]):
+                problems.append(MSG.format(name=name, number=number))
+                break
     return problems
 
 
@@ -78,7 +78,13 @@ def self_test() -> None:
     """Three cases: bare cd fails, cd in a one-line subshell passes, multi-line subshell passes."""
     bare = "        before-script-linux: |\n          cd ..\n          make\n"
     sub = "        before-script-linux: |\n          ( cd .. && make )\n"
-    block = "        before-script-linux: |\n          (\n            cd ..\n            make\n          )\n"
+    block = (
+        "        before-script-linux: |\n"
+        "          (\n"
+        "            cd ..\n"
+        "            make\n"
+        "          )\n"
+    )
     assert check_text("bare.yml", bare), "bare cd must fail"
     assert not check_text("sub.yml", sub), "cd in a subshell must pass"
     assert not check_text("block.yml", block), "cd in a multi-line subshell must pass"
