@@ -4,16 +4,21 @@ The Linux wheel jobs run before-script-linux and then maturin in one shell, so a
 `cd` in the script leaves maturin in the wrong folder. A `cd` inside ( ... ) is fine.
 Standard library only. Usage: python3 -I tools/check_linux_before_script.py [--root DIR] | --self-test
 """
+
 import re
 import sys
 from pathlib import Path
 
 KEY = re.compile(r"^(\s*)(?:-\s*)?before-script-linux:\s*[|>]?[-+]?\s*$")
 CD = re.compile(r"(?:^|[;&|(\s])cd(?:\s|$)")
+MSG = (
+    "{name}:{number}: before-script-linux changes directory with cd "
+    "outside a subshell; wrap the commands in ( ... )"
+)
 
 
 def script_lines(text: str) -> list[tuple[int, str]]:
-    """Return (line number, text) for each line of every before-script-linux block."""
+    """Return (line number, stripped text) for each line of each before-script-linux block."""
     out: list[tuple[int, str]] = []
     lines = text.splitlines()
     i = 0
@@ -33,6 +38,7 @@ def script_lines(text: str) -> list[tuple[int, str]]:
                 break
             out.append((i + 1, line.strip()))
             i += 1
+        out.append((0, ""))  # block boundary: a subshell cannot span two blocks
     return out
 
 
@@ -41,24 +47,22 @@ def check_text(name: str, text: str) -> list[str]:
 
     Paren depth carries from line to line, so a multi-line ( ... ) subshell counts.
     """
-    problems = []
+    problems: list[str] = []
     depth = 0
-    previous_key = None
     for number, line in script_lines(text):
-        if previous_key != number - 1 and depth:
+        if number == 0:
             depth = 0
-        previous_key = number
+            continue
         code = line.split("#", 1)[0]
         for pos, char in enumerate(code):
             if char == "(":
                 depth += 1
             elif char == ")":
                 depth = max(0, depth - 1)
-            elif depth == 0 and code.startswith("cd", pos) and CD.match(code[max(0, pos - 1):pos + 3]):
-                problems.append(
-                    f"{name}:{number}: before-script-linux changes directory with cd "
-                    "outside a subshell; wrap the commands in ( ... )")
-                break
+            elif depth == 0 and code.startswith("cd", pos):
+                if CD.match(code[max(0, pos - 1) : pos + 3]):
+                    problems.append(MSG.format(name=name, number=number))
+                    break
     return problems
 
 
@@ -71,7 +75,7 @@ def check_root(root: str) -> list[str]:
 
 
 def self_test() -> None:
-    """Three cases: bare cd fails, cd inside a subshell passes, the head's form passes."""
+    """Three cases: bare cd fails, cd in a one-line subshell passes, multi-line subshell passes."""
     bare = "        before-script-linux: |\n          cd ..\n          make\n"
     sub = "        before-script-linux: |\n          ( cd .. && make )\n"
     block = "        before-script-linux: |\n          (\n            cd ..\n            make\n          )\n"
