@@ -1682,3 +1682,12 @@ all doctests ran in 0.67s; merged doctests compilation took 0.66s
 == C library: no_std static library for thumbv7em-none-eabihf
    Compiling libm v0.2.16
    Compiling ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work)
+   Compiling ricemath-helmholtz-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work/capi)
+    Finished `release` profile [optimized] target(s) in 21.96s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work)
+   Compiling ricemath-helmholtz-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work/capi)
