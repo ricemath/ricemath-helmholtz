@@ -1777,3 +1777,33 @@ All checks passed!
 📡 Using build options features, bindings from pyproject.toml
 📦 Including files matching "pyrmathhelmholtz/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathhelmholtz-0.1.1-cp311-abi3-linux_x86_64.whl
+.................                                                        [100%]
+17 passed in 10.89s
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace; fmt, clippy and tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathhelmholtz-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.17s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work)
+    Checking pyo3-ffi v0.30.1
+    Checking pyo3 v0.30.1
+    Checking pyrmathhelmholtz-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.27s
+   Compiling pyrmathhelmholtz-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work/python/pyo3)
