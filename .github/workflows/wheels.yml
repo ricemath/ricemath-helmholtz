@@ -52,10 +52,12 @@ jobs:
           args: --release --locked --out ../wheelhouse
           # Linux: build the C library inside the manylinux container, so it has the same glibc.
           before-script-linux: |
-            cd ..
-            cargo build --release --locked -p ricemath-helmholtz-capi
-            mkdir -p python/pyrmathhelmholtz/_lib
-            cp target/release/libricemath_helmholtz_capi.so python/pyrmathhelmholtz/_lib/
+            (
+              cd ..
+              cargo build --release --locked -p ricemath-helmholtz-capi
+              mkdir -p python/pyrmathhelmholtz/_lib
+              cp target/release/libricemath_helmholtz_capi.so python/pyrmathhelmholtz/_lib/
+            )
       # Replay test from the installed wheel, outside the checkout, with RICEMATH_HELMHOLTZ_LIB unset.
       - name: Install the wheel and replay the fixtures through the pyo3 module
         run: |
