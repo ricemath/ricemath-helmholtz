@@ -1740,3 +1740,21 @@ ok 4 - a README line naming the old repository is found with its line number
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go	58.071s
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	11.069s
+?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go	0.005s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-helmholtz-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFlashPtGo-88               	       1	     75812 ns/op
+BenchmarkFlashPtCgo-88              	       1	    109937 ns/op
+BenchmarkAncillaryPressureGo-88     	       1	     10443 ns/op
+BenchmarkAncillaryPressureCgo-88    	       1	     84728 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-helmholtz-rust/go/cgo	0.021s
+?   	github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
