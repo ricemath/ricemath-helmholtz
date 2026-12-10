@@ -2460,3 +2460,255 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: Given generated metadata, when checked, then all 37 functions match
+ok 1 - Given generated metadata, when checked, then all 37 functions match
+  ---
+  duration_ms: 67.961948
+  type: 'test'
+  ...
+# Subtest: Given changed JSDoc, when checked, then the function is named
+ok 2 - Given changed JSDoc, when checked, then the function is named
+  ---
+  duration_ms: 181.298268
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then invalid input fails
+ok 3 - Given a manifest, when checked, then invalid input fails
+  ---
+  duration_ms: 530.094007
+  type: 'test'
+  ...
+# Subtest: Given Office ready, when loaded, then all ids are associated
+ok 4 - Given Office ready, when loaded, then all ids are associated
+  ---
+  duration_ms: 103.679001
+  type: 'test'
+  ...
+# Subtest: Given inputs, when built, then resources retain their paths
+ok 5 - Given inputs, when built, then resources retain their paths
+  ---
+  duration_ms: 2167.499495
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 2.787582
+  type: 'test'
+  ...
+# Subtest: four ancillary functions equal f64 members bit for bit
+ok 7 - four ancillary functions equal f64 members bit for bit
+  ---
+  duration_ms: 7.140348
+  type: 'test'
+  ...
+# Subtest: invalid input maps to NUM and names the input
+ok 8 - invalid input maps to NUM and names the input
+  ---
+  duration_ms: 0.750195
+  type: 'test'
+  ...
+# Subtest: error kinds map through the injected factory; unrelated exceptions pass
+ok 9 - error kinds map through the injected factory; unrelated exceptions pass
+  ---
+  duration_ms: 1.094014
+  type: 'test'
+  ...
+# Subtest: Excel gate requires absent tools and leaves Excel files unchanged
+ok 10 - Excel gate requires absent tools and leaves Excel files unchanged
+  ---
+  duration_ms: 67.073191
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects lint exceptions without a rule or reason
+ok 11 - Excel gate rejects lint exceptions without a rule or reason
+  ---
+  duration_ms: 38.818088
+  type: 'test'
+  ...
+# Subtest: Given the example and the module, when run, then each output line equals the document
+ok 12 - Given the example and the module, when run, then each output line equals the document
+  ---
+  duration_ms: 184.234207
+  type: 'test'
+  ...
+# Subtest: Given the document, when its ts block is read, then it equals the example source
+ok 13 - Given the document, when its ts block is read, then it equals the example source
+  ---
+  duration_ms: 5.800817
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when the document is read, then it names every id
+ok 14 - Given functions.json, when the document is read, then it names every id
+  ---
+  duration_ms: 3.776333
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then it has no TODO and marks the owner steps
+ok 15 - Given the document, when read, then it has no TODO and marks the owner steps
+  ---
+  duration_ms: 0.564531
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when state runs, then its bits equal state
+ok 16 - Given two valid inputs, when state runs, then its bits equal state
+  ---
+  duration_ms: 8.570916
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when vaporization runs, then its bits equal vaporization
+ok 17 - Given two valid inputs, when vaporization runs, then its bits equal vaporization
+  ---
+  duration_ms: 1.920416
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when saturation_slopes runs, then its bits equal saturationSlopes
+ok 18 - Given two valid inputs, when saturation_slopes runs, then its bits equal saturationSlopes
+  ---
+  duration_ms: 1.709513
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when saturation_t runs, then its bits equal saturationT
+ok 19 - Given two valid inputs, when saturation_t runs, then its bits equal saturationT
+  ---
+  duration_ms: 1.608849
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when flash_pt runs, then its bits equal flashPt
+ok 20 - Given two valid inputs, when flash_pt runs, then its bits equal flashPt
+  ---
+  duration_ms: 2.059619
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when flash_ph runs, then its bits equal flashPh
+ok 21 - Given two valid inputs, when flash_ph runs, then its bits equal flashPh
+  ---
+  duration_ms: 14.049228
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when flash_ps runs, then its bits equal flashPs
+ok 22 - Given two valid inputs, when flash_ps runs, then its bits equal flashPs
+  ---
+  duration_ms: 9.424932
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when flash_tq runs, then its bits equal flashTq
+ok 23 - Given two valid inputs, when flash_tq runs, then its bits equal flashTq
+  ---
+  duration_ms: 1.138156
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when flash_pq runs, then its bits equal flashPq
+ok 24 - Given two valid inputs, when flash_pq runs, then its bits equal flashPq
+  ---
+  duration_ms: 2.15527
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when flash_trho runs, then its bits equal flashTrho
+ok 25 - Given two valid inputs, when flash_trho runs, then its bits equal flashTrho
+  ---
+  duration_ms: 1.50462
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when virial_b runs, then its bits equal virialB
+ok 26 - Given two valid inputs, when virial_b runs, then its bits equal virialB
+  ---
+  duration_ms: 0.786025
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when virial_c runs, then its bits equal virialC
+ok 27 - Given two valid inputs, when virial_c runs, then its bits equal virialC
+  ---
+  duration_ms: 0.755259
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when boyle_temperature runs, then its bits equal boyleTemperature
+ok 28 - Given two valid inputs, when boyle_temperature runs, then its bits equal boyleTemperature
+  ---
+  duration_ms: 1.198385
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when virial_b_dt runs, then its bits equal virialBDt
+ok 29 - Given two valid inputs, when virial_b_dt runs, then its bits equal virialBDt
+  ---
+  duration_ms: 1.252807
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when joule_thomson_zero_density runs, then its bits equal jouleThomsonZeroDensity
+ok 30 - Given two valid inputs, when joule_thomson_zero_density runs, then its bits equal jouleThomsonZeroDensity
+  ---
+  duration_ms: 1.416914
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, when joule_thomson_inversion_zero_density runs, then its bits equal jouleThomsonInversionZeroDensity
+ok 31 - Given two valid inputs, when joule_thomson_inversion_zero_density runs, then its bits equal jouleThomsonInversionZeroDensity
+  ---
+  duration_ms: 1.660047
+  type: 'test'
+  ...
+# Subtest: Given invalid temperature, when state runs, then Excel returns NUM
+ok 32 - Given invalid temperature, when state runs, then Excel returns NUM
+  ---
+  duration_ms: 1.80238
+  type: 'test'
+  ...
+# Subtest: Given invalid temperature, when saturation_t runs, then Excel returns NUM
+ok 33 - Given invalid temperature, when saturation_t runs, then Excel returns NUM
+  ---
+  duration_ms: 0.418641
+  type: 'test'
+  ...
+# Subtest: Given invalid temperature, when flash_pt runs, then Excel returns NUM
+ok 34 - Given invalid temperature, when flash_pt runs, then Excel returns NUM
+  ---
+  duration_ms: 0.693019
+  type: 'test'
+  ...
+# Subtest: Given invalid temperature, when virial_b runs, then Excel returns NUM
+ok 35 - Given invalid temperature, when virial_b runs, then Excel returns NUM
+  ---
+  duration_ms: 0.518345
+  type: 'test'
+  ...
+# Subtest: Given native results, when bound functions replay, then every bit or Excel error matches
+ok 36 - Given native results, when bound functions replay, then every bit or Excel error matches
+  ---
+  duration_ms: 1922.416706
+  type: 'test'
+  ...
+# Excel replay: 6089 f64 lines with equal bits or mapped errors
+# Subtest: Given bit fields, when decoded, then none stays empty and signed zero survives
+ok 37 - Given bit fields, when decoded, then none stays empty and signed zero survives
+  ---
+  duration_ms: 1.202206
+  type: 'test'
+  ...
+# Subtest: Given an invalid phase, when density is requested, then VALUE precedes engine calls
+ok 38 - Given an invalid phase, when density is requested, then VALUE precedes engine calls
+  ---
+  duration_ms: 0.471125
+  type: 'test'
+  ...
+# Subtest: Given every f64 member, when coverage runs, then each has one custom function
+ok 39 - Given every f64 member, when coverage runs, then each has one custom function
+  ---
+  duration_ms: 22.427384
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3278.197488
+
+== Excel: add-in build
+Excel steps: 17 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work)
+   Compiling ricemath-helmholtz-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120369-3d7e3173c2364d09b04c0447df69f2e0/demand-a9ece91b95d644338ac4fb778e865c41-20261209-224107/work/capi)
