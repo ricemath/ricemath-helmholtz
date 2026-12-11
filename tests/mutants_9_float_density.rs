@@ -43,7 +43,10 @@ fn newton_stops_on_the_first_tiny_step_and_returns_the_root() {
             let rho = f64::from(k) / 64.0;
             let p = rho + n * rho * rho;
             let got = density_pt(&f, p, 1.0, Phase::Vapor).unwrap();
-            assert!((got - rho).abs() <= 4.0 * f64::EPSILON * rho, "n={n}, k={k}");
+            assert!(
+                (got - rho).abs() <= 4.0 * f64::EPSILON * rho,
+                "n={n}, k={k}"
+            );
         }
     }
 }
