@@ -50,7 +50,7 @@ def public_functions(root):
     for module in sorted(modules):
         source = (root / f"src/{module}.rs").read_text(encoding="utf-8")
         owner = ""
-        for line in source.splitlines():
+        for line in source.split("#[cfg(test)]", 1)[0].splitlines():
             if line.startswith("impl"):
                 match = re.match(r"impl(?:<.*>)?\s+(\w+)", line)
                 owner = match[1] if match else ""
@@ -59,6 +59,8 @@ def public_functions(root):
             match = re.match(r"(\s*)pub fn (\w+)", line)
             if match:
                 names.add(f"{owner}::{match[2]}" if owner and match[1] else match[2])
+            if module == "float" and line.startswith("macro_rules!"):
+                break
             if module == "float" and re.match(r"    fn \w+", line):
                 names.add("Float::" + re.search(r"fn (\w+)", line)[1])
     return names

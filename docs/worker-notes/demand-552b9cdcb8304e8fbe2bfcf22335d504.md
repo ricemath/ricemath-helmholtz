@@ -2,3 +2,4 @@ I will document the public API from its checks and specs.
 I will add shared language pages and a standard-library page check.
 I will preserve release facts and run the focused checks and repository gate.
 The public modules contain later API additions; I will cover them as well as root exports and public methods.
+The checker self-test passes; its repository check failed as expected before the canonical page existed. Release notes now use the supplied registry dates.
