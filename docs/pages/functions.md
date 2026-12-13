@@ -107,3 +107,249 @@ Fallible functions return a Rust `Result`.
 `NoConvergence` means a solver did not meet its stop rule.
 The sections below also describe errors from called functions.
 
+## Fluid data and derivative sets
+
+### Ideal::check
+
+**In plain words:** Checks whether your ideal-gas model has valid numbers. Use this before you use a new set of coefficients.
+
+**Inputs:** `self`: ideal coefficients without units, with the shared ideal input rules.
+
+**Result:** `Ok(())` if every field passes.
+
+**It fails when:** A field breaks the ideal rules; returns `InvalidInput` with its name.
+
+**Method:** Checks constants, then power terms, then Planck-Einstein terms in list order.
+
+### Residual::check
+
+**In plain words:** Checks whether your model for molecular interactions has valid numbers. Use this to catch bad coefficients before a calculation.
+
+**Inputs:** `self`: residual coefficients without units, with the shared residual input rules.
+
+**Result:** `Ok(())` if every field passes.
+
+**It fails when:** A field breaks the residual rules; returns `InvalidInput` with its name.
+
+**Method:** Checks power, Gaussian and non-analytic terms in that order.
+
+### Fluid::check
+
+**In plain words:** Checks all of the data that you supply for a substance. Use this when you load a new model.
+
+**Inputs:** `self`: the fluid constants and coefficients under the shared input rules.
+
+**Result:** `Ok(())` if the model passes the mathematical checks.
+
+**It fails when:** A constant is not finite and positive, `rho_max <= rho_crit`, or a coefficient fails its check; returns `InvalidInput`.
+
+**Method:** Checks the eight constants, the density limit, the ideal part and the residual part in that order.
+
+### Derivs::zero
+
+**In plain words:** Makes an empty set of energy contributions. Use it as a starting point when you add model terms.
+
+**Inputs:** None; choose `f32` or `f64` as the number type.
+
+**Result:** A `Derivs` with six zeros, without units.
+
+**It fails when:** Never; this method does not return an error.
+
+**Method:** Sets each field to zero.
+
+### Derivs::plus
+
+**In plain words:** Combines two contributions to energy and its rates of change. Use it when both contributions describe the same conditions.
+
+**Inputs:** `self`, `other`: derivative sets without units; any stored values are accepted.
+
+**Result:** A `Derivs` with corresponding fields added.
+
+**It fails when:** It returns no error; NaN and overflow pass into the result.
+
+**Method:** Adds each pair of corresponding fields.
+
+### Derivs::to_array
+
+**In plain words:** Puts the six energy values into a fixed list. Use it to pass them to code that reads values in order.
+
+**Inputs:** `self`: a derivative set without units; any stored values are accepted.
+
+**Result:** Six numbers in `a, a_d, a_t, a_dd, a_dt, a_tt` order, without units.
+
+**It fails when:** Never; values are copied without checks.
+
+**Method:** Copies fields in the stated order.
+
+## Energy models
+
+### alpha0
+
+**In plain words:** Finds the ideal-gas part of a substance model and how it changes. Use it when you need to combine energy contributions yourself.
+
+**Inputs:** `ideal`: coefficients with the shared ideal rules; `delta`: finite reduced density > 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Method:** Adds the logarithm, power and Planck-Einstein contributions with forms that preserve precision for small values.
+
+### alphar
+
+**In plain words:** Finds the energy change caused by interactions between molecules. Use it with the ideal-gas part to build the full model.
+
+**Inputs:** `res`: coefficients with the shared residual rules; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`.
+
+**Method:** Adds the power and Gaussian sums, then adds the non-analytic sum.
+
+### power_terms
+
+**In plain words:** Finds the contribution of power terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a list with no units; finite `n, t`, integer `1 <= d <= 64`, integer `0 <= l <= 64`, and finite positive `gamma` if `l > 0`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### gauss_terms
+
+**In plain words:** Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a list with no units; finite fields, integer `1 <= d <= 64`, and `eta, beta >= 0`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### nonanalytic_terms
+
+**In plain words:** Finds the contribution of critical-region terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a list with no units; finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and positive `big_a, big_b, big_c, big_d`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValue`.
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### double_exp_terms
+
+**In plain words:** Finds the contribution of density- and temperature-damped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a list with no units; finite `n, t`, integers `d, ld` from 1 to 64, positive integer `lt` up to the `u32` limit, and finite positive `gd, gt`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### sinh_cosh_terms
+
+**In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.
+
+**Inputs:** `sinh`, `cosh`: lists of coefficients without units, each with finite `v` and finite positive `theta`; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
+
+## Properties at known conditions
+
+### state
+
+**In plain words:** Finds pressure and other properties when you know temperature and density. For example, use it to check the pressure of gas in a closed tank.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite molar density > 0 mol/m³ (no `rho_max` check here).
+
+**Result:** A `State`: `p` in Pa; `z` without units; `u, h, a, g` in J/mol; `s, cv, cp` in J/(mol K); `w` in m/s; `dp_drho` in Pa m³/mol; `dp_dt` in Pa/K; `ln_phi` without units.
+
+**It fails when:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`).
+
+**Method:** Computes ideal and residual energy derivatives, then applies the thermodynamic property relations.
+
+### state_derived
+
+**In plain words:** Finds how a substance responds to changes in temperature and pressure. Use it to study expansion, compression or cooling during a pressure drop.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite molar density > 0 mol/m³ (no `rho_max` check here).
+
+**Result:** A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
+
+**It fails when:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`.
+
+**Method:** Calls `state`, then calculates the six response properties from its values.
+
+### State::to_array
+
+**In plain words:** Puts a set of state properties into a fixed list. Use it to pass results to code that reads values in order.
+
+**Inputs:** `self`: any stored `State`; no value checks.
+
+**Result:** Thirteen values in `p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi` order; units are those of `state`.
+
+**It fails when:** Never; values are copied without checks.
+
+**Method:** Copies the fields in the stated order.
+
+### StateDerived::to_array
+
+**In plain words:** Puts the six response properties into a fixed list. Use it when your output code needs a fixed field order.
+
+**Inputs:** `self`: any stored `StateDerived`; no value checks.
+
+**Result:** Six values in `kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic` order; units are those of `state_derived`.
+
+**It fails when:** Never; values are copied without checks.
+
+**Method:** Copies the fields in the stated order.
+
+### density_pt
+
+**In plain words:** Finds how much substance fits in a unit of space at a known pressure and temperature. Choose a liquid, vapor or stable state.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `t`: finite temperature > 0 K. `phase`: `Liquid`, `Vapor` or `Stable`, without units.
+
+**Result:** Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
+
+**It fails when:** A fluid field or input is invalid (`InvalidInput`), or neither branch finds an acceptable root (`NoValue`); energy evaluation errors also pass through.
+
+**Method:** Uses Newton steps from the ideal-gas density and the density limit, and compares Gibbs energies for the stable choice.
+
+### spinodal_densities
+
+**In plain words:** Finds the density limits of the region where a uniform fluid loses mechanical stability. Use it to study liquid and vapor separation.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), no pressure-slope root is bracketed (`NoValue`), or the search does not converge (`NoConvergence`); energy errors pass through.
+
+**Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
+
+### flash_pt
+
+**In plain words:** Finds the stable state when you know pressure and temperature. Use it when you need properties and a liquid or vapor label together.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `t`: finite temperature > 0 K.
+
+**Result:** A `PtFlash` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
+
+**It fails when:** The input, density search or state calculation fails; passes on their `InvalidInput` and `NoValue` errors.
+
+**Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
+
