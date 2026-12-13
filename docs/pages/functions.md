@@ -353,3 +353,309 @@ The sections below also describe errors from called functions.
 
 **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
 
+## Boiling and phase balance
+
+### saturation_t
+
+**In plain words:** Finds the pressure at which a liquid boils at a given temperature. It also tells you the liquid and vapor densities at that point.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
+
+### saturation_p
+
+**In plain words:** Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
+
+### vaporization
+
+**In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Errors from either endpoint state also pass through.
+
+**Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
+
+### saturation_slopes
+
+**In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `liquid0`, `vapor0`: finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence.
+
+**Result:** A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`.
+
+**Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
+
+### flash_ph
+
+**In plain words:** Finds temperature and density from pressure and enthalpy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `h`: finite molar enthalpy in J/mol, either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+
+**Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+**It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+
+**Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### flash_ps
+
+**In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `s`: finite molar entropy in J/(mol K), either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+
+**Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+**It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+
+**Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### flash_tq
+
+**In plain words:** Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use it for a specified liquid and vapor share.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1, without units; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through.
+
+**Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
+
+### flash_pq
+
+**In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1, without units; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through.
+
+**Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
+
+### flash_trho
+
+**In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite bulk molar density > 0 mol/m³; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature.
+
+**Result:** A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail.
+
+**Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
+
+## Fitted boiling and surface properties
+
+### ancillary_pressure
+
+**In plain words:** Estimates boiling pressure from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical pressure > 0 Pa; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Pressure in Pa. This is a fitted estimate, not a phase-balance solve.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Scales the exponential of a power sum by critical pressure.
+
+### ancillary_liquid_density
+
+**In plain words:** Estimates boiling liquid density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Liquid molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Scales one plus a power sum by critical density.
+
+### ancillary_vapor_density
+
+**In plain words:** Estimates boiling vapor density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Scales the exponential of a power sum by critical density.
+
+### ancillary_pressure_dt
+
+**In plain words:** Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope of your fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical value > 0 Pa; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Temperature slope in Pa/K.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### ancillary_liquid_density_dt
+
+**In plain words:** Finds how a fitted boiling liquid density changes with temperature. Use it when you need the slope of your fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical value > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Temperature slope in mol/(m³ K).
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### ancillary_vapor_density_dt
+
+**In plain words:** Finds how a fitted boiling vapor density changes with temperature. Use it when you need the slope of your fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical value > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Temperature slope in mol/(m³ K).
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### surface_tension
+
+**In plain words:** Estimates the force along a liquid surface from your fitted data. Use it when you need the surface tension at a given temperature.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; Here `n` is in N/m; `t_crit`: finite critical temperature > 0 K; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Surface tension in N/m; zero at the critical temperature.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Adds powers of the reduced distance below the critical temperature in list order.
+
+### surface_tension_dt
+
+**In plain words:** Finds how surface tension changes as temperature rises. Use it to find the slope of your surface-tension fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; Here `n` is in N/m; `t_crit`: finite critical temperature > 0 K; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Surface-tension slope in N/(m K).
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the power sum with respect to temperature.
+
+### ancillary_temperature
+
+**In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical pressure > 0 Pa; `t_min`: finite lower bracket temperature with `0 < t_min < t_crit`, in K; `p`: finite target pressure with `0 < p < p_crit`, in Pa. The pressure fit must increase across the interval.
+
+**Result:** Estimated temperature in K within `[t_min, t_crit]`.
+
+**It fails when:** An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NoConvergence`).
+
+**Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
+
+### saturation_p_from_ancillary
+
+**In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `pressure`, `liquid`, `vapor`: ancillary term lists for pressure, liquid density and vapor density under the shared rules; `t_min`: finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K; `p`: finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts.
+
+**Result:** A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
+
+**It fails when:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`.
+
+**Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+## Gas behavior at low density
+
+### virial_b
+
+**In plain words:** Finds the first correction to ideal-gas behavior as density rises. Use it for a gas at low density.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Second virial coefficient in m³/mol; either sign is allowed.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Evaluates the first residual density derivative at zero density and divides by the reference density.
+
+### virial_c
+
+**In plain words:** Finds the next correction to ideal-gas behavior at low density. Use it when the first correction alone is not enough.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Third virial coefficient in m⁶/mol²; either sign is allowed.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
+
+### virial_b_dt
+
+**In plain words:** Finds how the first low-density gas correction changes with temperature. Use it to study temperature effects in a dilute gas.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Temperature derivative of the second virial coefficient in m³/(mol K).
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
+
+### joule_thomson_zero_density
+
+**In plain words:** Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use it for the limit as gas density approaches zero.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Limiting Joule-Thomson coefficient in K/Pa.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
+
+### boyle_temperature
+
+**In plain words:** Finds a temperature where the first low-density correction to ideal-gas behavior is zero. Use it to locate a Boyle temperature within your chosen limits.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+
+**Result:** A root temperature in K within the bracket; the interval can contain more than one root.
+
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`); exhaustion gives `NoConvergence`.
+
+**Method:** Bisects the temperature bracket until the target is zero or the width meets the floating-point stop rule.
+
+### joule_thomson_inversion_zero_density
+
+**In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+
+**Result:** A root temperature in K within the bracket; the interval can contain more than one root.
+
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`); exhaustion gives `NoConvergence`.
+
+**Method:** Bisects the temperature bracket until the target is zero or the width meets the floating-point stop rule.
+
