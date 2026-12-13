@@ -161,7 +161,7 @@ fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Resu
     Ok(if entropy { st.s } else { st.h })
 }
 fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<SaturationP<T>> {
-    if p >= fluid.p_crit || lo >= fluid.t_crit {
+    if p >= fluid.p_crit && lo >= fluid.t_crit {
         return None;
     }
     let top = if hi < fluid.t_crit { hi } else { fluid.t_crit };
@@ -602,6 +602,17 @@ mod mutants_1_tests {
         for (lo, hi) in [(0.5, 0.6), (0.95, 1.2)] {
             assert!(coexistence(&f, 0.1, lo, hi).is_none());
         }
+    }
+
+    /// Given either critical bound reached, when searched, then no coexistence is returned.
+    #[test]
+    fn either_critical_bound_stops_the_search() {
+        let mut above_pressure = fluid();
+        above_pressure.p_crit = 0.05;
+        assert!(coexistence(&above_pressure, 0.1, 0.5, 0.9).is_none());
+        let mut above_temperature = fluid();
+        above_temperature.t_crit = 0.5;
+        assert!(coexistence(&above_temperature, 0.1, 0.5, 0.9).is_none());
     }
 
     /// Given equivalent density units, when searched, then coexistence retains reduced roots.
