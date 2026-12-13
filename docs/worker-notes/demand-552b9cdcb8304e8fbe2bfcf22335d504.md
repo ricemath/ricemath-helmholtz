@@ -37,3 +37,4 @@ The gate runs with writable cache and runtime directories; all code and document
 The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
 About five minutes remain. Wine ignores the temporary runtime overrides and still requires the read-only /run/user/1000/wine directory. The implementation and focused checks are complete; this environment blocks the final XLL harness.
 The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
+Final: all requested files and checks are written. Page self-tests, API coverage, release-date checks and lint pass. Every full-gate stage before the final Wine harness passed; Wine is blocked by the read-only runtime directory. Stopped the redundant rerun after confirming that runtime overrides cannot resolve it.
