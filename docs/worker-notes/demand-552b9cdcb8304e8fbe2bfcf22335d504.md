@@ -12,3 +12,4 @@ The full gate continues; completed checks are passing. No core implementation or
 The full gate continues; completed checks are passing. No core implementation or reference data has changed.
 The full gate continues; completed checks are passing. No core implementation or reference data has changed.
 The full gate continues; completed checks are passing. No core implementation or reference data has changed.
+The gate passed Rust, C and WebAssembly checks, then Go staticcheck could not write its read-only home cache. I will rerun with XDG_CACHE_HOME in /tmp; no repository setting changes are needed.
