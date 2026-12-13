@@ -5,7 +5,7 @@
 ## In plain words
 
 This library helps you work out how a liquid or gas behaves.
-You give it a model for one substance, such as a refrigerant.
+You supply a model, which is a set of numbers and rules for one substance.
 The library includes no data for real substances.
 Engineers and scientists can use it to plan or check heating and cooling equipment.
 For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.

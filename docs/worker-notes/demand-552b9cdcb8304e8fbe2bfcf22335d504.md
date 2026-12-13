@@ -5,3 +5,4 @@ The public modules contain later API additions; I will cover them as well as roo
 The checker self-test passes; its repository check failed as expected before the canonical page existed. Release notes now use the supplied registry dates.
 The new pages have the shared links and footer. I am writing individual function sections with units, domains and failure behavior from the Rust checks.
 All public function sections are present, page self-tests pass, and the checker passes the repository Ruff rules. The full gate is running.
+Coverage is 58 public functions and methods. Edge checks now reject empty prose and duplicate headings; the full gate has passed prerequisites and lint checks and is running Rust tests.
