@@ -643,9 +643,9 @@ The sections below also describe errors from called functions.
 
 **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
 
-**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`); exhaustion gives `NoConvergence`.
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
 
-**Method:** Bisects the temperature bracket until the target is zero or the width meets the floating-point stop rule.
+**Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 ### joule_thomson_inversion_zero_density
 
@@ -655,9 +655,9 @@ The sections below also describe errors from called functions.
 
 **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
 
-**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`); exhaustion gives `NoConvergence`.
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
 
-**Method:** Bisects the temperature bracket until the target is zero or the width meets the floating-point stop rule.
+**Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 ## Number operations
 

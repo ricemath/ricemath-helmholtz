@@ -45,7 +45,7 @@ def normalize(name: str) -> str:
 def public_functions(root: Path) -> set[str]:
     """Read public modules, root reexports and caller-visible inherent/Float methods."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    modules = set(re.findall(r"^pub (?:mod|use) (\w+)", lib, re.MULTILINE))
+    modules = {"lib"} | set(re.findall(r"^pub (?:mod|use) (\w+)", lib, re.MULTILINE))
     names = set()
     for module in sorted(modules):
         source = (root / f"src/{module}.rs").read_text(encoding="utf-8")
@@ -73,8 +73,8 @@ def sections(text: str) -> list[tuple[str, str]]:
 
 def plain(body: str) -> str:
     """Read exactly one plain-words paragraph, including wrapped lines."""
-    match = re.search(r"\*\*In plain words:\*\*\s*([^\n].*?)(?=\n\s*\n|\n\*\*|\Z)",
-                      body, re.DOTALL)
+    match = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n[ \t]*)?"
+                      r"((?!\*\*)\S[^\n]*(?:\n(?!\s*$|\*\*|#)[^\n]+)*)", body)
     return match[1].strip() if match else ""
 
 
@@ -84,7 +84,8 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
         return []
     faults = []
     for label, value in (("Languages line", LANGUAGES), ("footer", FOOTER)):
-        if value not in text:
+        if (value not in text.splitlines() if label == "Languages line"
+                else not text.rstrip().endswith(value)):
             faults.append(f"{path}: missing {label}")
     special = Path(path).name in {"functions.md", "under-construction.md"}
     if not special and "## Release notes" not in text.splitlines():
@@ -122,10 +123,12 @@ def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str
 def check(root: Path) -> list[str]:
     """Check canonical coverage, required fields and all marked pages."""
     path = root / "docs/pages/functions.md"
+    if not path.is_file():
+        return ["docs/pages/functions.md: missing canonical page"]
     text = path.read_text(encoding="utf-8")
     bodies = sections(text)
     reference = {normalize(name): plain(body) for name, body in bodies}
-    faults = []
+    faults = [] if "<!-- user-page -->" in text.splitlines() else [f"{path}: missing marker"]
     for name in sorted(public_functions(root)):
         matches = [body for header, body in bodies if header == name]
         if len(matches) != 1:
@@ -133,7 +136,8 @@ def check(root: Path) -> list[str]:
         for body in matches:
             faults.extend(f"{path.relative_to(root)}: {name} missing {label}"
                           for label in LABELS
-                          if not re.search(rf"\*\*{label}:\*\*\s*\S", body))
+                          if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
+                          or (label == "In plain words" and not plain(body)))
     paths = {root / p for p in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")}
     paths.update((root / "docs").glob("*.md"))
@@ -153,6 +157,8 @@ def self_test() -> None:
     assert not check_page("example.md", page, reference)
     for old, new, fault in (
         (body, "", "missing function"), ("cut a rafter.", "cut wood.", "changed or missing"),
+        ("**In plain words:** Tells you how long to cut a rafter.",
+         "**In plain words:**", "changed or missing"),
         ("who makes this library.", "", "footer"),
         ("## Release notes", "fixture\n## Release notes", "banned text"),
         (LANGUAGES, "", "Languages line"), ("## Release notes", "", "Release notes"),
@@ -163,10 +169,12 @@ def self_test() -> None:
         assert not check_page("example.md", page.replace("RafterLength", name), reference)
     omitted = page.replace(body, "Not in this language: rafter_length\n\n")
     assert not check_page("example.md", omitted, reference)
-    assert not check_page("example.md", page.replace(body, ""), {})
+    assert not plain("**In plain words:**\n\n**Inputs:** none")
+    assert check_page("example.md", page.replace(body, body * 2), reference)
     technical = page.replace("## Release notes",
                              "## Release notes\n\n## Technical notes\nfixture")
     assert not check_page("example.md", technical, reference)
+    assert check_page("example.md", technical + "\n## Later\n", reference)
     assert not check_page("unmarked.md", "fixture", reference)
     print("check_pages: self-test passed")
 
