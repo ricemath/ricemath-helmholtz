@@ -33,3 +33,4 @@ The gate rerun continues with its tool cache in /tmp; completed checks are passi
 The gate rerun continues with its tool cache in /tmp; completed checks are passing.
 All checks reached the final XLL harness. Wine could not write its runtime directory; the next run sets XDG_RUNTIME_DIR in /tmp as well as the cache directory.
 The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
+The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
