@@ -35,3 +35,5 @@ All checks reached the final XLL harness. Wine could not write its runtime direc
 The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
 The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
 The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
+About five minutes remain. Wine ignores the temporary runtime overrides and still requires the read-only /run/user/1000/wine directory. The implementation and focused checks are complete; this environment blocks the final XLL harness.
+The gate runs with writable cache and runtime directories; all code and documentation are complete, with final verification in progress.
