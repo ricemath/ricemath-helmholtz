@@ -659,3 +659,172 @@ The sections below also describe errors from called functions.
 
 **Method:** Bisects the temperature bracket until the target is zero or the width meets the floating-point stop rule.
 
+## Number operations
+
+These methods support the generic Rust calculations.
+They accept any stored floating-point values unless a domain is stated below.
+They return numbers directly, rather than a `Result`.
+Use compatible units for arithmetic; the methods do not track units.
+
+### Float::from_f64
+
+**In plain words:** Converts a 64-bit number to the number type used by your calculation. Use it to share constants between 32-bit and 64-bit code.
+
+**Inputs:** `v`: any `f64` value, with any unit.
+
+**Result:** The nearest value in the chosen type, with the same unit; very large values can become infinite.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Keeps `f64` unchanged or rounds to `f32` with ties to even.
+
+### Float::to_f64
+
+**In plain words:** Converts a number to 64-bit form. Use it when an output routine needs a 64-bit number.
+
+**Inputs:** `self`: any `f32` or `f64` value, with any unit.
+
+**Result:** The same value in `f64`, with the same unit and no new precision for a former `f32`.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Widens `f32` exactly or keeps `f64` unchanged.
+
+### Float::from_u32
+
+**In plain words:** Converts a non-negative whole number to the type used by your calculation. Use it for counts or integer exponents.
+
+**Inputs:** `k`: an integer from 0 to 4294967295, without units.
+
+**Result:** A floating-point number without units; exact for all `k < 2^24` in both supported types.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Converts through `f64`, then uses the chosen type conversion.
+
+### Float::abs
+
+**In plain words:** Finds the size of a number without its sign. Use it to compare an error with an allowed size.
+
+**Inputs:** `self`: any stored number, with any unit.
+
+**Result:** The non-negative magnitude, with the same unit; NaN stays NaN.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Clears the sign bit.
+
+### Float::sqrt
+
+**In plain words:** Finds a number whose square is the input. Use it when a calculation needs a square root.
+
+**Inputs:** `self`: a non-negative value for a real result; the method accepts any stored number.
+
+**Result:** Square root; the result unit is the square root of the input unit.
+
+**It fails when:** It returns no error; negative inputs give NaN.
+
+**Method:** Calls the matching `libm` square-root function.
+
+### Float::exp
+
+**In plain words:** Raises the constant e to the power you give. Use it to convert a natural logarithm back to a value.
+
+**Inputs:** `self`: any stored number, without units.
+
+**Result:** The exponential, without units; a large input can overflow.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Calls the matching `libm` exponential function.
+
+### Float::exp_m1
+
+**In plain words:** Finds how far an exponential is above one. Use it for small inputs where direct subtraction loses useful digits.
+
+**Inputs:** `self`: any stored number, without units.
+
+**Result:** The exponential minus one, without units.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Calls the matching `libm` exponential-minus-one function.
+
+### Float::ln
+
+**In plain words:** Finds a natural logarithm. Use it when your model expresses ratios on a logarithmic scale.
+
+**Inputs:** `self`: a positive number without units for a finite real result; accepts any stored number.
+
+**Result:** Natural logarithm, without units.
+
+**It fails when:** It returns no error; zero gives negative infinity and negative values give NaN.
+
+**Method:** Calls the matching `libm` natural-logarithm function.
+
+### Float::ln_1p
+
+**In plain words:** Finds the natural logarithm of one plus a number. Use it for small changes from one to preserve useful digits.
+
+**Inputs:** `self`: a number > -1 without units for a finite real result; accepts any stored number.
+
+**Result:** Natural logarithm of one plus the input, without units.
+
+**It fails when:** It returns no error; -1 gives negative infinity and values below -1 give NaN.
+
+**Method:** Calls the matching `libm` logarithm-of-one-plus function.
+
+### Float::powf
+
+**In plain words:** Raises a number to a real power. Use it for a model term with a non-integer exponent.
+
+**Inputs:** `self`: base, without units for general real powers; `y`: real exponent without units; any stored values are accepted. Negative bases need a suitable integer exponent for a real result.
+
+**Result:** The base raised to `y`, without units; zero to power zero is one.
+
+**It fails when:** It returns no error; undefined real powers give NaN and large results can overflow.
+
+**Method:** Calls the matching `libm` real-power function.
+
+### Float::powi
+
+**In plain words:** Raises a number to a non-negative whole-number power. Use it for integer powers in model terms.
+
+**Inputs:** `self`: any stored base; `k`: exponent from 0 to 4294967295, without units.
+
+**Result:** The integer power; input units are raised to `k`; exponent zero gives one even for zero base.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules. Work grows with `k`.
+
+**Method:** Starts at one and multiplies by the base `k` times in order.
+
+### Float::mul_add
+
+**In plain words:** Multiplies two numbers and adds a third with one rounding step. Use it when this rounding rule is required by your calculation.
+
+**Inputs:** `self`, `a`: any stored factors; `b`: any stored addend, with units compatible with their product.
+
+**Result:** Product plus `b`, in the unit of `b`.
+
+**It fails when:** It returns no error; NaN and infinite results follow the floating-point rules.
+
+**Method:** Calls the matching `libm` fused multiply-add function.
+
+### Float::is_finite
+
+**In plain words:** Checks whether a number is finite. Use it to detect overflow or an invalid numeric result.
+
+**Inputs:** `self`: any stored number, with any unit.
+
+**Result:** `true` for a finite value; `false` for infinity or NaN.
+
+**It fails when:** Never; it returns a Boolean without an error.
+
+**Method:** Uses the type's finite-value check.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
