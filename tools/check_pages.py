@@ -37,12 +37,12 @@ BANNED = (
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
-def normalize(name):
+def normalize(name: str) -> str:
     """Ignore case, underscores and Go's constructor prefix."""
     return re.sub(r"^new", "", name.replace("_", "").casefold())
 
 
-def public_functions(root):
+def public_functions(root: Path) -> set[str]:
     """Read public modules, root reexports and caller-visible inherent/Float methods."""
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
     modules = set(re.findall(r"^pub (?:mod|use) (\w+)", lib, re.MULTILINE))
@@ -66,19 +66,19 @@ def public_functions(root):
     return names
 
 
-def sections(text):
+def sections(text: str) -> list[tuple[str, str]]:
     """Return function headings and their bodies, retaining duplicate headings."""
     return re.findall(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL)
 
 
-def plain(body):
+def plain(body: str) -> str:
     """Read exactly one plain-words paragraph, including wrapped lines."""
     match = re.search(r"\*\*In plain words:\*\*\s*([^\n].*?)(?=\n\s*\n|\n\*\*|\Z)",
                       body, re.DOTALL)
     return match[1].strip() if match else ""
 
 
-def check_page(path, text, reference):
+def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     """Return named faults for one marked language page."""
     if "<!-- user-page -->" not in text.splitlines():
         return []
@@ -92,11 +92,18 @@ def check_page(path, text, reference):
     main = text.split("\n## Technical notes\n", 1)
     if len(main) > 1 and re.search(r"^## ", main[1], re.MULTILINE):
         faults.append(f"{path}: Technical notes must be the last section")
-    faults.extend(f"{path}: banned text {word}" for word in BANNED if word.casefold() in main[0].casefold())
+    faults.extend(f"{path}: banned text {word}" for word in BANNED
+                  if word.casefold() in main[0].casefold())
     if Path(path).name == "under-construction.md":
         return faults
+    return faults + check_functions(path, main[0], reference)
+
+
+def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str]:
+    """Compare documented function prose and explicit omissions with the shared page."""
+    faults = []
     documented = {}
-    for name, body in sections(main[0]):
+    for name, body in sections(text):
         key = normalize(name.strip("`"))
         if key in reference:
             if key in documented:
@@ -104,15 +111,15 @@ def check_page(path, text, reference):
             documented[key] = plain(body)
             if documented[key] != reference[key] or not documented[key]:
                 faults.append(f"{path}: changed or missing In plain words for {name}")
-    omitted = {normalize(name.strip(" `")) for line in main[0].splitlines()
+    omitted = {normalize(name.strip(" `")) for line in text.splitlines()
                if line.startswith("Not in this language: ")
                for name in re.split(r"[,\s]+", line.removeprefix("Not in this language: ")) if name}
-    for key in reference.keys() - documented.keys() - omitted:
-        faults.append(f"{path}: missing function section {key}")
+    faults.extend(f"{path}: missing function section {key}"
+                  for key in sorted(reference.keys() - documented.keys() - omitted))
     return faults
 
 
-def check(root):
+def check(root: Path) -> list[str]:
     """Check canonical coverage, required fields and all marked pages."""
     path = root / "docs/pages/functions.md"
     text = path.read_text(encoding="utf-8")
@@ -124,19 +131,21 @@ def check(root):
         if len(matches) != 1:
             faults.append(f"{path.relative_to(root)}: expected one section for {name}")
         for body in matches:
-            for label in LABELS:
-                if not re.search(rf"\*\*{label}:\*\*\s*\S", body):
-                    faults.append(f"{path.relative_to(root)}: {name} missing {label}")
-    paths = {root / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")}
+            faults.extend(f"{path.relative_to(root)}: {name} missing {label}"
+                          for label in LABELS
+                          if not re.search(rf"\*\*{label}:\*\*\s*\S", body))
+    paths = {root / p for p in
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
         if page.is_file():
-            faults.extend(check_page(str(page.relative_to(root)), page.read_text(encoding="utf-8"), reference))
+            faults.extend(check_page(str(page.relative_to(root)),
+                                     page.read_text(encoding="utf-8"), reference))
     return faults
 
 
-def self_test():
+def self_test() -> None:
     """Given marked pages, reject missing sections, prose, footer and banned text."""
     reference = {"rafterlength": "Tells you how long to cut a rafter."}
     body = "### RafterLength\n**In plain words:** Tells you how long to cut a rafter.\n\n"
@@ -144,7 +153,8 @@ def self_test():
     assert not check_page("example.md", page, reference)
     for old, new, fault in (
         (body, "", "missing function"), ("cut a rafter.", "cut wood.", "changed or missing"),
-        ("who makes this library.", "", "footer"), ("## Release notes", "fixture\n## Release notes", "banned text"),
+        ("who makes this library.", "", "footer"),
+        ("## Release notes", "fixture\n## Release notes", "banned text"),
         (LANGUAGES, "", "Languages line"), ("## Release notes", "", "Release notes"),
     ):
         errors = check_page("example.md", page.replace(old, new), reference)
@@ -154,12 +164,14 @@ def self_test():
     omitted = page.replace(body, "Not in this language: rafter_length\n\n")
     assert not check_page("example.md", omitted, reference)
     assert not check_page("example.md", page.replace(body, ""), {})
-    assert not check_page("example.md", page.replace("## Release notes", "## Release notes\n\n## Technical notes\nfixture"), reference)
+    technical = page.replace("## Release notes",
+                             "## Release notes\n\n## Technical notes\nfixture")
+    assert not check_page("example.md", technical, reference)
     assert not check_page("unmarked.md", "fixture", reference)
     print("check_pages: self-test passed")
 
 
-def main():
+def main() -> int:
     """Run the requested check without third-party packages."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
@@ -170,7 +182,7 @@ def main():
     faults = check(Path(__file__).resolve().parents[1])
     for fault in faults:
         print(f"check_pages: {fault}")
-    return bool(faults)
+    return int(bool(faults))
 
 
 if __name__ == "__main__":
