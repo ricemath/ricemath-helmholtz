@@ -187,7 +187,9 @@ fn readme_function_examples_print_the_documented_results() -> Result<(), std::io
                 next.is_some_and(|b| b.lang == "text"),
                 "no output block after example {at}"
             );
-            source.push_str(&format!("println!(\"@@\");\n{{\n{}}}\n", block.body));
+            source.push_str("println!(\"@@\");\n{\n");
+            source.push_str(&block.body);
+            source.push_str("}\n");
             expected.push(next.map(|b| b.body.trim().to_string()).unwrap_or_default());
         }
     }
