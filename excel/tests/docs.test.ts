@@ -64,15 +64,36 @@ await test("Given functions.json, when the document is read, then it names every
 await test("Given the document, when read, then it has no TODO and marks the owner steps", (): void => {
   assert.ok(!doc.includes("TODO"), "docs/excel.md contains TODO");
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(docLines.includes(`## ${heading}`), `missing section ${heading}`);
   }
-  assert.ok(doc.includes("Owner steps"), "the sideload steps must be marked as owner steps");
+  assert.ok(doc.includes("owner steps"), "the sideload steps must be marked as owner steps");
+});
+
+await test("Given the function sections, when an Example shows a printed cell, then the Quick start output holds it", (): void => {
+  const at = docLines.indexOf(marker);
+  const expected = block("text", at).lines;
+  let shown = 0;
+  for (const line of docLines) {
+    if (!line.startsWith("- **Example:**")) continue;
+    for (const match of line.matchAll(/`(=HELMHOLTZ\.[^`]*\)) ` shows `([^`]*)`/g)) {
+      shown += 1;
+      const cell = match[1] ?? "";
+      const value = match[2] ?? "";
+      assert.ok(
+        expected.some((out) => out.startsWith(cell) && out.endsWith(value)),
+        `${cell} ${value} is not in the Quick start output`,
+      );
+    }
+  }
+  assert.ok(shown >= 5, "the function sections must show the example cells");
 });
