@@ -12,21 +12,11 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read_repo(path: &str) -> std::io::Result<String> {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join(path)
-        .pipe_read()
-}
-
-// Keep file reads fallible so missing workflow files fail the contract test.
-trait ReadText {
-    fn pipe_read(self) -> std::io::Result<String>;
-}
-
-impl ReadText for PathBuf {
-    fn pipe_read(self) -> std::io::Result<String> {
-        fs::read_to_string(self)
-    }
+    fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(path),
+    )
 }
 
 fn valid_pins(workflow: &str) -> bool {

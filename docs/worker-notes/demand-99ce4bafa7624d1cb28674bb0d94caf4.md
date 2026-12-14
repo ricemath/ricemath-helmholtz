@@ -3,3 +3,4 @@ Read repository rules and current workflow conventions before edits.
 Add Rust regression tests first, including unsafe publication and missing pin cases.
 Run focused checks and the declared gate without network access.
 Read gate and workflow conventions; gate requires macos-15-intel/macOS-15 instead of retired macos-14. Existing C cargo tests cover the new check without gate changes.
+Added dependency-free Rust workflow contract and mutation tests first. Preparing staged native C smoke checks, deterministic archive metadata, and tag-only release checks.
