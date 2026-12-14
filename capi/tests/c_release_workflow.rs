@@ -38,7 +38,10 @@ fn release_is_guarded(workflow: &str) -> bool {
     let Some((build, release)) = workflow.split_once("\n  release:\n") else {
         return false;
     };
-    release.lines().filter(|line| line.starts_with("    if:")).eq([RELEASE_IF])
+    release
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .eq([RELEASE_IF])
         && release.contains("    needs: build\n")
         && !build.contains("gh release")
         && !build.contains("contents: write")
@@ -80,7 +83,9 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> std::
         "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
         "",
     ] {
-        assert!(!release_is_guarded(&workflow.replace(RELEASE_IF, replacement)));
+        assert!(!release_is_guarded(
+            &workflow.replace(RELEASE_IF, replacement)
+        ));
     }
     assert!(valid_pins(&workflow));
     let unpinned = workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1");
