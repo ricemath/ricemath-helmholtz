@@ -63,7 +63,7 @@ function readFileSyncText(path) {
 
 // Collect the examples: a ```js block directly followed by a ```text block.
 function examples() {
-  const re = /```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g;
+  const re = /```js\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n([\s\S]*?)\n```/g;
   return [...readme.matchAll(re)].map(m => ({ code: m[1], expected: m[2] }));
 }
 
