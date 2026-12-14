@@ -28,7 +28,12 @@ Import the package in your program like this:
 import pyrmathhelmholtz as helm
 ```
 
-The [Python document](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python.md) tells how the package loads its compiled library and how to build it from source.
+More help with the install:
+
+- [Install guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-install.md): each step, and what to do when it fails.
+- [Wheels](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-wheels.md): which platforms have a ready-made package.
+- [Python notes](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-notes.md): more notes on the package.
+- [Python document](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python.md): how the package loads its compiled library, and how to build it from source.
 
 ## Quick start
 
@@ -1601,7 +1606,7 @@ Each row compares the library with a 60-digit calculation (the mpmath library) o
 The largest error was 31.78 times the rounding step of the number type, scaled by the size of the value.
 It came from `nonanalytic_terms` in 64-bit floats. The largest 32-bit error was 31.44, from `state`.
 All rows use made-up model coefficients. They show no accuracy for a real substance.
-The [Python document](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python.md) gives more detail.
+The [install guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-install.md) gives more detail.
 
 ## Release notes
 
