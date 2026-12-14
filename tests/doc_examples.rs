@@ -2,33 +2,166 @@
 
 #[test]
 fn readme_sections_and_root_function_index() {
-    // Given the public root API, when reading the README, then every function has an index row.
+    // Given the README, when its headings are read, then they come in the documented order.
     let readme = include_str!("../README.md");
     let headings = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ];
     let mut remaining = readme;
     for heading in headings {
-        let (_, rest) = remaining.split_once(heading).unwrap_or_default();
+        let (_, rest) = remaining.split_once(&format!("\n{heading}\n")).unwrap_or_default();
         assert!(!rest.is_empty(), "missing or misplaced heading: {heading}");
         remaining = rest;
     }
+}
+
+#[test]
+fn readme_function_sections_match_the_functions() {
+    // Given the public root functions, when the README is read, then each has an index link and a section.
+    let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    let mut seen = 0;
     for export in root.split("\npub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let (_, names) = statement.split_once("::").unwrap_or_default();
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                seen += 1;
+                assert!(readme.contains(&format!("\n### `{name}`\n")), "no section for {name}");
+                assert!(readme.contains(&format!("- [`{name}`](#")), "no index link for {name}");
             }
         }
     }
+    assert!(seen > 20, "too few functions found: {seen}");
+    for field in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
+        let marker = format!("- **{field}:**");
+        let sections = readme.matches("\n### `").count();
+        assert!(readme.matches(&marker).count() >= sections, "a section lacks {field}");
+    }
+}
+
+/// One fenced code block of the README: language, text without indentation, and the next block.
+struct Block {
+    lang: String,
+    indented: bool,
+    body: String,
+}
+
+fn readme_blocks() -> Vec<Block> {
+    let mut blocks = Vec::new();
+    let mut open: Option<Block> = None;
+    for line in include_str!("../README.md").lines() {
+        let trimmed = line.trim_start();
+        if let Some(block) = open.as_mut() {
+            if trimmed == "```" {
+                blocks.extend(open.take());
+            } else {
+                block.body.push_str(trimmed.min(line));
+                block.body.push('\n');
+            }
+        } else if let Some(lang) = trimmed.strip_prefix("```") {
+            let indent = line.len() - trimmed.len();
+            open = Some(Block {
+                lang: lang.to_string(),
+                indented: indent > 0,
+                body: String::new(),
+            });
+        }
+    }
+    blocks
+}
+
+/// Runs a generated crate with the given programs and returns the output of each.
+fn run_programs(name: &str, programs: &[(String, String)]) -> Result<Vec<String>, std::io::Error> {
+    let dir = std::env::temp_dir().join(format!("ricemath-readme-{name}-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("src/bin"))?;
+    let manifest = format!(
+        "[package]\nname = \"readme_check\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-helmholtz = {{ path = {:?} }}\n",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::write(dir.join("Cargo.toml"), manifest)?;
+    std::fs::write(dir.join("src/main.rs"), "fn main() {}\n")?;
+    let mut outputs = Vec::new();
+    for (bin, source) in programs {
+        std::fs::write(dir.join(format!("src/bin/{bin}.rs")), source)?;
+    }
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    for (bin, _) in programs {
+        let run = std::process::Command::new(&cargo)
+            .args(["run", "--quiet", "--offline", "--bin", bin])
+            .current_dir(&dir)
+            .env("CARGO_TARGET_DIR", dir.join("target"))
+            .output()?;
+        assert!(
+            run.status.success(),
+            "{bin} failed: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        outputs.push(String::from_utf8_lossy(&run.stdout).into_owned());
+    }
+    Ok(outputs)
+}
+
+#[test]
+fn readme_quick_start_programs() -> Result<(), std::io::Error> {
+    // Given the quick start programs, when each runs, then it prints the block that follows it.
+    let blocks = readme_blocks();
+    let mut programs = Vec::new();
+    let mut expected = Vec::new();
+    for (at, block) in blocks.iter().enumerate() {
+        if block.lang == "rust" && !block.indented && block.body.contains("fn main") {
+            let next = blocks.get(at + 1);
+            assert!(next.is_some_and(|b| b.lang == "text"), "no output block after program {at}");
+            programs.push((format!("quick{at}"), block.body.clone()));
+            expected.push(next.map(|b| b.body.trim().to_string()).unwrap_or_default());
+        }
+    }
+    assert_eq!(programs.len(), 2, "expected two quick start programs");
+    for (output, want) in run_programs("quick", &programs)?.iter().zip(&expected) {
+        assert_eq!(output.trim(), want);
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_function_examples_print_the_documented_results() -> Result<(), std::io::Error> {
+    // Given the setup block and each function example, when they run, then each prints its documented result.
+    let blocks = readme_blocks();
+    let setup = blocks
+        .iter()
+        .find(|b| b.lang == "rust" && !b.indented && !b.body.contains("fn main") && b.body.contains("let fluid"))
+        .map(|b| b.body.clone())
+        .unwrap_or_default();
+    assert!(!setup.is_empty(), "no setup block");
+    let mut source = String::from("#![allow(unused)]\nfn main() {\n");
+    source.push_str(&setup);
+    let mut expected = Vec::new();
+    for (at, block) in blocks.iter().enumerate() {
+        if block.lang == "rust" && block.indented {
+            let next = blocks.get(at + 1);
+            assert!(next.is_some_and(|b| b.lang == "text"), "no output block after example {at}");
+            source.push_str(&format!("println!(\"@@\");\n{{\n{}}}\n", block.body));
+            expected.push(next.map(|b| b.body.trim().to_string()).unwrap_or_default());
+        }
+    }
+    source.push_str("}\n");
+    assert!(expected.len() >= 40, "too few examples: {}", expected.len());
+    let outputs = run_programs("functions", &[("examples".to_string(), source)])?;
+    let output = outputs.first().cloned().unwrap_or_default();
+    let parts: Vec<&str> = output.split("@@\n").skip(1).collect();
+    assert_eq!(parts.len(), expected.len());
+    for (at, (part, want)) in parts.iter().zip(&expected).enumerate() {
+        assert_eq!(part.trim(), want, "example {at}");
+    }
+    Ok(())
 }
 
 #[test]
