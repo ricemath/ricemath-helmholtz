@@ -3,7 +3,6 @@ package helmholtz
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
