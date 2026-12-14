@@ -524,3 +524,14 @@ check_fn_docs: 45 public functions, all sections present
     Checking ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work)
     Checking ricemath-helmholtz-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work/capi)
     Checking ricemath-helmholtz-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.01s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: ok, 2 baseline exceptions
+
+== C lint v1
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work)
+   Compiling ricemath-helmholtz-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work/capi)
