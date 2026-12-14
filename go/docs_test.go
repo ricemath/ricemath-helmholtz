@@ -12,8 +12,8 @@ import (
 
 // Given the document, when compared with marked examples, then code and output agree.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
-	source := string(must(os.ReadFile("example_test.go")))
+	doc := string(repoFile(t, "docs/go.md"))
+	source :=string(must(os.ReadFile("example_test.go")))
 	if err := docsExampleMismatch(doc, source); err != nil {
 		t.Fatal(err)
 	}
@@ -91,8 +91,8 @@ func docsExampleMismatch(doc, source string) error {
 
 // Given the existing port map, when reading the API table, then all 37 functions are named.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
-	file := must(parser.ParseFile(token.NewFileSet(), "virial_test.go", nil, 0))
+	doc := string(repoFile(t, "docs/go.md"))
+	file :=must(parser.ParseFile(token.NewFileSet(), "virial_test.go", nil, 0))
 	count := 0
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
