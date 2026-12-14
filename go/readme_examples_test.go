@@ -332,7 +332,7 @@ func ExampleFlashPh_page() {
 	if err != nil {
 		panic(err)
 	}
-	v, err := helmholtz.FlashPh(&fluid, s.P, s.H, 250.0, 320.0)
+	v, err := helmholtz.FlashPh(&fluid, s.P, s.H, 150.0, 500.0)
 	if err != nil {
 		panic(err)
 	}
@@ -350,7 +350,7 @@ func ExampleFlashPs_page() {
 	if err != nil {
 		panic(err)
 	}
-	v, err := helmholtz.FlashPs(&fluid, st.P, st.S, 250.0, 320.0)
+	v, err := helmholtz.FlashPs(&fluid, st.P, st.S, 150.0, 500.0)
 	if err != nil {
 		panic(err)
 	}
@@ -533,7 +533,9 @@ func ExampleSaturationPFromAncillary_page() {
 	// docs:start
 	fluid := exampleFluid()
 	terms := []helmholtz.AncillaryTerm[float64]{{N: -6.0, T: 1.0}, {N: 1.5, T: 1.5}, {N: -1.2, T: 2.5}, {N: -3.0, T: 5.0}}
-	v, err := helmholtz.SaturationPFromAncillary(&fluid, terms, terms, terms, 100.0, 1000000.0)
+	liquid := []helmholtz.AncillaryTerm[float64]{{N: 1.0, T: 0.35}}
+	vapor := []helmholtz.AncillaryTerm[float64]{{N: -3.0, T: 0.5}}
+	v, err := helmholtz.SaturationPFromAncillary(&fluid, terms, liquid, vapor, 100.0, 1000000.0)
 	if err != nil {
 		panic(err)
 	}
