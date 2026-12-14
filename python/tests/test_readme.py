@@ -1,11 +1,12 @@
 """The PyPI readme runs as written and holds no repository-work text."""
 
-import contextlib
-import io
+import doctest
 import re
 import textwrap
 import tomllib
 from pathlib import Path
+
+import pyrmathhelmholtz as helm
 
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "python" / "README.md"
@@ -31,20 +32,20 @@ def blocks() -> list[tuple[str, str]]:
 
 
 def test_readme_examples_print_documented_output() -> None:
-    """Given the readme, when its python blocks run in order, then each prints the text block after it."""
-    namespace: dict[str, object] = {}
+    """Given Python blocks run in order, then each prints its documented output."""
     items = blocks()
+    examples = []
     checked = 0
     for position, (language, code) in enumerate(items):
         if language != "python":
             continue
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            exec(compile(code, f"readme-block-{position}", "exec"), namespace)
         following = items[position + 1] if position + 1 < len(items) else ("", "")
+        expected = following[1] if following[0] == "text" else ""
+        examples.append(doctest.Example(code, expected))
         if following[0] == "text":
-            assert buffer.getvalue() == following[1], code
             checked += 1
+    session = doctest.DocTest(examples, {}, "README", str(README), 0, None)
+    assert doctest.DocTestRunner().run(session).failed == 0
     assert checked >= 40
 
 
@@ -77,8 +78,6 @@ def test_readme_sections_and_links() -> None:
 
 def test_every_function_has_a_complete_section() -> None:
     """Given the package, then each public function has its own section with all labels."""
-    import pyrmathhelmholtz as helm
-
     text = README.read_text()
     for name in (n for n in helm.__all__ if not n.endswith("_f32")):
         section = text.split(f"\n### `{name}`\n", 1)[1].split("\n### ", 1)[0]
