@@ -181,8 +181,7 @@ Math::RiceMath::Helmholtz::FFI - Internal ABI records and loader
 
 =head1 DESCRIPTION
 
-Loads lazily from C<RICEMATH_HELMHOLTZ_LIB>, otherwise from the repository's
-C<target/release/> shared library. Records follow the C header in native layout.
+Loads lazily through the main module's native library search. Records follow the C header in native layout.
 Input storage and error details belong to each invocation.
 
 =cut

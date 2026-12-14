@@ -3,16 +3,17 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Config       qw(%Config);
-use Cwd          qw(getcwd);
-use File::Copy   qw(copy);
-use File::Find   ();
-use File::Path   qw(make_path);
-use File::Spec   ();
-use File::Temp   qw(tempdir);
-use FindBin      ();
-use Archive::Tar ();
-use CPAN::Meta   ();
+use Config                qw(%Config);
+use Cwd                   qw(getcwd);
+use File::Copy            qw(copy);
+use File::Find            ();
+use File::Path            qw(make_path);
+use File::Spec            ();
+use File::Temp            qw(tempdir);
+use FindBin               ();
+use Archive::Tar          ();
+use CPAN::Meta            ();
+use CPAN::Meta::Validator ();
 
 my $checkout = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
 plan skip_all => 'repository checkout required'
@@ -58,6 +59,7 @@ sub run_in_temp {
 run_in_temp( $^X, 'Makefile.PL' );
 my $checked = run_in_temp( $make_path, 'distcheck' );
 unlike( $checked, qr/(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)/ixms, 'distcheck is clean' );
+run_in_temp( $make_path, 'distmeta' );
 run_in_temp( $make_path, 'dist' );
 ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ),
     'dist tarball exists' );
@@ -65,8 +67,10 @@ ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ),
 # Given the archive metadata, when loaded, then meta-spec 2 and release resources validate.
 my $archive
     = Archive::Tar->new( File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ) );
-my $json = $archive->get_content('Math-RiceMath-Helmholtz-v0.1.1/META.json');
-my $meta = CPAN::Meta->load_json_string($json)->as_struct;
+my $json      = $archive->get_content('Math-RiceMath-Helmholtz-v0.1.1/META.json');
+my $meta      = CPAN::Meta->load_json_string($json)->as_struct;
+my $validator = CPAN::Meta::Validator->new($meta);
+ok( $validator->is_valid, 'metadata validates' ) or diag join q{; }, $validator->errors;
 is( $meta->{'meta-spec'}{version}, 2,                                         'meta-spec 2' );
 is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'],     'author' );
 is( { map { $_ => 1 } @{ $meta->{license} } }, { mit => 1, apache_2_0 => 1 }, 'dual license' );

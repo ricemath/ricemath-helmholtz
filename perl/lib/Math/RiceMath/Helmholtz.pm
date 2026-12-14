@@ -149,6 +149,15 @@ array lengths, which are calculated. Results are scalars or hashrefs with C
 result field names. Each function also has a C<_f32> twin with the same arguments.
 Only requested names are exported. The C library is loaded on the first call.
 
+=head1 NATIVE LIBRARY
+
+Set C<RICEMATH_HELMHOLTZ_LIB> to a shared library file to select it explicitly.
+A missing explicit file raises C<LibraryNotFound>. Without an override, the loader
+checks optional C<Alien::RiceMath>, installed share directories, optional
+C<FFI::CheckLib>, system library paths, and the checkout's C<target/release/>.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Get native archives from L<https://github.com/ricemath/ricemath-helmholtz/releases>.
+
 =head1 FUNCTIONS
 
 Arguments follow the function table order: terms first, then scalar Rust arguments.

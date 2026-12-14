@@ -64,8 +64,8 @@ close $fh or croak $!;
         print {$provider_fh} $providers{$provider} or croak $!;
         close $provider_fh                         or croak $!;
     }
-    local $INC{'Alien/RiceMath.pm'};
-    local $INC{'FFI/CheckLib.pm'};
+    local $INC{'Alien/RiceMath.pm'} = undef;
+    local $INC{'FFI/CheckLib.pm'}   = undef;
     delete $INC{'Alien/RiceMath.pm'};
     delete $INC{'FFI/CheckLib.pm'};
     local @INC                         = ( $temp, @INC );
@@ -79,6 +79,7 @@ close $fh or croak $!;
     my $shared = File::Spec->catfile( $share, $names[0] );
     open my $share_fh, '>', $shared or croak $!;
     close $share_fh or croak $!;
+    require FFI::CheckLib;
     local @INC = ($temp);
     local $ENV{HELMHOLTZ_TEST_ALIEN} = '/nonexistent/alien';
     is( Math::RiceMath::Helmholtz::library_path(), $shared, 'share precedes CheckLib' );
