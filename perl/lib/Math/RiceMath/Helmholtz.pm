@@ -9,14 +9,14 @@ our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
 
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_helmholtz_capi.dll libricemath_helmholtz_capi.dll) if $os eq 'MSWin32';
     return ('libricemath_helmholtz_capi.dylib')                           if $os eq 'darwin';
     return ('libricemath_helmholtz_capi.so');
 }
 
-sub _first_library {
+sub first_library {
     my ( $names, @dirs ) = @_;
     for my $dir (@dirs) {
         next if !defined $dir || !length $dir;
@@ -28,12 +28,12 @@ sub _first_library {
     return;
 }
 
-sub _alien_library {
+sub alien_library {
     my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs; };
     return ( grep { defined $_ && -f $_ } @paths )[0];
 }
 
-sub _checked_library {
+sub checked_library {
     my $path = eval {
         require FFI::CheckLib;
         FFI::CheckLib::find_lib( lib => 'ricemath_helmholtz_capi' );
@@ -42,28 +42,28 @@ sub _checked_library {
     return;
 }
 
-sub _library_path {
+sub library_path {
     my $override = $ENV{RICEMATH_HELMHOLTZ_LIB};
     return $override if defined $override && length $override && -f $override;
-    my @names = _library_names($^O);
+    my @names = library_names($^O);
     my $root  = $module_dir;
     $root = dirname($root) for 1 .. 4;
     my $fallback = File::Spec->catdir( $root, 'target', 'release' );
     if ( !defined $override || !length $override ) {
-        my $path = _alien_library();
+        my $path = alien_library();
         return $path if defined $path;
-        $path = _first_library( \@names,
+        $path = first_library( \@names,
             map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Helmholtz' ) }
             grep { !ref $_ } @INC );
         return $path if defined $path;
-        $path = _checked_library();
+        $path = checked_library();
         return $path if defined $path;
         my $variable
             = $^O eq 'MSWin32' ? 'PATH'
             : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
             :                    'LD_LIBRARY_PATH';
         my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
-        $path = _first_library( \@names, split( $separator, $ENV{$variable} // q{} ),
+        $path = first_library( \@names, split( $separator, $ENV{$variable} // q{} ),
             '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib', $fallback );
         return $path if defined $path;
     }

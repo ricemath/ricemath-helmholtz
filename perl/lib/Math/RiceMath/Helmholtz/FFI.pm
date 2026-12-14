@@ -50,7 +50,7 @@ sub layout {
 sub init {
     return if $ffi;
     require Math::RiceMath::Helmholtz;
-    my $path = Math::RiceMath::Helmholtz::_library_path();
+    my $path = Math::RiceMath::Helmholtz::library_path();
     require FFI::Platypus;
     require FFI::Platypus::Record;
     require FFI::Platypus::Buffer;
