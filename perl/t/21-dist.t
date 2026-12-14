@@ -3,14 +3,16 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Config     qw(%Config);
-use Cwd        qw(getcwd);
-use File::Copy qw(copy);
-use File::Find ();
-use File::Path qw(make_path);
-use File::Spec ();
-use File::Temp qw(tempdir);
-use FindBin    ();
+use Config       qw(%Config);
+use Cwd          qw(getcwd);
+use File::Copy   qw(copy);
+use File::Find   ();
+use File::Path   qw(make_path);
+use File::Spec   ();
+use File::Temp   qw(tempdir);
+use FindBin      ();
+use Archive::Tar ();
+use CPAN::Meta   ();
 
 my $checkout = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
 plan skip_all => 'repository checkout required'
@@ -59,5 +61,26 @@ unlike( $checked, qr/(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)/ixms, 'dist
 run_in_temp( $make_path, 'dist' );
 ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ),
     'dist tarball exists' );
+
+# Given the archive metadata, when loaded, then meta-spec 2 and release resources validate.
+my $archive
+    = Archive::Tar->new( File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ) );
+my $json = $archive->get_content('Math-RiceMath-Helmholtz-v0.1.1/META.json');
+my $meta = CPAN::Meta->load_json_string($json)->as_struct;
+is( $meta->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $meta->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $meta->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-helmholtz.git',
+            web  => 'https://github.com/ricemath/ricemath-helmholtz',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-helmholtz/issues' },
+    },
+    'release resources'
+);
+is( $meta->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI requirement' );
 done_testing;
 1;

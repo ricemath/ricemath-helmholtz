@@ -3,8 +3,8 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::RiceMath::Helmholtz::FFI ();
-use File::Basename qw(dirname);
-use File::Spec ();
+use File::Basename                 qw(dirname);
+use File::Spec                     ();
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
@@ -12,7 +12,7 @@ my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
 sub _library_names {
     my ($os) = @_;
     return qw(ricemath_helmholtz_capi.dll libricemath_helmholtz_capi.dll) if $os eq 'MSWin32';
-    return ('libricemath_helmholtz_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_helmholtz_capi.dylib')                           if $os eq 'darwin';
     return ('libricemath_helmholtz_capi.so');
 }
 
@@ -46,7 +46,7 @@ sub _library_path {
     my $override = $ENV{RICEMATH_HELMHOLTZ_LIB};
     return $override if defined $override && length $override && -f $override;
     my @names = _library_names($^O);
-    my $root = $module_dir;
+    my $root  = $module_dir;
     $root = dirname($root) for 1 .. 4;
     my $fallback = File::Spec->catdir( $root, 'target', 'release' );
     if ( !defined $override || !length $override ) {
@@ -58,17 +58,20 @@ sub _library_path {
         return $path if defined $path;
         $path = _checked_library();
         return $path if defined $path;
-        my $variable = $^O eq 'MSWin32' ? 'PATH'
-            : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+        my $variable
+            = $^O eq 'MSWin32' ? 'PATH'
+            : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+            :                    'LD_LIBRARY_PATH';
         my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
-        $path = _first_library( \@names,
-            split( $separator, $ENV{$variable} // q{} ),
+        $path = _first_library( \@names, split( $separator, $ENV{$variable} // q{} ),
             '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib', $fallback );
         return $path if defined $path;
     }
     Math::RiceMath::Helmholtz::Error::LibraryNotFound->throw(
-        message => 'C library missing: RICEMATH_HELMHOLTZ_LIB='
-            . ( $override // '(unset)' ) . '; expected=' . join( q{,}, @names )
+              message => 'C library missing: RICEMATH_HELMHOLTZ_LIB='
+            . ( $override // '(unset)' )
+            . '; expected='
+            . join( q{,}, @names )
             . "; fallback=$fallback; get a C archive from "
             . 'https://github.com/ricemath/ricemath-helmholtz/releases' );
 }

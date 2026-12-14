@@ -510,6 +510,38 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - "$PWD" <<'PY_PERL_DIST'
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+root = Path(sys.argv[1])
+suffix = ".dylib" if sys.platform == "darwin" else ".so"
+library = root / "target" / "release" / f"libricemath_helmholtz_capi{suffix}"
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_HELMHOLTZ_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="helmholtz-cpan-") as folder:
+    source = Path(folder) / "source"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True, timeout=60)
+    unpacked = Path(folder) / "unpacked"
+    unpacked.mkdir()
+    archive = source / "Math-RiceMath-Helmholtz-v0.1.1.tar.gz"
+    with tarfile.open(archive) as tar:
+        tar.extractall(unpacked, filter="data")
+    dist = unpacked / "Math-RiceMath-Helmholtz-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=dist, env=env, check=True, timeout=60)
+print("Perl standalone tarball: PASS")
+PY_PERL_DIST
+
 step "MATLAB: generated files match the C header"
 matlab_start=$SECONDS
 python3 -I tools/matlab/gen_mex.py --check

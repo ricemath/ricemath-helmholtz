@@ -4,7 +4,7 @@ use warnings;
 use Carp                             qw(croak);
 use Math::RiceMath::Helmholtz::Error ();
 my ( $ffi, %classes, %functions );
-my %layouts    = (
+my %layouts = (
     ancillary   => 'n t',
     planck      => 'v theta',
     ideal_power => 'n t',
@@ -56,6 +56,7 @@ sub init {
     require FFI::Platypus::Buffer;
     my $loader = FFI::Platypus->new( api => 2 );
     $loader->lib($path);
+
     for my $precision (qw(double float)) {
         for my $kind ( sort keys %layouts ) {
             my $class = __PACKAGE__ . q{::} . $kind . q{_} . $precision;

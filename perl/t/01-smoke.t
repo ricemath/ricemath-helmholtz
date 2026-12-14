@@ -3,9 +3,10 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use version ();
-use File::Spec ();
-use File::Temp qw(tempdir);
+use version                   ();
+use File::Spec                ();
+use File::Path                qw(make_path);
+use File::Temp                qw(tempdir);
 use Math::RiceMath::Helmholtz ();
 
 # Given a release version, when checked, then CPAN strict version rules hold.
@@ -14,11 +15,17 @@ is( $Math::RiceMath::Helmholtz::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then native suffixes are used.
 is( [ Math::RiceMath::Helmholtz::_library_names('MSWin32') ],
-    [qw(ricemath_helmholtz_capi.dll libricemath_helmholtz_capi.dll)], 'Windows names' );
+    [qw(ricemath_helmholtz_capi.dll libricemath_helmholtz_capi.dll)],
+    'Windows names'
+);
 is( [ Math::RiceMath::Helmholtz::_library_names('darwin') ],
-    ['libricemath_helmholtz_capi.dylib'], 'macOS name' );
+    ['libricemath_helmholtz_capi.dylib'],
+    'macOS name'
+);
 is( [ Math::RiceMath::Helmholtz::_library_names('linux') ],
-    ['libricemath_helmholtz_capi.so'], 'Linux name' );
+    ['libricemath_helmholtz_capi.so'],
+    'Linux name'
+);
 
 # Given an explicit missing file, when resolved, then no fallback hides the mistake.
 {
@@ -26,8 +33,11 @@ is( [ Math::RiceMath::Helmholtz::_library_names('linux') ],
     my $error = dies { Math::RiceMath::Helmholtz::_library_path(); };
     isa_ok( $error, ['Math::RiceMath::Helmholtz::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_HELMHOLTZ_LIB/xms, 'override named' );
-    like( "$error", qr{https://github.com/ricemath/ricemath-helmholtz/releases}xms,
-        'archive location named' );
+    like(
+        "$error",
+        qr{https://github.com/ricemath/ricemath-helmholtz/releases}xms,
+        'archive location named'
+    );
 }
 my $temp = tempdir( TMPDIR => 1, CLEANUP => 1 );
 my $file = File::Spec->catfile( $temp, 'native-library' );
@@ -36,6 +46,48 @@ close $fh or croak $!;
 {
     local $ENV{RICEMATH_HELMHOLTZ_LIB} = $file;
     is( Math::RiceMath::Helmholtz::_library_path(), $file, 'explicit existing file wins' );
+}
+
+# Given optional providers and several files, when searched, then precedence is stable.
+{
+
+    package Alien::RiceMath;
+    our @libraries;
+    sub dynamic_libs { return @libraries; }
+}
+{
+
+    package FFI::CheckLib;
+    our $library;
+    sub find_lib { return $library; }
+}
+{
+    local $INC{'Alien/RiceMath.pm'}    = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}      = __FILE__;
+    local @Alien::RiceMath::libraries  = ($file);
+    local $FFI::CheckLib::library      = $file;
+    local $ENV{RICEMATH_HELMHOLTZ_LIB} = q{};
+    is( Math::RiceMath::Helmholtz::_library_path(), $file, 'Alien precedes share and system' );
+    my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Helmholtz' );
+    make_path($share);
+    my @names  = Math::RiceMath::Helmholtz::_library_names($^O);
+    my $shared = File::Spec->catfile( $share, $names[0] );
+    open my $share_fh, '>', $shared or croak $!;
+    close $share_fh or croak $!;
+    local @INC                        = ($temp);
+    local @Alien::RiceMath::libraries = ('/nonexistent/alien');
+    is( Math::RiceMath::Helmholtz::_library_path(), $shared, 'share precedes CheckLib' );
+    local @INC = ();
+    is( Math::RiceMath::Helmholtz::_library_path(), $file, 'CheckLib supplies existing file' );
+    local $FFI::CheckLib::library = '/nonexistent/checklib';
+    local $ENV{LD_LIBRARY_PATH}   = $share;
+    local $ENV{DYLD_LIBRARY_PATH} = $share;
+    local $ENV{PATH}              = $share;
+    is( Math::RiceMath::Helmholtz::_library_path(), $shared, 'core environment scan' );
+    is( Math::RiceMath::Helmholtz::_first_library( \@names, '/nonexistent', $share ),
+        $shared, 'directory scan skips missing candidates' );
+    is( Math::RiceMath::Helmholtz::_first_library( \@names, q{}, '/nonexistent' ),
+        undef, 'missing candidates return no value' );
 }
 
 # Given a native installation, when called, then three public functions work.
