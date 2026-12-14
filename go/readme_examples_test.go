@@ -534,9 +534,9 @@ func ExampleSaturationPFromAncillary_page() {
 	// docs:start
 	fluid := exampleFluid()
 	terms := []helmholtz.AncillaryTerm[float64]{{N: -6.0, T: 1.0}, {N: 1.5, T: 1.5}, {N: -1.2, T: 2.5}, {N: -3.0, T: 5.0}}
-	liquid := []helmholtz.AncillaryTerm[float64]{{N: 1.0, T: 0.35}}
-	vapor := []helmholtz.AncillaryTerm[float64]{{N: -3.0, T: 0.5}}
-	v, err := helmholtz.SaturationPFromAncillary(&fluid, terms, liquid, vapor, 100.0, 1000000.0)
+	liquid := []helmholtz.AncillaryTerm[float64]{{N: 1.0, T: 0.35}, {N: 0.44, T: 0.8}, {N: -0.17, T: 2.0}}
+	vapor := []helmholtz.AncillaryTerm[float64]{{N: -2.5, T: 0.38}, {N: -6.0, T: 1.2}, {N: -15.0, T: 3.0}}
+	v, err := helmholtz.SaturationPFromAncillary(&fluid, terms, liquid, vapor, 121.33599090576172, 22852.16720677706)
 	if err != nil {
 		panic(err)
 	}
@@ -544,7 +544,7 @@ func ExampleSaturationPFromAncillary_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// t = 202.2266541 K
 }
 
 func ExampleVirialB_page() {
