@@ -16,7 +16,7 @@ is
    --  A text with a fixed capacity, so that no allocation is needed.
    type Text is record
       Length : Text_Length := 0;
-      Data   : String (1 .. Max_Text) := (others => ' ');
+      Data   : String (1 .. Max_Text) := [others => ' '];
    end record;
 
    function Make (S : String) return Text

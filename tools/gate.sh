@@ -428,6 +428,49 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+ada_before=$(git status --porcelain --untracked-files=all -- ada)
+
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1 && command -v gcc >/dev/null 2>&1 && gcc -print-prog-name=gnat1 | grep -q /; then
+  gprbuild -q -p -P ada/ricemath_helmholtz.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_helmholtz.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_helmholtz.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2, silver (SPARK units)"
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_helmholtz.gpr --level=2 --mode=silver --warnings=error -j0
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+ada_prefix=$(dirname "$(command -v gprbuild 2>/dev/null || echo /nonexistent/bin/x)")/..
+if command -v gprbuild >/dev/null 2>&1 && gcc -print-prog-name=gnat1 | grep -q / \
+  && { [ -f "$ada_prefix/share/gpr/aunit.gpr" ] || [ -n "$(GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}" find ${GPR_PROJECT_PATH//:/ } -maxdepth 1 -name aunit.gpr 2>/dev/null)" ]; }; then
+  gprbuild -q -p -P ada/tests/ricemath_helmholtz_tests.gpr
+  "$RICEMATH_ADA_OBJ/tests/test_runner"
+else
+  echo "SKIPPED: aunit"
+fi
+[ "$ada_before" = "$(git status --porcelain --untracked-files=all -- ada)" ] \
+  || fail "the Ada steps left a change under ada/"
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 

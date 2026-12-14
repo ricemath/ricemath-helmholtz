@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Helmholtz;
 with Ricemath_Helmholtz.Float_Results;
 
@@ -13,6 +12,11 @@ package body Error_Tests is
    --  The gate runs the tests from the repository root.
    Cargo_Toml : constant String := "Cargo.toml";
    Error_Rs   : constant String := "src/error.rs";
+
+   function File_Has (Path, Needle : String) return Boolean;
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Results (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function File_Has (Path, Needle : String) return Boolean is
       F     : Ada.Text_IO.File_Type;
