@@ -47,6 +47,20 @@ impl fmt::Display for BatchError {
 }
 
 /// The name of the kernel in use. It is `"scalar"`.
+///
+/// # Usage
+///
+/// Log it with a benchmark result to know which kernel ran.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_helmholtz::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`ancillary_liquid_density_batch`] and [`surface_tension_batch`] use this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
@@ -65,6 +79,11 @@ fn check_len(expected: usize, got: usize) -> Result<(), BatchError> {
 /// `out[i]` is the result of the scalar function for `t[i]`, with the same bits or the same
 /// error.
 ///
+/// # Usage
+///
+/// Pass one fitted set and a slice of temperatures in K. `out` must have the length of `t`.
+/// Do not use it for one temperature: call the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `out.len() != t.len()`; `out` is not changed.
@@ -81,6 +100,10 @@ fn check_len(expected: usize, got: usize) -> Result<(), BatchError> {
 /// let one = ancillary_liquid_density(&terms, 250.0, 800.0, 125.0);
 /// assert_eq!(out[0].unwrap().to_bits(), one.unwrap().to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::ancillary_liquid_density`] is the scalar function.
 pub fn ancillary_liquid_density_batch<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -100,6 +123,11 @@ pub fn ancillary_liquid_density_batch<T: Float>(
 /// `out[i]` is the result of the scalar function for `t[i]`, with the same bits or the same
 /// error.
 ///
+/// # Usage
+///
+/// Pass one fitted set and a slice of temperatures in K. `out` must have the length of `t`.
+/// Do not use it for one temperature: call the scalar function.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `out.len() != t.len()`; `out` is not changed.
@@ -114,6 +142,10 @@ pub fn ancillary_liquid_density_batch<T: Float>(
 /// surface_tension_batch(&terms, 400.0, &[400.0], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::ancillary::surface_tension`] is the scalar function.
 pub fn surface_tension_batch<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
