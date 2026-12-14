@@ -316,7 +316,7 @@ fmt.Println(a.Plus(b).ToArray())
 
 **Inputs:** none.
 
-**Result:** Six numbers in `A, AD, AT, ADd, ADt, ATt` order, without units.
+**Result:** Six numbers in `A, AD, AT, Add, ADt, ATt` order, without units.
 
 **Errors:** Never; values are copied without checks. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
@@ -327,7 +327,7 @@ None. Only the receiver (the value you call it on) is used.
 **Example:**
 
 ```go
-d := helmholtz.Derivs[float64]{A: 1, AD: 2, AT: 3, ADd: 4, ADt: 5, ATt: 6}
+d := helmholtz.Derivs[float64]{A: 1, AD: 2, AT: 3, Add: 4, ADt: 5, ATt: 6}
 fmt.Println(d.ToArray())
 ```
 
@@ -603,7 +603,7 @@ sinh/cosh sum = -1.013539756
 
 **Inputs:** see the table below.
 
-**Result:** A `STate`: `P` in Pa; `Z` without units; `U, H, A, G` in J/mol; `S, Cv, Cp` in J/(mol K); `W` in m/s; `DpDrho` in Pa m³/mol; `DpDt` in Pa/K; `LnPhi` without units.
+**Result:** A `State`: `P` in Pa; `Z` without units; `U, H, A, G` in J/mol; `S, Cv, Cp` in J/(mol K); `W` in m/s; `DpDrho` in Pa m³/mol; `DpDt` in Pa/K; `LnPhi` without units.
 
 **Errors:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
@@ -642,7 +642,7 @@ enthalpy = 8405.151725 J/mol
 
 **Inputs:** see the table below.
 
-**Result:** A `STateDErived`: `KappaT, KappaS` in 1/Pa; `AlphaP` in 1/K; `MuJt` in K/Pa; `Gamma, KappaIsentropic` without units.
+**Result:** A `StateDerived`: `KappaT, KappaS` in 1/Pa; `AlphaP` in 1/K; `MuJt` in K/Pa; `Gamma, KappaIsentropic` without units.
 
 **Errors:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
@@ -783,7 +783,7 @@ density = 9075.341587 mol/m^3
 
 **Result:** Two densities in mol/m³, least then greatest; searches from `RhoMax` times 2 to the power -40 up to `RhoMax`.
 
-**Errors:** A fluid field or temperature is invalid (`InvalidInput`), no pressure-slope root is bracketed (`NoValue`), or the search does not converge (`NOCOnvergence`); energy errors pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A fluid field or temperature is invalid (`InvalidInput`), no pressure-slope root is bracketed (`NoValue`), or the search does not converge (`NoConvergence`); energy errors pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
 
@@ -817,7 +817,7 @@ spinodal densities = [1189.143409 7323.705223] mol/m^3
 
 **Inputs:** see the table below.
 
-**Result:** A `PTFLash` with density in mol/m³, a phase label and a `STate` with the units above; on the saturation line it selects vapor.
+**Result:** A `FlashPt` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
 
 **Errors:** The input, density search or state calculation fails; passes on their `InvalidInput` and `NoValue` errors. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
@@ -854,9 +854,9 @@ phase = Vapor; density = 68.78966838 mol/m^3
 
 **Inputs:** see the table below.
 
-**Result:** A `SAturation` with `P` in Pa, `RhoL, RhoV` in mol/m³, and an iteration count from 1 to 100.
+**Result:** A `Saturation` with `P` in Pa, `RhoL, RhoV` in mol/m³, and an iteration count from 1 to 100.
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
 
@@ -892,9 +892,9 @@ p = 521084.5735 Pa; rho_l = 9098.425765; rho_v = 252.9958163 mol/m^3
 
 **Inputs:** see the table below.
 
-**Result:** A `SAturationP` with `T` in K, `RhoL, RhoV` in mol/m³, and an iteration count from 1 to 100.
+**Result:** A `SaturationP` with `T` in K, `RhoL, RhoV` in mol/m³, and an iteration count from 1 to 100.
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
 
@@ -931,9 +931,9 @@ t = 283.1173096 K; rho_l = 9098.425765; rho_v = 252.9958163 mol/m^3
 
 **Inputs:** see the table below.
 
-**Result:** A `VAporization` with saturation values, `Dh` in J/mol, `Ds` in J/(mol K), and `DpDt` in Pa/K.
+**Result:** A `Vaporization` with saturation values, `Dh` in J/mol, `Ds` in J/(mol K), and `DpDt` in Pa/K.
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). Errors from either endpoint state also pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Errors from either endpoint state also pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
 
@@ -969,9 +969,9 @@ dh = 14602.60774 J/mol; dp/dt = 13422.22902 Pa/K
 
 **Inputs:** see the table below.
 
-**Result:** A `SAturationSLopes` with vaporization values, `DrhoLDt, DrhoVDt` in mol/(m³ K), `DhLDt, DhVDt, CSatL, CSatV` in J/(mol K).
+**Result:** A `SaturationSlopes` with vaporization values, `DrhoLDt, DrhoVDt` in mol/(m³ K), `DhLDt, DhVDt, CSatL, CSatV` in J/(mol K).
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). Endpoint state failures and non-finite slopes give `NoValue`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
 
@@ -1007,9 +1007,9 @@ liquid density slope = -15.26444005 mol/(m^3 K)
 
 **Inputs:** see the table below.
 
-**Result:** A `PXFLash` with `T` in K, `Rho` in mol/m³ and optional molar vapor `Quality` without units; `NOne` means a single phase.
+**Result:** A `PXFLash` with `T` in K, `Rho` in mol/m³ and optional molar vapor `Quality` without units; `None` means a single phase.
 
-**Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NOCOnvergence`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
@@ -1050,9 +1050,9 @@ t = 243.7522595 K; density = 419.9926531 mol/m^3; two phase = true
 
 **Inputs:** see the table below.
 
-**Result:** A `PXFLash` with `T` in K, `Rho` in mol/m³ and optional molar vapor `Quality` without units; `NOne` means a single phase.
+**Result:** A `PXFLash` with `T` in K, `Rho` in mol/m³ and optional molar vapor `Quality` without units; `None` means a single phase.
 
-**Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NOCOnvergence`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
@@ -1093,9 +1093,9 @@ t = 243.7522595 K; density = 450.8046298 mol/m^3; two phase = true
 
 **Inputs:** see the table below.
 
-**Result:** A `QUalityFLash`: `T` in K; `P` in Pa; `RhoL, RhoV, Rho` in mol/m³; `U, H` in J/mol; `S` in J/(mol K).
+**Result:** A `QualityFlash`: `T` in K; `P` in Pa; `RhoL, RhoV, Rho` in mol/m³; `U, H` in J/mol; `S` in J/(mol K).
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). Endpoint state errors also pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
 
@@ -1132,9 +1132,9 @@ p = 521084.5735 Pa; bulk density = 492.302402 mol/m^3
 
 **Inputs:** see the table below.
 
-**Result:** A `QUalityFLash`: `T` in K; `P` in Pa; `RhoL, RhoV, Rho` in mol/m³; `U, H` in J/mol; `S` in J/(mol K).
+**Result:** A `QualityFlash`: `T` in K; `P` in Pa; `RhoL, RhoV, Rho` in mol/m³; `U, H` in J/mol; `S` in J/(mol K).
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). Endpoint state errors also pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
 
@@ -1172,9 +1172,9 @@ t = 283.1173096 K; bulk density = 492.302402 mol/m^3
 
 **Inputs:** see the table below.
 
-**Result:** A `DEnsityFLash::SIngle` with a `STate`, or `TWoPHase` with a quality strictly between 0 and 1 and a `QUalityFLash`; units are those of `State` and `FlashTq`.
+**Result:** A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `State` and `FlashTq`.
 
-**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NOCOnvergence`). State and quality calculations can also fail. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
 
@@ -1515,7 +1515,7 @@ surface tension slope = 0.01327148437 N/(m K)
 
 **Result:** Estimated temperature in K within `[TMin, TCrit]`.
 
-**Errors:** An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NOCOnvergence`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NoConvergence`). Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
 
@@ -1552,9 +1552,9 @@ temperature = 318.7546694 K
 
 **Inputs:** see the table below.
 
-**Result:** A `SAturationP` with temperature in K, both densities in mol/m³ and an iteration count.
+**Result:** A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
 
-**Errors:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NOCOnvergence`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
+**Errors:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
 **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
 
