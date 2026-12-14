@@ -1,27 +1,19 @@
-# Changelog
+# Release notes
 
-## Unreleased
+## 0.1.1 — Rust 2026-12-08; Python 2026-12-11; JavaScript 2026-12-12
 
-- Python package `python/ricemath_helmholtz/` (ctypes over the C library, f64 and f32, not published), thread test, and a pytest-checked example in `docs/python.md`.
-- WebAssembly module and private JavaScript wrapper in `wasm/`, f64 and f32, with build instructions and a gate-checked Node example in `docs/wasm.md` (not published).
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_helmholtz.h`, every function in f64 and f32, not published).
+- Rust users can install `ricemath-helmholtz` 0.1.1 from crates.io.
+- Python users can install `pyrmathhelmholtz` 0.1.1 from PyPI. It offers calculations with 32-bit and 64-bit numbers through the C library.
+- JavaScript and TypeScript users can install `@ricemath/helmholtz` 0.1.1 from npm. The WebAssembly module supports Node and web browsers.
+- C users can build static and shared libraries from a checkout. The C API offers both number sizes. See the [C build guide](docs/c-api.md).
 
-## 0.1.0 (not yet published)
+## 0.1.0 — Rust 2026-12-08
 
-- Shared API: sealed `Float` trait (`f32`, `f64`, `libm`), typed `Error`, caller fluid and term types,
-  input checks, `Derivs`, `Phase`, `State`, `Saturation`, `SaturationP`, `PtFlash` and `FlashPhase`.
-- `ideal`: `alpha0`, with stable Planck-Einstein evaluation and first and second derivatives.
-- `residual`: `power_terms`, `gauss_terms`, `nonanalytic_terms`, `alphar`, including delta = 0 limits.
-- `state`: `state`, properties from temperature and molar density.
-- `density`: `density_pt`, vapor, liquid and stable roots from pressure and temperature.
-- `saturation`: `saturation_t`; `saturation_p`: `saturation_p`, with caller start densities.
-- `ancillary`: `ancillary_pressure`, `ancillary_liquid_density`, `ancillary_vapor_density`.
-- `virial`: `virial_b`, `virial_c`, `boyle_temperature`.
-- `flash`: `flash_pt`, stable density, phase label and state from pressure and temperature.
-- Numerical functions and result types re-exported at the crate root.
-- [Validation report](docs/validation-report.json) records route O worst errors and route X row counts
-  for all 16 functions in both precisions; the gate checks its reproducibility. Rust tests replay the
-  generated fixtures and check properties, including in host `no_std` mode.
-- Pure Rust, no allocation, no unsafe code, `no_std` without the default `std` feature; only `libm`.
-- No fluid coefficients: fluids are caller data; the test coefficient sets are made up.
-- Release metadata and [owner checklist](docs/release-checklist-0.1.md); publishing remains disabled.
+- Calculate pressure, energy, entropy, heat capacities and sound speed from temperature and density.
+- Find liquid or vapor density from pressure and temperature. Get the stable state and its phase with `flash_pt`.
+- Find the pressure at which a liquid boils at a given temperature. Find the boiling temperature at a given pressure. Supply starting liquid and vapor densities for these calculations.
+- Estimate boiling pressure and liquid and vapor densities from your own fitted data.
+- Calculate low-density gas corrections and find the Boyle temperature, where the first correction is zero.
+- Evaluate the ideal-gas and residual energy parts and their first and second rates of change. The ideal part describes a gas with no interactions between molecules. The residual part describes the effect of those interactions.
+- Use `f32` or `f64` numbers in Rust. The library uses no memory allocation and can run without the Rust standard library.
+- Supply your own fluid model. The package includes no data for real fluids.
