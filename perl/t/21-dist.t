@@ -39,9 +39,9 @@ File::Find::find(
 );
 
 sub run_in_temp {
-    my (@command) = @_;
+    my ( $directory, @command ) = @_;
     my $original = getcwd();
-    chdir $temp or croak "chdir $temp: $!";
+    chdir $directory or croak "chdir $directory: $!";
     my $pid = open my $pipe, '-|';
     croak "cannot run @command: $!" if !defined $pid;
     if ( !$pid ) {
@@ -56,11 +56,11 @@ sub run_in_temp {
 }
 
 # Given a temporary dist copy, when built, then check and archive succeed outside the tree.
-run_in_temp( $^X, 'Makefile.PL' );
-my $checked = run_in_temp( $make_path, 'distcheck' );
+run_in_temp( $temp, $^X, 'Makefile.PL' );
+my $checked = run_in_temp( $temp, $make_path, 'distcheck' );
 unlike( $checked, qr/(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)/ixms, 'distcheck is clean' );
-run_in_temp( $make_path, 'distmeta' );
-run_in_temp( $make_path, 'dist' );
+run_in_temp( $temp, $make_path, 'distmeta' );
+run_in_temp( $temp, $make_path, 'dist' );
 ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ),
     'dist tarball exists' );
 
@@ -86,5 +86,15 @@ is( $meta->{resources},
     'release resources'
 );
 is( $meta->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI requirement' );
+# Given an unpacked archive outside the checkout, when tested, then it stands alone.
+my $unpacked = tempdir( TMPDIR => 1, CLEANUP => 1 );
+my $original = getcwd();
+chdir $unpacked or croak $!;
+$archive->extract;
+chdir $original or croak $!;
+my $dist = File::Spec->catdir( $unpacked, 'Math-RiceMath-Helmholtz-v0.1.1' );
+local $ENV{RICEMATH_HELMHOLTZ_RESULTS};
+run_in_temp( $dist, $^X, 'Makefile.PL' );
+run_in_temp( $dist, $make_path, 'test' );
 done_testing;
 1;

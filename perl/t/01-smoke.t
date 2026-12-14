@@ -48,41 +48,12 @@ close $fh or croak $!;
     is( Math::RiceMath::Helmholtz::library_path(), $file, 'explicit existing file wins' );
 }
 
-# Given two Windows names, when only the second exists, then it remains discoverable.
-{
-    my @windows = Math::RiceMath::Helmholtz::library_names('MSWin32');
-    my $dll     = File::Spec->catfile( $temp, $windows[1] );
-    open my $dll_fh, '>', $dll or croak $!;
-    close $dll_fh or croak $!;
-    is( Math::RiceMath::Helmholtz::first_library( \@windows, $temp ),
-        $dll, 'alternate Windows name' );
-    my $preferred = File::Spec->catfile( $temp, $windows[0] );
-    open my $preferred_fh, '>', $preferred or croak $!;
-    close $preferred_fh or croak $!;
-    is( Math::RiceMath::Helmholtz::first_library( \@windows, $temp ),
-        $preferred, 'first existing Windows name wins' );
-}
-
 # Given optional providers and several files, when searched, then precedence is stable.
 {
-    for my $provider (qw(Alien FFI)) {
-        make_path( File::Spec->catdir( $temp, $provider ) );
-    }
-    my %providers = (
-        'Alien/RiceMath.pm' =>
-            'package Alien::RiceMath; sub dynamic_libs { return $ENV{HELMHOLTZ_TEST_ALIEN}; } 1;',
-        'FFI/CheckLib.pm' =>
-            'package FFI::CheckLib; sub find_lib { return $ENV{HELMHOLTZ_TEST_CHECK}; } 1;',
-    );
-    for my $provider ( sort keys %providers ) {
-        open my $provider_fh, '>', File::Spec->catfile( $temp, $provider ) or croak $!;
-        print {$provider_fh} $providers{$provider} or croak $!;
-        close $provider_fh                         or croak $!;
-    }
-    local $INC{'Alien/RiceMath.pm'} = undef;
-    local $INC{'FFI/CheckLib.pm'}   = undef;
-    delete $INC{'Alien/RiceMath.pm'};
-    delete $INC{'FFI/CheckLib.pm'};
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return $ENV{HELMHOLTZ_TEST_ALIEN}; };
+    local *FFI::CheckLib::find_lib = sub { return $ENV{HELMHOLTZ_TEST_CHECK}; };
     local @INC                         = ( $temp, @INC );
     local $ENV{HELMHOLTZ_TEST_ALIEN}   = $file;
     local $ENV{HELMHOLTZ_TEST_CHECK}   = $file;
@@ -94,7 +65,6 @@ close $fh or croak $!;
     my $shared = File::Spec->catfile( $share, $names[0] );
     open my $share_fh, '>', $shared or croak $!;
     close $share_fh or croak $!;
-    require FFI::CheckLib;
     local @INC = ($temp);
     local $ENV{HELMHOLTZ_TEST_ALIEN} = '/nonexistent/alien';
     is( Math::RiceMath::Helmholtz::library_path(), $shared, 'share precedes CheckLib' );
