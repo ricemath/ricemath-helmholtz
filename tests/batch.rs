@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{ancillary_set, rows};
+use common::ancillary_set;
 use ricemath_helmholtz::ancillary::{ancillary_liquid_density, surface_tension};
 use ricemath_helmholtz::batch::{
     BatchError, ancillary_liquid_density_batch, batch_kernel, surface_tension_batch,
@@ -38,14 +38,15 @@ fn check<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T]) 
 }
 
 fn fixture_rows<T: Float>() {
-    let mut seen = 0;
-    for r in rows::<T>().iter().filter(|r| r.function == "ancillary_liquid_density") {
-        let terms = ancillary_set::<T>(r.args[0]);
-        let a: Vec<T> = r.args.iter().map(|&v| T::from_f64(v)).collect();
+    // replay checks the batch value against the oracle; check() against the scalar bits.
+    let report = common::replay::<T, _>("ancillary_liquid_density", |a| {
+        let terms = ancillary_set::<T>(a[0].to_f64());
         check(&terms, a[1], a[2], &a[3..4]);
-        seen += 1;
-    }
-    assert!(seen > 0);
+        let mut out = unset::<T>(1);
+        ancillary_liquid_density_batch(&terms, a[1], a[2], &a[3..4], &mut out).unwrap();
+        out[0]
+    });
+    assert!(report.counts().0 > 0);
 }
 
 #[test]
