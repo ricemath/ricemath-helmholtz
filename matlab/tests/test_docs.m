@@ -49,10 +49,10 @@ end
 %! end
 %! assert(caught);
 %!test
-%! % Given the Example section, when its matlab block is read, then it equals example.m.
+%! % Given the Quick start section, when its matlab block is read, then it equals example.m.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! lines = doc_lines(root);
-%! heading = find(strcmp(lines, '## Example'));
+%! heading = find(strcmp(lines, '## Quick start'));
 %! assert(numel(heading), 1);
 %! block = fenced(lines, heading, 'matlab');
 %! script = strsplit(strtrim(fileread(fullfile(root, 'matlab', 'examples', 'example.m'))), ...
@@ -69,3 +69,20 @@ end
 %! for idx = 1:numel(names)
 %!     assert(!isempty(strfind(text, ['`', names{idx}, '`'])), names{idx});
 %! end
+%!test
+%! % Given the function sections, when an Example line shows a result,
+%! % then the Quick start output holds it.
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
+%! lines = doc_lines(root);
+%! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
+%! expected = fenced(lines, marker, 'text');
+%! shown = 0;
+%! for idx = 1:numel(lines)
+%!     pat = '^- \*\*Example:\*\*.* prints `(.*)` \(a test runs it\)\.$';
+%!     hit = regexp(lines{idx}, pat, 'tokens');
+%!     if !isempty(hit)
+%!         shown = shown + 1;
+%!         assert(any(strcmp(expected, hit{1}{1})), hit{1}{1});
+%!     end
+%! end
+%! assert(shown >= 4);
