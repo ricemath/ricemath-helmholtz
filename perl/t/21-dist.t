@@ -67,9 +67,9 @@ my $archive
     = Archive::Tar->new( File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ) );
 my $json = $archive->get_content('Math-RiceMath-Helmholtz-v0.1.1/META.json');
 my $meta = CPAN::Meta->load_json_string($json)->as_struct;
-is( $meta->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
-is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( $meta->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $meta->{'meta-spec'}{version}, 2,                                         'meta-spec 2' );
+is( $meta->{author},               ['Kevin J. Rice <info@ricemath.com>'],     'author' );
+is( { map { $_ => 1 } @{ $meta->{license} } }, { mit => 1, apache_2_0 => 1 }, 'dual license' );
 is( $meta->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/perl.md',
         repository => {

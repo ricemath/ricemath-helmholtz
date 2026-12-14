@@ -74,6 +74,7 @@ sub library_path {
             . join( q{,}, @names )
             . "; fallback=$fallback; get a C archive from "
             . 'https://github.com/ricemath/ricemath-helmholtz/releases' );
+    return;
 }
 
 my @table = (

@@ -21,7 +21,9 @@ File::Find::find(
             return if !-f $_;
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
             $rel =~ s{\\}{/}gxms;
-            return if $rel =~ m{\A(?:blib/|Makefile\z|pm_to_blib\z|(?:MY)?META\.(?:yml|json)\z)}xms;
+            return if $rel =~ m{\A blib/}xms;
+            return if $rel =~ /\A (?:Makefile|pm_to_blib) \z/xms;
+            return if $rel =~ /\A (?:MY)?META \. (?:yml|json) \z/xms;
             push @files, $rel;
             return;
         },

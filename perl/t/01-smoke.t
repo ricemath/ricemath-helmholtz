@@ -50,22 +50,27 @@ close $fh or croak $!;
 
 # Given optional providers and several files, when searched, then precedence is stable.
 {
-
-    package Alien::RiceMath;
-    our @libraries;
-    sub dynamic_libs { return @libraries; }
-}
-{
-
-    package FFI::CheckLib;
-    our $library;
-    sub find_lib { return $library; }
-}
-{
-    local $INC{'Alien/RiceMath.pm'}    = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}      = __FILE__;
-    local @Alien::RiceMath::libraries  = ($file);
-    local $FFI::CheckLib::library      = $file;
+    for my $provider (qw(Alien FFI)) {
+        make_path( File::Spec->catdir( $temp, $provider ) );
+    }
+    my %providers = (
+        'Alien/RiceMath.pm' =>
+            'package Alien::RiceMath; sub dynamic_libs { return $ENV{HELMHOLTZ_TEST_ALIEN}; } 1;',
+        'FFI/CheckLib.pm' =>
+            'package FFI::CheckLib; sub find_lib { return $ENV{HELMHOLTZ_TEST_CHECK}; } 1;',
+    );
+    for my $provider ( sort keys %providers ) {
+        open my $provider_fh, '>', File::Spec->catfile( $temp, $provider ) or croak $!;
+        print {$provider_fh} $providers{$provider} or croak $!;
+        close $provider_fh                         or croak $!;
+    }
+    local $INC{'Alien/RiceMath.pm'};
+    local $INC{'FFI/CheckLib.pm'};
+    delete $INC{'Alien/RiceMath.pm'};
+    delete $INC{'FFI/CheckLib.pm'};
+    local @INC                         = ( $temp, @INC );
+    local $ENV{HELMHOLTZ_TEST_ALIEN}   = $file;
+    local $ENV{HELMHOLTZ_TEST_CHECK}   = $file;
     local $ENV{RICEMATH_HELMHOLTZ_LIB} = q{};
     is( Math::RiceMath::Helmholtz::library_path(), $file, 'Alien precedes share and system' );
     my $share = File::Spec->catdir( $temp, 'auto', 'share', 'dist', 'Math-RiceMath-Helmholtz' );
@@ -74,15 +79,15 @@ close $fh or croak $!;
     my $shared = File::Spec->catfile( $share, $names[0] );
     open my $share_fh, '>', $shared or croak $!;
     close $share_fh or croak $!;
-    local @INC                        = ($temp);
-    local @Alien::RiceMath::libraries = ('/nonexistent/alien');
+    local @INC = ($temp);
+    local $ENV{HELMHOLTZ_TEST_ALIEN} = '/nonexistent/alien';
     is( Math::RiceMath::Helmholtz::library_path(), $shared, 'share precedes CheckLib' );
     local @INC = ();
     is( Math::RiceMath::Helmholtz::library_path(), $file, 'CheckLib supplies existing file' );
-    local $FFI::CheckLib::library = '/nonexistent/checklib';
-    local $ENV{LD_LIBRARY_PATH}   = $share;
-    local $ENV{DYLD_LIBRARY_PATH} = $share;
-    local $ENV{PATH}              = $share;
+    local $ENV{HELMHOLTZ_TEST_CHECK} = '/nonexistent/checklib';
+    local $ENV{LD_LIBRARY_PATH}      = $share;
+    local $ENV{DYLD_LIBRARY_PATH}    = $share;
+    local $ENV{PATH}                 = $share;
     is( Math::RiceMath::Helmholtz::library_path(), $shared, 'core environment scan' );
     is( Math::RiceMath::Helmholtz::first_library( \@names, '/nonexistent', $share ),
         $shared, 'directory scan skips missing candidates' );
