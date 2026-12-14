@@ -7,7 +7,6 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Ricemath_Helmholtz;
-with Ricemath_Helmholtz.Results;
 
 procedure Test_Runner is
    use AUnit.Assertions;
