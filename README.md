@@ -1,8 +1,18 @@
 # ricemath-helmholtz
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you work out how a liquid or gas behaves.
+You supply a model, which is a set of numbers and rules for one substance.
+The library includes no data for real substances.
+Engineers and scientists can use it to plan or check heating and cooling equipment.
+For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.
+You can also find when a liquid will boil.
+Use a model whose range covers your conditions.
+
 This Rust crate calculates the thermodynamic properties of a pure fluid.
 It uses a multiparameter Helmholtz equation of state, with Planck-Einstein terms and the Akasaka saturation iteration.
-It is for engineers and scientists. All values are in molar SI units.
+All values are in molar SI units.
 You supply the fluid coefficients. The crate contains no data for water, CO2, refrigerants or other real fluids.
 
 - `no_std`: the `std` feature is optional.
@@ -12,6 +22,8 @@ You supply the fluid coefficients. The crate contains no data for water, CO2, re
 - The same bits on every platform: transcendental operations use `libm`.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-helmholtz
@@ -23,71 +35,2074 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-helmholtz = "0.1"
 ```
 
-For `no_std`, add `default-features = false` to the dependency.
+- Versions: the releases 0.1.0 and 0.1.1 are on crates.io. The crate needs Rust 1.85 or later (edition 2024).
+- Platforms: the crate has no platform-specific code. It works on every platform that Rust supports, with or without the standard library.
+- `no_std`: add `default-features = false` to the dependency.
+- Import: `use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};`
+- Other functions live in the modules `ancillary`, `density`, `flash`, `fluid`, `ideal`, `residual`, `saturation`, `saturation_p`, `state` and `virial`. Each module name is also a path: `use ricemath_helmholtz::flash::flash_ph;`.
 
-For JavaScript, run `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
+The same library is also in other languages. The Languages line above links to each page.
 
-## Example
+- Python: `pip install pyrmathhelmholtz` (PyPI, release 0.1.1).
+- JavaScript and TypeScript: `npm install @ricemath/helmholtz` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/wasm.md).
+- Go: no release yet, so `go get` does not work. Build from a checkout: see [docs/go.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/go.md).
+- C, Perl, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build from a checkout: see [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md).
 
-This example calculates a state from temperature (K) and molar density (mol/m³).
-It uses a synthetic ideal gas with empty residual terms. It is not a real-fluid model.
-Replace the constants and the coefficient slices with your own consistent fluid data.
-The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs this code.
+## Quick start
+
+This program gets a result. It uses a synthetic ideal gas with empty residual terms.
+It is not a real-fluid model. Replace the constants and the coefficient slices with your own consistent fluid data.
+The input is a temperature (K) and a molar density (mol/m³).
 
 ```rust
 use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
-let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[], };
-let residual = Residual { power: &[], gauss: &[], nonanalytic: &[], };
-let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.028,
-    t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual, };
-let point = state(&fluid, 300.0, 1.0)?;
-assert!((point.p - 1.0 * fluid.r * 300.0).abs() < 1e-10); // Pa
-assert!(point.cp > point.cv); // J/(mol K)
-assert!(point.w > 0.0); // m/s
-Ok::<(), Error>(())
+
+fn main() -> Result<(), Error> {
+    // A synthetic ideal gas with no residual terms. It is not a real fluid.
+    let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
+    let residual = Residual { power: &[], gauss: &[], nonanalytic: &[] };
+    let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.028,
+        t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual };
+    let point = state(&fluid, 300.0, 1.0)?; // T = 300 K, rho = 1 mol/m^3
+    println!("p = {} Pa, cp = {} J/(mol K), w = {} m/s", point.p, point.cp, point.w);
+    Ok(())
+}
 ```
 
-## What you can calculate
+The program prints:
 
-The [how-to guide index](docs/guide/index.md) has the section “Which function do I need?”. Or select a task:
+```text
+p = 2494.2 Pa, cp = 29.099 J/(mol K), w = 353.14303051313357 m/s
+```
 
-- [Calculate pressure, energy and heat capacities from temperature and density](docs/guide/state-from-temperature-and-density.md).
-- [Calculate density and flash from pressure and temperature](docs/guide/density-and-flash-from-pressure-and-temperature.md).
-- [Calculate vapor-liquid saturation at temperature or pressure](docs/guide/saturation-from-temperature-or-pressure.md).
-- [Estimate vapor pressure and saturated densities with ancillary equations](docs/guide/vapor-pressure-and-saturated-densities.md).
-- [Calculate virial coefficients and the Boyle temperature](docs/guide/virial-coefficients-and-boyle-temperature.md).
-- [Evaluate the Helmholtz energy and its derivatives](docs/guide/helmholtz-energy-and-derivatives.md).
+This program shows an error. A negative temperature is outside the limits.
 
-## Function index
+```rust
+use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
 
-[src/lib.rs](src/lib.rs) re-exports these 16 numerical functions.
-Each function returns `Result<value, Error>`. Coefficients and reduced variables are dimensionless.
+fn main() -> Result<(), Error> {
+    // A synthetic ideal gas with no residual terms. It is not a real fluid.
+    let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
+    let residual = Residual { power: &[], gauss: &[], nonanalytic: &[] };
+    let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.028,
+        t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual };
+    // A negative temperature is outside the limits, so the call gives an error.
+    match state(&fluid, -5.0, 1.0) {
+        Ok(point) => println!("p = {} Pa", point.p),
+        Err(error) => println!("error: {error:?}"),
+    }
+    Ok(())
+}
+```
+
+The program prints:
+
+```text
+error: InvalidInput { name: "t", reason: "must be finite and greater than 0" }
+```
+
+The tests `readme_quick_start_programs` and `readme_quick_start_block_1` in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-helmholtz/blob/main/tests/doc_examples.rs) run this code.
+
+## Functions
+
+Each function returns `Result<value, Error>`, except the small helper methods of `Derivs`. Coefficients and reduced variables have no unit.
 `delta = rho / rho_red` and `tau = t_red / T`.
-`Derivs` holds the reduced energy and its plain first and second partial derivatives. All are dimensionless.
-The [specifications](spec/) give the methods and the input domains.
+`Derivs` holds the reduced energy and its first and second partial derivatives. All are dimensionless.
+Every function works with `f32` and `f64`. The sections show `T`, the number type, in the call.
+The [specifications](https://github.com/ricemath/ricemath-helmholtz/blob/main/spec/) give the methods and the input domains.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| `alpha0` | Ideal reduced Helmholtz `Derivs` (dimensionless) | `Ideal`, delta, tau (dimensionless) | Logarithm, power and stable Planck-Einstein terms. |
-| `alphar` | Total residual `Derivs` (dimensionless) | `Residual`, delta, tau (dimensionless) | Sum of the power, Gaussian and non-analytic parts. |
-| `power_terms` | Residual `Derivs` (dimensionless) | `PowerTerm` slice, delta, tau (dimensionless) | Polynomial or exponential damping terms. |
-| `gauss_terms` | Residual `Derivs` (dimensionless) | `GaussTerm` slice, delta, tau (dimensionless) | Gaussian bell-shaped terms. |
-| `nonanalytic_terms` | Residual `Derivs` (dimensionless) | `NonAnalyticTerm` slice, delta, tau (dimensionless) | Critical-region form. Delta = 0 gives `NoValue`. |
-| `state` | `State`: p (Pa); u, h, a, g (J/mol); s, cv, cp (J/(mol K)); w (m/s); z, ln_phi (dimensionless); dp_drho (Pa m³/mol), dp_dt (Pa/K) | `Fluid`, T (K), rho (mol/m³) | Pressure, energies, entropy, heat capacities, sound speed and log fugacity coefficient. |
-| `density_pt` | Density (mol/m³) | `Fluid`, p (Pa), T (K), `Phase` | Newton iteration. `Stable` selects the least Gibbs energy, vapor on a tie. |
-| `flash_pt` | `PtFlash`: density (mol/m³), phase, full `State` (units above) | `Fluid`, p (Pa), T (K) | Stable single-phase root. No two-phase quality. |
-| `saturation_t` | `Saturation`: p (Pa), liquid and vapor densities (mol/m³), iterations (count) | `Fluid`, T (K), initial liquid and vapor densities (mol/m³) | Akasaka (2008) Newton form. You supply the start values. |
-| `saturation_p` | `SaturationP`: T (K), liquid and vapor densities (mol/m³), iterations (count) | `Fluid`, p (Pa), initial T (K), initial densities (mol/m³) | Newton iteration with Cramer's rule and step halving. |
-| `ancillary_pressure` | Vapor pressure (Pa) | Terms, Tc (K), pc (Pa), T (K) | Fit: ln(p/pc) = (Tc/T) sum n theta^t. |
-| `ancillary_liquid_density` | Saturated liquid density (mol/m³) | Terms, Tc (K), rhoc (mol/m³), T (K) | Fit: rho/rhoc = 1 + sum n theta^t. |
-| `ancillary_vapor_density` | Saturated vapor density (mol/m³) | Terms, Tc (K), rhoc (mol/m³), T (K) | Fit: ln(rho/rhoc) = sum n theta^t. |
-| `virial_b` | Second virial coefficient B (m³/mol) | `Fluid`, T (K) | alphar_delta at zero density, divided by rho_red. |
-| `virial_c` | Third virial coefficient C (m⁶/mol²) | `Fluid`, T (K) | alphar_delta_delta at zero density, divided by rho_red². |
-| `boyle_temperature` | Boyle temperature (K) | `Fluid`, lower and upper T (K) | Bisection on B(T) = 0. It needs a sign change or a zero endpoint. |
+To choose a function, use the [how-to guide index](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/index.md). Or select a task:
 
-## Errors and input rules
+- [Calculate pressure, energy and heat capacities from temperature and density](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/state-from-temperature-and-density.md).
+- [Calculate density and flash from pressure and temperature](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/density-and-flash-from-pressure-and-temperature.md).
+- [Calculate vapor-liquid saturation at temperature or pressure](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/saturation-from-temperature-or-pressure.md).
+- [Estimate vapor pressure and saturated densities with ancillary equations](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/vapor-pressure-and-saturated-densities.md).
+- [Calculate virial coefficients and the Boyle temperature](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/virial-coefficients-and-boyle-temperature.md).
+- [Evaluate the Helmholtz energy and its derivatives](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/helmholtz-energy-and-derivatives.md).
 
-The non-exhaustive [Error](src/error.rs) enum has these variants:
+Index of the functions:
+
+- [`Ideal::check`](#idealcheck): Checks whether your ideal-gas model has valid numbers.
+- [`Residual::check`](#residualcheck): Checks whether your model for molecular interactions has valid numbers.
+- [`Fluid::check`](#fluidcheck): Checks all of the data that you supply for a substance.
+- [`Derivs::zero`](#derivszero): Makes an empty set of energy contributions.
+- [`Derivs::plus`](#derivsplus): Combines two contributions to energy and its rates of change.
+- [`Derivs::to_array`](#derivsto_array): Puts the six energy values into a fixed list.
+- [`alpha0`](#alpha0): Finds the ideal-gas part of a substance model and how it changes.
+- [`alphar`](#alphar): Finds the energy change caused by interactions between molecules.
+- [`power_terms`](#power_terms): Finds the contribution of power terms to energy and its rates of change.
+- [`gauss_terms`](#gauss_terms): Finds the contribution of bell-shaped terms to energy and its rates of change.
+- [`nonanalytic_terms`](#nonanalytic_terms): Finds the contribution of critical-region terms to energy and its rates of change.
+- [`double_exp_terms`](#double_exp_terms): Finds the contribution of density- and temperature-damped terms to energy and its rates of change.
+- [`sinh_cosh_terms`](#sinh_cosh_terms): Finds extra ideal-gas energy terms used by some substance models.
+- [`state`](#state): Finds pressure and other properties when you know temperature and density.
+- [`state_derived`](#state_derived): Finds how a substance responds to changes in temperature and pressure.
+- [`State::to_array`](#stateto_array): Puts a set of state properties into a fixed list.
+- [`StateDerived::to_array`](#statederivedto_array): Puts the six response properties into a fixed list.
+- [`density_pt`](#density_pt): Finds how much substance fits in a unit of space at a known pressure and temperature.
+- [`spinodal_densities`](#spinodal_densities): Finds the density limits of the region where a uniform fluid loses mechanical stability.
+- [`flash_pt`](#flash_pt): Finds the stable state when you know pressure and temperature.
+- [`saturation_t`](#saturation_t): Finds the pressure at which a liquid boils at a given temperature.
+- [`saturation_p`](#saturation_p): Finds the boiling temperature at a given pressure.
+- [`vaporization`](#vaporization): Finds the heat needed to turn liquid into vapor at its boiling point.
+- [`saturation_slopes`](#saturation_slopes): Finds how liquid and vapor properties change as the boiling temperature changes.
+- [`flash_ph`](#flash_ph): Finds temperature and density from pressure and enthalpy.
+- [`flash_ps`](#flash_ps): Finds temperature and density from pressure and entropy.
+- [`flash_tq`](#flash_tq): Finds the properties of a boiling mixture when you know its temperature and vapor amount.
+- [`flash_pq`](#flash_pq): Finds the properties of a boiling mixture when you know its pressure and vapor amount.
+- [`flash_trho`](#flash_trho): Finds whether a given amount of fluid in a fixed space splits into liquid and vapor.
+- [`ancillary_pressure`](#ancillary_pressure): Estimates boiling pressure from your fitted coefficients.
+- [`ancillary_liquid_density`](#ancillary_liquid_density): Estimates boiling liquid density from your fitted coefficients.
+- [`ancillary_vapor_density`](#ancillary_vapor_density): Estimates boiling vapor density from your fitted coefficients.
+- [`ancillary_pressure_dt`](#ancillary_pressure_dt): Finds how a fitted boiling pressure changes with temperature.
+- [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt): Finds how a fitted boiling liquid density changes with temperature.
+- [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt): Finds how a fitted boiling vapor density changes with temperature.
+- [`surface_tension`](#surface_tension): Estimates the force along a liquid surface from your fitted data.
+- [`surface_tension_dt`](#surface_tension_dt): Finds how surface tension changes as temperature rises.
+- [`ancillary_temperature`](#ancillary_temperature): Finds a boiling temperature from a fitted pressure curve.
+- [`saturation_p_from_ancillary`](#saturation_p_from_ancillary): Finds a boiling state at a known pressure with fitted curves to supply the starting values.
+- [`virial_b`](#virial_b): Finds the first correction to ideal-gas behavior as density rises.
+- [`virial_c`](#virial_c): Finds the next correction to ideal-gas behavior at low density.
+- [`virial_b_dt`](#virial_b_dt): Finds how the first low-density gas correction changes with temperature.
+- [`joule_thomson_zero_density`](#joule_thomson_zero_density): Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy.
+- [`boyle_temperature`](#boyle_temperature): Finds a temperature where the first low-density correction to ideal-gas behavior is zero.
+- [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density): Finds where a very dilute gas changes between cooling and warming during a pressure drop.
+
+All examples use this setup. It makes a synthetic fluid with made-up coefficients. It is not a real fluid.
+Put the setup at the start of `main`. Then add the example line.
+The tests `readme_function_examples_print_the_documented_results` and `readme_function_sections_match_the_functions` in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-helmholtz/blob/main/tests/doc_examples.rs) run each example and compare its printed result with the block in this page.
+
+```rust
+use ricemath_helmholtz::{ancillary::*, density::*, flash::*, fluid::*, ideal::*, residual::*, saturation::*, saturation_p::*, state::*, virial::*, *};
+// Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
+let term = |n, d, t| PowerTerm { n, d, t, l: 0, gamma: 0.0 };
+let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
+let virial_power = [term(-1.0_f64, 1, 1.0), term(0.5, 1, 0.0)];
+let gauss = [GaussTerm { n: 0.1_f64, d: 1, t: 1.0, eta: 1.0, beta: 1.0, gamma: 1.0, epsilon: 1.0 }];
+let nonanalytic = [NonAnalyticTerm { n: 0.1_f64, a: 3.5, b: 0.85, beta: 0.3, big_a: 0.32,
+    big_b: 0.2, big_c: 28.0, big_d: 700.0 }];
+let double_exp = [DoubleExpTerm { n: 0.1_f64, d: 1, t: 1.0, ld: 1, gd: 1.0, lt: 1, gt: 1.0 }];
+let planck = [PlanckEinstein { v: 1.0_f64, theta: 2.0 }];
+let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
+let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.03, t_crit: 300.0,
+    p_crit: 831_400.0, rho_crit: 1000.0, rho_max: 4000.0, ideal,
+    residual: Residual { power: &power, gauss: &[], nonanalytic: &[] } };
+let virial_fluid = Fluid { residual: Residual { power: &virial_power, gauss: &[], nonanalytic: &[] }, ..fluid };
+let p_terms = [AncillaryTerm { n: -4.05_f64, t: 1.0 }];
+let l_terms = [AncillaryTerm { n: 3.24_f64, t: 0.5 }];
+let v_terms = [AncillaryTerm { n: -3.11_f64, t: 0.5 }];
+let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
+```
+
+### `Ideal::check`
+
+- **In plain words:** Checks whether your ideal-gas model has valid numbers. Use this before you use a new set of coefficients.
+
+- **Call:**
+
+  ```rust
+  pub fn check(&self) -> Result<(), Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `-` | none | ideal coefficients without units, with the shared ideal input rules | ideal coefficients without units, with the shared ideal input rules |
+
+- **Result:** `Ok(())` if every field passes.
+
+
+  - `Ideal` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `a1` | `T` | The constant `a1` (it sets the reference of the entropy). |
+    | `a2` | `T` | The coefficient `a2` of `tau` (it sets the reference of the energy). |
+    | `c` | `T` | The coefficient `c` of `ln(tau)` (`c + 1` is `cp0 / R` without the other terms). |
+    | `power` | `&'a [IdealPower<T>]` | The power terms. |
+    | `planck` | `&'a [PlanckEinstein<T>]` | The Planck-Einstein terms. |
+
+  - `IdealPower` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `n` | `T` | The coefficient `n` (finite). |
+    | `t` | `T` | The exponent `t` (finite, any sign). |
+
+  - `PlanckEinstein` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `v` | `T` | The coefficient `v` (finite). |
+    | `theta` | `T` | The reduced characteristic temperature `theta` (finite, greater than 0). |
+- **Errors:**
+  - Cause: A field breaks the ideal rules; returns `InvalidInput` with its name.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", fluid.ideal.check());
+  ```
+
+  ```text
+  Ok(())
+  ```
+
+- **Method:** Checks constants, then power terms, then Planck-Einstein terms in list order.
+
+### `Residual::check`
+
+- **In plain words:** Checks whether your model for molecular interactions has valid numbers. Use this to catch bad coefficients before a calculation.
+
+- **Call:**
+
+  ```rust
+  pub fn check(&self) -> Result<(), Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `-` | none | residual coefficients without units, with the shared residual input rules | residual coefficients without units, with the shared residual input rules |
+
+- **Result:** `Ok(())` if every field passes.
+
+
+  - `Residual` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `power` | `&'a [PowerTerm<T>]` | The polynomial and exponential terms. |
+    | `gauss` | `&'a [GaussTerm<T>]` | The Gaussian bell-shaped terms. |
+    | `nonanalytic` | `&'a [NonAnalyticTerm<T>]` | The non-analytic terms. |
+
+  - `PowerTerm` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `n` | `T` | The coefficient `n` (finite). |
+    | `d` | `u32` | The density exponent `d` (at least 1, at most 64). |
+    | `t` | `T` | The temperature exponent `t` (finite). |
+    | `l` | `u32` | The exponent `l` of the exponential (0: no exponential; at most 64). |
+    | `gamma` | `T` | The factor `gamma` of the exponential (finite and greater than 0 when `l >= 1`; not used when `l = 0`). |
+
+  - `GaussTerm` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `n` | `T` | The coefficient `n` (finite). |
+    | `d` | `u32` | The density exponent `d` (at least 1, at most 64). |
+    | `t` | `T` | The temperature exponent `t` (finite). |
+    | `eta` | `T` | `eta` (finite, at least 0). |
+    | `beta` | `T` | `beta` (finite, at least 0). |
+    | `gamma` | `T` | `gamma` (finite). |
+    | `epsilon` | `T` | `epsilon` (finite). |
+
+  - `NonAnalyticTerm` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `n` | `T` | The coefficient `n` (finite). |
+    | `a` | `T` | `a` (finite, at least 1). |
+    | `b` | `T` | `b` (finite, greater than 0). |
+    | `beta` | `T` | `beta` (greater than 0, at most 1/2). |
+    | `big_a` | `T` | `A` (finite, greater than 0). |
+    | `big_b` | `T` | `B` (finite, greater than 0). |
+    | `big_c` | `T` | `C` (finite, greater than 0). |
+    | `big_d` | `T` | `D` (finite, greater than 0). |
+- **Errors:**
+  - Cause: A field breaks the residual rules; returns `InvalidInput` with its name.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", fluid.residual.check());
+  ```
+
+  ```text
+  Ok(())
+  ```
+
+- **Method:** Checks power, Gaussian and non-analytic terms in that order.
+
+### `Fluid::check`
+
+- **In plain words:** Checks all of the data that you supply for a substance. Use this when you load a new model.
+
+- **Call:**
+
+  ```rust
+  pub fn check(&self) -> Result<(), Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `-` | none | the fluid constants and coefficients under the shared input rules | the fluid constants and coefficients under the shared input rules |
+
+- **Result:** `Ok(())` if the model passes the mathematical checks.
+
+
+  - `Fluid` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `t_red` | `T` | The reducing temperature (`tau = t_red / T`). |
+    | `rho_red` | `T` | The reducing density (`delta = rho / rho_red`). |
+    | `r` | `T` | The molar gas constant of the equation of state, J/(mol K). |
+    | `molar_mass` | `T` | The molar mass, kg/mol (only the speed of sound needs it). |
+    | `t_crit` | `T` | The critical temperature of the equation of state. |
+    | `p_crit` | `T` | The critical pressure of the equation of state. |
+    | `rho_crit` | `T` | The critical density of the equation of state. |
+    | `rho_max` | `T` | The largest density that a solver searches (greater than `rho_crit`). |
+    | `ideal` | `Ideal<'a, T>` | The ideal-gas part. |
+    | `residual` | `Residual<'a, T>` | The residual part. |
+- **Errors:**
+  - Cause: A constant is not finite and positive, `rho_max <= rho_crit`, or a coefficient fails its check; returns `InvalidInput`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", fluid.check());
+  ```
+
+  ```text
+  Ok(())
+  ```
+
+- **Method:** Checks the eight constants, the density limit, the ideal part and the residual part in that order.
+
+### `Derivs::zero`
+
+- **In plain words:** Makes an empty set of energy contributions. Use it as a starting point when you add model terms.
+
+- **Call:**
+
+  ```rust
+  pub fn zero() -> Self
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | none | - | - | None; choose `f32` or `f64` as the number type. | - |
+
+- **Result:** A `Derivs` with six zeros, without units.
+
+
+  - `Derivs` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `a` | `T` | `alpha`. |
+    | `a_d` | `T` | `d alpha / d delta`. |
+    | `a_t` | `T` | `d alpha / d tau`. |
+    | `a_dd` | `T` | `d2 alpha / d delta2`. |
+    | `a_dt` | `T` | `d2 alpha / d delta d tau`. |
+    | `a_tt` | `T` | `d2 alpha / d tau2`. |
+- **Errors:**
+  - None. Never; this method does not return an error.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", Derivs::<f64>::zero());
+  ```
+
+  ```text
+  Derivs { a: 0.0, a_d: 0.0, a_t: 0.0, a_dd: 0.0, a_dt: 0.0, a_tt: 0.0 }
+  ```
+
+- **Method:** Sets each field to zero.
+
+### `Derivs::plus`
+
+- **In plain words:** Combines two contributions to energy and its rates of change. Use it when both contributions describe the same conditions.
+
+- **Call:**
+
+  ```rust
+  pub fn plus(self, other: Self) -> Self
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `Self` | none | derivative sets without units | derivative sets without units; any stored values are accepted |
+  | `other` | `Self` | none | derivative sets without units | derivative sets without units; any stored values are accepted |
+
+- **Result:** A `Derivs` with corresponding fields added.
+
+- **Errors:**
+  - None. It returns no error; NaN and overflow pass into the result.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", Derivs::<f64>::zero().plus(Derivs { a: 1.0, ..Derivs::zero() }));
+  ```
+
+  ```text
+  Derivs { a: 1.0, a_d: 0.0, a_t: 0.0, a_dd: 0.0, a_dt: 0.0, a_tt: 0.0 }
+  ```
+
+- **Method:** Adds each pair of corresponding fields.
+
+### `Derivs::to_array`
+
+- **In plain words:** Puts the six energy values into a fixed list. Use it to pass them to code that reads values in order.
+
+- **Call:**
+
+  ```rust
+  pub fn to_array(self) -> [T; 6]
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `Self` | none | a derivative set without units | a derivative set without units; any stored values are accepted |
+
+- **Result:** Six numbers in `a, a_d, a_t, a_dd, a_dt, a_tt` order, without units.
+
+- **Errors:**
+  - None. Never; values are copied without checks.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", Derivs { a: 1.0_f64, ..Derivs::zero() }.to_array());
+  ```
+
+  ```text
+  [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ```
+
+- **Method:** Copies fields in the stated order.
+
+### `alpha0`
+
+- **In plain words:** Finds the ideal-gas part of a substance model and how it changes. Use it when you need to combine energy contributions yourself.
+
+- **Call:**
+
+  ```rust
+  pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ideal` | `&Ideal<'_, T>` | none | coefficients with the shared ideal rules | coefficients with the shared ideal rules |
+  | `delta` | `T` | none | reduced density | finite reduced density > 0, without units |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
+
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", alpha0(&fluid.ideal, 0.5, 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: -0.4548717310491329, a_d: 2.0, a_t: 2.2727272727272725, a_dd: -4.0, a_dt: 0.0, a_tt: -2.0661157024793386 })
+  ```
+
+- **Method:** Adds the logarithm, power and Planck-Einstein contributions with forms that preserve precision for small values.
+
+### `alphar`
+
+- **In plain words:** Finds the energy change caused by interactions between molecules. Use it with the ideal-gas part to build the full model.
+
+- **Call:**
+
+  ```rust
+  pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `res` | `&Residual<'_, T>` | none | coefficients with the shared residual rules | coefficients with the shared residual rules |
+  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
+
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", alphar(&fluid.residual, 0.5, 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: -0.5083333333333334, a_d: -0.9333333333333335, a_t: -0.5, a_dd: 0.3333333333333333, a_dt: -1.0, a_tt: 0.0 })
+  ```
+
+- **Method:** Adds the power and Gaussian sums, then adds the non-analytic sum.
+
+### `power_terms`
+
+- **In plain words:** Finds the contribution of power terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:**
+
+  ```rust
+  pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[PowerTerm<T>]` | none | a list with no units | a list with no units; finite `n, t`, integer `1 <= d <= 64`, integer `0 <= l <= 64`, and finite positive `gamma` if `l > 0` |
+  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", power_terms(&power, 0.5, 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: -0.5083333333333334, a_d: -0.9333333333333335, a_t: -0.5, a_dd: 0.3333333333333333, a_dt: -1.0, a_tt: 0.0 })
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `gauss_terms`
+
+- **In plain words:** Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:**
+
+  ```rust
+  pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[GaussTerm<T>]` | none | a list with no units | a list with no units; finite fields, integer `1 <= d <= 64`, and `eta, beta >= 0` |
+  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", gauss_terms(&gauss, 0.5, 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: 0.04240783721919615, a_d: 0.12722351165758844, a_t: 0.03007101184633908, a_dd: 0.12722351165758844, a_dt: 0.09021303553901723, a_tt: -0.09854039266569578 })
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `nonanalytic_terms`
+
+- **In plain words:** Finds the contribution of critical-region terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:**
+
+  ```rust
+  pub fn nonanalytic_terms<T: Float>(terms: &[NonAnalyticTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[NonAnalyticTerm<T>]` | none | a list with no units | a list with no units; finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and positive `big_a, big_b, big_c, big_d` |
+  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValue`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", nonanalytic_terms(&nonanalytic, 0.5, 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: 5.541387199831703e-10, a_d: 1.7155427224796315e-8, a_t: -6.724385753129317e-8, a_dd: 5.137132308175765e-7, a_dt: -2.0613903500684667e-6, a_tt: 7.308780376228468e-6 })
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `double_exp_terms`
+
+- **In plain words:** Finds the contribution of density- and temperature-damped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:**
+
+  ```rust
+  pub fn double_exp_terms<T: Float>(terms: &[DoubleExpTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[DoubleExpTerm<T>]` | none | a list with no units | a list with no units; finite `n, t`, integers `d, ld` from 1 to 64, positive integer `lt` up to the `u32` limit, and finite positive `gd, gt` |
+  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+
+  - `DoubleExpTerm` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `n` | `T` | Finite coefficient. |
+    | `d` | `u32` | Density power in `1..=64`. |
+    | `t` | `T` | Finite temperature power. |
+    | `ld` | `u32` | Density damping power in `1..=64`. |
+    | `gd` | `T` | Finite positive density damping coefficient. |
+    | `lt` | `u32` | Positive temperature damping power. |
+    | `gt` | `T` | Finite positive temperature damping coefficient. |
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", double_exp_terms(&double_exp, 0.5, 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: 0.011104308489706047, a_d: 0.011104308489706047, a_t: -0.0010094825899732774, a_dd: -0.03331292546911814, a_dt: -0.0010094825899732774, a_tt: -0.009085343309759492 })
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `sinh_cosh_terms`
+
+- **In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.
+
+- **Call:**
+
+  ```rust
+  pub fn sinh_cosh_terms<T: Float>(sinh: &[PlanckEinstein<T>], cosh: &[PlanckEinstein<T>], tau: T) -> Result<Derivs<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sinh` | `&[PlanckEinstein<T>]` | none | lists of coefficients without units, each with `v` and positive `theta` | lists of coefficients without units, each with finite `v` and finite positive `theta` |
+  | `cosh` | `&[PlanckEinstein<T>]` | none | lists of coefficients without units, each with `v` and positive `theta` | lists of coefficients without units, each with finite `v` and finite positive `theta` |
+  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
+
+- **Errors:**
+  - Cause: An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", sinh_cosh_terms(&planck, &[], 1.1));
+  ```
+
+  ```text
+  Ok(Derivs { a: 1.4944994903958917, a_d: 0.0, a_t: 2.049719786328942, a_dd: 0.0, a_dt: 0.0, a_tt: -0.2013512024683641 })
+  ```
+
+- **Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
+
+### `state`
+
+- **In plain words:** Finds pressure and other properties when you know temperature and density. For example, use it to check the pressure of gas in a closed tank.
+
+- **Call:**
+
+  ```rust
+  pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  | `rho` | `T` | mol/m³ | molar density | finite molar density > 0 mol/m³ (no `rho_max` check here) |
+
+- **Result:** A `State`: `p` in Pa; `z` without units; `u, h, a, g` in J/mol; `s, cv, cp` in J/(mol K); `w` in m/s; `dp_drho` in Pa m³/mol; `dp_dt` in Pa/K; `ln_phi` without units.
+
+
+  - `State` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `p` | `T` | Pressure, `rho R T z`, in Pa. |
+    | `z` | `T` | Compressibility factor, `1 + delta alphar_d`. |
+    | `u` | `T` | Internal energy, `R T tau alpha_t`, in J/mol. |
+    | `h` | `T` | Enthalpy, `R T (z + tau alpha_t)`, in J/mol. |
+    | `s` | `T` | Entropy, `R (tau alpha_t - alpha)`, in J/(mol K). |
+    | `a` | `T` | Helmholtz energy, `R T alpha`, in J/mol. |
+    | `g` | `T` | Gibbs energy, `R T (alpha + z)`, in J/mol. |
+    | `cv` | `T` | Isochoric heat capacity, `-R tau^2 alpha_tt`, in J/(mol K). |
+    | `cp` | `T` | Isobaric heat capacity, `cv + R y^2 / dpr`, in J/(mol K). |
+    | `w` | `T` | Speed of sound, `sqrt(R T / M (dpr - y^2 / ctt))`, in m/s. |
+    | `dp_drho` | `T` | Isothermal pressure derivative, `R T dpr`. |
+    | `dp_dt` | `T` | Isochoric pressure derivative, `rho R y`, in Pa/K. |
+    | `ln_phi` | `T` | Log fugacity coefficient, `alphar + x1 - ln_1p(x1)`. |
+- **Errors:**
+  - Cause: A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", state(&fluid, 300.0, 500.0));
+  ```
+
+  ```text
+  Ok(State { p: 727474.9999999999, z: 0.5833333333333333, u: 4988.4, h: 6443.3499999999985, s: 26.201408992508718, a: -2872.0226977526154, g: -1417.0726977526158, cv: 20.785, cp: 59.81461111111112, w: 244.57025802642295, dp_drho: 623.5499999999998, dp_dt: 4503.416666666666, ln_phi: -0.336003499267313 })
+  ```
+
+- **Method:** Computes ideal and residual energy derivatives, then applies the thermodynamic property relations.
+
+### `state_derived`
+
+- **In plain words:** Finds how a substance responds to changes in temperature and pressure. Use it to study expansion, compression or cooling during a pressure drop.
+
+- **Call:**
+
+  ```rust
+  pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<StateDerived<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  | `rho` | `T` | mol/m³ | molar density | finite molar density > 0 mol/m³ (no `rho_max` check here) |
+
+- **Result:** A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
+
+
+  - `StateDerived` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `kappa_t` | `T` | Isothermal compressibility, in 1/Pa. |
+    | `alpha_p` | `T` | Isobaric thermal expansion coefficient, in 1/K. |
+    | `mu_jt` | `T` | Joule-Thomson coefficient, in K/Pa. |
+    | `kappa_s` | `T` | Isentropic compressibility, in 1/Pa. |
+    | `gamma` | `T` | Heat capacity ratio, `cp / cv`. |
+    | `kappa_isentropic` | `T` | Isentropic exponent, `rho M w^2 / p`. |
+- **Errors:**
+  - Cause: A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", state_derived(&fluid, 300.0, 500.0));
+  ```
+
+  ```text
+  Ok(StateDerived { kappa_t: 3.2074412637318583e-6, alpha_p: 0.014444444444444446, mu_jt: 0.00011145548792890627, kappa_s: 1.1145548792890627e-6, gamma: 2.877777777777778, kappa_isentropic: 1.2333333333333334 })
+  ```
+
+- **Method:** Calls `state`, then calculates the six response properties from its values.
+
+### `State::to_array`
+
+- **In plain words:** Puts a set of state properties into a fixed list. Use it to pass results to code that reads values in order.
+
+- **Call:**
+
+  ```rust
+  pub fn to_array(self) -> [T; 13]
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `Self` | none | any stored `State` | any stored `State`; no value checks |
+
+- **Result:** Thirteen values in `p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi` order; units are those of `state`.
+
+- **Errors:**
+  - None. Never; values are copied without checks.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", state(&fluid, 300.0, 500.0).map(|s| s.to_array()));
+  ```
+
+  ```text
+  Ok([727474.9999999999, 0.5833333333333333, 4988.4, 6443.3499999999985, 26.201408992508718, -2872.0226977526154, -1417.0726977526158, 20.785, 59.81461111111112, 244.57025802642295, 623.5499999999998, 4503.416666666666, -0.336003499267313])
+  ```
+
+- **Method:** Copies the fields in the stated order.
+
+### `StateDerived::to_array`
+
+- **In plain words:** Puts the six response properties into a fixed list. Use it when your output code needs a fixed field order.
+
+- **Call:**
+
+  ```rust
+  pub fn to_array(self) -> [T; 6]
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `self` | `Self` | none | any stored `StateDerived` | any stored `StateDerived`; no value checks |
+
+- **Result:** Six values in `kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic` order; units are those of `state_derived`.
+
+- **Errors:**
+  - None. Never; values are copied without checks.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", state_derived(&fluid, 300.0, 500.0).map(|s| s.to_array()));
+  ```
+
+  ```text
+  Ok([3.2074412637318583e-6, 0.014444444444444446, 0.00011145548792890627, 1.1145548792890627e-6, 2.877777777777778, 1.2333333333333334])
+  ```
+
+- **Method:** Copies the fields in the stated order.
+
+### `density_pt`
+
+- **In plain words:** Finds how much substance fits in a unit of space at a known pressure and temperature. Choose a liquid, vapor or stable state.
+
+- **Call:**
+
+  ```rust
+  pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  | `phase` | `Phase` | none | `Liquid`, `Vapor` or `Stable`, without units | `Liquid`, `Vapor` or `Stable`, without units |
+
+- **Result:** Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
+
+
+  - `Phase` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `Liquid` | `` | The mechanically stable root of largest density. |
+    | `Vapor` | `` | The mechanically stable root of smallest density. |
+    | `Stable` | `` | The mechanically stable root of least Gibbs energy (the vapor root on a tie). |
+- **Errors:**
+  - Cause: A fluid field or input is invalid (`InvalidInput`), or neither branch finds an acceptable root (`NoValue`); energy evaluation errors also pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", density_pt(&fluid, 200_000.0, 300.0, Phase::Stable));
+  ```
+
+  ```text
+  Ok(87.64290763598126)
+  ```
+
+- **Method:** Uses Newton steps from the ideal-gas density and the density limit, and compares Gibbs energies for the stable choice.
+
+### `spinodal_densities`
+
+- **In plain words:** Finds the density limits of the region where a uniform fluid loses mechanical stability. Use it to study liquid and vapor separation.
+
+- **Call:**
+
+  ```rust
+  pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+
+- **Result:** Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
+
+- **Errors:**
+  - Cause: A fluid field or temperature is invalid (`InvalidInput`), no pressure-slope root is bracketed (`NoValue`), or the search does not converge (`NoConvergence`); energy errors pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", spinodal_densities(&fluid, 270.0));
+  ```
+
+  ```text
+  Ok([626.7890062732583, 1595.4332159489634])
+  ```
+
+- **Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
+
+### `flash_pt`
+
+- **In plain words:** Finds the stable state when you know pressure and temperature. Use it when you need properties and a liquid or vapor label together.
+
+- **Call:**
+
+  ```rust
+  pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+
+- **Result:** A `PtFlash` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
+
+
+  - `PtFlash` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `phase` | `FlashPhase` | The phase label. |
+    | `rho` | `T` | The stable molar density, in mol/m^3. |
+    | `state` | `State<T>` | The state at `(t, rho)`. |
+
+  - `FlashPhase` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `Liquid` | `` | A density above `rho_crit`, outside the supercritical region. |
+    | `Vapor` | `` | A density at or below `rho_crit`, outside the supercritical region. |
+    | `Supercritical` | `` | Both `t > t_crit` and `p > p_crit`. |
+- **Errors:**
+  - Cause: The input, density search or state calculation fails; passes on their `InvalidInput` and `NoValue` errors.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", flash_pt(&fluid, 200_000.0, 300.0));
+  ```
+
+  ```text
+  Ok(PtFlash { phase: Vapor, rho: 87.64290763598126, state: State { p: 200000.0, z: 0.9149175187836485, u: 6016.901059774335, h: 8298.888335124511, s: 41.014661170035055, a: -6287.49729123618, g: -4005.510015886004, cv: 20.785, cp: 30.82425374035971, w: 320.3621013431987, dp_drho: 2076.160766276192, dp_dt: 730.5288224250711, ln_phi: -0.08252381446689253 } })
+  ```
+
+- **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
+
+### `saturation_t`
+
+- **In plain words:** Finds the pressure at which a liquid boils at a given temperature. It also tells you the liquid and vapor densities at that point.
+
+- **Call:**
+
+  ```rust
+  pub fn saturation_t<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, vapor_start: T) -> Result<Saturation<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
+
+
+  - `Saturation` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `p` | `T` | Saturation pressure in Pa. |
+    | `rho_l` | `T` | Saturated liquid molar density in mol/m^3. |
+    | `rho_v` | `T` | Saturated vapor molar density in mol/m^3. |
+    | `iterations` | `u32` | Number of Newton steps (1 through 100). |
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", saturation_t(&fluid, 270.0, 1900.0, 300.0));
+  ```
+
+  ```text
+  Ok(Saturation { p: 530053.1195513702, rho_l: 2024.0915293837966, rho_v: 374.3464461432054, iterations: 7 })
+  ```
+
+- **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
+
+### `saturation_p`
+
+- **In plain words:** Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
+
+- **Call:**
+
+  ```rust
+  pub fn saturation_p<T: Float>(fluid: &Fluid<'_, T>, p: T, t0: T, rho_l0: T, vapor_start: T) -> Result<SaturationP<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `p` | `T` | Pa | pressure | finite pressure with `0 < p < fluid.p_crit`, in Pa |
+  | `t0` | `T` | K | start temperature | finite start temperature with `0 < t0 < fluid.t_crit`, in K |
+  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
+
+
+  - `SaturationP` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `t` | `T` | Saturation temperature in K. |
+    | `rho_l` | `T` | Saturated liquid density in mol/m^3. |
+    | `rho_v` | `T` | Saturated vapor density in mol/m^3. |
+    | `iterations` | `u32` | Number of Newton steps, from 1 to 100. |
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", saturation_p(&fluid, 249_420.0, 240.0, 2500.0, 150.0));
+  ```
+
+  ```text
+  Ok(SaturationP { t: 232.6536465989343, rho_l: 2870.1190082050985, rho_v: 160.9677667047617, iterations: 6 })
+  ```
+
+- **Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
+
+### `vaporization`
+
+- **In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
+
+- **Call:**
+
+  ```rust
+  pub fn vaporization<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, vapor_start: T) -> Result<Vaporization<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
+
+
+  - `Vaporization` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `sat` | `Saturation<T>` | Saturation state used for the properties. |
+    | `dh` | `T` | Enthalpy of vaporization, in J/mol. |
+    | `ds` | `T` | Entropy of vaporization, in J/(mol K). |
+    | `dp_dt` | `T` | Clapeyron slope, in Pa/K. |
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Errors from either endpoint state also pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", vaporization(&fluid, 270.0, 1900.0, 300.0));
+  ```
+
+  ```text
+  Ok(Vaporization { sat: Saturation { p: 530053.1195513702, rho_l: 2024.0915293837966, rho_v: 374.3464461432054, iterations: 7 }, dh: 5268.86478163817, ds: 19.514314006067295, dp_dt: 8962.729887980828 })
+  ```
+
+- **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
+
+### `saturation_slopes`
+
+- **In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
+
+- **Call:**
+
+  ```rust
+  pub fn saturation_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, liquid0: T, vapor0: T) -> Result<SaturationSlopes<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `liquid0` | `T` | mol/m³ | starts | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
+  | `vapor0` | `T` | mol/m³ | starts | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
+
+- **Result:** A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
+
+
+  - `SaturationSlopes` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `vap` | `Vaporization<T>` | Vaporization properties at the saturation state. |
+    | `drho_l_dt` | `T` | Slope of the saturated liquid density. |
+    | `drho_v_dt` | `T` | Slope of the saturated vapor density. |
+    | `dh_l_dt` | `T` | Slope of the saturated liquid enthalpy. |
+    | `dh_v_dt` | `T` | Slope of the saturated vapor enthalpy. |
+    | `c_sat_l` | `T` | Saturated heat capacity of the liquid, `t ds/dT` along the line. |
+    | `c_sat_v` | `T` | Saturated heat capacity of the vapor, `t ds/dT` along the line. |
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", saturation_slopes(&fluid, 270.0, 1900.0, 300.0));
+  ```
+
+  ```text
+  Ok(SaturationSlopes { vap: Vaporization { sat: Saturation { p: 530053.1195513702, rho_l: 2024.0915293837966, rho_v: 374.3464461432054, iterations: 7 }, dh: 5268.86478163817, ds: 19.514314006067295, dp_dt: 8962.729887980828 }, drho_l_dt: -22.94240924221149, drho_v_dt: 8.244706157370597, dh_l_dt: 85.4042170275207, dh_v_dt: -7.021706589176148, c_sat_l: 80.97619104259434, c_sat_v: -30.964046580169825 })
+  ```
+
+- **Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
+
+### `flash_ph`
+
+- **In plain words:** Finds temperature and density from pressure and enthalpy. It can also find how much vapor is present when liquid and vapor coexist.
+
+- **Call:**
+
+  ```rust
+  pub fn flash_ph<T: Float>(fluid: &Fluid<'_, T>, p: T, h: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
+  | `h` | `T` | J/mol | molar enthalpy in J/mol, either sign | finite molar enthalpy in J/mol, either sign |
+  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+
+- **Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+
+  - `PxFlash` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `t` | `T` | Temperature in K. |
+    | `rho` | `T` | Bulk molar density, including the mixture specific volume. |
+    | `quality` | `Option<T>` | Vapor mole fraction on coexistence, including the endpoints. |
+- **Errors:**
+  - Cause: An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", flash_ph(&fluid, 200_000.0, 5_000.0, 150.0, 600.0));
+  ```
+
+  ```text
+  Ok(PxFlash { t: 223.9384942121127, rho: 142.65087238696873, quality: Some(0.9001107281305719) })
+  ```
+
+- **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### `flash_ps`
+
+- **In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
+
+- **Call:**
+
+  ```rust
+  pub fn flash_ps<T: Float>(fluid: &Fluid<'_, T>, p: T, s: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
+  | `s` | `T` | J/(mol K) | molar entropy in J/(mol K), either sign | finite molar entropy in J/(mol K), either sign |
+  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+
+- **Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+- **Errors:**
+  - Cause: An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", flash_ps(&fluid, 200_000.0, 20.0, 150.0, 600.0));
+  ```
+
+  ```text
+  Ok(PxFlash { t: 223.9384942121127, rho: 180.20855675084098, quality: Some(0.7034013310567065) })
+  ```
+
+- **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### `flash_tq`
+
+- **In plain words:** Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use it for a specified liquid and vapor share.
+
+- **Call:**
+
+  ```rust
+  pub fn flash_tq<T: Float>(fluid: &Fluid<'_, T>, t: T, quality: T, rho_l0: T, vapor_start: T) -> Result<QualityFlash<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `quality` | `T` | none | vapor mole fraction | finite vapor mole fraction from 0 to 1, without units |
+  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+
+  - `QualityFlash` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `t` | `T` | Saturation temperature in K. |
+    | `p` | `T` | Saturation pressure in Pa. |
+    | `rho_l` | `T` | Saturated liquid density in mol/m³. |
+    | `rho_v` | `T` | Saturated vapor density in mol/m³. |
+    | `rho` | `T` | Mixture density in mol/m³. |
+    | `u` | `T` | Mixture internal energy in J/mol. |
+    | `h` | `T` | Mixture enthalpy in J/mol. |
+    | `s` | `T` | Mixture entropy in J/(mol K). |
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", flash_tq(&fluid, 270.0, 0.5, 1900.0, 300.0));
+  ```
+
+  ```text
+  Ok(QualityFlash { t: 270.0, p: 530053.1195513702, rho_l: 2024.0915293837966, rho_v: 374.3464461432054, rho: 631.8374528963167, u: 2620.858000720276, h: 3459.7654081897585, s: 16.81286069335797 })
+  ```
+
+- **Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
+
+### `flash_pq`
+
+- **In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
+
+- **Call:**
+
+  ```rust
+  pub fn flash_pq<T: Float>(fluid: &Fluid<'_, T>, p: T, quality: T, t0: T, rho_l0: T, vapor_start: T) -> Result<QualityFlash<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `p` | `T` | Pa | pressure | finite pressure with `0 < p < fluid.p_crit`, in Pa |
+  | `t0` | `T` | K | start temperature | finite start temperature with `0 < t0 < fluid.t_crit`, in K |
+  | `quality` | `T` | none | vapor mole fraction | finite vapor mole fraction from 0 to 1, without units |
+  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", flash_pq(&fluid, 249_420.0, 0.5, 240.0, 2500.0, 150.0));
+  ```
+
+  ```text
+  Ok(QualityFlash { t: 232.6536465989343, p: 249420.0, rho_l: 2870.1190082050985, rho_v: 160.9677667047617, rho: 304.8389447322235, u: 1055.6377275687632, h: 1873.8402712729326, s: 12.985597428345315 })
+  ```
+
+- **Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
+
+### `flash_trho`
+
+- **In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
+
+- **Call:**
+
+  ```rust
+  pub fn flash_trho<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, rho_l0: T, vapor_start: T) -> Result<DensityFlash<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  | `rho` | `T` | mol/m³ | bulk molar density | finite bulk molar density > 0 mol/m³ |
+  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature |
+
+- **Result:** A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
+
+
+  - `DensityFlash` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `quality` | `T` | Vapor mole fraction, strictly between zero and one. |
+    | `flash` | `QualityFlash<T>` | Saturation endpoints and mixture properties. |
+- **Errors:**
+  - Cause: A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", flash_trho(&fluid, 270.0, 1000.0, 1900.0, 300.0));
+  ```
+
+  ```text
+  Ok(TwoPhase { quality: 0.23237834041435124, flash: QualityFlash { t: 270.0, p: 530053.1195513702, rho_l: 2024.0915293837966, rho_v: 374.34644614320536, rho: 999.9999999999998, u: 1519.6499516440044, h: 2049.703071195375, s: 11.590407593378771 } })
+  ```
+
+- **Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
+
+### `ancillary_pressure`
+
+- **In plain words:** Estimates boiling pressure from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_pressure<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `p_crit` | `T` | Pa | critical pressure | finite critical pressure > 0 Pa |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Pressure in Pa. This is a fitted estimate, not a phase-balance solve.
+
+
+  - `AncillaryTerm` fields:
+
+    | Field | Type | Meaning |
+    |---|---|---|
+    | `n` | `T` | The coefficient `n` (finite). |
+    | `t` | `T` | The exponent `t` (finite, greater than 0). |
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_pressure(&p_terms, 300.0, 831_400.0, 270.0));
+  ```
+
+  ```text
+  Ok(530124.0452583423)
+  ```
+
+- **Method:** Scales the exponential of a power sum by critical pressure.
+
+### `ancillary_liquid_density`
+
+- **In plain words:** Estimates boiling liquid density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_liquid_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `rho_crit` | `T` | mol/m³ | critical density | finite critical density > 0 mol/m³ |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Liquid molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_liquid_density(&l_terms, 300.0, 1000.0, 270.0));
+  ```
+
+  ```text
+  Ok(2024.577961894555)
+  ```
+
+- **Method:** Scales one plus a power sum by critical density.
+
+### `ancillary_vapor_density`
+
+- **In plain words:** Estimates boiling vapor density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_vapor_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `rho_crit` | `T` | mol/m³ | critical density | finite critical density > 0 mol/m³ |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_vapor_density(&v_terms, 300.0, 1000.0, 270.0));
+  ```
+
+  ```text
+  Ok(374.01164252267006)
+  ```
+
+- **Method:** Scales the exponential of a power sum by critical density.
+
+### `ancillary_pressure_dt`
+
+- **In plain words:** Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope of your fit.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `p_crit` | `T` | Pa | critical value | finite critical value > 0 Pa |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Temperature slope in Pa/K.
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_pressure_dt(&p_terms, 300.0, 831_400.0, 270.0));
+  ```
+
+  ```text
+  Ok(8835.400754305705)
+  ```
+
+- **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### `ancillary_liquid_density_dt`
+
+- **In plain words:** Finds how a fitted boiling liquid density changes with temperature. Use it when you need the slope of your fit.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `rho_crit` | `T` | mol/m³ | critical value | finite critical value > 0 mol/m³ |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Temperature slope in mol/(m³ K).
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_liquid_density_dt(&l_terms, 300.0, 1000.0, 270.0));
+  ```
+
+  ```text
+  Ok(-17.07629936490925)
+  ```
+
+- **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### `ancillary_vapor_density_dt`
+
+- **In plain words:** Finds how a fitted boiling vapor density changes with temperature. Use it when you need the slope of your fit.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_vapor_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `rho_crit` | `T` | mol/m³ | critical value | finite critical value > 0 mol/m³ |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Temperature slope in mol/(m³ K).
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_vapor_density_dt(&v_terms, 300.0, 1000.0, 270.0));
+  ```
+
+  ```text
+  Ok(6.130476896956865)
+  ```
+
+- **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### `surface_tension`
+
+- **In plain words:** Estimates the force along a liquid surface from your fitted data. Use it when you need the surface tension at a given temperature.
+
+- **Call:**
+
+  ```rust
+  pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules; Here `n` is in N/m |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Surface tension in N/m; zero at the critical temperature.
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", surface_tension(&s_terms, 300.0, 270.0));
+  ```
+
+  ```text
+  Ok(0.003154786722400967)
+  ```
+
+- **Method:** Adds powers of the reduced distance below the critical temperature in list order.
+
+### `surface_tension_dt`
+
+- **In plain words:** Finds how surface tension changes as temperature rises. Use it to find the slope of your surface-tension fit.
+
+- **Call:**
+
+  ```rust
+  pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules; Here `n` is in N/m |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** Surface-tension slope in N/(m K).
+
+- **Errors:**
+  - Cause: A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", surface_tension_dt(&s_terms, 300.0, 270.0));
+  ```
+
+  ```text
+  Ok(-0.00012619146889603864)
+  ```
+
+- **Method:** Differentiates the power sum with respect to temperature.
+
+### `ancillary_temperature`
+
+- **In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
+
+- **Call:**
+
+  ```rust
+  pub fn ancillary_temperature<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t_min: T, p: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
+  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
+  | `p_crit` | `T` | Pa | critical pressure | finite critical pressure > 0 Pa |
+  | `t_min` | `T` | K | lower bracket temperature | finite lower bracket temperature with `0 < t_min < t_crit`, in K |
+  | `p` | `T` | Pa | target pressure | finite target pressure with `0 < p < p_crit`, in Pa. The pressure fit must increase across the interval |
+
+- **Result:** Estimated temperature in K within `[t_min, t_crit]`.
+
+- **Errors:**
+  - Cause: An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NoConvergence`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", ancillary_temperature(&p_terms, 300.0, 831_400.0, 200.0, 500_000.0));
+  ```
+
+  ```text
+  Ok(266.53487319957253)
+  ```
+
+- **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
+
+### `saturation_p_from_ancillary`
+
+- **In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
+
+- **Call:**
+
+  ```rust
+  pub fn saturation_p_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, pressure: &[AncillaryTerm<T>], liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t_min: T, p: T) -> Result<SaturationP<T>, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `pressure` | `&[AncillaryTerm<T>]` | none | ancillary term lists for pressure, liquid density and vapor density under the shared rules | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+  | `liquid` | `&[AncillaryTerm<T>]` | none | ancillary term lists for pressure, liquid density and vapor density under the shared rules | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+  | `vapor` | `&[AncillaryTerm<T>]` | none | ancillary term lists for pressure, liquid density and vapor density under the shared rules | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+  | `t_min` | `T` | K | lower bracket temperature | finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K |
+  | `p` | `T` | Pa | target pressure | finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts |
+
+- **Result:** A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
+
+- **Errors:**
+  - Cause: Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+  - `NoConvergence`: Give start values closer to the answer, then call the function again.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", saturation_p_from_ancillary(&fluid, &p_terms, &l_terms, &v_terms, 200.0, 530_000.0));
+  ```
+
+  ```text
+  Ok(SaturationP { t: 269.99407313773645, rho_l: 2024.227504078129, rho_v: 374.2975845439841, iterations: 5 })
+  ```
+
+- **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+### `virial_b`
+
+- **In plain words:** Finds the first correction to ideal-gas behavior as density rises. Use it for a gas at low density.
+
+- **Call:**
+
+  ```rust
+  pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+
+- **Result:** Second virial coefficient in m³/mol; either sign is allowed.
+
+- **Errors:**
+  - Cause: A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", virial_b(&fluid, 300.0));
+  ```
+
+  ```text
+  Ok(-0.001)
+  ```
+
+- **Method:** Evaluates the first residual density derivative at zero density and divides by the reference density.
+
+### `virial_c`
+
+- **In plain words:** Finds the next correction to ideal-gas behavior at low density. Use it when the first correction alone is not enough.
+
+- **Call:**
+
+  ```rust
+  pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+
+- **Result:** Third virial coefficient in m⁶/mol²; either sign is allowed.
+
+- **Errors:**
+  - Cause: A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", virial_c(&fluid, 300.0));
+  ```
+
+  ```text
+  Ok(3.333333333333333e-7)
+  ```
+
+- **Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
+
+### `virial_b_dt`
+
+- **In plain words:** Finds how the first low-density gas correction changes with temperature. Use it to study temperature effects in a dilute gas.
+
+- **Call:**
+
+  ```rust
+  pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+
+- **Result:** Temperature derivative of the second virial coefficient in m³/(mol K).
+
+- **Errors:**
+  - Cause: A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", virial_b_dt(&fluid, 300.0));
+  ```
+
+  ```text
+  Ok(3.3333333333333337e-6)
+  ```
+
+- **Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
+
+### `joule_thomson_zero_density`
+
+- **In plain words:** Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use it for the limit as gas density approaches zero.
+
+- **Call:**
+
+  ```rust
+  pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t` | `T` | K | temperature | finite temperature > 0 K |
+
+- **Result:** Limiting Joule-Thomson coefficient in K/Pa.
+
+- **Errors:**
+  - Cause: A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", joule_thomson_zero_density(&fluid, 300.0));
+  ```
+
+  ```text
+  Ok(6.873088422282552e-5)
+  ```
+
+- **Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
+
+### `boyle_temperature`
+
+- **In plain words:** Finds a temperature where the first low-density correction to ideal-gas behavior is zero. Use it to locate a Boyle temperature within your chosen limits.
+
+- **Call:**
+
+  ```rust
+  pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+
+- **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
+
+- **Errors:**
+  - Cause: A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", boyle_temperature(&virial_fluid, 100.0, 2000.0));
+  ```
+
+  ```text
+  Ok(600.0)
+  ```
+
+- **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+### `joule_thomson_inversion_zero_density`
+
+- **In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
+
+- **Call:**
+
+  ```rust
+  pub fn joule_thomson_inversion_zero_density<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
+  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+
+- **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
+
+- **Errors:**
+  - Cause: A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
+  - `InvalidInput`: Correct the input or coefficient that the error message names, so that it follows the limits above.
+  - `NoValue`: Move the input to a point where the model gives a finite, stable value, or check the fluid coefficients.
+
+- **Example:** the fluid and the terms come from the setup block in the section Functions.
+
+  ```rust
+  println!("{:?}", joule_thomson_inversion_zero_density(&virial_fluid, 100.0, 2000.0));
+  ```
+
+  ```text
+  Ok(1200.0)
+  ```
+
+- **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite
+
+## Errors
+
+The non-exhaustive [Error](https://github.com/ricemath/ricemath-helmholtz/blob/main/src/error.rs) enum has these variants:
 
 - `InvalidInput { name, reason }`: an input is not finite or is outside its domain. The check reports the first bad argument or coefficient field.
 - `NoValue { reason }`: an output is not finite. `state` also rejects mechanical instability, and a pressure or squared sound speed that is not positive. Residual evaluation rejects non-analytic Delta = 0. `density_pt` rejects branch roots that are not available. `boyle_temperature` rejects a bracket without a sign change or a zero endpoint. Callers, such as flash and saturation, pass these errors on.
@@ -96,7 +2111,7 @@ The non-exhaustive [Error](src/error.rs) enum has these variants:
 Input rules:
 
 - `Fluid::check` requires finite positive constants and `rho_max > rho_crit`. Then it checks the ideal and residual coefficients.
-- `Ideal::check` and `Residual::check` apply the term rules in [src/fluid.rs](src/fluid.rs).
+- `Ideal::check` and `Residual::check` apply the term rules in [src/fluid.rs](https://github.com/ricemath/ricemath-helmholtz/blob/main/src/fluid.rs).
 - `alpha0` needs delta > 0 and tau > 0. The residual functions accept delta = 0 and need tau > 0.
 - State, density, flash and virial inputs need a positive finite temperature, density or pressure.
 - Saturation at T needs 0 < T < Tc. Saturation at p needs 0 < p < pc and 0 < initial T < Tc.
@@ -110,66 +2125,60 @@ Input rules:
 
 All functions support `f32` and `f64` through the sealed `Float` trait. Use the same type for the constants and the slices.
 The library allocates nothing and borrows the coefficient slices.
-Transcendental operations use `libm`. [PLAN.md](PLAN.md) gives the solver limits and the scope cuts.
+Transcendental operations use `libm`.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 16 functions.
-It has 3,390 f64 rows (77 expected errors, 2,845 X comparisons) and 3,295 f32 rows (77 expected errors, 2,762 X comparisons).
+The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 16 functions.
+It has 3,390 `f64` rows (77 expected errors, 2,845 X comparisons) and 3,295 `f32` rows (77 expected errors, 2,762 X comparisons).
+The report compares this crate with independent calculations.
 
-- Route O replays a 60-digit mpmath oracle. Route S checks the oracle independently at 110 digits. The rows include expected errors.
-- Route X uses numpy/scipy float64 textbook forms of the same mathematics. `flash_pt` has no direct X rows, but the tests check its component functions.
-- Route P tests identities, limits and monotonicity. The report does not count these property tests.
-- The bounds are `k * eps * scale`, where the scale includes term magnitudes or propagated solver noise. The worst errors are not relative errors or ULPs.
-- All measurements use made-up coefficients. They show no accuracy for a real fluid. [PLAN.md](PLAN.md) defines the routes and the limits.
+- Check O replays a 60-digit mpmath calculation. Check S tests that calculation again at 110 digits. The rows include expected errors.
+- Check X uses numpy and scipy `float64` textbook forms of the same mathematics. `flash_pt` has no direct X rows, but the tests check its component functions.
+- Check P tests identities, limits and monotonicity. The report does not count these property tests.
+- The allowed error is `k * eps * scale`, where the scale includes term magnitudes or the noise of the solver. The worst errors are not relative errors or ULPs.
+- All measurements use made-up coefficients. They show no accuracy for a real fluid.
 
-## Other languages
+## Sources
 
-### Python
-
-The repository of this crate also contains a binding over the C library for Python (package `pyrmathhelmholtz`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
-The package `python/pyrmathhelmholtz/` calls the C library through `ctypes` (standard library only), with the bits of the Rust result.
-The PyPI package is `pyrmathhelmholtz` (platform wheels with the C library inside: `pip install pyrmathhelmholtz`); see [docs/python.md](docs/python.md).
-
-### C
-
-The repository of this crate also contains a C library for C, a thin layer over this crate with the bits of the Rust result. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
-
-### WebAssembly and JavaScript
-
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper for Node and browsers. Status: complete, not yet published. Install it from npm with `npm install @ricemath/helmholtz`. See [docs/wasm.md](docs/wasm.md).
-
-### Go
-
-The repository of this crate also contains a complete port for Go (package `helmholtz`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
-
-### Perl
-
-The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Helmholtz`, uses FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
-
-### Excel (Office add-in)
-
-The repository of this crate also contains an Office.js add-in over the WebAssembly module for Excel. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
-
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows (a native XLL add-in). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (package `ricemath.helmholtz`; functions `ricemath.helmholtz.*` call the C library through a MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specifications](spec/) record these sources with `read: none`. The book and paper locators are `missing`.
+The crate was written new from formulas in the specifications. No code of another equation-of-state library was copied or ported.
 The method names describe the implemented forms. They do not state verified conformance to a publication or a standard.
 
-- Span, R., *Multiparameter Equations of State* (2000): ideal Planck-Einstein terms and state relations.
-- Span, R. and Wagner, W. (2003), *Equations of state for technical applications I–III*: residual term forms.
-- Wagner, W. and Pruss, A. (2002), IAPWS-95 formulation: non-analytic term form. The crate includes no IAPWS-95 fluid data.
-- Akasaka, R. (2008), *A reliable and useful method to determine the saturation state from Helmholtz energy equations of state*: saturation at T.
-- Textbook pressure-root Newton iteration, Newton saturation equations, least-Gibbs-energy flash, virial expansion and recalled ancillary forms: no source text read; locators `missing`.
-- mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1: reference values only. The recorded locator is “route O, S and X values only”. No package source code was read.
+- Ideal-gas terms and state relations: Span (2000), *Multiparameter Equations of State*.
+- Residual term forms: Span and Wagner (2003), and Wagner and Pruss (2002) for the non-analytic term. The crate includes no IAPWS-95 fluid data.
+- Saturation at a given temperature: Akasaka (2008).
+- Newton iteration, least-Gibbs-energy flash, virial expansion and ancillary forms: textbook methods.
+- Reference values for tests: mpmath, numpy and scipy.
 
-[PROVENANCE.md](PROVENANCE.md) records the licences and the unread upstream sources. [NOTICE](NOTICE) records third-party material.
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+[PROVENANCE.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/PROVENANCE.md) gives the details: for each source, whether anyone read it, and the licences. [NOTICE](https://github.com/ricemath/ricemath-helmholtz/blob/main/NOTICE) records third-party material.
+
+## Release notes
+
+### 0.1.1 (crates.io, 2026-12-08)
+
+- You can install `ricemath-helmholtz` 0.1.1 from crates.io.
+
+### 0.1.0 (crates.io, 2026-12-08)
+
+- Calculate pressure, energy, entropy, heat capacities and sound speed from temperature and density.
+- Find liquid or vapor density from pressure and temperature. Get the stable state and its phase with `flash_pt`.
+- Find the pressure at which a liquid boils at a given temperature. Find the boiling temperature at a given pressure. Supply starting liquid and vapor densities for these calculations.
+- Estimate boiling pressure and liquid and vapor densities from your own fitted data.
+- Calculate low-density gas corrections and find the Boyle temperature, where the first correction is zero.
+- Evaluate the ideal-gas and residual energy parts and their first and second rates of change.
+- Use `f32` or `f64` numbers. The library uses no memory allocation and can run without the Rust standard library.
+- Supply your own fluid model. The package includes no data for real fluids.
+
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
+Licence: MIT OR Apache-2.0.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
