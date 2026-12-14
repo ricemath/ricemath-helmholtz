@@ -316,7 +316,7 @@ fmt.Println(a.Plus(b).ToArray())
 
 **Inputs:** none.
 
-**Result:** Six numbers in `A, AD, AT, Add, ADt, ATt` order, without units.
+**Result:** Six numbers in `A, AD, AT, ADd, ADt, ATt` order, without units.
 
 **Errors:** Never; values are copied without checks. Test the error with `errors.Is(err, helmholtz.ErrInvalidInput)` (or `ErrNoValue`, `ErrNoConvergence`). To correct it, read `Reason` (and `Name` for invalid input) and change that input.
 
@@ -327,7 +327,7 @@ None. Only the receiver (the value you call it on) is used.
 **Example:**
 
 ```go
-d := helmholtz.Derivs[float64]{A: 1, AD: 2, AT: 3, Add: 4, ADt: 5, ATt: 6}
+d := helmholtz.Derivs[float64]{A: 1, AD: 2, AT: 3, ADd: 4, ADt: 5, ATt: 6}
 fmt.Println(d.ToArray())
 ```
 
