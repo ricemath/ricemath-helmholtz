@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
+	"ricemath.com/helmholtz/internal/fixture"
 )
 
 func saturationTReplay[T Float](t *testing.T) {
@@ -13,7 +13,7 @@ func saturationTReplay[T Float](t *testing.T) {
 		s, err := SaturationT(&f, a[1], a[2], a[3])
 		return [3]T{s.P, s.RhoL, s.RhoV}[index(float64(a[4]))], err
 	}
-	strictStateErrors(t, "../tests/fixtures/"+fileOf[T](), "saturation_t", one)
+	strictStateErrors(t, "testdata/fixtures/"+fileOf[T](), "saturation_t", one)
 	r := replay[T](t, "saturation_t", one)
 	t.Logf("saturation_t: %+v", r)
 	requireFluid(t, r.Rows == map[bool]int{true: 35, false: 36}[is32[T]()] && r.ErrorRows == 6 && r.XRows == r.Rows-6)

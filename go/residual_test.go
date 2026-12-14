@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
+	"ricemath.com/helmholtz/internal/fixture"
 )
 
 func idealResidualReplay[T Float](t *testing.T) {

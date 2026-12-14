@@ -21,7 +21,7 @@ coefficients and make no claim about a real fluid; see [PLAN.md](../PLAN.md).
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-helmholtz-rust/go`; its package
+The module path is `ricemath.com/helmholtz`; its package
 name is `helmholtz`. Use Go 1.24 or newer. The package has no third-party module
 dependencies and needs no C compiler for ordinary builds.
 
@@ -29,15 +29,15 @@ It is not published. Clone this repository and add these lines to your own
 module's `go.mod`, replacing the local path with your checkout location:
 
 ```go
-require github.com/ricemath/ricemath-helmholtz-rust/go v0.0.0
+require ricemath.com/helmholtz v0.0.0
 
-replace github.com/ricemath/ricemath-helmholtz-rust/go => /path/to/ricemath-helmholtz-rust/go
+replace ricemath.com/helmholtz => /path/to/ricemath-helmholtz-rust/go
 ```
 
 Import it with:
 
 ```go
-import helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+import helmholtz "ricemath.com/helmholtz"
 ```
 
 Supply coefficients in `Fluid[float64]` or `Fluid[float32]`, including its `Ideal`
@@ -288,7 +288,7 @@ field = delta; reason = must be finite and greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
+Import `ricemath.com/helmholtz/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
 The 16 numerical wrappers give Rust results through the C library, sharing `helmholtz` signatures, types and errors. Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail; each C array allows 64 terms. The package comment lists pure-Go-only functions.
 With `CGO_ENABLED=0`, only documentation builds. Choose pure Go by default for all 37 functions and portability; choose cgo for Rust result bits with a matching static library and C compiler.
 One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:

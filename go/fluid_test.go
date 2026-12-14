@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
+	"ricemath.com/helmholtz/internal/fixture"
 )
 
 func validFluid[T Float]() Fluid[T] {

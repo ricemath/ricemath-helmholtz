@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
+	"ricemath.com/helmholtz/internal/fixture"
 )
 
 func must[V any](v V, err error) V {
@@ -37,7 +37,7 @@ func fileOf[T Float]() string {
 }
 
 func field(kind string, code float64, name string) [][]float64 {
-	for _, r := range must(fixture.Read("../tests/fixtures/cases.tsv")).Rows {
+	for _, r := range must(fixture.Read("testdata/fixtures/cases.tsv")).Rows {
 		if r[0] != kind || index(number(r[1])) != index(code) || r[2] != name {
 			continue
 		}
@@ -116,7 +116,7 @@ func errorMatches(want string, err error) bool {
 
 // replay checks O: k*eps*scale; X adds |x-o|; P allows 2*max(adjacent bounds); errors match kind/name, zero scale is exact.
 func replay[T Float](t interface{ Errorf(string, ...any) }, name string, f func([]T) (T, error)) replayReport {
-	return replayFile(t, "../tests/fixtures/"+fileOf[T](), name, f)
+	return replayFile(t, "testdata/fixtures/"+fileOf[T](), name, f)
 }
 
 func replayFile[T Float](t interface{ Errorf(string, ...any) }, path, name string, f func([]T) (T, error)) replayReport {

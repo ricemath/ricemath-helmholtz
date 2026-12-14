@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package helmholtzcgo
 
@@ -33,7 +33,7 @@ import (
 	"reflect"
 	"strings"
 
-	h "github.com/ricemath/ricemath-helmholtz-rust/go"
+	h "ricemath.com/helmholtz"
 )
 
 func packValue(data []C.double, v reflect.Value) []C.double {

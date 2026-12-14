@@ -3,7 +3,7 @@ package helmholtz_test
 import (
 	"fmt"
 
-	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+	helmholtz "ricemath.com/helmholtz"
 )
 
 // These examples are the page examples of go/README.md. The made-up fluid is exampleFluid.
