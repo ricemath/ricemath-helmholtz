@@ -11,7 +11,7 @@ func stateReplay[T Float](t *testing.T) {
 	for _, name := range []string{"state", "state_derived"} {
 		path, rows, bad := "testdata/fixtures/"+fileOf[T](), 940, 17
 		if name == "state_derived" {
-			path, rows, bad = "../tests/data/state_derived"+map[bool]string{true: "_f32.tsv", false: ".tsv"}[is32[T]()], 429, 3
+			path, rows, bad = repoPath(t, "tests/data/state_derived"+map[bool]string{true: "_f32.tsv", false: ".tsv"}[is32[T]()]), 429, 3
 		}
 		one := func(a []T) (T, error) {
 			f := fluidData[T](float64(a[0]))

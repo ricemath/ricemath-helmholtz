@@ -23,7 +23,7 @@ func saturationTReplay[T Float](t *testing.T) {
 
 func saturationPropertyReplay[T Float](t *testing.T, name string) {
 	suffix := map[bool]string{true: "_f32.tsv", false: ".tsv"}[is32[T]()]
-	table := must(fixture.Read("../tests/data/" + name + suffix))
+	table := must(fixture.Read(repoPath(t, "tests/data/" + name + suffix)))
 	report := replayReport{}
 	for _, r := range table.Rows {
 		f := fluidData[T](number(r[1]))
