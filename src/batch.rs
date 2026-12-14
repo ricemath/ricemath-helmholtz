@@ -37,13 +37,17 @@ impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             BatchError::LengthMismatch { expected, got } => {
-                write!(f, "output length {got} differs from input length {expected}")
+                write!(
+                    f,
+                    "output length {got} differs from input length {expected}"
+                )
             }
         }
     }
 }
 
 /// The name of the kernel in use. It is `"scalar"`.
+#[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
 }
