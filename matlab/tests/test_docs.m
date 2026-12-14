@@ -70,14 +70,16 @@ end
 %!     assert(!isempty(strfind(text, ['`', names{idx}, '`'])), names{idx});
 %! end
 %!test
-%! % Given the function sections, when an Example line shows a printed result, then the Quick start output holds it.
+%! % Given the function sections, when an Example line shows a result,
+%! % then the Quick start output holds it.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! lines = doc_lines(root);
 %! marker = find(strcmp(lines, '<!-- expected output of matlab/examples/example.m -->'));
 %! expected = fenced(lines, marker, 'text');
 %! shown = 0;
 %! for idx = 1:numel(lines)
-%!     hit = regexp(lines{idx}, '^- \*\*Example:\*\*.* prints `(.*)` \(a test runs it\)\.$', 'tokens');
+%!     pat = '^- \*\*Example:\*\*.* prints `(.*)` \(a test runs it\)\.$';
+%!     hit = regexp(lines{idx}, pat, 'tokens');
 %!     if !isempty(hit)
 %!         shown = shown + 1;
 %!         assert(any(strcmp(expected, hit{1}{1})), hit{1}{1});
