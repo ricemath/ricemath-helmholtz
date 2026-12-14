@@ -72,7 +72,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
       - name: Pack archives with fixed order, timestamps and permissions
         run: |
-          python - <<'PY'
+          python_command=python3
+          if ! command -v "$python_command" >/dev/null 2>&1; then python_command=python; fi
+          "$python_command" - <<'PY'
           import gzip
           import os
           import tarfile
