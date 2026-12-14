@@ -86,6 +86,7 @@ is( $meta->{resources},
     'release resources'
 );
 is( $meta->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI requirement' );
+
 # Given an unpacked archive outside the checkout, when tested, then it stands alone.
 my $unpacked = tempdir( TMPDIR => 1, CLEANUP => 1 );
 my $original = getcwd();
@@ -93,8 +94,8 @@ chdir $unpacked or croak $!;
 $archive->extract;
 chdir $original or croak $!;
 my $dist = File::Spec->catdir( $unpacked, 'Math-RiceMath-Helmholtz-v0.1.1' );
-local $ENV{RICEMATH_HELMHOLTZ_RESULTS};
-run_in_temp( $dist, $^X, 'Makefile.PL' );
+local $ENV{RICEMATH_HELMHOLTZ_RESULTS} = q{};
+run_in_temp( $dist, $^X,        'Makefile.PL' );
 run_in_temp( $dist, $make_path, 'test' );
 done_testing;
 1;

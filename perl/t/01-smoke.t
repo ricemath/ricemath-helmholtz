@@ -50,10 +50,11 @@ close $fh or croak $!;
 
 # Given optional providers and several files, when searched, then precedence is stable.
 {
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
     local *Alien::RiceMath::dynamic_libs = sub { return $ENV{HELMHOLTZ_TEST_ALIEN}; };
-    local *FFI::CheckLib::find_lib = sub { return $ENV{HELMHOLTZ_TEST_CHECK}; };
+    ok( Alien::RiceMath->can('dynamic_libs'), 'optional Alien provider' );
+    local *FFI::CheckLib::find_lib     = sub { return $ENV{HELMHOLTZ_TEST_CHECK}; };
     local @INC                         = ( $temp, @INC );
     local $ENV{HELMHOLTZ_TEST_ALIEN}   = $file;
     local $ENV{HELMHOLTZ_TEST_CHECK}   = $file;
