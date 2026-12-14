@@ -51,6 +51,7 @@ mod error;
 mod float;
 
 pub mod ancillary;
+pub mod batch;
 pub mod density;
 pub mod flash;
 pub mod fluid;
