@@ -52,6 +52,7 @@ fn readme_function_sections_match_the_functions() {
 struct Block {
     lang: String,
     indented: bool,
+    indent: usize,
     body: String,
 }
 
@@ -64,7 +65,7 @@ fn readme_blocks() -> Vec<Block> {
             if trimmed == "```" {
                 blocks.extend(open.take());
             } else {
-                block.body.push_str(trimmed.min(line));
+                block.body.push_str(line.get(block.indent.min(line.len())..).unwrap_or_default());
                 block.body.push('\n');
             }
         } else if let Some(lang) = trimmed.strip_prefix("```") {
@@ -72,6 +73,7 @@ fn readme_blocks() -> Vec<Block> {
             open = Some(Block {
                 lang: lang.to_string(),
                 indented: indent > 0,
+                indent,
                 body: String::new(),
             });
         }
@@ -141,7 +143,7 @@ fn readme_function_examples_print_the_documented_results() -> Result<(), std::io
         .map(|b| b.body.clone())
         .unwrap_or_default();
     assert!(!setup.is_empty(), "no setup block");
-    let mut source = String::from("#![allow(unused)]\nfn main() {\n");
+    let mut source = String::from("fn main() {\n");
     source.push_str(&setup);
     let mut expected = Vec::new();
     for (at, block) in blocks.iter().enumerate() {
