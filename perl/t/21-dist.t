@@ -12,6 +12,10 @@ use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
 
+my $checkout = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $checkout, '.git' );
+
 my $make = $Config{make} || 'make';
 my ($make_path) = grep { -f $_ && -x $_ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path;
@@ -53,7 +57,7 @@ run_in_temp( $^X, 'Makefile.PL' );
 my $checked = run_in_temp( $make_path, 'distcheck' );
 unlike( $checked, qr/(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)/ixms, 'distcheck is clean' );
 run_in_temp( $make_path, 'dist' );
-ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-0.1.1.tar.gz' ),
+ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ),
     'dist tarball exists' );
 done_testing;
 1;
