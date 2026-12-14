@@ -48,6 +48,21 @@ close $fh or croak $!;
     is( Math::RiceMath::Helmholtz::library_path(), $file, 'explicit existing file wins' );
 }
 
+# Given two Windows names, when only the second exists, then it remains discoverable.
+{
+    my @windows = Math::RiceMath::Helmholtz::library_names('MSWin32');
+    my $dll     = File::Spec->catfile( $temp, $windows[1] );
+    open my $dll_fh, '>', $dll or croak $!;
+    close $dll_fh or croak $!;
+    is( Math::RiceMath::Helmholtz::first_library( \@windows, $temp ),
+        $dll, 'alternate Windows name' );
+    my $preferred = File::Spec->catfile( $temp, $windows[0] );
+    open my $preferred_fh, '>', $preferred or croak $!;
+    close $preferred_fh or croak $!;
+    is( Math::RiceMath::Helmholtz::first_library( \@windows, $temp ),
+        $preferred, 'first existing Windows name wins' );
+}
+
 # Given optional providers and several files, when searched, then precedence is stable.
 {
     for my $provider (qw(Alien FFI)) {
