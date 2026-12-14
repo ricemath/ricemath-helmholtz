@@ -1,0 +1,18 @@
+project Ricemath_Helmholtz is
+   --  The gate sets RICEMATH_ADA_OBJ to target/ada so the tree stays clean.
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Languages use ("Ada");
+   for Source_Dirs use ("src");
+   for Object_Dir use Obj & "/lib";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1", "-gnaty");
+   end Compiler;
+
+   package Prove is
+      for Proof_Switches ("Ada") use ("--level=2", "--mode=silver");
+   end Prove;
+end Ricemath_Helmholtz;
