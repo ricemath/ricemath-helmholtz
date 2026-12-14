@@ -85,7 +85,7 @@ await test("Given the function sections, when an Example shows a printed cell, t
   let shown = 0;
   for (const line of docLines) {
     if (!line.startsWith("- **Example:**")) continue;
-    for (const match of line.matchAll(/`(=HELMHOLTZ\.[^`]*\)) ` shows `([^`]*)`/g)) {
+    for (const match of line.matchAll(/`(=HELMHOLTZ\.[^`]*\))` shows `([^`]*)`/g)) {
       shown += 1;
       const cell = match[1] ?? "";
       const value = match[2] ?? "";

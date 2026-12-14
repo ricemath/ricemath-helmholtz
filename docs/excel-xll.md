@@ -8,7 +8,7 @@ The XLL is never code-signed (owner decision D55).
 
 ## Which route
 
-The [Office.js add-in](excel.md) is the route for web, Mac and Windows where that
+The [Office.js add-in](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) is the main Excel page: it describes every function in plain words, with inputs, results, errors and examples. It is the route for web, Mac and Windows where that
 add-in is available. The XLL runs in Windows desktop Excel, needs no web server,
 and is intended to be faster on large sheets by calling the native library directly;
 no performance benchmark is claimed. Both routes use the same `HELMHOLTZ.<ID>`
