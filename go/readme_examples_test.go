@@ -15,7 +15,7 @@ func ExampleIdeal_Check_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// <nil>
 }
 
 func ExampleResidual_Check_page() {
@@ -25,7 +25,7 @@ func ExampleResidual_Check_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// <nil>
 }
 
 func ExampleFluid_Check_page() {
@@ -35,7 +35,7 @@ func ExampleFluid_Check_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// <nil>
 }
 
 func ExampleDerivsZero_page() {
@@ -45,7 +45,7 @@ func ExampleDerivsZero_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// [0 0 0 0 0 0]
 }
 
 func ExampleDerivs_Plus_page() {
@@ -56,7 +56,7 @@ func ExampleDerivs_Plus_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// [1.5 2 3 0 0 0]
 }
 
 func ExampleDerivs_ToArray_page() {
@@ -66,7 +66,7 @@ func ExampleDerivs_ToArray_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// [1 2 3 4 5 6]
 }
 
 func ExampleAlpha0_page() {
@@ -80,7 +80,7 @@ func ExampleAlpha0_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// alpha0 = -0.9896246281
 }
 
 func ExampleAlphar_page() {
@@ -94,7 +94,7 @@ func ExampleAlphar_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// alphar = -0.3733297538
 }
 
 func ExamplePowerTerms_page() {
@@ -108,7 +108,7 @@ func ExamplePowerTerms_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// power sum = -0.3733297538
 }
 
 func ExampleGaussTerms_page() {
@@ -122,7 +122,7 @@ func ExampleGaussTerms_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// gauss sum = 0.01217446753
 }
 
 func ExampleNonanalyticTerms_page() {
@@ -136,7 +136,7 @@ func ExampleNonanalyticTerms_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// nonanalytic sum = -1.932400663e-07
 }
 
 func ExampleDoubleExpTerms_page() {
@@ -150,7 +150,7 @@ func ExampleDoubleExpTerms_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// double exponential sum = 0.001044091554
 }
 
 func ExampleSinhCoshTerms_page() {
@@ -165,7 +165,7 @@ func ExampleSinhCoshTerms_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// sinh/cosh sum = -1.013539756
 }
 
 func ExampleNewState_page() {
@@ -180,7 +180,8 @@ func ExampleNewState_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// pressure = 156325.3745 Pa
+	// enthalpy = 8405.151725 J/mol
 }
 
 func ExampleNewStateDerived_page() {
@@ -194,7 +195,7 @@ func ExampleNewStateDerived_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// isothermal compressibility = 0.001149511248 1/Pa
 }
 
 func ExampleState_ToArray_page() {
@@ -209,7 +210,7 @@ func ExampleState_ToArray_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// 13 numbers; first (P) = 156325.3745
 }
 
 func ExampleStateDerived_ToArray_page() {
@@ -224,7 +225,7 @@ func ExampleStateDerived_ToArray_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// 6 numbers; first (KappaT) = 0.001149511248
 }
 
 func ExampleDensityPt_page() {
@@ -238,7 +239,7 @@ func ExampleDensityPt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// density = 9075.341587 mol/m^3
 }
 
 func ExampleSpinodalDensities_page() {
@@ -252,7 +253,7 @@ func ExampleSpinodalDensities_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// spinodal densities = [1189.143409 7323.705223] mol/m^3
 }
 
 func ExampleFlashPt_page() {
@@ -266,7 +267,7 @@ func ExampleFlashPt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// phase = Vapor; density = 68.78966838 mol/m^3
 }
 
 func ExampleSaturationT_page() {
@@ -280,7 +281,7 @@ func ExampleSaturationT_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// p = 521084.5735 Pa; rho_l = 9098.425765; rho_v = 252.9958163 mol/m^3
 }
 
 func ExampleNewSaturationP_page() {
@@ -294,7 +295,7 @@ func ExampleNewSaturationP_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// t = 283.1173096 K; rho_l = 9098.425765; rho_v = 252.9958163 mol/m^3
 }
 
 func ExampleNewVaporization_page() {
@@ -308,7 +309,7 @@ func ExampleNewVaporization_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// dh = 14602.60774 J/mol; dp/dt = 13422.22902 Pa/K
 }
 
 func ExampleNewSaturationSlopes_page() {
@@ -322,7 +323,7 @@ func ExampleNewSaturationSlopes_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// liquid density slope = -15.26444005 mol/(m^3 K)
 }
 
 func ExampleFlashPh_page() {
@@ -340,7 +341,7 @@ func ExampleFlashPh_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// t = 243.7522595 K; density = 419.9926531 mol/m^3; two phase = true
 }
 
 func ExampleFlashPs_page() {
@@ -358,7 +359,7 @@ func ExampleFlashPs_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// t = 243.7522595 K; density = 450.8046298 mol/m^3; two phase = true
 }
 
 func ExampleFlashTq_page() {
@@ -372,7 +373,7 @@ func ExampleFlashTq_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// p = 521084.5735 Pa; bulk density = 492.302402 mol/m^3
 }
 
 func ExampleFlashPq_page() {
@@ -386,7 +387,7 @@ func ExampleFlashPq_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// t = 283.1173096 K; bulk density = 492.302402 mol/m^3
 }
 
 func ExampleFlashTrho_page() {
@@ -400,7 +401,7 @@ func ExampleFlashTrho_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// kind = 1; quality = 0.02344452622
 }
 
 func ExampleAncillaryPressure_page() {
@@ -414,7 +415,7 @@ func ExampleAncillaryPressure_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// pressure = 1.033121627e-23 Pa
 }
 
 func ExampleAncillaryLiquidDensity_page() {
@@ -428,7 +429,7 @@ func ExampleAncillaryLiquidDensity_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// liquid density = -1764.648438 mol/m^3
 }
 
 func ExampleAncillaryVaporDensity_page() {
@@ -442,7 +443,7 @@ func ExampleAncillaryVaporDensity_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// vapor density = 1292.409396 mol/m^3
 }
 
 func ExampleAncillaryPressureDt_page() {
@@ -456,7 +457,7 @@ func ExampleAncillaryPressureDt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// pressure slope = 15614.73024 Pa/K
 }
 
 func ExampleAncillaryLiquidDensityDt_page() {
@@ -470,7 +471,7 @@ func ExampleAncillaryLiquidDensityDt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// liquid density slope = 66.35742188 mol/(m^3 K)
 }
 
 func ExampleAncillaryVaporDensityDt_page() {
@@ -484,7 +485,7 @@ func ExampleAncillaryVaporDensityDt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// vapor density slope = 17.1521911 mol/(m^3 K)
 }
 
 func ExampleSurfaceTension_page() {
@@ -498,7 +499,7 @@ func ExampleSurfaceTension_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// surface tension = -1.352929688 N/m
 }
 
 func ExampleSurfaceTensionDt_page() {
@@ -512,7 +513,7 @@ func ExampleSurfaceTensionDt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// surface tension slope = 0.01327148437 N/(m K)
 }
 
 func ExampleAncillaryTemperature_page() {
@@ -526,7 +527,7 @@ func ExampleAncillaryTemperature_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// temperature = 318.7546694 K
 }
 
 func ExampleSaturationPFromAncillary_page() {
@@ -557,7 +558,7 @@ func ExampleVirialB_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// B = -0.0004587461579 m^3/mol
 }
 
 func ExampleVirialC_page() {
@@ -571,7 +572,7 @@ func ExampleVirialC_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// C = 4.551111009e-08 m^6/mol^2
 }
 
 func ExampleVirialBDt_page() {
@@ -585,7 +586,7 @@ func ExampleVirialBDt_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// dB/dT = 2.617681994e-06 m^3/(mol K)
 }
 
 func ExampleJouleThomsonZeroDensity_page() {
@@ -599,7 +600,7 @@ func ExampleJouleThomsonZeroDensity_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// coefficient = 3.476974551e-05 K/Pa
 }
 
 func ExampleBoyleTemperature_page() {
@@ -613,7 +614,7 @@ func ExampleBoyleTemperature_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// Boyle temperature = 1436.345394 K
 }
 
 func ExampleJouleThomsonInversionZeroDensity_page() {
@@ -627,5 +628,5 @@ func ExampleJouleThomsonInversionZeroDensity_page() {
 	// docs:end
 
 	// Output:
-	// PLACEHOLDER
+	// inversion temperature = 2500.775259 K
 }
