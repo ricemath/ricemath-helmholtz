@@ -41,11 +41,12 @@ def test_readme_examples_print_documented_output() -> None:
             continue
         following = items[position + 1] if position + 1 < len(items) else ("", "")
         expected = following[1] if following[0] == "text" else ""
-        examples.append(doctest.Example(code, expected))
+        examples.append(doctest.Example("if True:\n" + textwrap.indent(code, "    "), expected))
         if following[0] == "text":
             checked += 1
     session = doctest.DocTest(examples, {}, "README", str(README), 0, None)
-    assert doctest.DocTestRunner().run(session).failed == 0
+    flags = doctest.DONT_ACCEPT_TRUE_FOR_1 | doctest.DONT_ACCEPT_BLANKLINE
+    assert doctest.DocTestRunner(optionflags=flags).run(session).failed == 0
     assert checked >= 40
 
 
