@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Rust users can call `ancillary_liquid_density_batch` and `surface_tension_batch` for many temperatures at once. Each result has the same bits as the scalar function.
+
 ## 0.1.1 — Rust 2026-12-08; Python 2026-12-11; JavaScript 2026-12-12
 
 - Rust users can install `ricemath-helmholtz` 0.1.1 from crates.io.

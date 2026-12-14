@@ -213,3 +213,5 @@ Second virial coefficient: 0.000 m^3/mol
 Ancillary pressure: 1000000.000 Pa
 Caught InvalidInput: t
 ```
+
+The batch functions are in the Rust library only.
