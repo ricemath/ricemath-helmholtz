@@ -21,6 +21,9 @@ File::Find::find(
             return if !-f $_;
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
             $rel =~ s{\\}{/}gxms;
+            return if $rel =~ m{\A blib/}xms;
+            return if $rel =~ /\A (?:Makefile|pm_to_blib) \z/xms;
+            return if $rel =~ /\A (?:MY)?META \. (?:yml|json) \z/xms;
             push @files, $rel;
             return;
         },
@@ -35,7 +38,8 @@ open my $fh, '<', $manifest_path or croak "cannot open $manifest_path: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line !~ /\S/xms;
-    push @manifest, $line;
+    my ($entry) = split /\s+/xms, $line;
+    push @manifest, $entry;
 }
 close $fh or croak "cannot close $manifest_path: $!";
 my %in_manifest = map { $_ => 1 } @manifest;
@@ -49,18 +53,21 @@ for my $entry (@manifest) {
 
 # $VERSION equals the version of Cargo.toml.
 my $cargo = File::Spec->catfile( $root, 'Cargo.toml' );
-open my $cfh, '<', $cargo or croak "cannot open $cargo: $!";
-my $cargo_version;
-while ( my $line = <$cfh> ) {
-    if ( $line =~ /\A version \s* = \s* "([^"]+)"/xms ) {
-        $cargo_version = $1;
-        last;
-    }
-}
-close $cfh or croak "cannot close $cargo: $!";
-
 require Math::RiceMath::Helmholtz;
-is( $Math::RiceMath::Helmholtz::VERSION, $cargo_version, 'VERSION equals Cargo.toml version' );
+if ( -f $cargo ) {
+    open my $cfh, '<', $cargo or croak "cannot open $cargo: $!";
+    my $cargo_version;
+    while ( my $line = <$cfh> ) {
+        if ( $line =~ /\A version \s* = \s* "([^"]+)"/xms ) {
+            $cargo_version = $1;
+            last;
+        }
+    }
+    close $cfh or croak "cannot close $cargo: $!";
+    my $version = $Math::RiceMath::Helmholtz::VERSION;
+    $version =~ s/\A v//xms;
+    is( $version, $cargo_version, 'VERSION equals Cargo.toml version' );
+}
 ok( Math::RiceMath::Helmholtz->can('import'), 'the module loads' );
 is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'EXPORT_OK has both precisions' );
 

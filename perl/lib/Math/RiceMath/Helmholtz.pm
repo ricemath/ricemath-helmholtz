@@ -3,8 +3,80 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::RiceMath::Helmholtz::FFI ();
-our $VERSION = '0.1.1';
+use File::Basename                 qw(dirname);
+use File::Spec                     ();
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
+
+sub library_names {
+    my ($os) = @_;
+    return qw(ricemath_helmholtz_capi.dll libricemath_helmholtz_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_helmholtz_capi.dylib')                           if $os eq 'darwin';
+    return ('libricemath_helmholtz_capi.so');
+}
+
+sub first_library {
+    my ( $names, @dirs ) = @_;
+    for my $dir (@dirs) {
+        next if !defined $dir || !length $dir;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub alien_library {
+    my @paths = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs; };
+    return ( grep { defined $_ && -f $_ } @paths )[0];
+}
+
+sub checked_library {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_helmholtz_capi' );
+    };
+    return $path if defined $path && -f $path;
+    return;
+}
+
+sub library_path {
+    my $override = $ENV{RICEMATH_HELMHOLTZ_LIB};
+    return $override if defined $override && length $override && -f $override;
+    my @names = library_names($^O);
+    my $root  = $module_dir;
+    $root = dirname($root) for 1 .. 4;
+    my $fallback = File::Spec->catdir( $root, 'target', 'release' );
+    if ( !defined $override || !length $override ) {
+        my $path = alien_library();
+        return $path if defined $path;
+        $path = first_library( \@names,
+            map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Helmholtz' ) }
+            grep { !ref $_ } @INC );
+        return $path if defined $path;
+        $path = checked_library();
+        return $path if defined $path;
+        my $variable
+            = $^O eq 'MSWin32' ? 'PATH'
+            : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+            :                    'LD_LIBRARY_PATH';
+        my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+        $path = first_library( \@names, split( $separator, $ENV{$variable} // q{} ),
+            '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib', $fallback );
+        return $path if defined $path;
+    }
+    Math::RiceMath::Helmholtz::Error::LibraryNotFound->throw(
+              message => 'C library missing: RICEMATH_HELMHOLTZ_LIB='
+            . ( $override // '(unset)' )
+            . '; expected='
+            . join( q{,}, @names )
+            . "; fallback=$fallback; get a C archive from "
+            . 'https://github.com/ricemath/ricemath-helmholtz/releases' );
+    return;
+}
+
 my @table = (
     [qw(ancillary_pressure scalar terms:ancillary[] t_crit:real p_crit:real t:real)],
     [qw(ancillary_liquid_density scalar terms:ancillary[] t_crit:real rho_crit:real t:real)],
@@ -76,6 +148,15 @@ C<ideal> and C<residual> hashrefs. Every field of the C input is required except
 array lengths, which are calculated. Results are scalars or hashrefs with C
 result field names. Each function also has a C<_f32> twin with the same arguments.
 Only requested names are exported. The C library is loaded on the first call.
+
+=head1 NATIVE LIBRARY
+
+Set C<RICEMATH_HELMHOLTZ_LIB> to a shared library file to select it explicitly.
+A missing explicit file raises C<LibraryNotFound>. Without an override, the loader
+checks optional C<Alien::RiceMath>, installed share directories, optional
+C<FFI::CheckLib>, system library paths, and the checkout's C<target/release/>.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Get native archives from L<https://github.com/ricemath/ricemath-helmholtz/releases>.
 
 =head1 FUNCTIONS
 

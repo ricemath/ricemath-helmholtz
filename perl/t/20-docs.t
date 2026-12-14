@@ -7,6 +7,10 @@ use File::Spec                ();
 use FindBin                   ();
 use Math::RiceMath::Helmholtz ();
 
+my $checkout = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $checkout, '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "cannot open $path: $!";
