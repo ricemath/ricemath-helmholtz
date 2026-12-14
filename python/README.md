@@ -1,10 +1,16 @@
 # pyrmathhelmholtz
 
-`pyrmathhelmholtz` calculates thermodynamic properties from Helmholtz-energy equations of state.
-It is for engineers and scientists who use Python and have the coefficients of a multiparameter equation of state.
-The package gives the reduced Helmholtz energy and its derivatives, state properties, flash and saturation calculations.
-Each result has the same bits as the result of the Rust core.
-Release 0.1 ships no fluid data: you supply the coefficients of the fluid.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps you work out how a liquid or gas behaves.
+You supply a model, which is a set of numbers and rules for one substance.
+The library includes no data for real substances.
+Engineers and scientists can use it to plan or check heating and cooling equipment.
+For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.
+You can also find when a liquid will boil.
+Use a model whose range covers your conditions.
+
+`pyrmathhelmholtz` is the Python package of this library. You need no knowledge of Rust to use it. The package has no data of real substances: you give the model of your substance as plain Python dicts and lists.
 
 ## Install
 
@@ -12,19 +18,22 @@ Release 0.1 ships no fluid data: you supply the coefficients of the fluid.
 pip install pyrmathhelmholtz
 ```
 
-- Python: CPython 3.11 or later (`requires-python = ">=3.11"`, one abi3 wheel for all these versions).
-- Wheels: Linux (manylinux, x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
-- A wheel has no runtime dependency. It needs only the Python standard library.
+- Python: CPython 3.11 or later. One wheel works for all these versions.
+- Platforms: Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
+- The package needs no other Python package.
 
-Read the [install guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-notes.md).
+Import the package in your program like this:
 
-The wheel holds a compiled pyo3 module and a C library in `pyrmathhelmholtz/_lib/`.
-To load a different build of the C library, set `RICEMATH_HELMHOLTZ_LIB` to the full path of the shared library.
+```python
+import pyrmathhelmholtz as helm
+```
 
-## Example
+The [Python document](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python.md) tells how the package loads its compiled library and how to build it from source.
 
-This example calculates one made-up residual power term at the reduced density `delta = 0.8` and the inverse reduced temperature `tau = 1.2`.
-Then it shows the error for a negative reduced density.
+## Quick start
+
+The first program calculates one made-up term of an energy model at reduced density 0.8 and reduced inverse temperature 1.2.
+The word "reduced" means divided by a reference value of the model.
 
 ```python
 import pyrmathhelmholtz as helm
@@ -32,6 +41,18 @@ import pyrmathhelmholtz as helm
 terms = [{"n": 0.5, "d": 1, "t": 1.0, "l": 0, "gamma": 0.0}]
 out = helm.power_terms(terms, 0.8, 1.2)
 print(f"a={out.a:.6f} a_d={out.a_d:.6f} a_t={out.a_t:.6f}")
+```
+
+```text
+a=0.480000 a_d=0.600000 a_t=0.400000
+```
+
+The second program gives a negative density. The package raises an error and the program prints where the mistake is.
+
+```python
+import pyrmathhelmholtz as helm
+
+terms = [{"n": 0.5, "d": 1, "t": 1.0, "l": 0, "gamma": 0.0}]
 try:
     helm.power_terms(terms, -1.0, 1.2)
 except helm.InvalidInputError as error:
@@ -39,62 +60,1575 @@ except helm.InvalidInputError as error:
 ```
 
 ```text
-a=0.480000 a_d=0.600000 a_t=0.400000
 InvalidInputError: position=2 field=delta
 ```
 
-## What you can calculate
+## Functions
 
-All values are in molar SI units.
-Each function also has an `f32` form: add the suffix `_f32` to the name.
-A fluid is a mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`.
+Each function name below links to its section.
+Every function has a twin with the suffix `_f32`. The twin takes the same arguments and calculates in 32-bit floats.
+All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mol/m³) and joule per mole (J/mol).
 
-- Helmholtz-energy terms (the value and its derivatives in delta and tau): `alpha0`, `alphar`, `power_terms`,
-  `gauss_terms`, `nonanalytic_terms`, `sinh_cosh_terms`, `double_exp_terms`.
-- State properties: `state` (pressure, enthalpy, entropy, heat capacities, speed of sound and more),
-  `state_derived` (compressibilities, expansion and Joule-Thomson coefficients), `density_pt` (density from pressure and
-  temperature; `Phase.LIQUID`, `Phase.VAPOR` or `Phase.STABLE` selects the root), `spinodal_densities`.
-- Flash calculations: `flash_pt`, `flash_ph`, `flash_ps`, `flash_tq`, `flash_pq`, `flash_trho`.
-- Saturation: `saturation_t`, `saturation_p`, `saturation_p_from_ancillary`, `vaporization` (enthalpy and entropy of
-  vaporization), `saturation_slopes`.
-- Ancillary equations: `ancillary_pressure`, `ancillary_liquid_density`, `ancillary_vapor_density`,
-  `ancillary_pressure_dt`, `ancillary_liquid_density_dt`, `ancillary_vapor_density_dt`, `ancillary_temperature`.
-- Virial and Joule-Thomson values: `virial_b`, `virial_c`, `virial_b_dt`, `boyle_temperature`,
-  `joule_thomson_zero_density`, `joule_thomson_inversion_zero_density`.
-- Surface tension: `surface_tension`, `surface_tension_dt`.
+| Function | What it does |
+| --- | --- |
+| [`alpha0`](#alpha0) | Finds the ideal-gas part of a substance model and how it changes. |
+| [`alphar`](#alphar) | Finds the energy change caused by interactions between molecules. |
+| [`power_terms`](#power_terms) | Finds the contribution of power terms to energy and its rates of change. |
+| [`gauss_terms`](#gauss_terms) | Finds the contribution of bell-shaped terms to energy and its rates of change. |
+| [`nonanalytic_terms`](#nonanalytic_terms) | Finds the contribution of critical-region terms to energy and its rates of change. |
+| [`double_exp_terms`](#double_exp_terms) | Finds the contribution of density- and temperature-damped terms to energy and its rates of change. |
+| [`sinh_cosh_terms`](#sinh_cosh_terms) | Finds extra ideal-gas energy terms used by some substance models. |
+| [`state`](#state) | Finds pressure and other properties when you know temperature and density. |
+| [`state_derived`](#state_derived) | Finds how a substance responds to changes in temperature and pressure. |
+| [`density_pt`](#density_pt) | Finds how much substance fits in a unit of space at a known pressure and temperature. |
+| [`spinodal_densities`](#spinodal_densities) | Finds the density limits of the region where a uniform fluid loses mechanical stability. |
+| [`flash_pt`](#flash_pt) | Finds the stable state when you know pressure and temperature. |
+| [`saturation_t`](#saturation_t) | Finds the pressure at which a liquid boils at a given temperature. |
+| [`saturation_p`](#saturation_p) | Finds the boiling temperature at a given pressure. |
+| [`vaporization`](#vaporization) | Finds the heat needed to turn liquid into vapor at its boiling point. |
+| [`saturation_slopes`](#saturation_slopes) | Finds how liquid and vapor properties change as the boiling temperature changes. |
+| [`flash_ph`](#flash_ph) | Finds temperature and density from pressure and enthalpy. |
+| [`flash_ps`](#flash_ps) | Finds temperature and density from pressure and entropy. |
+| [`flash_tq`](#flash_tq) | Finds the properties of a boiling mixture when you know its temperature and vapor amount. |
+| [`flash_pq`](#flash_pq) | Finds the properties of a boiling mixture when you know its pressure and vapor amount. |
+| [`flash_trho`](#flash_trho) | Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. |
+| [`ancillary_pressure`](#ancillary_pressure) | Estimates boiling pressure from your fitted coefficients. |
+| [`ancillary_liquid_density`](#ancillary_liquid_density) | Estimates boiling liquid density from your fitted coefficients. |
+| [`ancillary_vapor_density`](#ancillary_vapor_density) | Estimates boiling vapor density from your fitted coefficients. |
+| [`ancillary_pressure_dt`](#ancillary_pressure_dt) | Finds how a fitted boiling pressure changes with temperature. |
+| [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) | Finds how a fitted boiling liquid density changes with temperature. |
+| [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) | Finds how a fitted boiling vapor density changes with temperature. |
+| [`surface_tension`](#surface_tension) | Estimates the force along a liquid surface from your fitted data. |
+| [`surface_tension_dt`](#surface_tension_dt) | Finds how surface tension changes as temperature rises. |
+| [`ancillary_temperature`](#ancillary_temperature) | Finds a boiling temperature from a fitted pressure curve. |
+| [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) | Finds a boiling state at a known pressure with fitted curves to supply the starting values. |
+| [`virial_b`](#virial_b) | Finds the first correction to ideal-gas behavior as density rises. |
+| [`virial_c`](#virial_c) | Finds the next correction to ideal-gas behavior at low density. |
+| [`virial_b_dt`](#virial_b_dt) | Finds how the first low-density gas correction changes with temperature. |
+| [`joule_thomson_zero_density`](#joule_thomson_zero_density) | Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. |
+| [`boyle_temperature`](#boyle_temperature) | Finds a temperature where the first low-density correction to ideal-gas behavior is zero. |
+| [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density) | Finds where a very dilute gas changes between cooling and warming during a pressure drop. |
 
-A result with fields is a frozen dataclass. A scalar result is a Python `float`.
+Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite
 
-## Errors and number types
+The names above exist in the Rust crate. Python has no use for them: a result is a Python float or a frozen dataclass.
 
-An error raises a subclass of `HelmholtzError`:
+### Data for the examples
 
-- `InvalidInputError` (also a `ValueError`): an argument is not valid.
-- `NoValueError`: the function has no value at this input.
-- `NoConvergenceError`: a solver did not converge.
-- `NullPointerError`, `PanicError` and `UnknownError`: errors of the C layer.
+The examples below share this data. Run them in order in one Python session, or copy this block first.
+The fluid is made up. It is not a real substance.
 
-Each exception has the fields `status`, `kind`, `kind_name`, `position`, `name` and `reason`.
+```python
+import pyrmathhelmholtz as helm
+
+# A made-up fluid. It has no data of a real substance.
+fluid = {
+    "t_red": 400.0, "rho_red": 5000.0, "r": 8.314462618, "molar_mass": 0.05,
+    "t_crit": 404.45, "p_crit": 5036424.5, "rho_crit": 5178.6, "rho_max": 30000.0,
+    "ideal": {
+        "a1": -3.0, "a2": 4.5, "c": 2.5,
+        "power": [{"n": 0.0, "t": 0.0}],
+        "planck": [{"v": 1.2, "theta": 1.8}, {"v": 0.6, "theta": 4.7}],
+    },
+    "residual": {
+        "power": [
+            {"n": 0.35, "d": 1, "t": 0.25, "l": 0, "gamma": 0.0},
+            {"n": -1.73, "d": 1, "t": 1.5, "l": 0, "gamma": 0.0},
+            {"n": 0.48, "d": 2, "t": 1.0, "l": 0, "gamma": 0.0},
+            {"n": -0.0993, "d": 3, "t": 0.0, "l": 0, "gamma": 0.0},
+            {"n": 0.001, "d": 8, "t": 0.0, "l": 0, "gamma": 0.0},
+            {"n": -0.04, "d": 2, "t": 2.0, "l": 1, "gamma": 1.0},
+            {"n": 0.015, "d": 3, "t": 3.0, "l": 2, "gamma": 1.0},
+            {"n": -0.002, "d": 1, "t": 4.0, "l": 3, "gamma": 1.3},
+        ],
+        "gauss": [],
+        "nonanalytic": [],
+    },
+}
+ideal = fluid["ideal"]
+res = fluid["residual"]
+power = res["power"]
+gauss = [{"n": 0.1, "d": 2, "t": 1.0, "eta": 1.0, "beta": 1.0, "gamma": 1.0, "epsilon": 1.0}]
+nonanalytic = [{"n": -0.1, "a": 3.5, "b": 0.85, "beta": 0.3,
+                "big_a": 0.32, "big_b": 0.2, "big_c": 28.0, "big_d": 700.0}]
+double_exp = [{"n": 0.1, "d": 1, "t": 1.0, "ld": 2, "gd": 1.0, "lt": 2, "gt": 1.0}]
+hyperbolic = [{"v": 1.0, "theta": 2.0}]
+fit = [{"n": -7.0, "t": 1.0}, {"n": 1.5, "t": 1.5}]
+liquid_fit = [{"n": 1.0, "t": 0.35}, {"n": 0.5, "t": 1.0}]
+vapor_fit = [{"n": -4.0, "t": 0.5}]
+```
+
+A result with fields is a frozen dataclass. A result with one number is a Python `float`.
+The class of a result is not exported by the package. You read its fields by name, for example `out.p`.
+
+### `alpha0`
+
+- **In plain words:** Finds the ideal-gas part of a substance model and how it changes. Use it when you need to combine energy contributions yourself.
+
+- **Call:** `alpha0(ideal: Mapping[str, object], delta: float, tau: float) -> object`
+
+- **Float32 form:** `alpha0_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ideal` | `Mapping[str, object]` | none | Mapping with the ideal-gas coefficients `a1`, `a2`, `c`, `power` and `planck`. | coefficients with the shared ideal rules |
+  | `delta` | `float` | none | Reduced density (density divided by `rho_red`). | finite reduced density > 0, without units |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.alpha0(ideal, 0.8, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=2.48348 a_d=1.25 a_t=6.87496 a_dd=-1.5625
+  a_dt=0 a_tt=-2.35644
+  ```
+
+- **Method:** Adds the logarithm, power and Planck-Einstein contributions with forms that preserve precision for small values.
+
+### `alphar`
+
+- **In plain words:** Finds the energy change caused by interactions between molecules. Use it with the ideal-gas part to build the full model.
+
+- **Call:** `alphar(res: Mapping[str, object], delta: float, tau: float) -> object`
+
+- **Float32 form:** `alphar_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `res` | `Mapping[str, object]` | none | Mapping with the residual term lists `power`, `gauss` and `nonanalytic`. | coefficients with the shared residual rules |
+  | `delta` | `float` | none | Reduced density (density divided by `rho_red`). | finite reduced density >= 0, without units |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. Its fields are described under [`alpha0`](#alpha0). A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.alphar(res, 0.8, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=-1.21956 a_d=-1.18288 a_t=-1.92169 a_dd=0.700741
+  a_dt=-1.99508 a_tt=-0.993777
+  ```
+
+- **Method:** Adds the power and Gaussian sums, then adds the non-analytic sum.
+
+### `power_terms`
+
+- **In plain words:** Finds the contribution of power terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:** `power_terms(terms: Sequence[Mapping[str, object]], delta: float, tau: float) -> object`
+
+- **Float32 form:** `power_terms_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | a list with no units; finite `n, t`, integer `1 <= d <= 64`, integer `0 <= l <= 64`, and finite positive `gamma` if `l > 0` |
+  | `delta` | `float` | none | Reduced density (density divided by `rho_red`). | finite reduced density >= 0, without units |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. Its fields are described under [`alpha0`](#alpha0). A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.power_terms(power, 0.8, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=-1.21956 a_d=-1.18288 a_t=-1.92169 a_dd=0.700741
+  a_dt=-1.99508 a_tt=-0.993777
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `gauss_terms`
+
+- **In plain words:** Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:** `gauss_terms(terms: Sequence[Mapping[str, object]], delta: float, tau: float) -> object`
+
+- **Float32 form:** `gauss_terms_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | a list with no units; finite fields, integer `1 <= d <= 64`, and `eta, beta >= 0` |
+  | `delta` | `float` | none | Reduced density (density divided by `rho_red`). | finite reduced density >= 0, without units |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. Its fields are described under [`alpha0`](#alpha0). A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.gauss_terms(gauss, 0.8, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=0.0708953 a_d=0.205596 a_t=0.0307213 a_dd=0.232891
+  a_dt=0.0890918 a_tt=-0.177711
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `nonanalytic_terms`
+
+- **In plain words:** Finds the contribution of critical-region terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:** `nonanalytic_terms(terms: Sequence[Mapping[str, object]], delta: float, tau: float) -> object`
+
+- **Float32 form:** `nonanalytic_terms_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | a list with no units; finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and positive `big_a, big_b, big_c, big_d` |
+  | `delta` | `float` | none | Reduced density (density divided by `rho_red`). | finite reduced density >= 0, without units |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. Its fields are described under [`alpha0`](#alpha0). A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValueError`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.nonanalytic_terms(nonanalytic, 0.8, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=-1.15521e-15 a_d=-1.4627e-14 a_t=3.13567e-13 a_dd=-1.15864e-13
+  a_dt=3.97153e-12 a_tt=-8.34464e-11
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `double_exp_terms`
+
+- **In plain words:** Finds the contribution of density- and temperature-damped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+- **Call:** `double_exp_terms(terms: Sequence[Mapping[str, object]], delta: float, tau: float) -> object`
+
+- **Float32 form:** `double_exp_terms_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | a list with no units; finite `n, t`, integers `d, ld` from 1 to 64, positive integer `lt` up to the `u32` limit, and finite positive `gd, gt` |
+  | `delta` | `float` | none | Reduced density (density divided by `rho_red`). | finite reduced density >= 0, without units |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. Its fields are described under [`alpha0`](#alpha0). A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.double_exp_terms(double_exp, 0.8, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=0.0119933 a_d=-0.00419766 a_t=-0.0187895 a_dd=-0.041257
+  a_dt=0.00657633 a_tt=-0.00287839
+  ```
+
+- **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### `sinh_cosh_terms`
+
+- **In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.
+
+- **Call:** `sinh_cosh_terms(sinh: Sequence[Mapping[str, object]], cosh: Sequence[Mapping[str, object]], tau: float) -> object`
+
+- **Float32 form:** `sinh_cosh_terms_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `sinh` | `Sequence[Mapping[str, object]]` | none | List of mappings with `v` and `theta`. | lists of coefficients without units, each with finite `v` and finite positive `theta` |
+  | `cosh` | `Sequence[Mapping[str, object]]` | none | List of mappings with `v` and `theta`. | lists of coefficients without units, each with finite `v` and finite positive `theta` |
+  | `tau` | `float` | none | Reduced inverse temperature (`t_red` divided by temperature). | finite reduced inverse temperature > 0, without units |
+
+- **Result:** A frozen dataclass `derivs` with the fields `a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`. Its fields are described under [`alpha0`](#alpha0). A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
+
+- **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.sinh_cosh_terms(hyperbolic, hyperbolic, 1.2)
+  print(f"a={out.a:.6g} a_d={out.a_d:.6g} a_t={out.a_t:.6g} a_dd={out.a_dd:.6g}")
+  print(f"a_dt={out.a_dt:.6g} a_tt={out.a_tt:.6g}")
+  ```
+
+  ```text
+  a=-0.0164599 a_d=0 a_t=0.0658424 a_dd=0
+  a_dt=0 a_tt=-0.263405
+  ```
+
+- **Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
+
+### `state`
+
+- **In plain words:** Finds pressure and other properties when you know temperature and density. For example, use it to check the pressure of gas in a closed tank.
+
+- **Call:** `state(fluid: Mapping[str, object], t: float, rho: float) -> object`
+
+- **Float32 form:** `state_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+  | `rho` | `float` | mol/m³ | Molar density. | finite molar density > 0 mol/m³ (no `rho_max` check here) |
+
+- **Result:** A frozen dataclass `state_values` with the fields `p`, `z`, `u`, `h`, `s`, `a`, `g`, `cv`, `cp`, `w`, `dp_drho`, `dp_dt`, `ln_phi`. A `State`: `p` in Pa; `z` without units; `u, h, a, g` in J/mol; `s, cv, cp` in J/(mol K); `w` in m/s; `dp_drho` in Pa m³/mol; `dp_dt` in Pa/K; `ln_phi` without units.
+
+- **Errors:** A fluid field or input is invalid (`InvalidInputError`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.state(fluid, 202.2, 0.5)
+  print(f"p={out.p:.6g} z={out.z:.6g} u={out.u:.6g} h={out.h:.6g}")
+  print(f"s={out.s:.6g} a={out.a:.6g} g={out.g:.6g} cv={out.cv:.6g}")
+  print(f"cp={out.cp:.6g} w={out.w:.6g} dp_drho={out.dp_drho:.6g} dp_dt={out.dp_dt:.6g}")
+  print(f"ln_phi={out.ln_phi:.6g}")
+  ```
+
+  ```text
+  p=840.22 z=0.999557 u=19378.7 h=21059.2
+  s=109.457 a=-2753.5 g=-1073.06 cv=24.6371
+  cp=32.9637 w=212.008 dp_drho=1679.7 dp_dt=4.1584
+  ln_phi=-0.000442802
+  ```
+
+- **Method:** Computes ideal and residual energy derivatives, then applies the thermodynamic property relations.
+
+### `state_derived`
+
+- **In plain words:** Finds how a substance responds to changes in temperature and pressure. Use it to study expansion, compression or cooling during a pressure drop.
+
+- **Call:** `state_derived(fluid: Mapping[str, object], t: float, rho: float) -> object`
+
+- **Float32 form:** `state_derived_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+  | `rho` | `float` | mol/m³ | Molar density. | finite molar density > 0 mol/m³ (no `rho_max` check here) |
+
+- **Result:** A frozen dataclass `state_derived_values` with the fields `kappa_t`, `alpha_p`, `mu_jt`, `kappa_s`, `gamma`, `kappa_isentropic`. A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
+
+- **Errors:** A fluid field or input is invalid (`InvalidInputError`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValueError`). A non-finite derived property also gives `NoValueError`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.state_derived(fluid, 202.2, 0.5)
+  print(f"kappa_t={out.kappa_t:.6g} alpha_p={out.alpha_p:.6g} mu_jt={out.mu_jt:.6g} kappa_s={out.kappa_s:.6g}")
+  print(f"gamma={out.gamma:.6g} kappa_isentropic={out.kappa_isentropic:.6g}")
+  ```
+
+  ```text
+  kappa_t=0.00119069 alpha_p=0.00495137 mu_jt=7.0854e-05 kappa_s=0.000889927
+  gamma=1.33797 kappa_isentropic=1.33737
+  ```
+
+- **Method:** Calls `state`, then calculates the six response properties from its values.
+
+### `density_pt`
+
+- **In plain words:** Finds how much substance fits in a unit of space at a known pressure and temperature. Choose a liquid, vapor or stable state.
+
+- **Call:** `density_pt(fluid: Mapping[str, object], p: float, t: float, phase: int) -> object`
+
+- **Float32 form:** `density_pt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `p` | `float` | Pa | Pressure. | finite pressure > 0 Pa |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+  | `phase` | `int` | none | Root to choose. Use `helm.Phase.LIQUID`, `helm.Phase.VAPOR` or `helm.Phase.STABLE`. | `Liquid`, `Vapor` or `Stable`, without units |
+
+- **Result:** A Python `float`. Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
+
+- **Errors:** A fluid field or input is invalid (`InvalidInputError`), or neither branch finds an acceptable root (`NoValueError`); energy evaluation errors also pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.density_pt(fluid, 156325.0, 283.1, helm.Phase.VAPOR)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  68.7941
+  ```
+
+- **Method:** Uses Newton steps from the ideal-gas density and the density limit, and compares Gibbs energies for the stable choice.
+
+### `spinodal_densities`
+
+- **In plain words:** Finds the density limits of the region where a uniform fluid loses mechanical stability. Use it to study liquid and vapor separation.
+
+- **Call:** `spinodal_densities(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `spinodal_densities_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+
+- **Result:** A frozen dataclass `spinodal` with the fields `rho_v`, `rho_l`. Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
+
+- **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), no pressure-slope root is bracketed (`NoValueError`), or the search does not converge (`NoConvergenceError`); energy errors pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.spinodal_densities(fluid, 202.2)
+  print(f"rho_v={out.rho_v:.6g} rho_l={out.rho_l:.6g}")
+  ```
+
+  ```text
+  rho_v=605.837 rho_l=8145.78
+  ```
+
+- **Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
+
+### `flash_pt`
+
+- **In plain words:** Finds the stable state when you know pressure and temperature. Use it when you need properties and a liquid or vapor label together.
+
+- **Call:** `flash_pt(fluid: Mapping[str, object], p: float, t: float) -> object`
+
+- **Float32 form:** `flash_pt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `p` | `float` | Pa | Pressure. | finite pressure > 0 Pa |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+
+- **Result:** A frozen dataclass `flash_values` with the fields `phase`, `rho`, `state`. A `PtFlash` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
+
+- **Errors:** The input, density search or state calculation fails; passes on their `InvalidInputError` and `NoValueError` errors.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.flash_pt(fluid, 156325.0, 283.1)
+  print(f"phase={out.phase} rho={out.rho:.6g} state.p={out.state.p:.6g} state.z={out.state.z:.6g}")
+  print(f"state.u={out.state.u:.6g} state.h={out.state.h:.6g} state.s={out.state.s:.6g} state.a={out.state.a:.6g}")
+  print(f"state.g={out.state.g:.6g} state.cv={out.state.cv:.6g} state.cp={out.state.cp:.6g} state.w={out.state.w:.6g}")
+  print(f"state.dp_drho={out.state.dp_drho:.6g} state.dp_dt={out.state.dp_dt:.6g} state.ln_phi={out.state.ln_phi:.6g}")
+  ```
+
+  ```text
+  phase=1 rho=68.7941 state.p=156325 state.z=0.965391
+  state.u=21336.9 state.h=23609.2 state.s=77.0107 state.a=-464.853
+  state.g=1807.51 state.cv=27.3185 state.cp=36.6881 state.w=242.612
+  state.dp_drho=2191.43 state.dp_dt=585.876 state.ln_phi=-0.0341098
+  ```
+
+- **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
+
+### `saturation_t`
+
+- **In plain words:** Finds the pressure at which a liquid boils at a given temperature. It also tells you the liquid and vapor densities at that point.
+
+- **Call:** `saturation_t(fluid: Mapping[str, object], t: float, rho_l0: float, vapor_start: float) -> object`
+
+- **Float32 form:** `saturation_t_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `rho_l0` | `float` | mol/m³ | Start value for the liquid density. | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `float` | mol/m³ | Start value for the vapor density. | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A frozen dataclass `saturation_values` with the fields `p`, `rho_l`, `rho_v`, `iterations`. A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_t(fluid, 202.2, 10860.0, 12.4)
+  print(f"p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  p=22816.3 rho_l=10343.7 rho_v=13.7386 iterations=6
+  ```
+
+- **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
+
+### `saturation_p`
+
+- **In plain words:** Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
+
+- **Call:** `saturation_p(fluid: Mapping[str, object], p: float, t0: float, rho_l0: float, vapor_start: float) -> object`
+
+- **Float32 form:** `saturation_p_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `p` | `float` | Pa | Pressure. | finite pressure with `0 < p < fluid.p_crit`, in Pa |
+  | `t0` | `float` | K | Start temperature for the solver. | finite start temperature with `0 < t0 < fluid.t_crit`, in K |
+  | `rho_l0` | `float` | mol/m³ | Start value for the liquid density. | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `float` | mol/m³ | Start value for the vapor density. | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A frozen dataclass `saturation_p_values` with the fields `t`, `rho_l`, `rho_v`, `iterations`. A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_p(fluid, 195007.0, 250.0, 9600.0, 100.0)
+  print(f"t={out.t:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  t=250 rho_l=9597.59 rho_v=100.004 iterations=4
+  ```
+
+- **Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
+
+### `vaporization`
+
+- **In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
+
+- **Call:** `vaporization(fluid: Mapping[str, object], t: float, rho_l0: float, rho_v0: float) -> object`
+
+- **Float32 form:** `vaporization_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `rho_l0` | `float` | mol/m³ | Start value for the liquid density. | finite liquid start density > 0 mol/m³ |
+  | `rho_v0` | `float` | mol/m³ | Start value for the vapor density. | see the other rows |
+
+- **Result:** A frozen dataclass `vaporization_values` with the fields `sat`, `dh`, `ds`, `dp_dt`. A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Errors from either endpoint state also pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.vaporization(fluid, 202.2, 10860.0, 12.4)
+  print(f"sat.p={out.sat.p:.6g} sat.rho_l={out.sat.rho_l:.6g} sat.rho_v={out.sat.rho_v:.6g} sat.iterations={out.sat.iterations}")
+  print(f"dh={out.dh:.6g} ds={out.ds:.6g} dp_dt={out.dp_dt:.6g}")
+  ```
+
+  ```text
+  sat.p=22816.3 sat.rho_l=10343.7 sat.rho_v=13.7386 sat.iterations=6
+  dh=19756.8 ds=97.709 dp_dt=1344.17
+  ```
+
+- **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
+
+### `saturation_slopes`
+
+- **In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
+
+- **Call:** `saturation_slopes(fluid: Mapping[str, object], t: float, liquid0: float, vapor0: float) -> object`
+
+- **Float32 form:** `saturation_slopes_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `liquid0` | `float` | mol/m³ | Start value for the liquid density. | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
+  | `vapor0` | `float` | mol/m³ | Start value for the vapor density. | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
+
+- **Result:** A frozen dataclass `saturation_slopes_values` with the fields `vap`, `drho_l_dt`, `drho_v_dt`, `dh_l_dt`, `dh_v_dt`, `c_sat_l`, `c_sat_v`. A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Endpoint state failures and non-finite slopes give `NoValueError`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_slopes(fluid, 202.2, 10860.0, 12.4)
+  print(f"vap.sat.p={out.vap.sat.p:.6g} vap.sat.rho_l={out.vap.sat.rho_l:.6g} vap.sat.rho_v={out.vap.sat.rho_v:.6g} vap.sat.iterations={out.vap.sat.iterations}")
+  print(f"vap.dh={out.vap.dh:.6g} vap.ds={out.vap.ds:.6g} vap.dp_dt={out.vap.dp_dt:.6g} drho_l_dt={out.drho_l_dt:.6g}")
+  print(f"drho_v_dt={out.drho_v_dt:.6g} dh_l_dt={out.dh_l_dt:.6g} dh_v_dt={out.dh_v_dt:.6g} c_sat_l={out.c_sat_l:.6g}")
+  print(f"c_sat_v={out.c_sat_v:.6g}")
+  ```
+
+  ```text
+  vap.sat.p=22816.3 vap.sat.rho_l=10343.7 vap.sat.rho_v=13.7386 vap.sat.iterations=6
+  vap.dh=19756.8 vap.ds=97.709 vap.dp_dt=1344.17 drho_l_dt=-16.5125
+  drho_v_dt=0.749278 dh_l_dt=107.204 dh_v_dt=30.1686 c_sat_l=107.074
+  c_sat_v=-67.6704
+  ```
+
+- **Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
+
+### `flash_ph`
+
+- **In plain words:** Finds temperature and density from pressure and enthalpy. It can also find how much vapor is present when liquid and vapor coexist.
+
+- **Call:** `flash_ph(fluid: Mapping[str, object], p: float, h: float, t_lo: float, t_hi: float) -> object`
+
+- **Float32 form:** `flash_ph_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `p` | `float` | Pa | Pressure. | finite pressure > 0 Pa |
+  | `h` | `float` | J/mol | Molar enthalpy. | finite molar enthalpy in J/mol, either sign |
+  | `t_lo` | `float` | K | Lowest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+  | `t_hi` | `float` | K | Highest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+
+- **Result:** A frozen dataclass `px_flash` with the fields `t`, `rho`, `quality`. A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+- **Errors:** An input is invalid (`InvalidInputError`), the bracket does not contain an acceptable target (`NoValueError`), or a called state or solver fails; exhausted iterations give `NoConvergenceError`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.flash_ph(fluid, 156325.0, 9000.0, 150.0, 400.0)
+  print(f"t={out.t:.6g} rho={out.rho:.6g} quality={out.quality:.6g}")
+  ```
+
+  ```text
+  t=243.752 rho=356.029 quality=0.222155
+  ```
+
+- **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### `flash_ps`
+
+- **In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
+
+- **Call:** `flash_ps(fluid: Mapping[str, object], p: float, s: float, t_lo: float, t_hi: float) -> object`
+
+- **Float32 form:** `flash_ps_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `p` | `float` | Pa | Pressure. | finite pressure > 0 Pa |
+  | `s` | `float` | J/(mol K) | Molar entropy. | finite molar entropy in J/(mol K), either sign |
+  | `t_lo` | `float` | K | Lowest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+  | `t_hi` | `float` | K | Highest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+
+- **Result:** A frozen dataclass `px_flash` with the fields `t`, `rho`, `quality`. Its fields are described under [`flash_ph`](#flash_ph). A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+- **Errors:** An input is invalid (`InvalidInputError`), the bracket does not contain an acceptable target (`NoValueError`), or a called state or solver fails; exhausted iterations give `NoConvergenceError`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.flash_ps(fluid, 156325.0, 60.0, 150.0, 400.0)
+  print(f"t={out.t:.6g} rho={out.rho:.6g} quality={out.quality:.6g}")
+  ```
+
+  ```text
+  t=243.752 rho=97.493 quality=0.833744
+  ```
+
+- **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### `flash_tq`
+
+- **In plain words:** Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use it for a specified liquid and vapor share.
+
+- **Call:** `flash_tq(fluid: Mapping[str, object], t: float, quality: float, rho_l0: float, vapor_start: float) -> object`
+
+- **Float32 form:** `flash_tq_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t < fluid.t_crit`, in K |
+  | `quality` | `float` | none | Vapor fraction of the mixture, from 0 to 1. | finite vapor mole fraction from 0 to 1, without units |
+  | `rho_l0` | `float` | mol/m³ | Start value for the liquid density. | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `float` | mol/m³ | Start value for the vapor density. | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A frozen dataclass `quality_flash` with the fields `t`, `p`, `rho_l`, `rho_v`, `rho`, `u`, `h`, `s`. A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Endpoint state errors also pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.flash_tq(fluid, 202.2, 0.5, 10860.0, 12.4)
+  print(f"t={out.t:.6g} p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g}")
+  print(f"rho={out.rho:.6g} u={out.u:.6g} h={out.h:.6g} s={out.s:.6g}")
+  ```
+
+  ```text
+  t=202.2 p=22816.3 rho_l=10343.7 rho_v=13.7386
+  rho=27.4408 u=10297.4 h=11128.9 s=32.992
+  ```
+
+- **Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
+
+### `flash_pq`
+
+- **In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
+
+- **Call:** `flash_pq(fluid: Mapping[str, object], p: float, quality: float, t0: float, rho_l0: float, vapor_start: float) -> object`
+
+- **Float32 form:** `flash_pq_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `p` | `float` | Pa | Pressure. | finite pressure with `0 < p < fluid.p_crit`, in Pa |
+  | `quality` | `float` | none | Vapor fraction of the mixture, from 0 to 1. | finite vapor mole fraction from 0 to 1, without units |
+  | `t0` | `float` | K | Start temperature for the solver. | finite start temperature with `0 < t0 < fluid.t_crit`, in K |
+  | `rho_l0` | `float` | mol/m³ | Start value for the liquid density. | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `float` | mol/m³ | Start value for the vapor density. | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+
+- **Result:** A frozen dataclass `quality_flash` with the fields `t`, `p`, `rho_l`, `rho_v`, `rho`, `u`, `h`, `s`. Its fields are described under [`flash_tq`](#flash_tq). A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Endpoint state errors also pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.flash_pq(fluid, 195007.0, 0.5, 250.0, 9600.0, 100.0)
+  print(f"t={out.t:.6g} p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g}")
+  print(f"rho={out.rho:.6g} u={out.u:.6g} h={out.h:.6g} s={out.s:.6g}")
+  ```
+
+  ```text
+  t=250 p=195007 rho_l=9597.59 rho_v=100.004
+  rho=197.946 u=13065.8 h=14050.9 s=37.3353
+  ```
+
+- **Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
+
+### `flash_trho`
+
+- **In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
+
+- **Call:** `flash_trho(fluid: Mapping[str, object], t: float, rho: float, rho_l0: float, vapor_start: float) -> object`
+
+- **Float32 form:** `flash_trho_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+  | `rho` | `float` | mol/m³ | Molar density. | finite bulk molar density > 0 mol/m³ |
+  | `rho_l0` | `float` | mol/m³ | Start value for the liquid density. | finite liquid start density > 0 mol/m³ |
+  | `vapor_start` | `float` | mol/m³ | Start value for the vapor density. | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature |
+
+- **Result:** A frozen dataclass `density_flash` with the fields `phase`, `quality`, `state`, `flash`. A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
+
+- **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). State and quality calculations can also fail.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.flash_trho(fluid, 202.2, 5000.0, 10860.0, 12.4)
+  print(f"phase={out.phase} quality={out.quality:.6g} state.p={out.state.p:.6g} state.z={out.state.z:.6g}")
+  print(f"state.u={out.state.u:.6g} state.h={out.state.h:.6g} state.s={out.state.s:.6g} state.a={out.state.a:.6g}")
+  print(f"state.g={out.state.g:.6g} state.cv={out.state.cv:.6g} state.cp={out.state.cp:.6g} state.w={out.state.w:.6g}")
+  print(f"state.dp_drho={out.state.dp_drho:.6g} state.dp_dt={out.state.dp_dt:.6g} state.ln_phi={out.state.ln_phi:.6g} flash.t={out.flash.t:.6g}")
+  print(f"flash.p={out.flash.p:.6g} flash.rho_l={out.flash.rho_l:.6g} flash.rho_v={out.flash.rho_v:.6g} flash.rho={out.flash.rho:.6g}")
+  print(f"flash.u={out.flash.u:.6g} flash.h={out.flash.h:.6g} flash.s={out.flash.s:.6g}")
+  ```
+
+  ```text
+  phase=1 quality=0.0014214 state.p=0 state.z=0
+  state.u=0 state.h=0 state.s=0 state.a=0
+  state.g=0 state.cv=0 state.cp=0 state.w=0
+  state.dp_drho=0 state.dp_dt=0 state.ln_phi=0 flash.t=202.2
+  flash.p=22816.3 flash.rho_l=10343.7 flash.rho_v=13.7386 flash.rho=5000
+  flash.u=1274.01 flash.h=1278.58 flash.s=-15.7237
+  ```
+
+- **Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
+
+### `ancillary_pressure`
+
+- **In plain words:** Estimates boiling pressure from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+- **Call:** `ancillary_pressure(terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float) -> object`
+
+- **Float32 form:** `ancillary_pressure_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `p_crit` | `float` | Pa | Critical pressure. | finite critical pressure > 0 Pa |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Pressure in Pa. This is a fitted estimate, not a phase-balance solve.
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_pressure(fit, 404.45, 5036424.5, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  574032
+  ```
+
+- **Method:** Scales the exponential of a power sum by critical pressure.
+
+### `ancillary_liquid_density`
+
+- **In plain words:** Estimates boiling liquid density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+- **Call:** `ancillary_liquid_density(terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float) -> object`
+
+- **Float32 form:** `ancillary_liquid_density_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `rho_crit` | `float` | mol/m³ | Critical density. | finite critical density > 0 mol/m³ |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Liquid molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_liquid_density(fit, 404.45, 5178.6, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  -3163.63
+  ```
+
+- **Method:** Scales one plus a power sum by critical density.
+
+### `ancillary_vapor_density`
+
+- **In plain words:** Estimates boiling vapor density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+- **Call:** `ancillary_vapor_density(terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float) -> object`
+
+- **Float32 form:** `ancillary_vapor_density_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `rho_crit` | `float` | mol/m³ | Critical density. | finite critical density > 0 mol/m³ |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_vapor_density(fit, 404.45, 5178.6, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  1034.2
+  ```
+
+- **Method:** Scales the exponential of a power sum by critical density.
+
+### `ancillary_pressure_dt`
+
+- **In plain words:** Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope of your fit.
+
+- **Call:** `ancillary_pressure_dt(terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float) -> object`
+
+- **Float32 form:** `ancillary_pressure_dt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `p_crit` | `float` | Pa | Critical pressure. | finite critical value > 0 Pa |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Temperature slope in Pa/K.
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_pressure_dt(fit, 404.45, 5036424.5, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  15361.8
+  ```
+
+- **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### `ancillary_liquid_density_dt`
+
+- **In plain words:** Finds how a fitted boiling liquid density changes with temperature. Use it when you need the slope of your fit.
+
+- **Call:** `ancillary_liquid_density_dt(terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float) -> object`
+
+- **Float32 form:** `ancillary_liquid_density_dt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `rho_crit` | `float` | mol/m³ | Critical density. | finite critical value > 0 mol/m³ |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Temperature slope in mol/(m³ K).
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_liquid_density_dt(fit, 404.45, 5178.6, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  74.988
+  ```
+
+- **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### `ancillary_vapor_density_dt`
+
+- **In plain words:** Finds how a fitted boiling vapor density changes with temperature. Use it when you need the slope of your fit.
+
+- **Call:** `ancillary_vapor_density_dt(terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float) -> object`
+
+- **Float32 form:** `ancillary_vapor_density_dt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `rho_crit` | `float` | mol/m³ | Critical density. | finite critical value > 0 mol/m³ |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Temperature slope in mol/(m³ K).
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_vapor_density_dt(fit, 404.45, 5178.6, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  14.9756
+  ```
+
+- **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### `surface_tension`
+
+- **In plain words:** Estimates the force along a liquid surface from your fitted data. Use it when you need the surface tension at a given temperature.
+
+- **Call:** `surface_tension(terms: Sequence[Mapping[str, object]], t_crit: float, t: float) -> object`
+
+- **Float32 form:** `surface_tension_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules; Here `n` is in N/m |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Surface tension in N/m; zero at the critical temperature.
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.surface_tension(fit, 404.45, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  -1.6109
+  ```
+
+- **Method:** Adds powers of the reduced distance below the critical temperature in list order.
+
+### `surface_tension_dt`
+
+- **In plain words:** Finds how surface tension changes as temperature rises. Use it to find the slope of your surface-tension fit.
+
+- **Call:** `surface_tension_dt(terms: Sequence[Mapping[str, object]], t_crit: float, t: float) -> object`
+
+- **Float32 form:** `surface_tension_dt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules; Here `n` is in N/m |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `t` | `float` | K | Temperature. | finite temperature with `0 < t <= t_crit`, in K |
+
+- **Result:** A Python `float`. Surface-tension slope in N/(m K).
+
+- **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.surface_tension_dt(fit, 404.45, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  0.0144804
+  ```
+
+- **Method:** Differentiates the power sum with respect to temperature.
+
+### `ancillary_temperature`
+
+- **In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
+
+- **Call:** `ancillary_temperature(terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t_min: float, p: float) -> object`
+
+- **Float32 form:** `ancillary_temperature_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `terms` | `Sequence[Mapping[str, object]]` | none | List of mappings, one for each term. | ancillary terms under the shared rules |
+  | `t_crit` | `float` | K | Critical temperature. | finite critical temperature > 0 K |
+  | `p_crit` | `float` | Pa | Critical pressure. | finite critical pressure > 0 Pa |
+  | `t_min` | `float` | K | Lowest temperature of the search. | finite lower bracket temperature with `0 < t_min < t_crit`, in K |
+  | `p` | `float` | Pa | Pressure. | finite target pressure with `0 < p < p_crit`, in Pa. The pressure fit must increase across the interval |
+
+- **Result:** A Python `float`. Estimated temperature in K within `[t_min, t_crit]`.
+
+- **Errors:** An input or fit term is invalid (`InvalidInputError`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValueError`), or 200 steps do not converge (`NoConvergenceError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.ancillary_temperature(fit, 404.45, 5036424.5, 200.0, 1000000.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  322.097
+  ```
+
+- **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
+
+### `saturation_p_from_ancillary`
+
+- **In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
+
+- **Call:** `saturation_p_from_ancillary(fluid: Mapping[str, object], pressure: Sequence[Mapping[str, object]], liquid: Sequence[Mapping[str, object]], vapor: Sequence[Mapping[str, object]], t_min: float, p: float) -> object`
+
+- **Float32 form:** `saturation_p_from_ancillary_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `pressure` | `Sequence[Mapping[str, object]]` | none | List of mappings with `n` and `t` (a fit of the boiling pressure). | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+  | `liquid` | `Sequence[Mapping[str, object]]` | none | List of mappings with `n` and `t` (a fit of the liquid density). | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+  | `vapor` | `Sequence[Mapping[str, object]]` | none | List of mappings with `n` and `t` (a fit of the vapor density). | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+  | `t_min` | `float` | K | Lowest temperature of the search. | finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K |
+  | `p` | `float` | Pa | Pressure. | finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts |
+
+- **Result:** A frozen dataclass `saturation_p_values` with the fields `t`, `rho_l`, `rho_v`, `iterations`. Its fields are described under [`saturation_p`](#saturation_p). A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
+
+- **Errors:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_p_from_ancillary(fluid, fit, liquid_fit, vapor_fit, 200.0, 1000000.0)
+  print(f"t={out.t:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  t=311.082 rho_l=8657.82 rho_v=481.735 iterations=6
+  ```
+
+- **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+### `virial_b`
+
+- **In plain words:** Finds the first correction to ideal-gas behavior as density rises. Use it for a gas at low density.
+
+- **Call:** `virial_b(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `virial_b_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+
+- **Result:** A Python `float`. Second virial coefficient in m³/mol; either sign is allowed.
+
+- **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.virial_b(fluid, 200.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  -0.000901791
+  ```
+
+- **Method:** Evaluates the first residual density derivative at zero density and divides by the reference density.
+
+### `virial_c`
+
+- **In plain words:** Finds the next correction to ideal-gas behavior at low density. Use it when the first correction alone is not enough.
+
+- **Call:** `virial_c(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `virial_c_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+
+- **Result:** A Python `float`. Third virial coefficient in m⁶/mol²; either sign is allowed.
+
+- **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.virial_c(fluid, 200.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  6.4e-08
+  ```
+
+- **Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
+
+### `virial_b_dt`
+
+- **In plain words:** Finds how the first low-density gas correction changes with temperature. Use it to study temperature effects in a dilute gas.
+
+- **Call:** `virial_b_dt(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `virial_b_dt_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+
+- **Result:** A Python `float`. Temperature derivative of the second virial coefficient in m³/(mol K).
+
+- **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.virial_b_dt(fluid, 200.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  7.36371e-06
+  ```
+
+- **Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
+
+### `joule_thomson_zero_density`
+
+- **In plain words:** Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use it for the limit as gas density approaches zero.
+
+- **Call:** `joule_thomson_zero_density(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `joule_thomson_zero_density_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | `float` | K | Temperature. | finite temperature > 0 K |
+
+- **Result:** A Python `float`. Limiting Joule-Thomson coefficient in K/Pa.
+
+- **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.joule_thomson_zero_density(fluid, 300.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  3.47697e-05
+  ```
+
+- **Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
+
+### `boyle_temperature`
+
+- **In plain words:** Finds a temperature where the first low-density correction to ideal-gas behavior is zero. Use it to locate a Boyle temperature within your chosen limits.
+
+- **Call:** `boyle_temperature(fluid: Mapping[str, object], t_lo: float, t_hi: float) -> object`
+
+- **Float32 form:** `boyle_temperature_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t_lo` | `float` | K | Lowest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+  | `t_hi` | `float` | K | Highest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+
+- **Result:** A Python `float`. A root temperature in K within the bracket; the interval can contain more than one root.
+
+- **Errors:** A field or endpoint is invalid (`InvalidInputError`), the endpoint signs agree without a zero, or a required value is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.boyle_temperature(fluid, 500.0, 3000.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  1436.35
+  ```
+
+- **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+### `joule_thomson_inversion_zero_density`
+
+- **In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
+
+- **Call:** `joule_thomson_inversion_zero_density(fluid: Mapping[str, object], t_lo: float, t_hi: float) -> object`
+
+- **Float32 form:** `joule_thomson_inversion_zero_density_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | `Mapping[str, object]` | none | Mapping with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t_lo` | `float` | K | Lowest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+  | `t_hi` | `float` | K | Highest temperature to search. | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+
+- **Result:** A Python `float`. A root temperature in K within the bracket; the interval can contain more than one root.
+
+- **Errors:** A field or endpoint is invalid (`InvalidInputError`), the endpoint signs agree without a zero, or a required value is not finite (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.joule_thomson_inversion_zero_density(fluid, 1000.0, 6000.0)
+  print(f"{out:.6g}")
+  ```
+
+  ```text
+  2500.78
+  ```
+
+- **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+
+## Errors
+
+An error raises a subclass of `HelmholtzError` (a subclass of `Exception`):
+
+| Class | Also a | Meaning |
+| --- | --- | --- |
+| `InvalidInputError` | `ValueError` | An argument breaks a limit. |
+| `NoValueError` | `ArithmeticError` | The model has no finite result for this input. |
+| `NoConvergenceError` | `ArithmeticError` | A solver did not find a result. |
+| `NullPointerError` | `ValueError` | A required value is missing (a fault of the C layer). |
+| `PanicError` | `ArithmeticError` | The library stopped on an internal fault. |
+| `UnknownError` | none | The library gave an error kind that this package does not know. |
+
+Each exception has the attributes `status`, `kind`, `kind_name`, `position`, `name` and `reason`.
+`position` is the zero-based place of the wrong argument, or `None`. `name` is the field that is wrong.
 Some exceptions also have `expected`, `found`, `index`, `expected_value` and `found_value`.
-If the C library is missing, `import pyrmathhelmholtz` raises `LibraryNotFoundError` (an `OSError`).
+If the compiled library is missing, `import pyrmathhelmholtz` raises `LibraryNotFoundError` (an `OSError`).
 
-The functions without a suffix calculate in 64-bit floats (`f64`).
-The functions with the suffix `_f32` calculate in 32-bit floats.
-Arguments are Python numbers; a result is a Python `float` or a dataclass of floats.
+```python
+import pyrmathhelmholtz as helm
+
+terms = [{"n": 0.5, "d": 1, "t": 1.0, "l": 0, "gamma": 0.0}]
+try:
+    helm.power_terms(terms, -1.0, 1.2)
+except helm.InvalidInputError as error:
+    print("status:", error.status)
+    print("kind:", error.kind, error.kind_name)
+    print("position:", error.position)
+    print("name:", error.name)
+    print("reason:", error.reason)
+except helm.HelmholtzError as error:
+    print("other error:", error.kind_name)
+```
+
+```text
+status: 769
+kind: 1 invalid_input
+position: 2
+name: delta
+reason: must be finite and at least 0
+```
+
+## Number types
+
+- A function without a suffix calculates in 64-bit floats (`f64`).
+- A function with the suffix `_f32` calculates in 32-bit floats. It is faster to store but gives fewer digits.
+- You pass Python numbers. A result is a Python `float` or a frozen dataclass of floats.
+- Counts, such as `iterations` and `phase`, are Python `int`.
+- For `density_pt`, the argument `phase` is `helm.Phase.LIQUID`, `helm.Phase.VAPOR` or `helm.Phase.STABLE`.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 16 functions.
-It has 3,390 f64 rows and 3,295 f32 rows, which include 77 expected errors for each type.
-The rows compare the results with a 60-digit mpmath oracle and with numpy/scipy float64 forms of the same mathematics.
-All measurements use made-up coefficients, so they show no accuracy for a real fluid.
+The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) lists what was compared.
+It covers 16 functions with 3,390 rows in 64-bit floats and 3,295 rows in 32-bit floats.
+Each row compares the library with a 60-digit calculation (the mpmath library) or with numpy and scipy in 64-bit floats.
+The largest error was 31.78 times the rounding step of the number type, scaled by the size of the value.
+It came from `nonanalytic_terms` in 64-bit floats. The largest 32-bit error was 31.44, from `state`.
+All rows use made-up model coefficients. They show no accuracy for a real substance.
 The [Python document](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python.md) gives more detail.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate [`ricemath-helmholtz`](https://crates.io/crates/ricemath-helmholtz).
-The [source repository](https://github.com/ricemath/ricemath-helmholtz) holds the crate, the C library and this package.
+### 0.1.1 — Python 2026-12-11
 
-## Licence
+- You can install `pyrmathhelmholtz` 0.1.1 from PyPI. It is the first release of the Python package.
+- It offers every function of this page in 64-bit and 32-bit floats.
+- Each result has the same bits as the result of the Rust core.
 
-`MIT OR Apache-2.0`
+### 0.1.0 — Rust only, 2026-12-08
+
+- The Rust crate gave these calculations first. The Python package has them since 0.1.1.
+- Calculate pressure, energy, entropy, heat capacities and sound speed from temperature and density.
+- Find liquid or vapor density from pressure and temperature, and the stable state with `flash_pt`.
+- Find boiling pressure at a given temperature, and boiling temperature at a given pressure.
+- Estimate boiling pressure and densities from your own fitted data.
+- Calculate low-density gas corrections and the Boyle temperature.
+- Supply your own fluid model. The package includes no data for real substances.
+
+Read the [full change log](https://github.com/ricemath/ricemath-helmholtz/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
