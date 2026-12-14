@@ -5,3 +5,4 @@ Run focused checks and the declared gate without network access.
 Read gate and workflow conventions; gate requires macos-15-intel/macOS-15 instead of retired macos-14. Existing C cargo tests cover the new check without gate changes.
 Added dependency-free Rust workflow contract and mutation tests first. Preparing staged native C smoke checks, deterministic archive metadata, and tag-only release checks.
 Confirmed red tests before implementation. Added five-target workflow, staged C checks, normalized archive metadata, complete-set checksum verification, and prebuilt documentation. Running focused Rust tests and clippy.
+Focused tests and clippy pass. Full gate stops at pre-existing gate-prerequisites.mjs OIDC contract failure for unchanged release.yml; that workflow still uses CARGO_REGISTRY_TOKEN. Keeping unrelated publication behavior unchanged and verifying new archive scripts locally.

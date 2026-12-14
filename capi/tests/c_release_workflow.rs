@@ -22,7 +22,12 @@ fn read_repo(path: &str) -> std::io::Result<String> {
 fn valid_pins(workflow: &str) -> bool {
     let actions: Vec<_> = workflow
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses:"))
+        .filter_map(|line| {
+            line.trim()
+                .trim_start_matches('-')
+                .trim()
+                .strip_prefix("uses:")
+        })
         .collect();
     !actions.is_empty()
         && actions.iter().all(|action| {
@@ -90,6 +95,10 @@ fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> std::
     assert!(valid_pins(&workflow));
     let unpinned = workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1");
     assert!(!valid_pins(&unpinned));
+    assert!(!valid_pins(&workflow.replace(
+        "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "      - name: Checkout\n        uses: actions/checkout@v7.0.1",
+    )));
     Ok(())
 }
 
