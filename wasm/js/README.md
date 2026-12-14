@@ -425,8 +425,8 @@ show(m.f64.state(fluid, 202.22665405273438, 0.5178604125976562));
 |---|---|---|---|---|
 | `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
 | `p` | number | Pa | Pressure | finite pressure > 0 Pa |
-| `t` | number | K | Temperature | finite temperature > 0 K. `phase`: `Liquid`, `Vapor` or `Stable`, without units |
-| `phase` | number | none | Phase code | See the slot layouts. |
+| `t` | number | K | Temperature | finite temperature > 0 K |
+| `phase` | number | none | Phase code | Phase code: 0 liquid, 1 vapor, 2 stable |
 
 - **Result:** `number`. Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
 
@@ -605,9 +605,9 @@ show(m.f64.virialC(fluid, 200));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
-| `t_lo` | number | K | Lower temperature limit | See the slot layouts. |
-| `t_hi` | number | K | Upper temperature limit | See the slot layouts. |
+| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
+| `t_lo` | number | K | Lower temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+| `t_hi` | number | K | Upper temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
 
 - **Result:** `number`. A root temperature in K within the bracket; the interval can contain more than one root.
 
@@ -789,8 +789,8 @@ show(m.f64.ancillaryVaporDensityDt(404.4533, 5178.604, 300, vaporTerms));
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `tau` | number | none | Reduced inverse temperature | finite reduced inverse temperature > 0, without units |
-| `sinh` | Slots (flat list of numbers) | none | Sinh terms | See the slot layouts. |
-| `cosh` | Slots (flat list of numbers) | none | Cosh terms | See the slot layouts. |
+| `sinh` | Slots (flat list of numbers) | none | Sinh terms | lists of coefficients without units, each with finite `v` and finite positive `theta` |
+| `cosh` | Slots (flat list of numbers) | none | Cosh terms | lists of coefficients without units, each with finite `v` and finite positive `theta` |
 
 - **Result:** `Derivs`. A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
 
@@ -909,12 +909,12 @@ show(m.f64.ancillaryTemperature(404.4533, 5036424.5, 150, 1000000, pressureTerms
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules; `pressure`, `liquid`, `vapor`: ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
 | `t_min` | number | K | Lowest temperature of the fit | finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K |
 | `p` | number | Pa | Pressure | finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts |
-| `pressure` | Slots (flat list of numbers) | none | Pressure terms | See the slot layouts. |
-| `liquid` | Slots (flat list of numbers) | none | Liquid terms | See the slot layouts. |
-| `vapor` | Slots (flat list of numbers) | none | Vapor terms | See the slot layouts. |
+| `pressure` | Slots (flat list of numbers) | none | Pressure terms | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+| `liquid` | Slots (flat list of numbers) | none | Liquid terms | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
+| `vapor` | Slots (flat list of numbers) | none | Vapor terms | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
 
 - **Result:** `SaturationP`. A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
 
@@ -975,7 +975,7 @@ show(m.f64.stateDerived(fluid, 202.22665405273438, 0.5178604125976562));
 | `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
 | `t` | number | K | Temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
 | `rho_l0` | number | mol/m³ | Starting liquid density | finite liquid start density > 0 mol/m³ |
-| `rho_v0` | number | mol/m³ | Starting vapor density | See the slot layouts. |
+| `rho_v0` | number | mol/m³ | Starting vapor density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
 
 - **Result:** `Vaporization`. A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
 
@@ -1004,9 +1004,9 @@ show(m.f64.vaporization(fluid, 202.22665405273438, 10859.751953125, 12.384559631
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
-| `t` | number | K | Temperature | finite temperature with `0 < t < fluid.t_crit`, in K; `liquid0`, `vapor0`: finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
-| `liquid0` | number | mol/m³ | Starting liquid density | See the slot layouts. |
-| `vapor0` | number | mol/m³ | Starting vapor density | See the slot layouts. |
+| `t` | number | K | Temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
+| `liquid0` | number | mol/m³ | Starting liquid density | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
+| `vapor0` | number | mol/m³ | Starting vapor density | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
 
 - **Result:** `SaturationSlopes`. A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
 
@@ -1036,9 +1036,9 @@ show(m.f64.saturationSlopes(fluid, 202.22665405273438, 10859.751953125, 12.38455
 |---|---|---|---|---|
 | `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
 | `p` | number | Pa | Pressure | finite pressure > 0 Pa |
-| `h` | number | J/mol | Molar enthalpy | finite molar enthalpy in J/mol, either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi` |
-| `t_lo` | number | K | Lower temperature limit | See the slot layouts. |
-| `t_hi` | number | K | Upper temperature limit | See the slot layouts. |
+| `h` | number | J/mol | Molar enthalpy | finite molar enthalpy in J/mol, either sign |
+| `t_lo` | number | K | Lower temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+| `t_hi` | number | K | Upper temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi` |
 
 - **Result:** `PxFlash`. A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 
@@ -1068,9 +1068,9 @@ show(m.f64.flashPh(fluid, 870.334256345211, 21059.9803454158, 150, 400));
 |---|---|---|---|---|
 | `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
 | `p` | number | Pa | Pressure | finite pressure > 0 Pa |
-| `s` | number | J/(mol K) | Molar entropy | finite molar entropy in J/(mol K), either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi` |
-| `t_lo` | number | K | Lower temperature limit | See the slot layouts. |
-| `t_hi` | number | K | Upper temperature limit | See the slot layouts. |
+| `s` | number | J/(mol K) | Molar entropy | finite molar entropy in J/(mol K), either sign |
+| `t_lo` | number | K | Lower temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+| `t_hi` | number | K | Upper temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi` |
 
 - **Result:** `PxFlash`. A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 
@@ -1253,9 +1253,9 @@ show(m.f64.jouleThomsonZeroDensity(fluid, 200));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
-| `t_lo` | number | K | Lower temperature limit | See the slot layouts. |
-| `t_hi` | number | K | Upper temperature limit | See the slot layouts. |
+| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
+| `t_lo` | number | K | Lower temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+| `t_hi` | number | K | Upper temperature limit | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
 
 - **Result:** `number`. A root temperature in K within the bracket; the interval can contain more than one root.
 
@@ -1264,11 +1264,11 @@ show(m.f64.jouleThomsonZeroDensity(fluid, 200));
 - **Example:**
 
 ```js
-show(m.f64.jouleThomsonInversionZeroDensity(fluid, 200, 2000));
+show(m.f64.jouleThomsonInversionZeroDensity(fluid, 300, 3000));
 ```
 
 ```text
-
+2500.7752
 ```
 
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
