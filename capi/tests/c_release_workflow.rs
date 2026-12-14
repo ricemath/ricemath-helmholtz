@@ -1,0 +1,116 @@
+//! Release workflow contracts and mutation checks. No network or YAML dependency.
+
+use std::{fs, path::PathBuf};
+
+const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
+const TARGETS: [&str; 5] = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+];
+
+fn read_repo(path: &str) -> std::io::Result<String> {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(path)
+        .pipe_read()
+}
+
+// Keep file reads fallible so missing workflow files fail the contract test.
+trait ReadText {
+    fn pipe_read(self) -> std::io::Result<String>;
+}
+
+impl ReadText for PathBuf {
+    fn pipe_read(self) -> std::io::Result<String> {
+        fs::read_to_string(self)
+    }
+}
+
+fn valid_pins(workflow: &str) -> bool {
+    let actions: Vec<_> = workflow
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- uses:"))
+        .collect();
+    !actions.is_empty()
+        && actions.iter().all(|action| {
+            let Some((_, suffix)) = action.trim().split_once('@') else {
+                return false;
+            };
+            let pin = suffix.split_whitespace().next().unwrap_or_default();
+            pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
+}
+
+fn release_is_guarded(workflow: &str) -> bool {
+    let Some((build, release)) = workflow.split_once("\n  release:\n") else {
+        return false;
+    };
+    release.lines().filter(|line| line.starts_with("    if:")).eq([RELEASE_IF])
+        && release.contains("    needs: build\n")
+        && !build.contains("gh release")
+        && !build.contains("contents: write")
+}
+
+#[test]
+fn given_workflow_when_checked_then_archive_contract_holds() -> std::io::Result<()> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
+    assert!(valid_pins(&workflow));
+    assert!(release_is_guarded(&workflow));
+    for required in [
+        "    tags: ['v*', 'c-v*']",
+        "  workflow_dispatch:",
+        "permissions:\n  contents: read",
+        "      fail-fast: false",
+        "sha256sum *.tar.gz *.zip > SHA256SUMS.txt",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+    ] {
+        assert!(workflow.contains(required), "missing {required}");
+    }
+    for target in TARGETS {
+        assert!(workflow.contains(target), "missing {target}");
+    }
+    Ok(())
+}
+
+#[test]
+fn given_manual_release_or_unpinned_action_when_checked_then_rejected() -> std::io::Result<()> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
+    assert!(release_is_guarded(&workflow));
+    for replacement in [
+        "    if: github.event_name == 'workflow_dispatch'",
+        "    if: startsWith(github.ref, 'refs/tags/v')",
+        "    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'",
+        "",
+    ] {
+        assert!(!release_is_guarded(&workflow.replace(RELEASE_IF, replacement)));
+    }
+    assert!(valid_pins(&workflow));
+    let unpinned = workflow.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1");
+    assert!(!valid_pins(&unpinned));
+    Ok(())
+}
+
+#[test]
+fn given_c_document_when_read_then_prebuilt_instructions_exist() -> std::io::Result<()> {
+    let document = read_repo("docs/c-api.md")?;
+    for required in [
+        "## Prebuilt archives",
+        "https://github.com/ricemath/ricemath-helmholtz/releases",
+        "ricemath-helmholtz-capi-<version>-<target>",
+        "sha256sum -c SHA256SUMS.txt",
+    ] {
+        assert!(document.contains(required), "missing {required}");
+    }
+    for target in TARGETS {
+        assert!(document.contains(target), "missing {target}");
+    }
+    Ok(())
+}
