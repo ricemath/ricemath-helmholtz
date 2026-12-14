@@ -17,7 +17,9 @@ fn readme_sections_and_root_function_index() {
     ];
     let mut remaining = readme;
     for heading in headings {
-        let (_, rest) = remaining.split_once(&format!("\n{heading}\n")).unwrap_or_default();
+        let (_, rest) = remaining
+            .split_once(&format!("\n{heading}\n"))
+            .unwrap_or_default();
         assert!(!rest.is_empty(), "missing or misplaced heading: {heading}");
         remaining = rest;
     }
@@ -35,16 +37,33 @@ fn readme_function_sections_match_the_functions() {
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
             if name.starts_with(char::is_lowercase) {
                 seen += 1;
-                assert!(readme.contains(&format!("\n### `{name}`\n")), "no section for {name}");
-                assert!(readme.contains(&format!("- [`{name}`](#")), "no index link for {name}");
+                assert!(
+                    readme.contains(&format!("\n### `{name}`\n")),
+                    "no section for {name}"
+                );
+                assert!(
+                    readme.contains(&format!("- [`{name}`](#")),
+                    "no index link for {name}"
+                );
             }
         }
     }
     assert!(seen > 10, "too few functions found: {seen}");
-    for field in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
+    for field in [
+        "In plain words",
+        "Call",
+        "Inputs",
+        "Result",
+        "Errors",
+        "Example",
+        "Method",
+    ] {
         let marker = format!("- **{field}:**");
         let sections = readme.matches("\n### `").count();
-        assert!(readme.matches(&marker).count() >= sections, "a section lacks {field}");
+        assert!(
+            readme.matches(&marker).count() >= sections,
+            "a section lacks {field}"
+        );
     }
 }
 
@@ -67,7 +86,9 @@ fn readme_blocks() -> Vec<Block> {
             if trimmed == "```" {
                 blocks.extend(open.take());
             } else {
-                block.body.push_str(line.get(block.indent.min(line.len())..).unwrap_or_default());
+                block
+                    .body
+                    .push_str(line.get(block.indent.min(line.len())..).unwrap_or_default());
                 block.body.push('\n');
             }
         } else if trimmed.starts_with("- **") {
@@ -126,7 +147,10 @@ fn readme_quick_start_programs() -> Result<(), std::io::Error> {
     for (at, block) in blocks.iter().enumerate() {
         if block.lang == "rust" && !block.indented && block.body.contains("fn main") {
             let next = blocks.get(at + 1);
-            assert!(next.is_some_and(|b| b.lang == "text"), "no output block after program {at}");
+            assert!(
+                next.is_some_and(|b| b.lang == "text"),
+                "no output block after program {at}"
+            );
             programs.push((format!("quick{at}"), block.body.clone()));
             expected.push(next.map(|b| b.body.trim().to_string()).unwrap_or_default());
         }
@@ -144,7 +168,12 @@ fn readme_function_examples_print_the_documented_results() -> Result<(), std::io
     let blocks = readme_blocks();
     let setup = blocks
         .iter()
-        .find(|b| b.lang == "rust" && !b.indented && !b.body.contains("fn main") && b.body.contains("let fluid"))
+        .find(|b| {
+            b.lang == "rust"
+                && !b.indented
+                && !b.body.contains("fn main")
+                && b.body.contains("let fluid")
+        })
         .map(|b| b.body.clone())
         .unwrap_or_default();
     assert!(!setup.is_empty(), "no setup block");
@@ -154,7 +183,10 @@ fn readme_function_examples_print_the_documented_results() -> Result<(), std::io
     for (at, block) in blocks.iter().enumerate() {
         if block.lang == "rust" && block.example {
             let next = blocks.get(at + 1);
-            assert!(next.is_some_and(|b| b.lang == "text"), "no output block after example {at}");
+            assert!(
+                next.is_some_and(|b| b.lang == "text"),
+                "no output block after example {at}"
+            );
             source.push_str(&format!("println!(\"@@\");\n{{\n{}}}\n", block.body));
             expected.push(next.map(|b| b.body.trim().to_string()).unwrap_or_default());
         }
@@ -455,7 +487,11 @@ fn readme_and_guide_links_resolve() -> Result<(), std::io::Error> {
     for path in paths {
         let text = std::fs::read_to_string(&path)?;
         // The Languages line is fixed by tools/check_pages.py; other pages may not exist yet.
-        let text: String = text.lines().filter(|line| !line.starts_with("**Languages:**")).collect::<Vec<_>>().join("\n");
+        let text: String = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap_or_default();
             let target = target.split('#').next().unwrap_or_default();
@@ -465,7 +501,11 @@ fn readme_and_guide_links_resolve() -> Result<(), std::io::Error> {
                 continue;
             }
             assert!(!target.contains(':'), "non-repository link: {target}");
-            let base = if path.ends_with("README.md") { root } else { path.parent().unwrap_or(root) };
+            let base = if path.ends_with("README.md") {
+                root
+            } else {
+                path.parent().unwrap_or(root)
+            };
             let resolved = base.join(target);
             assert!(
                 resolved.exists(),

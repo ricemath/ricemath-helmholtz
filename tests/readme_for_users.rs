@@ -21,28 +21,57 @@ fn first_line_is_the_crate_name() {
 }
 
 #[test]
-fn introduction_describes_the_crate_before_install() {
-    // Given the README, when the text after the title is read, then it is a description, not a heading.
-    let intro = README.lines().skip(1).find(|line| !line.trim().is_empty());
-    let intro = intro.unwrap_or_default();
-    assert!(!intro.starts_with('#'), "no introduction: {intro}");
-    assert!(intro.contains("calculates"), "introduction: {intro}");
+fn start_has_languages_line_and_description_before_install() {
+    // Given the README, when its start is read, then the Languages line and a description come before Install.
+    let languages = README.find("\n**Languages:**");
+    let description = README.find("This library helps you work out");
+    let install = heading("## Install");
+    assert!(languages.is_some() && description.is_some() && install.is_some());
+    assert!(languages < description && description < install);
+    assert!(README.contains("This Rust crate calculates"));
 }
 
 #[test]
 fn main_headings_are_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations come in this order.
+    // Given the README, when the headings are found, then they come in the documented order.
+    let mut last = 0;
+    for title in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(title).unwrap_or_default();
+        assert!(at > last, "{title} is missing or out of order");
+        last = at;
+    }
     let install = heading("## Install");
-    let example = heading("## Example");
-    let citations = heading("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
+    let quick = heading("## Quick start");
     let add = README.find("cargo add ricemath-helmholtz");
     assert!(add.is_some(), "missing cargo add line");
     assert!(
-        add > install && add < example,
+        add > install && add < quick,
         "cargo add is not under Install"
     );
+    assert!(heading("## Other languages").is_none());
+}
+
+#[test]
+fn release_notes_footer_and_page_marker() {
+    // Given the README, when it is searched, then it has dated release notes and the footer.
+    assert!(README.contains("### 0.1.1 (crates.io, 2026-12-08)"));
+    assert!(README.contains("### 0.1.0 (crates.io, 2026-12-08)"));
+    assert!(README.contains("CHANGELOG.md"));
+    assert!(README.contains("justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("MIT"));
+    assert!(README.contains("Apache"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }
 
 #[test]
@@ -60,38 +89,5 @@ fn no_repository_work_text() {
         "ready for the",
     ] {
         assert!(!README.contains(word), "README contains {word:?}");
-    }
-}
-
-#[test]
-fn other_languages_follow_the_example() {
-    // Given the README, when Other languages exists, then it comes after Example and lists each language.
-    let Some(other) = heading("## Other languages") else {
-        return;
-    };
-    assert!(heading("## Example") < Some(other));
-    let mut last = other;
-    for (title, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let at = heading(title).unwrap_or_default();
-        assert!(at > last, "{title} is missing or out of order");
-        let body = README.get(at..).unwrap_or_default();
-        let body = body.split("\n#").next().unwrap_or_default();
-        let status = body.contains("Status: complete, not yet published.")
-            || body.contains("Status: partial.");
-        assert!(status, "{title} has no status");
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{title} has no link"
-        );
-        last = at;
     }
 }
