@@ -299,21 +299,21 @@ test('Given a failing cargo, when the package is checked, then the gate fails', 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /cargo package --list failed/);
 });
-test('Given the release workflow, when inspected, then only a tag publishes with a scoped OIDC token', () => {
+test('Given the release workflow, when inspected, then only a tag publishes with the organization token', () => {
   const workflow = readFileSync('.github/workflows/release.yml', 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  assert.doesNotMatch(workflow, /id-token:/);
   const [before, publish] = workflow.split(/^  publish-crate:$/m);
-  assert.ok(publish && !before.includes('id-token'));
+  assert.ok(publish && !before.includes('secrets.'));
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /id-token: write/);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   for (const line of workflow.match(/uses: .*/g)) assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # v\d/);
   assert.equal(workflowCheck(workflow).status, 0);
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(workflow, /cargo publish --dry-run --locked/);
-  assert.equal(workflow.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
-  assert.match(workflow, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal(workflow.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 1);
+  assert.match(publish, /- run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
 });
