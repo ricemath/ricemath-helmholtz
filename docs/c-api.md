@@ -209,7 +209,7 @@ status codes. The three fixed helpers `error_kind`, `error_kind_name` and
 Below, names omit the `rm_helmholtz_` prefix. Each floating-point member uses the
 precision of its struct; integer density and damping exponents are `uint32_t`.
 Coefficients and reduced variables are dimensionless. These are the rules of
-[src/fluid.rs](../src/fluid.rs), checked on every call that uses the data.
+[src/fluid.rs](https://github.com/ricemath/ricemath-helmholtz/blob/main/src/fluid.rs), checked on every call that uses the data.
 
 | Term struct | Fields and rules |
 |---|---|
@@ -2325,7 +2325,7 @@ Rust result at the same precision. The layer allocates nothing; it copies terms
 into fixed stack buffers of `RM_HELMHOLTZ_MAX_TERMS` (64) entries per array.
 Caller arrays are read only and are not retained after the call.
 
-No fluid coefficient set comes with the library. Supply your own coefficients
+with appropriate provenance. The example uses made-up
 with appropriate provenance; see [PLAN.md](../PLAN.md). The example uses made-up
 test data and makes no claim about a real fluid.
 
@@ -2334,7 +2334,7 @@ Use that header for field layouts and prototypes rather than writing declaration
 `rm_helmholtz_version()` returns a static NUL-terminated core version string.
 Do not free it or the strings that `rm_helmholtz_error_kind_name` returns.
 
-The C99 source is [capi/examples/example.c](../capi/examples/example.c).
+The C99 source is [capi/examples/example.c](https://github.com/ricemath/ricemath-helmholtz/blob/main/capi/examples/example.c).
 Fluid 1 has no ideal power terms; the example supplies a dummy array with
 length zero. The gate compiles both static and shared versions and compares
 both outputs against this captured output:
