@@ -5,20 +5,27 @@ build-backend = "maturin"
 [project]
 name = "pyrmathhelmholtz"
 version = "0.1.1"
-description = "Thermodynamic properties from Helmholtz-energy equations of state, calculated by a Rust core."
+description = "Calculate pressure, energy and boiling points of a fluid from your own Helmholtz-energy model."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
+keywords = ["thermodynamics", "equation of state", "helmholtz energy", "fluid properties", "phase equilibrium", "saturation", "flash calculation", "chemical engineering"]
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Chemistry",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",

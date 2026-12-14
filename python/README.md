@@ -67,6 +67,7 @@ InvalidInputError: position=2 field=delta
 
 Each function name below links to its section.
 Every function has a twin with the suffix `_f32`. The twin takes the same arguments and calculates in 32-bit floats.
+Limits that say "shared rules" are listed in the [shared input rules](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/functions.md#shared-input-rules).
 All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mol/m³) and joule per mole (J/mol).
 
 | Function | What it does |
@@ -181,7 +182,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -218,7 +219,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -255,7 +256,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -292,7 +293,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -329,7 +330,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValueError`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -366,7 +367,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -403,7 +404,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input breaks its stated rules (`InvalidInputError`), or a value or derivative is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -440,7 +441,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or input is invalid (`InvalidInputError`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -481,7 +482,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or input is invalid (`InvalidInputError`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValueError`). A non-finite derived property also gives `NoValueError`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -519,7 +520,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or input is invalid (`InvalidInputError`), or neither branch finds an acceptable root (`NoValueError`); energy evaluation errors also pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -553,8 +554,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), no pressure-slope root is bracketed (`NoValueError`), or the search does not converge (`NoConvergenceError`); energy errors pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -589,7 +590,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** The input, density search or state calculation fails; passes on their `InvalidInputError` and `NoValueError` errors.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -631,8 +632,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -669,8 +670,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -706,8 +707,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Errors from either endpoint state also pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -745,8 +746,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Endpoint state failures and non-finite slopes give `NoValueError`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -789,8 +790,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input is invalid (`InvalidInputError`), the bracket does not contain an acceptable target (`NoValueError`), or a called state or solver fails; exhausted iterations give `NoConvergenceError`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -827,8 +828,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input is invalid (`InvalidInputError`), the bracket does not contain an acceptable target (`NoValueError`), or a called state or solver fails; exhausted iterations give `NoConvergenceError`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -865,8 +866,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Endpoint state errors also pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -906,8 +907,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). Endpoint state errors also pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -946,8 +947,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or input is invalid (`InvalidInputError`); a required value is not finite (`NoValueError`); or the solver fails to converge to distinct phases (`NoConvergenceError`). State and quality calculations can also fail.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -993,7 +994,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1029,7 +1030,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1065,7 +1066,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1101,7 +1102,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1137,7 +1138,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1173,7 +1174,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1208,7 +1209,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1243,7 +1244,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A coefficient or input is invalid (`InvalidInputError`), or the result is not finite (`NoValueError`). At the critical temperature, an exponent below one can make the slope non-finite.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1280,8 +1281,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** An input or fit term is invalid (`InvalidInputError`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValueError`), or 200 steps do not converge (`NoConvergenceError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -1319,8 +1320,8 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
-  - `NoConvergenceError` (also a `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoConvergenceError` (also an `ArithmeticError`): Give start values that are closer to the answer, or check that the state is inside the model range.
 
 - **Example:**
 
@@ -1354,7 +1355,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1388,7 +1389,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1422,7 +1423,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1456,7 +1457,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A fluid field or temperature is invalid (`InvalidInputError`), or a required value is not finite (`NoValueError`); energy errors pass through.
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1491,7 +1492,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or endpoint is invalid (`InvalidInputError`), the endpoint signs agree without a zero, or a required value is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
@@ -1526,7 +1527,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** A field or endpoint is invalid (`InvalidInputError`), the endpoint signs agree without a zero, or a required value is not finite (`NoValueError`).
   - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
-  - `NoValueError` (also a `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
 
 - **Example:**
 
