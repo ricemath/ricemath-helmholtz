@@ -1744,3 +1744,6 @@ all doctests ran in 1.10s; merged doctests compilation took 0.94s
    Compiling libm v0.2.16
    Compiling ricemath-helmholtz v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work)
    Compiling ricemath-helmholtz-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work/capi)
+   Compiling ricemath-helmholtz-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127258-a218836e021744feab19b44d499cab8c/demand-434409b5c15f4b49ac62947032b3a935-20261214-165956/work/wasm)
+    Finished `release` profile [optimized] target(s) in 43.54s
+types check: 3 value exports, 38 Functions members
