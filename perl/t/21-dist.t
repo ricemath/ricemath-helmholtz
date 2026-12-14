@@ -94,7 +94,7 @@ chdir $unpacked or croak $!;
 $archive->extract;
 chdir $original or croak $!;
 my $dist = File::Spec->catdir( $unpacked, 'Math-RiceMath-Helmholtz-v0.1.1' );
-local $ENV{RICEMATH_HELMHOLTZ_RESULTS} = q{};
+local $ENV{RICEMATH_HELMHOLTZ_RESULTS} = undef;
 run_in_temp( $dist, $^X,        'Makefile.PL' );
 run_in_temp( $dist, $make_path, 'test' );
 done_testing;
