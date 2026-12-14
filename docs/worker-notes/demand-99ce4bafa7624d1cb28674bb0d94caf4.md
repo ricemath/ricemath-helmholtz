@@ -7,3 +7,4 @@ Added dependency-free Rust workflow contract and mutation tests first. Preparing
 Confirmed red tests before implementation. Added five-target workflow, staged C checks, normalized archive metadata, complete-set checksum verification, and prebuilt documentation. Running focused Rust tests and clippy.
 Focused tests and clippy pass. Full gate stops at pre-existing gate-prerequisites.mjs OIDC contract failure for unchanged release.yml; that workflow still uses CARGO_REGISTRY_TOKEN. Keeping unrelated publication behavior unchanged and verifying new archive scripts locally.
 All C crate tests pass (42 tests, including 3 new contract tests). Added mutation coverage for named-step action pins. Native release compilation is completing before staged archive smoke verification.
+Native release build and all-target C clippy pass; repository action-pin and user-page checks pass. Full gate remains blocked by its existing crates.io OIDC assertion, outside this row's file set.
