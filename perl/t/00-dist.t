@@ -38,7 +38,8 @@ open my $fh, '<', $manifest_path or croak "cannot open $manifest_path: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line !~ /\S/xms;
-    push @manifest, $line;
+    my ($entry) = split /\s+/xms, $line;
+    push @manifest, $entry;
 }
 close $fh or croak "cannot close $manifest_path: $!";
 my %in_manifest = map { $_ => 1 } @manifest;
