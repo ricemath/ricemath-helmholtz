@@ -13,6 +13,22 @@ There is no second implementation of the maths. Both f64 and f32 results retain
 the core bits; Perl receives f32 results promoted to its numeric representation.
 FFI::Platypus 2.00 or later is the only runtime dependency outside Perl itself.
 
+## Install
+
+Install the binding from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Helmholtz
+```
+
+The CPAN page is [Math::RiceMath::Helmholtz](https://metacpan.org/pod/Math::RiceMath::Helmholtz).
+The binding needs the C library. Download a prebuilt C library from
+[the releases page](https://github.com/ricemath/ricemath-helmholtz/releases).
+Set `RICEMATH_HELMHOLTZ_LIB` to the absolute path of the shared library file.
+Or install the library to a system path.
+
+To build the library from source instead, follow the steps in the Setup section.
+
 ## Setup
 
 Use Perl 5.20 or later. Install FFI::Platypus 2.00 or later with your usual Perl

@@ -71,6 +71,24 @@ if ( -f $cargo ) {
 ok( Math::RiceMath::Helmholtz->can('import'), 'the module loads' );
 is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'EXPORT_OK has both precisions' );
 
+# Given the CPAN workflow, when read, then it publishes only on tag pushes after a MetaCPAN check.
+# Repo-only: the workflow is not part of the tarball, so the test skips when it is absent.
+my $cpan_yml = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+my $in_repo  = -e File::Spec->catfile( $root, '.git' );
+SKIP: {
+    skip 'repository checkout required', 7 if !$in_repo;
+    ok( -f $cpan_yml, 'cpan workflow exists' );
+    open my $yfh, '<', $cpan_yml or croak "cannot open $cpan_yml: $!";
+    my $yml = do { local $/ = undef; <$yfh> };
+    close $yfh or croak "cannot close $cpan_yml: $!";
+    like( $yml, qr/^\s+tags:\s*\["v\*", "perl-v\*"\]/xms, 'workflow triggers on v* and perl-v* tags' );
+    like( $yml, qr/^\s+workflow_dispatch:/xms, 'workflow has a manual trigger' );
+    like( $yml, qr/environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
+    like( $yml, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Helmholtz-}xms, 'workflow checks MetaCPAN for duplicates' );
+    like( $yml, qr/github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'\)/xms, 'upload is gated on tag pushes' );
+    like( $yml, qr/cpan-upload -u "\$PAUSE_USER"/xms, 'upload uses cpan-upload with PAUSE_USER' );
+}
+
 done_testing;
 
 1;
