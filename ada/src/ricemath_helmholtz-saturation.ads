@@ -48,9 +48,9 @@ is
       return Saturation_Result;
 
    type Vaporization_Values is record
-      Sat        : Saturation_Values;
-      Dh, Ds     : Real;  --  J/mol and J/(mol K)
-      Dp_Dt      : Real;  --  Pa/K
+      Sat    : Saturation_Values;
+      Dh, Ds : Real;  --  J/mol and J/(mol K)
+      Dp_Dt  : Real;  --  Pa/K
    end record;
 
    type Vaporization_Result (Ok : Boolean := False) is record
@@ -73,10 +73,10 @@ is
    --  Slopes along the saturation line: densities in mol/(m^3 K), enthalpies
    --  and the saturated heat capacities c_sat = t ds/dT in J/(mol K).
    type Slopes_Values is record
-      Vap                    : Vaporization_Values;
-      Drho_L_Dt, Drho_V_Dt   : Real;
-      Dh_L_Dt, Dh_V_Dt       : Real;
-      C_Sat_L, C_Sat_V       : Real;
+      Vap                  : Vaporization_Values;
+      Drho_L_Dt, Drho_V_Dt : Real;
+      Dh_L_Dt, Dh_V_Dt     : Real;
+      C_Sat_L, C_Sat_V     : Real;
    end record;
 
    type Slopes_Result (Ok : Boolean := False) is record

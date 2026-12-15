@@ -19,8 +19,7 @@ package body Ricemath_Helmholtz.Saturation is
    function Equilibrium
      (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out;
 
-   function Equilibrium
-     (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out
+   function Equilibrium (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out
    is
       Re : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Dens, Tau);
    begin
@@ -35,8 +34,7 @@ package body Ricemath_Helmholtz.Saturation is
             J  => Dens * (1.0 + X1),
             K  => X1 + Re.Value.A + Ops.Ln (Dens),
             Jd => 1.0 + 2.0 * X1 + Dens * Dens * Re.Value.A_DD,
-            Kd =>
-              2.0 * Re.Value.A_D + Dens * Re.Value.A_DD + 1.0 / Dens);
+            Kd => 2.0 * Re.Value.A_D + Dens * Re.Value.A_DD + 1.0 / Dens);
       end;
    end Equilibrium;
 
@@ -64,16 +62,13 @@ package body Ricemath_Helmholtz.Saturation is
          return (Ok => False, Failure => Re.Failure);
       end if;
       declare
-         P : constant Real :=
-           Rho_V * Fluid.R * T * (1.0 + Dv * Re.Value.A_D);
+         P : constant Real := Rho_V * Fluid.R * T * (1.0 + Dv * Re.Value.A_D);
       begin
          if Ops.Is_Finite (P)
            and then Ops.Is_Finite (Rho_L)
            and then Ops.Is_Finite (Rho_V)
          then
-            return
-              (Ok    => True,
-               Value => (P, Rho_L, Rho_V, Steps));
+            return (Ok => True, Value => (P, Rho_L, Rho_V, Steps));
          end if;
          return
            (Ok      => False,
@@ -218,7 +213,8 @@ package body Ricemath_Helmholtz.Saturation is
            (Ok    => True,
             Drho  => Drho,
             Dh    =>
-              V.Cv + V.Dp_Dt / Rho
+              V.Cv
+              + V.Dp_Dt / Rho
               + (V.Dp_Drho / Rho - T * V.Dp_Dt / (Rho * Rho)) * Drho,
             C_Sat => V.Cv - T * V.Dp_Dt / (Rho * Rho) * Drho);
       end;
@@ -260,13 +256,7 @@ package body Ricemath_Helmholtz.Saturation is
          return
            (Ok    => True,
             Value =>
-              (Vap.Value,
-               L.Drho,
-               V.Drho,
-               L.Dh,
-               V.Dh,
-               L.C_Sat,
-               V.C_Sat));
+              (Vap.Value, L.Drho, V.Drho, L.Dh, V.Dh, L.C_Sat, V.C_Sat));
       end;
    end Saturation_Slopes;
 

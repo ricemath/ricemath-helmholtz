@@ -39,8 +39,8 @@ package body Ricemath_Helmholtz.State is
       end loop;
       declare
          Dens : constant Real := Rho / Fluid.Rho_Red;
-         Tau   : constant Real := Fluid.T_Red / T;
-         Id    : constant I.Derivs_Result :=
+         Tau  : constant Real := Fluid.T_Red / T;
+         Id   : constant I.Derivs_Result :=
            I.Alpha0
              (Fluid.A1,
               Fluid.A2,
@@ -53,7 +53,7 @@ package body Ricemath_Helmholtz.State is
                else Fluid.Ideal_Planck.all),
               Dens,
               Tau);
-         Re    : constant F.Derivs_Result :=
+         Re   : constant F.Derivs_Result :=
            R.Alphar (Fluid.Residual, Dens, Tau);
       begin
          if not Id.Ok then
@@ -137,13 +137,13 @@ package body Ricemath_Helmholtz.State is
          V  : State_Values renames S.Value;
          M2 : constant Real := Fluid.Molar_Mass;
          D  : constant Derived_Values :=
-           (Kappa_T           => 1.0 / (Rho * V.Dp_Drho),
-            Alpha_P           => V.Dp_Dt / (Rho * V.Dp_Drho),
-            Mu_Jt             =>
+           (Kappa_T          => 1.0 / (Rho * V.Dp_Drho),
+            Alpha_P          => V.Dp_Dt / (Rho * V.Dp_Drho),
+            Mu_Jt            =>
               (T * (V.Dp_Dt / (Rho * V.Dp_Drho)) - 1.0) / (Rho * V.Cp),
-            Kappa_S           => 1.0 / (Rho * M2 * V.W * V.W),
-            Gamma             => V.Cp / V.Cv,
-            Kappa_Isentropic  => Rho * M2 * V.W * V.W / V.P);
+            Kappa_S          => 1.0 / (Rho * M2 * V.W * V.W),
+            Gamma            => V.Cp / V.Cv,
+            Kappa_Isentropic => Rho * M2 * V.W * V.W / V.P);
       begin
          if Ops.Is_Finite (D.Kappa_T)
            and then Ops.Is_Finite (D.Alpha_P)
