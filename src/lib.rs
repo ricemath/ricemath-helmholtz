@@ -44,11 +44,21 @@
 //! let z = 1.0 + 0.5 * r.a_d; // the compressibility factor at delta = 0.5, tau = 1.2
 //! assert!(z > 0.0 && z < 1.0);
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub mod ancillary;
 pub mod batch;

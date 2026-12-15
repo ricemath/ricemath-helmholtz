@@ -41,7 +41,10 @@ impl fmt::Display for BatchError {
     }
 }
 
-/// The name of the kernel in use. It is `"scalar"`.
+/// The name of the kernel in use: `"avx2"` or `"scalar"`.
+///
+/// It is `"avx2"` only with the cargo features `simd` and `std` on an `x86_64` processor with
+/// AVX2. Both kernels give the same bits.
 ///
 /// # Usage
 ///
@@ -50,7 +53,8 @@ impl fmt::Display for BatchError {
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_helmholtz::batch::batch_kernel(), "scalar");
+/// let name = ricemath_helmholtz::batch::batch_kernel();
+/// assert!(name == "scalar" || name == "avx2");
 /// ```
 ///
 /// # See also
@@ -58,7 +62,35 @@ impl fmt::Display for BatchError {
 /// [`ancillary_liquid_density_batch`] and [`surface_tension_batch`] use this kernel.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::avx2() {
+        return "avx2";
+    }
     "scalar"
+}
+
+/// Test hook: force the scalar kernel on the calling thread, or end the force.
+///
+/// # Usage
+///
+/// Tests use it to compare the two kernels. It is not part of the stable API.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::batch::{batch_kernel, force_scalar_kernel};
+/// force_scalar_kernel(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] names the kernel in use.
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub fn force_scalar_kernel(force: bool) {
+    crate::simd::force_scalar(force);
 }
 
 fn check_len(expected: usize, got: usize) -> Result<(), BatchError> {
@@ -102,9 +134,19 @@ pub fn ancillary_liquid_density_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check_len(t.len(), out.len())?;
-    kernel::run(t, out, |x| {
-        ancillary_liquid_density(terms, t_crit, rho_crit, x)
-    });
+    let lane = |x| ancillary_liquid_density(terms, t_crit, rho_crit, x);
+    #[cfg(feature = "simd")]
+    {
+        let sum = crate::simd::Sum {
+            terms,
+            t_crit,
+            rho_crit: Some(rho_crit),
+        };
+        if crate::simd::run(&sum, t, out, &lane) {
+            return Ok(());
+        }
+    }
+    kernel::run(t, out, lane);
     Ok(())
 }
 
@@ -139,6 +181,18 @@ pub fn surface_tension_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check_len(t.len(), out.len())?;
-    kernel::run(t, out, |x| surface_tension(terms, t_crit, x));
+    let lane = |x| surface_tension(terms, t_crit, x);
+    #[cfg(feature = "simd")]
+    {
+        let sum = crate::simd::Sum {
+            terms,
+            t_crit,
+            rho_crit: None,
+        };
+        if crate::simd::run(&sum, t, out, &lane) {
+            return Ok(());
+        }
+    }
+    kernel::run(t, out, lane);
     Ok(())
 }

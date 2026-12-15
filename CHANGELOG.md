@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rust users can turn on the feature `simd`. On x86-64 processors with AVX2 the two batch functions then use AVX2, with the same bits as before.
 - Rust users can call `ancillary_liquid_density_batch` and `surface_tension_batch` for many temperatures at once. Each result has the same bits as the scalar function.
 
 ## 0.1.2 — Rust and Python 2026-12-14

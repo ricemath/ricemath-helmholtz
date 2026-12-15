@@ -4,6 +4,8 @@ mod common;
 
 use common::ancillary_set;
 use ricemath_helmholtz::ancillary::{ancillary_liquid_density, surface_tension};
+#[cfg(feature = "simd")]
+use ricemath_helmholtz::batch::force_scalar_kernel;
 use ricemath_helmholtz::batch::{
     BatchError, ancillary_liquid_density_batch, batch_kernel, surface_tension_batch,
 };
@@ -25,6 +27,18 @@ fn unset<T: Float>(n: usize) -> Vec<Lane<T>> {
 
 // Run both batch functions on `t` and compare each lane with the scalar function.
 fn check<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T]) {
+    // With the feature: first the forced scalar kernel, then the selected kernel.
+    #[cfg(feature = "simd")]
+    {
+        force_scalar_kernel(true);
+        assert_eq!(batch_kernel(), "scalar");
+        check_kernel(terms, t_crit, rho_crit, t);
+        force_scalar_kernel(false);
+    }
+    check_kernel(terms, t_crit, rho_crit, t);
+}
+
+fn check_kernel<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T]) {
     let mut out = unset::<T>(t.len());
     ancillary_liquid_density_batch(terms, t_crit, rho_crit, t, &mut out).unwrap();
     for (x, o) in t.iter().zip(&out) {
@@ -111,9 +125,53 @@ fn length_errors_write_nothing() {
     }
 }
 
+// The kernel that the batch functions must select on this build and processor.
+fn selected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        return "avx2";
+    }
+    "scalar"
+}
+
+// Several terms with fractional exponents, every chunk position, and invalid or overflowing
+// lanes among valid ones.
+fn mixed_lanes<T: Float>() {
+    let term = |n: f64, t: f64| AncillaryTerm {
+        n: T::from_f64(n),
+        t: T::from_f64(t),
+    };
+    let terms = [term(1.7, 0.35), term(-0.6, 2.0 / 3.0), term(0.11, 7.3)];
+    let (tc, rc) = (T::from_f64(400.0), T::from_f64(5000.0));
+    let base: Vec<T> = (0..203_u32)
+        .map(|i| T::from_f64(1.0 + 399.0 * f64::from(i) / 202.0))
+        .collect();
+    check(&terms, tc, rc, &base);
+    for at in 0..17 {
+        let mut t = base.clone();
+        t[at] = T::from_f64(if at % 2 == 0 { -1.0 } else { f64::NAN });
+        check(&terms, tc, rc, &t[..17]);
+    }
+    let big = if T::MANTISSA_DIGITS == 24 {
+        3.0e38
+    } else {
+        1.0e308
+    };
+    check(&[term(big, 0.5), term(big, 0.5)], tc, rc, &base);
+    check(&[], tc, rc, &base);
+    check(&[term(1.0, -1.0)], tc, rc, &base);
+    check(&terms, tc, T::from_f64(-1.0), &base);
+}
+
+#[test]
+fn mixed_lanes_f64_and_f32() {
+    mixed_lanes::<f64>();
+    mixed_lanes::<f32>();
+}
+
 #[test]
 fn kernel_name_and_display() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert_eq!(batch_kernel(), selected_kernel());
     let e = BatchError::LengthMismatch {
         expected: 5,
         got: 4,

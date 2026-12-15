@@ -351,6 +351,11 @@ cargo test --offline --locked $J --example validation_report
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
 
+step "simd feature: clippy and tests (AVX2 kernels when the processor has AVX2)"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+cargo clippy --offline --locked $J --no-default-features --features simd -- -D warnings
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 

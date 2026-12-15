@@ -1,5 +1,6 @@
 //! The lane kernel. It is scalar: each lane calls the scalar function, so the bits are the
-//! scalar bits by construction. A vector kernel must keep that result.
+//! scalar bits by construction. The vector kernels
+//! (`src/simd/`, feature `simd`) keep that result.
 
 use crate::error::Error;
 
