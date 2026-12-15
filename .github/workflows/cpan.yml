@@ -1,8 +1,5 @@
-# CPAN distribution of Math::RiceMath::Helmholtz. The test job builds the C library, builds the
-# dist tarball in perl/, unpacks it outside the repository and tests it against the C library.
-# The publish job uploads to CPAN only on a `v*` or `perl-v*` tag push, in environment `cpan`.
-# A manual run (workflow_dispatch) tests only. It never uploads.
-name: cpan
+# Build and test the Perl distribution. Publish only a pushed release tag.
+name: CPAN
 
 on:
   push:
@@ -14,98 +11,90 @@ permissions:
 
 jobs:
   test:
-    name: build and test the CPAN tarball
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-helmholtz-capi
       - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and test the distribution archive
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
-          sudo cpanm --notest FFI::Platypus Test2::V0
-      - name: Build the tarball
-        working-directory: perl
-        run: |
+          set -euo pipefail
+          cd perl
           perl Makefile.PL
           make distcheck
           make dist
-      - name: Unpack the tarball outside the repository and test it
-        env:
-          RICEMATH_HELMHOLTZ_LIB: ${{ github.workspace }}/target/release/libricemath_helmholtz_capi.so
+          archive=$(printf '%s\n' Math-RiceMath-Helmholtz-*.tar.gz)
+          test -f "$archive"
+          printf '%s\n' "$PWD/$archive" >> "$GITHUB_WORKSPACE/cpan-archive-path"
+      - name: Test the unpacked archive against the built C library
+        shell: bash
         run: |
           set -euo pipefail
-          tarball=$(ls "$GITHUB_WORKSPACE"/perl/Math-RiceMath-Helmholtz-*.tar.gz)
-          work=$(mktemp -d "${RUNNER_TEMP}/cpan-test.XXXXXX")
-          tar -xzf "$tarball" -C "$work"
-          cd "$work"/Math-RiceMath-Helmholtz-*
+          archive=$(cat cpan-archive-path)
+          temp=$(mktemp -d)
+          tar -xzf "$archive" -C "$temp"
+          dist="$temp/Math-RiceMath-Helmholtz-${archive##*-Helmholtz-}"
+          dist=${dist%.tar.gz}
+          cd "$dist"
           perl Makefile.PL
-          make test
-      - name: Upload the tarball
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pinned by full SHA
+          RICEMATH_HELMHOLTZ_LIB="$GITHUB_WORKSPACE/target/release/libricemath_helmholtz_capi.so" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: cpan-tarball
+          name: cpan-dist
           path: perl/Math-RiceMath-Helmholtz-*.tar.gz
           if-no-files-found: error
 
   publish:
-    name: upload to CPAN
     needs: test
     if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
     runs-on: ubuntu-24.04
     environment: cpan
-    permissions:
-      contents: read
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # pinned by full SHA
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: cpan-tarball
+          name: cpan-dist
           path: dist
-      - name: Verify the tag matches the tarball version
+      - name: Check tag and distribution versions
+        id: version
         env:
-          REF_NAME: ${{ github.ref_name }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
         run: |
           set -euo pipefail
-          tag_version="${REF_NAME#perl-}"
+          tag_version="${TAG#perl-}"
           tag_version="${tag_version#v}"
-          tarballs=(dist/Math-RiceMath-Helmholtz-*.tar.gz)
-          if [ "${#tarballs[@]}" -ne 1 ]; then
-            echo "expected exactly one tarball, found ${#tarballs[@]}" >&2
-            exit 1
-          fi
-          name=$(basename "${tarballs[0]}" .tar.gz)
-          tar_version="${name#Math-RiceMath-Helmholtz-}"
-          if [ "$tag_version" != "$tar_version" ]; then
-            echo "tag version $tag_version does not match tarball version $tar_version" >&2
-            exit 1
-          fi
-          echo "TAR_VERSION=$tar_version" >> "$GITHUB_ENV"
-      - name: Skip if this release is already on MetaCPAN
+          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-Helmholtz-*.tar.gz' -print -quit)
+          test -n "$archive"
+          archive_version=${archive##*Helmholtz-}
+          archive_version=${archive_version%.tar.gz}
+          test "$tag_version" = "$archive_version" || { echo "tag version $tag_version does not match archive version $archive_version"; exit 1; }
+          echo "version=$archive_version" >> "$GITHUB_OUTPUT"
+      - name: Skip an existing MetaCPAN release
+        id: metacpan
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Helmholtz-${TAR_VERSION}"
-          status=$(curl -s -o /dev/null -w '%{http_code}' "$url")
-          if [ "$status" = "200" ]; then
-            echo "Math-RiceMath-Helmholtz-${TAR_VERSION} is already on MetaCPAN; nothing to upload."
-            exit 0
-          fi
-          if [ "$status" != "404" ]; then
-            echo "unexpected MetaCPAN status $status" >&2
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Helmholtz-$VERSION")
+          if [ "$status" = 200 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "This release already exists on MetaCPAN; skipping upload."
+          elif [ "$status" = 404 ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN returned HTTP $status"
             exit 1
           fi
-      - name: Install CPAN::Uploader
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
-          sudo cpanm --notest CPAN::Uploader
+      - name: Install CPAN uploader
+        if: steps.metacpan.outputs.exists == 'false'
+        run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists == 'false'
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Helmholtz-${TAR_VERSION}" | grep -qx 200; then
-            exit 0
-          fi
-          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Helmholtz-*.tar.gz
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Helmholtz-*.tar.gz

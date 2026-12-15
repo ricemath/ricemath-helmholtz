@@ -15,6 +15,11 @@ FFI::Platypus 2.00 or later is the only runtime dependency outside Perl itself.
 
 ## Install
 
+Download a prebuilt C library for your system from
+[the releases page](https://github.com/ricemath/ricemath-helmholtz/releases).
+Set `RICEMATH_HELMHOLTZ_LIB` to the absolute path of the shared library file.
+Or install the library to a system path.
+
 Install the binding from CPAN with `cpanm`:
 
 ```sh
@@ -22,10 +27,6 @@ cpanm Math::RiceMath::Helmholtz
 ```
 
 The CPAN page is [Math::RiceMath::Helmholtz](https://metacpan.org/pod/Math::RiceMath::Helmholtz).
-The binding needs the C library. Download a prebuilt C library from
-[the releases page](https://github.com/ricemath/ricemath-helmholtz/releases).
-Set `RICEMATH_HELMHOLTZ_LIB` to the absolute path of the shared library file.
-Or install the library to a system path.
 
 To build the library from source instead, follow the steps in the Setup section.
 
