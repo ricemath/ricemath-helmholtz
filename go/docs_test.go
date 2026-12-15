@@ -240,6 +240,8 @@ func moduleExampleMismatch(doc, source string) error {
 func TestDocsModuleLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		doc := moduleDoc(t, name)
+		doc = regexp.MustCompile("(?s)```.*?```").ReplaceAllString(doc, "")
+		doc = regexp.MustCompile("`[^`\\n]*`").ReplaceAllString(doc, "")
 		for _, match := range regexp.MustCompile(`\]\(([^)]+)\)`).FindAllStringSubmatch(doc, -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {

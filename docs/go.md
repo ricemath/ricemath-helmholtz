@@ -25,14 +25,13 @@ The module path is `ricemath.com/helmholtz`; its package
 name is `helmholtz`. Use Go 1.24 or newer. The package has no third-party module
 dependencies and needs no C compiler for ordinary builds.
 
-It is not published. Clone this repository and add these lines to your own
-module's `go.mod`, replacing the local path with your checkout location:
+Install from the module proxy in your application's module:
 
-```go
-require ricemath.com/helmholtz v0.0.0
-
-replace ricemath.com/helmholtz => /path/to/ricemath-helmholtz-rust/go
+```sh
+go get ricemath.com/helmholtz@latest
 ```
+
+See the [Go user page](../go/README.md) for complete programs and setup links.
 
 Import it with:
 
