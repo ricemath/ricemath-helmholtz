@@ -1,5 +1,7 @@
 with Ada.Characters.Latin_1;
 with Ada.Long_Float_Text_IO;
+with Ada.Strings;
+with Ada.Strings.Fixed;
 with Ricemath_Helmholtz;
 with Ricemath_Helmholtz.Density;
 with Ricemath_Helmholtz.Fluid;
@@ -29,7 +31,7 @@ package body Example_Program is
       Buffer : String (1 .. 16);
    begin
       Ada.Long_Float_Text_IO.Put (Buffer, X, Aft => 6, Exp => 0);
-      return Buffer;
+      return Ada.Strings.Fixed.Trim (Buffer, Ada.Strings.Left);
    end Image;
 
    function Report return String is
