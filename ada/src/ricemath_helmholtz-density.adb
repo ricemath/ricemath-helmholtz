@@ -19,6 +19,9 @@ package body Ricemath_Helmholtz.Density is
    end record;
 
    function Press
+     (Fluid : M.Fluid_Model; P, RT, Tau, Rho : Real) return Press_Out;
+
+   function Press
      (Fluid : M.Fluid_Model; P, RT, Tau, Rho : Real) return Press_Out
    is
       Dens : constant Real := Rho / Fluid.Rho_Red;
@@ -56,6 +59,8 @@ package body Ricemath_Helmholtz.Density is
 
    --  Newton from Rho0; no root when a step leaves (0, rho_max] or the slope
    --  is not positive.
+   function Branch (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root;
+
    function Branch (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root
    is
       Rho  : Real := Rho0;
@@ -93,6 +98,9 @@ package body Ricemath_Helmholtz.Density is
    end Branch;
 
    --  The Stable choice of two roots: the vapor root on a tie.
+   function Stable
+     (Fluid : M.Fluid_Model; P, RT, Tau, L, V : Real) return Res.Result;
+
    function Stable
      (Fluid : M.Fluid_Model; P, RT, Tau, L, V : Real) return Res.Result
    is
