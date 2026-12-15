@@ -217,149 +217,445 @@ computes in f32.
 
 C<ancillary_pressure>: Saturation pressure in Pa from an ancillary equation at temperature C<t>. Call: C<$result = ancillary_pressure($terms, $t_crit, $p_crit, $t);> Returns: A plain number. Twin: C<ancillary_pressure_f32>.
 
+=head2 ancillary_pressure_f32
+
+The f32 form of L</ancillary_pressure>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_pressure_f32($terms, $t_crit, $p_crit, $t);
+
 =head2 ancillary_liquid_density
 
 C<ancillary_liquid_density>: Saturated liquid density in mol/m^3 from an ancillary equation. Call: C<$result = ancillary_liquid_density($terms, $t_crit, $rho_crit, $t);> Returns: A plain number. Twin: C<ancillary_liquid_density_f32>.
+
+=head2 ancillary_liquid_density_f32
+
+The f32 form of L</ancillary_liquid_density>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_liquid_density_f32($terms, $t_crit, $rho_crit, $t);
 
 =head2 ancillary_vapor_density
 
 C<ancillary_vapor_density>: Saturated vapor density in mol/m^3 from an ancillary equation. Call: C<$result = ancillary_vapor_density($terms, $t_crit, $rho_crit, $t);> Returns: A plain number. Twin: C<ancillary_vapor_density_f32>.
 
+=head2 ancillary_vapor_density_f32
+
+The f32 form of L</ancillary_vapor_density>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_vapor_density_f32($terms, $t_crit, $rho_crit, $t);
+
 =head2 surface_tension
 
 C<surface_tension>: Surface tension in N/m from a surface tension term list. Call: C<$result = surface_tension($terms, $t_crit, $t);> Returns: A plain number. Twin: C<surface_tension_f32>.
+
+=head2 surface_tension_f32
+
+The f32 form of L</surface_tension>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = surface_tension_f32($terms, $t_crit, $t);
 
 =head2 surface_tension_dt
 
 C<surface_tension_dt>: Derivative of surface tension with respect to temperature (N/(m K)). Call: C<$result = surface_tension_dt($terms, $t_crit, $t);> Returns: A plain number. Twin: C<surface_tension_dt_f32>.
 
+=head2 surface_tension_dt_f32
+
+The f32 form of L</surface_tension_dt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = surface_tension_dt_f32($terms, $t_crit, $t);
+
 =head2 ancillary_pressure_dt
 
 C<ancillary_pressure_dt>: Derivative of the ancillary pressure with respect to temperature (Pa/K). Call: C<$result = ancillary_pressure_dt($terms, $t_crit, $p_crit, $t);> Returns: A plain number. Twin: C<ancillary_pressure_dt_f32>.
+
+=head2 ancillary_pressure_dt_f32
+
+The f32 form of L</ancillary_pressure_dt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_pressure_dt_f32($terms, $t_crit, $p_crit, $t);
 
 =head2 ancillary_liquid_density_dt
 
 C<ancillary_liquid_density_dt>: Derivative of the ancillary liquid density with respect to temperature. Call: C<$result = ancillary_liquid_density_dt($terms, $t_crit, $rho_crit, $t);> Returns: A plain number. Twin: C<ancillary_liquid_density_dt_f32>.
 
+=head2 ancillary_liquid_density_dt_f32
+
+The f32 form of L</ancillary_liquid_density_dt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_liquid_density_dt_f32($terms, $t_crit, $rho_crit, $t);
+
 =head2 ancillary_vapor_density_dt
 
 C<ancillary_vapor_density_dt>: Derivative of the ancillary vapor density with respect to temperature. Call: C<$result = ancillary_vapor_density_dt($terms, $t_crit, $rho_crit, $t);> Returns: A plain number. Twin: C<ancillary_vapor_density_dt_f32>.
+
+=head2 ancillary_vapor_density_dt_f32
+
+The f32 form of L</ancillary_vapor_density_dt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_vapor_density_dt_f32($terms, $t_crit, $rho_crit, $t);
 
 =head2 alpha0
 
 C<alpha0>: Reduced ideal-gas Helmholtz energy and its partial derivatives. Call: C<$result = alpha0($ideal, $delta, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<alpha0_f32>.
 
+=head2 alpha0_f32
+
+The f32 form of L</alpha0>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = alpha0_f32($ideal, $delta, $tau);
+
 =head2 sinh_cosh_terms
 
 C<sinh_cosh_terms>: Sum of the Planck-Einstein sinh and cosh ideal terms and their derivatives. Call: C<$result = sinh_cosh_terms($sinh, $cosh, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<sinh_cosh_terms_f32>.
+
+=head2 sinh_cosh_terms_f32
+
+The f32 form of L</sinh_cosh_terms>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = sinh_cosh_terms_f32($sinh, $cosh, $tau);
 
 =head2 power_terms
 
 C<power_terms>: Sum of the power terms of the residual energy and its derivatives. Call: C<$result = power_terms($terms, $delta, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<power_terms_f32>.
 
+=head2 power_terms_f32
+
+The f32 form of L</power_terms>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = power_terms_f32($terms, $delta, $tau);
+
 =head2 gauss_terms
 
 C<gauss_terms>: Sum of the Gaussian terms of the residual energy and its derivatives. Call: C<$result = gauss_terms($terms, $delta, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<gauss_terms_f32>.
+
+=head2 gauss_terms_f32
+
+The f32 form of L</gauss_terms>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = gauss_terms_f32($terms, $delta, $tau);
 
 =head2 nonanalytic_terms
 
 C<nonanalytic_terms>: Sum of the nonanalytic terms of the residual energy and its derivatives. Call: C<$result = nonanalytic_terms($terms, $delta, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<nonanalytic_terms_f32>.
 
+=head2 nonanalytic_terms_f32
+
+The f32 form of L</nonanalytic_terms>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = nonanalytic_terms_f32($terms, $delta, $tau);
+
 =head2 alphar
 
 C<alphar>: Reduced residual Helmholtz energy and its partial derivatives. Call: C<$result = alphar($res, $delta, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<alphar_f32>.
+
+=head2 alphar_f32
+
+The f32 form of L</alphar>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = alphar_f32($res, $delta, $tau);
 
 =head2 double_exp_terms
 
 C<double_exp_terms>: Sum of the double exponential terms of the residual energy and its derivatives. Call: C<$result = double_exp_terms($terms, $delta, $tau);> Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>. Twin: C<double_exp_terms_f32>.
 
+=head2 double_exp_terms_f32
+
+The f32 form of L</double_exp_terms>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = double_exp_terms_f32($terms, $delta, $tau);
+
 =head2 density_pt
 
 C<density_pt>: Density in mol/m^3 at a given pressure and temperature. Argument C<phase> is 0 for liquid (largest stable root), 1 for vapor (smallest), or 2 for stable (least Gibbs energy, vapor on a tie). Call: C<$result = density_pt($fluid, $p, $t, $phase);> Returns: A plain number. Twin: C<density_pt_f32>.
+
+=head2 density_pt_f32
+
+The f32 form of L</density_pt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = density_pt_f32($fluid, $p, $t, $phase);
 
 =head2 spinodal_densities
 
 C<spinodal_densities>: Vapor and liquid spinodal densities at a temperature. Call: C<$result = spinodal_densities($fluid, $t);> Returns: A hashref with C<rho_v, rho_l>. Twin: C<spinodal_densities_f32>.
 
+=head2 spinodal_densities_f32
+
+The f32 form of L</spinodal_densities>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = spinodal_densities_f32($fluid, $t);
+
 =head2 saturation_p
 
 C<saturation_p>: Saturation state found from a pressure, with start values for the solver. Call: C<$result = saturation_p($fluid, $p, $t0, $rho_l0, $vapor_start);> Returns: A hashref with C<t, rho_l, rho_v, iterations>. Twin: C<saturation_p_f32>.
+
+=head2 saturation_p_f32
+
+The f32 form of L</saturation_p>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = saturation_p_f32($fluid, $p, $t0, $rho_l0, $vapor_start);
 
 =head2 ancillary_temperature
 
 C<ancillary_temperature>: Temperature in K at a pressure, by inverting the ancillary pressure equation. Call: C<$result = ancillary_temperature($terms, $t_crit, $p_crit, $t_min, $p);> Returns: A plain number. Twin: C<ancillary_temperature_f32>.
 
+=head2 ancillary_temperature_f32
+
+The f32 form of L</ancillary_temperature>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = ancillary_temperature_f32($terms, $t_crit, $p_crit, $t_min, $p);
+
 =head2 saturation_p_from_ancillary
 
 C<saturation_p_from_ancillary>: Saturation state at a pressure, started from ancillary equations. Call: C<$result = saturation_p_from_ancillary($fluid, $pressure, $liquid, $vapor, $t_min, $p);> Returns: A hashref with C<t, rho_l, rho_v, iterations>. Twin: C<saturation_p_from_ancillary_f32>.
+
+=head2 saturation_p_from_ancillary_f32
+
+The f32 form of L</saturation_p_from_ancillary>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = saturation_p_from_ancillary_f32($fluid, $pressure, $liquid, $vapor, $t_min, $p);
 
 =head2 state_derived
 
 C<state_derived>: Derived response quantities (compressibility, expansivity, Joule-Thomson and related) at T and rho. Call: C<$result = state_derived($fluid, $t, $rho);> Returns: A hashref with C<kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic>. Twin: C<state_derived_f32>.
 
+=head2 state_derived_f32
+
+The f32 form of L</state_derived>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = state_derived_f32($fluid, $t, $rho);
+
 =head2 state
 
 C<state>: Thermodynamic state (pressure, energies, heat capacities, speed of sound and more) at temperature and density. Call: C<$result = state($fluid, $t, $rho);> Returns: A hashref with C<p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi>. Twin: C<state_f32>.
+
+=head2 state_f32
+
+The f32 form of L</state>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = state_f32($fluid, $t, $rho);
 
 =head2 vaporization
 
 C<vaporization>: Saturation state at a temperature, plus enthalpy and entropy of vaporization. Call: C<$result = vaporization($fluid, $t, $rho_l0, $rho_v0);> Returns: A hashref with saturation keys prefixed C<sat_>, plus C<dh, ds, dp_dt>. Twin: C<vaporization_f32>.
 
+=head2 vaporization_f32
+
+The f32 form of L</vaporization>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = vaporization_f32($fluid, $t, $rho_l0, $rho_v0);
+
 =head2 saturation_slopes
 
 C<saturation_slopes>: Vaporization result plus the slopes of the saturation curves. Call: C<$result = saturation_slopes($fluid, $t, $liquid0, $vapor0);> Returns: A hashref with vaporization keys prefixed C<vap_>, plus C<drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v>. Twin: C<saturation_slopes_f32>.
+
+=head2 saturation_slopes_f32
+
+The f32 form of L</saturation_slopes>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = saturation_slopes_f32($fluid, $t, $liquid0, $vapor0);
 
 =head2 saturation_t
 
 C<saturation_t>: Saturation state found from a temperature, with start values for the solver. Call: C<$result = saturation_t($fluid, $t, $rho_l0, $vapor_start);> Returns: A hashref with C<p, rho_l, rho_v, iterations>. Twin: C<saturation_t_f32>.
 
+=head2 saturation_t_f32
+
+The f32 form of L</saturation_t>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = saturation_t_f32($fluid, $t, $rho_l0, $vapor_start);
+
 =head2 flash_pt
 
 C<flash_pt>: Pressure-temperature flash: phase, density and state. Call: C<$result = flash_pt($fluid, $p, $t);> Returns: A hashref with C<phase, rho> and state keys prefixed C<state_>. Phase 0 is liquid, 1 vapor, 2 supercritical. Twin: C<flash_pt_f32>.
+
+=head2 flash_pt_f32
+
+The f32 form of L</flash_pt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = flash_pt_f32($fluid, $p, $t);
 
 =head2 flash_ph
 
 C<flash_ph>: Pressure-enthalpy flash inside a temperature bracket. Call: C<$result = flash_ph($fluid, $p, $h, $t_lo, $t_hi);> Returns: A hashref with C<t, rho, quality>. Quality is NaN for a single phase. Twin: C<flash_ph_f32>.
 
+=head2 flash_ph_f32
+
+The f32 form of L</flash_ph>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = flash_ph_f32($fluid, $p, $h, $t_lo, $t_hi);
+
 =head2 flash_ps
 
 C<flash_ps>: Pressure-entropy flash inside a temperature bracket. Call: C<$result = flash_ps($fluid, $p, $s, $t_lo, $t_hi);> Returns: A hashref with C<t, rho, quality>. Quality is NaN for a single phase. Twin: C<flash_ps_f32>.
+
+=head2 flash_ps_f32
+
+The f32 form of L</flash_ps>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = flash_ps_f32($fluid, $p, $s, $t_lo, $t_hi);
 
 =head2 flash_tq
 
 C<flash_tq>: Temperature-quality flash. Call: C<$result = flash_tq($fluid, $t, $quality, $rho_l0, $vapor_start);> Returns: A hashref with C<t, p, rho_l, rho_v, rho, u, h, s>. Twin: C<flash_tq_f32>.
 
+=head2 flash_tq_f32
+
+The f32 form of L</flash_tq>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = flash_tq_f32($fluid, $t, $quality, $rho_l0, $vapor_start);
+
 =head2 flash_pq
 
 C<flash_pq>: Pressure-quality flash. Call: C<$result = flash_pq($fluid, $p, $quality, $t0, $rho_l0, $vapor_start);> Returns: A hashref with C<t, p, rho_l, rho_v, rho, u, h, s>. Twin: C<flash_pq_f32>.
+
+=head2 flash_pq_f32
+
+The f32 form of L</flash_pq>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = flash_pq_f32($fluid, $p, $quality, $t0, $rho_l0, $vapor_start);
 
 =head2 flash_trho
 
 C<flash_trho>: Temperature-density flash: phase, quality and state. Call: C<$result = flash_trho($fluid, $t, $rho, $rho_l0, $vapor_start);> Returns: A hashref with C<phase, quality>, state keys prefixed C<state_>, and quality flash keys prefixed C<flash_>. Phase 0 is a single state, 1 is two phases. Inactive fields are zero. Twin: C<flash_trho_f32>.
 
+=head2 flash_trho_f32
+
+The f32 form of L</flash_trho>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = flash_trho_f32($fluid, $t, $rho, $rho_l0, $vapor_start);
+
 =head2 virial_b
 
 C<virial_b>: Second virial coefficient in m^3/mol. Call: C<$result = virial_b($fluid, $t);> Returns: A plain number. Twin: C<virial_b_f32>.
+
+=head2 virial_b_f32
+
+The f32 form of L</virial_b>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = virial_b_f32($fluid, $t);
 
 =head2 virial_c
 
 C<virial_c>: Third virial coefficient in m^6/mol^2. Call: C<$result = virial_c($fluid, $t);> Returns: A plain number. Twin: C<virial_c_f32>.
 
+=head2 virial_c_f32
+
+The f32 form of L</virial_c>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = virial_c_f32($fluid, $t);
+
 =head2 boyle_temperature
 
 C<boyle_temperature>: Boyle temperature in K, searched in the bracket C<t_lo> to C<t_hi>. Call: C<$result = boyle_temperature($fluid, $t_lo, $t_hi);> Returns: A plain number. Twin: C<boyle_temperature_f32>.
+
+=head2 boyle_temperature_f32
+
+The f32 form of L</boyle_temperature>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = boyle_temperature_f32($fluid, $t_lo, $t_hi);
 
 =head2 virial_b_dt
 
 C<virial_b_dt>: Derivative of the second virial coefficient with respect to K. Call: C<$result = virial_b_dt($fluid, $t);> Returns: A plain number. Twin: C<virial_b_dt_f32>.
 
+=head2 virial_b_dt_f32
+
+The f32 form of L</virial_b_dt>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = virial_b_dt_f32($fluid, $t);
+
 =head2 joule_thomson_zero_density
 
 C<joule_thomson_zero_density>: Zero-density Joule-Thomson coefficient in K/Pa. Call: C<$result = joule_thomson_zero_density($fluid, $t);> Returns: A plain number. Twin: C<joule_thomson_zero_density_f32>.
 
+=head2 joule_thomson_zero_density_f32
+
+The f32 form of L</joule_thomson_zero_density>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = joule_thomson_zero_density_f32($fluid, $t);
+
 =head2 joule_thomson_inversion_zero_density
 
 C<joule_thomson_inversion_zero_density>: Zero-density Joule-Thomson inversion temperature in K, searched in a bracket. Call: C<$result = joule_thomson_inversion_zero_density($fluid, $t_lo, $t_hi);> Returns: A plain number. Twin: C<joule_thomson_inversion_zero_density_f32>.
+
+=head2 joule_thomson_inversion_zero_density_f32
+
+The f32 form of L</joule_thomson_inversion_zero_density>. It takes the same inputs and returns
+the same result shape. Inputs round to f32. The calculation uses f32.
+The input domains and errors are the same.
+
+    $result = joule_thomson_inversion_zero_density_f32($fluid, $t_lo, $t_hi);
 
 =head1 ERRORS
 

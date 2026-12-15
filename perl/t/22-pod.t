@@ -56,9 +56,8 @@ my @exports = @Math::RiceMath::Helmholtz::EXPORT_OK;
 ok( scalar @exports, 'exports exist' );
 my ($functions) = $text =~ /^=head1[ ]FUNCTIONS\n(.*?)^=head1[ ]/xms;
 my %body = ( $functions // q{} ) =~ /^=head2[ ]+(\S+)\n(.*?)(?=^=head2|\z)/gxms;
-for my $name ( grep { !/_f32\z/xms } @exports ) {
+for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S/xms, "$name has =head2 documentation" );
-    like( $body{$name} // q{}, qr/\Q${name}_f32\E/xms, "$name documents its f32 twin" );
 }
 
 # Given the SYNOPSIS, when run, then it exits 0 and prints output.
