@@ -1,7 +1,5 @@
 # Install helmholtz
 
-## Requirements
-
 Use Go 1.24 or later. The pure Go package uses the standard library only.
 It needs no C compiler or cgo.
 

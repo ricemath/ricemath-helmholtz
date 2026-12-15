@@ -3,7 +3,6 @@
 // only. Callers supply fluid coefficients. No real-fluid data are included.
 // It calculates Helmholtz derivatives, state and response properties, density,
 // saturation, vaporization, flash states, ancillary curves, and virial properties.
-// Units are molar SI.
 //
 // # Types and errors
 //

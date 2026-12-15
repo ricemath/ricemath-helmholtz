@@ -12,8 +12,6 @@ Each release uses the git tag `go/v<version>`. The tag for 0.1.2 is `go/v0.1.2`.
 - Caller-supplied fluid models, typed errors, tests, and examples.
 - Optional cgo wrappers for the Rust C library.
 
-The release includes these numerical functions:
-
 - Helmholtz derivatives: `Alpha0`, `SinhCoshTerms`, `PowerTerms`, `GaussTerms`, `NonanalyticTerms`, `DoubleExpTerms`, `Alphar`.
 - State and density: `NewState`, `NewStateDerived`, `DensityPt`, `SpinodalDensities`.
 - Saturation: `SaturationT`, `NewVaporization`, `NewSaturationSlopes`, `NewSaturationP`, `SaturationPFromAncillary`.

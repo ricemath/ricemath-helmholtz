@@ -1,7 +1,6 @@
 # Contribute to helmholtz
 
-The Go code is a port of the Rust crate in this repository.
-Its behaviour comes from that crate and the repository's `spec/` files.
+The Go code ports this repository's Rust crate and its `spec/` behaviour.
 Start a behaviour change there. Then update the Go port to match.
 
 ## Tests
@@ -9,8 +8,7 @@ Start a behaviour change there. Then update the Go port to match.
 Run `go test ./...` from `go/`.
 Run `tools/gate.sh` from the repository root for all checks.
 
-Files in `testdata/fixtures/` are copies of the repository's `tests/fixtures/`.
-The gate checks that each copy matches its source.
+The gate checks copies of `tests/fixtures/` in `testdata/fixtures/`.
 The repository's `tools/oracle/` generators make these test coefficients.
 Do not edit fixture values by hand.
 
