@@ -21,7 +21,6 @@ sub read_text {
     return $text;
 }
 
-# Given every .pm file under lib, when Pod::Checker runs, then 0 errors and 0 warnings.
 my @files;
 File::Find::find(
     { wanted => sub { push @files, $File::Find::name if /\.pm\z/xms }, no_chdir => 1 }, $lib );
@@ -34,7 +33,6 @@ for my $file ( sort @files ) {
     is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "POD clean: $file" );
 }
 
-# Given the main module, when read, then the 13 sections exist in order.
 my $text     = read_text($main);
 my @required = split /,/xms,
     'NAME,VERSION,SYNOPSIS,DESCRIPTION,INSTALLATION,EXPORTS,FUNCTIONS,ERRORS,'
@@ -43,7 +41,6 @@ my @found = $text =~ /^=head1[ ]+(.+?)\s*$/gxms;
 is( \@found, \@required, 'required =head1 sections in order' );
 like( $text, qr{https://justanyone[.]com}xms, 'author URL present' );
 
-# Given EXPORT_OK, when checked, then each name has a non-empty =head2 section.
 my @exports     = @Math::RiceMath::Helmholtz::EXPORT_OK;
 my ($functions) = $text =~ /^=head1[ ]FUNCTIONS\n(.*?)^=head1[ ]/xms;
 my %body        = ( $functions // q{} ) =~ /^=head2[ ]+(\S+)\n(.*?)(?=^=head2|\z)/gxms;
@@ -51,7 +48,6 @@ for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S/xms, "$name has =head2 documentation" );
 }
 
-# Given the SYNOPSIS, when run, then it exits 0 and prints output.
 my ($synopsis) = $text =~ /^=head1[ ]SYNOPSIS\n(.*?)^=head1[ ]/xms;
 my $code = q{};
 for my $line ( split /^/xms, $synopsis // q{} ) {
@@ -74,7 +70,6 @@ SKIP: {
     ok( length( $output // q{} ), 'SYNOPSIS prints output' );
 }
 
-# Given Changes, when read, then it mentions the current version.
 my $changes = File::Spec->catfile( $base, 'Changes' );
 ok( -f $changes, 'Changes exists' );
 ( my $version = $Math::RiceMath::Helmholtz::VERSION ) =~ s/\Av//xms;
