@@ -22,6 +22,9 @@ package body Ricemath_Helmholtz.Virial is
 
    --  The fluid check, then t.
    function Check_Input
+     (Fluid : M.Fluid_Model; T : Real) return F.Check_Result;
+
+   function Check_Input
      (Fluid : M.Fluid_Model; T : Real) return F.Check_Result
    is
       C : constant F.Check_Result := M.Check (Fluid);
@@ -33,6 +36,9 @@ package body Ricemath_Helmholtz.Virial is
    end Check_Input;
 
    --  The fluid check, then t_lo, then t_hi.
+   function Check_Interval
+     (Fluid : M.Fluid_Model; T_Lo, T_Hi : Real) return F.Check_Result;
+
    function Check_Interval
      (Fluid : M.Fluid_Model; T_Lo, T_Hi : Real) return F.Check_Result
    is
@@ -110,6 +116,10 @@ package body Ricemath_Helmholtz.Virial is
 
    --  The function whose sign changes: B, or t dB/dT - B when Inversion.
    function Value_At
+     (Fluid : M.Fluid_Model; T : Real; Inversion : Boolean)
+      return Res.Result;
+
+   function Value_At
      (Fluid : M.Fluid_Model; T : Real; Inversion : Boolean) return Res.Result
    is
    begin
@@ -134,6 +144,13 @@ package body Ricemath_Helmholtz.Virial is
    end Value_At;
 
    --  The bisection of both interval functions, step for step as in Rust.
+   function Bisect
+     (Fluid     : M.Fluid_Model;
+      T_Lo      : Real;
+      T_Hi      : Real;
+      Inversion : Boolean;
+      Reason    : String) return Res.Result;
+
    function Bisect
      (Fluid     : M.Fluid_Model;
       T_Lo      : Real;
