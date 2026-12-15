@@ -11,6 +11,10 @@
 
 mod kernel;
 
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub use crate::simd::force_scalar_kernel;
+
 use core::fmt;
 
 use crate::ancillary::{ancillary_liquid_density, surface_tension};
@@ -67,30 +71,6 @@ pub fn batch_kernel() -> &'static str {
         return "avx2";
     }
     "scalar"
-}
-
-/// Test hook: force the scalar kernel on the calling thread, or end the force.
-///
-/// # Usage
-///
-/// Tests use it to compare the two kernels. It is not part of the stable API.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_helmholtz::batch::{batch_kernel, force_scalar_kernel};
-/// force_scalar_kernel(true);
-/// assert_eq!(batch_kernel(), "scalar");
-/// force_scalar_kernel(false);
-/// ```
-///
-/// # See also
-///
-/// [`batch_kernel`] names the kernel in use.
-#[cfg(feature = "simd")]
-#[doc(hidden)]
-pub fn force_scalar_kernel(force: bool) {
-    crate::simd::force_scalar(force);
 }
 
 fn check_len(expected: usize, got: usize) -> Result<(), BatchError> {

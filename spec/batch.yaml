@@ -3,9 +3,8 @@ name: batch
 module: batch
 status: implemented
 row: HELM-SIMD-1-BATCH-API-SCALAR-KERNELS
-functions: [batch_kernel, ancillary_liquid_density_batch, surface_tension_batch, force_scalar_kernel]
+functions: [batch_kernel, ancillary_liquid_density_batch, surface_tension_batch]
 signatures: |
-  pub fn force_scalar_kernel(force: bool)  (feature simd; test hook)
   pub fn batch_kernel() -> &'static str
   pub fn ancillary_liquid_density_batch<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
   pub fn surface_tension_batch<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
