@@ -1,7 +1,0 @@
-README: break Rust code lines to at most 72 characters
-
-Wrap the Rust code blocks in rustfmt style and add a test in
-tests/doc_examples.rs that limits their lines to 72 characters.
-Unbreakable lines: none.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
