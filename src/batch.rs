@@ -12,6 +12,8 @@
 mod kernel;
 
 #[cfg(feature = "simd")]
+use crate::simd;
+#[cfg(feature = "simd")]
 #[doc(hidden)]
 pub use crate::simd::force_scalar_kernel;
 
@@ -47,8 +49,7 @@ impl fmt::Display for BatchError {
 
 /// The name of the kernel in use: `"avx2"` or `"scalar"`.
 ///
-/// It is `"avx2"` only with the cargo features `simd` and `std` on an `x86_64` processor with
-/// AVX2. Both kernels give the same bits.
+/// `"avx2"` needs the features `simd` and `std` and an `x86_64` processor with AVX2.
 ///
 /// # Usage
 ///
@@ -67,7 +68,7 @@ impl fmt::Display for BatchError {
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
-    if crate::simd::avx2() {
+    if simd::avx2() {
         return "avx2";
     }
     "scalar"
@@ -115,13 +116,8 @@ pub fn ancillary_liquid_density_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check_len(t.len(), out.len())?;
     let lane = |x| ancillary_liquid_density(terms, t_crit, rho_crit, x);
-    #[cfg(feature = "simd")]
-    if crate::simd::run(
-        &crate::simd::Sum(terms, t_crit, Some(rho_crit)),
-        t,
-        out,
-        &lane,
-    ) {
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if simd::run(&simd::Sum(terms, t_crit, Some(rho_crit)), t, out, &lane) {
         return Ok(());
     }
     kernel::run(t, out, lane);
@@ -160,8 +156,8 @@ pub fn surface_tension_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check_len(t.len(), out.len())?;
     let lane = |x| surface_tension(terms, t_crit, x);
-    #[cfg(feature = "simd")]
-    if crate::simd::run(&crate::simd::Sum(terms, t_crit, None), t, out, &lane) {
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    if simd::run(&simd::Sum(terms, t_crit, None), t, out, &lane) {
         return Ok(());
     }
     kernel::run(t, out, lane);

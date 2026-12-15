@@ -4,20 +4,10 @@
 //! in each lane, with no fused multiply-add and no reordered sum. `powf` stays the scalar
 //! `libm` call of each lane. A result that is not finite comes from the scalar function.
 
-use crate::error::Error;
-use crate::float::Float;
-use crate::fluid::AncillaryTerm;
-
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
-
-/// One batch call: the terms, `t_crit` and `rho_crit`. The value is the sum `s` of powers of
-/// `theta`, then `rho_crit (1 + s)` when `rho_crit` is given, else `s`.
-pub(crate) struct Sum<'a, T>(
-    pub(crate) &'a [AncillaryTerm<T>],
-    pub(crate) T,
-    pub(crate) Option<T>,
-);
+#[cfg(target_arch = "x86_64")]
+pub(crate) use x86_64::{Sum, run};
 
 #[cfg(all(feature = "std", target_arch = "x86_64"))]
 std::thread_local! {
@@ -57,25 +47,6 @@ pub(crate) fn avx2() -> bool {
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     {
-        false
-    }
-}
-
-/// Fill `out` with a vector kernel. False when no vector kernel applies and nothing is written.
-/// `lane` is the scalar function and the lengths of `t` and `out` are equal.
-pub(crate) fn run<T: Float>(
-    sum: &Sum<'_, T>,
-    t: &[T],
-    out: &mut [Result<T, Error>],
-    lane: &impl Fn(T) -> Result<T, Error>,
-) -> bool {
-    #[cfg(target_arch = "x86_64")]
-    {
-        x86_64::run(sum, t, out, lane)
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        let _ = (sum.0, sum.1, sum.2, t, out, lane);
         false
     }
 }

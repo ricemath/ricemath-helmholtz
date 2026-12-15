@@ -10,9 +10,17 @@ use core::arch::x86_64::{
     _mm256_storeu_pd, _mm256_sub_pd, _mm256_sub_ps,
 };
 
-use super::Sum;
 use crate::error::Error;
 use crate::float::Float;
+use crate::fluid::AncillaryTerm;
+
+/// One batch call: the terms, `t_crit` and `rho_crit`. The value is the sum `s` of powers of
+/// `theta`, then `rho_crit (1 + s)` when `rho_crit` is given, else `s`.
+pub(crate) struct Sum<'a, T>(
+    pub(crate) &'a [AncillaryTerm<T>],
+    pub(crate) T,
+    pub(crate) Option<T>,
+);
 
 // One `unsafe` block with one unsafe operation.
 macro_rules! avx2 {
@@ -158,8 +166,8 @@ unsafe fn kernel<T: Float, L: Lanes<N>, const N: usize>(
 }
 
 /// Run the AVX2 kernel when the processor has AVX2 and the constants pass the checks of the
-/// scalar function. Else write nothing and return false.
-pub(super) fn run<T: Float>(
+/// scalar function `lane`. Else write nothing and return false. `t` and `out` have equal lengths.
+pub(crate) fn run<T: Float>(
     sum: &Sum<'_, T>,
     t: &[T],
     out: &mut [Result<T, Error>],
