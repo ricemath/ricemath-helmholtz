@@ -140,13 +140,21 @@ package body Ricemath_Helmholtz.Flash is
 
    --  The mixture on the saturation line with the target property.
    function Mix
-     (Fluid  : M.Fluid_Model;
-      Sat    : SP.Saturation;
-      Target : Real;
+     (Fluid   : M.Fluid_Model;
+      Sat     : SP.Saturation;
+      Target  : Real;
+      Entropy : Boolean) return Mixture;
+
+   function Mix
+     (Fluid   : M.Fluid_Model;
+      Sat     : SP.Saturation;
+      Target  : Real;
       Entropy : Boolean) return Mixture
    is
-      L : constant D.Res.Result := Property (Fluid, Sat.T, Sat.Rho_L, Entropy);
-      V : constant D.Res.Result := Property (Fluid, Sat.T, Sat.Rho_V, Entropy);
+      L : constant D.Res.Result :=
+        Property (Fluid, Sat.T, Sat.Rho_L, Entropy);
+      V : constant D.Res.Result :=
+        Property (Fluid, Sat.T, Sat.Rho_V, Entropy);
    begin
       if not L.Ok then
          return (Ok => False, Found => False, Failure => L.Failure);
@@ -186,6 +194,10 @@ package body Ricemath_Helmholtz.Flash is
    is (Ok => False, Failure => E);
 
    --  The checks of flash_ph and flash_ps, in order.
+   function Check_Px
+     (Fluid : M.Fluid_Model; P, Target, Lo, Hi : Real; Entropy : Boolean)
+      return F.Check_Result;
+
    function Check_Px
      (Fluid : M.Fluid_Model; P, Target, Lo, Hi : Real; Entropy : Boolean)
       return F.Check_Result
