@@ -85,7 +85,7 @@ SKIP: {
     like( $yml, qr/^\s+workflow_dispatch:/xms, 'workflow has a manual trigger' );
     like( $yml, qr/environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
     like( $yml, qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Helmholtz-/xms, 'workflow checks MetaCPAN for duplicates' );
-    like( $yml, qr/github\.event_name == 'push' && \(startsWith\(github\.ref, 'refs\/tags\/v'/xms, 'upload is gated on tag pushes' );
+    like( $yml, qr/github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref, 'refs\/tags\/v'/xms, 'upload is gated on tag pushes' );
     like( $yml, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms, 'upload uses cpan-upload with PAUSE_USER' );
     like( $yml, qr/cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-helmholtz-capi/xms, 'workflow builds the C library' );
     like( $yml, qr/needs:\s*test\b/xms, 'publish waits for tests' );
