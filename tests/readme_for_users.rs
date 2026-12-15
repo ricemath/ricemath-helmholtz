@@ -64,6 +64,7 @@ fn main_headings_are_in_order() {
 #[test]
 fn release_notes_footer_and_page_marker() {
     // Given the README, when it is searched, then it has dated release notes and the footer.
+    assert!(README.contains("### 0.1.2 (crates.io, 2026-12-14)"));
     assert!(README.contains("### 0.1.1 (crates.io, 2026-12-08)"));
     assert!(README.contains("### 0.1.0 (crates.io, 2026-12-08)"));
     assert!(README.contains("CHANGELOG.md"));

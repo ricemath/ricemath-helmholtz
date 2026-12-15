@@ -35,7 +35,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-helmholtz = "0.1"
 ```
 
-- Versions: the releases 0.1.0 and 0.1.1 are on crates.io. The crate needs Rust 1.85 or later (edition 2024).
+- Versions: the releases 0.1.0, 0.1.1 and 0.1.2 are on crates.io. The crate needs Rust 1.85 or later (edition 2024).
 - Platforms: the crate has no platform-specific code. It works on every platform that Rust supports, with or without the standard library.
 - `no_std`: add `default-features = false` to the dependency.
 - Import: `use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};`
@@ -2154,6 +2154,11 @@ The method names describe the implemented forms. They do not state verified conf
 [PROVENANCE.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/PROVENANCE.md) gives the details: for each source, whether anyone read it, and the licences. [NOTICE](https://github.com/ricemath/ricemath-helmholtz/blob/main/NOTICE) records third-party material.
 
 ## Release notes
+
+### 0.1.2 (crates.io, 2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 (crates.io, 2026-12-08)
 

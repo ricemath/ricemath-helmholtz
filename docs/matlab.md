@@ -12,7 +12,7 @@ Use a model whose range covers your conditions.
 
 ## Install
 
-The MATLAB and Octave binding is in this repository only. It is in no package registry and has no File Exchange upload. Build it from a checkout. It needs Rust (`cargo`) and a C compiler. Octave users need `mkoctfile`. MATLAB users need `mex` with a C compiler. The gate tests Octave only. The library version is 0.1.1.
+The MATLAB and Octave binding is in this repository only. It is in no package registry and has no File Exchange upload. Build it from a checkout. It needs Rust (`cargo`) and a C compiler. Octave users need `mkoctfile`. MATLAB users need `mex` with a C compiler. The gate tests Octave only. The library version is 0.1.2.
 
 For Octave, from the repository root:
 
@@ -41,7 +41,7 @@ To install an Octave package instead, build the tarball and install it:
 ```octave
 addpath('matlab/pkg');
 tarball = build_pkg('/tmp/ricemath-pkg', 'target/matlab/ricemath_helmholtz_mex.mex');
-pkg install -local /tmp/ricemath-pkg/ricemath-helmholtz-0.1.1.tar.gz
+pkg install -local /tmp/ricemath-pkg/ricemath-helmholtz-0.1.2.tar.gz
 pkg load ricemath-helmholtz
 ```
 
@@ -81,7 +81,7 @@ Its printed output:
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-version 0.1.1
+version 0.1.2
 ancillary_pressure 2342650.16434
 ancillary_liquid_density 5006.5591118
 surface_tension -0.49934408882
@@ -885,9 +885,9 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 - **In plain words:** Tells you which library version is loaded.
 - **Call:** `ricemath.helmholtz.version()`
 - **Inputs:** none.
-- **Result:** a character row, for example `0.1.1`.
+- **Result:** a character row, for example `0.1.2`.
 - **Errors:** none.
-- **Example:** the Quick start program prints `version 0.1.1`.
+- **Example:** the Quick start program prints `version 0.1.2`.
 - **Method:** Returns the version text of the C library.
 
 ### `error_kind`
