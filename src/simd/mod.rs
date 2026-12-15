@@ -4,12 +4,26 @@
 //! in each lane, with no fused multiply-add and no reordered sum. `powf` stays the scalar
 //! `libm` call of each lane. A result that is not finite comes from the scalar function.
 
+use crate::fluid::AncillaryTerm;
+
+/// One batch call: the terms, `t_crit` and `rho_crit`. The value is the sum `s` of powers of
+/// `theta`, then `rho_crit (1 + s)` when `rho_crit` is given, else `s`.
+pub(crate) struct Sum<'a, T>(
+    pub(crate) &'a [AncillaryTerm<T>],
+    pub(crate) T,
+    pub(crate) Option<T>,
+);
+
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
+#[cfg(target_arch = "aarch64")]
+pub(crate) use aarch64::run;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 #[cfg(target_arch = "x86_64")]
-pub(crate) use x86_64::{Sum, run};
+pub(crate) use x86_64::run;
 
-#[cfg(all(feature = "std", target_arch = "x86_64"))]
+#[cfg(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64")))]
 std::thread_local! {
     static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
 }
@@ -33,9 +47,9 @@ std::thread_local! {
 ///
 /// `batch::batch_kernel` names the kernel in use.
 pub fn force_scalar_kernel(force: bool) {
-    #[cfg(all(feature = "std", target_arch = "x86_64"))]
+    #[cfg(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64")))]
     FORCE_SCALAR.set(force);
-    #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+    #[cfg(not(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64"))))]
     let _ = force;
 }
 
@@ -48,5 +62,17 @@ pub(crate) fn avx2() -> bool {
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     {
         false
+    }
+}
+
+/// True when the NEON kernel runs on this thread. Every ARM64 processor has NEON.
+pub(crate) fn neon() -> bool {
+    #[cfg(all(feature = "std", target_arch = "aarch64"))]
+    {
+        !FORCE_SCALAR.get()
+    }
+    #[cfg(not(all(feature = "std", target_arch = "aarch64")))]
+    {
+        cfg!(target_arch = "aarch64")
     }
 }

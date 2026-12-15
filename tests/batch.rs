@@ -131,6 +131,9 @@ fn selected_kernel() -> &'static str {
     if std::arch::is_x86_feature_detected!("avx2") {
         return "avx2";
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    return "neon";
+    #[cfg(not(all(feature = "simd", target_arch = "aarch64")))]
     "scalar"
 }
 

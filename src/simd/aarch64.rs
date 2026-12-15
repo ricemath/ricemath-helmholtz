@@ -166,7 +166,7 @@ pub(crate) fn run<T: Float>(
     let constants = sum.0.iter().all(|x| x.n.is_finite() && positive(x.t))
         && positive(sum.1)
         && sum.2.is_none_or(positive);
-    if !constants {
+    if !(constants && super::neon()) {
         return false;
     }
     if T::MANTISSA_DIGITS == f64::MANTISSA_DIGITS {
