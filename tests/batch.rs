@@ -28,12 +28,9 @@ fn check<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T]) 
     let mut out = unset::<T>(t.len());
     ancillary_liquid_density_batch(terms, t_crit, rho_crit, t, &mut out).unwrap();
     for (x, o) in t.iter().zip(&out) {
-        assert!(same(
-            *o,
-            ancillary_liquid_density(terms, t_crit, rho_crit, *x)
-        ));
+        let one = ancillary_liquid_density(terms, t_crit, rho_crit, *x);
+        assert!(same(*o, one));
     }
-    let mut out = unset::<T>(t.len());
     surface_tension_batch(terms, t_crit, t, &mut out).unwrap();
     for (x, o) in t.iter().zip(&out) {
         assert!(same(*o, surface_tension(terms, t_crit, *x)));
@@ -53,54 +50,48 @@ fn fixture_rows<T: Float>() {
 }
 
 #[test]
-fn fixture_rows_f64() {
+fn fixture_rows_f64_and_f32() {
     fixture_rows::<f64>();
-}
-
-#[test]
-fn fixture_rows_f32() {
     fixture_rows::<f32>();
 }
 
 fn lane_counts<T: Float>() {
-    let terms = [AncillaryTerm {
-        n: T::from_f64(0.75),
-        t: T::from_f64(1.25),
-    }];
+    let (n, t) = (T::from_f64(0.75), T::from_f64(1.25));
+    let terms = [AncillaryTerm { n, t }];
     let (tc, rc) = (T::from_f64(400.0), T::from_f64(5000.0));
-    for n in [0_usize, 1, 63, 64, 65, 200] {
+    for n in [0_u8, 1, 63, 64, 65, 200] {
         let t: Vec<T> = (0..n)
-            .map(|i| T::from_f64(40.0 + 1.5 * f64::from(u8::try_from(i).unwrap())))
+            .map(|i| T::from_f64(40.0 + 1.5 * f64::from(i)))
             .collect();
         check(&terms, tc, rc, &t);
     }
 }
 
 #[test]
-fn lane_counts_f64() {
+fn lane_counts_f64_and_f32() {
     lane_counts::<f64>();
-}
-
-#[test]
-fn lane_counts_f32() {
     lane_counts::<f32>();
 }
 
-#[test]
-fn bad_lane_only_f64() {
-    let terms = [AncillaryTerm {
-        n: -0.5_f64,
-        t: 1.0,
-    }];
+fn bad_lane_only<T: Float>() {
+    let (n, t) = (T::from_f64(-0.5), T::from_f64(1.0));
+    let terms = [AncillaryTerm { n, t }];
+    let (tc, rc) = (T::from_f64(400.0), T::from_f64(5000.0));
     for bad in [f64::NAN, f64::INFINITY, -1.0, 500.0] {
-        let mut t = vec![300.0_f64; 70];
-        t[66] = bad;
-        check(&terms, 400.0, 5000.0, &t);
-        let mut out = unset::<f64>(70);
-        ancillary_liquid_density_batch(&terms, 400.0, 5000.0, &t, &mut out).unwrap();
+        let mut t = vec![T::from_f64(300.0); 70];
+        t[66] = T::from_f64(bad);
+        check(&terms, tc, rc, &t);
+        let mut out = unset::<T>(70);
+        ancillary_liquid_density_batch(&terms, tc, rc, &t, &mut out).unwrap();
         assert!(out[66].is_err());
         assert!(out[65].is_ok() && out[67].is_ok());
     }
+}
+
+#[test]
+fn bad_lane_only_f64_and_f32() {
+    bad_lane_only::<f64>();
+    bad_lane_only::<f32>();
 }
 
 #[test]
@@ -110,24 +101,13 @@ fn length_errors_write_nothing() {
         t: 1.0,
     }];
     let t = [300.0_f64; 5];
-    for len in [0_usize, 4, 6, 100] {
-        let mut out = unset::<f64>(len);
-        let want = BatchError::LengthMismatch {
-            expected: 5,
-            got: len,
-        };
-        assert_eq!(
-            ancillary_liquid_density_batch(&terms, 400.0, 5000.0, &t, &mut out),
-            Err(want)
-        );
-        assert_eq!(
-            surface_tension_batch(&terms, 400.0, &t, &mut out),
-            Err(want)
-        );
-        assert!(
-            out.iter()
-                .all(|o| *o == Err(Error::NoValue { reason: "unset" }))
-        );
+    for got in [0_usize, 4, 6, 100] {
+        let mut out = unset::<f64>(got);
+        let want = Err(BatchError::LengthMismatch { expected: 5, got });
+        let density = ancillary_liquid_density_batch(&terms, 400.0, 5000.0, &t, &mut out);
+        assert_eq!(density, want);
+        assert_eq!(surface_tension_batch(&terms, 400.0, &t, &mut out), want);
+        assert_eq!(out, unset::<f64>(got));
     }
 }
 
