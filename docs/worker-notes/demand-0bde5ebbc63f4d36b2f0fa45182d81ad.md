@@ -29,3 +29,4 @@ I will rerun the gate with staticcheck's cache redirected to writable /tmp, then
 With XDG_CACHE_HOME redirected, staticcheck passed and the full gate completed Rust, C, WebAssembly, Go and Python checks before identifying the test file's required perltidy rewrite.
 I rewrote the test with perltidy, removed its temporary backup and output files, and confirmed focused Perl tests, critic and tidy checks pass.
 I am running the gate again for the required final GATE GREEN result.
+- 2026-12-15T00:20:25Z launcher: no commit for 60 s; 1273 s elapsed. Files changed so far: .github/workflows/cpan.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/perl.md, docs/worker-notes/demand-0bde5ebbc63f4d36b2f0fa45182d81ad.md, perl/t/00-dist.t, python/README.md, python/tests/test_readme.py, tools/gate.sh.
