@@ -59,7 +59,8 @@ The input is a temperature (K) and a molar density (mol/m³).
 use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
 
 fn main() -> Result<(), Error> {
-    // A synthetic ideal gas with no residual terms. It is not a real fluid.
+    // A synthetic ideal gas with no residual terms.
+    // It is not a real fluid.
     let ideal = Ideal {
         a1: 0.0_f64,
         a2: 0.0,
@@ -108,7 +109,8 @@ This program shows an error. A negative temperature is outside the limits.
 use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
 
 fn main() -> Result<(), Error> {
-    // A synthetic ideal gas with no residual terms. It is not a real fluid.
+    // A synthetic ideal gas with no residual terms.
+    // It is not a real fluid.
     let ideal = Ideal {
         a1: 0.0_f64,
         a2: 0.0,
@@ -133,7 +135,8 @@ fn main() -> Result<(), Error> {
         ideal,
         residual,
     };
-    // A negative temperature is outside the limits, so the call gives an error.
+    // A negative temperature is outside the limits,
+    // so the call gives an error.
     match state(&fluid, -5.0, 1.0) {
         Ok(point) => println!("p = {} Pa", point.p),
         Err(error) => println!("error: {error:?}"),
@@ -233,7 +236,8 @@ use ricemath_helmholtz::{
     virial::*,
     *,
 };
-// Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
+// Made-up coefficients, not a real fluid.
+// T in K, density in mol/m^3, p in Pa.
 let term = |n, d, t| PowerTerm { n, d, t, l: 0, gamma: 0.0 };
 let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
 let virial_power = [term(-1.0_f64, 1, 1.0), term(0.5, 1, 0.0)];

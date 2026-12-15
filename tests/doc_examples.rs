@@ -107,6 +107,17 @@ fn readme_blocks() -> Vec<Block> {
     blocks
 }
 
+#[test]
+fn readme_rust_blocks_fit_in_72_characters() {
+    // Given the Rust blocks of the README, when measured, then no line is over 72 characters.
+    let blocks = readme_blocks();
+    let rust: Vec<&Block> = blocks.iter().filter(|b| b.lang == "rust").collect();
+    assert!(!rust.is_empty(), "no Rust block");
+    for line in rust.iter().flat_map(|b| b.body.lines()) {
+        assert!(line.chars().count() <= 72, "long line: {line}");
+    }
+}
+
 /// Runs a generated crate with the given programs and returns the output of each.
 fn run_programs(name: &str, programs: &[(String, String)]) -> Result<Vec<String>, std::io::Error> {
     let dir = std::env::temp_dir().join(format!("ricemath-readme-{name}-{}", std::process::id()));
