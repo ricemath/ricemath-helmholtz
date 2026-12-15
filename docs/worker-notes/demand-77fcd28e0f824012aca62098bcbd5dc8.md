@@ -1,0 +1,2 @@
+- Plan: feature `simd`, src/simd/{mod,x86_64}.rs, AVX2 theta/sum lanes (libm powf per lane keeps the bits), scalar fallback for invalid lanes.
+- Then lint checker rule, baseline, tests, gate step.
