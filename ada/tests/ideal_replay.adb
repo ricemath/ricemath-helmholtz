@@ -2,11 +2,14 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Ricemath_Helmholtz;
+with Ricemath_Helmholtz.Float_Ops;
 
 package body Ideal_Replay is
 
    use Ricemath_Helmholtz;
    use Fixture_Reader;
+
+   package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
 
    function Number (Field : String) return Long_Float is
       V      : Long_Float;
@@ -69,8 +72,7 @@ package body Ideal_Replay is
    procedure Sets
      (Code : String; S, C : out I.Planck_Array)
    is
-      Big : constant Real := Real'Last;
-      Inf : constant Real := Big * Big;
+      Inf : constant Real := Real'Last * Ops.Exp (1.0);
    begin
       if Code = "2" then
          S := [(0.5, 40.0), (2.0, 0.25)];

@@ -209,7 +209,8 @@ procedure Test_Runner is
         ("values_f32.tsv", False, Long_Float (Float'Epsilon), Rows, Errors,
          Failed);
       Assert (Failed = 0, "alpha0 f32 replay");
-      IR64.Run ("sinh_cosh.tsv", True, Long_Float'Epsilon, Rows, Errors, Failed);
+      IR64.Run
+        ("sinh_cosh.tsv", True, Long_Float'Epsilon, Rows, Errors, Failed);
       Assert (Rows = 36 and then Errors = 6 and then Failed = 0, "sinh f64");
       IR32.Run
         ("sinh_cosh_f32.tsv", True, Long_Float (Float'Epsilon), Rows, Errors,
