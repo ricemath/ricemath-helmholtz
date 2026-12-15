@@ -50,7 +50,6 @@ go test ./...
 ```
 
 The repository-only tests run in this clone and skip outside it.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for all checks.
 
 ## Maintainers: optional cgo package
 
