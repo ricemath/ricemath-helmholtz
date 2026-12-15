@@ -60,12 +60,16 @@ procedure Test_Runner is
      Ricemath_Helmholtz.State (Float, Fl32, Idl32, Mod32, Res32);
    package Sa64 is new
      Ricemath_Helmholtz.Saturation
-       (Long_Float, Fl64, Idl64, Mod64, Res64, St64);
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Res64,
+        St64);
    package Sa32 is new
      Ricemath_Helmholtz.Saturation (Float, Fl32, Idl32, Mod32, Res32, St32);
    package SR64 is new
-     Solver_Replay
-       (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64, St64, Sa64);
+     Solver_Replay (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64, St64, Sa64);
    package SR32 is new
      Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32, St32, Sa32);
 
@@ -355,30 +359,56 @@ procedure Test_Runner is
    procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rows, Errors, Failed : Natural;
-      Rep  : constant Fl64.Power_Access :=
+      Rep                  : constant Fl64.Power_Access :=
         new Fl64.Power_Array'[(0.05, 1, 0.0, 0, 0.0)];
-      Poly : constant Fl64.Power_Access :=
+      Poly                 : constant Fl64.Power_Access :=
         new Fl64.Power_Array'
           [(-1.0, 1, 1.0, 0, 0.0), (1.0 / 6.0, 2, 0.0, 0, 0.0)];
-      Gas  : constant Mod64.Fluid_Model :=
-        (300.0, 1000.0, 8.314, 0.03, 300.0, 1.0E6, 1000.0, 4000.0,
-         0.0, 0.0, 2.5, null, null, (Rep, null, null));
-      Cub  : constant Mod64.Fluid_Model :=
-        (1.0, 1.0, 1.0, 1.0, 1.0, 1.0 / 3.0, 1.0, 4.0,
-         0.0, 0.0, 1.5, null, null, (Poly, null, null));
-      S    : constant St64.State_Result := St64.State_At (Gas, 450.0, 100.0);
-      Bad  : constant St64.State_Result := St64.State_At (Gas, 450.0, 0.0);
-      Dv   : constant St64.Derived_Result :=
+      Gas                  : constant Mod64.Fluid_Model :=
+        (300.0,
+         1000.0,
+         8.314,
+         0.03,
+         300.0,
+         1.0E6,
+         1000.0,
+         4000.0,
+         0.0,
+         0.0,
+         2.5,
+         null,
+         null,
+         (Rep, null, null));
+      Cub                  : constant Mod64.Fluid_Model :=
+        (1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0 / 3.0,
+         1.0,
+         4.0,
+         0.0,
+         0.0,
+         1.5,
+         null,
+         null,
+         (Poly, null, null));
+      S                    : constant St64.State_Result :=
+        St64.State_At (Gas, 450.0, 100.0);
+      Bad                  : constant St64.State_Result :=
+        St64.State_At (Gas, 450.0, 0.0);
+      Dv                   : constant St64.Derived_Result :=
         St64.State_Derived (Gas, 450.0, 100.0);
-      Sat  : constant Sa64.Saturation_Result :=
+      Sat                  : constant Sa64.Saturation_Result :=
         Sa64.Saturation_T (Cub, 0.9, 1.9, 0.3);
-      Vap  : constant Sa64.Vaporization_Result :=
+      Vap                  : constant Sa64.Vaporization_Result :=
         Sa64.Vaporization (Cub, 0.9, 1.9, 0.3);
-      Slp  : constant Sa64.Slopes_Result :=
+      Slp                  : constant Sa64.Slopes_Result :=
         Sa64.Saturation_Slopes (Cub, 0.9, 1.9, 0.3);
-      Hot  : constant Sa64.Saturation_Result :=
+      Hot                  : constant Sa64.Saturation_Result :=
         Sa64.Saturation_T (Cub, 1.0, 1.9, 0.3);
-      F32  : Natural;
+      F32                  : Natural;
    begin
       --  Port of the doc example of state.
       Assert
@@ -454,7 +484,7 @@ procedure Test_Runner is
    procedure Test_Ideal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rows, Errors, Failed : Natural;
-      D                  : constant Idl64.Derivs_Result :=
+      D                    : constant Idl64.Derivs_Result :=
         Idl64.Alpha0 (0.0, 0.0, 2.5, [], [], 1.0, 1.0);
       Far                  : constant Idl64.Derivs_Result :=
         Idl64.Alpha0 (0.0, 0.0, 0.0, [], [(1.0, 1.0)], 1.0, 2000.0);
