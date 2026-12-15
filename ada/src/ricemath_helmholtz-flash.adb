@@ -52,6 +52,10 @@ package body Ricemath_Helmholtz.Flash is
    --  The enthalpy or the entropy of the state at (t, rho).
    function Property
      (Fluid : M.Fluid_Model; T, Rho : Real; Entropy : Boolean)
+      return D.Res.Result;
+
+   function Property
+     (Fluid : M.Fluid_Model; T, Rho : Real; Entropy : Boolean)
       return D.Res.Result
    is
       Sv : constant ST.State_Result := ST.State_At (Fluid, T, Rho);
@@ -74,6 +78,9 @@ package body Ricemath_Helmholtz.Flash is
 
    --  The saturation point at pressure P with t in [lo, hi], if any.
    function Find_Coexistence
+     (Fluid : M.Fluid_Model; P, Lo, Hi : Real) return Coexistence;
+
+   function Find_Coexistence
      (Fluid : M.Fluid_Model; P, Lo, Hi : Real) return Coexistence
    is
       Top : constant Real := (if Hi < Fluid.T_Crit then Hi else Fluid.T_Crit);
@@ -83,7 +90,8 @@ package body Ricemath_Helmholtz.Flash is
       end if;
       for K in 0 .. 63 loop
          declare
-            T : constant Real := Lo + (Top - Lo) * Real (Long_Float (K) / 64.0);
+            T : constant Real :=
+              Lo + (Top - Lo) * Real (Long_Float (K) / 64.0);
             L : constant D.Res.Result :=
               D.Density_Pt (Fluid, P, T, D.Root_Liquid);
             V : constant D.Res.Result :=
