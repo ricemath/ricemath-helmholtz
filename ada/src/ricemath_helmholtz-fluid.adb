@@ -65,8 +65,7 @@ package body Ricemath_Helmholtz.Fluid is
                Check_D (T.D),
                Check_Finite ("t", T.T),
                Check_Rule ("l", T.L <= Max_Exponent, "must be at most 64"),
-               (if T.L > 0 then Check_Positive ("gamma", T.Gamma)
-                else Done)];
+               (if T.L > 0 then Check_Positive ("gamma", T.Gamma) else Done)];
          begin
             for S of Steps loop
                if not S.Ok then
@@ -104,8 +103,8 @@ package body Ricemath_Helmholtz.Fluid is
       return Done;
    end Check_Gauss;
 
-   function Check_Nonanalytic
-     (Terms : Nonanalytic_Access) return Check_Result is
+   function Check_Nonanalytic (Terms : Nonanalytic_Access) return Check_Result
+   is
    begin
       if Terms = null then
          return Done;

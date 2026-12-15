@@ -24,8 +24,7 @@ is
    --  The non-analytic terms of the IAPWS-95 form. Delta = 0 (delta = 1 and
    --  tau = 1) is No_Value.
    function Nonanalytic_Terms
-     (Terms : F.Nonanalytic_Access; Dens, Tau : Real)
-      return F.Derivs_Result;
+     (Terms : F.Nonanalytic_Access; Dens, Tau : Real) return F.Derivs_Result;
 
    --  alphar = the three sums above, added in that order.
    function Alphar

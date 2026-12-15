@@ -57,14 +57,12 @@ package body Ricemath_Helmholtz.Residual is
        then Real_Of (D) * Real_Of (D - 1) * Ops.Powi (Dens, D - 2)
        else 0.0);
 
-   function Power_One
-     (T : F.Power_Term; Dens, Tau : Real) return F.Derivs
-   is
-      G, H : Real := 0.0;
-      E    : Real := 1.0;
-      D    : constant Real := Real_Of (T.D);
-      Dd   : constant Real := Ops.Powi (Dens, T.D);
-      Dd1  : constant Real := Ops.Powi (Dens, T.D - 1);
+   function Power_One (T : F.Power_Term; Dens, Tau : Real) return F.Derivs is
+      G, H                   : Real := 0.0;
+      E                      : Real := 1.0;
+      D                      : constant Real := Real_Of (T.D);
+      Dd                     : constant Real := Ops.Powi (Dens, T.D);
+      Dd1                    : constant Real := Ops.Powi (Dens, T.D - 1);
       C, Shift, A, A_D, A_Dd : Real;
    begin
       if T.L /= 0 then
@@ -91,27 +89,25 @@ package body Ricemath_Helmholtz.Residual is
          A_TT => T.T * (T.T - 1.0) * A / (Tau * Tau));
    end Power_One;
 
-   function Gauss_One
-     (T : F.Gauss_Term; Dens, Tau : Real) return F.Derivs
-   is
-      De  : constant Real := Dens - T.Epsilon;
-      Tg  : constant Real := Tau - T.Gamma;
-      Eta : constant Real := T.Eta;
-      C   : constant Real :=
+   function Gauss_One (T : F.Gauss_Term; Dens, Tau : Real) return F.Derivs is
+      De   : constant Real := Dens - T.Epsilon;
+      Tg   : constant Real := Tau - T.Gamma;
+      Eta  : constant Real := T.Eta;
+      C    : constant Real :=
         T.N
         * Ops.Pow_F (Tau, T.T)
         * Ops.Exp (-(Eta * De * De) - T.Beta * Tg * Tg);
-      D   : constant Real := Real_Of (T.D);
-      Dd  : constant Real := Ops.Powi (Dens, T.D);
-      Dd1 : constant Real := Ops.Powi (Dens, T.D - 1);
-      A   : constant Real := C * Dd;
-      A_D : constant Real := C * (D * Dd1 - 2.0 * Eta * De * Dd);
+      D    : constant Real := Real_Of (T.D);
+      Dd   : constant Real := Ops.Powi (Dens, T.D);
+      Dd1  : constant Real := Ops.Powi (Dens, T.D - 1);
+      A    : constant Real := C * Dd;
+      A_D  : constant Real := C * (D * Dd1 - 2.0 * Eta * De * Dd);
       A_Dd : constant Real :=
         C
         * (Second_Power (T.D, Dens)
            - 4.0 * Eta * D * De * Dd1
            + (4.0 * Eta * Eta * De * De - 2.0 * Eta) * Dd);
-      Fx  : constant Real := T.T / Tau - 2.0 * T.Beta * Tg;
+      Fx   : constant Real := T.T / Tau - 2.0 * T.Beta * Tg;
    begin
       return
         (A    => A,
@@ -167,37 +163,40 @@ package body Ricemath_Helmholtz.Residual is
    function Make_Delta_B
      (T : F.Nonanalytic_Term; Dens, Tau : Real) return Delta_B_Result
    is
-      A      : constant Real := T.A;
-      B      : constant Real := T.B;
-      Beta   : constant Real := T.Beta;
-      Big_A  : constant Real := T.Big_A;
-      Big_B  : constant Real := T.Big_B;
-      Dm     : constant Real := Dens - 1.0;
-      U      : constant Real := Dm * Dm;
-      E1     : constant Real := 0.5 / Beta;
-      Ue1    : constant Real := Ops.Pow_F (U, E1);
-      Ue1m1  : constant Real := Ops.Pow_F (U, E1 - 1.0);
-      Ua1    : constant Real := Ops.Pow_F (U, A - 1.0);
-      Theta  : constant Real := (1.0 - Tau) + Big_A * Ue1;
-      Dl     : constant Real := Theta * Theta + Big_B * U * Ua1;
+      A     : constant Real := T.A;
+      B     : constant Real := T.B;
+      Beta  : constant Real := T.Beta;
+      Big_A : constant Real := T.Big_A;
+      Big_B : constant Real := T.Big_B;
+      Dm    : constant Real := Dens - 1.0;
+      U     : constant Real := Dm * Dm;
+      E1    : constant Real := 0.5 / Beta;
+      Ue1   : constant Real := Ops.Pow_F (U, E1);
+      Ue1m1 : constant Real := Ops.Pow_F (U, E1 - 1.0);
+      Ua1   : constant Real := Ops.Pow_F (U, A - 1.0);
+      Theta : constant Real := (1.0 - Tau) + Big_A * Ue1;
+      Dl    : constant Real := Theta * Theta + Big_B * U * Ua1;
    begin
       if Dl <= 0.0 then
          return (Ok => False);
       end if;
       declare
-         P    : constant Real :=
+         P     : constant Real :=
            Big_A * Theta * (2.0 / Beta) * Ue1m1 + 2.0 * Big_B * A * Ua1;
-         Dl_D : constant Real := Dm * P;
+         Dl_D  : constant Real := Dm * P;
          Dl_Dd : constant Real :=
            P
            + 4.0 * Big_B * A * (A - 1.0) * Ua1
-           + 2.0 * Big_A * Big_A / (Beta * Beta)
+           + 2.0
+             * Big_A
+             * Big_A
+             / (Beta * Beta)
              * Ops.Pow_F (U, 2.0 * E1 - 1.0)
            + Big_A * Theta * (4.0 / Beta) * (E1 - 1.0) * Ue1m1;
-         Db   : constant Real := Ops.Pow_F (Dl, B);
-         Db1  : constant Real := Db / Dl;
-         Db2  : constant Real := Db1 / Dl;
-         Bm1  : constant Real := B - 1.0;
+         Db    : constant Real := Ops.Pow_F (Dl, B);
+         Db1   : constant Real := Db / Dl;
+         Db2   : constant Real := Db1 / Dl;
+         Bm1   : constant Real := B - 1.0;
       begin
          return
            (Ok    => True,
@@ -227,20 +226,20 @@ package body Ricemath_Helmholtz.Residual is
                  & "the second derivatives are infinite"));
       end if;
       declare
-         V     : Delta_B renames X.Value;
-         C     : constant Real := T.Big_C;
-         D     : constant Real := T.Big_D;
-         N     : constant Real := T.N;
-         Dm    : constant Real := Dens - 1.0;
-         U     : constant Real := Dm * Dm;
-         Tm    : constant Real := Tau - 1.0;
-         Psi   : constant Real := Ops.Exp (-(C * U) - D * Tm * Tm);
-         Psi_D : constant Real := -2.0 * C * Dm * Psi;
-         Psi_Dd : constant Real := (2.0 * C * U - 1.0) * 2.0 * C * Psi;
-         Psi_T : constant Real := -2.0 * D * Tm * Psi;
-         Psi_Tt : constant Real := (2.0 * D * Tm * Tm - 1.0) * 2.0 * D * Psi;
+         V       : Delta_B renames X.Value;
+         C       : constant Real := T.Big_C;
+         D       : constant Real := T.Big_D;
+         N       : constant Real := T.N;
+         Dm      : constant Real := Dens - 1.0;
+         U       : constant Real := Dm * Dm;
+         Tm      : constant Real := Tau - 1.0;
+         Psi     : constant Real := Ops.Exp (-(C * U) - D * Tm * Tm);
+         Psi_D   : constant Real := -2.0 * C * Dm * Psi;
+         Psi_Dd  : constant Real := (2.0 * C * U - 1.0) * 2.0 * C * Psi;
+         Psi_T   : constant Real := -2.0 * D * Tm * Psi;
+         Psi_Tt  : constant Real := (2.0 * D * Tm * Tm - 1.0) * 2.0 * D * Psi;
          Psi_Mix : constant Real := 4.0 * C * D * Dm * Tm * Psi;
-         Db    : constant Real := V.Db;
+         Db      : constant Real := V.Db;
       begin
          return
            (Ok    => True,
@@ -250,12 +249,14 @@ package body Ricemath_Helmholtz.Residual is
                A_T  => N * Dens * (V.B_T * Psi + Db * Psi_T),
                A_DD =>
                  N
-                 * (Db * (2.0 * Psi_D + Dens * Psi_Dd)
+                 * (Db
+                    * (2.0 * Psi_D + Dens * Psi_Dd)
                     + 2.0 * V.B_D * (Psi + Dens * Psi_D)
                     + V.B_Dd * Dens * Psi),
                A_DT =>
                  N
-                 * (Db * (Psi_T + Dens * Psi_Mix)
+                 * (Db
+                    * (Psi_T + Dens * Psi_Mix)
                     + Dens * V.B_D * Psi_T
                     + V.B_T * (Psi + Dens * Psi_D)
                     + V.B_Dt * Dens * Psi),
@@ -267,8 +268,7 @@ package body Ricemath_Helmholtz.Residual is
    end Nonanalytic_One;
 
    function Nonanalytic_Terms
-     (Terms : F.Nonanalytic_Access; Dens, Tau : Real)
-      return F.Derivs_Result
+     (Terms : F.Nonanalytic_Access; Dens, Tau : Real) return F.Derivs_Result
    is
       C   : F.Check_Result := F.Check_Nonanalytic (Terms);
       Sum : F.Derivs := F.Zero;
@@ -315,8 +315,7 @@ package body Ricemath_Helmholtz.Residual is
             return P;
          end if;
          declare
-            G : constant F.Derivs_Result :=
-              Gauss_Terms (Res.Gauss, Dens, Tau);
+            G : constant F.Derivs_Result := Gauss_Terms (Res.Gauss, Dens, Tau);
          begin
             if not G.Ok then
                return G;

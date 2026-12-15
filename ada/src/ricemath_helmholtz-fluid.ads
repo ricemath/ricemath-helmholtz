@@ -84,8 +84,7 @@ is
    --  Errors: Invalid_Input with the first bad field, in the Rust order.
    function Check_Power (Terms : Power_Access) return Check_Result;
    function Check_Gauss (Terms : Gauss_Access) return Check_Result;
-   function Check_Nonanalytic
-     (Terms : Nonanalytic_Access) return Check_Result;
+   function Check_Nonanalytic (Terms : Nonanalytic_Access) return Check_Result;
 
    --  Residual.check: power, then Gaussian, then non-analytic terms.
    function Check_Residual (R : Residual_Part) return Check_Result;
