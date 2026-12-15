@@ -31,9 +31,15 @@ for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
 }
 
 # Given every exported function, when the page is read, then it has its own section with all 7 fields.
+my ($setup) = $doc =~ /^[#]{3}[ ]Data[ ]for[ ]the[ ]examples\n.*?```perl\n(.*?)```/xms;
+ok( defined $setup, 'shared example data exists' );
+my $program = $setup // q{};
+my @examples;
+my @outputs;
 my @fields = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
 my ($functions) = $doc =~ /^[#][#][ ]Functions\n(.*?)^[#][#][ ]Errors\n/xms;
 ok( defined $functions, 'Functions section exists' );
+
 for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     my ($section) = ( $functions // q{} ) =~ /^[#]{3}[ ]`\Q$name\E`\n(.*?)(?=^[#]{2,3}[ ]|\z)/xms;
     ok( defined $section, "$name has its own section" );
@@ -41,7 +47,35 @@ for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     for my $field (@fields) {
         like( $section, qr/^-[ ]\*\*\Q$field\E:\*\*/xms, "$name has $field" );
     }
-    like( $section, qr/[|][ ]Name[ ][|][ ]Type[ ][|]/xms, "$name has an inputs table" );
+    like(
+        $section,
+        qr/[|][ ]Name[ ][|][ ]Type[ ][|][ ]Unit[ ][|][ ]Meaning[ ][|][ ]Limits[ ][|]/xms,
+        "$name has an inputs table"
+    );
+    like( $functions, qr/\[`\Q$name\E`\]\([#]\Q$name\E\)/xms, "$name has an index link" );
+    my ($example) = $section =~ /```perl\n(.*?)```/xms;
+    my ($output)  = $section =~ /```text\n(.*?)```/xms;
+    ok( defined $example && defined $output, "$name has runnable code and expected output" );
+    next if !defined $example || !defined $output;
+    $example =~ s/^[ ]{2}//xmsg;
+    $output  =~ s/^[ ]{2}//xmsg;
+    $example =~ s/\s+\z/\n/xms;
+    $output  =~ s/^[ ]+\z//xms;
+    like( $example, qr/Math::RiceMath::Helmholtz::\Q$name\E[(]/xms, "$name call is qualified" );
+    $program .= "\n{\n$example}\n" . 'print "\x1e";' . "\n";
+    push @examples, $name;
+    push @outputs,  $output;
+}
+
+# Given all function examples and shared data, when run, then their printed outputs match.
+open my $examples_pipe, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), '-e', $program
+    or croak "cannot run function examples: $!";
+my $example_output = do { local $/ = undef; <$examples_pipe> };
+ok( close($examples_pipe), 'all function examples exit successfully' );
+my @printed = split /\x1e/xms, $example_output // q{};
+is( scalar @printed, scalar @outputs, 'one output per function example' );
+for my $index ( 0 .. $#examples ) {
+    is( $printed[$index], $outputs[$index], "$examples[$index] verified output" );
 }
 
 # Given the page, when read, then it has the marker, the footer, every heading and no internal term.
@@ -55,13 +89,25 @@ for my $heading (
 {
     like( $doc, qr/^[#][#][ ]\Q$heading\E\n/xms, "heading $heading exists" );
 }
-my ($main) = split /\n[#][#][ ]Technical[ ]notes\n/xms, $doc;
+like(
+    $doc,
+    qr/\A[#][ ][^\n]+\n\n\*\*Languages:\*\*[^\n]+\n/xms,
+    'title and language bar start the page'
+);
+my @headings = $doc =~ /^[#]{2}[ ]([^\n]+)\n/xmsg;
+is( \@headings,
+    [   'Install',      'Quick start', 'Functions',     'Errors',
+        'Number types', 'Accuracy',    'Release notes', 'Help',
+        'Technical notes'
+    ],
+    'page sections have the required order'
+);
 for my $heading ( 'Status', 'Why this route', 'Lint and tests' ) {
     unlike( $doc, qr/^[#][#][ ]\Q$heading\E\n/xms, "no internal section $heading" );
 }
 for my $word ( 'PLAN.md', 'dev-0', 'mutants', 'fixture', 'route O', 'route X', 'names no overlap' )
 {
-    unlike( $main, qr/\Q$word\E/xmsi, "no internal term $word" );
+    unlike( $doc, qr/\Q$word\E/xmsi, "no internal term $word" );
 }
 
 # Given the example, when run, then every output line equals the marked document block.
