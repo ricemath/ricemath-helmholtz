@@ -1,2 +1,3 @@
 - Plan: feature `simd`, src/simd/{mod,x86_64}.rs, AVX2 theta/sum lanes (libm powf per lane keeps the bits), scalar fallback for invalid lanes.
 - Then lint checker rule, baseline, tests, gate step.
+- 2026-12-15T22:31:58Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-77fcd28e0f824012aca62098bcbd5dc8.md, src/batch.rs, src/batch/kernel.rs, src/lib.rs, src/simd/mod.rs, src/simd/x86_64.rs, tests/batch.rs, tools/gate.sh, tools/lint/baseline.txt.
