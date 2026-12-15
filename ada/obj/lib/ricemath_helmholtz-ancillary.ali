@@ -1,0 +1,182 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_helmholtz.ancillary%b  ricemath_helmholtz-ancillary.adb  7e69e20a NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ricemath_helmholtz%s	ricemath_helmholtz.adb	ricemath_helmholtz.ali
+W ricemath_helmholtz.float_ops%s  ricemath_helmholtz-float_ops.adb  ricemath_helmholtz-float_ops.ali
+
+U ricemath_helmholtz.ancillary%s  ricemath_helmholtz-ancillary.ads  af1f5640 BN EE NE OO PK GE
+W ricemath_helmholtz%s	ricemath_helmholtz.adb	ricemath_helmholtz.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_helmholtz.ads  20261215151914 68dae7ad ricemath_helmholtz%s
+D ricemath_helmholtz.adb  20261215151914 208a4806 ricemath_helmholtz%b
+D ricemath_helmholtz-ancillary.ads  20261215152019 c7c5b1ed ricemath_helmholtz.ancillary%s
+D ricemath_helmholtz-ancillary.adb  20261215152038 95c55ddc ricemath_helmholtz.ancillary%b
+D ricemath_helmholtz-float_ops.ads  20261215151914 2c690e3b ricemath_helmholtz.float_ops%s
+D ricemath_helmholtz-float_ops.adb  20261215151914 c65d46e1 ricemath_helmholtz.float_ops%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [ancillary ricemath_helmholtz 10 28 none]
+X 13 ricemath_helmholtz.ads
+4K9*Ricemath_Helmholtz 87e23 15|10r9 15r23 67r5 16|1r6 3r14 5r23 167r5
+13N4*Max_Text 15|65r59
+40V13*Invalid_Input_Error{29R9} 16|9s11 33s27 45s15
+48V13*No_Value_Error{29R9} 16|16s13
+64k12*Results 85e15 15|15r42
+69R12 Result 15|27r64[15] 31r66[15] 35r66[15] 39r56[15] 43r56[15] 47r64[15]
+. 51r66[15] 55r66[15] 64r40[15] 16|7r53[15|15] 11r48[15|15] 25r40[15|15]
+. 61r64[15|15] 63r24[15|15] 73r66[15|15] 75r24[15|15] 85r66[15|15] 87r24[15|15]
+. 97r56[15|15] 99r24[15|15] 106r56[15|15] 108r25[15|15] 116r64[15|15] 118r25[15|15]
+. 120r25[15|15] 122r25[15|15] 138r66[15|15] 140r25[15|15] 150r66[15|15] 152r25[15|15]
+. 154r25[15|15]
+69b20 Ok{boolean} 16|66r16[15|15] 78r16[15|15] 90r16[15|15] 102r20[15|15]
+. 111r21[15|15] 121r15[15|15] 123r15[15|15] 127r17[15|15] 144r16[15|15] 155r15[15|15]
+. 159r17[15|15]
+72*16 Value{15|9F9} 16|69r61[15|15] 81r48[15|15] 93r50[15|15] 102r44[15|15]
+. 111r47[15|15] 132r14[15|15] 134r19[15|15] 134r38[15|15] 145r44[15|15] 164r35[15|15]
+. 164r47[15|15]
+79V16 Success{69R12[15|15]} 16|13s17[15|15] 57s18[15|15]
+82V16 Failed{69R12[15|15]} 16|8s12[15|15] 15s14[15|15] 33s19[15|15] 44s16[15|15]
+X 15 ricemath_helmholtz-ancillary.ads
+9F9 Real 15r51 19r11 20r11 27r47 31r49 35r49 39r39 43r39 47r47 51r49 55r49
+. 60r20 61r20 63r20 16|5r53 11r31 21r20 22r20 24r20 27r15 28r15 61r47 73r49
+. 85r49 97r39 106r39 116r47 138r49 150r49
+10k28*Ancillary 13|4k9 15|9z9 67l24 67e33 16|3b33 167l24 167t33
+15K12*Res[13|64] 27r60 31r62 35r62 39r52 43r52 47r60 51r62 55r62 64r36 16|7r49
+. 8r8 11r44 13r13 15r10 25r36 33r15 44r12 57r14 61r60 63r20 73r62 75r20 85r62
+. 87r20 97r52 99r20 106r52 108r21 116r60 118r21 120r21 122r21 138r62 140r21
+. 150r62 152r21 154r21
+18R9*Term 21e14 23r52
+19*7 N{9F9} 16|31r37 52r27 54r27
+20*7 T{9F9} 16|34r41 34r58 52r36 52r63 54r54
+23A9*Term_Array(18R9)<integer> 27r15 31r15 35r15 39r15 43r15 47r15 51r15
+. 55r15 59r20 16|20r20 61r15 73r15 85r15 97r15 106r15 116r15 138r15 150r15
+26V13*Ancillary_Pressure{13|69R12[15]} 27>7 27>27 27>35 27>43 16|60b13 70l8
+. 70t26 121s23
+27a7 Terms{23A9} 16|61b7 64r24
+27*27 T_Crit{9F9} 16|61b27 64r31 69r46
+27*35 P_Crit{9F9} 16|61b35 64r39 69r28
+27*43 T{9F9} 16|61b43 64r57 69r55
+30V13*Ancillary_Liquid_Density{13|69R12[15]} 31>7 31>27 31>35 31>45 16|72b13
+. 82l8 82t32
+31a7 Terms{23A9} 16|73b7 76r24
+31*27 T_Crit{9F9} 16|73b27 76r31
+31*35 Rho_Crit{9F9} 16|73b35 76r39 81r28
+31*45 T{9F9} 16|73b45 76r61
+34V13*Ancillary_Vapor_Density{13|69R12[15]} 35>7 35>27 35>35 35>45 16|84b13
+. 94l8 94t31
+35a7 Terms{23A9} 16|85b7 88r24
+35*27 T_Crit{9F9} 16|85b27 88r31
+35*35 Rho_Crit{9F9} 16|85b35 88r39 93r28
+35*45 T{9F9} 16|85b45 88r61
+38V13*Surface_Tension{13|69R12[15]} 39>7 39>27 39>35 16|96b13 103l8 103t23
+39a7 Terms{23A9} 16|97b7 100r24
+39*27 T_Crit{9F9} 16|97b27 100r31
+39*35 T{9F9} 16|97b35 100r54
+42V13*Surface_Tension_Dt{13|69R12[15]} 43>7 43>27 43>35 16|105b13 112l8 112t26
+43a7 Terms{23A9} 16|106b7 109r24
+43*27 T_Crit{9F9} 16|106b27 109r31 111r55
+43*35 T{9F9} 16|106b35 109r54
+46V13*Ancillary_Pressure_Dt{13|69R12[15]} 47>7 47>27 47>35 47>43 16|115b13
+. 135l8 135t29
+47a7 Terms{23A9} 16|116b7 119r24 121r43 124r30
+47*27 T_Crit{9F9} 16|116b27 119r31 121r50 124r37 133r15 134r27
+47*35 P_Crit{9F9} 16|116b35 119r39 121r58 124r45
+47*43 T{9F9} 16|116b43 119r57 121r66 124r63 133r24 134r46
+50V13*Ancillary_Liquid_Density_Dt{13|69R12[15]} 51>7 51>27 51>35 51>45 16|137b13
+. 147l8 147t35
+51a7 Terms{23A9} 16|138b7 141r24
+51*27 T_Crit{9F9} 16|138b27 141r31 145r52
+51*35 Rho_Crit{9F9} 16|138b35 141r39 145r30
+51*45 T{9F9} 16|138b45 141r61
+54V13*Ancillary_Vapor_Density_Dt{13|69R12[15]} 55>7 55>27 55>35 55>45 16|149b13
+. 165l8 165t34
+55a7 Terms{23A9} 16|150b7 153r24 156r30
+55*27 T_Crit{9F9} 16|150b27 153r31 156r37 164r55
+55*35 Rho_Crit{9F9} 16|150b35 153r39 156r45 164r13
+55*45 T{9F9} 16|150b45 153r61 156r67
+58V13*Sum_Of_Powers{13|69R12[15]} 59>7 60>7 61>7 62>7 63>7 64>7 16|19b13
+. 58l8 58t21 64s9 76s9 88s9 100s9 109s9 119s9 124s15 141s9 153s9 156s15
+59a7 Terms{23A9} 16|20b7 30r19 50r19
+60*7 T_Crit{9F9} 16|21b7 38r30 38r47 42r67 49r17 49r31
+61*7 X_Crit{9F9} 16|22b7 40r33 40r50
+62a7 X_Name{string} 65r16 65r42 16|23b7 41r31
+63*7 T{9F9} 16|24b7 42r33 42r45 42r62 49r26
+64b7 Derivative{boolean} 16|25b7 51r13
+X 16 ricemath_helmholtz-ancillary.adb
+5K12 Ops[17|7] 12r11 31r17 34r21 38r15 40r18 42r18 52r40 54r31 69r37 93r39
+. 164r24
+7V13 Bad_Positive{13|69R12[15|15]} 7>27 35s20 39s17 41s17
+7a27 Name{string} 9r32
+11V13 Finite_Value{13|69R12[15|15]} 11>27 69s14 81s14 93s14 102s28 111s29
+. 131s9 145s15 163s9
+11*27 V{15|9F9} 12r26 13r26
+27*7 Theta{15|9F9} 49m7 52r51 54r42
+28*7 S{15|9F9} 52m13 52r18 54m13 54r18 57r27
+30r11 Item{15|18R9} 31r32 34r36 34r53
+50r11 Item{15|18R9} 52r22 52r31 52r58 54r22 54r49
+63r7 S{13|69R12[15|15]} 66r14 67r17 69r59
+75r7 S{13|69R12[15|15]} 78r14 79r17 81r46
+87r7 S{13|69R12[15|15]} 90r14 91r17 93r48
+99r7 S{13|69R12[15|15]} 102r18 102r42 102r56
+108r7 S1{13|69R12[15|15]} 111r18 111r44 111r68
+118r7 S{13|69R12[15|15]} 121r13 121r74 134r36
+120r7 P{13|69R12[15|15]} 123r13 125r15 132r12
+122r7 S1{13|69R12[15|15]} 127r14 128r17 134r16
+140r7 S1{13|69R12[15|15]} 144r13 145r41 146r15
+152r7 S{13|69R12[15|15]} 155r13 157r15 164r33
+154r7 S1{13|69R12[15|15]} 159r14 160r17 164r44
+X 17 ricemath_helmholtz-float_ops.ads
+7k28*Float_Ops 16|1w25 5r42 17|35e33
+12V13 Is_Finite{boolean} 16|12s15[5] 31s21[5] 34s25[5] 38s19[5] 40s22[5]
+. 42s22[5]
+16V13 Exp{15|9F9} 16|69s41[5] 93s43[5] 164s28[5]
+27V13 Pow_F{15|9F9} 16|52s44[5] 54s35[5]
+

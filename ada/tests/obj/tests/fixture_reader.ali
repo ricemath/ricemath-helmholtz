@@ -100,8 +100,8 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_reader.ads	20261215104811 0a054273 fixture_reader%s
-D fixture_reader.adb	20261215104955 6a96b749 fixture_reader%b
+D fixture_reader.ads	20261215151914 0a054273 fixture_reader%s
+D fixture_reader.adb	20261215151914 6a96b749 fixture_reader%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
@@ -407,26 +407,26 @@ G c Z s s [iteratorIP fixture_reader__row_vectors 535 9 14_4]
 G c Z s s [free fixture_reader__row_vectors 44 14 14_4]
 G c Z s s [free fixture_reader__row_vectors 47 14 14_4]
 G c Z s s [append_slow_path fixture_reader__row_vectors 50 14 14_4]
-G c Z s b [read fixture_reader 25 13 none]
-G c Z s b [parse fixture_reader 28 14 none]
-G c Z s b [within fixture_reader 33 13 none]
-G c Z s s [tableDI fixture_reader 18 9 none]
-G c Z s s [tableDA fixture_reader 18 9 none]
-G c Z s s [tableDF fixture_reader 18 9 none]
-G c Z s s [tableIP fixture_reader 18 9 none]
+G c Z s b [read fixture_reader 27 13 none]
+G c Z s b [parse fixture_reader 30 14 none]
+G c Z s b [within fixture_reader 35 13 none]
+G c Z s s [tableDI fixture_reader 20 9 none]
+G c Z s s [tableDA fixture_reader 20 9 none]
+G c Z s s [tableDF fixture_reader 20 9 none]
+G c Z s s [tableIP fixture_reader 20 9 none]
 G c Z b b [where fixture_reader 6 13 none]
 G c Z b b [split fixture_reader 11 13 none]
 X 1 ada.ads
-16K9*Ada 20e8 26|4r6 12r6 15r6 27|1r6 2r6 7r21 7r57 9r13 28r16 33r7 33r31
+16K9*Ada 20e8 26|4r6 12r6 15r6 27|1r6 2r6 7r21 7r57 9r13 28r20 33r7 33r31
 . 34r17 37r39 67r7
 X 5 a-contai.ads
 16K13*Containers 28e19 26|4r10 12r10 15r10 27|9r17
 22I9*Count_Type<integer> 27|9r28
 X 9 a-coinve.ads
 47k24*Indefinite_Vectors 556e38 26|4w21 12r21 15r21
-60R9*Vector<12|43R9> 26|16r34[11] 19r32[11] 20r29[14] 27|11r57[26|11] 13r57[26|11]
+60R9*Vector<12|43R9> 26|17r24[11] 21r32[11] 22r29[14] 27|11r57[26|11] 13r57[26|11]
 . 14r31[26|11] 50r52[26|11]
-87V25*"="{boolean} 26|16r58[11]
+87V25*"="{boolean} 26|18r25[11]
 112V13*Length{5|22I9} 27|52s29[26|11] 52s54[26|11] 58s35[26|11] 60s43[26|11]
 280U14*Append 27|19s20[26|11] 23s14[26|11] 62s31[26|14]
 X 14 a-iteint.ads
@@ -439,33 +439,33 @@ X 17 a-strfix.ads
 49K21*Fixed 1386e22 27|1w18 7r33
 1129V13*Trim{string} 27|7s39
 X 23 a-textio.ads
-58K13*Text_IO 785e16 27|2w10 28r20 33r11 33r35 34r21 37r43 67r11
-67P9*File_Type 27|28r28
+58K13*Text_IO 785e16 27|2w10 28r24 33r11 33r35 34r21 37r43 67r11
+67P9*File_Type 27|28r32
 69n23*In_File{69E9} 27|33r43
 115U14*Open 27|33s19
 131U14*Close 27|67s19
 341V13*End_Of_File{boolean} 27|34s29
 549V13*Get_Line{string} 27|37s51
 X 26 fixture_reader.ads
-6K9*Fixture_Reader 35l5 35e19 27|4b14 90l5 90t19
+6K9*Fixture_Reader 37l5 37e19 27|4b14 90l5 90t19
 9X4*Fixture_Error 27|43r25 53r28 69r16 84r16
-11K12*String_Vectors[9|47] 16r19 16r42 19r17 27|11r42 13r42 14r16 50r37
-14K12*Row_Vectors[9|47] 20r17
-18R9*Table 21e14 25r41 27|27r41 29r16
-19r7*Columns{9|60R9[11]} 27|46m23 52r46 60r35
-20r7*Rows{9|60R9[14]} 27|62m26
-25V13*Read{18R9} 25>19 27|27b13 72l8 72t12
-25a19 Path{string} 27|27b19 33r52 44r46 56r35 69r48
-28U14*Parse 29>7 29<23 29<47 27|74b14 85l8 85t13
-29a7 Field{string} 27|75b7 78r17 80r37 84r57
-29f23 Value{long_float} 27|75b23 77m7 80m10
-29b47 Absent{boolean} 27|75b47 78m7 79r14
-33V13*Within{boolean} 33>21 33>24 33>27 33>34 33>37 27|87b13
-33f21 Y{long_float} 27|88r28 88r44
-33f24 O{long_float} 27|88r32 88r48
-33f27 Scale{long_float} 27|88r11 88r64
-33f34 K{long_float} 27|88r54
-33f37 Eps{long_float} 27|88r58
+11K12*String_Vectors[9|47] 17r9 18r9 21r17 27|11r42 13r42 14r16 50r37
+14K12*Row_Vectors[9|47] 22r17
+20R9*Table 23e14 27r41 27|27r41 29r20
+21r7*Columns{9|60R9[11]} 27|46m23 52r46 60r35
+22r7*Rows{9|60R9[14]} 27|62m26
+27V13*Read{20R9} 27>19 27|27b13 72l8 72t12
+27a19 Path{string} 27|27b19 33r52 44r46 56r35 69r48
+30U14*Parse 31>7 31<23 31<47 27|74b14 85l8 85t13
+31a7 Field{string} 27|75b7 78r17 80r37 84r57
+31f23 Value{long_float} 27|75b23 77m7 80m10
+31b47 Absent{boolean} 27|75b47 78m7 79r14
+35V13*Within{boolean} 35>21 35>24 35>27 35>34 35>37 27|87b13
+35f21 Y{long_float} 27|88r28 88r44
+35f24 O{long_float} 27|88r32 88r48
+35f27 Scale{long_float} 27|88r11 88r64
+35f34 K{long_float} 27|88r54
+35f37 Eps{long_float} 27|88r58
 X 27 fixture_reader.adb
 6V13 Where{string} 6>20 6>35 44s39 56s28
 6a20 Path{string} 7r8
@@ -476,7 +476,7 @@ X 27 fixture_reader.adb
 15i7 First{positive} 19r34 20m13 23r28
 17i11 I{integer} 18r19 19r43 20r22
 28p7 File{23|67P9} 33m25 33r25 34r42 37r61 67m26 67r26
-29r7 Result{26|18R9} 46m16 52r39 60r28 62m19 62r19 71r14
+29r7 Result{26|20R9} 46m16 52r39 60r28 62m19 62r19 71r14
 30i7 Line_No{natural} 35m10 35r21 44r52 56r41
 31b7 Has_Header{boolean} 41r23 47m16 68r14
 37a13 Text{string} 39r16 39r41 39r47 42r19 46r41 50r69
