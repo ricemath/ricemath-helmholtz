@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+use Cwd                      ();
 use File::Find                ();
 use File::Spec                ();
 use File::Temp                qw(tempfile);
@@ -10,7 +11,7 @@ use FindBin                   ();
 use Pod::Checker              ();
 use Math::RiceMath::Helmholtz ();
 
-my $base = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+my $base = Cwd::abs_path( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
 my $lib  = File::Spec->catdir( $base, 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Helmholtz.pm) );
 
@@ -65,7 +66,7 @@ like( $code, qr/printf?\s/xms, 'SYNOPSIS prints results' );
 unlike( $code, qr/\bprint\w*\s+\$(?:Math::RiceMath::Helmholtz::)?VERSION/xms, 'no VERSION print' );
 
 my $lib_file = eval { Math::RiceMath::Helmholtz::library_path() };
-my $have_lib = defined $lib_file && -f $lib_file;
+my $have_lib = defined $lib_file && -f $lib_file && eval { require FFI::Platypus; 1 };
 SKIP: {
     skip 'no native library present', 2 if !$have_lib;
     my ( $fh, $name ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
