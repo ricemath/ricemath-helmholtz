@@ -71,12 +71,12 @@ if ( -f $cargo ) {
 ok( Math::RiceMath::Helmholtz->can('import'), 'the module loads' );
 is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'EXPORT_OK has both precisions' );
 
-# Given the CPAN workflow, when read, then it publishes only on tag pushes after a MetaCPAN check.
-# Repo-only: the workflow is not part of the tarball, so the test skips when it is absent.
+# Given the CPAN workflow, when read, then it tests releases and publishes only pushed tags.
+# This definition stays here because the workflow is repository-only and is not in the tarball.
 my $cpan_yml = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
 my $in_repo  = -e File::Spec->catfile( $root, '.git' );
 SKIP: {
-    skip 'repository checkout required', 7 if !$in_repo;
+    skip 'repository checkout required', 10 if !$in_repo;
     ok( -f $cpan_yml, 'cpan workflow exists' );
     open my $yfh, '<', $cpan_yml or croak "cannot open $cpan_yml: $!";
     my $yml = do { local $/ = undef; <$yfh> };
