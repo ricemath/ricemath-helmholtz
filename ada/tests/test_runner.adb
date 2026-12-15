@@ -24,6 +24,17 @@ procedure Test_Runner is
 
    type Error_Case is new AUnit.Test_Cases.Test_Case with null record;
 
+   overriding
+   function Name (T : Error_Case) return AUnit.Message_String;
+
+   overriding
+   procedure Register_Tests (T : in out Error_Case);
+
+   procedure Test_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bound (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    --  The row counts are those of the Go reader (comments and header out).
    procedure Test_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -116,12 +127,6 @@ procedure Test_Runner is
       Assert (abs (Ops32.Pow_F (2.0, 0.5) - 1.4142135) < 1.0E-6, "Float pow");
    end Test_Float_Ops;
 
-   overriding
-   function Name (T : Error_Case) return AUnit.Message_String;
-
-   overriding
-   procedure Register_Tests (T : in out Error_Case);
-
    --  The gate runs the tests from the repository root.
    Cargo_Toml : constant String := "Cargo.toml";
    Error_Rs   : constant String := "src/error.rs";
@@ -130,10 +135,6 @@ procedure Test_Runner is
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Results (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Bound (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    function File_Has (Path, Needle : String) return Boolean is
       F     : Ada.Text_IO.File_Type;
