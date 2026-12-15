@@ -1,3 +1,4 @@
 # HELM-README-SUMMARY-TABLES-AS-LISTS-3
 Plan: find every reader of README.md, adapt to list layout/broken lines without dropping checks, run gate, diff README vs base, commit naming long lines.
 Readers of README.md: tests/readme_layout.rs, readme_for_users.rs, doc_examples.rs, tools/check_pages.py, gate package list. No 4+ column table remains at base; added a width test. Next: diff check, gate.
+- 2026-12-15T22:37:30Z launcher: no commit for 61 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-9fd5ab15693e4b0ab05dd207cf28a3bb.md, tests/readme_layout.rs.
