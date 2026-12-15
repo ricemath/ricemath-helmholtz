@@ -50,13 +50,23 @@ package body Ricemath_Helmholtz.Float_Ops is
    end Ln_1P;
 
    function Pow_F (V, Y : Real) return Real is
+      --  A variable, so that the compiler does not fold the overflow.
+      Big : Real := Real'Last;
    begin
       if Y = 0.0 then
          return 1.0;
       elsif V = 0.0 then
-         return (if Y > 0.0 then 0.0 else Real'Last * 2.0);
+         return (if Y > 0.0 then 0.0 else Big * 2.0);
+      elsif V > 0.0 then
+         return Fn."**" (V, Y);
+      elsif Real'Floor (Y) = Y then
+         --  A negative base: the sign comes from the parity of Y.
+         return
+           (if Real'Remainder (Y, 2.0) = 0.0
+            then Fn."**" (-V, Y)
+            else -Fn."**" (-V, Y));
       else
-         return Fn.Exp (Y * Fn.Log (abs V));
+         return Big * 2.0 - Big * 2.0;
       end if;
    end Pow_F;
 
