@@ -19,7 +19,7 @@ func ancillaryCalls[T Float]() map[string]func([]AncillaryTerm[T], T, T, T) (T, 
 func ancillaryReplay[T Float](t *testing.T) {
 	for name, call := range ancillaryCalls[T]() {
 		path := ""
-		want :=map[string]int{"surface_tension": 45, "surface_tension_dt": 45, "ancillary_pressure_dt": 48, "ancillary_liquid_density_dt": 48, "ancillary_vapor_density_dt": 48}[name]
+		want := map[string]int{"surface_tension": 45, "surface_tension_dt": 45, "ancillary_pressure_dt": 48, "ancillary_liquid_density_dt": 48, "ancillary_vapor_density_dt": 48}[name]
 		if want == 0 {
 			path = "testdata/fixtures/" + fileOf[T]()
 			want = 11

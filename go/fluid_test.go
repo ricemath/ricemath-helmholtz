@@ -156,10 +156,15 @@ func replaySinh[T Float](t *testing.T, path string) {
 	requireFluid(t, counts == [2]int{30, 6})
 	t.Logf("%s: O/X replay: %d values, %d errors", path, counts[0], counts[1])
 }
-func TestIdealReplayF64(t *testing.T) { replaySinh[float64](t, repoPath(t, "tests/data/sinh_cosh.tsv")) }
+
+func TestIdealReplayF64(t *testing.T) {
+	replaySinh[float64](t, repoPath(t, "tests/data/sinh_cosh.tsv"))
+}
+
 func TestIdealReplayF32(t *testing.T) {
 	replaySinh[float32](t, repoPath(t, "tests/data/sinh_cosh_f32.tsv"))
 }
+
 func sinhProperties[T Float](t *testing.T) {
 	t.Helper()
 	d, err := exerciseSinhCosh[T](nil, nil, 1)
