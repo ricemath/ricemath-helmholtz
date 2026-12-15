@@ -160,29 +160,17 @@ Version v0.1.1
 
 =head1 DESCRIPTION
 
-This module calculates Helmholtz energy equations of state. It gives state
-properties, saturation, flashes, virial coefficients and ancillary equations.
-All quantities use molar SI units.
+This module calculates Helmholtz energy equations of state. It gives state properties, saturation, flashes, virial coefficients and ancillary equations. All quantities use molar SI units.
 
-The module has no second implementation of the maths. It calls the verified
-Rust core through the C<ricemath-helmholtz-capi> C shared library. It uses
-L<FFI::Platypus> to do this. Get prebuilt binaries from
-L<https://github.com/ricemath/ricemath-helmholtz/releases>. Or set
-C<RICEMATH_HELMHOLTZ_LIB> to the path of the shared library file.
+The module has no second implementation of the maths. It calls the verified Rust core through the C<ricemath-helmholtz-capi> C shared library. It uses L<FFI::Platypus> to do this. Get prebuilt binaries from L<https://github.com/ricemath/ricemath-helmholtz/releases>. Or set C<RICEMATH_HELMHOLTZ_LIB> to the path of the shared library file.
 
-Release 0.1 ships no real-fluid coefficient data. Fluid coefficients are
-caller inputs. Each function also has a C<_f32> twin with the same arguments.
+Release 0.1 ships no real-fluid coefficient data. Fluid coefficients are caller inputs. Each function also has a C<_f32> twin with the same arguments.
 
-Without an override, the loader checks optional C<Alien::RiceMath>, installed
-share directories, optional C<FFI::CheckLib>, system library paths, and the
-C<target/release/> folder of a checkout. The library loads on the first call.
-Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+Without an override, the loader checks optional C<Alien::RiceMath>, installed share directories, optional C<FFI::CheckLib>, system library paths, and the C<target/release/> folder of a checkout. The library loads on the first call. Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
 
 =head1 INSTALLATION
 
-First, install the prebuilt C<ricemath-helmholtz-capi> shared library from
-L<https://github.com/ricemath/ricemath-helmholtz/releases>. Or set
-C<RICEMATH_HELMHOLTZ_LIB> to the absolute path of the library file.
+First, install the prebuilt C<ricemath-helmholtz-capi> shared library from L<https://github.com/ricemath/ricemath-helmholtz/releases>. Or set C<RICEMATH_HELMHOLTZ_LIB> to the absolute path of the library file.
 
 Then install the module:
 
@@ -192,8 +180,7 @@ This needs Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
 
 =head1 EXPORTS
 
-Nothing is exported by default. Name each function in the C<use> line. These
-names are in C<@EXPORT_OK>:
+Nothing is exported by default. Name each function in the C<use> line. These names are in C<@EXPORT_OK>:
 
     use Math::RiceMath::Helmholtz qw(state flash_pt virial_b);
 
@@ -201,17 +188,9 @@ Each function below also has a C<_f32> twin in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
-Arguments follow the order in the call form. Terms come first, then scalar
-arguments. Terms are arrayrefs of hashrefs. Fluid, ideal and residual inputs are
-hashrefs. A fluid has the fields C<t_red, rho_red, r, molar_mass, t_crit,
-p_crit, rho_crit, rho_max, ideal, residual>. Every field is required, but
-array lengths are calculated. Empty arrays are allowed.
+Arguments follow the order in the call form. Terms come first, then scalar arguments. Terms are arrayrefs of hashrefs. Fluid, ideal and residual inputs are hashrefs. A fluid has the fields C<t_red, rho_red, r, molar_mass, t_crit, p_crit, rho_crit, rho_max, ideal, residual>. Every field is required, but array lengths are calculated. Empty arrays are allowed.
 
-All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Equation validity is
-the duty of the caller. Each function throws a
-L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a
-failure. Each C<_f32> twin takes the same arguments, rounds inputs to f32 and
-computes in f32.
+All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Equation validity is the duty of the caller. Each function throws a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure. Each C<_f32> twin takes the same arguments, rounds inputs to f32 and computes in f32.
 
 =head2 ancillary_pressure
 
@@ -511,72 +490,37 @@ C<joule_thomson_inversion_zero_density_f32> uses f32 with the inputs, result sha
 
 =head1 ERRORS
 
-A failed call throws an object. Its class is under
-C<Math::RiceMath::Helmholtz::Error::>. All classes inherit from
-L<Math::RiceMath::Helmholtz::Error>. Catch them with C<eval> and test with
-C<< ->isa >>. Rethrow unexpected errors.
+A failed call throws an object. Its class is under C<Math::RiceMath::Helmholtz::Error::>. All classes inherit from L<Math::RiceMath::Helmholtz::Error>. Catch them with C<eval> and test with C<< ->isa >>. Rethrow unexpected errors.
 
-=over 4
+C<InvalidInput>: An input is outside the domain of the C function. Example: a negative temperature.
 
-=item C<InvalidInput>
+C<NoValue>: The calculation has no value for these inputs.
 
-An input is outside the domain of the C function. Example: a negative
-temperature.
+C<NoConvergence>: A solver did not converge.
 
-=item C<NoValue>
+C<NullPointer>: The C library got a null pointer.
 
-The calculation has no value for these inputs.
+C<Panic>: The Rust core panicked.
 
-=item C<NoConvergence>
+C<UnknownError>: The C status code has no known kind.
 
-A solver did not converge.
+C<LibraryNotFound>: The shared library file is missing. The message names C<RICEMATH_HELMHOLTZ_LIB> and the fallback path.
 
-=item C<NullPointer>
-
-The C library got a null pointer.
-
-=item C<Panic>
-
-The Rust core panicked.
-
-=item C<UnknownError>
-
-The C status code has no known kind.
-
-=item C<LibraryNotFound>
-
-The shared library file is missing. The message names
-C<RICEMATH_HELMHOLTZ_LIB> and the fallback path.
-
-=back
-
-Methods: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and the
-zero-based C<position> (undefined when absent). The fields C<expected>,
-C<found>, C<index>, C<expected_value> and C<found_value> are undefined unless
-the detail bit is set. An exception stringifies to a message. No global error
-state is used.
+Methods: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and the zero-based C<position> (undefined when absent). The fields C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are undefined unless the detail bit is set. An exception stringifies to a message. No global error state is used.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Inputs are Perl numbers. Scalar results are plain numbers. Other results are
-hashrefs with flat keys. Nested C records use prefixes, not nested hashrefs.
+Inputs are Perl numbers. Scalar results are plain numbers. Other results are hashrefs with flat keys. Nested C records use prefixes, not nested hashrefs.
 
-The unsuffixed function computes in f64. The C<_f32> function rounds inputs to
-f32 and computes in f32. Both keep the bits of the Rust core. Perl gets f32
-results promoted to its own numeric type. Equation validity stays the duty of
-the caller.
+The unsuffixed function computes in f64. The C<_f32> function rounds inputs to f32 and computes in f32. Both keep the bits of the Rust core. Perl gets f32 results promoted to its own numeric type. Equation validity stays the duty of the caller.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::Helmholtz::Error>, L<Math::RiceMath::Helmholtz::FFI>,
-L<Math::RiceMath>,
-L<https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::Helmholtz::Error>, L<Math::RiceMath::Helmholtz::FFI>, L<Math::RiceMath>, L<https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report bugs at L<https://github.com/ricemath/ricemath-helmholtz/issues>.
-Read the documentation at L<https://metacpan.org/pod/Math::RiceMath::Helmholtz>.
+Report bugs at L<https://github.com/ricemath/ricemath-helmholtz/issues>. Read the documentation at L<https://metacpan.org/pod/Math::RiceMath::Helmholtz>.
 
 =head1 AUTHOR
 
