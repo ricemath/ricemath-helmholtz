@@ -11,6 +11,18 @@ package body Ideal_Replay is
 
    package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
 
+   function Number (Field : String) return Long_Float;
+   function Pairs (Text : String) return I.Planck_Array;
+   function To_Power (P : I.Planck_Array) return I.Power_Array;
+   function Field
+     (Cases : Table; Code : Long_Float; Kind : String) return String;
+   procedure Sets (Code : String; S, C : out I.Planck_Array);
+   function Passes
+     (R                : I.Derivs_Result;
+      Want             : String;
+      Index            : Natural;
+      O, Scale, K, Eps : Long_Float) return Boolean;
+
    function Number (Field : String) return Long_Float is
       V      : Long_Float;
       Absent : Boolean;
