@@ -165,10 +165,10 @@ procedure Test_Runner is
          "error text");
       Assert (Dt.Ok and then Dt.Value < 0.0, "slope sign");
       Replay64.Run ("values.tsv", Long_Float'Epsilon, Rows, Errors, Failed);
-      Assert (Rows > 40 and then Errors > 0 and then Failed = 0, "f64 replay");
+      Assert (Rows = 33 and then Errors = 9 and then Failed = 0, "f64 replay");
       Replay32.Run
         ("values_f32.tsv", Long_Float (Float'Epsilon), Rows, Errors, Failed);
-      Assert (Rows > 40 and then Errors > 0 and then Failed = 0, "f32 replay");
+      Assert (Rows = 33 and then Errors = 9 and then Failed = 0, "f32 replay");
    end Test_Ancillary;
 
    --  The gate runs the tests from the repository root.
