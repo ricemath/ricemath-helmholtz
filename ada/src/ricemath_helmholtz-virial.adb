@@ -24,8 +24,7 @@ package body Ricemath_Helmholtz.Virial is
    function Check_Input
      (Fluid : M.Fluid_Model; T : Real) return F.Check_Result;
 
-   function Check_Input
-     (Fluid : M.Fluid_Model; T : Real) return F.Check_Result
+   function Check_Input (Fluid : M.Fluid_Model; T : Real) return F.Check_Result
    is
       C : constant F.Check_Result := M.Check (Fluid);
    begin
@@ -104,8 +103,7 @@ package body Ricemath_Helmholtz.Virial is
       end if;
       declare
          Tau : constant Real := Fluid.T_Red / T;
-         Re  : constant F.Derivs_Result :=
-           R.Alphar (Fluid.Residual, 0.0, Tau);
+         Re  : constant F.Derivs_Result := R.Alphar (Fluid.Residual, 0.0, Tau);
       begin
          if not Re.Ok then
             return Res.Failed (Re.Failure);
@@ -116,8 +114,7 @@ package body Ricemath_Helmholtz.Virial is
 
    --  The function whose sign changes: B, or t dB/dT - B when Inversion.
    function Value_At
-     (Fluid : M.Fluid_Model; T : Real; Inversion : Boolean)
-      return Res.Result;
+     (Fluid : M.Fluid_Model; T : Real; Inversion : Boolean) return Res.Result;
 
    function Value_At
      (Fluid : M.Fluid_Model; T : Real; Inversion : Boolean) return Res.Result

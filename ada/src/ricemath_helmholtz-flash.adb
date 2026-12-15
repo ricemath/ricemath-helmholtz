@@ -122,7 +122,10 @@ package body Ricemath_Helmholtz.Flash is
       return (Found => False);
    end Find_Coexistence;
 
-   type Mixture (Ok : Boolean := False; Found : Boolean := False) is record
+   type Mixture
+     (Ok    : Boolean := False;
+      Found : Boolean := False)
+   is record
       case Ok is
          when True =>
             case Found is
@@ -151,10 +154,8 @@ package body Ricemath_Helmholtz.Flash is
       Target  : Real;
       Entropy : Boolean) return Mixture
    is
-      L : constant D.Res.Result :=
-        Property (Fluid, Sat.T, Sat.Rho_L, Entropy);
-      V : constant D.Res.Result :=
-        Property (Fluid, Sat.T, Sat.Rho_V, Entropy);
+      L : constant D.Res.Result := Property (Fluid, Sat.T, Sat.Rho_L, Entropy);
+      V : constant D.Res.Result := Property (Fluid, Sat.T, Sat.Rho_V, Entropy);
    begin
       if not L.Ok then
          return (Ok => False, Found => False, Failure => L.Failure);
@@ -230,19 +231,14 @@ package body Ricemath_Helmholtz.Flash is
 
    --  The property minus the target at (t, stable density at p).
    function Evaluate
-     (Fluid   : M.Fluid_Model;
-      P, T    : Real;
-      Target  : Real;
-      Entropy : Boolean) return Evaluation;
+     (Fluid : M.Fluid_Model; P, T : Real; Target : Real; Entropy : Boolean)
+      return Evaluation;
 
    function Evaluate
-     (Fluid   : M.Fluid_Model;
-      P, T    : Real;
-      Target  : Real;
-      Entropy : Boolean) return Evaluation
+     (Fluid : M.Fluid_Model; P, T : Real; Target : Real; Entropy : Boolean)
+      return Evaluation
    is
-      Rho : constant D.Res.Result :=
-        D.Density_Pt (Fluid, P, T, D.Root_Stable);
+      Rho : constant D.Res.Result := D.Density_Pt (Fluid, P, T, D.Root_Stable);
    begin
       if not Rho.Ok then
          return (Ok => False, Failure => Rho.Failure);
@@ -259,8 +255,7 @@ package body Ricemath_Helmholtz.Flash is
 
    function Single_Phase (T, Rho : Real) return Px_Result
    is (Ok    => True,
-       Value =>
-         (T => T, Rho => Rho, Has_Quality => False, Quality => 0.0));
+       Value => (T => T, Rho => Rho, Has_Quality => False, Quality => 0.0));
 
    --  The bisection on the temperature of flash_px.
    function Bisect_Px
@@ -297,8 +292,7 @@ package body Ricemath_Helmholtz.Flash is
       for Step in 1 .. 200 loop
          declare
             T : constant Real := Lo + 0.5 * (Hi - Lo);
-            E : constant Evaluation :=
-              Evaluate (Fluid, P, T, Target, Entropy);
+            E : constant Evaluation := Evaluate (Fluid, P, T, Target, Entropy);
          begin
             if not E.Ok then
                return Failed_Px (E.Failure);
@@ -368,14 +362,12 @@ package body Ricemath_Helmholtz.Flash is
           "must be finite and between 0 and 1 inclusive"));
 
    function Quality_State
-     (Fluid         : M.Fluid_Model;
-      T, P, Quality : Real;
-      Rho_L, Rho_V  : Real) return Quality_Result;
+     (Fluid : M.Fluid_Model; T, P, Quality : Real; Rho_L, Rho_V : Real)
+      return Quality_Result;
 
    function Quality_State
-     (Fluid         : M.Fluid_Model;
-      T, P, Quality : Real;
-      Rho_L, Rho_V  : Real) return Quality_Result
+     (Fluid : M.Fluid_Model; T, P, Quality : Real; Rho_L, Rho_V : Real)
+      return Quality_Result
    is
       L : constant ST.State_Result := ST.State_At (Fluid, T, Rho_L);
       V : constant ST.State_Result := ST.State_At (Fluid, T, Rho_V);
@@ -429,8 +421,8 @@ package body Ricemath_Helmholtz.Flash is
    end Flash_Tq;
 
    function Flash_Pq
-     (Fluid                           : M.Fluid_Model;
-      P, Quality, T0, Rho_L0, Vapor_Start : Real) return Quality_Result
+     (Fluid : M.Fluid_Model; P, Quality, T0, Rho_L0, Vapor_Start : Real)
+      return Quality_Result
    is
       Checks : constant array (1 .. 3) of F.Check_Result :=
         [M.Check (Fluid), F.Check_Positive ("p", P), Check_Quality (Quality)];
@@ -462,9 +454,7 @@ package body Ricemath_Helmholtz.Flash is
       if not Sv.Ok then
          return (Ok => False, Failure => Sv.Failure);
       end if;
-      return
-        (Ok    => True,
-         Value => (Two_Phase => False, Single => Sv.Value));
+      return (Ok => True, Value => (Two_Phase => False, Single => Sv.Value));
    end Single_State;
 
    function Flash_Trho
@@ -498,7 +488,7 @@ package body Ricemath_Helmholtz.Flash is
             return Single_State (Fluid, T, Rho);
          end if;
          declare
-            Q : constant Real :=
+            Q  : constant Real :=
               (1.0 / Rho - 1.0 / Sat.Value.Rho_L)
               / (1.0 / Sat.Value.Rho_V - 1.0 / Sat.Value.Rho_L);
             Fl : constant Quality_Result :=
@@ -509,8 +499,7 @@ package body Ricemath_Helmholtz.Flash is
             end if;
             return
               (Ok    => True,
-               Value =>
-                 (Two_Phase => True, Quality => Q, Flash => Fl.Value));
+               Value => (Two_Phase => True, Quality => Q, Flash => Fl.Value));
          end;
       end;
    end Flash_Trho;
