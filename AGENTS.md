@@ -125,3 +125,8 @@ Helpers return the small Fault; at sets its C argument position; finish writes t
 Call order is null checks, build and struct checks, core call, outputs on success, detail, return.
 The code identifies the C argument; field identifies the core field name.
 No error state is stored; each call in progress uses its own detail struct.
+
+## Ada crate (ada/)
+1. An Ada row edits only `ada/` and the files its text names. Only the first Ada row edits `tools/gate.sh`.
+2. The build folder is `target/ada` (set by the gate through `RICEMATH_ADA_OBJ`). The build leaves no file under `ada/`.
+3. A lint exception is a `pragma Warnings (Off, "<text>", Reason => "<why>")` around one item, or a `SPARK_Mode => Off` with a one-line reason. Never switch a check off for a whole file or in the project file.
