@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Ricemath_Helmholtz;
@@ -12,6 +11,62 @@ package body Solver_Replay is
    function Split
      (Text : String; Sep : Character) return String_Vectors.Vector;
    function Field (Cases : Table; Kind, Code, Name : String) return String;
+   function Terms (Text : String) return Row_Vectors.Vector;
+   function Ideal_Powers (T : Row_Vectors.Vector) return I.Power_Array;
+   function Ideal_Plancks (T : Row_Vectors.Vector) return I.Planck_Array;
+   function Powers (T : Row_Vectors.Vector) return F.Power_Array;
+   function Gausses (T : Row_Vectors.Vector) return F.Gauss_Array;
+   function Nonanalytics (T : Row_Vectors.Vector) return F.Nonanalytic_Array;
+   function Build (Cases : Table; Code : String) return M.Fluid_Model;
+   function Passes
+     (Want : String; Ok : Boolean; Kind : Status_Kind; Name : String)
+      return Boolean;
+   function Number (Field : String) return Long_Float is
+      V      : Long_Float;
+      Absent : Boolean;
+   begin
+      Parse (Field, V, Absent);
+      return V;
+   end Number;
+
+   function Split
+     (Text : String; Sep : Character) return String_Vectors.Vector
+   is
+      R     : String_Vectors.Vector;
+      First : Positive := Text'First;
+   begin
+      for K in Text'First .. Text'Last + 1 loop
+         if K > Text'Last or else Text (K) = Sep then
+            R.Append (Text (First .. K - 1));
+            First := K + 1;
+         end if;
+      end loop;
+      return R;
+   end Split;
+
+   function Field (Cases : Table; Kind, Code, Name : String) return String is
+   begin
+      for Row of Cases.Rows loop
+         if Row (1) = Kind and then Row (2) = Code and then Row (3) = Name
+         then
+            return Row (4);
+         end if;
+      end loop;
+      raise Fixture_Error with "no field " & Kind & " " & Code & " " & Name;
+   end Field;
+
+   --  The terms of a cases.tsv field: "-" gives none.
+   function Terms (Text : String) return Row_Vectors.Vector is
+      R : Row_Vectors.Vector;
+   begin
+      if Text /= "-" then
+         for Item of Split (Text, ';') loop
+            R.Append (Split (Item, ','));
+         end loop;
+      end if;
+      return R;
+   end Terms;
+
    function Num (V : String_Vectors.Vector; K : Natural) return Real
    is (Real (Number (V (V.First_Index + K))));
 
