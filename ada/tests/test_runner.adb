@@ -21,6 +21,8 @@ with Ricemath_Helmholtz.Residual;
 with Ricemath_Helmholtz.Model;
 with Ricemath_Helmholtz.Density;
 with Ricemath_Helmholtz.Saturation_P;
+with Ricemath_Helmholtz.State;
+with Ricemath_Helmholtz.Saturation;
 with Solver_Replay;
 
 procedure Test_Runner is
@@ -52,9 +54,24 @@ procedure Test_Runner is
      Ricemath_Helmholtz.Saturation_P (Long_Float, Fl64, Idl64, Mod64, Res64);
    package Sat32 is new
      Ricemath_Helmholtz.Saturation_P (Float, Fl32, Idl32, Mod32, Res32);
+   package St64 is new
+     Ricemath_Helmholtz.State (Long_Float, Fl64, Idl64, Mod64, Res64);
+   package St32 is new
+     Ricemath_Helmholtz.State (Float, Fl32, Idl32, Mod32, Res32);
+   package Sa64 is new
+     Ricemath_Helmholtz.Saturation
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Res64,
+        St64);
+   package Sa32 is new
+     Ricemath_Helmholtz.Saturation (Float, Fl32, Idl32, Mod32, Res32, St32);
    package SR64 is new
-     Solver_Replay (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64);
-   package SR32 is new Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32);
+     Solver_Replay (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64, St64, Sa64);
+   package SR32 is new
+     Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32, St32, Sa32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -240,6 +257,7 @@ procedure Test_Runner is
 
    procedure Test_Ideal (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -336,6 +354,132 @@ procedure Test_Runner is
          Failed);
       Assert (Rows = 28 and then Errors = 4 and then Failed = 0, "sat f32");
    end Test_Solvers;
+
+   --  The made-up fluids of the doc examples of state and saturation_t.
+   procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rows, Errors, Failed : Natural;
+      Rep                  : constant Fl64.Power_Access :=
+        new Fl64.Power_Array'[(0.05, 1, 0.0, 0, 0.0)];
+      Poly                 : constant Fl64.Power_Access :=
+        new Fl64.Power_Array'
+          [(-1.0, 1, 1.0, 0, 0.0), (1.0 / 6.0, 2, 0.0, 0, 0.0)];
+      Gas                  : constant Mod64.Fluid_Model :=
+        (300.0,
+         1000.0,
+         8.314,
+         0.03,
+         300.0,
+         1.0E6,
+         1000.0,
+         4000.0,
+         0.0,
+         0.0,
+         2.5,
+         null,
+         null,
+         (Rep, null, null));
+      Cub                  : constant Mod64.Fluid_Model :=
+        (1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0 / 3.0,
+         1.0,
+         4.0,
+         0.0,
+         0.0,
+         1.5,
+         null,
+         null,
+         (Poly, null, null));
+      S                    : constant St64.State_Result :=
+        St64.State_At (Gas, 450.0, 100.0);
+      Bad                  : constant St64.State_Result :=
+        St64.State_At (Gas, 450.0, 0.0);
+      Dv                   : constant St64.Derived_Result :=
+        St64.State_Derived (Gas, 450.0, 100.0);
+      Sat                  : constant Sa64.Saturation_Result :=
+        Sa64.Saturation_T (Cub, 0.9, 1.9, 0.3);
+      Vap                  : constant Sa64.Vaporization_Result :=
+        Sa64.Vaporization (Cub, 0.9, 1.9, 0.3);
+      Slp                  : constant Sa64.Slopes_Result :=
+        Sa64.Saturation_Slopes (Cub, 0.9, 1.9, 0.3);
+      Hot                  : constant Sa64.Saturation_Result :=
+        Sa64.Saturation_T (Cub, 1.0, 1.9, 0.3);
+      F32                  : Natural;
+   begin
+      --  Port of the doc example of state.
+      Assert
+        (S.Ok
+         and then S.Value.Cp > S.Value.Cv
+         and then S.Value.Cp - S.Value.Cv < 2.0 * 8.314
+         and then St64.To_Array (S.Value) (0) = S.Value.P
+         and then St64.To_Array (S.Value) (12) = S.Value.Ln_Phi,
+         "state example");
+      Assert
+        (not Bad.Ok
+         and then Message (Bad.Failure)
+                  = "invalid input rho: must be finite and greater than 0",
+         "rho error");
+      --  Port of the doc example of state_derived.
+      Assert
+        (Dv.Ok
+         and then abs (450.0 * Dv.Value.Alpha_P - 1.0) < 1.0E-2
+         and then Dv.Value.Gamma > 1.0,
+         "derived example");
+      --  Ports of the doc examples of saturation_t, vaporization and
+      --  saturation_slopes.
+      Assert
+        (Sat.Ok
+         and then Sat.Value.P > 0.0
+         and then Sat.Value.Rho_L > Sat.Value.Rho_V
+         and then Sat.Value.Rho_V > 0.0,
+         "saturation_t example");
+      Assert
+        (Vap.Ok and then Vap.Value.Dh > 0.0 and then Vap.Value.Dp_Dt > 0.0,
+         "vaporization example");
+      Assert
+        (Slp.Ok
+         and then Slp.Value.Drho_L_Dt < 0.0
+         and then Slp.Value.Drho_V_Dt > 0.0,
+         "slopes example");
+      Assert
+        (not Hot.Ok
+         and then Hot.Failure.Kind = Invalid_Input
+         and then Value (Hot.Failure.Name) = "t",
+         "t at t_crit");
+      SR64.Run_State
+        ("values.tsv", "state", Long_Float'Epsilon, Rows, Errors, Failed);
+      Assert
+        (Rows = 940 and then Errors = 17 and then Failed = 0, "state f64");
+      SR64.Run_State
+        ("values.tsv",
+         "saturation_t",
+         Long_Float'Epsilon,
+         Rows,
+         Errors,
+         Failed);
+      Assert (Rows = 36 and then Errors = 6 and then Failed = 0, "sat_t f64");
+      SR32.Run_State
+        ("values_f32.tsv",
+         "state",
+         Long_Float (Float'Epsilon),
+         Rows,
+         Errors,
+         Failed);
+      F32 := Rows;
+      Assert (Errors = 17 and then Failed = 0, "state f32");
+      SR32.Run_State
+        ("values_f32.tsv",
+         "saturation_t",
+         Long_Float (Float'Epsilon),
+         Rows,
+         Errors,
+         Failed);
+      Assert (Rows + F32 = 975 and then Failed = 0, "saturation_t f32");
+   end Test_State;
 
    procedure Test_Ideal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -484,6 +628,8 @@ procedure Test_Runner is
         (T, Test_Residual'Unrestricted_Access, "Residual alphar");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Solvers'Unrestricted_Access, "Density and saturation_p");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_State'Unrestricted_Access, "State and saturation_t");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
