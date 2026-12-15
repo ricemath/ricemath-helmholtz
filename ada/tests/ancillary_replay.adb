@@ -8,6 +8,14 @@ package body Ancillary_Replay is
    use Ricemath_Helmholtz;
    use Fixture_Reader;
 
+   function Number (Field : String) return Long_Float;
+
+   function Terms_Of (Cases : Table; Code : Long_Float) return A.Term_Array;
+
+   function Call
+     (Name : String; Terms : A.Term_Array; T_Crit, X_Crit, T : Real)
+      return A.Res.Result;
+
    function Number (Field : String) return Long_Float is
       V      : Long_Float;
       Absent : Boolean;

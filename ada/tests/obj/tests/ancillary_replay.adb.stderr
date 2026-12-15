@@ -1,3 +1,0 @@
-ancillary_replay.adb:11:04: (style) subprogram body has no previous spec [-gnatys]
-ancillary_replay.adb:20:04: (style) subprogram body has no previous spec [-gnatys]
-ancillary_replay.adb:58:04: (style) subprogram body has no previous spec [-gnatys]
