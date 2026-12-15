@@ -6,6 +6,10 @@ package body Fixture_Reader is
    function Where (Path : String; Line : Positive) return String
    is (Path & ":" & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Left));
 
+   use type Ada.Containers.Count_Type;
+
+   function Split (Text : String) return String_Vectors.Vector;
+
    function Split (Text : String) return String_Vectors.Vector is
       Result : String_Vectors.Vector;
       First  : Positive := Text'First;

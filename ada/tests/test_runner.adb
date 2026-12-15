@@ -68,7 +68,8 @@ procedure Test_Runner is
       Ada.Text_IO.Close (F);
       begin
          declare
-            Unused : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+            Unused : constant Fixture_Reader.Table :=
+              Fixture_Reader.Read (Path);
          begin
             null;
          end;
@@ -87,13 +88,14 @@ procedure Test_Runner is
       pragma Unreferenced (T);
       V      : Long_Float;
       Absent : Boolean;
+
+      function Within (Y, O, Scale, K, Eps : Long_Float) return Boolean
+      renames Fixture_Reader.Within;
    begin
-      Assert (Fixture_Reader.Within (1.0, 1.0, 0.0, 16.0, 1.0E-16), "exact");
-      Assert (not Fixture_Reader.Within (1.0, 1.1, 0.0, 16.0, 1.0E-16), "zero");
-      Assert (Fixture_Reader.Within (1.0, 1.0 + 1.0E-15, 1.0, 16.0, 1.0E-16),
-              "inside");
-      Assert (not Fixture_Reader.Within (1.0, 1.0 + 1.0E-14, 1.0, 16.0, 1.0E-16),
-              "outside");
+      Assert (Within (1.0, 1.0, 0.0, 16.0, 1.0E-16), "exact");
+      Assert (not Within (1.0, 1.1, 0.0, 16.0, 1.0E-16), "zero");
+      Assert (Within (1.0, 1.0 + 1.0E-15, 1.0, 16.0, 1.0E-16), "inside");
+      Assert (not Within (1.0, 1.0 + 1.0E-14, 1.0, 16.0, 1.0E-16), "outside");
       Fixture_Reader.Parse ("-", V, Absent);
       Assert (Absent, "dash");
       Fixture_Reader.Parse ("-1.5e-3", V, Absent);
@@ -113,17 +115,21 @@ procedure Test_Runner is
               "ln1p small");
       Assert (Near (Ops64.Pow_F (2.0, 0.5), 1.4142135623730951, 1.0E-15),
               "pow");
-      Assert (Ops64.Pow_F (0.0, 0.0) = 1.0 and then Ops64.Pow_F (0.0, 2.0) = 0.0,
-              "pow zero");
+      Assert
+        (Ops64.Pow_F (0.0, 0.0) = 1.0 and then Ops64.Pow_F (0.0, 2.0) = 0.0,
+         "pow zero");
       Assert (Ops64.Pow_F (-2.0, 3.0) = -8.0, "pow negative base");
       Assert (Ops64.Powi (3.0, 4) = 81.0 and then Ops64.Powi (0.0, 0) = 1.0,
               "powi");
       Assert (Ops64.Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
       Assert (Ops64.Sqrt (2.0) = 1.4142135623730951, "sqrt");
-      Assert (Ops64.Is_Finite (1.0) and then not Ops64.Is_Finite (Long_Float'Last * Ops64.Exp (1.0)),
-              "finite");
-      Assert (Ops32.Exp_M1 (1.0E-6) > 0.0 and then Ops32.Ln_1P (-1.0E-6) < 0.0,
-              "Float small");
+      Assert
+        (Ops64.Is_Finite (1.0)
+         and then not Ops64.Is_Finite (Long_Float'Last * Ops64.Exp (1.0)),
+         "finite");
+      Assert
+        (Ops32.Exp_M1 (1.0E-6) > 0.0 and then Ops32.Ln_1P (-1.0E-6) < 0.0,
+         "Float small");
       Assert (abs (Ops32.Pow_F (2.0, 0.5) - 1.4142135) < 1.0E-6, "Float pow");
    end Test_Float_Ops;
 
