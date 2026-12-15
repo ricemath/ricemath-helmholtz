@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: batch
+module: batch
+status: implemented
+row: HELM-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [batch_kernel, ancillary_liquid_density_batch, surface_tension_batch]
+signatures: |
+  pub fn batch_kernel() -> &'static str
+  pub fn ancillary_liquid_density_batch<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn surface_tension_batch<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+summary: "batch forms of the liquid ancillary density and the surface tension: slices in, slices out, same bits as the scalar function"
+fixture: values.tsv ancillary_liquid_density
+formula: "out[i] = the scalar function of t[i]; out.len() must equal t.len(), else BatchError::LengthMismatch and nothing is written (src/batch.rs)"
+range_note: "the range of each scalar function, per lane; the batch functions are in the Rust library only"
+citations:
+  - source: "none: the batch functions call the scalar functions of the ancillary module"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the batch value of each fixture row of ancillary_liquid_density agrees with the oracle values within the tolerance of the row (replay)"
+    test: tests/batch.rs
+  - route: X
+    what: "the x column of those rows, where a row has one (replay)"
+    test: tests/batch.rs
+  - route: P
+    what: "each lane equals the scalar function by to_bits, in f32 and f64, on the fixture rows; lane counts 0, 1, 63, 64, 65 and 200; a bad lane only; each length error writes nothing"
+    test: tests/batch.rs
+types: [f32, f64]

@@ -549,6 +549,42 @@ The sections below also describe errors from called functions.
 
 **Method:** Adds powers of the reduced distance below the critical temperature in list order.
 
+### ancillary_liquid_density_batch
+
+**In plain words:** Finds the liquid density for many temperatures in one call. Use it when you have a list of temperatures for one fitted set.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m^3; `t`: a slice of temperatures in K; `out`: a slice of results with the same length as `t`.
+
+**Result:** Each element of `out` is the value or the error of `ancillary_liquid_density` for that temperature, with the same bits. The batch functions are in the Rust library only.
+
+**It fails when:** The length of `out` differs from the length of `t` (`BatchError`). Then nothing is written. Each bad temperature gives its own error in its own element.
+
+**Method:** Calls the scalar function for each element in chunks of at most 64 elements. The kernel is scalar.
+
+### surface_tension_batch
+
+**In plain words:** Finds the surface tension for many temperatures in one call. Use it when you have a list of temperatures for one fitted set.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `t`: a slice of temperatures in K; `out`: a slice of results with the same length as `t`.
+
+**Result:** Each element of `out` is the value or the error of `surface_tension` for that temperature, with the same bits. The batch functions are in the Rust library only.
+
+**It fails when:** The length of `out` differs from the length of `t` (`BatchError`). Then nothing is written. Each bad temperature gives its own error in its own element.
+
+**Method:** Calls the scalar function for each element in chunks of at most 64 elements. The kernel is scalar.
+
+### batch_kernel
+
+**In plain words:** Tells you which kernel the batch functions use. Use it to log the kernel in a benchmark.
+
+**Inputs:** none.
+
+**Result:** The text `scalar`. The batch functions are in the Rust library only.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns a fixed name.
+
 ### surface_tension_dt
 
 **In plain words:** Finds how surface tension changes as temperature rises. Use it to find the slope of your surface-tension fit.

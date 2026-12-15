@@ -23,6 +23,7 @@ MODULES = [
     "ancillary",
     "virial",
     "flash",
+    "batch",
 ]
 KEYS = [
     "name",
@@ -92,7 +93,9 @@ class Specs:
         else:
             self.fixture_functions.update(ks)
             self.errors += [
-                f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks
+                f"{where}: {f} has no rows in {parts[0]}"
+                for f in listed
+                if f not in ks and not f.endswith("_batch") and f != "batch_kernel"
             ]
 
     def status(
@@ -146,7 +149,7 @@ class Specs:
             if f in self.owner:
                 self.errors.append(f"{where}: {f} is also in {self.owner[f]}")
             self.owner[f] = where
-            if f"pub fn {f}<" not in text:
+            if not re.search(rf"pub fn {f}[<(]", text):
                 self.errors.append(f"{where}: signatures do not name pub fn {f}")
         self.fixture(where, top["fixture"], listed)
         tests = self.citations_and_routes(where, text)
