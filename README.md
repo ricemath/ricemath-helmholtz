@@ -45,7 +45,7 @@ The same library is also in other languages. The Languages line above links to e
 
 - Python: `pip install pyrmathhelmholtz` (PyPI, release 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/helmholtz` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/wasm.md).
-- Go: no release yet, so `go get` does not work. Build from a checkout: see [docs/go.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/go.md).
+- Go: `go get ricemath.com/helmholtz@latest`. See the [Go reference](https://pkg.go.dev/ricemath.com/helmholtz) and [Go guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/go.md).
 - Perl: `cpanm Math::RiceMath::Helmholtz` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md).
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build from a checkout: see [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md).
 
