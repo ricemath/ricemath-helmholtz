@@ -68,7 +68,7 @@ fn branch<T: Float>(fluid: &Fluid<'_, T>, p: T, rt: T, tau: T, rho0: T) -> Optio
         }
         let step = f / s;
         let new = rho - step;
-        if !new.is_finite() && new <= T::ZERO || new > fluid.rho_max {
+        if !new.is_finite() || new <= T::ZERO || new > fluid.rho_max {
             return None;
         }
         let size = step.abs();

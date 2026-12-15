@@ -161,7 +161,7 @@ fn property<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, entropy: bool) -> Resu
     Ok(if entropy { st.s } else { st.h })
 }
 fn coexistence<T: Float>(fluid: &Fluid<'_, T>, p: T, lo: T, hi: T) -> Option<SaturationP<T>> {
-    if p >= fluid.p_crit && lo >= fluid.t_crit {
+    if p >= fluid.p_crit || lo >= fluid.t_crit {
         return None;
     }
     let top = if hi < fluid.t_crit { hi } else { fluid.t_crit };

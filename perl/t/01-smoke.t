@@ -11,7 +11,7 @@ use Math::RiceMath::Helmholtz ();
 
 # Given a release version, when checked, then CPAN strict version rules hold.
 ok( version::is_strict($Math::RiceMath::Helmholtz::VERSION), 'strict version' );
-is( $Math::RiceMath::Helmholtz::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::Helmholtz::VERSION, 'v0.1.2', 'release version' );
 
 # Given each platform, when names are selected, then native suffixes are used.
 is( [ Math::RiceMath::Helmholtz::library_names('MSWin32') ],
