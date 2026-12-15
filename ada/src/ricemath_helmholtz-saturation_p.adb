@@ -18,6 +18,8 @@ package body Ricemath_Helmholtz.Saturation_P is
       end case;
    end record;
 
+   function Get_Parts (Fluid : M.Fluid_Model; T, Rho : Real) return Parts;
+
    function Get_Parts (Fluid : M.Fluid_Model; T, Rho : Real) return Parts is
       Dens : constant Real := Rho / Fluid.Rho_Red;
       Tau  : constant Real := Fluid.T_Red / T;
@@ -46,6 +48,8 @@ package body Ricemath_Helmholtz.Saturation_P is
    is (A * (E * K - G * J) - B * (D * K - G * H) + C * (D * J - E * H));
 
    --  The Newton step by Cramer's rule.
+   function Newton_Step (A, B : Parts; P : Real) return Vec3;
+
    function Newton_Step (A, B : Parts; P : Real) return Vec3 is
       U   : constant Real := -(A.Pp / P - 1.0);
       V   : constant Real := -(B.Pp / P - 1.0);
@@ -78,6 +82,8 @@ package body Ricemath_Helmholtz.Saturation_P is
    end record;
 
    --  Halve the step until the point is inside the two-phase region.
+   function Halve_Step (X, S : Vec3; Tc : Real) return Halved;
+
    function Halve_Step (X, S : Vec3; Tc : Real) return Halved is
       Lam : Real := 1.0;
    begin

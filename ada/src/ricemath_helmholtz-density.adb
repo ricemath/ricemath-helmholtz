@@ -59,7 +59,8 @@ package body Ricemath_Helmholtz.Density is
 
    --  Newton from Rho0; no root when a step leaves (0, rho_max] or the slope
    --  is not positive.
-   function Branch (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root;
+   function Branch
+     (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root;
 
    function Branch (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root
    is
