@@ -10,6 +10,11 @@ For example, you can find the pressure in a closed tank when you know its temper
 You can also find when a liquid will boil.
 Use a model whose range covers your conditions.
 
+Density means the amount of substance per unit of space.
+A coefficient is a number that sets part of a model.
+A derivative tells how fast a result changes when an input changes.
+See [Words to know](pages/functions.md#words-to-know) for the other technical terms used below.
+
 `Math::RiceMath::Helmholtz` is the Perl module of this library. You need no knowledge of Rust to use it. The module has no data of real substances: you give the model of your substance as plain Perl hashrefs and arrayrefs. The module calls the compiled C library of the project, so every result has the same bits as the Rust core.
 
 ## Install
@@ -3131,17 +3136,22 @@ my $vapor_fit = [{
 
 A failing call throws an object under `Math::RiceMath::Helmholtz::Error`:
 
-| Class | Meaning |
-| --- | --- |
-| `Math::RiceMath::Helmholtz::Error::InvalidInput` | An argument breaks a limit. |
-| `Math::RiceMath::Helmholtz::Error::NoValue` | The model has no finite result for this input. |
-| `Math::RiceMath::Helmholtz::Error::NoConvergence` | A solver did not find a result. |
-| `Math::RiceMath::Helmholtz::Error::NullPointer` | A required value is missing (a fault of the C layer). |
-| `Math::RiceMath::Helmholtz::Error::Panic` | The library stopped on an internal fault. |
-| `Math::RiceMath::Helmholtz::Error::UnknownError` | The library gave an error kind that this module does not know. |
-| `Math::RiceMath::Helmholtz::Error::LibraryNotFound` | The shared library is missing. The message names `RICEMATH_HELMHOLTZ_LIB` and the fallback path. |
+| Class | Meaning | What to do |
+| --- | --- | --- |
+| `Math::RiceMath::Helmholtz::Error::InvalidInput` | An argument breaks a limit. | Change the input named by `field` to meet its stated limits. |
+| `Math::RiceMath::Helmholtz::Error::NoValue` | The model has no finite result for this input. | Check the model range and use a different temperature or density. |
+| `Math::RiceMath::Helmholtz::Error::NoConvergence` | A solver did not find a result. | Check the model range. For a call with start values, give closer estimates. |
+| `Math::RiceMath::Helmholtz::Error::NullPointer` | A required value is missing (a fault of the C layer). | Check that the module and native library versions match. Report the fault if it continues. |
+| `Math::RiceMath::Helmholtz::Error::Panic` | The library stopped on an internal fault. | Report the inputs and the library version. |
+| `Math::RiceMath::Helmholtz::Error::UnknownError` | The library gave an error kind that this module does not know. | Use matching module and native library versions. |
+| `Math::RiceMath::Helmholtz::Error::LibraryNotFound` | The shared library is missing. The message names `RICEMATH_HELMHOLTZ_LIB` and the fallback path. | Install the shared library. Set `RICEMATH_HELMHOLTZ_LIB` to its absolute path. |
 
 Each C error has the accessors `status`, `kind`, `kind_name`, `field`, `reason` and `position`. `position` is the zero-based place of the wrong argument, or undefined. Some errors also have `expected`, `found`, `index`, `expected_value` and `found_value`. These are undefined unless the library sets them. An error object turns into a message when you print it. Each call owns its error details. There is no global last-error state.
+
+A wrong argument count throws a text error, rather than an error object.
+Use the exact argument list under **Call**.
+Pass all required hash fields and arrayrefs. A wrong Perl value type can also cause a text error.
+An incompatible library can cause a loader error. Use matching module and library versions.
 
 Loading the module does not load the library. The library loads on the first numerical call.
 
@@ -3177,6 +3187,7 @@ field: delta
 - A function without a suffix calculates in 64-bit floats (`f64`).
 - A function with the suffix `_f32` rounds its inputs to 32-bit floats and calculates in 32-bit floats. It gives fewer digits.
 - You pass Perl numbers. A result is a Perl number or a hashref of numbers.
+- Inputs to a `_f32` call must remain finite after conversion to 32 bits. Positive inputs must remain above zero. Very small values can round to zero.
 - A 32-bit result is promoted to Perl's own number type.
 - Counts, such as `iterations` and `phase`, are Perl integers.
 - For `density_pt`, the argument `phase` is 0 for liquid (the largest stable root), 1 for vapor (the smallest) or 2 for stable (least Gibbs energy, vapor on a tie).
@@ -3227,7 +3238,8 @@ perl -Iperl/lib perl/examples/example.pl
 
 The module loads `target/release/libricemath_helmholtz_capi.so` (`.dylib` on macOS) from the checkout on the first numerical call. To use another build, set `RICEMATH_HELMHOLTZ_LIB` to its absolute shared-library path. To install the module locally, run `perl Makefile.PL`, `make` and `make install` from `perl/`.
 
-Run the tests with `prove -I perl/lib -r perl/t`. The test `perl/t/20-docs.t` checks that the first Perl block of this page is `perl/examples/example.pl`, that each exported function has its own section with all seven fields, and that every output line of the example is correct.
+The examples use both 64-bit and 32-bit calculations.
+The documentation check runs each example and compares its printed output with this page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

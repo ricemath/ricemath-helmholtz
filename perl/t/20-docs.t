@@ -47,11 +47,9 @@ for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     for my $field (@fields) {
         like( $section, qr/^-[ ]\*\*\Q$field\E:\*\*/xms, "$name has $field" );
     }
-    like(
-        $section,
-        qr/[|][ ]Name[ ][|][ ]Type[ ][|][ ]Unit[ ][|][ ]Meaning[ ][|][ ]Limits[ ][|]/xms,
-        "$name has an inputs table"
-    );
+    my $columns = qr/[|][ ]Name[ ][|][ ]Type[ ][|]/xms;
+    my $units   = qr/[ ]Unit[ ][|][ ]Meaning[ ][|][ ]Limits[ ][|]/xms;
+    like( $section,   qr/$columns$units/xms,                  "$name has an inputs table" );
     like( $functions, qr/\[`\Q$name\E`\]\([#]\Q$name\E\)/xms, "$name has an index link" );
     my ($example) = $section =~ /```perl\n(.*?)```/xms;
     my ($output)  = $section =~ /```text\n(.*?)```/xms;
