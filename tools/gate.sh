@@ -451,7 +451,7 @@ gnatformat --check -P ada/ricemath_helmholtz.gpr
 gnatformat --check -P ada/tests/ricemath_helmholtz_tests.gpr
 
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_helmholtz.gpr -rules -from=ada/gnatcheck.rules
+gnatcheck -q -P ada/ricemath_helmholtz.gpr -rules -from=gnatcheck.rules
 
 step "Ada: gnatprove level 2, silver (SPARK units)"
 gnatprove -P ada/ricemath_helmholtz.gpr --level=2 --mode=silver --warnings=error -j2
