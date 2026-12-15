@@ -16,6 +16,8 @@ with Ricemath_Helmholtz.Ancillary;
 with Ancillary_Replay;
 with Ricemath_Helmholtz.Ideal;
 with Ideal_Replay;
+with Ricemath_Helmholtz.Fluid;
+with Ricemath_Helmholtz.Residual;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -30,6 +32,11 @@ procedure Test_Runner is
    package Idl64 is new Ricemath_Helmholtz.Ideal (Long_Float);
    package IR32 is new Ideal_Replay (Float, Idl32);
    package IR64 is new Ideal_Replay (Long_Float, Idl64);
+
+   package Fl64 is new Ricemath_Helmholtz.Fluid (Long_Float);
+   package Res64 is new Ricemath_Helmholtz.Residual (Long_Float, Fl64);
+   package Fl32 is new Ricemath_Helmholtz.Fluid (Float);
+   package Res32 is new Ricemath_Helmholtz.Residual (Float, Fl32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -48,6 +55,40 @@ procedure Test_Runner is
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Bound (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Residual (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   --  The made-up fluid of the Rust doc example: alphar = 0.1 delta.
+   Power_64 : aliased constant Fl64.Power_Array :=
+     [(N => 0.1, D => 1, T => 0.0, L => 0, Gamma => 0.0)];
+   Bad_64   : aliased constant Fl64.Power_Array :=
+     [(N => 0.1, D => 0, T => 0.0, L => 0, Gamma => 0.0)];
+   Power_32 : aliased constant Fl32.Power_Array :=
+     [(N => 0.1, D => 1, T => 0.0, L => 0, Gamma => 0.0)];
+
+   procedure Test_Residual (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      R64 : constant Fl64.Derivs_Result :=
+        Res64.Alphar ((Power_64'Access, null, null), 2.0, 1.5);
+      R32 : constant Fl32.Derivs_Result :=
+        Res32.Alphar ((Power_32'Access, null, null), 2.0, 1.5);
+      Bad : constant Fl64.Derivs_Result :=
+        Res64.Alphar ((Bad_64'Access, null, null), 2.0, 1.5);
+      Neg : constant Fl64.Derivs_Result :=
+        Res64.Alphar ((Power_64'Access, null, null), -1.0, 1.5);
+   begin
+      Assert (R64.Ok, "f64 ok");
+      Assert (abs (R64.Value.A - 0.2) < 1.0e-15, "f64 a");
+      Assert (abs (R64.Value.A_D - 0.1) < 1.0e-15, "f64 a_d");
+      Assert (R64.Value.A_DD = 0.0 and then R64.Value.A_T = 0.0, "f64 rest");
+      Assert (R32.Ok and then abs (R32.Value.A - 0.2) < 1.0e-6, "f32");
+      Assert
+        (not Bad.Ok and then Bad.Failure.Kind = Invalid_Input
+         and then Value (Bad.Failure.Name) = "d",
+         "bad d names d");
+      Assert
+        (not Neg.Ok and then Value (Neg.Failure.Name) = "delta",
+         "negative delta names delta");
+   end Test_Residual;
 
    --  The row counts are those of the Go reader (comments and header out).
    procedure Test_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -323,6 +364,8 @@ procedure Test_Runner is
         (T, Test_Ancillary'Unrestricted_Access, "Ancillary replay");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Ideal'Unrestricted_Access, "Ideal replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Residual'Unrestricted_Access, "Residual alphar");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

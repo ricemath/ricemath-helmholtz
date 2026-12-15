@@ -1,7 +1,0 @@
-test_runner.adb:31:04: warning: in instantiation at ideal_replay.adb:73 [enabled by default]
-test_runner.adb:31:04: warning: value not in range of type "Standard.Float" [enabled by default]
-test_runner.adb:31:04: warning: Constraint_Error will be raised at run time [enabled by default]
-test_runner.adb:32:04: warning: in instantiation at ideal_replay.adb:73 [enabled by default]
-test_runner.adb:32:04: warning: value not in range of type "Standard.Long_Float" [enabled by default]
-test_runner.adb:32:04: warning: Constraint_Error will be raised at run time [enabled by default]
-test_runner.adb:212:80: (style) this line is too long [-gnatyM]

@@ -4,14 +4,16 @@ package body Ricemath_Helmholtz.Residual is
 
    package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
 
-   use type F.Check_Result;
+   use type F.Power_Access;
+   use type F.Gauss_Access;
+   use type F.Nonanalytic_Access;
 
    function Fail (C : F.Check_Result) return F.Derivs_Result
    is (Ok => False, Failure => C.Failure);
 
    --  delta finite and >= 0, then tau finite and > 0.
-   function Check_Point (Delta, Tau : Real) return F.Check_Result is
-      D : constant F.Check_Result := F.Check_Non_Negative ("delta", Delta);
+   function Check_Point (Dens, Tau : Real) return F.Check_Result is
+      D : constant F.Check_Result := F.Check_Non_Negative ("delta", Dens);
    begin
       if not D.Ok then
          return D;
@@ -23,28 +25,28 @@ package body Ricemath_Helmholtz.Residual is
    is (Real (K));
 
    --  d (d - 1) delta^(d - 2), or 0 for d < 2.
-   function Second_Power (D : Natural; Delta : Real) return Real
+   function Second_Power (D : Natural; Dens : Real) return Real
    is (if D >= 2
-       then Real_Of (D) * Real_Of (D - 1) * Ops.Powi (Delta, D - 2)
+       then Real_Of (D) * Real_Of (D - 1) * Ops.Powi (Dens, D - 2)
        else 0.0);
 
    function Power_One
-     (T : F.Power_Term; Delta, Tau : Real) return F.Derivs
+     (T : F.Power_Term; Dens, Tau : Real) return F.Derivs
    is
       G, H : Real := 0.0;
       E    : Real := 1.0;
       D    : constant Real := Real_Of (T.D);
-      Dd   : constant Real := Ops.Powi (Delta, T.D);
-      Dd1  : constant Real := Ops.Powi (Delta, T.D - 1);
+      Dd   : constant Real := Ops.Powi (Dens, T.D);
+      Dd1  : constant Real := Ops.Powi (Dens, T.D - 1);
       C, Shift, A, A_D, A_Dd : Real;
    begin
       if T.L /= 0 then
          declare
             L  : constant Real := Real_Of (T.L);
-            Dl : constant Real := T.Gamma * Ops.Powi (Delta, T.L);
+            Dl : constant Real := T.Gamma * Ops.Powi (Dens, T.L);
          begin
             G := L * Dl;
-            H := L * T.Gamma * Ops.Powi (Delta, T.L - 1);
+            H := L * T.Gamma * Ops.Powi (Dens, T.L - 1);
             E := Ops.Exp (-Dl);
          end;
       end if;
@@ -52,7 +54,7 @@ package body Ricemath_Helmholtz.Residual is
       A := C * Dd;
       A_D := C * (D * Dd1 - Dd * H);
       Shift := 2.0 * D - 1.0 + Real_Of (T.L);
-      A_Dd := C * (Second_Power (T.D, Delta) + Dd1 * H * (G - Shift));
+      A_Dd := C * (Second_Power (T.D, Dens) + Dd1 * H * (G - Shift));
       return
         (A    => A,
          A_D  => A_D,
@@ -63,21 +65,21 @@ package body Ricemath_Helmholtz.Residual is
    end Power_One;
 
    function Gauss_One
-     (T : F.Gauss_Term; Delta, Tau : Real) return F.Derivs
+     (T : F.Gauss_Term; Dens, Tau : Real) return F.Derivs
    is
-      De  : constant Real := Delta - T.Epsilon;
+      De  : constant Real := Dens - T.Epsilon;
       Tg  : constant Real := Tau - T.Gamma;
       Eta : constant Real := T.Eta;
       C   : constant Real :=
         T.N * Ops.Pow_F (Tau, T.T) * Ops.Exp (-(Eta * De * De) - T.Beta * Tg * Tg);
       D   : constant Real := Real_Of (T.D);
-      Dd  : constant Real := Ops.Powi (Delta, T.D);
-      Dd1 : constant Real := Ops.Powi (Delta, T.D - 1);
+      Dd  : constant Real := Ops.Powi (Dens, T.D);
+      Dd1 : constant Real := Ops.Powi (Dens, T.D - 1);
       A   : constant Real := C * Dd;
       A_D : constant Real := C * (D * Dd1 - 2.0 * Eta * De * Dd);
       A_Dd : constant Real :=
         C
-        * (Second_Power (T.D, Delta)
+        * (Second_Power (T.D, Dens)
            - 4.0 * Eta * D * De * Dd1
            + (4.0 * Eta * Eta * De * De - 2.0 * Eta) * Dd);
       Fx  : constant Real := T.T / Tau - 2.0 * T.Beta * Tg;
@@ -92,7 +94,7 @@ package body Ricemath_Helmholtz.Residual is
    end Gauss_One;
 
    function Power_Terms
-     (Terms : F.Power_Access; Delta, Tau : Real) return F.Derivs_Result
+     (Terms : F.Power_Access; Dens, Tau : Real) return F.Derivs_Result
    is
       C   : F.Check_Result := F.Check_Power (Terms);
       Sum : F.Derivs := F.Zero;
@@ -100,20 +102,20 @@ package body Ricemath_Helmholtz.Residual is
       if not C.Ok then
          return Fail (C);
       end if;
-      C := Check_Point (Delta, Tau);
+      C := Check_Point (Dens, Tau);
       if not C.Ok then
          return Fail (C);
       end if;
       if Terms /= null then
          for T of Terms.all loop
-            Sum := F.Plus (Sum, Power_One (T, Delta, Tau));
+            Sum := F.Plus (Sum, Power_One (T, Dens, Tau));
          end loop;
       end if;
       return F.Finite (Sum);
    end Power_Terms;
 
    function Gauss_Terms
-     (Terms : F.Gauss_Access; Delta, Tau : Real) return F.Derivs_Result
+     (Terms : F.Gauss_Access; Dens, Tau : Real) return F.Derivs_Result
    is
       C   : F.Check_Result := F.Check_Gauss (Terms);
       Sum : F.Derivs := F.Zero;
@@ -121,13 +123,13 @@ package body Ricemath_Helmholtz.Residual is
       if not C.Ok then
          return Fail (C);
       end if;
-      C := Check_Point (Delta, Tau);
+      C := Check_Point (Dens, Tau);
       if not C.Ok then
          return Fail (C);
       end if;
       if Terms /= null then
          for T of Terms.all loop
-            Sum := F.Plus (Sum, Gauss_One (T, Delta, Tau));
+            Sum := F.Plus (Sum, Gauss_One (T, Dens, Tau));
          end loop;
       end if;
       return F.Finite (Sum);
@@ -149,14 +151,14 @@ package body Ricemath_Helmholtz.Residual is
    end record;
 
    function Make_Delta_B
-     (T : F.Nonanalytic_Term; Delta, Tau : Real) return Delta_B_Result
+     (T : F.Nonanalytic_Term; Dens, Tau : Real) return Delta_B_Result
    is
       A      : constant Real := T.A;
       B      : constant Real := T.B;
       Beta   : constant Real := T.Beta;
       Big_A  : constant Real := T.Big_A;
       Big_B  : constant Real := T.Big_B;
-      Dm     : constant Real := Delta - 1.0;
+      Dm     : constant Real := Dens - 1.0;
       U      : constant Real := Dm * Dm;
       E1     : constant Real := 0.5 / Beta;
       Ue1    : constant Real := Ops.Pow_F (U, E1);
@@ -198,9 +200,9 @@ package body Ricemath_Helmholtz.Residual is
    end Make_Delta_B;
 
    function Nonanalytic_One
-     (T : F.Nonanalytic_Term; Delta, Tau : Real) return F.Derivs_Result
+     (T : F.Nonanalytic_Term; Dens, Tau : Real) return F.Derivs_Result
    is
-      X : constant Delta_B_Result := Make_Delta_B (T, Delta, Tau);
+      X : constant Delta_B_Result := Make_Delta_B (T, Dens, Tau);
    begin
       if not X.Ok then
          return
@@ -215,7 +217,7 @@ package body Ricemath_Helmholtz.Residual is
          C     : constant Real := T.Big_C;
          D     : constant Real := T.Big_D;
          N     : constant Real := T.N;
-         Dm    : constant Real := Delta - 1.0;
+         Dm    : constant Real := Dens - 1.0;
          U     : constant Real := Dm * Dm;
          Tm    : constant Real := Tau - 1.0;
          Psi   : constant Real := Ops.Exp (-(C * U) - D * Tm * Tm);
@@ -229,27 +231,27 @@ package body Ricemath_Helmholtz.Residual is
          return
            (Ok    => True,
             Value =>
-              (A    => N * Db * Delta * Psi,
-               A_D  => N * (Db * (Psi + Delta * Psi_D) + V.B_D * Delta * Psi),
-               A_T  => N * Delta * (V.B_T * Psi + Db * Psi_T),
+              (A    => N * Db * Dens * Psi,
+               A_D  => N * (Db * (Psi + Dens * Psi_D) + V.B_D * Dens * Psi),
+               A_T  => N * Dens * (V.B_T * Psi + Db * Psi_T),
                A_DD =>
                  N
-                 * (Db * (2.0 * Psi_D + Delta * Psi_Dd)
-                    + 2.0 * V.B_D * (Psi + Delta * Psi_D)
-                    + V.B_Dd * Delta * Psi),
+                 * (Db * (2.0 * Psi_D + Dens * Psi_Dd)
+                    + 2.0 * V.B_D * (Psi + Dens * Psi_D)
+                    + V.B_Dd * Dens * Psi),
                A_DT =>
                  N
-                 * (Db * (Psi_T + Delta * Psi_Mix)
-                    + Delta * V.B_D * Psi_T
-                    + V.B_T * (Psi + Delta * Psi_D)
-                    + V.B_Dt * Delta * Psi),
+                 * (Db * (Psi_T + Dens * Psi_Mix)
+                    + Dens * V.B_D * Psi_T
+                    + V.B_T * (Psi + Dens * Psi_D)
+                    + V.B_Dt * Dens * Psi),
                A_TT =>
-                 N * Delta * (V.B_Tt * Psi + 2.0 * V.B_T * Psi_T + Db * Psi_Tt)));
+                 N * Dens * (V.B_Tt * Psi + 2.0 * V.B_T * Psi_T + Db * Psi_Tt)));
       end;
    end Nonanalytic_One;
 
    function Nonanalytic_Terms
-     (Terms : F.Nonanalytic_Access; Delta, Tau : Real)
+     (Terms : F.Nonanalytic_Access; Dens, Tau : Real)
       return F.Derivs_Result
    is
       C   : F.Check_Result := F.Check_Nonanalytic (Terms);
@@ -258,7 +260,7 @@ package body Ricemath_Helmholtz.Residual is
       if not C.Ok then
          return Fail (C);
       end if;
-      C := Check_Point (Delta, Tau);
+      C := Check_Point (Dens, Tau);
       if not C.Ok then
          return Fail (C);
       end if;
@@ -266,7 +268,7 @@ package body Ricemath_Helmholtz.Residual is
          for T of Terms.all loop
             declare
                One : constant F.Derivs_Result :=
-                 Nonanalytic_One (T, Delta, Tau);
+                 Nonanalytic_One (T, Dens, Tau);
             begin
                if not One.Ok then
                   return One;
@@ -279,33 +281,33 @@ package body Ricemath_Helmholtz.Residual is
    end Nonanalytic_Terms;
 
    function Alphar
-     (Res : F.Residual_Part; Delta, Tau : Real) return F.Derivs_Result
+     (Res : F.Residual_Part; Dens, Tau : Real) return F.Derivs_Result
    is
       C : F.Check_Result := F.Check_Residual (Res);
    begin
       if not C.Ok then
          return Fail (C);
       end if;
-      C := Check_Point (Delta, Tau);
+      C := Check_Point (Dens, Tau);
       if not C.Ok then
          return Fail (C);
       end if;
       declare
-         P : constant F.Derivs_Result := Power_Terms (Res.Power, Delta, Tau);
+         P : constant F.Derivs_Result := Power_Terms (Res.Power, Dens, Tau);
       begin
          if not P.Ok then
             return P;
          end if;
          declare
             G : constant F.Derivs_Result :=
-              Gauss_Terms (Res.Gauss, Delta, Tau);
+              Gauss_Terms (Res.Gauss, Dens, Tau);
          begin
             if not G.Ok then
                return G;
             end if;
             declare
                N : constant F.Derivs_Result :=
-                 Nonanalytic_Terms (Res.Nonanalytic, Delta, Tau);
+                 Nonanalytic_Terms (Res.Nonanalytic, Dens, Tau);
             begin
                if not N.Ok then
                   return N;
