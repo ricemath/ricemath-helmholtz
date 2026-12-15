@@ -49,8 +49,7 @@ package body Ancillary_Replay is
                      begin
                         Out_T (Index) :=
                           (N => Real (Number (Pair (Pair'First .. Comma - 1))),
-                           T =>
-                             Real (Number (Pair (Comma + 1 .. Pair'Last))));
+                           T => Real (Number (Pair (Comma + 1 .. Pair'Last))));
                      end;
                      Index := Index + 1;
                      First := I + 1;
@@ -93,12 +92,13 @@ package body Ancillary_Replay is
          declare
             Name : constant String := Row (1);
          begin
-            if Name in "ancillary_pressure"
-                     | "ancillary_liquid_density"
-                     | "ancillary_vapor_density"
+            if Name
+               in "ancillary_pressure"
+                | "ancillary_liquid_density"
+                | "ancillary_vapor_density"
             then
                declare
-                  R  : constant A.Res.Result :=
+                  R    : constant A.Res.Result :=
                     Call
                       (Name,
                        Terms_Of (Cases, Number (Row (2))),
@@ -113,14 +113,13 @@ package body Ancillary_Replay is
                      Errors := Errors + 1;
                      Ok :=
                        not R.Ok
-                       and then
-                         (if Want'Length > 13
-                            and then Want (1 .. 13) = "InvalidInput:"
-                          then
-                            R.Failure.Kind = Invalid_Input
-                            and then Value (R.Failure.Name)
-                                     = Want (14 .. Want'Last)
-                          else R.Failure.Kind /= Invalid_Input);
+                       and then (if Want'Length > 13
+                                   and then Want (1 .. 13) = "InvalidInput:"
+                                 then
+                                   R.Failure.Kind = Invalid_Input
+                                   and then Value (R.Failure.Name)
+                                            = Want (14 .. Want'Last)
+                                 else R.Failure.Kind /= Invalid_Input);
                   else
                      Ok :=
                        R.Ok
