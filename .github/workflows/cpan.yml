@@ -28,7 +28,7 @@ jobs:
           make dist
           archive=$(printf '%s\n' Math-RiceMath-Helmholtz-*.tar.gz)
           test -f "$archive"
-          printf '%s\n' "$PWD/$archive" >> "$GITHUB_WORKSPACE/cpan-archive-path"
+          printf '%s\n' "$PWD/$archive" > "$GITHUB_WORKSPACE/cpan-archive-path"
       - name: Test the unpacked archive against the built C library
         shell: bash
         run: |
@@ -36,8 +36,8 @@ jobs:
           archive=$(cat cpan-archive-path)
           temp=$(mktemp -d)
           tar -xzf "$archive" -C "$temp"
-          dist="$temp/Math-RiceMath-Helmholtz-${archive##*-Helmholtz-}"
-          dist=${dist%.tar.gz}
+          dist=$(find "$temp" -mindepth 1 -maxdepth 1 -type d -name 'Math-RiceMath-Helmholtz-*' -print -quit)
+          test -n "$dist"
           cd "$dist"
           perl Makefile.PL
           RICEMATH_HELMHOLTZ_LIB="$GITHUB_WORKSPACE/target/release/libricemath_helmholtz_capi.so" make test
