@@ -51,7 +51,7 @@ package body Ricemath_Helmholtz.Float_Ops is
 
    function Pow_F (V, Y : Real) return Real is
       --  A variable, so that the compiler does not fold the overflow.
-      Big : Real := Real'Last;
+      Big : constant Real := Real'Last * (if Y = Y then 1.0 else 0.0);
    begin
       if Y = 0.0 then
          return 1.0;
