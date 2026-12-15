@@ -304,6 +304,7 @@ test('Given the release workflow, when inspected, then only a tag publishes with
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.doesNotMatch(workflow, /id-token:/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
   const [before, publish] = workflow.split(/^  publish-crate:$/m);
   assert.ok(publish && !before.includes('secrets.'));
   assert.match(publish, /^    needs: check$/m);
