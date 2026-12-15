@@ -25,8 +25,13 @@ std::thread_local! {
     static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
 }
 
-/// Test hook: force the scalar kernel on the calling thread, or end the force. It is not part
-/// of the stable API; `batch::batch_kernel` names the kernel in use.
+/// Test hook: force the scalar kernel on the calling thread, or end the force.
+///
+/// # Usage
+///
+/// Tests use it to compare the two kernels. It is not part of the stable API.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_helmholtz::batch::{batch_kernel, force_scalar_kernel};
@@ -34,6 +39,10 @@ std::thread_local! {
 /// assert_eq!(batch_kernel(), "scalar");
 /// force_scalar_kernel(false);
 /// ```
+///
+/// # See also
+///
+/// `batch::batch_kernel` names the kernel in use.
 pub fn force_scalar_kernel(force: bool) {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     FORCE_SCALAR.set(force);
