@@ -3,9 +3,7 @@
 ## Requirements
 
 Use Go 1.24 or later. The pure Go package uses the standard library only.
-It needs no C compiler, cgo, or other module.
-
-## Add the module
+It needs no C compiler or cgo.
 
 Run this command in your application's module:
 ```sh
@@ -15,7 +13,6 @@ go get ricemath.com/helmholtz@latest
 For a fixed version, use `go get ricemath.com/helmholtz@v0.1.2`.
 
 The import line is `import "ricemath.com/helmholtz"`.
-See the [user page](README.md) for calculation examples.
 Save this 10-line check program as `main.go` in your application's module:
 
 ```go
@@ -53,12 +50,10 @@ go test ./...
 ```
 
 The repository-only tests run in this clone and skip outside it.
-The module's documentation tests run in both places.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for all checks.
 
 ## Maintainers: optional cgo package
 
-The `cgo/` package calls the Rust C library.
-It needs a C compiler and this checkout's static library.
+The `cgo/` package needs a C compiler and this checkout's Rust C library.
 From the repository root, run `cargo build --release -p ricemath-helmholtz-capi`.
 Then run `go test -tags ricemath_capi ./...` from `go/` with cgo enabled.
