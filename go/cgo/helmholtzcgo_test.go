@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package helmholtzcgo
 
@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	h "github.com/ricemath/ricemath-helmholtz-rust/go"
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
+	h "ricemath.com/helmholtz"
+	"ricemath.com/helmholtz/internal/fixture"
 )
 
 func must[V any](v V, err error) V {
@@ -25,7 +25,7 @@ func must[V any](v V, err error) V {
 func number(s string) float64 { v, _, err := fixture.Float(s); return must(v, err) }
 
 var (
-	cases     = must(fixture.Read("../../tests/fixtures/cases.tsv"))
+	cases     = must(fixture.Read("../testdata/fixtures/cases.tsv"))
 	functions = map[string][4]any{
 		"alpha0":                   {Alpha0, Alpha0F32, h.Alpha0[float64], h.Alpha0[float32]},
 		"alphar":                   {Alphar, AlpharF32, h.Alphar[float64], h.Alphar[float32]},
@@ -198,7 +198,7 @@ func TestAgreement(t *testing.T) {
 		equal := 0
 		eps := []float64{0x1p-52, 0x1p-23}[precision]
 		counts := map[string]int{}
-		for _, r := range must(fixture.Read("../../tests/fixtures/" + file)).Rows {
+		for _, r := range must(fixture.Read("../testdata/fixtures/" + file)).Rows {
 			a := make([]float64, 7)
 			for i, s := range r[1:8] {
 				a[i] = number(s)
@@ -246,7 +246,7 @@ func TestConcurrentErrors(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, cgo bool) {
-	for _, r := range must(fixture.Read("../../tests/fixtures/values.tsv")).Rows {
+	for _, r := range must(fixture.Read("../testdata/fixtures/values.tsv")).Rows {
 		if r[0] != name || r[8] != "-" {
 			continue
 		}
