@@ -1,5 +1,6 @@
 --  Test code: the replay of the density_pt and saturation_p fixture rows.
 
+with Fixture_Reader;
 with Ricemath_Helmholtz.Density;
 with Ricemath_Helmholtz.Fluid;
 with Ricemath_Helmholtz.Ideal;
@@ -22,6 +23,13 @@ generic
    with package SA is new
      Ricemath_Helmholtz.Saturation (Real, F, I, M, others => <>);
 package Solver_Replay is
+
+   --  The fluid of a code of tests/fixtures/cases.tsv.
+   function Build
+     (Cases : Fixture_Reader.Table; Code : String) return M.Fluid_Model;
+
+   --  The number of a fixture field.
+   function Number (Field : String) return Long_Float;
 
    --  The same for the rows "state" and "saturation_t".
    procedure Run_State

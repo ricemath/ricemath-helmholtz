@@ -24,6 +24,9 @@ with Ricemath_Helmholtz.Saturation_P;
 with Ricemath_Helmholtz.State;
 with Ricemath_Helmholtz.Saturation;
 with Solver_Replay;
+with Flash_Replay;
+with Ricemath_Helmholtz.Virial;
+with Ricemath_Helmholtz.Flash;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -72,6 +75,35 @@ procedure Test_Runner is
      Solver_Replay (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64, St64, Sa64);
    package SR32 is new
      Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32, St32, Sa32);
+
+   package Vir64 is new
+     Ricemath_Helmholtz.Virial (Long_Float, Fl64, Idl64, Mod64, Res64);
+   package Vir32 is new
+     Ricemath_Helmholtz.Virial (Float, Fl32, Idl32, Mod32, Res32);
+   package Fla64 is new
+     Ricemath_Helmholtz.Flash
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Den64,
+        Sat64,
+        St64,
+        Sa64);
+   package Fla32 is new
+     Ricemath_Helmholtz.Flash
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Den32,
+        Sat32,
+        St32,
+        Sa32);
+   package FR64 is new
+     Flash_Replay (Long_Float, Fl64, Idl64, Mod64, Vir64, Fla64, SR64.Build);
+   package FR32 is new
+     Flash_Replay (Float, Fl32, Idl32, Mod32, Vir32, Fla32, SR32.Build);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -258,6 +290,7 @@ procedure Test_Runner is
    procedure Test_Ideal (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -601,6 +634,107 @@ procedure Test_Runner is
       return AUnit.Format ("Errors, version and results");
    end Name;
 
+   --  The replay of virial_b, virial_c, boyle_temperature and flash_pt in
+   --  f64 and f32, and ports of the Rust tests of flash and virial.
+   --  A product at run time, so that the overflow is not a static error.
+   function Twice (X : Long_Float) return Long_Float
+   is (X * (Long_Float (Version'Length) / 2.5 + 0.8));
+
+   function Twice32 (X : Float) return Float
+   is (X * (Float (Version'Length) / 2.5 + 0.8));
+
+   procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rows, Errors, Failed : Natural;
+      Poly                 : constant Fl64.Power_Access :=
+        new Fl64.Power_Array'
+          [(-1.0, 1, 1.0, 0, 0.0), (1.0 / 6.0, 2, 0.0, 0, 0.0)];
+      Cub                  : constant Mod64.Fluid_Model :=
+        (1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0 / 3.0,
+         1.0,
+         4.0,
+         0.0,
+         0.0,
+         1.5,
+         null,
+         null,
+         (Poly, null, null));
+      Inf                  : constant Long_Float := Twice (Long_Float'Last);
+      Tq                   : constant Fla64.Quality_Result :=
+        Fla64.Flash_Tq (Cub, 0.9, 0.5, 1.9, 0.3);
+      Bad_Q                : constant Fla64.Quality_Result :=
+        Fla64.Flash_Tq (Cub, 0.9, 1.5, 1.9, 0.3);
+      Trho                 : constant Fla64.Density_Result :=
+        Fla64.Flash_Trho (Cub, 0.9, 1.0, 1.9, 0.3);
+      Hot                  : constant Fla64.Density_Result :=
+        Fla64.Flash_Trho (Cub, 1.5, 1.0, 1.9, 0.3);
+      Bad_Rho              : constant Fla64.Density_Result :=
+        Fla64.Flash_Trho (Cub, 0.9, 1.0, 0.3, 1.9);
+      Ph                   : constant Fla64.Px_Result :=
+        Fla64.Flash_Ph (Cub, 0.1, 0.0, 0.5, 0.0);
+   begin
+      for K in 1 .. 4 loop
+         declare
+            Name : constant String :=
+              (case K is
+                 when 1      => "virial_b",
+                 when 2      => "virial_c",
+                 when 3      => "boyle_temperature",
+                 when others => "flash_pt");
+         begin
+            FR64.Run
+              ("values.tsv", Name, Long_Float'Epsilon, Rows, Errors, Failed);
+            Assert (Failed = 0 and then Rows > 0, Name & " f64");
+            if K = 4 then
+               Assert (Rows = 212 and then Errors = 2, "flash_pt f64 rows");
+            end if;
+            FR32.Run
+              ("values_f32.tsv",
+               Name,
+               Long_Float (Float'Epsilon),
+               Rows,
+               Errors,
+               Failed);
+            Assert (Failed = 0 and then Rows > 0, Name & " f32");
+         end;
+      end loop;
+      --  Port of a_non_finite_coefficient_is_no_value.
+      Assert
+        (not Vir64.Finite_Value (Inf).Ok
+         and then not Vir64.Finite_Value (Inf - Inf).Ok
+         and then Vir64.Finite_Value (-0.0).Ok
+         and then not Vir32.Finite_Value (Twice32 (Float'Last)).Ok,
+         "non finite coefficient");
+      --  Flash on the made-up cubic fluid.
+      Assert
+        (Tq.Ok
+         and then Tq.Value.Rho_L > Tq.Value.Rho
+         and then Tq.Value.Rho > Tq.Value.Rho_V
+         and then Tq.Value.H > 0.0 - abs Tq.Value.H,
+         "flash_tq example");
+      Assert
+        (not Bad_Q.Ok and then Value (Bad_Q.Failure.Name) = "quality",
+         "quality error");
+      Assert
+        (Trho.Ok
+         and then Trho.Value.Two_Phase
+         and then Trho.Value.Quality > 0.0
+         and then Trho.Value.Quality < 1.0,
+         "flash_trho two phases");
+      Assert (Hot.Ok and then not Hot.Value.Two_Phase, "flash_trho hot");
+      Assert
+        (not Bad_Rho.Ok and then Value (Bad_Rho.Failure.Name) = "rho_v0",
+         "rho_v0 error");
+      Assert
+        (not Ph.Ok and then Value (Ph.Failure.Name) = "t_hi",
+         "flash_ph t_hi error");
+   end Test_Flash;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -630,6 +764,8 @@ procedure Test_Runner is
         (T, Test_Solvers'Unrestricted_Access, "Density and saturation_p");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_State'Unrestricted_Access, "State and saturation_t");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Flash'Unrestricted_Access, "Flash and virial");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

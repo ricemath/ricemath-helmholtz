@@ -1,5 +1,4 @@
 with Ada.Text_IO;
-with Fixture_Reader;
 with Ricemath_Helmholtz;
 
 package body Solver_Replay is
@@ -7,7 +6,6 @@ package body Solver_Replay is
    use Ricemath_Helmholtz;
    use Fixture_Reader;
 
-   function Number (Field : String) return Long_Float;
    function Split
      (Text : String; Sep : Character) return String_Vectors.Vector;
    function Field (Cases : Table; Kind, Code, Name : String) return String;
@@ -17,7 +15,6 @@ package body Solver_Replay is
    function Powers (T : Row_Vectors.Vector) return F.Power_Array;
    function Gausses (T : Row_Vectors.Vector) return F.Gauss_Array;
    function Nonanalytics (T : Row_Vectors.Vector) return F.Nonanalytic_Array;
-   function Build (Cases : Table; Code : String) return M.Fluid_Model;
    function Passes
      (Want : String; Ok : Boolean; Kind : Status_Kind; Name : String)
       return Boolean;
