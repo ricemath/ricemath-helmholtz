@@ -181,7 +181,9 @@ package body Solver_Replay is
                         Y := Long_Float (Got.Value);
                      else
                         Kind := Got.Failure.Kind;
-                        Bad := Got.Failure.Name;
+                        if Kind = Invalid_Input then
+                           Bad := Got.Failure.Name;
+                        end if;
                      end if;
                   end;
                else
@@ -204,7 +206,9 @@ package body Solver_Replay is
                                when others => Got.Rho_V);
                      else
                         Kind := Got.Failure.Kind;
-                        Bad := Got.Failure.Name;
+                        if Kind = Invalid_Input then
+                           Bad := Got.Failure.Name;
+                        end if;
                      end if;
                   end;
                end if;
