@@ -550,7 +550,13 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", Derivs::<f64>::zero().plus(Derivs { a: 1.0, ..Derivs::zero() }));
+  println!(
+      "{:?}",
+      Derivs::<f64>::zero().plus(Derivs {
+          a: 1.0,
+          ..Derivs::zero()
+      }),
+  );
   ```
 
   ```text
@@ -1035,7 +1041,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", state_derived(&fluid, 300.0, 500.0).map(|s| s.to_array()));
+  println!(
+      "{:?}",
+      state_derived(&fluid, 300.0, 500.0).map(|s| s.to_array()),
+  );
   ```
 
   ```text
@@ -1585,7 +1594,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", flash_pq(&fluid, 249_420.0, 0.5, 240.0, 2500.0, 150.0));
+  println!(
+      "{:?}",
+      flash_pq(&fluid, 249_420.0, 0.5, 240.0, 2500.0, 150.0),
+  );
   ```
 
   ```text
@@ -1725,7 +1737,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_liquid_density(&l_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_liquid_density(&l_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1766,7 +1781,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_vapor_density(&v_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_vapor_density(&v_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1807,7 +1825,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_pressure_dt(&p_terms, 300.0, 831_400.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_pressure_dt(&p_terms, 300.0, 831_400.0, 270.0),
+  );
   ```
 
   ```text
@@ -1848,7 +1869,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_liquid_density_dt(&l_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_liquid_density_dt(&l_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1889,7 +1913,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_vapor_density_dt(&v_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_vapor_density_dt(&v_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -2011,7 +2038,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_temperature(&p_terms, 300.0, 831_400.0, 200.0, 500_000.0));
+  println!(
+      "{:?}",
+      ancillary_temperature(
+          &p_terms,
+          300.0,
+          831_400.0,
+          200.0,
+          500_000.0,
+      ),
+  );
   ```
 
   ```text
@@ -2057,7 +2093,17 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", saturation_p_from_ancillary(&fluid, &p_terms, &l_terms, &v_terms, 200.0, 530_000.0));
+  println!(
+      "{:?}",
+      saturation_p_from_ancillary(
+          &fluid,
+          &p_terms,
+          &l_terms,
+          &v_terms,
+          200.0,
+          530_000.0,
+      ),
+  );
   ```
 
   ```text
@@ -2283,7 +2329,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", joule_thomson_inversion_zero_density(&virial_fluid, 100.0, 2000.0));
+  println!(
+      "{:?}",
+      joule_thomson_inversion_zero_density(&virial_fluid, 100.0, 2000.0),
+  );
   ```
 
   ```text
