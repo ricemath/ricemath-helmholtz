@@ -22,6 +22,12 @@ generic
        (Cases : Fixture_Reader.Table; Code : String) return M.Fluid_Model;
 package Flash_Replay is
 
+   --  The value of a numeric fixture field.
+   function Number (Field : String) return Long_Float;
+
+   --  The output of a flash_pt row: 0 rho, 1 phase, 2 .. 14 the state.
+   function Pt_Output (V : FL.Pt_Values; K : Natural) return Real;
+
    --  Replays the rows of tests/fixtures/File whose function is Name. A
    --  value row passes when |y - o| <= k * Eps * scale; an error row passes
    --  when the error kind and the input name agree.

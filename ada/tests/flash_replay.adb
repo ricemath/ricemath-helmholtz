@@ -22,7 +22,6 @@ package body Flash_Replay is
          Fail.Kind = Invalid_Input
          and then Value (Fail.Name) = Want (Want'First + 13 .. Want'Last));
 
-   --  The output of a flash_pt row: 0 rho, 1 phase, 2 .. 14 the state.
    function Pt_Output (V : FL.Pt_Values; K : Natural) return Real is
       Arr : constant array (0 .. 14) of Real :=
         [V.Rho,
