@@ -8,6 +8,33 @@ package body Ricemath_Helmholtz.Residual is
    use type F.Gauss_Access;
    use type F.Nonanalytic_Access;
 
+   --  Delta^b and its derivatives (the Rust DeltaB).
+   type Delta_B is record
+      Db, B_D, B_Dd, B_T, B_Tt, B_Dt : Real;
+   end record;
+
+   type Delta_B_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Value : Delta_B;
+
+         when False =>
+            null;
+      end case;
+   end record;
+
+   function Check_Point (Dens, Tau : Real) return F.Check_Result;
+
+   function Power_One (T : F.Power_Term; Dens, Tau : Real) return F.Derivs;
+
+   function Gauss_One (T : F.Gauss_Term; Dens, Tau : Real) return F.Derivs;
+
+   function Make_Delta_B
+     (T : F.Nonanalytic_Term; Dens, Tau : Real) return Delta_B_Result;
+
+   function Nonanalytic_One
+     (T : F.Nonanalytic_Term; Dens, Tau : Real) return F.Derivs_Result;
+
    function Fail (C : F.Check_Result) return F.Derivs_Result
    is (Ok => False, Failure => C.Failure);
 
@@ -71,7 +98,9 @@ package body Ricemath_Helmholtz.Residual is
       Tg  : constant Real := Tau - T.Gamma;
       Eta : constant Real := T.Eta;
       C   : constant Real :=
-        T.N * Ops.Pow_F (Tau, T.T) * Ops.Exp (-(Eta * De * De) - T.Beta * Tg * Tg);
+        T.N
+        * Ops.Pow_F (Tau, T.T)
+        * Ops.Exp (-(Eta * De * De) - T.Beta * Tg * Tg);
       D   : constant Real := Real_Of (T.D);
       Dd  : constant Real := Ops.Powi (Dens, T.D);
       Dd1 : constant Real := Ops.Powi (Dens, T.D - 1);
@@ -134,21 +163,6 @@ package body Ricemath_Helmholtz.Residual is
       end if;
       return F.Finite (Sum);
    end Gauss_Terms;
-
-   --  Delta^b and its derivatives (the Rust DeltaB).
-   type Delta_B is record
-      Db, B_D, B_Dd, B_T, B_Tt, B_Dt : Real;
-   end record;
-
-   type Delta_B_Result (Ok : Boolean := False) is record
-      case Ok is
-         when True =>
-            Value : Delta_B;
-
-         when False =>
-            null;
-      end case;
-   end record;
 
    function Make_Delta_B
      (T : F.Nonanalytic_Term; Dens, Tau : Real) return Delta_B_Result
@@ -246,7 +260,9 @@ package body Ricemath_Helmholtz.Residual is
                     + V.B_T * (Psi + Dens * Psi_D)
                     + V.B_Dt * Dens * Psi),
                A_TT =>
-                 N * Dens * (V.B_Tt * Psi + 2.0 * V.B_T * Psi_T + Db * Psi_Tt)));
+                 N
+                 * Dens
+                 * (V.B_Tt * Psi + 2.0 * V.B_T * Psi_T + Db * Psi_Tt)));
       end;
    end Nonanalytic_One;
 

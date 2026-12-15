@@ -1,7 +1,0 @@
-ricemath_helmholtz-residual.adb:15:04: (style) subprogram body has no previous spec [-gnatys]
-ricemath_helmholtz-residual.adb:33:04: (style) subprogram body has no previous spec [-gnatys]
-ricemath_helmholtz-residual.adb:67:04: (style) subprogram body has no previous spec [-gnatys]
-ricemath_helmholtz-residual.adb:74:80: (style) this line is too long [-gnatyM]
-ricemath_helmholtz-residual.adb:153:04: (style) subprogram body has no previous spec [-gnatys]
-ricemath_helmholtz-residual.adb:202:04: (style) subprogram body has no previous spec [-gnatys]
-ricemath_helmholtz-residual.adb:249:80: (style) this line is too long [-gnatyM]
