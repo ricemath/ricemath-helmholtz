@@ -17,7 +17,8 @@ generic
      Ricemath_Helmholtz.Density (Real, F, I, M, others => <>);
    with package S is new
      Ricemath_Helmholtz.Saturation_P (Real, F, I, M, others => <>);
-   with package ST is new Ricemath_Helmholtz.State (Real, F, I, M, others => <>);
+   with package ST is new
+     Ricemath_Helmholtz.State (Real, F, I, M, others => <>);
    with package SA is new
      Ricemath_Helmholtz.Saturation (Real, F, I, M, others => <>);
 package Solver_Replay is

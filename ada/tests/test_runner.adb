@@ -56,7 +56,8 @@ procedure Test_Runner is
      Ricemath_Helmholtz.Saturation_P (Float, Fl32, Idl32, Mod32, Res32);
    package St64 is new
      Ricemath_Helmholtz.State (Long_Float, Fl64, Idl64, Mod64, Res64);
-   package St32 is new Ricemath_Helmholtz.State (Float, Fl32, Idl32, Mod32, Res32);
+   package St32 is new
+     Ricemath_Helmholtz.State (Float, Fl32, Idl32, Mod32, Res32);
    package Sa64 is new
      Ricemath_Helmholtz.Saturation
        (Long_Float, Fl64, Idl64, Mod64, Res64, St64);
