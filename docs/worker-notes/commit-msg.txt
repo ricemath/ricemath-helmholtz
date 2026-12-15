@@ -1,0 +1,6 @@
+HELM-ADA-6: wrap long lines in Ada test runner for gnatformat
+
+Three lines in ada/tests/test_runner.adb were over 79 characters.
+gnatformat and AUnit are not installed in this run, so the gate was not run.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

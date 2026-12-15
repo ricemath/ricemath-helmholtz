@@ -407,8 +407,9 @@ procedure Test_Runner is
          and then Sat.Value.Rho_L > Sat.Value.Rho_V
          and then Sat.Value.Rho_V > 0.0,
          "saturation_t example");
-      Assert (Vap.Ok and then Vap.Value.Dh > 0.0 and then Vap.Value.Dp_Dt > 0.0,
-              "vaporization example");
+      Assert
+        (Vap.Ok and then Vap.Value.Dh > 0.0 and then Vap.Value.Dp_Dt > 0.0,
+         "vaporization example");
       Assert
         (Slp.Ok
          and then Slp.Value.Drho_L_Dt < 0.0
@@ -424,7 +425,12 @@ procedure Test_Runner is
       Assert
         (Rows = 940 and then Errors = 17 and then Failed = 0, "state f64");
       SR64.Run_State
-        ("values.tsv", "saturation_t", Long_Float'Epsilon, Rows, Errors, Failed);
+        ("values.tsv",
+         "saturation_t",
+         Long_Float'Epsilon,
+         Rows,
+         Errors,
+         Failed);
       Assert (Rows = 36 and then Errors = 6 and then Failed = 0, "sat_t f64");
       SR32.Run_State
         ("values_f32.tsv",
