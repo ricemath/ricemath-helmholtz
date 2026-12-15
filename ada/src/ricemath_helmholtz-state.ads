@@ -47,7 +47,8 @@ is
    --  ln_phi = r.a + x1 - ln_1p (x1).
    --  Errors: No_Value for dpr <= 0, z <= 0, w^2 <= 0, a derivative or a
    --  field that is not finite. The name State_At avoids the package name.
-   function State_At (Fluid : M.Fluid_Model; T, Rho : Real) return State_Result;
+   function State_At
+     (Fluid : M.Fluid_Model; T, Rho : Real) return State_Result;
 
    type Derived_Values is record
       Kappa_T, Alpha_P, Mu_Jt, Kappa_S, Gamma, Kappa_Isentropic : Real;

@@ -4,6 +4,9 @@ package body Ricemath_Helmholtz.State is
 
    package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
 
+   use type M.Ideal_Power_Access;
+   use type M.Ideal_Planck_Access;
+
    No_Power  : constant I.Power_Array (1 .. 0) := [];
    No_Planck : constant I.Planck_Array (1 .. 0) := [];
 
