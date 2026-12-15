@@ -52,8 +52,8 @@ procedure Test_Runner is
      Ricemath_Helmholtz.Saturation_P (Long_Float, Fl64, Idl64, Mod64, Res64);
    package Sat32 is new
      Ricemath_Helmholtz.Saturation_P (Float, Fl32, Idl32, Mod32, Res32);
-   package SR64 is new Solver_Replay
-     (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64);
+   package SR64 is new
+     Solver_Replay (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64);
    package SR32 is new Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
@@ -100,7 +100,8 @@ procedure Test_Runner is
       Assert (R64.Value.A_DD = 0.0 and then R64.Value.A_T = 0.0, "f64 rest");
       Assert (R32.Ok and then abs (R32.Value.A - 0.2) < 1.0e-6, "f32");
       Assert
-        (not Bad.Ok and then Bad.Failure.Kind = Invalid_Input
+        (not Bad.Ok
+         and then Bad.Failure.Kind = Invalid_Input
          and then Value (Bad.Failure.Name) = "d",
          "bad d names d");
       Assert
@@ -250,11 +251,35 @@ procedure Test_Runner is
         new Fl64.Power_Array'
           [(-1.0, 1, 1.0, 0, 0.0), (1.0 / 6.0, 2, 0.0, 0, 0.0)];
       Repulsive            : constant Mod64.Fluid_Model :=
-        (1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 10.0, 0.0, 0.0, 1.0, null, null,
+        (1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         10.0,
+         0.0,
+         0.0,
+         1.0,
+         null,
+         null,
          (Rep, null, null));
       Cubic                : constant Mod64.Fluid_Model :=
-        (1.0, 1.0, 1.0, 1.0, 1.0, 1.0 / 3.0, 1.0, 4.0, 0.0, 0.0, 1.5, null,
-         null, (Poly, null, null));
+        (1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0,
+         1.0 / 3.0,
+         1.0,
+         4.0,
+         0.0,
+         0.0,
+         1.5,
+         null,
+         null,
+         (Poly, null, null));
       Rho                  : constant Den64.Res.Result :=
         Den64.Density_Pt (Repulsive, 10.0, 10.0, Den64.Root_Stable);
       Bad                  : constant Den64.Res.Result :=
@@ -283,7 +308,8 @@ procedure Test_Runner is
          "t0 error");
       SR64.Run
         ("values.tsv", "density_pt", Long_Float'Epsilon, Rows, Errors, Failed);
-      Assert (Rows = 90 and then Errors = 6 and then Failed = 0, "density f64");
+      Assert
+        (Rows = 90 and then Errors = 6 and then Failed = 0, "density f64");
       SR64.Run
         ("values.tsv",
          "saturation_p",
@@ -299,7 +325,8 @@ procedure Test_Runner is
          Rows,
          Errors,
          Failed);
-      Assert (Rows = 90 and then Errors = 6 and then Failed = 0, "density f32");
+      Assert
+        (Rows = 90 and then Errors = 6 and then Failed = 0, "density f32");
       SR32.Run
         ("values_f32.tsv",
          "saturation_p",

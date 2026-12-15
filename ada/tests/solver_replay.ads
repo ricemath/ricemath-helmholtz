@@ -11,8 +11,10 @@ generic
    with package F is new Ricemath_Helmholtz.Fluid (Real);
    with package I is new Ricemath_Helmholtz.Ideal (Real);
    with package M is new Ricemath_Helmholtz.Model (Real, F, I);
-   with package D is new Ricemath_Helmholtz.Density (Real, F, I, M, others => <>);
-   with package S is new Ricemath_Helmholtz.Saturation_P (Real, F, I, M, others => <>);
+   with package D is new
+     Ricemath_Helmholtz.Density (Real, F, I, M, others => <>);
+   with package S is new
+     Ricemath_Helmholtz.Saturation_P (Real, F, I, M, others => <>);
 package Solver_Replay is
 
    --  Replays the rows of tests/fixtures/File whose function is Name. A

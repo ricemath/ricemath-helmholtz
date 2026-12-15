@@ -9,7 +9,8 @@ package body Solver_Replay is
    use Fixture_Reader;
 
    function Number (Field : String) return Long_Float;
-   function Split (Text : String; Sep : Character) return String_Vectors.Vector;
+   function Split
+     (Text : String; Sep : Character) return String_Vectors.Vector;
    function Field (Cases : Table; Kind, Code, Name : String) return String;
    function Num (V : String_Vectors.Vector; K : Natural) return Real
    is (Real (Number (V (V.First_Index + K))));
@@ -65,9 +66,7 @@ package body Solver_Replay is
       return R;
    end Gausses;
 
-   function Nonanalytics
-     (T : Row_Vectors.Vector) return F.Nonanalytic_Array
-   is
+   function Nonanalytics (T : Row_Vectors.Vector) return F.Nonanalytic_Array is
       R : F.Nonanalytic_Array (1 .. Count (T));
    begin
       for K in R'Range loop
@@ -121,8 +120,10 @@ package body Solver_Replay is
          Residual     =>
            (Power       =>
               new F.Power_Array'
-                (Powers (Terms (Field (Cases, "power", One ("power"), "terms")))),
-            Gauss       => new F.Gauss_Array'(Gausses (Set ("gauss", "terms"))),
+                (Powers
+                   (Terms (Field (Cases, "power", One ("power"), "terms")))),
+            Gauss       =>
+              new F.Gauss_Array'(Gausses (Set ("gauss", "terms"))),
             Nonanalytic =>
               new F.Nonanalytic_Array'
                 (Nonanalytics (Set ("nonanalytic", "terms")))));
@@ -228,7 +229,8 @@ package body Solver_Replay is
                end if;
                if not Good then
                   Failed := Failed + 1;
-                  Ada.Text_IO.Put_Line ("failed row: " & Row (1) & " " & Row (2));
+                  Ada.Text_IO.Put_Line
+                    ("failed row: " & Row (1) & " " & Row (2));
                end if;
             end;
          end if;
