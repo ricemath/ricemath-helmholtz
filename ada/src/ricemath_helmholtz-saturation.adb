@@ -16,9 +16,11 @@ package body Ricemath_Helmholtz.Saturation is
       end case;
    end record;
 
-   function Equilibrium (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out;
+   function Equilibrium
+     (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out;
 
-   function Equilibrium (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out
+   function Equilibrium
+     (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out
    is
       Re : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Dens, Tau);
    begin
