@@ -2,12 +2,9 @@ package Math::RiceMath::Helmholtz::FFI;
 use strict;
 use warnings;
 use Carp                             qw(croak);
-use File::Basename                   qw(dirname);
-use File::Spec                       ();
 use Math::RiceMath::Helmholtz::Error ();
 my ( $ffi, %classes, %functions );
-my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
-my %layouts    = (
+my %layouts = (
     ancillary   => 'n t',
     planck      => 'v theta',
     ideal_power => 'n t',
@@ -52,27 +49,14 @@ sub layout {
 
 sub init {
     return if $ffi;
-    my $root = $module_dir;
-    $root = dirname($root) for 1 .. 5;
-    my $default = File::Spec->rel2abs(
-        File::Spec->catfile(
-            $root,     'target',
-            'release', 'libricemath_helmholtz_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' )
-        )
-    );
-    my $override = $ENV{RICEMATH_HELMHOLTZ_LIB};
-    my $path     = $override // $default;
-    if ( !-f $path ) {
-        Math::RiceMath::Helmholtz::Error::LibraryNotFound->throw(
-                  message => 'C library missing: RICEMATH_HELMHOLTZ_LIB='
-                . ( $override // '(unset)' )
-                . "; fallback=$default" );
-    }
+    require Math::RiceMath::Helmholtz;
+    my $path = Math::RiceMath::Helmholtz::library_path();
     require FFI::Platypus;
     require FFI::Platypus::Record;
     require FFI::Platypus::Buffer;
     my $loader = FFI::Platypus->new( api => 2 );
     $loader->lib($path);
+
     for my $precision (qw(double float)) {
         for my $kind ( sort keys %layouts ) {
             my $class = __PACKAGE__ . q{::} . $kind . q{_} . $precision;
@@ -197,8 +181,7 @@ Math::RiceMath::Helmholtz::FFI - Internal ABI records and loader
 
 =head1 DESCRIPTION
 
-Loads lazily from C<RICEMATH_HELMHOLTZ_LIB>, otherwise from the repository's
-C<target/release/> shared library. Records follow the C header in native layout.
+Loads lazily through the main module's native library search. Records follow the C header in native layout.
 Input storage and error details belong to each invocation.
 
 =cut

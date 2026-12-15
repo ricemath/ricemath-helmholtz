@@ -35,7 +35,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-helmholtz = "0.1"
 ```
 
-- Versions: the releases 0.1.0 and 0.1.1 are on crates.io. The crate needs Rust 1.85 or later (edition 2024).
+- Versions: the releases 0.1.0, 0.1.1 and 0.1.2 are on crates.io. The crate needs Rust 1.85 or later (edition 2024).
 - Platforms: the crate has no platform-specific code. It works on every platform that Rust supports, with or without the standard library.
 - `no_std`: add `default-features = false` to the dependency.
 - Import: `use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};`
@@ -45,8 +45,9 @@ The same library is also in other languages. The Languages line above links to e
 
 - Python: `pip install pyrmathhelmholtz` (PyPI, release 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/helmholtz` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/wasm.md).
-- Go: no release yet, so `go get` does not work. Build from a checkout: see [docs/go.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/go.md).
-- C, Perl, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build from a checkout: see [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md).
+- Go: `go get ricemath.com/helmholtz@latest`. See the [Go reference](https://pkg.go.dev/ricemath.com/helmholtz) and [Go guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/go.md).
+- Perl: `cpanm Math::RiceMath::Helmholtz` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md).
+- C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build from a checkout: see [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) and [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md).
 
 ## Quick start
 
@@ -206,9 +207,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `-` | none | ideal coefficients without units, with the shared ideal input rules | ideal coefficients without units, with the shared ideal input rules |
+  - `self` (`-`, no unit): ideal coefficients without units, with the shared ideal input rules.
 
 - **Result:** `Ok(())` if every field passes.
 
@@ -264,9 +263,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `-` | none | residual coefficients without units, with the shared residual input rules | residual coefficients without units, with the shared residual input rules |
+  - `self` (`-`, no unit): residual coefficients without units, with the shared residual input rules.
 
 - **Result:** `Ok(())` if every field passes.
 
@@ -341,9 +338,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `-` | none | the fluid constants and coefficients under the shared input rules | the fluid constants and coefficients under the shared input rules |
+  - `self` (`-`, no unit): the fluid constants and coefficients under the shared input rules.
 
 - **Result:** `Ok(())` if the model passes the mathematical checks.
 
@@ -390,9 +385,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | none | - | - | None; choose `f32` or `f64` as the number type. | - |
+  - none (-, no unit): None; choose `f32` or `f64` as the number type.
 
 - **Result:** A `Derivs` with six zeros, without units.
 
@@ -434,10 +427,8 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` | none | derivative sets without units | derivative sets without units; any stored values are accepted |
-  | `other` | `Self` | none | derivative sets without units | derivative sets without units; any stored values are accepted |
+  - `self` (`Self`, no unit): derivative sets without units. Limits: any stored values are accepted.
+  - `other` (`Self`, no unit): derivative sets without units. Limits: any stored values are accepted.
 
 - **Result:** A `Derivs` with corresponding fields added.
 
@@ -468,9 +459,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` | none | a derivative set without units | a derivative set without units; any stored values are accepted |
+  - `self` (`Self`, no unit): a derivative set without units. Limits: any stored values are accepted.
 
 - **Result:** Six numbers in `a, a_d, a_t, a_dd, a_dt, a_tt` order, without units.
 
@@ -496,16 +485,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn alpha0<T: Float>(
+      ideal: &Ideal<'_, T>,
+      delta: T,
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `ideal` | `&Ideal<'_, T>` | none | coefficients with the shared ideal rules | coefficients with the shared ideal rules |
-  | `delta` | `T` | none | reduced density | finite reduced density > 0, without units |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `ideal` (`&Ideal<'_, T>`, no unit): coefficients with the shared ideal rules.
+  - `delta` (`T`, no unit): reduced density. Limits: finite reduced density > 0, without units.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
 
@@ -533,16 +524,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn alphar<T: Float>(
+      res: &Residual<'_, T>,
+      delta: T,
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `res` | `&Residual<'_, T>` | none | coefficients with the shared residual rules | coefficients with the shared residual rules |
-  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `res` (`&Residual<'_, T>`, no unit): coefficients with the shared residual rules.
+  - `delta` (`T`, no unit): reduced density. Limits: finite reduced density >= 0, without units.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
 
@@ -570,16 +563,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn power_terms<T: Float>(
+      terms: &[PowerTerm<T>],
+      delta: T,
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[PowerTerm<T>]` | none | a list with no units | a list with no units; finite `n, t`, integer `1 <= d <= 64`, integer `0 <= l <= 64`, and finite positive `gamma` if `l > 0` |
-  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `terms` (`&[PowerTerm<T>]`, no unit): a list with no units. Limits: finite `n, t`, integer `1 <= d <= 64`, integer `0 <= l <= 64`, and finite positive `gamma` if `l > 0`.
+  - `delta` (`T`, no unit): reduced density. Limits: finite reduced density >= 0, without units.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 
@@ -607,16 +602,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn gauss_terms<T: Float>(
+      terms: &[GaussTerm<T>],
+      delta: T,
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[GaussTerm<T>]` | none | a list with no units | a list with no units; finite fields, integer `1 <= d <= 64`, and `eta, beta >= 0` |
-  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `terms` (`&[GaussTerm<T>]`, no unit): a list with no units. Limits: finite fields, integer `1 <= d <= 64`, and `eta, beta >= 0`.
+  - `delta` (`T`, no unit): reduced density. Limits: finite reduced density >= 0, without units.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 
@@ -644,16 +641,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn nonanalytic_terms<T: Float>(terms: &[NonAnalyticTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn nonanalytic_terms<T: Float>(
+      terms: &[NonAnalyticTerm<T>],
+      delta: T,
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[NonAnalyticTerm<T>]` | none | a list with no units | a list with no units; finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and positive `big_a, big_b, big_c, big_d` |
-  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `terms` (`&[NonAnalyticTerm<T>]`, no unit): a list with no units. Limits: finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and positive `big_a, big_b, big_c, big_d`.
+  - `delta` (`T`, no unit): reduced density. Limits: finite reduced density >= 0, without units.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 
@@ -681,16 +680,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn double_exp_terms<T: Float>(terms: &[DoubleExpTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+  pub fn double_exp_terms<T: Float>(
+      terms: &[DoubleExpTerm<T>],
+      delta: T,
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[DoubleExpTerm<T>]` | none | a list with no units | a list with no units; finite `n, t`, integers `d, ld` from 1 to 64, positive integer `lt` up to the `u32` limit, and finite positive `gd, gt` |
-  | `delta` | `T` | none | reduced density | finite reduced density >= 0, without units |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `terms` (`&[DoubleExpTerm<T>]`, no unit): a list with no units. Limits: finite `n, t`, integers `d, ld` from 1 to 64, positive integer `lt` up to the `u32` limit, and finite positive `gd, gt`.
+  - `delta` (`T`, no unit): reduced density. Limits: finite reduced density >= 0, without units.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 
@@ -730,16 +731,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn sinh_cosh_terms<T: Float>(sinh: &[PlanckEinstein<T>], cosh: &[PlanckEinstein<T>], tau: T) -> Result<Derivs<T>, Error>
+  pub fn sinh_cosh_terms<T: Float>(
+      sinh: &[PlanckEinstein<T>],
+      cosh: &[PlanckEinstein<T>],
+      tau: T,
+  ) -> Result<Derivs<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `sinh` | `&[PlanckEinstein<T>]` | none | lists of coefficients without units, each with `v` and positive `theta` | lists of coefficients without units, each with finite `v` and finite positive `theta` |
-  | `cosh` | `&[PlanckEinstein<T>]` | none | lists of coefficients without units, each with `v` and positive `theta` | lists of coefficients without units, each with finite `v` and finite positive `theta` |
-  | `tau` | `T` | none | reduced inverse temperature | finite reduced inverse temperature > 0, without units |
+  - `sinh` (`&[PlanckEinstein<T>]`, no unit): lists of coefficients without units, each with `v` and positive `theta`. Limits: lists of coefficients without units, each with finite `v` and finite positive `theta`.
+  - `cosh` (`&[PlanckEinstein<T>]`, no unit): lists of coefficients without units, each with `v` and positive `theta`. Limits: lists of coefficients without units, each with finite `v` and finite positive `theta`.
+  - `tau` (`T`, no unit): reduced inverse temperature. Limits: finite reduced inverse temperature > 0, without units.
 
 - **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
 
@@ -767,16 +770,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error>
+  pub fn state<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      rho: T,
+  ) -> Result<State<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
-  | `rho` | `T` | mol/m³ | molar density | finite molar density > 0 mol/m³ (no `rho_max` check here) |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
+  - `rho` (`T`, unit mol/m³): molar density. Limits: finite molar density > 0 mol/m³ (no `rho_max` check here).
 
 - **Result:** A `State`: `p` in Pa; `z` without units; `u, h, a, g` in J/mol; `s, cv, cp` in J/(mol K); `w` in m/s; `dp_drho` in Pa m³/mol; `dp_dt` in Pa/K; `ln_phi` without units.
 
@@ -822,16 +827,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<StateDerived<T>, Error>
+  pub fn state_derived<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      rho: T,
+  ) -> Result<StateDerived<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
-  | `rho` | `T` | mol/m³ | molar density | finite molar density > 0 mol/m³ (no `rho_max` check here) |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
+  - `rho` (`T`, unit mol/m³): molar density. Limits: finite molar density > 0 mol/m³ (no `rho_max` check here).
 
 - **Result:** A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
 
@@ -875,9 +882,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` | none | any stored `State` | any stored `State`; no value checks |
+  - `self` (`Self`, no unit): any stored `State`. Limits: no value checks.
 
 - **Result:** Thirteen values in `p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi` order; units are those of `state`.
 
@@ -908,9 +913,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `self` | `Self` | none | any stored `StateDerived` | any stored `StateDerived`; no value checks |
+  - `self` (`Self`, no unit): any stored `StateDerived`. Limits: no value checks.
 
 - **Result:** Six values in `kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic` order; units are those of `state_derived`.
 
@@ -936,17 +939,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error>
+  pub fn density_pt<T: Float>(
+      fluid: &Fluid<'_, T>,
+      p: T,
+      t: T,
+      phase: Phase,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
-  | `phase` | `Phase` | none | `Liquid`, `Vapor` or `Stable`, without units | `Liquid`, `Vapor` or `Stable`, without units |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `p` (`T`, unit Pa): pressure. Limits: finite pressure > 0 Pa.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
+  - `phase` (`Phase`, no unit): `Liquid`, `Vapor` or `Stable`, without units.
 
 - **Result:** Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
 
@@ -982,15 +988,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error>
+  pub fn spinodal_densities<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+  ) -> Result<[T; 2], Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
 
 - **Result:** Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
 
@@ -1019,16 +1026,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>, Error>
+  pub fn flash_pt<T: Float>(
+      fluid: &Fluid<'_, T>,
+      p: T,
+      t: T,
+  ) -> Result<PtFlash<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `p` (`T`, unit Pa): pressure. Limits: finite pressure > 0 Pa.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
 
 - **Result:** A `PtFlash` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
 
@@ -1072,17 +1081,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn saturation_t<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, vapor_start: T) -> Result<Saturation<T>, Error>
+  pub fn saturation_t<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      rho_l0: T,
+      vapor_start: T,
+  ) -> Result<Saturation<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
-  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
-  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t < fluid.t_crit`, in K.
+  - `rho_l0` (`T`, unit mol/m³): liquid start density. Limits: finite liquid start density > 0 mol/m³.
+  - `vapor_start` (`T`, unit mol/m³): vapor start density. Limits: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 - **Result:** A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 
@@ -1120,18 +1132,22 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn saturation_p<T: Float>(fluid: &Fluid<'_, T>, p: T, t0: T, rho_l0: T, vapor_start: T) -> Result<SaturationP<T>, Error>
+  pub fn saturation_p<T: Float>(
+      fluid: &Fluid<'_, T>,
+      p: T,
+      t0: T,
+      rho_l0: T,
+      vapor_start: T,
+  ) -> Result<SaturationP<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `p` | `T` | Pa | pressure | finite pressure with `0 < p < fluid.p_crit`, in Pa |
-  | `t0` | `T` | K | start temperature | finite start temperature with `0 < t0 < fluid.t_crit`, in K |
-  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
-  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `p` (`T`, unit Pa): pressure. Limits: finite pressure with `0 < p < fluid.p_crit`, in Pa.
+  - `t0` (`T`, unit K): start temperature. Limits: finite start temperature with `0 < t0 < fluid.t_crit`, in K.
+  - `rho_l0` (`T`, unit mol/m³): liquid start density. Limits: finite liquid start density > 0 mol/m³.
+  - `vapor_start` (`T`, unit mol/m³): vapor start density. Limits: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 - **Result:** A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 
@@ -1169,17 +1185,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn vaporization<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, vapor_start: T) -> Result<Vaporization<T>, Error>
+  pub fn vaporization<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      rho_l0: T,
+      vapor_start: T,
+  ) -> Result<Vaporization<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
-  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
-  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t < fluid.t_crit`, in K.
+  - `rho_l0` (`T`, unit mol/m³): liquid start density. Limits: finite liquid start density > 0 mol/m³.
+  - `vapor_start` (`T`, unit mol/m³): vapor start density. Limits: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 - **Result:** A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
 
@@ -1217,17 +1236,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn saturation_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, liquid0: T, vapor0: T) -> Result<SaturationSlopes<T>, Error>
+  pub fn saturation_slopes<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      liquid0: T,
+      vapor0: T,
+  ) -> Result<SaturationSlopes<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
-  | `liquid0` | `T` | mol/m³ | starts | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
-  | `vapor0` | `T` | mol/m³ | starts | finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t < fluid.t_crit`, in K.
+  - `liquid0` (`T`, unit mol/m³): starts. Limits: finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence.
+  - `vapor0` (`T`, unit mol/m³): starts. Limits: finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence.
 
 - **Result:** A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
 
@@ -1268,18 +1290,22 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn flash_ph<T: Float>(fluid: &Fluid<'_, T>, p: T, h: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+  pub fn flash_ph<T: Float>(
+      fluid: &Fluid<'_, T>,
+      p: T,
+      h: T,
+      t_lo: T,
+      t_hi: T,
+  ) -> Result<PxFlash<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
-  | `h` | `T` | J/mol | molar enthalpy in J/mol, either sign | finite molar enthalpy in J/mol, either sign |
-  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
-  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `p` (`T`, unit Pa): pressure. Limits: finite pressure > 0 Pa.
+  - `h` (`T`, unit J/mol): molar enthalpy in J/mol, either sign. Limits: finite molar enthalpy in J/mol, either sign.
+  - `t_lo` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+  - `t_hi` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`.
 
 - **Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 
@@ -1316,18 +1342,22 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn flash_ps<T: Float>(fluid: &Fluid<'_, T>, p: T, s: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+  pub fn flash_ps<T: Float>(
+      fluid: &Fluid<'_, T>,
+      p: T,
+      s: T,
+      t_lo: T,
+      t_hi: T,
+  ) -> Result<PxFlash<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `p` | `T` | Pa | pressure | finite pressure > 0 Pa |
-  | `s` | `T` | J/(mol K) | molar entropy in J/(mol K), either sign | finite molar entropy in J/(mol K), either sign |
-  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
-  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi` |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `p` (`T`, unit Pa): pressure. Limits: finite pressure > 0 Pa.
+  - `s` (`T`, unit J/(mol K)): molar entropy in J/(mol K), either sign. Limits: finite molar entropy in J/(mol K), either sign.
+  - `t_lo` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+  - `t_hi` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`.
 
 - **Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 
@@ -1356,18 +1386,22 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn flash_tq<T: Float>(fluid: &Fluid<'_, T>, t: T, quality: T, rho_l0: T, vapor_start: T) -> Result<QualityFlash<T>, Error>
+  pub fn flash_tq<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      quality: T,
+      rho_l0: T,
+      vapor_start: T,
+  ) -> Result<QualityFlash<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t < fluid.t_crit`, in K |
-  | `quality` | `T` | none | vapor mole fraction | finite vapor mole fraction from 0 to 1, without units |
-  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
-  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t < fluid.t_crit`, in K.
+  - `quality` (`T`, no unit): vapor mole fraction. Limits: finite vapor mole fraction from 0 to 1, without units.
+  - `rho_l0` (`T`, unit mol/m³): liquid start density. Limits: finite liquid start density > 0 mol/m³.
+  - `vapor_start` (`T`, unit mol/m³): vapor start density. Limits: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 - **Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
 
@@ -1409,19 +1443,24 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn flash_pq<T: Float>(fluid: &Fluid<'_, T>, p: T, quality: T, t0: T, rho_l0: T, vapor_start: T) -> Result<QualityFlash<T>, Error>
+  pub fn flash_pq<T: Float>(
+      fluid: &Fluid<'_, T>,
+      p: T,
+      quality: T,
+      t0: T,
+      rho_l0: T,
+      vapor_start: T,
+  ) -> Result<QualityFlash<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `p` | `T` | Pa | pressure | finite pressure with `0 < p < fluid.p_crit`, in Pa |
-  | `t0` | `T` | K | start temperature | finite start temperature with `0 < t0 < fluid.t_crit`, in K |
-  | `quality` | `T` | none | vapor mole fraction | finite vapor mole fraction from 0 to 1, without units |
-  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
-  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `p` (`T`, unit Pa): pressure. Limits: finite pressure with `0 < p < fluid.p_crit`, in Pa.
+  - `t0` (`T`, unit K): start temperature. Limits: finite start temperature with `0 < t0 < fluid.t_crit`, in K.
+  - `quality` (`T`, no unit): vapor mole fraction. Limits: finite vapor mole fraction from 0 to 1, without units.
+  - `rho_l0` (`T`, unit mol/m³): liquid start density. Limits: finite liquid start density > 0 mol/m³.
+  - `vapor_start` (`T`, unit mol/m³): vapor start density. Limits: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 - **Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
 
@@ -1450,18 +1489,22 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn flash_trho<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, rho_l0: T, vapor_start: T) -> Result<DensityFlash<T>, Error>
+  pub fn flash_trho<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+      rho: T,
+      rho_l0: T,
+      vapor_start: T,
+  ) -> Result<DensityFlash<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
-  | `rho` | `T` | mol/m³ | bulk molar density | finite bulk molar density > 0 mol/m³ |
-  | `rho_l0` | `T` | mol/m³ | liquid start density | finite liquid start density > 0 mol/m³ |
-  | `vapor_start` | `T` | mol/m³ | vapor start density | finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
+  - `rho` (`T`, unit mol/m³): bulk molar density. Limits: finite bulk molar density > 0 mol/m³.
+  - `rho_l0` (`T`, unit mol/m³): liquid start density. Limits: finite liquid start density > 0 mol/m³.
+  - `vapor_start` (`T`, unit mol/m³): vapor start density. Limits: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature.
 
 - **Result:** A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
 
@@ -1497,17 +1540,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_pressure<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_pressure<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      p_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `p_crit` | `T` | Pa | critical pressure | finite critical pressure > 0 Pa |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `p_crit` (`T`, unit Pa): critical pressure. Limits: finite critical pressure > 0 Pa.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Pressure in Pa. This is a fitted estimate, not a phase-balance solve.
 
@@ -1542,17 +1588,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_liquid_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_liquid_density<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      rho_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `rho_crit` | `T` | mol/m³ | critical density | finite critical density > 0 mol/m³ |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `rho_crit` (`T`, unit mol/m³): critical density. Limits: finite critical density > 0 mol/m³.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Liquid molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
 
@@ -1580,17 +1629,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_vapor_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_vapor_density<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      rho_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `rho_crit` | `T` | mol/m³ | critical density | finite critical density > 0 mol/m³ |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `rho_crit` (`T`, unit mol/m³): critical density. Limits: finite critical density > 0 mol/m³.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
 
@@ -1618,17 +1670,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_pressure_dt<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      p_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `p_crit` | `T` | Pa | critical value | finite critical value > 0 Pa |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `p_crit` (`T`, unit Pa): critical value. Limits: finite critical value > 0 Pa.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Temperature slope in Pa/K.
 
@@ -1656,17 +1711,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_liquid_density_dt<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      rho_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `rho_crit` | `T` | mol/m³ | critical value | finite critical value > 0 mol/m³ |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `rho_crit` (`T`, unit mol/m³): critical value. Limits: finite critical value > 0 mol/m³.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Temperature slope in mol/(m³ K).
 
@@ -1694,17 +1752,20 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_vapor_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+  pub fn ancillary_vapor_density_dt<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      rho_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `rho_crit` | `T` | mol/m³ | critical value | finite critical value > 0 mol/m³ |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `rho_crit` (`T`, unit mol/m³): critical value. Limits: finite critical value > 0 mol/m³.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Temperature slope in mol/(m³ K).
 
@@ -1732,16 +1793,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+  pub fn surface_tension<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules; Here `n` is in N/m |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules. Limits: Here `n` is in N/m.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Surface tension in N/m; zero at the critical temperature.
 
@@ -1769,16 +1832,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+  pub fn surface_tension_dt<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules; Here `n` is in N/m |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `t` | `T` | K | temperature | finite temperature with `0 < t <= t_crit`, in K |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules. Limits: Here `n` is in N/m.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature with `0 < t <= t_crit`, in K.
 
 - **Result:** Surface-tension slope in N/(m K).
 
@@ -1806,18 +1871,22 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn ancillary_temperature<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t_min: T, p: T) -> Result<T, Error>
+  pub fn ancillary_temperature<T: Float>(
+      terms: &[AncillaryTerm<T>],
+      t_crit: T,
+      p_crit: T,
+      t_min: T,
+      p: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `terms` | `&[AncillaryTerm<T>]` | none | ancillary terms under the shared rules | ancillary terms under the shared rules |
-  | `t_crit` | `T` | K | critical temperature | finite critical temperature > 0 K |
-  | `p_crit` | `T` | Pa | critical pressure | finite critical pressure > 0 Pa |
-  | `t_min` | `T` | K | lower bracket temperature | finite lower bracket temperature with `0 < t_min < t_crit`, in K |
-  | `p` | `T` | Pa | target pressure | finite target pressure with `0 < p < p_crit`, in Pa. The pressure fit must increase across the interval |
+  - `terms` (`&[AncillaryTerm<T>]`, no unit): ancillary terms under the shared rules.
+  - `t_crit` (`T`, unit K): critical temperature. Limits: finite critical temperature > 0 K.
+  - `p_crit` (`T`, unit Pa): critical pressure. Limits: finite critical pressure > 0 Pa.
+  - `t_min` (`T`, unit K): lower bracket temperature. Limits: finite lower bracket temperature with `0 < t_min < t_crit`, in K.
+  - `p` (`T`, unit Pa): target pressure. Limits: finite target pressure with `0 < p < p_crit`, in Pa. The pressure fit must increase across the interval.
 
 - **Result:** Estimated temperature in K within `[t_min, t_crit]`.
 
@@ -1846,19 +1915,24 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn saturation_p_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, pressure: &[AncillaryTerm<T>], liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t_min: T, p: T) -> Result<SaturationP<T>, Error>
+  pub fn saturation_p_from_ancillary<T: Float>(
+      fluid: &Fluid<'_, T>,
+      pressure: &[AncillaryTerm<T>],
+      liquid: &[AncillaryTerm<T>],
+      vapor: &[AncillaryTerm<T>],
+      t_min: T,
+      p: T,
+  ) -> Result<SaturationP<T>, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `pressure` | `&[AncillaryTerm<T>]` | none | ancillary term lists for pressure, liquid density and vapor density under the shared rules | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
-  | `liquid` | `&[AncillaryTerm<T>]` | none | ancillary term lists for pressure, liquid density and vapor density under the shared rules | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
-  | `vapor` | `&[AncillaryTerm<T>]` | none | ancillary term lists for pressure, liquid density and vapor density under the shared rules | ancillary term lists for pressure, liquid density and vapor density under the shared rules |
-  | `t_min` | `T` | K | lower bracket temperature | finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K |
-  | `p` | `T` | Pa | target pressure | finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `pressure` (`&[AncillaryTerm<T>]`, no unit): ancillary term lists for pressure, liquid density and vapor density under the shared rules.
+  - `liquid` (`&[AncillaryTerm<T>]`, no unit): ancillary term lists for pressure, liquid density and vapor density under the shared rules.
+  - `vapor` (`&[AncillaryTerm<T>]`, no unit): ancillary term lists for pressure, liquid density and vapor density under the shared rules.
+  - `t_min` (`T`, unit K): lower bracket temperature. Limits: finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K.
+  - `p` (`T`, unit Pa): target pressure. Limits: finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts.
 
 - **Result:** A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
 
@@ -1887,15 +1961,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn virial_b<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
 
 - **Result:** Second virial coefficient in m³/mol; either sign is allowed.
 
@@ -1923,15 +1998,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn virial_c<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
 
 - **Result:** Third virial coefficient in m⁶/mol²; either sign is allowed.
 
@@ -1959,15 +2035,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn virial_b_dt<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
 
 - **Result:** Temperature derivative of the second virial coefficient in m³/(mol K).
 
@@ -1995,15 +2072,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+  pub fn joule_thomson_zero_density<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t` | `T` | K | temperature | finite temperature > 0 K |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t` (`T`, unit K): temperature. Limits: finite temperature > 0 K.
 
 - **Result:** Limiting Joule-Thomson coefficient in K/Pa.
 
@@ -2031,16 +2109,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn boyle_temperature<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t_lo: T,
+      t_hi: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
-  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t_lo` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+  - `t_hi` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
 
 - **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
 
@@ -2068,16 +2148,18 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Call:**
 
   ```rust
-  pub fn joule_thomson_inversion_zero_density<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+  pub fn joule_thomson_inversion_zero_density<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t_lo: T,
+      t_hi: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
 
-  | Name | Type | Unit | Meaning | Limits |
-  |---|---|---|---|---|
-  | `fluid` | `&Fluid<'_, T>` | none | a model under the shared fluid rules | a model under the shared fluid rules |
-  | `t_lo` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
-  | `t_hi` | `T` | K | bracket temperatures | finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint |
+  - `fluid` (`&Fluid<'_, T>`, no unit): a model under the shared fluid rules.
+  - `t_lo` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+  - `t_hi` (`T`, unit K): bracket temperatures. Limits: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
 
 - **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
 
@@ -2155,6 +2237,11 @@ The method names describe the implemented forms. They do not state verified conf
 [PROVENANCE.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/PROVENANCE.md) gives the details: for each source, whether anyone read it, and the licences. [NOTICE](https://github.com/ricemath/ricemath-helmholtz/blob/main/NOTICE) records third-party material.
 
 ## Release notes
+
+### 0.1.2 (crates.io, 2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 (crates.io, 2026-12-08)
 

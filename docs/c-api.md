@@ -16,7 +16,8 @@ The library has a static form and a shared form.
 
 ## Install
 
-The C library is in this repository only. It is in no package registry. Build it from a checkout:
+Use a prebuilt archive from GitHub Releases, or build from a checkout.
+The C library is in no package registry.
 
 Build the static and shared host libraries from the checkout root:
 
@@ -62,6 +63,41 @@ Do not free it or the strings returned by `rm_helmholtz_error_kind_name`.
 - Supported compilers: any C99 compiler. The examples use `cc`.
 - Supported platforms: Linux for the commands above. The build needs a Rust toolchain.
 - The include line is `#include "ricemath_helmholtz.h"`.
+
+## Prebuilt archives
+
+Download the archives from [GitHub Releases](https://github.com/ricemath/ricemath-helmholtz/releases).
+The archive name is `ricemath-helmholtz-capi-<version>-<target>.tar.gz`.
+Windows archives use `ricemath-helmholtz-capi-<version>-<target>.zip`.
+
+| Target | Host | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux x86-64 (Ubuntu 24.04, glibc) | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux ARM64 (Ubuntu 24.04, glibc) | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS x86-64 | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS ARM64 | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows x86-64 (MSVC) | `.zip` |
+
+Each archive has one folder with the same name as the archive, without its extension.
+The folder contains `include/ricemath_helmholtz.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Unix archives contain a shared library and a static library.
+Windows archives contain the DLL and its `.dll.lib` import library.
+They also contain the static `.lib` library when the build produces it.
+Use the import library to link to the DLL.
+Keep the DLL in a directory on the program's library search path.
+
+Download `SHA256SUMS.txt` and all five archives from the same release into one directory.
+Run this command in that directory before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+Use a SHA256 tool such as `sha256sum` on Windows too.
+The workflow checks the tag version against both Rust package versions before it uploads files.
+Tags start with `v` or `c-v`, followed by the version.
+A manual workflow run produces workflow artifacts only.
 
 ## Quick start
 

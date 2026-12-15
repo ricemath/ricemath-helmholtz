@@ -5,8 +5,15 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+if [ -d /usr/share/gpr ]; then
+  export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+export XDG_CACHE_HOME="$PWD/target/gate-cache"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -45,12 +52,13 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+gprls -s -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -402,12 +410,17 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 (cd go && go build ./... && go vet ./...)
+(cd go && go vet -tags ricemath_capi ./...)
+for copy in go/testdata/fixtures/*; do
+  name=$(basename "$copy")
+  cmp -s "$copy" "tests/fixtures/$name" || fail "fixture copy differs: $copy and tests/fixtures/$name"
+done
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -416,17 +429,53 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+ada_before=$(git status --porcelain --untracked-files=all -- ada)
+
+step "Ada: build with warnings as errors (ada/)"
+gprbuild -q -p -j2 -P ada/ricemath_helmholtz.gpr
+
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_helmholtz.gpr
+gnatformat --check -P ada/tests/ricemath_helmholtz_tests.gpr
+
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_helmholtz.gpr -rules -from=gnatcheck.rules
+
+step "Ada: gnatprove level 2, silver (SPARK units)"
+gnatprove -P ada/ricemath_helmholtz.gpr --level=2 --mode=silver --warnings=error -j2
+
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -q -p -j2 -P ada/tests/ricemath_helmholtz_tests.gpr
+"$RICEMATH_ADA_OBJ/tests/test_runner"
+[ "$ada_before" = "$(git status --porcelain --untracked-files=all -- ada)" ] \
+  || fail "the Ada steps left a change under ada/"
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+tar -cf - go | tar -xf - -C "$tmp"
+(
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/helmholtz
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+rm -rf "$tmp"
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
@@ -448,7 +497,7 @@ rm -rf python/pyrmathhelmholtz/_lib
 wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathhelmholtz-*.whl' | sort)
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathhelmholtz wheel, found: $wheels"
 case "$(basename "$wheels")" in
-  pyrmathhelmholtz-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathhelmholtz-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name $wheels (expected an abi3 wheel for CPython 3.11 and later)" ;;
 esac
 wheel_files=$(python3 -m zipfile -l "$wheels")
@@ -504,7 +553,7 @@ for f in $(perl_files); do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" - || { echo "FAIL: perltidy $f"; exit 1; }
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball under prove"
 cargo build --offline --locked $J --release -p ricemath-helmholtz-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/perl/fixture_results.tsv

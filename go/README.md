@@ -1,5 +1,7 @@
 # helmholtz, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/helmholtz.svg)](https://pkg.go.dev/ricemath.com/helmholtz)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you work out how a liquid or gas behaves.
@@ -15,21 +17,19 @@ It has the same numerical functions as the Rust crate `ricemath-helmholtz`.
 
 ## Install
 
-Go is not released yet, so `go get` does not work today. Build from a checkout:
+Add the module to your application:
 
-1. Clone the repository `https://github.com/ricemath/ricemath-helmholtz`.
-2. In your own module, add these lines to `go.mod`. Replace the path with the place of your checkout.
-
-```text
-require github.com/ricemath/ricemath-helmholtz-rust/go v0.0.0
-
-replace github.com/ricemath/ricemath-helmholtz-rust/go => /path/to/ricemath-helmholtz/go
+```sh
+go get ricemath.com/helmholtz@latest
 ```
 
-3. Import the package:
+See [INSTALL.md](INSTALL.md) for fixed versions, offline builds, and clone tests.
+
+Import the package:
+
 
 ```go
-import helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+import helmholtz "ricemath.com/helmholtz"
 ```
 
 - **Go version:** 1.24 or newer.
@@ -48,11 +48,11 @@ package main
 import (
 	"fmt"
 
-	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+	helmholtz "ricemath.com/helmholtz"
 )
 
 func main() {
-	terms := []helmholtz.AncillaryTerm[float64]{{N: -6.0, T: 1.0}, {N: 1.5, T: 1.5}, {N: -1.2, T: 2.5}, {N: -3.0, T: 5.0}}
+	terms := []helmholtz.AncillaryTerm[float64]{{N: -6.0, T: 1.0}, {N: 1.5, T: 1.5}, {N: -1.2000000476837158, T: 2.5}, {N: -3.0, T: 5.0}}
 	p, err := helmholtz.AncillaryPressure(terms, 400.0, 4000000.0, 40.0)
 	if err != nil {
 		panic(err)
@@ -76,7 +76,7 @@ import (
 	"errors"
 	"fmt"
 
-	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+	helmholtz "ricemath.com/helmholtz"
 )
 
 func main() {
@@ -173,6 +173,49 @@ Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::ab
 The batch functions are in the Rust library only.
 
 The `Float` type set of Go takes the place of these number operations.
+
+The package also exports these types and values:
+
+| Go type or value | Meaning |
+|---|---|
+| `Float` | Floating-point type constraint |
+| `Fluid` | Caller constants, ideal and residual terms |
+| `Ideal` | Ideal Helmholtz coefficients |
+| `IdealPower` | Ideal power term |
+| `PlanckEinstein` | Planck-Einstein or sinh/cosh term |
+| `Residual` | Power, Gaussian and non-analytic term slices |
+| `PowerTerm` | Polynomial or damped power term |
+| `GaussTerm` | Gaussian term |
+| `NonAnalyticTerm` | Non-analytic term |
+| `DoubleExpTerm` | Double exponential term |
+| `AncillaryTerm` | Ancillary power term |
+| `Derivs` | Plain partial derivatives, without delta/tau multipliers |
+| `State` | Thirteen state properties |
+| `StateDerived` | Six response properties |
+| `Saturation` | Pressure, two densities, iteration count |
+| `SaturationP` | Temperature, two densities, iteration count |
+| `Vaporization` | Saturation and latent heat, entropy, pressure slope |
+| `SaturationSlopes` | Vaporization and coexistence slopes |
+| `Phase` | Density root selection |
+| `PhaseLiquid` | Largest mechanically stable root |
+| `PhaseVapor` | Smallest mechanically stable root |
+| `PhaseStable` | Least Gibbs energy; vapor on a tie |
+| `FlashPhase` | Stable flash phase label |
+| `FlashPhaseLiquid` | Liquid |
+| `FlashPhaseVapor` | Vapor |
+| `FlashPhaseSupercritical` | Above critical T and p |
+| `PtFlash` | Density, phase and State |
+| `PxFlash` | T, density and `Quality *T`; nil means single phase |
+| `QualityFlash` | Coexistence properties and bulk density |
+| `DensityFlash`, `DensityFlashKind` | Tagged result |
+| `DensityFlashSingle`, `NewDensityFlashSingle` | State field |
+| `DensityFlashTwoPhase`, `NewDensityFlashTwoPhase` | Quality and Flash fields |
+| `error` | Standard Go error interface |
+| `InvalidInputError`, `ErrInvalidInput` | Invalid argument or coefficient |
+| `NoValueError`, `ErrNoValue` | No admissible result |
+| `NoConvergenceError`, `ErrNoConvergence` | Iteration failure |
+
+`Version` is the version shared with the Rust crate.
 
 ### Ideal::check
 
@@ -1845,9 +1888,18 @@ The full table is in the [validation report](https://github.com/ricemath/ricemat
 
 Newest first. Only changes that a Go user can see are listed.
 
+The Go version is the version of the Rust crate.
+Release tags have the form `go/vX.Y.Z`, such as `go/v0.1.2`.
+Version zero (v0) makes no stability promise.
+See [CHANGELOG.md](CHANGELOG.md) for the Go release history.
+
+### 0.1.2
+
+- First Go release. Use the module install command in [Install](#install).
+
 ### 0.1.1
 
-- Go is not released. `go get` does not work yet. Build from a checkout as shown in [Install](#install).
+- Before the first Go release, builds used a checkout.
 - The other languages were released: Rust 2026-12-08, Python 2026-12-11, JavaScript 2026-12-12.
 
 ### 0.1.0
@@ -1863,6 +1915,13 @@ Newest first. Only changes that a Go user can see are listed.
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/CHANGELOG.md).
 
 ## Help
+
+Read the [package documentation](https://pkg.go.dev/ricemath.com/helmholtz)
+and the [Go guide](https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/go.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+
+The licence is MIT OR Apache-2.0. Choose either licence.
+See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE) in this folder.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 
@@ -1906,7 +1965,7 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-`golangci-lint` uses [go/.golangci.yml](../go/.golangci.yml). The gate sets
+`golangci-lint` uses [.golangci.yml](.golangci.yml). The gate sets
 `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`, clears `GOFLAGS`, and checks
 that no `require` or `go.sum` exists in the library module. Optional tools print
 SKIPPED when absent. Without a C compiler it runs tests without the race detector.
@@ -1935,7 +1994,7 @@ Explicit fused operations, where called for, are separate from this rule.
 
 ### The cgo package
 
-Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
+Import `ricemath.com/helmholtz/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
 The 16 numerical wrappers give Rust results through the C library, sharing `helmholtz` signatures, types and errors. Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail; each C array allows 64 terms. The package comment lists pure-Go-only functions.
 With `CGO_ENABLED=0`, only documentation builds. Choose pure Go by default for all 37 functions and portability; choose cgo for Rust result bits with a matching static library and C compiler.
 One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:

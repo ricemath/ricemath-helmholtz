@@ -17,7 +17,7 @@ The Excel binding is in this repository only. It is in no package registry and h
 - **Office add-in** (this page, folder `excel/`). It runs in Excel for the web, Mac and Windows where Office add-ins work. It uses a WebAssembly module and needs a local web server. Choose it for most users.
 - **XLL** (folder `excel-xll/`). It is a native add-in for 64-bit Excel for Windows only. It needs no web server and calls the C library directly. It is not signed. Choose it for large sheets in Windows desktop Excel. Its install steps are on [the XLL page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel-xll.md).
 
-Both routes use library version 0.1.1 and double precision only. The add-in needs an Excel that supports Office.js custom functions.
+Both routes use library version 0.1.2 and double precision only. The add-in needs an Excel that supports Office.js custom functions.
 
 Install the Office add-in. These are owner steps: the gate does not run them, and they need Excel.
 
