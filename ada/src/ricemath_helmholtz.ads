@@ -61,9 +61,9 @@ is
    --  A result is a value or an error. Generic over the float type.
    generic
       type Real is digits <>;
-   package Results
-     with SPARK_Mode => Off
-     --  Off: units with float arithmetic are not proved.
+   package Results with
+       SPARK_Mode => Off
+       --  Off: units with float arithmetic are not proved.
    is
 
       type Result (Ok : Boolean := False) is record

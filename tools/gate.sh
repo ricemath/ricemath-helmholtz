@@ -8,6 +8,9 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
+if [ -d /usr/share/gpr ]; then
+  export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -54,7 +57,7 @@ done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
-gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
+gprls -s -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"

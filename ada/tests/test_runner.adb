@@ -103,18 +103,21 @@ procedure Test_Runner is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Texts'Unrestricted_Access, "Error texts equal the Rust text");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Results'Unrestricted_Access, "Results for Float and Long_Float");
+        (T,
+         Test_Results'Unrestricted_Access,
+         "Results for Float and Long_Float");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
    Cases  : aliased Error_Case;
 
-   --  All callbacks and suite objects live until the synchronous runner returns.
+   --  Callbacks and suite objects outlive the synchronous runner.
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
-      AUnit.Test_Suites.Add_Test (Result'Unchecked_Access, Cases'Unchecked_Access);
+      AUnit.Test_Suites.Add_Test
+        (Result'Unchecked_Access, Cases'Unchecked_Access);
       return Result'Unchecked_Access;
    end Suite;
 

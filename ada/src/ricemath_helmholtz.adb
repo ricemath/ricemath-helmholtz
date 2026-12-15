@@ -34,10 +34,10 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Invalid_Input =>
+         when Invalid_Input  =>
             return "invalid input " & Value (E.Name) & ": " & Value (E.Reason);
 
-         when No_Value =>
+         when No_Value       =>
             return "no value: " & Value (E.Reason);
 
          when No_Convergence =>
