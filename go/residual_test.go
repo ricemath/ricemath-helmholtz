@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-helmholtz-rust/go/internal/fixture"
+	"ricemath.com/helmholtz/internal/fixture"
 )
 
 func idealResidualReplay[T Float](t *testing.T) {
@@ -49,7 +49,7 @@ func doubleRow[T Float](r []string) (Derivs[T], error) {
 
 func supplementReplay[T Float](t *testing.T, name string, rows, errs int, call func([]string) (Derivs[T], error)) {
 	suffix := map[bool]string{true: "_f32", false: ""}[is32[T]()]
-	table := must(fixture.Read("../tests/data/" + name + suffix + ".tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/"+name+suffix+".tsv")))
 	report := replayReport{}
 	for _, r := range table.Rows {
 		d, err := call(r)

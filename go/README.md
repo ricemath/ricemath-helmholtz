@@ -21,15 +21,15 @@ Go is not released yet, so `go get` does not work today. Build from a checkout:
 2. In your own module, add these lines to `go.mod`. Replace the path with the place of your checkout.
 
 ```text
-require github.com/ricemath/ricemath-helmholtz-rust/go v0.0.0
+require ricemath.com/helmholtz v0.0.0
 
-replace github.com/ricemath/ricemath-helmholtz-rust/go => /path/to/ricemath-helmholtz/go
+replace ricemath.com/helmholtz => /path/to/ricemath-helmholtz/go
 ```
 
 3. Import the package:
 
 ```go
-import helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+import helmholtz "ricemath.com/helmholtz"
 ```
 
 - **Go version:** 1.24 or newer.
@@ -48,7 +48,7 @@ package main
 import (
 	"fmt"
 
-	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+	helmholtz "ricemath.com/helmholtz"
 )
 
 func main() {
@@ -76,7 +76,7 @@ import (
 	"errors"
 	"fmt"
 
-	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+	helmholtz "ricemath.com/helmholtz"
 )
 
 func main() {
@@ -1933,7 +1933,7 @@ Explicit fused operations, where called for, are separate from this rule.
 
 ### The cgo package
 
-Import `github.com/ricemath/ricemath-helmholtz-rust/go/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
+Import `ricemath.com/helmholtz/cgo` as `helmholtzcgo`; first build with `cargo build --release -p ricemath-helmholtz-capi`.
 The 16 numerical wrappers give Rust results through the C library, sharing `helmholtz` signatures, types and errors. Unsuffixed wrappers use `float64`; `F32` wrappers use `float32`. Each call owns its error detail; each C array allows 64 terms. The package comment lists pure-Go-only functions.
 With `CGO_ENABLED=0`, only documentation builds. Choose pure Go by default for all 37 functions and portability; choose cgo for Rust result bits with a matching static library and C compiler.
 One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:
