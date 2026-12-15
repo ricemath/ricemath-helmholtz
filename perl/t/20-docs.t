@@ -45,10 +45,13 @@ for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::Helmholtz::EXPORT_OK ) {
 }
 
 # Given the page, when read, then it has the marker, the footer, every heading and no internal term.
-like( $doc, qr/^<!--[ ]user-page[ ]-->\n\z/xms,   'page ends with the user-page marker' );
-like( $doc, qr{https://justanyone[.]com}xms,      'page has the home page footer' );
-for my $heading ( 'Install', 'Quick start', 'Functions', 'Errors', 'Number types', 'Accuracy',
-    'Release notes', 'Help', 'Technical notes' )
+like( $doc, qr/^<!--[ ]user-page[ ]-->\n\z/xms, 'page ends with the user-page marker' );
+like( $doc, qr{https://justanyone[.]com}xms,    'page has the home page footer' );
+for my $heading (
+    'Install',      'Quick start', 'Functions',     'Errors',
+    'Number types', 'Accuracy',    'Release notes', 'Help',
+    'Technical notes'
+    )
 {
     like( $doc, qr/^[#][#][ ]\Q$heading\E\n/xms, "heading $heading exists" );
 }
@@ -56,7 +59,8 @@ my ($main) = split /\n[#][#][ ]Technical[ ]notes\n/xms, $doc;
 for my $heading ( 'Status', 'Why this route', 'Lint and tests' ) {
     unlike( $doc, qr/^[#][#][ ]\Q$heading\E\n/xms, "no internal section $heading" );
 }
-for my $word ( 'PLAN.md', 'dev-0', 'mutants', 'fixture', 'route O', 'route X', 'names no overlap' ) {
+for my $word ( 'PLAN.md', 'dev-0', 'mutants', 'fixture', 'route O', 'route X', 'names no overlap' )
+{
     unlike( $main, qr/\Q$word\E/xmsi, "no internal term $word" );
 }
 
