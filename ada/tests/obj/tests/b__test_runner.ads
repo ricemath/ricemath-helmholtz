@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#8552b830#;
+   u00001 : constant Version_32 := 16#2da56865#;
    pragma Export (C, u00001, "test_runnerB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -400,7 +400,7 @@ package ada_main is
    pragma Export (C, u00179, "ada__text_ioB");
    u00180 : constant Version_32 := 16#0277f011#;
    pragma Export (C, u00180, "ada__text_ioS");
-   u00181 : constant Version_32 := 16#9e9a2d98#;
+   u00181 : constant Version_32 := 16#717c34a4#;
    pragma Export (C, u00181, "ancillary_replayB");
    u00182 : constant Version_32 := 16#b6b0a98a#;
    pragma Export (C, u00182, "ancillary_replayS");
@@ -570,16 +570,32 @@ package ada_main is
    pragma Export (C, u00264, "aunit__test_casesB");
    u00265 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00265, "aunit__test_casesS");
-   u00266 : constant Version_32 := 16#b13844f6#;
-   pragma Export (C, u00266, "system__exn_fltS");
-   u00267 : constant Version_32 := 16#c66ce239#;
-   pragma Export (C, u00267, "system__img_lfltS");
-   u00268 : constant Version_32 := 16#8438771b#;
-   pragma Export (C, u00268, "system__img_lluS");
-   u00269 : constant Version_32 := 16#1efd3382#;
-   pragma Export (C, u00269, "system__img_utilB");
-   u00270 : constant Version_32 := 16#6331cfb6#;
-   pragma Export (C, u00270, "system__img_utilS");
+   u00266 : constant Version_32 := 16#1a42c6fd#;
+   pragma Export (C, u00266, "ideal_replayB");
+   u00267 : constant Version_32 := 16#5280674b#;
+   pragma Export (C, u00267, "ideal_replayS");
+   u00268 : constant Version_32 := 16#183cefcb#;
+   pragma Export (C, u00268, "ricemath_helmholtz__idealB");
+   u00269 : constant Version_32 := 16#90bd8d6e#;
+   pragma Export (C, u00269, "ricemath_helmholtz__idealS");
+   u00270 : constant Version_32 := 16#68eb03a9#;
+   pragma Export (C, u00270, "ricemath_helmholtz__fluidB");
+   u00271 : constant Version_32 := 16#bcb0b9b9#;
+   pragma Export (C, u00271, "ricemath_helmholtz__fluidS");
+   u00272 : constant Version_32 := 16#34c78db8#;
+   pragma Export (C, u00272, "ricemath_helmholtz__residualB");
+   u00273 : constant Version_32 := 16#e9258ee4#;
+   pragma Export (C, u00273, "ricemath_helmholtz__residualS");
+   u00274 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00274, "system__exn_fltS");
+   u00275 : constant Version_32 := 16#c66ce239#;
+   pragma Export (C, u00275, "system__img_lfltS");
+   u00276 : constant Version_32 := 16#8438771b#;
+   pragma Export (C, u00276, "system__img_lluS");
+   u00277 : constant Version_32 := 16#1efd3382#;
+   pragma Export (C, u00277, "system__img_utilB");
+   u00278 : constant Version_32 := 16#6331cfb6#;
+   pragma Export (C, u00278, "system__img_utilS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -851,6 +867,14 @@ package ada_main is
    --  ricemath_helmholtz.ancillary%b
    --  ancillary_replay%s
    --  ancillary_replay%b
+   --  ricemath_helmholtz.fluid%s
+   --  ricemath_helmholtz.fluid%b
+   --  ricemath_helmholtz.ideal%s
+   --  ricemath_helmholtz.ideal%b
+   --  ideal_replay%s
+   --  ideal_replay%b
+   --  ricemath_helmholtz.residual%s
+   --  ricemath_helmholtz.residual%b
    --  test_runner%b
    --  END ELABORATION ORDER
 
