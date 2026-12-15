@@ -31,7 +31,6 @@ package Solver_Replay is
    --  The number of a fixture field.
    function Number (Field : String) return Long_Float;
 
-
    --  The same for the rows "state" and "saturation_t".
    procedure Run_State
      (File   : String;

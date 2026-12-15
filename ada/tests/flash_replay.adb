@@ -114,8 +114,7 @@ package body Flash_Replay is
             end if;
             if not Good then
                Failed := Failed + 1;
-               Ada.Text_IO.Put_Line
-                 ("failed row: " & Row (1) & " " & Row (2));
+               Ada.Text_IO.Put_Line ("failed row: " & Row (1) & " " & Row (2));
             end if;
          end;
       end loop;

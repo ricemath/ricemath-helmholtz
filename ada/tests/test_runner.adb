@@ -92,7 +92,14 @@ procedure Test_Runner is
         Sa64);
    package Fla32 is new
      Ricemath_Helmholtz.Flash
-       (Float, Fl32, Idl32, Mod32, Den32, Sat32, St32, Sa32);
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Den32,
+        Sat32,
+        St32,
+        Sa32);
    package FR64 is new
      Flash_Replay (Long_Float, Fl64, Idl64, Mod64, Vir64, Fla64, SR64.Build);
    package FR32 is new
@@ -711,8 +718,7 @@ procedure Test_Runner is
          and then Tq.Value.H > 0.0 - abs Tq.Value.H,
          "flash_tq example");
       Assert
-        (not Bad_Q.Ok
-         and then Value (Bad_Q.Failure.Name) = "quality",
+        (not Bad_Q.Ok and then Value (Bad_Q.Failure.Name) = "quality",
          "quality error");
       Assert
         (Trho.Ok

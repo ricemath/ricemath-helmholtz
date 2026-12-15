@@ -17,8 +17,9 @@ generic
      Ricemath_Helmholtz.Virial (Real, F, I, M, others => <>);
    with package FL is new
      Ricemath_Helmholtz.Flash (Real, F, I, M, others => <>);
-   with function Build
-     (Cases : Fixture_Reader.Table; Code : String) return M.Fluid_Model;
+   with
+     function Build
+       (Cases : Fixture_Reader.Table; Code : String) return M.Fluid_Model;
 package Flash_Replay is
 
    --  Replays the rows of tests/fixtures/File whose function is Name. A
