@@ -64,7 +64,8 @@ unlike( $code, qr/\A\s*print\s+\$VERSION/xms, 'SYNOPSIS is not a version print' 
 like( $code, qr/printf?\s/xms, 'SYNOPSIS prints results' );
 unlike( $code, qr/\bprint\w*\s+\$(?:Math::RiceMath::Helmholtz::)?VERSION/xms, 'no VERSION print' );
 
-my $have_lib = eval { Math::RiceMath::Helmholtz::library_path(); 1 };
+my $lib_file = eval { Math::RiceMath::Helmholtz::library_path() };
+my $have_lib = defined $lib_file && -f $lib_file;
 SKIP: {
     skip 'no native library present', 2 if !$have_lib;
     my ( $fh, $name ) = tempfile( 'synopsis-XXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
