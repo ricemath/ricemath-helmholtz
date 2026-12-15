@@ -240,7 +240,9 @@ def check_unsafe(root: Path) -> list[str]:
         for attribute in rust_attributes(path.read_text(encoding="utf-8"))
         if re.search(r"\bexpect\s*\([^)]*\bunsafe_code\b", attribute)
     ]
-    if found != ["src/lib.rs"] or f"\n{SIMD_MODULE}\n" not in "\n".join(["", *lines, ""]):
+    # rustfmt wraps the long attribute, so compare without comments and white space.
+    code = "".join("".join(line.split()) for line in lines if not line.lstrip().startswith("//"))
+    if found != ["src/lib.rs"] or "".join(SIMD_MODULE.split()) not in code:
         faults.append(
             "check_lints: unsafe_code: expected one expect, on mod simd in src/lib.rs "
             f"after cfg(feature), found in {found}"

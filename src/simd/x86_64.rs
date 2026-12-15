@@ -8,7 +8,7 @@ use core::arch::x86_64::{
     __m256, __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_castps128_ps256, _mm256_castps256_ps128,
     _mm256_cvtpd_ps, _mm256_cvtps_pd, _mm256_div_pd, _mm256_div_ps, _mm256_extractf128_ps,
     _mm256_insertf128_ps, _mm256_loadu_pd, _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd,
-    _mm256_set1_ps, _mm256_setzero_pd, _mm256_storeu_pd, _mm256_sub_pd, _mm256_sub_ps,
+    _mm256_storeu_pd, _mm256_sub_pd, _mm256_sub_ps,
 };
 
 use super::Sum;
@@ -129,8 +129,7 @@ impl Lanes<8> for Single {
     #[inline]
     unsafe fn splat(v: f64) -> __m256 {
         // SAFETY: the caller checked AVX2.
-        let wide = unsafe { Self::load(&[v; 8]) };
-        wide
+        unsafe { Self::load(&[v; 8]) }
     }
 
     #[inline]
