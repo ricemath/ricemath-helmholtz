@@ -7,6 +7,11 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay     ();
 use File::Temp qw(tempfile);
+use File::Spec ();
+
+my $checkout = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+plan skip_all => 'repository checkout required for Rust reference stream'
+    if !-e File::Spec->catfile( $checkout, '.git' ) && !$ENV{RICEMATH_HELMHOLTZ_RESULTS};
 
 croak 'RICEMATH_HELMHOLTZ_RESULTS must name the Rust fixture result stream'
     if !$ENV{RICEMATH_HELMHOLTZ_RESULTS};

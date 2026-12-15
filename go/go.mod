@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-helmholtz-rust/go
+module ricemath.com/helmholtz
 
 go 1.24

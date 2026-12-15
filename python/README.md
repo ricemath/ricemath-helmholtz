@@ -129,10 +129,18 @@ import pyrmathhelmholtz as helm
 
 # A made-up fluid. It has no data of a real substance.
 fluid = {
-    "t_red": 400.0, "rho_red": 5000.0, "r": 8.314462618, "molar_mass": 0.05,
-    "t_crit": 404.45, "p_crit": 5036424.5, "rho_crit": 5178.6, "rho_max": 30000.0,
+    "t_red": 400.0,
+    "rho_red": 5000.0,
+    "r": 8.314462618,
+    "molar_mass": 0.05,
+    "t_crit": 404.45,
+    "p_crit": 5036424.5,
+    "rho_crit": 5178.6,
+    "rho_max": 30000.0,
     "ideal": {
-        "a1": -3.0, "a2": 4.5, "c": 2.5,
+        "a1": -3.0,
+        "a2": 4.5,
+        "c": 2.5,
         "power": [{"n": 0.0, "t": 0.0}],
         "planck": [{"v": 1.2, "theta": 1.8}, {"v": 0.6, "theta": 4.7}],
     },
@@ -155,8 +163,18 @@ ideal = fluid["ideal"]
 res = fluid["residual"]
 power = res["power"]
 gauss = [{"n": 0.1, "d": 2, "t": 1.0, "eta": 1.0, "beta": 1.0, "gamma": 1.0, "epsilon": 1.0}]
-nonanalytic = [{"n": -0.1, "a": 3.5, "b": 0.85, "beta": 0.3,
-                "big_a": 0.32, "big_b": 0.2, "big_c": 28.0, "big_d": 700.0}]
+nonanalytic = [
+    {
+        "n": -0.1,
+        "a": 3.5,
+        "b": 0.85,
+        "beta": 0.3,
+        "big_a": 0.32,
+        "big_b": 0.2,
+        "big_c": 28.0,
+        "big_d": 700.0,
+    }
+]
 double_exp = [{"n": 0.1, "d": 1, "t": 1.0, "ld": 2, "gd": 1.0, "lt": 2, "gt": 1.0}]
 hyperbolic = [{"v": 1.0, "theta": 2.0}]
 fit = [{"n": -7.0, "t": 1.0}, {"n": 1.5, "t": 1.5}]
@@ -493,7 +511,9 @@ The class of a result is not exported by the package. You read its fields by nam
 
   ```python
   out = helm.state_derived(fluid, 202.2, 0.5)
-  print(f"kappa_t={out.kappa_t:.6g} alpha_p={out.alpha_p:.6g} mu_jt={out.mu_jt:.6g} kappa_s={out.kappa_s:.6g}")
+  print(
+      f"kappa_t={out.kappa_t:.6g} alpha_p={out.alpha_p:.6g} mu_jt={out.mu_jt:.6g} kappa_s={out.kappa_s:.6g}"
+  )
   print(f"gamma={out.gamma:.6g} kappa_isentropic={out.kappa_isentropic:.6g}")
   ```
 
@@ -602,9 +622,15 @@ The class of a result is not exported by the package. You read its fields by nam
   ```python
   out = helm.flash_pt(fluid, 156325.0, 283.1)
   print(f"phase={out.phase} rho={out.rho:.6g} state.p={out.state.p:.6g} state.z={out.state.z:.6g}")
-  print(f"state.u={out.state.u:.6g} state.h={out.state.h:.6g} state.s={out.state.s:.6g} state.a={out.state.a:.6g}")
-  print(f"state.g={out.state.g:.6g} state.cv={out.state.cv:.6g} state.cp={out.state.cp:.6g} state.w={out.state.w:.6g}")
-  print(f"state.dp_drho={out.state.dp_drho:.6g} state.dp_dt={out.state.dp_dt:.6g} state.ln_phi={out.state.ln_phi:.6g}")
+  print(
+      f"state.u={out.state.u:.6g} state.h={out.state.h:.6g} state.s={out.state.s:.6g} state.a={out.state.a:.6g}"
+  )
+  print(
+      f"state.g={out.state.g:.6g} state.cv={out.state.cv:.6g} state.cp={out.state.cp:.6g} state.w={out.state.w:.6g}"
+  )
+  print(
+      f"state.dp_drho={out.state.dp_drho:.6g} state.dp_dt={out.state.dp_dt:.6g} state.ln_phi={out.state.ln_phi:.6g}"
+  )
   ```
 
   ```text
@@ -719,7 +745,9 @@ The class of a result is not exported by the package. You read its fields by nam
 
   ```python
   out = helm.vaporization(fluid, 202.2, 10860.0, 12.4)
-  print(f"sat.p={out.sat.p:.6g} sat.rho_l={out.sat.rho_l:.6g} sat.rho_v={out.sat.rho_v:.6g} sat.iterations={out.sat.iterations}")
+  print(
+      f"sat.p={out.sat.p:.6g} sat.rho_l={out.sat.rho_l:.6g} sat.rho_v={out.sat.rho_v:.6g} sat.iterations={out.sat.iterations}"
+  )
   print(f"dh={out.dh:.6g} ds={out.ds:.6g} dp_dt={out.dp_dt:.6g}")
   ```
 
@@ -758,9 +786,15 @@ The class of a result is not exported by the package. You read its fields by nam
 
   ```python
   out = helm.saturation_slopes(fluid, 202.2, 10860.0, 12.4)
-  print(f"vap.sat.p={out.vap.sat.p:.6g} vap.sat.rho_l={out.vap.sat.rho_l:.6g} vap.sat.rho_v={out.vap.sat.rho_v:.6g} vap.sat.iterations={out.vap.sat.iterations}")
-  print(f"vap.dh={out.vap.dh:.6g} vap.ds={out.vap.ds:.6g} vap.dp_dt={out.vap.dp_dt:.6g} drho_l_dt={out.drho_l_dt:.6g}")
-  print(f"drho_v_dt={out.drho_v_dt:.6g} dh_l_dt={out.dh_l_dt:.6g} dh_v_dt={out.dh_v_dt:.6g} c_sat_l={out.c_sat_l:.6g}")
+  print(
+      f"vap.sat.p={out.vap.sat.p:.6g} vap.sat.rho_l={out.vap.sat.rho_l:.6g} vap.sat.rho_v={out.vap.sat.rho_v:.6g} vap.sat.iterations={out.vap.sat.iterations}"
+  )
+  print(
+      f"vap.dh={out.vap.dh:.6g} vap.ds={out.vap.ds:.6g} vap.dp_dt={out.vap.dp_dt:.6g} drho_l_dt={out.drho_l_dt:.6g}"
+  )
+  print(
+      f"drho_v_dt={out.drho_v_dt:.6g} dh_l_dt={out.dh_l_dt:.6g} dh_v_dt={out.dh_v_dt:.6g} c_sat_l={out.c_sat_l:.6g}"
+  )
   print(f"c_sat_v={out.c_sat_v:.6g}")
   ```
 
@@ -959,11 +993,21 @@ The class of a result is not exported by the package. You read its fields by nam
 
   ```python
   out = helm.flash_trho(fluid, 202.2, 5000.0, 10860.0, 12.4)
-  print(f"phase={out.phase} quality={out.quality:.6g} state.p={out.state.p:.6g} state.z={out.state.z:.6g}")
-  print(f"state.u={out.state.u:.6g} state.h={out.state.h:.6g} state.s={out.state.s:.6g} state.a={out.state.a:.6g}")
-  print(f"state.g={out.state.g:.6g} state.cv={out.state.cv:.6g} state.cp={out.state.cp:.6g} state.w={out.state.w:.6g}")
-  print(f"state.dp_drho={out.state.dp_drho:.6g} state.dp_dt={out.state.dp_dt:.6g} state.ln_phi={out.state.ln_phi:.6g} flash.t={out.flash.t:.6g}")
-  print(f"flash.p={out.flash.p:.6g} flash.rho_l={out.flash.rho_l:.6g} flash.rho_v={out.flash.rho_v:.6g} flash.rho={out.flash.rho:.6g}")
+  print(
+      f"phase={out.phase} quality={out.quality:.6g} state.p={out.state.p:.6g} state.z={out.state.z:.6g}"
+  )
+  print(
+      f"state.u={out.state.u:.6g} state.h={out.state.h:.6g} state.s={out.state.s:.6g} state.a={out.state.a:.6g}"
+  )
+  print(
+      f"state.g={out.state.g:.6g} state.cv={out.state.cv:.6g} state.cp={out.state.cp:.6g} state.w={out.state.w:.6g}"
+  )
+  print(
+      f"state.dp_drho={out.state.dp_drho:.6g} state.dp_dt={out.state.dp_dt:.6g} state.ln_phi={out.state.ln_phi:.6g} flash.t={out.flash.t:.6g}"
+  )
+  print(
+      f"flash.p={out.flash.p:.6g} flash.rho_l={out.flash.rho_l:.6g} flash.rho_v={out.flash.rho_v:.6g} flash.rho={out.flash.rho:.6g}"
+  )
   print(f"flash.u={out.flash.u:.6g} flash.h={out.flash.h:.6g} flash.s={out.flash.s:.6g}")
   ```
 
@@ -1609,6 +1653,11 @@ All rows use made-up model coefficients. They show no accuracy for a real substa
 The [install guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/python-install.md) gives more detail.
 
 ## Release notes
+
+### 0.1.2 — Python 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 — Python 2026-12-11
 

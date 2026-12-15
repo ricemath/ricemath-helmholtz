@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	helmholtz "github.com/ricemath/ricemath-helmholtz-rust/go"
+	helmholtz "ricemath.com/helmholtz"
 )
 
 // Examples use inputs copied programmatically from the generated reference tables.
