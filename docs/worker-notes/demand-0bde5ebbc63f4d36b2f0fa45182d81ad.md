@@ -6,3 +6,5 @@ The launcher merge already supplied the Perl install docs and README entry, so I
 The initial workflow and regression assertions are in place; I am tightening archive extraction and then running focused tests.
 The Perl test file existed in the merged head and already checked key workflow lines; I expanded it for build and publish gating.
 I found the core workflow and documentation changes already present in the merged head, so I am retaining them and validating the repository regression test.
+The C library built successfully and the documentation test passed with it available.
+The initial Test2 assertions exposed extended-regex whitespace handling; I am fixing assertion patterns before the next focused run.
