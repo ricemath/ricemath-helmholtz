@@ -1,5 +1,5 @@
 --  Ideal-gas part of src/ideal.rs: alpha0 and its derivatives, and the
---  generalized sinh and cosh terms. Delta and Tau are dimensionless.
+--  generalized sinh and cosh terms. Dens (delta) and Tau are dimensionless.
 --  Errors, in this order: a1, a2, c, each power term (n, t), each
 --  Planck-Einstein term (v, theta), then delta and tau (finite, > 0).
 --  A derivative that is not finite is No_Value.
@@ -45,7 +45,7 @@ is
      (A1, A2, C : Real;
       Power     : Power_Array;
       Planck    : Planck_Array;
-      Delta     : Real;
+      Dens      : Real;
       Tau       : Real) return Derivs_Result;
 
    --  sum v ln (sinh (theta tau)) - sum v ln (cosh (theta tau)).

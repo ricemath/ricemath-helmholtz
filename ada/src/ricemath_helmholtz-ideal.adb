@@ -33,7 +33,7 @@ package body Ricemath_Helmholtz.Ideal is
      (A1, A2, C : Real;
       Power     : Power_Array;
       Planck    : Planck_Array;
-      Delta     : Real;
+      Dens      : Real;
       Tau       : Real) return Derivs_Result
    is
       Tau2          : Real;
@@ -61,13 +61,13 @@ package body Ricemath_Helmholtz.Ideal is
             return Fail ("theta", Positive_Text);
          end if;
       end loop;
-      if Bad_Positive (Delta) then
+      if Bad_Positive (Dens) then
          return Fail ("delta", Positive_Text);
       elsif Bad_Positive (Tau) then
          return Fail ("tau", Positive_Text);
       end if;
       Tau2 := Tau * Tau;
-      D.A := Ops.Ln (Delta) + A1 + A2 * Tau + C * Ops.Ln (Tau);
+      D.A := Ops.Ln (Dens) + A1 + A2 * Tau + C * Ops.Ln (Tau);
       D.A_T := A2 + C / Tau;
       D.A_TT := -(C / Tau2);
       for Item of Power loop
@@ -85,8 +85,8 @@ package body Ricemath_Helmholtz.Ideal is
          D.A_T := D.A_T + Item.V * Item.Theta * (Q / (-M));
          D.A_TT := D.A_TT - Item.V * Item.Theta * Item.Theta * (Q / (M * M));
       end loop;
-      D.A_D := 1.0 / Delta;
-      D.A_DD := -(1.0 / (Delta * Delta));
+      D.A_D := 1.0 / Dens;
+      D.A_DD := -(1.0 / (Dens * Dens));
       D.A_DT := 0.0;
       return Finite (D);
    end Alpha0;
@@ -97,6 +97,8 @@ package body Ricemath_Helmholtz.Ideal is
       Four                 : constant Real := 4.0;
       D                    : Derivs;
       X, Twice, Q, M, P, L : Real;
+
+      procedure Add (Item : Planck_Term; Is_Sinh : Boolean);
 
       procedure Add (Item : Planck_Term; Is_Sinh : Boolean) is
       begin

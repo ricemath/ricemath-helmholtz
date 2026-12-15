@@ -67,12 +67,11 @@ package body Ideal_Replay is
 
    --  The sinh and cosh term sets that the Rust sinh_cosh test builds.
    procedure Sets
-     (Code : String; S, C : out I.Planck_Array; Bad : out Boolean)
+     (Code : String; S, C : out I.Planck_Array)
    is
       Big : constant Real := Real'Last;
       Inf : constant Real := Big * Big;
    begin
-      Bad := False;
       if Code = "2" then
          S := [(0.5, 40.0), (2.0, 0.25)];
          C := [(-0.5, 0.01), (1.25, 2.0)];
@@ -92,6 +91,10 @@ package body Ideal_Replay is
          S (1).Theta := 40.0;
       end if;
    end Sets;
+
+   --  Output 0, 1, 2 of a sinh row is a, a_t, a_tt of Derivs.
+   function Slot (Out_Index : Natural) return Natural
+   is (case Out_Index is when 0 => 0, when 1 => 2, when others => 5);
 
    function Pick (D : I.Derivs; Index : Natural) return Real
    is (case Index is
@@ -139,13 +142,12 @@ package body Ideal_Replay is
          if Sinh then
             declare
                S, C : I.Planck_Array (1 .. 2);
-               Bad  : Boolean;
             begin
-               Sets (Row (2), S, C, Bad);
+               Sets (Row (2), S, C);
                Ok :=
                  Passes
                    (I.Sinh_Cosh_Terms (S, C, Real (Number (Row (4)))),
-                    Row (8), Natural (Number (Row (7))) * 2 + 0 * Boolean'Pos (Bad),
+                    Row (8), Slot (Natural (Number (Row (7)))),
                     Number (Row (9)), Number (Row (10)), Number (Row (11)), Eps);
             end;
          elsif Row (1) = "alpha0" then
