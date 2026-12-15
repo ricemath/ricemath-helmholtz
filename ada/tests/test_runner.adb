@@ -1,4 +1,5 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit;
@@ -7,7 +8,10 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Ada.Directories;
+with Fixture_Reader;
 with Ricemath_Helmholtz;
+with Ricemath_Helmholtz.Float_Ops;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -15,6 +19,8 @@ procedure Test_Runner is
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
+   package Ops32 is new Ricemath_Helmholtz.Float_Ops (Float);
+   package Ops64 is new Ricemath_Helmholtz.Float_Ops (Long_Float);
 
    type Error_Case is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -23,6 +29,111 @@ procedure Test_Runner is
 
    overriding
    procedure Register_Tests (T : in out Error_Case);
+
+   procedure Test_Rows (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Bound (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   --  The row counts are those of the Go reader (comments and header out).
+   procedure Test_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Dir : constant String := "tests/fixtures/";
+   begin
+      Assert
+        (Natural (Fixture_Reader.Read (Dir & "values.tsv").Rows.Length) = 3390,
+         "values.tsv rows");
+      Assert
+        (Natural (Fixture_Reader.Read (Dir & "values_f32.tsv").Rows.Length)
+         = 3295,
+         "values_f32.tsv rows");
+      Assert
+        (Natural (Fixture_Reader.Read (Dir & "cases.tsv").Rows.Length) = 43,
+         "cases.tsv rows");
+   end Test_Rows;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Path   : constant String := "target/ada/bad_fixture.tsv";
+      F      : Ada.Text_IO.File_Type;
+      Raised : Boolean := False;
+   begin
+      Ada.Directories.Create_Path ("target/ada");
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (F, "# comment");
+      Ada.Text_IO.Put_Line (F, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (F, "1" & ASCII.HT & "2");
+      Ada.Text_IO.Put_Line (F, "3");
+      Ada.Text_IO.Close (F);
+      begin
+         declare
+            Unused : constant Fixture_Reader.Table :=
+              Fixture_Reader.Read (Path);
+         begin
+            null;
+         end;
+      exception
+         when E : Fixture_Reader.Fixture_Error =>
+            Raised :=
+              Ada.Strings.Fixed.Index
+                (Ada.Exceptions.Exception_Message (E), "bad_fixture.tsv:4")
+              > 0;
+      end;
+      Assert (Raised, "a bad row names its line");
+      Ada.Directories.Delete_File (Path);
+   end Test_Bad_Row;
+
+   procedure Test_Bound (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      V      : Long_Float;
+      Absent : Boolean;
+
+      function Within (Y, O, Scale, K, Eps : Long_Float) return Boolean
+      renames Fixture_Reader.Within;
+   begin
+      Assert (Within (1.0, 1.0, 0.0, 16.0, 1.0E-16), "exact");
+      Assert (not Within (1.0, 1.1, 0.0, 16.0, 1.0E-16), "zero");
+      Assert (Within (1.0, 1.0 + 1.0E-15, 1.0, 16.0, 1.0E-16), "inside");
+      Assert (not Within (1.0, 1.0 + 1.0E-14, 1.0, 16.0, 1.0E-16), "outside");
+      Fixture_Reader.Parse ("-", V, Absent);
+      Assert (Absent, "dash");
+      Fixture_Reader.Parse ("-1.5e-3", V, Absent);
+      Assert (not Absent and then V = -1.5E-3, "number");
+   end Test_Bound;
+
+   procedure Test_Float_Ops (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      function Near (A, B, Tol : Long_Float) return Boolean
+      is (abs (A - B) <= Tol * abs B);
+   begin
+      Assert (Near (Ops64.Exp (1.0), 2.718281828459045, 1.0E-15), "exp");
+      Assert (Near (Ops64.Ln (10.0), 2.302585092994046, 1.0E-15), "ln");
+      Assert
+        (Near (Ops64.Exp_M1 (1.0E-10), 1.00000000005E-10, 1.0E-15),
+         "expm1 small");
+      Assert
+        (Near (Ops64.Ln_1P (1.0E-10), 9.9999999995E-11, 1.0E-15),
+         "ln1p small");
+      Assert
+        (Near (Ops64.Pow_F (2.0, 0.5), 1.4142135623730951, 1.0E-15), "pow");
+      Assert
+        (Ops64.Pow_F (0.0, 0.0) = 1.0 and then Ops64.Pow_F (0.0, 2.0) = 0.0,
+         "pow zero");
+      Assert (Ops64.Pow_F (-2.0, 3.0) = -8.0, "pow negative base");
+      Assert
+        (Ops64.Powi (3.0, 4) = 81.0 and then Ops64.Powi (0.0, 0) = 1.0,
+         "powi");
+      Assert (Ops64.Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
+      Assert (Ops64.Sqrt (2.0) = 1.4142135623730951, "sqrt");
+      Assert
+        (Ops64.Is_Finite (1.0)
+         and then not Ops64.Is_Finite (Long_Float'Last * Ops64.Exp (1.0)),
+         "finite");
+      Assert
+        (Ops32.Exp_M1 (1.0E-6) > 0.0 and then Ops32.Ln_1P (-1.0E-6) < 0.0,
+         "Float small");
+      Assert (abs (Ops32.Pow_F (2.0, 0.5) - 1.4142135) < 1.0E-6, "Float pow");
+   end Test_Float_Ops;
 
    --  The gate runs the tests from the repository root.
    Cargo_Toml : constant String := "Cargo.toml";
@@ -106,6 +217,14 @@ procedure Test_Runner is
         (T,
          Test_Results'Unrestricted_Access,
          "Results for Float and Long_Float");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Rows'Unrestricted_Access, "Fixture row counts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Unrestricted_Access, "Bad row names its line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bound'Unrestricted_Access, "Replay bound and numbers");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Float_Ops'Unrestricted_Access, "Float helpers");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
