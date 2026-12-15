@@ -16,25 +16,25 @@ package body Ricemath_Helmholtz.Saturation is
       end case;
    end record;
 
-   function Equilibrium (Fluid : M.Fluid_Model; Delta, Tau : Real) return Eq_Out;
+   function Equilibrium (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out;
 
-   function Equilibrium (Fluid : M.Fluid_Model; Delta, Tau : Real) return Eq_Out
+   function Equilibrium (Fluid : M.Fluid_Model; Dens, Tau : Real) return Eq_Out
    is
-      Re : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Delta, Tau);
+      Re : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Dens, Tau);
    begin
       if not Re.Ok then
          return (Ok => False, Failure => Re.Failure);
       end if;
       declare
-         X1 : constant Real := Delta * Re.Value.A_D;
+         X1 : constant Real := Dens * Re.Value.A_D;
       begin
          return
            (Ok => True,
-            J  => Delta * (1.0 + X1),
-            K  => X1 + Re.Value.A + Ops.Ln (Delta),
-            Jd => 1.0 + 2.0 * X1 + Delta * Delta * Re.Value.A_DD,
+            J  => Dens * (1.0 + X1),
+            K  => X1 + Re.Value.A + Ops.Ln (Dens),
+            Jd => 1.0 + 2.0 * X1 + Dens * Dens * Re.Value.A_DD,
             Kd =>
-              2.0 * Re.Value.A_D + Delta * Re.Value.A_DD + 1.0 / Delta);
+              2.0 * Re.Value.A_D + Dens * Re.Value.A_DD + 1.0 / Dens);
       end;
    end Equilibrium;
 
@@ -56,7 +56,8 @@ package body Ricemath_Helmholtz.Saturation is
       Re    : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Dv, Tau);
    begin
       if Dl - Dv <= 9.5367431640625E-7 * Dl then
-         return Fail_Conv ("saturation iteration reached the trivial solution");
+         return
+           Fail_Conv ("saturation iteration reached the trivial solution");
       elsif not Re.Ok then
          return (Ok => False, Failure => Re.Failure);
       end if;
@@ -241,17 +242,29 @@ package body Ricemath_Helmholtz.Saturation is
          elsif not V.Ok then
             return (Ok => False, Failure => V.Failure);
          end if;
-         for X of [L.Drho, L.Dh, L.C_Sat, V.Drho, V.Dh, V.C_Sat] loop
-            if not Ops.Is_Finite (X) then
-               return
-                 (Ok      => False,
-                  Failure =>
-                    No_Value_Error ("saturation slope is not finite"));
-            end if;
-         end loop;
+         declare
+            All_Slopes : constant array (1 .. 6) of Real :=
+              [L.Drho, L.Dh, L.C_Sat, V.Drho, V.Dh, V.C_Sat];
+         begin
+            for X of All_Slopes loop
+               if not Ops.Is_Finite (X) then
+                  return
+                    (Ok      => False,
+                     Failure =>
+                       No_Value_Error ("saturation slope is not finite"));
+               end if;
+            end loop;
+         end;
          return
            (Ok    => True,
-            Value => (Vap.Value, L.Drho, V.Drho, L.Dh, V.Dh, L.C_Sat, V.C_Sat));
+            Value =>
+              (Vap.Value,
+               L.Drho,
+               V.Drho,
+               L.Dh,
+               V.Dh,
+               L.C_Sat,
+               V.C_Sat));
       end;
    end Saturation_Slopes;
 

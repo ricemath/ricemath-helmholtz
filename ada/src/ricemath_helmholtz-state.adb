@@ -35,7 +35,7 @@ package body Ricemath_Helmholtz.State is
          end if;
       end loop;
       declare
-         Delta : constant Real := Rho / Fluid.Rho_Red;
+         Dens : constant Real := Rho / Fluid.Rho_Red;
          Tau   : constant Real := Fluid.T_Red / T;
          Id    : constant I.Derivs_Result :=
            I.Alpha0
@@ -48,10 +48,10 @@ package body Ricemath_Helmholtz.State is
               (if Fluid.Ideal_Planck = null
                then No_Planck
                else Fluid.Ideal_Planck.all),
-              Delta,
+              Dens,
               Tau);
          Re    : constant F.Derivs_Result :=
-           R.Alphar (Fluid.Residual, Delta, Tau);
+           R.Alphar (Fluid.Residual, Dens, Tau);
       begin
          if not Id.Ok then
             return (Ok => False, Failure => Id.Failure);
@@ -62,9 +62,9 @@ package body Ricemath_Helmholtz.State is
             Ide : I.Derivs renames Id.Value;
             Rs  : F.Derivs renames Re.Value;
             RT  : constant Real := Fluid.R * T;
-            X1  : constant Real := Delta * Rs.A_D;
-            X2  : constant Real := Delta * Delta * Rs.A_DD;
-            X3  : constant Real := Delta * Tau * Rs.A_DT;
+            X1  : constant Real := Dens * Rs.A_D;
+            X2  : constant Real := Dens * Dens * Rs.A_DD;
+            X3  : constant Real := Dens * Tau * Rs.A_DT;
             Dpr : constant Real := 1.0 + 2.0 * X1 + X2;
             Z   : constant Real := 1.0 + X1;
          begin
