@@ -1,0 +1,3 @@
+test_runner.adb:653:07: warning: "Two" is not modified, could be declared constant [-gnatwk]
+test_runner.adb:654:07: warning: "Two32" is not modified, could be declared constant [-gnatwk]
+ricemath_helmholtz-flash.adb:188:26: error: if expression must be parenthesized
