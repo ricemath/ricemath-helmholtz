@@ -4,3 +4,5 @@ I will update install guidance and preserve the existing Perl documentation chec
 I will run focused Perl checks and the project gate, then record any environment limits.
 The launcher merge already supplied the Perl install docs and README entry, so I moved the prebuilt library instructions before CPAN installation.
 The initial workflow and regression assertions are in place; I am tightening archive extraction and then running focused tests.
+The Perl test file existed in the merged head and already checked key workflow lines; I expanded it for build and publish gating.
+I found the core workflow and documentation changes already present in the merged head, so I am retaining them and validating the repository regression test.
