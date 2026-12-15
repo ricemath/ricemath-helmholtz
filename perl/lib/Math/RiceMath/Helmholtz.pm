@@ -142,21 +142,11 @@ Version v0.1.1
 
     use strict;
     use warnings;
-    use Math::RiceMath::Helmholtz qw(alpha0 state density_pt);
-
-    # Synthetic ideal gas: these constants do not describe a real fluid.
+    use Math::RiceMath::Helmholtz qw(alpha0 power_terms ancillary_pressure);
     my $ideal = { a1 => 0, a2 => 0, c => 2.5, power => [], planck => [] };
-    my $fluid = {
-        t_red => 300, rho_red => 1000, r => 8.314, molar_mass => 0.028,
-        t_crit => 300, p_crit => 1e6, rho_crit => 1000, rho_max => 5000,
-        ideal    => $ideal,
-        residual => { power => [], gauss => [], nonanalytic => [] },
-    };
-    my $energy = alpha0( $ideal, 1, 1 );
-    printf "Reduced ideal energy: %.3f\n", $energy->{a};
-    my $point = state( $fluid, 300, 1 );
-    printf "Pressure: %.3f Pa\n", $point->{p};
-    printf "Vapor density: %.3f mol/m^3\n", density_pt( $fluid, $point->{p}, 300, 1 );
+    printf "Reduced ideal energy: %.3f\n", alpha0($ideal, 1, 1)->{a};
+    printf "Empty residual energy: %.3f\n", power_terms([], 1, 1)->{a};
+    printf "Critical pressure: %.3f Pa\n", ancillary_pressure([], 300, 1e6, 300);
 
 =head1 DESCRIPTION
 
@@ -492,19 +482,7 @@ C<joule_thomson_inversion_zero_density_f32> uses f32 with the inputs, result sha
 
 A failed call throws an object. Its class is under C<Math::RiceMath::Helmholtz::Error::>. All classes inherit from L<Math::RiceMath::Helmholtz::Error>. Catch them with C<eval> and test with C<< ->isa >>. Rethrow unexpected errors.
 
-C<InvalidInput>: An input is outside the domain of the C function. Example: a negative temperature.
-
-C<NoValue>: The calculation has no value for these inputs.
-
-C<NoConvergence>: A solver did not converge.
-
-C<NullPointer>: The C library got a null pointer.
-
-C<Panic>: The Rust core panicked.
-
-C<UnknownError>: The C status code has no known kind.
-
-C<LibraryNotFound>: The shared library file is missing. The message names C<RICEMATH_HELMHOLTZ_LIB> and the fallback path.
+C<InvalidInput>: An input is outside the domain of the C function. Example: a negative temperature. C<NoValue>: The calculation has no value for these inputs. C<NoConvergence>: A solver did not converge. C<NullPointer>: The C library got a null pointer. C<Panic>: The Rust core panicked. C<UnknownError>: The C status code has no known kind. C<LibraryNotFound>: The shared library file is missing. The message names C<RICEMATH_HELMHOLTZ_LIB> and the fallback path. 
 
 Methods: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and the zero-based C<position> (undefined when absent). The fields C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> are undefined unless the detail bit is set. An exception stringifies to a message. No global error state is used.
 
