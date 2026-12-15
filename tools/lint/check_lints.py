@@ -109,6 +109,19 @@ TABLES = (
 )
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+SIMD_MODULE = (
+    '#[cfg(feature = "simd")]\n'
+    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+    'scalar kernels are the reference"))]\n'
+    "mod simd;"
+)
+
+
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules"}
 
@@ -207,9 +220,31 @@ def check_cargo(root: Path) -> list[str]:
             if cargo.get("lints") != {"workspace": True}:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
-    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    faults.extend(check_unsafe(root))
+    return faults
+
+
+def check_unsafe(root: Path) -> list[str]:
+    """Require the unsafe-code policy: forbid without `simd`, one expect on `mod simd`."""
+    faults = []
+    lines = (root / "src/lib.rs").read_text(encoding="utf-8").splitlines()
+    faults.extend(
+        f"check_lints: src/lib.rs: missing {line}" for line in UNSAFE_LINES if line not in lines
+    )
+    found = [
+        path.relative_to(root).as_posix()
+        for path in files(root / "src")
+        if path.suffix == ".rs"
+        for attribute in rust_attributes(path.read_text(encoding="utf-8"))
+        if re.search(r"\bexpect\s*\([^)]*\bunsafe_code\b", attribute)
+    ]
+    # rustfmt wraps the long attribute, so compare without comments and white space.
+    code = "".join("".join(line.split()) for line in lines if not line.lstrip().startswith("//"))
+    if found != ["src/lib.rs"] or "".join(SIMD_MODULE.split()) not in code:
+        faults.append(
+            "check_lints: unsafe_code: expected one expect, on mod simd in src/lib.rs "
+            f"after cfg(feature), found in {found}"
+        )
     return faults
 
 
@@ -376,7 +411,16 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "#![deny(unsafe_code)]")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('#[cfg(feature = "simd")]\n#[cfg_attr', "#[cfg_attr"),
+                ),
+                (
+                    "src/lint_probe.rs",
+                    lambda text: text + '#[expect(unsafe_code, reason = "x")]\nmod probe {}\n',
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
