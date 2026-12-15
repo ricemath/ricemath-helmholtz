@@ -114,11 +114,14 @@ package body Ancillary_Replay is
                      Ok :=
                        not R.Ok
                        and then (if Want'Length > 13
-                                   and then Want (1 .. 13) = "InvalidInput:"
+                                   and then Want
+                                              (Want'First .. Want'First + 12)
+                                            = "InvalidInput:"
                                  then
                                    R.Failure.Kind = Invalid_Input
                                    and then Value (R.Failure.Name)
-                                            = Want (14 .. Want'Last)
+                                            = Want
+                                                (Want'First + 13 .. Want'Last)
                                  else R.Failure.Kind /= Invalid_Input);
                   else
                      Ok :=
