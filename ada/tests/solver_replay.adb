@@ -293,4 +293,95 @@ package body Solver_Replay is
       end loop;
    end Run;
 
+   procedure Run_State
+     (File   : String;
+      Name   : String;
+      Eps    : Long_Float;
+      Rows   : out Natural;
+      Errors : out Natural;
+      Failed : out Natural)
+   is
+      Cases  : constant Table := Read ("tests/fixtures/cases.tsv");
+      Values : constant Table := Read ("tests/fixtures/" & File);
+   begin
+      Rows := 0;
+      Errors := 0;
+      Failed := 0;
+      for Row of Values.Rows loop
+         if Row (1) = Name then
+            declare
+               Fluid : constant M.Fluid_Model := Build (Cases, Row (2));
+               T     : constant Real := Real (Number (Row (3)));
+               Out_K : constant Natural :=
+                 Natural (Number (Row (if Name = "state" then 5 else 6)));
+               Y     : Long_Float := 0.0;
+               Ok    : Boolean;
+               Fail  : Error;
+            begin
+               if Name = "state" then
+                  declare
+                     Got : constant ST.State_Result :=
+                       ST.State_At (Fluid, T, Real (Number (Row (4))));
+                  begin
+                     Ok := Got.Ok;
+                     if Ok then
+                        Y := Long_Float (ST.To_Array (Got.Value) (Out_K));
+                     else
+                        Fail := Got.Failure;
+                     end if;
+                  end;
+               else
+                  declare
+                     Got : constant SA.Saturation_Result :=
+                       SA.Saturation_T
+                         (Fluid,
+                          T,
+                          Real (Number (Row (4))),
+                          Real (Number (Row (5))));
+                  begin
+                     Ok := Got.Ok;
+                     if Ok then
+                        Y :=
+                          Long_Float
+                            (case Out_K is
+                               when 0      => Got.Value.P,
+                               when 1      => Got.Value.Rho_L,
+                               when others => Got.Value.Rho_V);
+                     else
+                        Fail := Got.Failure;
+                     end if;
+                  end;
+               end if;
+               Rows := Rows + 1;
+               if Row (9) /= "-" then
+                  Errors := Errors + 1;
+               end if;
+               if not (if Row (9) /= "-"
+                       then
+                         not Ok
+                         and then Passes
+                                    (Row (9),
+                                     Ok,
+                                     Fail.Kind,
+                                     (if Fail.Kind = Invalid_Input
+                                      then Value (Fail.Name)
+                                      else ""))
+                       else
+                         Ok
+                         and then Within
+                                    (Y,
+                                     Number (Row (10)),
+                                     Number (Row (11)),
+                                     Number (Row (12)),
+                                     Eps))
+               then
+                  Failed := Failed + 1;
+                  Ada.Text_IO.Put_Line
+                    ("failed row: " & Row (1) & " " & Row (2));
+               end if;
+            end;
+         end if;
+      end loop;
+   end Run_State;
+
 end Solver_Replay;

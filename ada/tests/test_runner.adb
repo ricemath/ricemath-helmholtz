@@ -21,6 +21,8 @@ with Ricemath_Helmholtz.Residual;
 with Ricemath_Helmholtz.Model;
 with Ricemath_Helmholtz.Density;
 with Ricemath_Helmholtz.Saturation_P;
+with Ricemath_Helmholtz.State;
+with Ricemath_Helmholtz.Saturation;
 with Solver_Replay;
 
 procedure Test_Runner is
@@ -52,9 +54,19 @@ procedure Test_Runner is
      Ricemath_Helmholtz.Saturation_P (Long_Float, Fl64, Idl64, Mod64, Res64);
    package Sat32 is new
      Ricemath_Helmholtz.Saturation_P (Float, Fl32, Idl32, Mod32, Res32);
+   package St64 is new
+     Ricemath_Helmholtz.State (Long_Float, Fl64, Idl64, Mod64, Res64);
+   package St32 is new Ricemath_Helmholtz.State (Float, Fl32, Idl32, Mod32, Res32);
+   package Sa64 is new
+     Ricemath_Helmholtz.Saturation
+       (Long_Float, Fl64, Idl64, Mod64, Res64, St64);
+   package Sa32 is new
+     Ricemath_Helmholtz.Saturation (Float, Fl32, Idl32, Mod32, Res32, St32);
    package SR64 is new
-     Solver_Replay (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64);
-   package SR32 is new Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32);
+     Solver_Replay
+       (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64, St64, Sa64);
+   package SR32 is new
+     Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32, St32, Sa32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
