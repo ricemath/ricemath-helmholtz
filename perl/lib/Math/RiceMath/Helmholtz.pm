@@ -5,7 +5,7 @@ use Exporter 'import';
 use Math::RiceMath::Helmholtz::FFI ();
 use File::Basename                 qw(dirname);
 use File::Spec                     ();
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my $module_dir = File::Spec->rel2abs( dirname(__FILE__) );
 

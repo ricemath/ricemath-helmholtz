@@ -448,7 +448,7 @@ rm -rf python/pyrmathhelmholtz/_lib
 wheels=$(find target/wheels -maxdepth 1 -name 'pyrmathhelmholtz-*.whl' | sort)
 [ "$(printf '%s\n' "$wheels" | grep -c .)" -eq 1 ] || fail "expected exactly one pyrmathhelmholtz wheel, found: $wheels"
 case "$(basename "$wheels")" in
-  pyrmathhelmholtz-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathhelmholtz-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name $wheels (expected an abi3 wheel for CPython 3.11 and later)" ;;
 esac
 wheel_files=$(python3 -m zipfile -l "$wheels")

@@ -61,13 +61,13 @@ my $checked = run_in_temp( $temp, $make_path, 'distcheck' );
 unlike( $checked, qr/(?:Not\ in\ MANIFEST|No\ such\ file|not\ found)/ixms, 'distcheck is clean' );
 run_in_temp( $temp, $make_path, 'distmeta' );
 run_in_temp( $temp, $make_path, 'dist' );
-ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ),
+ok( -s File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.2.tar.gz' ),
     'dist tarball exists' );
 
 # Given the archive metadata, when loaded, then meta-spec 2 and release resources validate.
 my $archive
-    = Archive::Tar->new( File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.1.tar.gz' ) );
-my $json      = $archive->get_content('Math-RiceMath-Helmholtz-v0.1.1/META.json');
+    = Archive::Tar->new( File::Spec->catfile( $temp, 'Math-RiceMath-Helmholtz-v0.1.2.tar.gz' ) );
+my $json      = $archive->get_content('Math-RiceMath-Helmholtz-v0.1.2/META.json');
 my $meta      = CPAN::Meta->load_json_string($json)->as_struct;
 my $validator = CPAN::Meta::Validator->new($meta);
 ok( $validator->is_valid, 'metadata validates' ) or diag join q{; }, $validator->errors;
@@ -93,7 +93,7 @@ my $original = getcwd();
 chdir $unpacked or croak $!;
 $archive->extract;
 chdir $original or croak $!;
-my $dist = File::Spec->catdir( $unpacked, 'Math-RiceMath-Helmholtz-v0.1.1' );
+my $dist = File::Spec->catdir( $unpacked, 'Math-RiceMath-Helmholtz-v0.1.2' );
 local %ENV = %ENV;
 delete $ENV{RICEMATH_HELMHOLTZ_RESULTS};
 run_in_temp( $dist, $^X,        'Makefile.PL' );
