@@ -9,11 +9,9 @@ use File::Temp                qw(tempfile);
 use FindBin                   ();
 use Pod::Checker              ();
 use Math::RiceMath::Helmholtz ();
-
 my $base = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
 my $lib  = File::Spec->catdir( $base, 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Helmholtz.pm) );
-
 sub read_text {
     my ($path) = @_;
     open my $fh, '<', $path or croak "cannot open $path: $!";
@@ -42,9 +40,9 @@ my @found = $text =~ /^=head1[ ]+(.+?)\s*$/gxms;
 is( \@found, \@required, 'required =head1 sections in order' );
 like( $text, qr{https://justanyone[.]com}xms, 'author URL present' );
 # Given EXPORT_OK, when checked, then each name has a non-empty =head2 section.
-my @exports = @Math::RiceMath::Helmholtz::EXPORT_OK;
+my @exports     = @Math::RiceMath::Helmholtz::EXPORT_OK;
 my ($functions) = $text =~ /^=head1[ ]FUNCTIONS\n(.*?)^=head1[ ]/xms;
-my %body = ( $functions // q{} ) =~ /^=head2[ ]+(\S+)\n(.*?)(?=^=head2|\z)/gxms;
+my %body        = ( $functions // q{} ) =~ /^=head2[ ]+(\S+)\n(.*?)(?=^=head2|\z)/gxms;
 for my $name (@exports) {
     ok( defined $body{$name} && $body{$name} =~ /\S/xms, "$name has =head2 documentation" );
 }
@@ -58,7 +56,6 @@ for my $line ( split /^/xms, $synopsis // q{} ) {
 ok( length $code, 'SYNOPSIS has a code block' );
 like( $code, qr/printf?\s/xms, 'SYNOPSIS prints results' );
 unlike( $code, qr/\bprint\w*\s+\$(?:Math::RiceMath::Helmholtz::)?VERSION/xms, 'no VERSION print' );
-
 my $lib_file = eval { Math::RiceMath::Helmholtz::library_path() };
 my $have_lib = defined $lib_file && -f $lib_file;
 SKIP: {

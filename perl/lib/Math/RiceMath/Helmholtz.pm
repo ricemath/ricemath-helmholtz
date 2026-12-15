@@ -174,8 +174,6 @@ Nothing is exported by default. Name each function in the C<use> line. These nam
 
     use Math::RiceMath::Helmholtz qw(state flash_pt virial_b);
 
-Each function below also has a C<_f32> twin in C<@EXPORT_OK>.
-
 =head1 FUNCTIONS
 
 Arguments follow the order in the call form. Terms come first, then scalar arguments. Terms are arrayrefs of hashrefs. Fluid, ideal and residual inputs are hashrefs. A fluid has the fields C<t_red, rho_red, r, molar_mass, t_crit, p_crit, rho_crit, rho_max, ideal, residual>. Every field is required, but array lengths are calculated. Empty arrays are allowed.
@@ -506,8 +504,6 @@ Kevin J. Rice <info@ricemath.com>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) Kevin J. Rice. See L<https://justanyone.com>.
-
-This library is licensed under MIT OR Apache-2.0.
+Copyright (c) Kevin J. Rice. See L<https://justanyone.com>. This library is licensed under MIT OR Apache-2.0.
 
 =cut
