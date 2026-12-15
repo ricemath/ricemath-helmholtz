@@ -18,7 +18,7 @@ is
    type Ideal_Power_Access is access constant I.Power_Array;
    type Ideal_Planck_Access is access constant I.Planck_Array;
 
-   --  Units: K, mol/m^3, J/(mol K), kg/mol, Pa. A null access is an empty list.
+   --  Units: K, mol/m^3, J/(mol K), kg/mol, Pa. A null access: no terms.
    type Fluid_Model is record
       T_Red, Rho_Red, R, Molar_Mass : Real;
       T_Crit, P_Crit, Rho_Crit      : Real;
