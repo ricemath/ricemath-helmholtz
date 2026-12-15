@@ -81,17 +81,33 @@ SKIP: {
     open my $yfh, '<', $cpan_yml or croak "cannot open $cpan_yml: $!";
     my $yml = do { local $/ = undef; <$yfh> };
     close $yfh or croak "cannot close $cpan_yml: $!";
-    like( $yml, qr/^\s+tags:\s*\["v\*",\s*"perl-v\*"\]/xms, 'workflow triggers on v* and perl-v* tags' );
+    like(
+        $yml,
+        qr/^\s+tags:\s*\["v\*",\s*"perl-v\*"\]/xms,
+        'workflow triggers on v* and perl-v* tags'
+    );
     like( $yml, qr/^\s+workflow_dispatch:/xms, 'workflow has a manual trigger' );
-    like( $yml, qr/environment:\s*cpan\b/xms, 'publish job uses environment cpan' );
-    like( $yml, qr/fastapi\.metacpan\.org\/v1\/release/xms, 'workflow checks MetaCPAN for duplicates' );
-    like( $yml, qr/Math-RiceMath-Helmholtz-\$VERSION/xms, 'MetaCPAN check uses the distribution version' );
+    like( $yml, qr/environment:\s*cpan\b/xms,  'publish job uses environment cpan' );
+    like(
+        $yml,
+        qr/fastapi\.metacpan\.org\/v1\/release/xms,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    like(
+        $yml,
+        qr/Math-RiceMath-Helmholtz-\$VERSION/xms,
+        'MetaCPAN check uses the distribution version'
+    );
     like( $yml, qr/github\.event_name\s*==\s*'push'/xms, 'upload is gated on tag pushes' );
-    like( $yml, qr/refs\/tags\/perl-v/xms, 'publish condition includes perl-v tags' );
-    like( $yml, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms, 'upload uses cpan-upload with PAUSE_USER' );
-    like( $yml, qr/cargo\s+build/xms, 'workflow builds with cargo' );
-    like( $yml, qr/ricemath-helmholtz-capi/xms, 'workflow builds the C library' );
-    like( $yml, qr/needs:\s*test\b/xms, 'publish waits for tests' );
+    like( $yml, qr/refs\/tags\/perl-v/xms,               'publish condition includes perl-v tags' );
+    like(
+        $yml,
+        qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms,
+        'upload uses cpan-upload with PAUSE_USER'
+    );
+    like( $yml, qr/cargo\s+build/xms,                          'workflow builds with cargo' );
+    like( $yml, qr/ricemath-helmholtz-capi/xms,                'workflow builds the C library' );
+    like( $yml, qr/needs:\s*test\b/xms,                        'publish waits for tests' );
     like( $yml, qr/if:\s*github\.event_name\s*==\s*'push'/xms, 'manual runs cannot publish' );
 }
 
