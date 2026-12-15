@@ -18,6 +18,10 @@ with Ricemath_Helmholtz.Ideal;
 with Ideal_Replay;
 with Ricemath_Helmholtz.Fluid;
 with Ricemath_Helmholtz.Residual;
+with Ricemath_Helmholtz.Model;
+with Ricemath_Helmholtz.Density;
+with Ricemath_Helmholtz.Saturation_P;
+with Solver_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -37,6 +41,20 @@ procedure Test_Runner is
    package Res64 is new Ricemath_Helmholtz.Residual (Long_Float, Fl64);
    package Fl32 is new Ricemath_Helmholtz.Fluid (Float);
    package Res32 is new Ricemath_Helmholtz.Residual (Float, Fl32);
+
+   package Mod64 is new Ricemath_Helmholtz.Model (Long_Float, Fl64, Idl64);
+   package Mod32 is new Ricemath_Helmholtz.Model (Float, Fl32, Idl32);
+   package Den64 is new
+     Ricemath_Helmholtz.Density (Long_Float, Fl64, Idl64, Mod64, Res64);
+   package Den32 is new
+     Ricemath_Helmholtz.Density (Float, Fl32, Idl32, Mod32, Res32);
+   package Sat64 is new
+     Ricemath_Helmholtz.Saturation_P (Long_Float, Fl64, Idl64, Mod64, Res64);
+   package Sat32 is new
+     Ricemath_Helmholtz.Saturation_P (Float, Fl32, Idl32, Mod32, Res32);
+   package SR64 is new Solver_Replay
+     (Long_Float, Fl64, Idl64, Mod64, Den64, Sat64);
+   package SR32 is new Solver_Replay (Float, Fl32, Idl32, Mod32, Den32, Sat32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -220,6 +238,77 @@ procedure Test_Runner is
    end Test_Ancillary;
 
    procedure Test_Ideal (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class);
+
+   --  The made-up fluids of the doc examples of density_pt and saturation_p.
+   procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rows, Errors, Failed : Natural;
+      Rep                  : constant Fl64.Power_Access :=
+        new Fl64.Power_Array'[(0.1, 1, 0.0, 0, 0.0)];
+      Poly                 : constant Fl64.Power_Access :=
+        new Fl64.Power_Array'
+          [(-1.0, 1, 1.0, 0, 0.0), (1.0 / 6.0, 2, 0.0, 0, 0.0)];
+      Repulsive            : constant Mod64.Fluid_Model :=
+        (1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 10.0, 0.0, 0.0, 1.0, null, null,
+         (Rep, null, null));
+      Cubic                : constant Mod64.Fluid_Model :=
+        (1.0, 1.0, 1.0, 1.0, 1.0, 1.0 / 3.0, 1.0, 4.0, 0.0, 0.0, 1.5, null,
+         null, (Poly, null, null));
+      Rho                  : constant Den64.Res.Result :=
+        Den64.Density_Pt (Repulsive, 10.0, 10.0, Den64.Root_Stable);
+      Bad                  : constant Den64.Res.Result :=
+        Den64.Density_Pt (Repulsive, 0.0, 10.0, Den64.Root_Stable);
+      Sat                  : constant Sat64.Saturation :=
+        Sat64.Saturation_P (Cubic, 0.1, 0.8, 2.5, 0.15);
+      Bad_Sat              : constant Sat64.Saturation :=
+        Sat64.Saturation_P (Cubic, 0.1, 1.0, 2.5, 0.15);
+   begin
+      --  Port of the doc example of density_pt.
+      Assert (Rho.Ok and then Rho.Value > 0.9 and then Rho.Value < 1.0, "rho");
+      Assert
+        (not Bad.Ok
+         and then Message (Bad.Failure)
+                  = "invalid input p: must be finite and greater than 0",
+         "p error");
+      --  Port of the doc example of saturation_p.
+      Assert
+        (Sat.Ok
+         and then Sat.T > 0.5
+         and then Sat.T < 1.0
+         and then Sat.Rho_L > Sat.Rho_V,
+         "saturation example");
+      Assert
+        (not Bad_Sat.Ok and then Bad_Sat.Failure.Kind = Invalid_Input,
+         "t0 error");
+      SR64.Run
+        ("values.tsv", "density_pt", Long_Float'Epsilon, Rows, Errors, Failed);
+      Assert (Rows = 90 and then Errors = 6 and then Failed = 0, "density f64");
+      SR64.Run
+        ("values.tsv",
+         "saturation_p",
+         Long_Float'Epsilon,
+         Rows,
+         Errors,
+         Failed);
+      Assert (Rows = 28 and then Errors = 4 and then Failed = 0, "sat f64");
+      SR32.Run
+        ("values_f32.tsv",
+         "density_pt",
+         Long_Float (Float'Epsilon),
+         Rows,
+         Errors,
+         Failed);
+      Assert (Rows = 90 and then Errors = 6 and then Failed = 0, "density f32");
+      SR32.Run
+        ("values_f32.tsv",
+         "saturation_p",
+         Long_Float (Float'Epsilon),
+         Rows,
+         Errors,
+         Failed);
+      Assert (Rows = 28 and then Errors = 4 and then Failed = 0, "sat f32");
+   end Test_Solvers;
 
    procedure Test_Ideal (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -366,6 +455,8 @@ procedure Test_Runner is
         (T, Test_Ideal'Unrestricted_Access, "Ideal replay");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Residual'Unrestricted_Access, "Residual alphar");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Solvers'Unrestricted_Access, "Density and saturation_p");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

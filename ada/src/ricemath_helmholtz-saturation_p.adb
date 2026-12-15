@@ -19,10 +19,9 @@ package body Ricemath_Helmholtz.Saturation_P is
    end record;
 
    function Get_Parts (Fluid : M.Fluid_Model; T, Rho : Real) return Parts is
-      Delta : constant Real := Rho / Fluid.Rho_Red;
-      Tau   : constant Real := Fluid.T_Red / T;
-      Ar    : constant F.Derivs_Result :=
-        R.Alphar (Fluid.Residual, Delta, Tau);
+      Dens : constant Real := Rho / Fluid.Rho_Red;
+      Tau  : constant Real := Fluid.T_Red / T;
+      Ar   : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Dens, Tau);
    begin
       if not Ar.Ok then
          return (Ok => False, Failure => Ar.Failure);
@@ -30,16 +29,16 @@ package body Ricemath_Helmholtz.Saturation_P is
       declare
          D  : F.Derivs renames Ar.Value;
          RT : constant Real := Fluid.R * T;
-         X1 : constant Real := Delta * D.A_D;
+         X1 : constant Real := Dens * D.A_D;
       begin
          return
-           (Ok      => True,
-            Pp      => Rho * RT * (1.0 + X1),
-            Pr      => RT * (1.0 + 2.0 * X1 + Delta * Delta * D.A_DD),
-            Pt      => Rho * Fluid.R * (1.0 + X1 - Delta * Tau * D.A_DT),
-            K       => X1 + D.A + Ops.Ln (Delta),
-            Kr      => (2.0 * D.A_D + Delta * D.A_DD + 1.0 / Delta) / Fluid.Rho_Red,
-            Kt      => -(Tau / T) * (Delta * D.A_DT + D.A_T));
+           (Ok => True,
+            Pp => Rho * RT * (1.0 + X1),
+            Pr => RT * (1.0 + 2.0 * X1 + Dens * Dens * D.A_DD),
+            Pt => Rho * Fluid.R * (1.0 + X1 - Dens * Tau * D.A_DT),
+            K  => X1 + D.A + Ops.Ln (Dens),
+            Kr => (2.0 * D.A_D + Dens * D.A_DD + 1.0 / Dens) / Fluid.Rho_Red,
+            Kt => -(Tau / T) * (Dens * D.A_DT + D.A_T));
       end;
    end Get_Parts;
 

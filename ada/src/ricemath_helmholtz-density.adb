@@ -21,21 +21,21 @@ package body Ricemath_Helmholtz.Density is
    function Press
      (Fluid : M.Fluid_Model; P, RT, Tau, Rho : Real) return Press_Out
    is
-      Delta : constant Real := Rho / Fluid.Rho_Red;
-      Ar    : constant F.Derivs_Result :=
-        R.Alphar (Fluid.Residual, Delta, Tau);
+      Dens : constant Real := Rho / Fluid.Rho_Red;
+      Ar   : constant F.Derivs_Result := R.Alphar (Fluid.Residual, Dens, Tau);
    begin
       if not Ar.Ok then
          return (Ok => False);
       end if;
       declare
-         X1 : constant Real := Delta * Ar.Value.A_D;
+         X1 : constant Real := Dens * Ar.Value.A_D;
          Fv : constant Real := Rho * RT * (1.0 + X1) - P;
          S  : constant Real :=
-           RT * (1.0 + 2.0 * X1 + Delta * Delta * Ar.Value.A_DD);
-         K  : constant Real := X1 + Ar.Value.A + Ops.Ln (Delta);
+           RT * (1.0 + 2.0 * X1 + Dens * Dens * Ar.Value.A_DD);
+         K  : constant Real := X1 + Ar.Value.A + Ops.Ln (Dens);
       begin
-         if Ops.Is_Finite (Fv) and then Ops.Is_Finite (S)
+         if Ops.Is_Finite (Fv)
+           and then Ops.Is_Finite (S)
            and then Ops.Is_Finite (K)
          then
             return (Ok => True, Fv => Fv, S => S, K => K);
@@ -56,8 +56,7 @@ package body Ricemath_Helmholtz.Density is
 
    --  Newton from Rho0; no root when a step leaves (0, rho_max] or the slope
    --  is not positive.
-   function Branch
-     (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root
+   function Branch (Fluid : M.Fluid_Model; P, RT, Tau, Rho0 : Real) return Root
    is
       Rho  : Real := Rho0;
       Prev : Real := Real'Last;
@@ -94,8 +93,8 @@ package body Ricemath_Helmholtz.Density is
    end Branch;
 
    --  The Stable choice of two roots: the vapor root on a tie.
-   function Stable (Fluid : M.Fluid_Model; P, RT, Tau, L, V : Real)
-      return Res.Result
+   function Stable
+     (Fluid : M.Fluid_Model; P, RT, Tau, L, V : Real) return Res.Result
    is
       Kl : constant Press_Out := Press (Fluid, P, RT, Tau, L);
       Kv : constant Press_Out := Press (Fluid, P, RT, Tau, V);
@@ -109,11 +108,12 @@ package body Ricemath_Helmholtz.Density is
    end Stable;
 
    function Density_Pt
-     (Fluid : M.Fluid_Model; P, T : Real; Phase : Root_Phase)
-      return Res.Result
+     (Fluid : M.Fluid_Model; P, T : Real; Phase : Root_Phase) return Res.Result
    is
       Checks : constant array (1 .. 3) of F.Check_Result :=
-        [M.Check (Fluid), F.Check_Positive ("p", P), F.Check_Positive ("t", T)];
+        [M.Check (Fluid),
+         F.Check_Positive ("p", P),
+         F.Check_Positive ("t", T)];
    begin
       for C of Checks loop
          if not C.Ok then
@@ -134,7 +134,7 @@ package body Ricemath_Helmholtz.Density is
             return
               (case Phase is
                  when Root_Liquid => Res.Success (Liq.Rho),
-                 when Root_Vapor => Res.Success (Vap.Rho),
+                 when Root_Vapor  => Res.Success (Vap.Rho),
                  when Root_Stable =>
                    Stable (Fluid, P, RT, Tau, Liq.Rho, Vap.Rho));
          elsif Liq.Found then
