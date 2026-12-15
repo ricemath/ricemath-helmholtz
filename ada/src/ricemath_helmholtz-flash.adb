@@ -54,12 +54,12 @@ package body Ricemath_Helmholtz.Flash is
      (Fluid : M.Fluid_Model; T, Rho : Real; Entropy : Boolean)
       return D.Res.Result
    is
-      St : constant ST.State_Result := ST.State_At (Fluid, T, Rho);
+      Sv : constant ST.State_Result := ST.State_At (Fluid, T, Rho);
    begin
-      if not St.Ok then
-         return D.Res.Failed (St.Failure);
+      if not Sv.Ok then
+         return D.Res.Failed (Sv.Failure);
       end if;
-      return D.Res.Success (if Entropy then St.Value.S else St.Value.H);
+      return D.Res.Success (if Entropy then Sv.Value.S else Sv.Value.H);
    end Property;
 
    type Coexistence (Found : Boolean := False) is record
@@ -404,14 +404,14 @@ package body Ricemath_Helmholtz.Flash is
    function Single_State
      (Fluid : M.Fluid_Model; T, Rho : Real) return Density_Result
    is
-      St : constant ST.State_Result := ST.State_At (Fluid, T, Rho);
+      Sv : constant ST.State_Result := ST.State_At (Fluid, T, Rho);
    begin
-      if not St.Ok then
-         return (Ok => False, Failure => St.Failure);
+      if not Sv.Ok then
+         return (Ok => False, Failure => Sv.Failure);
       end if;
       return
         (Ok    => True,
-         Value => (Two_Phase => False, Single => St.Value));
+         Value => (Two_Phase => False, Single => Sv.Value));
    end Single_State;
 
    function Flash_Trho

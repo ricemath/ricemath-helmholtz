@@ -7,7 +7,6 @@ with Ricemath_Helmholtz.Density;
 with Ricemath_Helmholtz.Fluid;
 with Ricemath_Helmholtz.Ideal;
 with Ricemath_Helmholtz.Model;
-with Ricemath_Helmholtz.Residual;
 with Ricemath_Helmholtz.Saturation;
 with Ricemath_Helmholtz.Saturation_P;
 with Ricemath_Helmholtz.State;
