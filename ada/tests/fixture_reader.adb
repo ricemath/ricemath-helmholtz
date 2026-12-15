@@ -25,9 +25,9 @@ package body Fixture_Reader is
    end Split;
 
    function Read (Path : String) return Table is
-      File   : Ada.Text_IO.File_Type;
-      Result : Table;
-      Line_No : Natural := 0;
+      File       : Ada.Text_IO.File_Type;
+      Result     : Table;
+      Line_No    : Natural := 0;
       Has_Header : Boolean := False;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);

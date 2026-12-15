@@ -41,8 +41,7 @@ procedure Test_Runner is
       Dir : constant String := "tests/fixtures/";
    begin
       Assert
-        (Natural (Fixture_Reader.Read (Dir & "values.tsv").Rows.Length)
-         = 3390,
+        (Natural (Fixture_Reader.Read (Dir & "values.tsv").Rows.Length) = 3390,
          "values.tsv rows");
       Assert
         (Natural (Fixture_Reader.Read (Dir & "values_f32.tsv").Rows.Length)
@@ -109,18 +108,21 @@ procedure Test_Runner is
    begin
       Assert (Near (Ops64.Exp (1.0), 2.718281828459045, 1.0E-15), "exp");
       Assert (Near (Ops64.Ln (10.0), 2.302585092994046, 1.0E-15), "ln");
-      Assert (Near (Ops64.Exp_M1 (1.0E-10), 1.00000000005E-10, 1.0E-15),
-              "expm1 small");
-      Assert (Near (Ops64.Ln_1P (1.0E-10), 9.9999999995E-11, 1.0E-15),
-              "ln1p small");
-      Assert (Near (Ops64.Pow_F (2.0, 0.5), 1.4142135623730951, 1.0E-15),
-              "pow");
+      Assert
+        (Near (Ops64.Exp_M1 (1.0E-10), 1.00000000005E-10, 1.0E-15),
+         "expm1 small");
+      Assert
+        (Near (Ops64.Ln_1P (1.0E-10), 9.9999999995E-11, 1.0E-15),
+         "ln1p small");
+      Assert
+        (Near (Ops64.Pow_F (2.0, 0.5), 1.4142135623730951, 1.0E-15), "pow");
       Assert
         (Ops64.Pow_F (0.0, 0.0) = 1.0 and then Ops64.Pow_F (0.0, 2.0) = 0.0,
          "pow zero");
       Assert (Ops64.Pow_F (-2.0, 3.0) = -8.0, "pow negative base");
-      Assert (Ops64.Powi (3.0, 4) = 81.0 and then Ops64.Powi (0.0, 0) = 1.0,
-              "powi");
+      Assert
+        (Ops64.Powi (3.0, 4) = 81.0 and then Ops64.Powi (0.0, 0) = 1.0,
+         "powi");
       Assert (Ops64.Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
       Assert (Ops64.Sqrt (2.0) = 1.4142135623730951, "sqrt");
       Assert
