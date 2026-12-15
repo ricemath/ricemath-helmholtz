@@ -31,8 +31,8 @@ U ricemath_helmholtz%s	ricemath_helmholtz.ads	68dae7ad EE NE OO PK
 D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_helmholtz.ads  20261215175747 68dae7ad ricemath_helmholtz%s
-D ricemath_helmholtz.adb  20261215175747 208a4806 ricemath_helmholtz%b
+D ricemath_helmholtz.ads  20261215211548 68dae7ad ricemath_helmholtz%s
+D ricemath_helmholtz.adb  20261215211548 208a4806 ricemath_helmholtz%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s

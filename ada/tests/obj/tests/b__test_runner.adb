@@ -62,10 +62,19 @@ package body ada_main is
    E209 : Short_Integer; pragma Import (Ada, E209, "ricemath_helmholtz__float_ops_E");
    E207 : Short_Integer; pragma Import (Ada, E207, "ricemath_helmholtz__ancillary_E");
    E182 : Short_Integer; pragma Import (Ada, E182, "ancillary_replay_E");
-   E271 : Short_Integer; pragma Import (Ada, E271, "ricemath_helmholtz__fluid_E");
-   E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_helmholtz__ideal_E");
-   E267 : Short_Integer; pragma Import (Ada, E267, "ideal_replay_E");
-   E273 : Short_Integer; pragma Import (Ada, E273, "ricemath_helmholtz__residual_E");
+   E273 : Short_Integer; pragma Import (Ada, E273, "ricemath_helmholtz__fluid_E");
+   E275 : Short_Integer; pragma Import (Ada, E275, "ricemath_helmholtz__ideal_E");
+   E289 : Short_Integer; pragma Import (Ada, E289, "ideal_replay_E");
+   E277 : Short_Integer; pragma Import (Ada, E277, "ricemath_helmholtz__model_E");
+   E279 : Short_Integer; pragma Import (Ada, E279, "ricemath_helmholtz__residual_E");
+   E271 : Short_Integer; pragma Import (Ada, E271, "ricemath_helmholtz__density_E");
+   E285 : Short_Integer; pragma Import (Ada, E285, "ricemath_helmholtz__saturation_p_E");
+   E283 : Short_Integer; pragma Import (Ada, E283, "ricemath_helmholtz__state_E");
+   E281 : Short_Integer; pragma Import (Ada, E281, "ricemath_helmholtz__saturation_E");
+   E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_helmholtz__flash_E");
+   E287 : Short_Integer; pragma Import (Ada, E287, "ricemath_helmholtz__virial_E");
+   E267 : Short_Integer; pragma Import (Ada, E267, "flash_replay_E");
+   E291 : Short_Integer; pragma Import (Ada, E291, "solver_replay_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -409,10 +418,19 @@ package body ada_main is
       E209 := E209 + 1;
       E207 := E207 + 1;
       E182 := E182 + 1;
-      E271 := E271 + 1;
-      E269 := E269 + 1;
-      E267 := E267 + 1;
       E273 := E273 + 1;
+      E275 := E275 + 1;
+      E289 := E289 + 1;
+      E277 := E277 + 1;
+      E279 := E279 + 1;
+      E271 := E271 + 1;
+      E285 := E285 + 1;
+      E283 := E283 + 1;
+      E281 := E281 + 1;
+      E269 := E269 + 1;
+      E287 := E287 + 1;
+      E267 := E267 + 1;
+      E291 := E291 + 1;
    end adainit;
 
    procedure Ada_Main_Program;
@@ -450,20 +468,29 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/tests/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/ricemath_helmholtz.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/ricemath_helmholtz-float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/ricemath_helmholtz-ancillary.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/tests/obj/tests/ancillary_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/ricemath_helmholtz-fluid.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/ricemath_helmholtz-ideal.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/tests/obj/tests/ideal_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/ricemath_helmholtz-residual.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/tests/obj/tests/test_runner.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/tests/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-float_ops.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-ancillary.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/ancillary_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-fluid.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-ideal.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/ideal_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-model.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-residual.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-density.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-saturation_p.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-state.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-saturation.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-flash.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/ricemath_helmholtz-virial.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/flash_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/solver_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/test_runner.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/tests/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133647-d3fa478447814587bb6749a387233cb3/demand-c4d29cd6c22a46539009dfb3811824a8-20261215-114505/work/ada/obj/lib/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-133913-cac01769ef814d37af3d0bc419918981/demand-e3f31c906b724858a381bed5a3c9dd9b-20261215-151548/work/ada/obj/lib/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14
