@@ -629,6 +629,13 @@ procedure Test_Runner is
 
    --  The replay of virial_b, virial_c, boyle_temperature and flash_pt in
    --  f64 and f32, and ports of the Rust tests of flash and virial.
+   --  A product at run time, so that the overflow is not a static error.
+   function Twice (X : Long_Float) return Long_Float
+   is (X * (Long_Float (Version'Length) / 2.5 + 0.8));
+
+   function Twice32 (X : Float) return Float
+   is (X * (Float (Version'Length) / 2.5 + 0.8));
+
    procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rows, Errors, Failed : Natural;
@@ -650,9 +657,7 @@ procedure Test_Runner is
          null,
          null,
          (Poly, null, null));
-      Two                  : Long_Float := 2.0;
-      Two32                : Float := 2.0;
-      Inf                  : constant Long_Float := Long_Float'Last * Two;
+      Inf                  : constant Long_Float := Twice (Long_Float'Last);
       Tq                   : constant Fla64.Quality_Result :=
         Fla64.Flash_Tq (Cub, 0.9, 0.5, 1.9, 0.3);
       Bad_Q                : constant Fla64.Quality_Result :=
@@ -696,7 +701,7 @@ procedure Test_Runner is
         (not Vir64.Finite_Value (Inf).Ok
          and then not Vir64.Finite_Value (Inf - Inf).Ok
          and then Vir64.Finite_Value (-0.0).Ok
-         and then not Vir32.Finite_Value (Float'Last * Two32).Ok,
+         and then not Vir32.Finite_Value (Twice32 (Float'Last)).Ok,
          "non finite coefficient");
       --  Flash on the made-up cubic fluid.
       Assert

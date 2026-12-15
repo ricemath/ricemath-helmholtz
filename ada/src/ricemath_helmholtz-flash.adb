@@ -185,7 +185,7 @@ package body Ricemath_Helmholtz.Flash is
       Checks : constant array (1 .. 6) of F.Check_Result :=
         [M.Check (Fluid),
          F.Check_Positive ("p", P),
-         F.Check_Finite (if Entropy then "s" else "h", Target),
+         F.Check_Finite ((if Entropy then "s" else "h"), Target),
          F.Check_Positive ("t_lo", Lo),
          F.Check_Finite ("t_hi", Hi),
          F.Check_Rule ("t_hi", Hi > Lo, "must be above t_lo")];
