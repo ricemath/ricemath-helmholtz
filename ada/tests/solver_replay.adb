@@ -29,8 +29,7 @@ package body Solver_Replay is
       return V;
    end Number;
 
-   function Split
-     (Text : String; Sep : Character) return String_Vectors.Vector
+   function Split (Text : String; Sep : Character) return String_Vectors.Vector
    is
       R     : String_Vectors.Vector;
       First : Positive := Text'First;
@@ -47,7 +46,9 @@ package body Solver_Replay is
    function Field (Cases : Table; Kind, Code, Name : String) return String is
    begin
       for Row of Cases.Rows loop
-         if Row (1) = Kind and then Row (2) = Code and then Row (3) = Name
+         if Row (1) = Kind
+           and then Number (Row (2)) = Number (Code)
+           and then Row (3) = Name
          then
             return Row (4);
          end if;
