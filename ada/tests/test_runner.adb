@@ -142,6 +142,8 @@ procedure Test_Runner is
       Assert (abs (Ops32.Pow_F (2.0, 0.5) - 1.4142135) < 1.0E-6, "Float pow");
    end Test_Float_Ops;
 
+   procedure Test_Ancillary (T : in out AUnit.Test_Cases.Test_Case'Class);
+
    procedure Test_Ancillary (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rows, Errors, Failed : Natural;
@@ -259,6 +261,8 @@ procedure Test_Runner is
         (T, Test_Bound'Unrestricted_Access, "Replay bound and numbers");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Float_Ops'Unrestricted_Access, "Float helpers");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Ancillary'Unrestricted_Access, "Ancillary replay");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

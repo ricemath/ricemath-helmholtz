@@ -97,7 +97,8 @@ package body Ancillary_Replay is
                        Real (Number (Row (3))),
                        Real (Number (Row (4))),
                        Real (Number (Row (5))));
-                  Ok : Boolean;
+                  Ok   : Boolean;
+                  Want : constant String := Row (9);
                begin
                   Rows := Rows + 1;
                   if Row (9) /= "-" then
@@ -105,12 +106,12 @@ package body Ancillary_Replay is
                      Ok :=
                        not R.Ok
                        and then
-                         (if Row (9)'Length > 13
-                            and then Row (9) (1 .. 13) = "InvalidInput:"
+                         (if Want'Length > 13
+                            and then Want (1 .. 13) = "InvalidInput:"
                           then
                             R.Failure.Kind = Invalid_Input
                             and then Value (R.Failure.Name)
-                                     = Row (9) (14 .. Row (9)'Last)
+                                     = Want (14 .. Want'Last)
                           else R.Failure.Kind /= Invalid_Input);
                   else
                      Ok :=
