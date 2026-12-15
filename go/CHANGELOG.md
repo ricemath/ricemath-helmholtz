@@ -24,7 +24,7 @@ The release includes these numerical functions:
 | `DoubleExpTerms` | `Derivs`, dimensionless |
 | `Alphar` | `Derivs`, dimensionless |
 | `NewState` | `State`, molar SI |
-| `NewStateDerived` | `StateDerived`, responses below |
+| `NewStateDerived` | `StateDerived`, six response properties |
 | `DensityPt` | Density, mol/m^3 |
 | `SpinodalDensities` | Two densities, mol/m^3 |
 | `SaturationT` | `Saturation`, Pa and mol/m^3 |

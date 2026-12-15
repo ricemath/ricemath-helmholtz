@@ -151,7 +151,7 @@ func TestDocsModuleReadmeSections(t *testing.T) {
 
 func moduleDoc(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +282,7 @@ func TestDocsModuleNoObsoleteInstall(t *testing.T) {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), filepath.ToSlash(path))
 		if err != nil {
 			return err
 		}
