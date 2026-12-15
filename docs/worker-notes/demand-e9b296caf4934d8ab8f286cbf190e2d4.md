@@ -6,3 +6,4 @@ Plan: rewrite POD of Helmholtz.pm, add perl/t/22-pod.t, MANIFEST entry. Gate che
 - 2026-12-15T01:05:26Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-e9b296caf4934d8ab8f286cbf190e2d4.md, perl/MANIFEST, perl/lib/Math/RiceMath/Helmholtz.pm, perl/t/22-pod.t.
 - 2026-12-15T01:06:26Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-e9b296caf4934d8ab8f286cbf190e2d4.md, perl/MANIFEST, perl/lib/Math/RiceMath/Helmholtz.pm, perl/t/22-pod.t.
 - 2026-12-15T01:07:27Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-e9b296caf4934d8ab8f286cbf190e2d4.md, perl/MANIFEST, perl/lib/Math/RiceMath/Helmholtz.pm, perl/t/22-pod.t.
+- 2026-12-15T01:08:27Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-e9b296caf4934d8ab8f286cbf190e2d4.md, perl/MANIFEST, perl/lib/Math/RiceMath/Helmholtz.pm, perl/t/22-pod.t.
