@@ -59,13 +59,40 @@ The input is a temperature (K) and a molar density (mol/m³).
 use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
 
 fn main() -> Result<(), Error> {
-    // A synthetic ideal gas with no residual terms. It is not a real fluid.
-    let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
-    let residual = Residual { power: &[], gauss: &[], nonanalytic: &[] };
-    let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.028,
-        t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual };
-    let point = state(&fluid, 300.0, 1.0)?; // T = 300 K, rho = 1 mol/m^3
-    println!("p = {} Pa, cp = {} J/(mol K), w = {} m/s", point.p, point.cp, point.w);
+    // A synthetic ideal gas with no residual terms.
+    // It is not a real fluid.
+    let ideal = Ideal {
+        a1: 0.0_f64,
+        a2: 0.0,
+        c: 2.5,
+        power: &[],
+        planck: &[],
+    };
+    let residual = Residual {
+        power: &[],
+        gauss: &[],
+        nonanalytic: &[],
+    };
+    let fluid = Fluid {
+        t_red: 300.0,
+        rho_red: 1000.0,
+        r: 8.314,
+        molar_mass: 0.028,
+        t_crit: 300.0,
+        p_crit: 1e6,
+        rho_crit: 1000.0,
+        rho_max: 5000.0,
+        ideal,
+        residual,
+    };
+    // T = 300 K, rho = 1 mol/m^3
+    let point = state(&fluid, 300.0, 1.0)?;
+    println!(
+        "p = {} Pa, cp = {} J/(mol K), w = {} m/s",
+        point.p,
+        point.cp,
+        point.w,
+    );
     Ok(())
 }
 ```
@@ -82,12 +109,34 @@ This program shows an error. A negative temperature is outside the limits.
 use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};
 
 fn main() -> Result<(), Error> {
-    // A synthetic ideal gas with no residual terms. It is not a real fluid.
-    let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
-    let residual = Residual { power: &[], gauss: &[], nonanalytic: &[] };
-    let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.028,
-        t_crit: 300.0, p_crit: 1e6, rho_crit: 1000.0, rho_max: 5000.0, ideal, residual };
-    // A negative temperature is outside the limits, so the call gives an error.
+    // A synthetic ideal gas with no residual terms.
+    // It is not a real fluid.
+    let ideal = Ideal {
+        a1: 0.0_f64,
+        a2: 0.0,
+        c: 2.5,
+        power: &[],
+        planck: &[],
+    };
+    let residual = Residual {
+        power: &[],
+        gauss: &[],
+        nonanalytic: &[],
+    };
+    let fluid = Fluid {
+        t_red: 300.0,
+        rho_red: 1000.0,
+        r: 8.314,
+        molar_mass: 0.028,
+        t_crit: 300.0,
+        p_crit: 1e6,
+        rho_crit: 1000.0,
+        rho_max: 5000.0,
+        ideal,
+        residual,
+    };
+    // A negative temperature is outside the limits,
+    // so the call gives an error.
     match state(&fluid, -5.0, 1.0) {
         Ok(point) => println!("p = {} Pa", point.p),
         Err(error) => println!("error: {error:?}"),
@@ -174,21 +223,84 @@ Put the setup at the start of `main`. Then add the example line.
 The tests `readme_function_examples_print_the_documented_results` and `readme_function_sections_match_the_functions` in [tests/doc_examples.rs](https://github.com/ricemath/ricemath-helmholtz/blob/main/tests/doc_examples.rs) run each example and compare its printed result with the block in this page.
 
 ```rust
-use ricemath_helmholtz::{ancillary::*, density::*, flash::*, fluid::*, ideal::*, residual::*, saturation::*, saturation_p::*, state::*, virial::*, *};
-// Made-up coefficients, not a real fluid. T in K, density in mol/m^3, p in Pa.
+use ricemath_helmholtz::{
+    ancillary::*,
+    density::*,
+    flash::*,
+    fluid::*,
+    ideal::*,
+    residual::*,
+    saturation::*,
+    saturation_p::*,
+    state::*,
+    virial::*,
+    *,
+};
+// Made-up coefficients, not a real fluid.
+// T in K, density in mol/m^3, p in Pa.
 let term = |n, d, t| PowerTerm { n, d, t, l: 0, gamma: 0.0 };
 let power = [term(-1.0_f64, 1, 1.0), term(1.0 / 6.0, 2, 0.0)];
 let virial_power = [term(-1.0_f64, 1, 1.0), term(0.5, 1, 0.0)];
-let gauss = [GaussTerm { n: 0.1_f64, d: 1, t: 1.0, eta: 1.0, beta: 1.0, gamma: 1.0, epsilon: 1.0 }];
-let nonanalytic = [NonAnalyticTerm { n: 0.1_f64, a: 3.5, b: 0.85, beta: 0.3, big_a: 0.32,
-    big_b: 0.2, big_c: 28.0, big_d: 700.0 }];
-let double_exp = [DoubleExpTerm { n: 0.1_f64, d: 1, t: 1.0, ld: 1, gd: 1.0, lt: 1, gt: 1.0 }];
+let gauss = [GaussTerm {
+    n: 0.1_f64,
+    d: 1,
+    t: 1.0,
+    eta: 1.0,
+    beta: 1.0,
+    gamma: 1.0,
+    epsilon: 1.0,
+}];
+let nonanalytic = [NonAnalyticTerm {
+    n: 0.1_f64,
+    a: 3.5,
+    b: 0.85,
+    beta: 0.3,
+    big_a: 0.32,
+    big_b: 0.2,
+    big_c: 28.0,
+    big_d: 700.0,
+}];
+let double_exp = [DoubleExpTerm {
+    n: 0.1_f64,
+    d: 1,
+    t: 1.0,
+    ld: 1,
+    gd: 1.0,
+    lt: 1,
+    gt: 1.0,
+}];
 let planck = [PlanckEinstein { v: 1.0_f64, theta: 2.0 }];
-let ideal = Ideal { a1: 0.0_f64, a2: 0.0, c: 2.5, power: &[], planck: &[] };
-let fluid = Fluid { t_red: 300.0, rho_red: 1000.0, r: 8.314, molar_mass: 0.03, t_crit: 300.0,
-    p_crit: 831_400.0, rho_crit: 1000.0, rho_max: 4000.0, ideal,
-    residual: Residual { power: &power, gauss: &[], nonanalytic: &[] } };
-let virial_fluid = Fluid { residual: Residual { power: &virial_power, gauss: &[], nonanalytic: &[] }, ..fluid };
+let ideal = Ideal {
+    a1: 0.0_f64,
+    a2: 0.0,
+    c: 2.5,
+    power: &[],
+    planck: &[],
+};
+let fluid = Fluid {
+    t_red: 300.0,
+    rho_red: 1000.0,
+    r: 8.314,
+    molar_mass: 0.03,
+    t_crit: 300.0,
+    p_crit: 831_400.0,
+    rho_crit: 1000.0,
+    rho_max: 4000.0,
+    ideal,
+    residual: Residual {
+        power: &power,
+        gauss: &[],
+        nonanalytic: &[],
+    },
+};
+let virial_fluid = Fluid {
+    residual: Residual {
+        power: &virial_power,
+        gauss: &[],
+        nonanalytic: &[],
+    },
+    ..fluid
+};
 let p_terms = [AncillaryTerm { n: -4.05_f64, t: 1.0 }];
 let l_terms = [AncillaryTerm { n: 3.24_f64, t: 0.5 }];
 let v_terms = [AncillaryTerm { n: -3.11_f64, t: 0.5 }];
@@ -438,7 +550,13 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", Derivs::<f64>::zero().plus(Derivs { a: 1.0, ..Derivs::zero() }));
+  println!(
+      "{:?}",
+      Derivs::<f64>::zero().plus(Derivs {
+          a: 1.0,
+          ..Derivs::zero()
+      }),
+  );
   ```
 
   ```text
@@ -923,7 +1041,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", state_derived(&fluid, 300.0, 500.0).map(|s| s.to_array()));
+  println!(
+      "{:?}",
+      state_derived(&fluid, 300.0, 500.0).map(|s| s.to_array()),
+  );
   ```
 
   ```text
@@ -1473,7 +1594,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", flash_pq(&fluid, 249_420.0, 0.5, 240.0, 2500.0, 150.0));
+  println!(
+      "{:?}",
+      flash_pq(&fluid, 249_420.0, 0.5, 240.0, 2500.0, 150.0),
+  );
   ```
 
   ```text
@@ -1613,7 +1737,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_liquid_density(&l_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_liquid_density(&l_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1654,7 +1781,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_vapor_density(&v_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_vapor_density(&v_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1695,7 +1825,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_pressure_dt(&p_terms, 300.0, 831_400.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_pressure_dt(&p_terms, 300.0, 831_400.0, 270.0),
+  );
   ```
 
   ```text
@@ -1736,7 +1869,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_liquid_density_dt(&l_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_liquid_density_dt(&l_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1777,7 +1913,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_vapor_density_dt(&v_terms, 300.0, 1000.0, 270.0));
+  println!(
+      "{:?}",
+      ancillary_vapor_density_dt(&v_terms, 300.0, 1000.0, 270.0),
+  );
   ```
 
   ```text
@@ -1899,7 +2038,16 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", ancillary_temperature(&p_terms, 300.0, 831_400.0, 200.0, 500_000.0));
+  println!(
+      "{:?}",
+      ancillary_temperature(
+          &p_terms,
+          300.0,
+          831_400.0,
+          200.0,
+          500_000.0,
+      ),
+  );
   ```
 
   ```text
@@ -1945,7 +2093,17 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", saturation_p_from_ancillary(&fluid, &p_terms, &l_terms, &v_terms, 200.0, 530_000.0));
+  println!(
+      "{:?}",
+      saturation_p_from_ancillary(
+          &fluid,
+          &p_terms,
+          &l_terms,
+          &v_terms,
+          200.0,
+          530_000.0,
+      ),
+  );
   ```
 
   ```text
@@ -2171,7 +2329,10 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Example:** the fluid and the terms come from the setup block in the section Functions.
 
   ```rust
-  println!("{:?}", joule_thomson_inversion_zero_density(&virial_fluid, 100.0, 2000.0));
+  println!(
+      "{:?}",
+      joule_thomson_inversion_zero_density(&virial_fluid, 100.0, 2000.0),
+  );
   ```
 
   ```text

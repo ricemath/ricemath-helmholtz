@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#2da56865#;
+   u00001 : constant Version_32 := 16#db535483#;
    pragma Export (C, u00001, "test_runnerB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -570,32 +570,68 @@ package ada_main is
    pragma Export (C, u00264, "aunit__test_casesB");
    u00265 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00265, "aunit__test_casesS");
-   u00266 : constant Version_32 := 16#1a42c6fd#;
-   pragma Export (C, u00266, "ideal_replayB");
-   u00267 : constant Version_32 := 16#5280674b#;
-   pragma Export (C, u00267, "ideal_replayS");
-   u00268 : constant Version_32 := 16#183cefcb#;
-   pragma Export (C, u00268, "ricemath_helmholtz__idealB");
-   u00269 : constant Version_32 := 16#90bd8d6e#;
-   pragma Export (C, u00269, "ricemath_helmholtz__idealS");
-   u00270 : constant Version_32 := 16#68eb03a9#;
-   pragma Export (C, u00270, "ricemath_helmholtz__fluidB");
-   u00271 : constant Version_32 := 16#bcb0b9b9#;
-   pragma Export (C, u00271, "ricemath_helmholtz__fluidS");
-   u00272 : constant Version_32 := 16#34c78db8#;
-   pragma Export (C, u00272, "ricemath_helmholtz__residualB");
-   u00273 : constant Version_32 := 16#e9258ee4#;
-   pragma Export (C, u00273, "ricemath_helmholtz__residualS");
-   u00274 : constant Version_32 := 16#b13844f6#;
-   pragma Export (C, u00274, "system__exn_fltS");
-   u00275 : constant Version_32 := 16#c66ce239#;
-   pragma Export (C, u00275, "system__img_lfltS");
-   u00276 : constant Version_32 := 16#8438771b#;
-   pragma Export (C, u00276, "system__img_lluS");
-   u00277 : constant Version_32 := 16#1efd3382#;
-   pragma Export (C, u00277, "system__img_utilB");
-   u00278 : constant Version_32 := 16#6331cfb6#;
-   pragma Export (C, u00278, "system__img_utilS");
+   u00266 : constant Version_32 := 16#67f22b4e#;
+   pragma Export (C, u00266, "flash_replayB");
+   u00267 : constant Version_32 := 16#cc6a0403#;
+   pragma Export (C, u00267, "flash_replayS");
+   u00268 : constant Version_32 := 16#2a23d873#;
+   pragma Export (C, u00268, "ricemath_helmholtz__flashB");
+   u00269 : constant Version_32 := 16#a876759a#;
+   pragma Export (C, u00269, "ricemath_helmholtz__flashS");
+   u00270 : constant Version_32 := 16#4b72cbc4#;
+   pragma Export (C, u00270, "ricemath_helmholtz__densityB");
+   u00271 : constant Version_32 := 16#b0d490fe#;
+   pragma Export (C, u00271, "ricemath_helmholtz__densityS");
+   u00272 : constant Version_32 := 16#68eb03a9#;
+   pragma Export (C, u00272, "ricemath_helmholtz__fluidB");
+   u00273 : constant Version_32 := 16#bcb0b9b9#;
+   pragma Export (C, u00273, "ricemath_helmholtz__fluidS");
+   u00274 : constant Version_32 := 16#183cefcb#;
+   pragma Export (C, u00274, "ricemath_helmholtz__idealB");
+   u00275 : constant Version_32 := 16#90bd8d6e#;
+   pragma Export (C, u00275, "ricemath_helmholtz__idealS");
+   u00276 : constant Version_32 := 16#09b24f0b#;
+   pragma Export (C, u00276, "ricemath_helmholtz__modelB");
+   u00277 : constant Version_32 := 16#00c4922d#;
+   pragma Export (C, u00277, "ricemath_helmholtz__modelS");
+   u00278 : constant Version_32 := 16#34c78db8#;
+   pragma Export (C, u00278, "ricemath_helmholtz__residualB");
+   u00279 : constant Version_32 := 16#e9258ee4#;
+   pragma Export (C, u00279, "ricemath_helmholtz__residualS");
+   u00280 : constant Version_32 := 16#38528030#;
+   pragma Export (C, u00280, "ricemath_helmholtz__saturationB");
+   u00281 : constant Version_32 := 16#28e736f4#;
+   pragma Export (C, u00281, "ricemath_helmholtz__saturationS");
+   u00282 : constant Version_32 := 16#5d1f8cc3#;
+   pragma Export (C, u00282, "ricemath_helmholtz__stateB");
+   u00283 : constant Version_32 := 16#eec3f2a7#;
+   pragma Export (C, u00283, "ricemath_helmholtz__stateS");
+   u00284 : constant Version_32 := 16#0a9f23eb#;
+   pragma Export (C, u00284, "ricemath_helmholtz__saturation_pB");
+   u00285 : constant Version_32 := 16#5603ea2d#;
+   pragma Export (C, u00285, "ricemath_helmholtz__saturation_pS");
+   u00286 : constant Version_32 := 16#108df70b#;
+   pragma Export (C, u00286, "ricemath_helmholtz__virialB");
+   u00287 : constant Version_32 := 16#77ae5952#;
+   pragma Export (C, u00287, "ricemath_helmholtz__virialS");
+   u00288 : constant Version_32 := 16#1a42c6fd#;
+   pragma Export (C, u00288, "ideal_replayB");
+   u00289 : constant Version_32 := 16#5280674b#;
+   pragma Export (C, u00289, "ideal_replayS");
+   u00290 : constant Version_32 := 16#216002d7#;
+   pragma Export (C, u00290, "solver_replayB");
+   u00291 : constant Version_32 := 16#ece5769c#;
+   pragma Export (C, u00291, "solver_replayS");
+   u00292 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00292, "system__exn_fltS");
+   u00293 : constant Version_32 := 16#c66ce239#;
+   pragma Export (C, u00293, "system__img_lfltS");
+   u00294 : constant Version_32 := 16#8438771b#;
+   pragma Export (C, u00294, "system__img_lluS");
+   u00295 : constant Version_32 := 16#1efd3382#;
+   pragma Export (C, u00295, "system__img_utilB");
+   u00296 : constant Version_32 := 16#6331cfb6#;
+   pragma Export (C, u00296, "system__img_utilS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -873,8 +909,26 @@ package ada_main is
    --  ricemath_helmholtz.ideal%b
    --  ideal_replay%s
    --  ideal_replay%b
+   --  ricemath_helmholtz.model%s
+   --  ricemath_helmholtz.model%b
    --  ricemath_helmholtz.residual%s
    --  ricemath_helmholtz.residual%b
+   --  ricemath_helmholtz.density%s
+   --  ricemath_helmholtz.density%b
+   --  ricemath_helmholtz.saturation_p%s
+   --  ricemath_helmholtz.saturation_p%b
+   --  ricemath_helmholtz.state%s
+   --  ricemath_helmholtz.state%b
+   --  ricemath_helmholtz.saturation%s
+   --  ricemath_helmholtz.saturation%b
+   --  ricemath_helmholtz.flash%s
+   --  ricemath_helmholtz.flash%b
+   --  ricemath_helmholtz.virial%s
+   --  ricemath_helmholtz.virial%b
+   --  flash_replay%s
+   --  flash_replay%b
+   --  solver_replay%s
+   --  solver_replay%b
    --  test_runner%b
    --  END ELABORATION ORDER
 
