@@ -219,11 +219,7 @@ C<ancillary_pressure>: Saturation pressure in Pa from an ancillary equation at t
 
 =head2 ancillary_pressure_f32
 
-The f32 form of L</ancillary_pressure>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_pressure_f32($terms, $t_crit, $p_crit, $t);
+C<ancillary_pressure_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_pressure>. Example: C<$result = ancillary_pressure_f32($terms, $t_crit, $p_crit, $t);>
 
 =head2 ancillary_liquid_density
 
@@ -231,11 +227,7 @@ C<ancillary_liquid_density>: Saturated liquid density in mol/m^3 from an ancilla
 
 =head2 ancillary_liquid_density_f32
 
-The f32 form of L</ancillary_liquid_density>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_liquid_density_f32($terms, $t_crit, $rho_crit, $t);
+C<ancillary_liquid_density_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_liquid_density>. Example: C<$result = ancillary_liquid_density_f32($terms, $t_crit, $rho_crit, $t);>
 
 =head2 ancillary_vapor_density
 
@@ -243,11 +235,7 @@ C<ancillary_vapor_density>: Saturated vapor density in mol/m^3 from an ancillary
 
 =head2 ancillary_vapor_density_f32
 
-The f32 form of L</ancillary_vapor_density>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_vapor_density_f32($terms, $t_crit, $rho_crit, $t);
+C<ancillary_vapor_density_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_vapor_density>. Example: C<$result = ancillary_vapor_density_f32($terms, $t_crit, $rho_crit, $t);>
 
 =head2 surface_tension
 
@@ -255,11 +243,7 @@ C<surface_tension>: Surface tension in N/m from a surface tension term list. Cal
 
 =head2 surface_tension_f32
 
-The f32 form of L</surface_tension>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = surface_tension_f32($terms, $t_crit, $t);
+C<surface_tension_f32> uses f32 with the inputs, result shape, domains and errors of L</surface_tension>. Example: C<$result = surface_tension_f32($terms, $t_crit, $t);>
 
 =head2 surface_tension_dt
 
@@ -267,11 +251,7 @@ C<surface_tension_dt>: Derivative of surface tension with respect to temperature
 
 =head2 surface_tension_dt_f32
 
-The f32 form of L</surface_tension_dt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = surface_tension_dt_f32($terms, $t_crit, $t);
+C<surface_tension_dt_f32> uses f32 with the inputs, result shape, domains and errors of L</surface_tension_dt>. Example: C<$result = surface_tension_dt_f32($terms, $t_crit, $t);>
 
 =head2 ancillary_pressure_dt
 
@@ -279,11 +259,7 @@ C<ancillary_pressure_dt>: Derivative of the ancillary pressure with respect to t
 
 =head2 ancillary_pressure_dt_f32
 
-The f32 form of L</ancillary_pressure_dt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_pressure_dt_f32($terms, $t_crit, $p_crit, $t);
+C<ancillary_pressure_dt_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_pressure_dt>. Example: C<$result = ancillary_pressure_dt_f32($terms, $t_crit, $p_crit, $t);>
 
 =head2 ancillary_liquid_density_dt
 
@@ -291,11 +267,7 @@ C<ancillary_liquid_density_dt>: Derivative of the ancillary liquid density with 
 
 =head2 ancillary_liquid_density_dt_f32
 
-The f32 form of L</ancillary_liquid_density_dt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_liquid_density_dt_f32($terms, $t_crit, $rho_crit, $t);
+C<ancillary_liquid_density_dt_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_liquid_density_dt>. Example: C<$result = ancillary_liquid_density_dt_f32($terms, $t_crit, $rho_crit, $t);>
 
 =head2 ancillary_vapor_density_dt
 
@@ -303,11 +275,7 @@ C<ancillary_vapor_density_dt>: Derivative of the ancillary vapor density with re
 
 =head2 ancillary_vapor_density_dt_f32
 
-The f32 form of L</ancillary_vapor_density_dt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_vapor_density_dt_f32($terms, $t_crit, $rho_crit, $t);
+C<ancillary_vapor_density_dt_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_vapor_density_dt>. Example: C<$result = ancillary_vapor_density_dt_f32($terms, $t_crit, $rho_crit, $t);>
 
 =head2 alpha0
 
@@ -315,11 +283,7 @@ C<alpha0>: Reduced ideal-gas Helmholtz energy and its partial derivatives. Call:
 
 =head2 alpha0_f32
 
-The f32 form of L</alpha0>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = alpha0_f32($ideal, $delta, $tau);
+C<alpha0_f32> uses f32 with the inputs, result shape, domains and errors of L</alpha0>. Example: C<$result = alpha0_f32($ideal, $delta, $tau);>
 
 =head2 sinh_cosh_terms
 
@@ -327,11 +291,7 @@ C<sinh_cosh_terms>: Sum of the Planck-Einstein sinh and cosh ideal terms and the
 
 =head2 sinh_cosh_terms_f32
 
-The f32 form of L</sinh_cosh_terms>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = sinh_cosh_terms_f32($sinh, $cosh, $tau);
+C<sinh_cosh_terms_f32> uses f32 with the inputs, result shape, domains and errors of L</sinh_cosh_terms>. Example: C<$result = sinh_cosh_terms_f32($sinh, $cosh, $tau);>
 
 =head2 power_terms
 
@@ -339,11 +299,7 @@ C<power_terms>: Sum of the power terms of the residual energy and its derivative
 
 =head2 power_terms_f32
 
-The f32 form of L</power_terms>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = power_terms_f32($terms, $delta, $tau);
+C<power_terms_f32> uses f32 with the inputs, result shape, domains and errors of L</power_terms>. Example: C<$result = power_terms_f32($terms, $delta, $tau);>
 
 =head2 gauss_terms
 
@@ -351,11 +307,7 @@ C<gauss_terms>: Sum of the Gaussian terms of the residual energy and its derivat
 
 =head2 gauss_terms_f32
 
-The f32 form of L</gauss_terms>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = gauss_terms_f32($terms, $delta, $tau);
+C<gauss_terms_f32> uses f32 with the inputs, result shape, domains and errors of L</gauss_terms>. Example: C<$result = gauss_terms_f32($terms, $delta, $tau);>
 
 =head2 nonanalytic_terms
 
@@ -363,11 +315,7 @@ C<nonanalytic_terms>: Sum of the nonanalytic terms of the residual energy and it
 
 =head2 nonanalytic_terms_f32
 
-The f32 form of L</nonanalytic_terms>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = nonanalytic_terms_f32($terms, $delta, $tau);
+C<nonanalytic_terms_f32> uses f32 with the inputs, result shape, domains and errors of L</nonanalytic_terms>. Example: C<$result = nonanalytic_terms_f32($terms, $delta, $tau);>
 
 =head2 alphar
 
@@ -375,11 +323,7 @@ C<alphar>: Reduced residual Helmholtz energy and its partial derivatives. Call: 
 
 =head2 alphar_f32
 
-The f32 form of L</alphar>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = alphar_f32($res, $delta, $tau);
+C<alphar_f32> uses f32 with the inputs, result shape, domains and errors of L</alphar>. Example: C<$result = alphar_f32($res, $delta, $tau);>
 
 =head2 double_exp_terms
 
@@ -387,11 +331,7 @@ C<double_exp_terms>: Sum of the double exponential terms of the residual energy 
 
 =head2 double_exp_terms_f32
 
-The f32 form of L</double_exp_terms>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = double_exp_terms_f32($terms, $delta, $tau);
+C<double_exp_terms_f32> uses f32 with the inputs, result shape, domains and errors of L</double_exp_terms>. Example: C<$result = double_exp_terms_f32($terms, $delta, $tau);>
 
 =head2 density_pt
 
@@ -399,11 +339,7 @@ C<density_pt>: Density in mol/m^3 at a given pressure and temperature. Argument 
 
 =head2 density_pt_f32
 
-The f32 form of L</density_pt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = density_pt_f32($fluid, $p, $t, $phase);
+C<density_pt_f32> uses f32 with the inputs, result shape, domains and errors of L</density_pt>. Example: C<$result = density_pt_f32($fluid, $p, $t, $phase);>
 
 =head2 spinodal_densities
 
@@ -411,11 +347,7 @@ C<spinodal_densities>: Vapor and liquid spinodal densities at a temperature. Cal
 
 =head2 spinodal_densities_f32
 
-The f32 form of L</spinodal_densities>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = spinodal_densities_f32($fluid, $t);
+C<spinodal_densities_f32> uses f32 with the inputs, result shape, domains and errors of L</spinodal_densities>. Example: C<$result = spinodal_densities_f32($fluid, $t);>
 
 =head2 saturation_p
 
@@ -423,11 +355,7 @@ C<saturation_p>: Saturation state found from a pressure, with start values for t
 
 =head2 saturation_p_f32
 
-The f32 form of L</saturation_p>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = saturation_p_f32($fluid, $p, $t0, $rho_l0, $vapor_start);
+C<saturation_p_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_p>. Example: C<$result = saturation_p_f32($fluid, $p, $t0, $rho_l0, $vapor_start);>
 
 =head2 ancillary_temperature
 
@@ -435,11 +363,7 @@ C<ancillary_temperature>: Temperature in K at a pressure, by inverting the ancil
 
 =head2 ancillary_temperature_f32
 
-The f32 form of L</ancillary_temperature>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = ancillary_temperature_f32($terms, $t_crit, $p_crit, $t_min, $p);
+C<ancillary_temperature_f32> uses f32 with the inputs, result shape, domains and errors of L</ancillary_temperature>. Example: C<$result = ancillary_temperature_f32($terms, $t_crit, $p_crit, $t_min, $p);>
 
 =head2 saturation_p_from_ancillary
 
@@ -447,11 +371,7 @@ C<saturation_p_from_ancillary>: Saturation state at a pressure, started from anc
 
 =head2 saturation_p_from_ancillary_f32
 
-The f32 form of L</saturation_p_from_ancillary>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = saturation_p_from_ancillary_f32($fluid, $pressure, $liquid, $vapor, $t_min, $p);
+C<saturation_p_from_ancillary_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_p_from_ancillary>. Example: C<$result = saturation_p_from_ancillary_f32($fluid, $pressure, $liquid, $vapor, $t_min, $p);>
 
 =head2 state_derived
 
@@ -459,11 +379,7 @@ C<state_derived>: Derived response quantities (compressibility, expansivity, Jou
 
 =head2 state_derived_f32
 
-The f32 form of L</state_derived>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = state_derived_f32($fluid, $t, $rho);
+C<state_derived_f32> uses f32 with the inputs, result shape, domains and errors of L</state_derived>. Example: C<$result = state_derived_f32($fluid, $t, $rho);>
 
 =head2 state
 
@@ -471,11 +387,7 @@ C<state>: Thermodynamic state (pressure, energies, heat capacities, speed of sou
 
 =head2 state_f32
 
-The f32 form of L</state>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = state_f32($fluid, $t, $rho);
+C<state_f32> uses f32 with the inputs, result shape, domains and errors of L</state>. Example: C<$result = state_f32($fluid, $t, $rho);>
 
 =head2 vaporization
 
@@ -483,11 +395,7 @@ C<vaporization>: Saturation state at a temperature, plus enthalpy and entropy of
 
 =head2 vaporization_f32
 
-The f32 form of L</vaporization>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = vaporization_f32($fluid, $t, $rho_l0, $rho_v0);
+C<vaporization_f32> uses f32 with the inputs, result shape, domains and errors of L</vaporization>. Example: C<$result = vaporization_f32($fluid, $t, $rho_l0, $rho_v0);>
 
 =head2 saturation_slopes
 
@@ -495,11 +403,7 @@ C<saturation_slopes>: Vaporization result plus the slopes of the saturation curv
 
 =head2 saturation_slopes_f32
 
-The f32 form of L</saturation_slopes>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = saturation_slopes_f32($fluid, $t, $liquid0, $vapor0);
+C<saturation_slopes_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_slopes>. Example: C<$result = saturation_slopes_f32($fluid, $t, $liquid0, $vapor0);>
 
 =head2 saturation_t
 
@@ -507,11 +411,7 @@ C<saturation_t>: Saturation state found from a temperature, with start values fo
 
 =head2 saturation_t_f32
 
-The f32 form of L</saturation_t>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = saturation_t_f32($fluid, $t, $rho_l0, $vapor_start);
+C<saturation_t_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t>. Example: C<$result = saturation_t_f32($fluid, $t, $rho_l0, $vapor_start);>
 
 =head2 flash_pt
 
@@ -519,11 +419,7 @@ C<flash_pt>: Pressure-temperature flash: phase, density and state. Call: C<$resu
 
 =head2 flash_pt_f32
 
-The f32 form of L</flash_pt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = flash_pt_f32($fluid, $p, $t);
+C<flash_pt_f32> uses f32 with the inputs, result shape, domains and errors of L</flash_pt>. Example: C<$result = flash_pt_f32($fluid, $p, $t);>
 
 =head2 flash_ph
 
@@ -531,11 +427,7 @@ C<flash_ph>: Pressure-enthalpy flash inside a temperature bracket. Call: C<$resu
 
 =head2 flash_ph_f32
 
-The f32 form of L</flash_ph>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = flash_ph_f32($fluid, $p, $h, $t_lo, $t_hi);
+C<flash_ph_f32> uses f32 with the inputs, result shape, domains and errors of L</flash_ph>. Example: C<$result = flash_ph_f32($fluid, $p, $h, $t_lo, $t_hi);>
 
 =head2 flash_ps
 
@@ -543,11 +435,7 @@ C<flash_ps>: Pressure-entropy flash inside a temperature bracket. Call: C<$resul
 
 =head2 flash_ps_f32
 
-The f32 form of L</flash_ps>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = flash_ps_f32($fluid, $p, $s, $t_lo, $t_hi);
+C<flash_ps_f32> uses f32 with the inputs, result shape, domains and errors of L</flash_ps>. Example: C<$result = flash_ps_f32($fluid, $p, $s, $t_lo, $t_hi);>
 
 =head2 flash_tq
 
@@ -555,11 +443,7 @@ C<flash_tq>: Temperature-quality flash. Call: C<$result = flash_tq($fluid, $t, $
 
 =head2 flash_tq_f32
 
-The f32 form of L</flash_tq>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = flash_tq_f32($fluid, $t, $quality, $rho_l0, $vapor_start);
+C<flash_tq_f32> uses f32 with the inputs, result shape, domains and errors of L</flash_tq>. Example: C<$result = flash_tq_f32($fluid, $t, $quality, $rho_l0, $vapor_start);>
 
 =head2 flash_pq
 
@@ -567,11 +451,7 @@ C<flash_pq>: Pressure-quality flash. Call: C<$result = flash_pq($fluid, $p, $qua
 
 =head2 flash_pq_f32
 
-The f32 form of L</flash_pq>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = flash_pq_f32($fluid, $p, $quality, $t0, $rho_l0, $vapor_start);
+C<flash_pq_f32> uses f32 with the inputs, result shape, domains and errors of L</flash_pq>. Example: C<$result = flash_pq_f32($fluid, $p, $quality, $t0, $rho_l0, $vapor_start);>
 
 =head2 flash_trho
 
@@ -579,11 +459,7 @@ C<flash_trho>: Temperature-density flash: phase, quality and state. Call: C<$res
 
 =head2 flash_trho_f32
 
-The f32 form of L</flash_trho>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = flash_trho_f32($fluid, $t, $rho, $rho_l0, $vapor_start);
+C<flash_trho_f32> uses f32 with the inputs, result shape, domains and errors of L</flash_trho>. Example: C<$result = flash_trho_f32($fluid, $t, $rho, $rho_l0, $vapor_start);>
 
 =head2 virial_b
 
@@ -591,11 +467,7 @@ C<virial_b>: Second virial coefficient in m^3/mol. Call: C<$result = virial_b($f
 
 =head2 virial_b_f32
 
-The f32 form of L</virial_b>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = virial_b_f32($fluid, $t);
+C<virial_b_f32> uses f32 with the inputs, result shape, domains and errors of L</virial_b>. Example: C<$result = virial_b_f32($fluid, $t);>
 
 =head2 virial_c
 
@@ -603,11 +475,7 @@ C<virial_c>: Third virial coefficient in m^6/mol^2. Call: C<$result = virial_c($
 
 =head2 virial_c_f32
 
-The f32 form of L</virial_c>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = virial_c_f32($fluid, $t);
+C<virial_c_f32> uses f32 with the inputs, result shape, domains and errors of L</virial_c>. Example: C<$result = virial_c_f32($fluid, $t);>
 
 =head2 boyle_temperature
 
@@ -615,11 +483,7 @@ C<boyle_temperature>: Boyle temperature in K, searched in the bracket C<t_lo> to
 
 =head2 boyle_temperature_f32
 
-The f32 form of L</boyle_temperature>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = boyle_temperature_f32($fluid, $t_lo, $t_hi);
+C<boyle_temperature_f32> uses f32 with the inputs, result shape, domains and errors of L</boyle_temperature>. Example: C<$result = boyle_temperature_f32($fluid, $t_lo, $t_hi);>
 
 =head2 virial_b_dt
 
@@ -627,11 +491,7 @@ C<virial_b_dt>: Derivative of the second virial coefficient with respect to K. C
 
 =head2 virial_b_dt_f32
 
-The f32 form of L</virial_b_dt>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = virial_b_dt_f32($fluid, $t);
+C<virial_b_dt_f32> uses f32 with the inputs, result shape, domains and errors of L</virial_b_dt>. Example: C<$result = virial_b_dt_f32($fluid, $t);>
 
 =head2 joule_thomson_zero_density
 
@@ -639,11 +499,7 @@ C<joule_thomson_zero_density>: Zero-density Joule-Thomson coefficient in K/Pa. C
 
 =head2 joule_thomson_zero_density_f32
 
-The f32 form of L</joule_thomson_zero_density>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = joule_thomson_zero_density_f32($fluid, $t);
+C<joule_thomson_zero_density_f32> uses f32 with the inputs, result shape, domains and errors of L</joule_thomson_zero_density>. Example: C<$result = joule_thomson_zero_density_f32($fluid, $t);>
 
 =head2 joule_thomson_inversion_zero_density
 
@@ -651,11 +507,7 @@ C<joule_thomson_inversion_zero_density>: Zero-density Joule-Thomson inversion te
 
 =head2 joule_thomson_inversion_zero_density_f32
 
-The f32 form of L</joule_thomson_inversion_zero_density>. It takes the same inputs and returns
-the same result shape. Inputs round to f32. The calculation uses f32.
-The input domains and errors are the same.
-
-    $result = joule_thomson_inversion_zero_density_f32($fluid, $t_lo, $t_hi);
+C<joule_thomson_inversion_zero_density_f32> uses f32 with the inputs, result shape, domains and errors of L</joule_thomson_inversion_zero_density>. Example: C<$result = joule_thomson_inversion_zero_density_f32($fluid, $t_lo, $t_hi);>
 
 =head1 ERRORS
 
