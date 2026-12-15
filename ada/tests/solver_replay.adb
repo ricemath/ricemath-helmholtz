@@ -1,5 +1,4 @@
 with Ada.Text_IO;
-with Fixture_Reader;
 with Ricemath_Helmholtz;
 
 package body Solver_Replay is
