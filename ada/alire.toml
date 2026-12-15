@@ -1,5 +1,5 @@
 name = "ricemath_helmholtz"
 description = "Generic multiparameter Helmholtz equation-of-state engine for pure fluids"
-version = "0.1.1"
+version = "0.1.2"
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_helmholtz.gpr"]

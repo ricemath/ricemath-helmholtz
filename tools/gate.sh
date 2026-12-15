@@ -5,6 +5,9 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -45,12 +48,13 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove gprls c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
@@ -433,50 +437,27 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
-<<<<<<< HEAD
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 ada_before=$(git status --porcelain --untracked-files=all -- ada)
 
 step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1 && command -v gcc >/dev/null 2>&1 && gcc -print-prog-name=gnat1 | grep -q /; then
-  gprbuild -q -p -P ada/ricemath_helmholtz.gpr
-else
-  echo "SKIPPED: gprbuild"
-fi
+gprbuild -q -p -j2 -P ada/ricemath_helmholtz.gpr
 
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_helmholtz.gpr
-else
-  echo "SKIPPED: gnatformat"
-fi
+gnatformat --check -P ada/ricemath_helmholtz.gpr
+gnatformat --check -P ada/tests/ricemath_helmholtz_tests.gpr
 
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_helmholtz.gpr -rules -from=ada/gnatcheck.rules
-else
-  echo "SKIPPED: gnatcheck"
-fi
+gnatcheck -q -P ada/ricemath_helmholtz.gpr -rules -from=ada/gnatcheck.rules
 
 step "Ada: gnatprove level 2, silver (SPARK units)"
-if command -v gnatprove >/dev/null 2>&1; then
-  gnatprove -P ada/ricemath_helmholtz.gpr --level=2 --mode=silver --warnings=error -j0
-else
-  echo "SKIPPED: gnatprove"
-fi
+gnatprove -P ada/ricemath_helmholtz.gpr --level=2 --mode=silver --warnings=error -j2
 
 step "Ada: AUnit tests for Float and Long_Float"
-ada_prefix=$(dirname "$(command -v gprbuild 2>/dev/null || echo /nonexistent/bin/x)")/..
-if command -v gprbuild >/dev/null 2>&1 && gcc -print-prog-name=gnat1 | grep -q / \
-  && { [ -f "$ada_prefix/share/gpr/aunit.gpr" ] || [ -n "$(GPR_PROJECT_PATH="${GPR_PROJECT_PATH:-}" find ${GPR_PROJECT_PATH//:/ } -maxdepth 1 -name aunit.gpr 2>/dev/null)" ]; }; then
-  gprbuild -q -p -P ada/tests/ricemath_helmholtz_tests.gpr
-  "$RICEMATH_ADA_OBJ/tests/test_runner"
-else
-  echo "SKIPPED: aunit"
-fi
+gprbuild -q -p -j2 -P ada/tests/ricemath_helmholtz_tests.gpr
+"$RICEMATH_ADA_OBJ/tests/test_runner"
 [ "$ada_before" = "$(git status --porcelain --untracked-files=all -- ada)" ] \
   || fail "the Ada steps left a change under ada/"
-=======
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
 git archive --format=tar HEAD go | tar -xf - -C "$tmp"
@@ -491,7 +472,6 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
->>>>>>> c35b8a00ce706539ad6637244c49f20e5554fc7c
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
