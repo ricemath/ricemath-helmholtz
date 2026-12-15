@@ -12,10 +12,17 @@ with Ada.Directories;
 with Fixture_Reader;
 with Ricemath_Helmholtz;
 with Ricemath_Helmholtz.Float_Ops;
+with Ricemath_Helmholtz.Ancillary;
+with Ancillary_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
    use Ricemath_Helmholtz;
+
+   package Anc32 is new Ricemath_Helmholtz.Ancillary (Float);
+   package Anc64 is new Ricemath_Helmholtz.Ancillary (Long_Float);
+   package Replay32 is new Ancillary_Replay (Float, Anc32);
+   package Replay64 is new Ancillary_Replay (Long_Float, Anc64);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -134,6 +141,33 @@ procedure Test_Runner is
          "Float small");
       Assert (abs (Ops32.Pow_F (2.0, 0.5) - 1.4142135) < 1.0E-6, "Float pow");
    end Test_Float_Ops;
+
+   procedure Test_Ancillary (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rows, Errors, Failed : Natural;
+      Terms                : constant Anc64.Term_Array :=
+        [(N => 1.5, T => 1.25), (N => -0.4, T => 2.5)];
+      S                    : constant Anc64.Res.Result :=
+        Anc64.Sum_Of_Powers (Terms, 4.0, 2.0, "p_crit", 4.0, False);
+      Bad                  : constant Anc64.Res.Result :=
+        Anc64.Ancillary_Pressure (Terms, 4.0, -1.0, 3.0);
+      Dt                   : constant Anc64.Res.Result :=
+        Anc64.Ancillary_Vapor_Density_Dt (Terms, 4.0, 2.0, 3.0);
+   begin
+      --  Port of sum_at_the_critical_temperature_is_zero.
+      Assert (S.Ok and then S.Value = 0.0, "sum at t_crit");
+      Assert
+        (not Bad.Ok
+         and then Message (Bad.Failure)
+                  = "invalid input p_crit: must be finite and greater than 0",
+         "error text");
+      Assert (Dt.Ok and then Dt.Value < 0.0, "slope sign");
+      Replay64.Run ("values.tsv", Long_Float'Epsilon, Rows, Errors, Failed);
+      Assert (Rows > 40 and then Errors > 0 and then Failed = 0, "f64 replay");
+      Replay32.Run
+        ("values_f32.tsv", Long_Float (Float'Epsilon), Rows, Errors, Failed);
+      Assert (Rows > 40 and then Errors > 0 and then Failed = 0, "f32 replay");
+   end Test_Ancillary;
 
    --  The gate runs the tests from the repository root.
    Cargo_Toml : constant String := "Cargo.toml";
