@@ -29,8 +29,7 @@ package body Ricemath_Helmholtz.Ancillary is
    begin
       for Item of Terms loop
          if not Ops.Is_Finite (Item.N) then
-            return
-              Res.Failed (Invalid_Input_Error ("n", "must be finite"));
+            return Res.Failed (Invalid_Input_Error ("n", "must be finite"));
          elsif not (Ops.Is_Finite (Item.T) and then Item.T > 0.0) then
             return Bad_Positive ("t");
          end if;
@@ -129,9 +128,7 @@ package body Ricemath_Helmholtz.Ancillary is
       end if;
       return
         Finite_Value
-          (P.Value
-           * (T_Crit / T)
-           * (-S1.Value / T_Crit - S.Value / T));
+          (P.Value * (T_Crit / T) * (-S1.Value / T_Crit - S.Value / T));
    end Ancillary_Pressure_Dt;
 
    function Ancillary_Liquid_Density_Dt
@@ -141,9 +138,7 @@ package body Ricemath_Helmholtz.Ancillary is
         Sum_Of_Powers (Terms, T_Crit, Rho_Crit, "rho_crit", T, True);
    begin
       return
-        (if S1.Ok
-         then Finite_Value (-Rho_Crit * S1.Value / T_Crit)
-         else S1);
+        (if S1.Ok then Finite_Value (-Rho_Crit * S1.Value / T_Crit) else S1);
    end Ancillary_Liquid_Density_Dt;
 
    function Ancillary_Vapor_Density_Dt
@@ -159,9 +154,7 @@ package body Ricemath_Helmholtz.Ancillary is
       if not S1.Ok then
          return S1;
       end if;
-      return
-        Finite_Value
-          (-Rho_Crit * Ops.Exp (S.Value) * S1.Value / T_Crit);
+      return Finite_Value (-Rho_Crit * Ops.Exp (S.Value) * S1.Value / T_Crit);
    end Ancillary_Vapor_Density_Dt;
 
 end Ricemath_Helmholtz.Ancillary;
