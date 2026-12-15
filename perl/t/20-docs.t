@@ -65,6 +65,22 @@ for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     push @outputs,  $output;
 }
 
+# Given the short error programs, when run, then each prints the documented caught error.
+for my $heading ( 'Quick start', 'Errors' ) {
+    my ($body)     = $doc =~ /^[#]{2}[ ]\Q$heading\E\n(.*?)(?=^[#]{2}[ ]|\z)/xms;
+    my $perl_block = qr/```perl\n(.*?)```/xms;
+    my $text_block = qr/```text\n(.*?)```/xms;
+    my @pairs      = ( $body // q{} ) =~ /$perl_block\s*(?:<!--[^\n]*-->\s*)?$text_block/xmsg;
+    ok( scalar @pairs >= 2, "$heading has code with expected output" );
+    while (@pairs) {
+        my $example = shift @pairs;
+        my $output  = shift @pairs;
+        $program .= "\n{\n$example}\n" . 'print "\x1e";' . "\n";
+        push @examples, "$heading program";
+        push @outputs,  $output;
+    }
+}
+
 # Given all function examples and shared data, when run, then their printed outputs match.
 open my $examples_pipe, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), '-e', $program
     or croak "cannot run function examples: $!";
