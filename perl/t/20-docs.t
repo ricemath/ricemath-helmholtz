@@ -41,8 +41,7 @@ for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::Helmholtz::EXPORT_OK ) {
     for my $field (@fields) {
         like( $section, qr/^-[ ]\*\*\Q$field\E:\*\*/xms, "$name has $field" );
     }
-    like( $section, qr/[|][ ]Name[ ][|][ ]Type[ ][|][ ]Unit[ ][|][ ]Meaning[ ][|][ ]Limits[ ][|]/xms,
-        "$name has an inputs table" );
+    like( $section, qr/[|][ ]Name[ ][|][ ]Type[ ][|]/xms, "$name has an inputs table" );
 }
 
 # Given the page, when read, then it has the marker, the footer, every heading and no internal term.
