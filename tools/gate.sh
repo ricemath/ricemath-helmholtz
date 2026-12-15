@@ -52,10 +52,10 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 gprls -s -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
@@ -355,6 +355,13 @@ step "simd feature: clippy and tests (AVX2 kernels when the processor has AVX2)"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 cargo clippy --offline --locked $J --no-default-features --features simd -- -D warnings
+
+step "simd feature: ARM64 (NEON) clippy and batch tests under qemu-aarch64"
+cargo clippy --offline --locked $J --all-targets --features simd --target aarch64-unknown-linux-gnu -- -D warnings
+cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu \
+  --config 'target.aarch64-unknown-linux-gnu.linker="aarch64-linux-gnu-gcc"' \
+  --config 'target.aarch64-unknown-linux-gnu.runner=["qemu-aarch64","-L","/usr/aarch64-linux-gnu"]' \
+  --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
