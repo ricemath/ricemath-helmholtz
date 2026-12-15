@@ -132,137 +132,676 @@ for my $row (@table) {
 __END__
 =head1 NAME
 
-Math::RiceMath::Helmholtz - Helmholtz energy equations of state over the ricemath C library
+Math::RiceMath::Helmholtz - Helmholtz energy equations of state, calculated by a verified Rust core
+
+=head1 VERSION
+
+Version v0.1.1
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Helmholtz qw(surface_tension);
-    my $sigma = surface_tension([{ n => 0.125, t => 1.25 }], 400, 300);
+    use strict;
+    use warnings;
+    use Math::RiceMath::Helmholtz qw(alpha0 state density_pt);
+
+    # Synthetic ideal gas: these constants do not describe a real fluid.
+    my $ideal = { a1 => 0, a2 => 0, c => 2.5, power => [], planck => [] };
+    my $fluid = {
+        t_red => 300, rho_red => 1000, r => 8.314, molar_mass => 0.028,
+        t_crit => 300, p_crit => 1e6, rho_crit => 1000, rho_max => 5000,
+        ideal    => $ideal,
+        residual => { power => [], gauss => [], nonanalytic => [] },
+    };
+    my $energy = alpha0( $ideal, 1, 1 );
+    printf "Reduced ideal energy: %.3f\n", $energy->{a};
+    my $point = state( $fluid, 300, 1 );
+    printf "Pressure: %.3f Pa\n", $point->{p};
+    printf "Vapor density: %.3f mol/m^3\n", density_pt( $fluid, $point->{p}, 300, 1 );
 
 =head1 DESCRIPTION
 
-Functions follow Rust argument order and molar SI units. Terms are arrayrefs of
-hashrefs with fields from the C header. Ideal, residual and fluid inputs are
-hashrefs; nested terms are arrayrefs (empty arrays are allowed). A fluid embeds
-C<ideal> and C<residual> hashrefs. Every field of the C input is required except
-array lengths, which are calculated. Results are scalars or hashrefs with C
-result field names. Each function also has a C<_f32> twin with the same arguments.
-Only requested names are exported. The C library is loaded on the first call.
+This module calculates Helmholtz energy equations of state. It gives state
+properties, saturation, flashes, virial coefficients and ancillary equations.
+All quantities use molar SI units.
 
-=head1 NATIVE LIBRARY
+The module has no second implementation of the maths. It calls the verified
+Rust core through the C<ricemath-helmholtz-capi> C shared library. It uses
+L<FFI::Platypus> to do this. Get prebuilt binaries from
+L<https://github.com/ricemath/ricemath-helmholtz/releases>. Or set
+C<RICEMATH_HELMHOLTZ_LIB> to the path of the shared library file.
 
-Set C<RICEMATH_HELMHOLTZ_LIB> to a shared library file to select it explicitly.
-A missing explicit file raises C<LibraryNotFound>. Without an override, the loader
-checks optional C<Alien::RiceMath>, installed share directories, optional
-C<FFI::CheckLib>, system library paths, and the checkout's C<target/release/>.
+Release 0.1 ships no real-fluid coefficient data. Fluid coefficients are
+caller inputs. Each function also has a C<_f32> twin with the same arguments.
+
+Without an override, the loader checks optional C<Alien::RiceMath>, installed
+share directories, optional C<FFI::CheckLib>, system library paths, and the
+C<target/release/> folder of a checkout. The library loads on the first call.
 Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
-Get native archives from L<https://github.com/ricemath/ricemath-helmholtz/releases>.
+
+=head1 INSTALLATION
+
+First, install the prebuilt C<ricemath-helmholtz-capi> shared library from
+L<https://github.com/ricemath/ricemath-helmholtz/releases>. Or set
+C<RICEMATH_HELMHOLTZ_LIB> to the absolute path of the library file.
+
+Then install the module:
+
+    cpanm Math::RiceMath::Helmholtz
+
+This needs Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
+
+=head1 EXPORTS
+
+Nothing is exported by default. Name each function in the C<use> line. These
+names are in C<@EXPORT_OK>:
+
+    use Math::RiceMath::Helmholtz qw(state flash_pt virial_b);
+
+Each function below also has a C<_f32> twin in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
-Arguments follow the function table order: terms first, then scalar Rust arguments.
-Derivative results contain C<a, a_d, a_t, a_dd, a_dt, a_tt>; spinodals contain
-C<rho_v, rho_l>; saturation results contain C<t, rho_l, rho_v, iterations>.
+Arguments follow the order in the call form. Terms come first, then scalar
+arguments. Terms are arrayrefs of hashrefs. Fluid, ideal and residual inputs are
+hashrefs. A fluid has the fields C<t_red, rho_red, r, molar_mass, t_crit,
+p_crit, rho_crit, rho_max, ideal, residual>. Every field is required, but
+array lengths are calculated. Empty arrays are allowed.
 
-C<ancillary_pressure> / C<ancillary_pressure_f32>: C<terms, t_crit, p_crit, t>.
+=head2 ancillary_pressure
 
-C<ancillary_liquid_density> / C<ancillary_liquid_density_f32>: C<terms, t_crit, rho_crit, t>.
+Saturation pressure in Pa from an ancillary equation at temperature C<t>.
 
-C<ancillary_vapor_density> / C<ancillary_vapor_density_f32>: C<terms, t_crit, rho_crit, t>.
+    my $result = ancillary_pressure($terms, $t_crit, $p_crit, $t);
 
-C<surface_tension> / C<surface_tension_f32>: C<terms, t_crit, t>.
+Inputs: C<terms, t_crit, p_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
 
-C<surface_tension_dt> / C<surface_tension_dt_f32>: C<terms, t_crit, t>.
+Returns: A plain number.
 
-C<ancillary_pressure_dt> / C<ancillary_pressure_dt_f32>: C<terms, t_crit, p_crit, t>.
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
 
-C<ancillary_liquid_density_dt> / C<ancillary_liquid_density_dt_f32>: C<terms, t_crit, rho_crit, t>.
+Twin: C<ancillary_pressure_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
 
-C<ancillary_vapor_density_dt> / C<ancillary_vapor_density_dt_f32>: C<terms, t_crit, rho_crit, t>.
+=head2 ancillary_liquid_density
 
-C<alpha0> / C<alpha0_f32>: C<ideal, delta, tau>.
+Saturated liquid density in mol/m^3 from an ancillary equation.
 
-C<sinh_cosh_terms> / C<sinh_cosh_terms_f32>: C<sinh, cosh, tau>.
+    my $result = ancillary_liquid_density($terms, $t_crit, $rho_crit, $t);
 
-C<power_terms> / C<power_terms_f32>: C<terms, delta, tau>.
+Inputs: C<terms, t_crit, rho_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
 
-C<gauss_terms> / C<gauss_terms_f32>: C<terms, delta, tau>.
+Returns: A plain number.
 
-C<nonanalytic_terms> / C<nonanalytic_terms_f32>: C<terms, delta, tau>.
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
 
-C<alphar> / C<alphar_f32>: C<res, delta, tau>.
+Twin: C<ancillary_liquid_density_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
 
-C<double_exp_terms> / C<double_exp_terms_f32>: C<terms, delta, tau>.
+=head2 ancillary_vapor_density
 
-C<density_pt> / C<density_pt_f32>: C<fluid, p, t, phase>.
+Saturated vapor density in mol/m^3 from an ancillary equation.
 
-C<spinodal_densities> / C<spinodal_densities_f32>: C<fluid, t>.
+    my $result = ancillary_vapor_density($terms, $t_crit, $rho_crit, $t);
 
-C<saturation_p> / C<saturation_p_f32>: C<fluid, p, t0, rho_l0, vapor_start>.
+Inputs: C<terms, t_crit, rho_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
 
-C<ancillary_temperature> / C<ancillary_temperature_f32>: C<terms, t_crit, p_crit, t_min, p>.
+Returns: A plain number.
 
-C<saturation_p_from_ancillary> / C<saturation_p_from_ancillary_f32>:
-C<fluid, pressure, liquid, vapor, t_min, p>.
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
 
-C<state_derived> / C<state_derived_f32>: C<fluid, t, rho>.
+Twin: C<ancillary_vapor_density_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
 
-C<state> / C<state_f32>: C<fluid, t, rho>.
+=head2 surface_tension
 
-C<vaporization> / C<vaporization_f32>: C<fluid, t, rho_l0, rho_v0>.
+Surface tension in N/m from a surface tension term list.
 
-C<saturation_slopes> / C<saturation_slopes_f32>: C<fluid, t, liquid0, vapor0>.
+    my $result = surface_tension($terms, $t_crit, $t);
 
-C<saturation_t> / C<saturation_t_f32>: C<fluid, t, rho_l0, vapor_start>.
+Inputs: C<terms, t_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
 
-C<flash_pt> / C<flash_pt_f32>: C<fluid, p, t>.
+Returns: A plain number.
 
-C<flash_ph> / C<flash_ph_f32>: C<fluid, p, h, t_lo, t_hi>.
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
 
-C<flash_ps> / C<flash_ps_f32>: C<fluid, p, s, t_lo, t_hi>.
+Twin: C<surface_tension_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
 
-C<flash_tq> / C<flash_tq_f32>: C<fluid, t, quality, rho_l0, vapor_start>.
+=head2 surface_tension_dt
 
-C<flash_pq> / C<flash_pq_f32>: C<fluid, p, quality, t0, rho_l0, vapor_start>.
+Derivative of surface tension with respect to temperature (N/(m K)).
 
-C<flash_trho> / C<flash_trho_f32>: C<fluid, t, rho, rho_l0, vapor_start>.
+    my $result = surface_tension_dt($terms, $t_crit, $t);
 
-C<virial_b> / C<virial_b_f32>: C<fluid, t>.
+Inputs: C<terms, t_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
 
-C<virial_c> / C<virial_c_f32>: C<fluid, t>.
+Returns: A plain number.
 
-C<boyle_temperature> / C<boyle_temperature_f32>: C<fluid, t_lo, t_hi>.
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
 
-C<virial_b_dt> / C<virial_b_dt_f32>: C<fluid, t>.
+Twin: C<surface_tension_dt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
 
-C<joule_thomson_zero_density> / C<joule_thomson_zero_density_f32>: C<fluid, t>.
+=head2 ancillary_pressure_dt
 
-C<joule_thomson_inversion_zero_density> / C<joule_thomson_inversion_zero_density_f32>: C<fluid, t_lo, t_hi>.
+Derivative of the ancillary pressure with respect to temperature (Pa/K).
 
-State results contain C<p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi>.
-Derived results contain C<kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic>.
-Saturation at temperature returns C<p, rho_l, rho_v, iterations>. Vaporization
-adds C<dh, ds, dp_dt> to saturation fields prefixed C<sat_>. Slopes add
-C<drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v> to vaporization
-fields prefixed C<vap_> (including C<vap_sat_> saturation fields).
+    my $result = ancillary_pressure_dt($terms, $t_crit, $p_crit, $t);
 
-Pressure/temperature flash returns C<phase, rho> and state fields prefixed
-C<state_>; phases are 0 liquid, 1 vapor, 2 supercritical. Enthalpy/entropy
-flash returns C<t, rho, quality>; quality is NaN for a single phase.
-Quality flashes return C<t, p, rho_l, rho_v, rho, u, h, s>. Density flash
-returns C<phase, quality>, state fields prefixed C<state_>, and quality flash
-fields prefixed C<flash_>. Its phase is 0 for a single state, 1 for two phases;
-inactive fields are zero. Nested result fields use these flat prefixes.
+Inputs: C<terms, t_crit, p_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<ancillary_pressure_dt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 ancillary_liquid_density_dt
+
+Derivative of the ancillary liquid density with respect to temperature.
+
+    my $result = ancillary_liquid_density_dt($terms, $t_crit, $rho_crit, $t);
+
+Inputs: C<terms, t_crit, rho_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<ancillary_liquid_density_dt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 ancillary_vapor_density_dt
+
+Derivative of the ancillary vapor density with respect to temperature.
+
+    my $result = ancillary_vapor_density_dt($terms, $t_crit, $rho_crit, $t);
+
+Inputs: C<terms, t_crit, rho_crit, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<ancillary_vapor_density_dt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 alpha0
+
+Reduced ideal-gas Helmholtz energy and its partial derivatives.
+
+    my $result = alpha0($ideal, $delta, $tau);
+
+Inputs: C<ideal, delta, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<alpha0_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 sinh_cosh_terms
+
+Sum of the Planck-Einstein sinh and cosh ideal terms and their derivatives.
+
+    my $result = sinh_cosh_terms($sinh, $cosh, $tau);
+
+Inputs: C<sinh, cosh, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<sinh_cosh_terms_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 power_terms
+
+Sum of the power terms of the residual energy and its derivatives.
+
+    my $result = power_terms($terms, $delta, $tau);
+
+Inputs: C<terms, delta, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<power_terms_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 gauss_terms
+
+Sum of the Gaussian terms of the residual energy and its derivatives.
+
+    my $result = gauss_terms($terms, $delta, $tau);
+
+Inputs: C<terms, delta, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<gauss_terms_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 nonanalytic_terms
+
+Sum of the nonanalytic terms of the residual energy and its derivatives.
+
+    my $result = nonanalytic_terms($terms, $delta, $tau);
+
+Inputs: C<terms, delta, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<nonanalytic_terms_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 alphar
+
+Reduced residual Helmholtz energy and its partial derivatives.
+
+    my $result = alphar($res, $delta, $tau);
+
+Inputs: C<res, delta, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<alphar_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 double_exp_terms
+
+Sum of the double exponential terms of the residual energy and its derivatives.
+
+    my $result = double_exp_terms($terms, $delta, $tau);
+
+Inputs: C<terms, delta, tau>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<a, a_d, a_t, a_dd, a_dt, a_tt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<double_exp_terms_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 density_pt
+
+Density in mol/m^3 at a given pressure and temperature. Argument C<phase> is 0 for liquid (largest stable root), 1 for vapor (smallest), or 2 for stable (least Gibbs energy, vapor on a tie).
+
+    my $result = density_pt($fluid, $p, $t, $phase);
+
+Inputs: C<fluid, p, t, phase>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<density_pt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 spinodal_densities
+
+Vapor and liquid spinodal densities at a temperature.
+
+    my $result = spinodal_densities($fluid, $t);
+
+Inputs: C<fluid, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<rho_v, rho_l>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<spinodal_densities_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 saturation_p
+
+Saturation state found from a pressure, with start values for the solver.
+
+    my $result = saturation_p($fluid, $p, $t0, $rho_l0, $vapor_start);
+
+Inputs: C<fluid, p, t0, rho_l0, vapor_start>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<t, rho_l, rho_v, iterations>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<saturation_p_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 ancillary_temperature
+
+Temperature in K at a pressure, by inverting the ancillary pressure equation.
+
+    my $result = ancillary_temperature($terms, $t_crit, $p_crit, $t_min, $p);
+
+Inputs: C<terms, t_crit, p_crit, t_min, p>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<ancillary_temperature_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 saturation_p_from_ancillary
+
+Saturation state at a pressure, started from ancillary equations.
+
+    my $result = saturation_p_from_ancillary($fluid, $pressure, $liquid, $vapor, $t_min, $p);
+
+Inputs: C<fluid, pressure, liquid, vapor, t_min, p>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<t, rho_l, rho_v, iterations>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<saturation_p_from_ancillary_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 state_derived
+
+Derived response quantities (compressibility, expansivity, Joule-Thomson and related) at T and rho.
+
+    my $result = state_derived($fluid, $t, $rho);
+
+Inputs: C<fluid, t, rho>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<kappa_t, alpha_p, mu_jt, kappa_s, gamma, kappa_isentropic>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<state_derived_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 state
+
+Thermodynamic state (pressure, energies, heat capacities, speed of sound and more) at temperature and density.
+
+    my $result = state($fluid, $t, $rho);
+
+Inputs: C<fluid, t, rho>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<state_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 vaporization
+
+Saturation state at a temperature, plus enthalpy and entropy of vaporization.
+
+    my $result = vaporization($fluid, $t, $rho_l0, $rho_v0);
+
+Inputs: C<fluid, t, rho_l0, rho_v0>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with saturation keys prefixed C<sat_>, plus C<dh, ds, dp_dt>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<vaporization_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 saturation_slopes
+
+Vaporization result plus the slopes of the saturation curves.
+
+    my $result = saturation_slopes($fluid, $t, $liquid0, $vapor0);
+
+Inputs: C<fluid, t, liquid0, vapor0>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with vaporization keys prefixed C<vap_>, plus C<drho_l_dt, drho_v_dt, dh_l_dt, dh_v_dt, c_sat_l, c_sat_v>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<saturation_slopes_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 saturation_t
+
+Saturation state found from a temperature, with start values for the solver.
+
+    my $result = saturation_t($fluid, $t, $rho_l0, $vapor_start);
+
+Inputs: C<fluid, t, rho_l0, vapor_start>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<p, rho_l, rho_v, iterations>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<saturation_t_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 flash_pt
+
+Pressure-temperature flash: phase, density and state.
+
+    my $result = flash_pt($fluid, $p, $t);
+
+Inputs: C<fluid, p, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<phase, rho> and state keys prefixed C<state_>. Phase 0 is liquid, 1 vapor, 2 supercritical.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<flash_pt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 flash_ph
+
+Pressure-enthalpy flash inside a temperature bracket.
+
+    my $result = flash_ph($fluid, $p, $h, $t_lo, $t_hi);
+
+Inputs: C<fluid, p, h, t_lo, t_hi>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<t, rho, quality>. Quality is NaN for a single phase.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<flash_ph_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 flash_ps
+
+Pressure-entropy flash inside a temperature bracket.
+
+    my $result = flash_ps($fluid, $p, $s, $t_lo, $t_hi);
+
+Inputs: C<fluid, p, s, t_lo, t_hi>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<t, rho, quality>. Quality is NaN for a single phase.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<flash_ps_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 flash_tq
+
+Temperature-quality flash.
+
+    my $result = flash_tq($fluid, $t, $quality, $rho_l0, $vapor_start);
+
+Inputs: C<fluid, t, quality, rho_l0, vapor_start>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<t, p, rho_l, rho_v, rho, u, h, s>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<flash_tq_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 flash_pq
+
+Pressure-quality flash.
+
+    my $result = flash_pq($fluid, $p, $quality, $t0, $rho_l0, $vapor_start);
+
+Inputs: C<fluid, p, quality, t0, rho_l0, vapor_start>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<t, p, rho_l, rho_v, rho, u, h, s>.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<flash_pq_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 flash_trho
+
+Temperature-density flash: phase, quality and state.
+
+    my $result = flash_trho($fluid, $t, $rho, $rho_l0, $vapor_start);
+
+Inputs: C<fluid, t, rho, rho_l0, vapor_start>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A hashref with C<phase, quality>, state keys prefixed C<state_>, and quality flash keys prefixed C<flash_>. Phase 0 is a single state, 1 is two phases. Inactive fields are zero.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<flash_trho_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 virial_b
+
+Second virial coefficient in m^3/mol.
+
+    my $result = virial_b($fluid, $t);
+
+Inputs: C<fluid, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<virial_b_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 virial_c
+
+Third virial coefficient in m^6/mol^2.
+
+    my $result = virial_c($fluid, $t);
+
+Inputs: C<fluid, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<virial_c_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 boyle_temperature
+
+Boyle temperature in K, searched in the bracket C<t_lo> to C<t_hi>.
+
+    my $result = boyle_temperature($fluid, $t_lo, $t_hi);
+
+Inputs: C<fluid, t_lo, t_hi>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<boyle_temperature_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 virial_b_dt
+
+Derivative of the second virial coefficient with respect to K.
+
+    my $result = virial_b_dt($fluid, $t);
+
+Inputs: C<fluid, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<virial_b_dt_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 joule_thomson_zero_density
+
+Zero-density Joule-Thomson coefficient in K/Pa.
+
+    my $result = joule_thomson_zero_density($fluid, $t);
+
+Inputs: C<fluid, t>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<joule_thomson_zero_density_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
+
+=head2 joule_thomson_inversion_zero_density
+
+Zero-density Joule-Thomson inversion temperature in K, searched in a bracket.
+
+    my $result = joule_thomson_inversion_zero_density($fluid, $t_lo, $t_hi);
+
+Inputs: C<fluid, t_lo, t_hi>. All quantities use molar SI units (K, Pa, mol/m^3, J/mol). Hashref and arrayref inputs must hold every field named in the C header. Equation validity is the duty of the caller.
+
+Returns: A plain number.
+
+Throws: a L<Math::RiceMath::Helmholtz::Error> subclass when the C library reports a failure.
+
+Twin: C<joule_thomson_inversion_zero_density_f32> takes the same arguments. It rounds inputs to f32 and computes in f32.
 
 =head1 ERRORS
 
-Nonzero C status throws the matching L<Math::RiceMath::Helmholtz::Error>
-subclass, including its structured detail. A missing shared library throws
-C<Math::RiceMath::Helmholtz::Error::LibraryNotFound> and names the environment
-variable and repository fallback path. No process-global error state is used.
+A failed call throws an object. Its class is under
+C<Math::RiceMath::Helmholtz::Error::>. All classes inherit from
+L<Math::RiceMath::Helmholtz::Error>. Catch them with C<eval> and test with
+C<< ->isa >>. Rethrow unexpected errors.
 
-=head1 LICENSE
+=over 4
 
-MIT OR Apache-2.0
+=item C<InvalidInput>
+
+An input is outside the domain of the C function. Example: a negative
+temperature.
+
+=item C<NoValue>
+
+The calculation has no value for these inputs.
+
+=item C<NoConvergence>
+
+A solver did not converge.
+
+=item C<NullPointer>
+
+The C library got a null pointer.
+
+=item C<Panic>
+
+The Rust core panicked.
+
+=item C<UnknownError>
+
+The C status code has no known kind.
+
+=item C<LibraryNotFound>
+
+The shared library file is missing. The message names
+C<RICEMATH_HELMHOLTZ_LIB> and the fallback path.
+
+=back
+
+Methods: C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, and the
+zero-based C<position> (undefined when absent). The fields C<expected>,
+C<found>, C<index>, C<expected_value> and C<found_value> are undefined unless
+the detail bit is set. An exception stringifies to a message. No global error
+state is used.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+Inputs are Perl numbers. Scalar results are plain numbers. Other results are
+hashrefs with flat keys. Nested C records use prefixes, not nested hashrefs.
+
+The unsuffixed function computes in f64. The C<_f32> function rounds inputs to
+f32 and computes in f32. Both keep the bits of the Rust core. Perl gets f32
+results promoted to its own numeric type. Equation validity stays the duty of
+the caller.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Helmholtz::Error>, L<Math::RiceMath::Helmholtz::FFI>,
+L<Math::RiceMath>,
+L<https://github.com/ricemath/ricemath-helmholtz/blob/HEAD/docs/perl.md>,
+L<https://ricemath.com/>.
+
+=head1 SUPPORT
+
+Report bugs at L<https://github.com/ricemath/ricemath-helmholtz/issues>.
+Read the documentation at L<https://metacpan.org/pod/Math::RiceMath::Helmholtz>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) Kevin J. Rice. See L<https://justanyone.com>.
+
+This library is licensed under MIT OR Apache-2.0.
 
 =cut
