@@ -2,7 +2,7 @@
 //!
 //! Lanes pass between Rust and the registers as `f64` arrays. For `f32` the conversions to
 //! and from `f32` registers are exact, because each value is an `f32` value. The helpers have
-//! no `target_feature` of their own: they are inlined into the two AVX2 entry functions.
+//! no `target_feature` of their own: they are inlined into the AVX2 entry function.
 
 use core::arch::x86_64::{
     __m256, __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_castps128_ps256, _mm256_castps256_ps128,
@@ -14,6 +14,25 @@ use core::arch::x86_64::{
 use super::Sum;
 use crate::error::Error;
 use crate::float::Float;
+
+// One `unsafe` block with one unsafe operation.
+macro_rules! avx2 {
+    ($operation:expr) => {
+        // SAFETY: the processor has AVX2 (checked by `run`), and each pointer is valid for
+        // the 4 `f64` of an unaligned load or store.
+        unsafe { $operation }
+    };
+}
+
+// The four arithmetic operations of one register type.
+macro_rules! arithmetic {
+    ($reg:ty: $($name:ident = $intrinsic:ident),*) => {$(
+        #[inline]
+        unsafe fn $name(a: $reg, b: $reg) -> $reg {
+            avx2!($intrinsic(a, b))
+        }
+    )*};
+}
 
 /// The register operations of one element type. Each function needs a processor with AVX2.
 trait Lanes<const N: usize> {
@@ -32,173 +51,90 @@ struct Single;
 
 impl Lanes<4> for Double {
     type Reg = __m256d;
+    arithmetic!(__m256d: add = _mm256_add_pd, sub = _mm256_sub_pd, mul = _mm256_mul_pd,
+        div = _mm256_div_pd);
 
     #[inline]
     unsafe fn load(v: &[f64; 4]) -> __m256d {
-        // SAFETY: `v` is valid for reads of 4 `f64`; the load needs no alignment; AVX2 is present.
-        unsafe { _mm256_loadu_pd(v.as_ptr()) }
+        avx2!(_mm256_loadu_pd(v.as_ptr()))
     }
 
     #[inline]
     unsafe fn store(r: __m256d) -> [f64; 4] {
         let mut v = [0.0; 4];
-        // SAFETY: `v` is valid for writes of 4 `f64`; the store needs no alignment.
-        unsafe { _mm256_storeu_pd(v.as_mut_ptr(), r) };
+        avx2!(_mm256_storeu_pd(v.as_mut_ptr(), r));
         v
     }
 
     #[inline]
     unsafe fn splat(v: f64) -> __m256d {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_set1_pd(v) }
-    }
-
-    #[inline]
-    unsafe fn add(a: __m256d, b: __m256d) -> __m256d {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_add_pd(a, b) }
-    }
-
-    #[inline]
-    unsafe fn sub(a: __m256d, b: __m256d) -> __m256d {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_sub_pd(a, b) }
-    }
-
-    #[inline]
-    unsafe fn mul(a: __m256d, b: __m256d) -> __m256d {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_mul_pd(a, b) }
-    }
-
-    #[inline]
-    unsafe fn div(a: __m256d, b: __m256d) -> __m256d {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_div_pd(a, b) }
+        avx2!(_mm256_set1_pd(v))
     }
 }
 
 impl Lanes<8> for Single {
     type Reg = __m256;
+    arithmetic!(__m256: add = _mm256_add_ps, sub = _mm256_sub_ps, mul = _mm256_mul_ps,
+        div = _mm256_div_ps);
 
     #[inline]
     unsafe fn load(v: &[f64; 8]) -> __m256 {
-        let mut zero = [0.0_f64; 4];
-        let mut high = [0.0_f64; 4];
-        for (d, s) in zero.iter_mut().zip(v) {
-            *d = *s;
-        }
-        for (d, s) in high.iter_mut().zip(v.iter().skip(4)) {
-            *d = *s;
-        }
-        // SAFETY: the caller checked AVX2; `zero` holds 4 `f64`.
-        let low = unsafe { Double::load(&zero) };
-        // SAFETY: as above, for `high`.
-        let high = unsafe { Double::load(&high) };
-        // SAFETY: the caller checked AVX2.
-        let low = unsafe { _mm256_cvtpd_ps(low) };
-        // SAFETY: the caller checked AVX2.
-        let high = unsafe { _mm256_cvtpd_ps(high) };
-        // SAFETY: the caller checked AVX2.
-        let both = unsafe { _mm256_castps128_ps256(low) };
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_insertf128_ps::<1>(both, high) }
+        let (low, high) = v.split_at(4);
+        let low = avx2!(_mm256_loadu_pd(low.as_ptr()));
+        let high = avx2!(_mm256_loadu_pd(high.as_ptr()));
+        let low = avx2!(_mm256_cvtpd_ps(low));
+        let high = avx2!(_mm256_cvtpd_ps(high));
+        let both = avx2!(_mm256_castps128_ps256(low));
+        avx2!(_mm256_insertf128_ps::<1>(both, high))
     }
 
     #[inline]
     unsafe fn store(r: __m256) -> [f64; 8] {
-        // SAFETY: the caller checked AVX2.
-        let low = unsafe { _mm256_castps256_ps128(r) };
-        // SAFETY: the caller checked AVX2.
-        let high = unsafe { _mm256_extractf128_ps::<1>(r) };
-        // SAFETY: the caller checked AVX2.
-        let low = unsafe { _mm256_cvtps_pd(low) };
-        // SAFETY: the caller checked AVX2.
-        let high = unsafe { _mm256_cvtps_pd(high) };
-        // SAFETY: the caller checked AVX2.
-        let low = unsafe { Double::store(low) };
-        // SAFETY: the caller checked AVX2.
-        let high = unsafe { Double::store(high) };
+        let low = avx2!(_mm256_castps256_ps128(r));
+        let high = avx2!(_mm256_extractf128_ps::<1>(r));
+        let low = avx2!(_mm256_cvtps_pd(low));
+        let high = avx2!(_mm256_cvtps_pd(high));
         let mut v = [0.0; 8];
-        for (d, s) in v.iter_mut().zip(low.iter().chain(&high)) {
-            *d = *s;
-        }
+        let (first, last) = v.split_at_mut(4);
+        avx2!(_mm256_storeu_pd(first.as_mut_ptr(), low));
+        avx2!(_mm256_storeu_pd(last.as_mut_ptr(), high));
         v
     }
 
     #[inline]
     unsafe fn splat(v: f64) -> __m256 {
-        // SAFETY: the caller checked AVX2.
-        unsafe { Self::load(&[v; 8]) }
-    }
-
-    #[inline]
-    unsafe fn add(a: __m256, b: __m256) -> __m256 {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_add_ps(a, b) }
-    }
-
-    #[inline]
-    unsafe fn sub(a: __m256, b: __m256) -> __m256 {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_sub_ps(a, b) }
-    }
-
-    #[inline]
-    unsafe fn mul(a: __m256, b: __m256) -> __m256 {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_mul_ps(a, b) }
-    }
-
-    #[inline]
-    unsafe fn div(a: __m256, b: __m256) -> __m256 {
-        // SAFETY: the caller checked AVX2.
-        unsafe { _mm256_div_ps(a, b) }
+        avx2!(Self::load(&[v; 8]))
     }
 }
 
 // The values of one full chunk of valid temperatures. Needs AVX2.
 #[inline]
 unsafe fn chunk<T: Float, L: Lanes<N>, const N: usize>(sum: &Sum<'_, T>, t: &[f64; N]) -> [f64; N] {
-    // SAFETY: the caller checked AVX2.
-    let tc = unsafe { L::splat(sum.t_crit.to_f64()) };
-    // SAFETY: the caller checked AVX2.
-    let t = unsafe { L::load(t) };
-    // SAFETY: the caller checked AVX2.
-    let difference = unsafe { L::sub(tc, t) };
-    // SAFETY: the caller checked AVX2.
-    let theta = unsafe { L::div(difference, tc) };
-    // SAFETY: the caller checked AVX2.
-    let theta = unsafe { L::store(theta) };
-    // SAFETY: the caller checked AVX2. `s` starts at +0, as in the scalar sum.
-    let mut s = unsafe { L::splat(0.0) };
+    let tc = avx2!(L::splat(sum.t_crit.to_f64()));
+    let t = avx2!(L::load(t));
+    let difference = avx2!(L::sub(tc, t));
+    let theta = avx2!(L::div(difference, tc));
+    let theta = avx2!(L::store(theta));
+    // `s` starts at +0, as in the scalar sum.
+    let mut s = avx2!(L::splat(0.0));
     for term in sum.terms {
         let power = theta.map(|x| T::from_f64(x).powf(term.t).to_f64());
-        // SAFETY: the caller checked AVX2.
-        let power = unsafe { L::load(&power) };
-        // SAFETY: the caller checked AVX2.
-        let n = unsafe { L::splat(term.n.to_f64()) };
-        // SAFETY: the caller checked AVX2.
-        let product = unsafe { L::mul(n, power) };
-        // SAFETY: the caller checked AVX2.
-        s = unsafe { L::add(s, product) };
+        let power = avx2!(L::load(&power));
+        let n = avx2!(L::splat(term.n.to_f64()));
+        let product = avx2!(L::mul(n, power));
+        s = avx2!(L::add(s, product));
     }
     if let Some(rho_crit) = sum.rho_crit {
-        // SAFETY: the caller checked AVX2.
-        let one = unsafe { L::splat(1.0) };
-        // SAFETY: the caller checked AVX2.
-        let factor = unsafe { L::add(one, s) };
-        // SAFETY: the caller checked AVX2.
-        let rho = unsafe { L::splat(rho_crit.to_f64()) };
-        // SAFETY: the caller checked AVX2.
-        s = unsafe { L::mul(rho, factor) };
+        let one = avx2!(L::splat(1.0));
+        let factor = avx2!(L::add(one, s));
+        let rho = avx2!(L::splat(rho_crit.to_f64()));
+        s = avx2!(L::mul(rho, factor));
     }
-    // SAFETY: the caller checked AVX2.
-    unsafe { L::store(s) }
+    avx2!(L::store(s))
 }
 
 // Full chunks of valid temperatures use the registers; all other lanes use `lane`.
-#[inline]
+#[target_feature(enable = "avx2")]
 unsafe fn kernel<T: Float, L: Lanes<N>, const N: usize>(
     sum: &Sum<'_, T>,
     t: &[T],
@@ -214,8 +150,7 @@ unsafe fn kernel<T: Float, L: Lanes<N>, const N: usize>(
             for (d, s) in wide.iter_mut().zip(t) {
                 *d = s.to_f64();
             }
-            // SAFETY: the caller checked AVX2.
-            let values = unsafe { chunk::<T, L, N>(sum, &wide) };
+            let values = avx2!(chunk::<T, L, N>(sum, &wide));
             for ((o, &x), v) in out.iter_mut().zip(t).zip(values) {
                 let v = T::from_f64(v);
                 *o = if v.is_finite() { Ok(v) } else { lane(x) };
@@ -226,28 +161,6 @@ unsafe fn kernel<T: Float, L: Lanes<N>, const N: usize>(
             }
         }
     }
-}
-
-#[target_feature(enable = "avx2")]
-unsafe fn kernel_f64<T: Float>(
-    sum: &Sum<'_, T>,
-    t: &[T],
-    out: &mut [Result<T, Error>],
-    lane: &impl Fn(T) -> Result<T, Error>,
-) {
-    // SAFETY: this function is called only on a processor with AVX2.
-    unsafe { kernel::<T, Double, 4>(sum, t, out, lane) }
-}
-
-#[target_feature(enable = "avx2")]
-unsafe fn kernel_f32<T: Float>(
-    sum: &Sum<'_, T>,
-    t: &[T],
-    out: &mut [Result<T, Error>],
-    lane: &impl Fn(T) -> Result<T, Error>,
-) {
-    // SAFETY: this function is called only on a processor with AVX2.
-    unsafe { kernel::<T, Single, 8>(sum, t, out, lane) }
 }
 
 /// Run the AVX2 kernel when the processor has AVX2 and the constants pass the checks of the
@@ -266,11 +179,9 @@ pub(super) fn run<T: Float>(
         return false;
     }
     if T::MANTISSA_DIGITS == f64::MANTISSA_DIGITS {
-        // SAFETY: `avx2()` is true only after the run-time check of the processor.
-        unsafe { kernel_f64(sum, t, out, lane) }
+        avx2!(kernel::<T, Double, 4>(sum, t, out, lane));
     } else {
-        // SAFETY: as above.
-        unsafe { kernel_f32(sum, t, out, lane) }
+        avx2!(kernel::<T, Single, 8>(sum, t, out, lane));
     }
     true
 }
