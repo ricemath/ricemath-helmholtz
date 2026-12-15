@@ -8,7 +8,7 @@ import (
 
 var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
-// readLicence reads only the three fixed licence paths in the module folder.
+// readLicence reads only the three fixed license paths in the module folder.
 func readLicence(t *testing.T, name string) []byte {
 	t.Helper()
 	var b []byte
@@ -21,7 +21,7 @@ func readLicence(t *testing.T, name string) []byte {
 	case "NOTICE":
 		b, err = os.ReadFile("NOTICE")
 	default:
-		t.Fatalf("unknown licence file: %s", name)
+		t.Fatalf("unknown license file: %s", name)
 	}
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
@@ -29,7 +29,7 @@ func readLicence(t *testing.T, name string) []byte {
 	return b
 }
 
-// TestLicenceFilesPresent checks that each licence file is in the module folder and not empty.
+// TestLicenceFilesPresent checks that each license file is in the module folder and not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
 		b := readLicence(t, name)
