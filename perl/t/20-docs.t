@@ -34,7 +34,7 @@ for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
 my @fields = ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' );
 my ($functions) = $doc =~ /^[#][#][ ]Functions\n(.*?)^[#][#][ ]Errors\n/xms;
 ok( defined $functions, 'Functions section exists' );
-for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::Helmholtz::EXPORT_OK ) {
+for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     my ($section) = ( $functions // q{} ) =~ /^[#]{3}[ ]`\Q$name\E`\n(.*?)(?=^[#]{2,3}[ ]|\z)/xms;
     ok( defined $section, "$name has its own section" );
     next if !defined $section;
