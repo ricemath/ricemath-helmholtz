@@ -29,3 +29,4 @@ First gate run hit my 900 s limit at MATLAB/Octave step, no failure; rerunning i
 - 2026-12-15T23:03:08Z launcher: no commit for 60 s; 1661 s elapsed. Files changed so far: docs/worker-notes/demand-9fd5ab15693e4b0ab05dd207cf28a3bb.md, tests/readme_layout.rs.
 - 2026-12-15T23:04:08Z launcher: no commit for 60 s; 1721 s elapsed. Files changed so far: docs/worker-notes/demand-9fd5ab15693e4b0ab05dd207cf28a3bb.md, tests/readme_layout.rs.
 - 2026-12-15T23:05:09Z launcher: no commit for 60 s; 1782 s elapsed. Files changed so far: docs/worker-notes/demand-9fd5ab15693e4b0ab05dd207cf28a3bb.md, tests/readme_layout.rs.
+Done: tools/gate.sh ended GATE GREEN, exit 0.
