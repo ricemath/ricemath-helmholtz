@@ -303,9 +303,9 @@ func TestDocsModulePackageComment(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range files {
-		file, err := parser.ParseFile(token.NewFileSet(), name, nil, parser.ParseComments)
-		if err != nil {
-			t.Fatal(err)
+		file, parseErr := parser.ParseFile(token.NewFileSet(), name, nil, parser.ParseComments)
+		if parseErr != nil {
+			t.Fatal(parseErr)
 		}
 		if name != "doc.go" && file.Doc != nil {
 			t.Errorf("%s: package comment belongs in doc.go", name)
