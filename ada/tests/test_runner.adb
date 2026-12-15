@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit;
@@ -98,24 +99,30 @@ procedure Test_Runner is
    procedure Register_Tests (T : in out Error_Case) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Version'Access, "Version equals Cargo.toml");
+        (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Texts'Access, "Error texts equal the Rust text");
+        (T, Test_Texts'Unrestricted_Access, "Error texts equal the Rust text");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Results'Access, "Results for Float and Long_Float");
+        (T, Test_Results'Unrestricted_Access, "Results for Float and Long_Float");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
    Cases  : aliased Error_Case;
 
+   --  All callbacks and suite objects live until the synchronous runner returns.
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
    begin
-      AUnit.Test_Suites.Add_Test (Result'Access, Cases'Access);
-      return Result'Access;
+      AUnit.Test_Suites.Add_Test (Result'Unchecked_Access, Cases'Unchecked_Access);
+      return Result'Unchecked_Access;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   use type AUnit.Status;
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   if Run (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Runner;
