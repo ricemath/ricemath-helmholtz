@@ -1,9 +1,8 @@
 //! Vector kernels of the batch functions (cargo feature `simd`).
 //!
-//! The scalar function is the definition: a vector kernel does the operations of the scalar
-//! code in the same order in each lane, with no fused multiply-add and no reordered sum.
-//! `powf` stays the scalar `libm` call of each lane. A lane that is not a valid finite result
-//! goes to the scalar function, so its error is the scalar error.
+//! The scalar function is the definition: a vector kernel does its operations in the same order
+//! in each lane, with no fused multiply-add and no reordered sum. `powf` stays the scalar
+//! `libm` call of each lane. A result that is not finite comes from the scalar function.
 
 use crate::error::Error;
 use crate::float::Float;
@@ -12,13 +11,13 @@ use crate::fluid::AncillaryTerm;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
-/// One batch call: a sum `s` of powers of `theta`, then `rho_crit (1 + s)` when `rho_crit`
-/// is given, else `s`.
-pub(crate) struct Sum<'a, T> {
-    pub(crate) terms: &'a [AncillaryTerm<T>],
-    pub(crate) t_crit: T,
-    pub(crate) rho_crit: Option<T>,
-}
+/// One batch call: the terms, `t_crit` and `rho_crit`. The value is the sum `s` of powers of
+/// `theta`, then `rho_crit (1 + s)` when `rho_crit` is given, else `s`.
+pub(crate) struct Sum<'a, T>(
+    pub(crate) &'a [AncillaryTerm<T>],
+    pub(crate) T,
+    pub(crate) Option<T>,
+);
 
 #[cfg(all(feature = "std", target_arch = "x86_64"))]
 std::thread_local! {
@@ -76,7 +75,7 @@ pub(crate) fn run<T: Float>(
     }
     #[cfg(not(target_arch = "x86_64"))]
     {
-        let _ = (sum.terms, sum.t_crit, sum.rho_crit, t, out, lane);
+        let _ = (sum.0, sum.1, sum.2, t, out, lane);
         false
     }
 }

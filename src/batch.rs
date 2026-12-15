@@ -116,15 +116,13 @@ pub fn ancillary_liquid_density_batch<T: Float>(
     check_len(t.len(), out.len())?;
     let lane = |x| ancillary_liquid_density(terms, t_crit, rho_crit, x);
     #[cfg(feature = "simd")]
-    {
-        let sum = crate::simd::Sum {
-            terms,
-            t_crit,
-            rho_crit: Some(rho_crit),
-        };
-        if crate::simd::run(&sum, t, out, &lane) {
-            return Ok(());
-        }
+    if crate::simd::run(
+        &crate::simd::Sum(terms, t_crit, Some(rho_crit)),
+        t,
+        out,
+        &lane,
+    ) {
+        return Ok(());
     }
     kernel::run(t, out, lane);
     Ok(())
@@ -163,15 +161,8 @@ pub fn surface_tension_batch<T: Float>(
     check_len(t.len(), out.len())?;
     let lane = |x| surface_tension(terms, t_crit, x);
     #[cfg(feature = "simd")]
-    {
-        let sum = crate::simd::Sum {
-            terms,
-            t_crit,
-            rho_crit: None,
-        };
-        if crate::simd::run(&sum, t, out, &lane) {
-            return Ok(());
-        }
+    if crate::simd::run(&crate::simd::Sum(terms, t_crit, None), t, out, &lane) {
+        return Ok(());
     }
     kernel::run(t, out, lane);
     Ok(())

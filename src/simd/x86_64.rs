@@ -1,8 +1,7 @@
 //! AVX2 kernels: 4 lanes of `f64` or 8 lanes of `f32`.
 //!
-//! Lanes pass between Rust and the registers as `f64` arrays. For `f32` the conversions to
-//! and from `f32` registers are exact, because each value is an `f32` value. The helpers have
-//! no `target_feature` of their own: they are inlined into the AVX2 entry function.
+//! Lanes pass between Rust and the registers as `f64` arrays, exact also for `f32` values. The
+//! helpers have no `target_feature`: they are inlined into the AVX2 function `kernel`.
 
 use core::arch::x86_64::{
     __m256, __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_castps128_ps256, _mm256_castps256_ps128,
@@ -110,21 +109,21 @@ impl Lanes<8> for Single {
 // The values of one full chunk of valid temperatures. Needs AVX2.
 #[inline]
 unsafe fn chunk<T: Float, L: Lanes<N>, const N: usize>(sum: &Sum<'_, T>, t: &[f64; N]) -> [f64; N] {
-    let tc = avx2!(L::splat(sum.t_crit.to_f64()));
+    let tc = avx2!(L::splat(sum.1.to_f64()));
     let t = avx2!(L::load(t));
     let difference = avx2!(L::sub(tc, t));
     let theta = avx2!(L::div(difference, tc));
     let theta = avx2!(L::store(theta));
     // `s` starts at +0, as in the scalar sum.
     let mut s = avx2!(L::splat(0.0));
-    for term in sum.terms {
+    for term in sum.0 {
         let power = theta.map(|x| T::from_f64(x).powf(term.t).to_f64());
         let power = avx2!(L::load(&power));
         let n = avx2!(L::splat(term.n.to_f64()));
         let product = avx2!(L::mul(n, power));
         s = avx2!(L::add(s, product));
     }
-    if let Some(rho_crit) = sum.rho_crit {
+    if let Some(rho_crit) = sum.2 {
         let one = avx2!(L::splat(1.0));
         let factor = avx2!(L::add(one, s));
         let rho = avx2!(L::splat(rho_crit.to_f64()));
@@ -142,15 +141,10 @@ unsafe fn kernel<T: Float, L: Lanes<N>, const N: usize>(
     lane: &impl Fn(T) -> Result<T, Error>,
 ) {
     for (t, out) in t.chunks(N).zip(out.chunks_mut(N)) {
-        let valid = t.len() == N
-            && t.iter()
-                .all(|&x| x.is_finite() && x > T::ZERO && x <= sum.t_crit);
-        if valid {
-            let mut wide = [0.0; N];
-            for (d, s) in wide.iter_mut().zip(t) {
-                *d = s.to_f64();
-            }
-            let values = avx2!(chunk::<T, L, N>(sum, &wide));
+        let full = t.first_chunk::<N>();
+        let valid = |x: &T| x.is_finite() && *x > T::ZERO && *x <= sum.1;
+        if let Some(full) = full.filter(|full| full.iter().all(valid)) {
+            let values = avx2!(chunk::<T, L, N>(sum, &full.map(T::to_f64)));
             for ((o, &x), v) in out.iter_mut().zip(t).zip(values) {
                 let v = T::from_f64(v);
                 *o = if v.is_finite() { Ok(v) } else { lane(x) };
@@ -172,9 +166,9 @@ pub(super) fn run<T: Float>(
     lane: &impl Fn(T) -> Result<T, Error>,
 ) -> bool {
     let positive = |x: T| x.is_finite() && x > T::ZERO;
-    let constants = sum.terms.iter().all(|x| x.n.is_finite() && positive(x.t))
-        && positive(sum.t_crit)
-        && sum.rho_crit.is_none_or(positive);
+    let constants = sum.0.iter().all(|x| x.n.is_finite() && positive(x.t))
+        && positive(sum.1)
+        && sum.2.is_none_or(positive);
     if !(constants && super::avx2()) {
         return false;
     }

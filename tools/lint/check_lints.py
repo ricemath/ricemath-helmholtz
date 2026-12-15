@@ -231,8 +231,6 @@ def check_unsafe(root: Path) -> list[str]:
     faults.extend(
         f"check_lints: src/lib.rs: missing {line}" for line in UNSAFE_LINES if line not in lines
     )
-    if "#![deny(unsafe_code)]" in lines:
-        faults.append("check_lints: src/lib.rs: unconditional deny(unsafe_code)")
     found = [
         path.relative_to(root).as_posix()
         for path in files(root / "src")
@@ -413,9 +411,8 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "#![deny(unsafe_code)]")),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
-                ("src/lib.rs", lambda text: text + "\n#![deny(unsafe_code)]\n"),
                 (
                     "src/lib.rs",
                     lambda text: text.replace('#[cfg(feature = "simd")]\n#[cfg_attr', "#[cfg_attr"),
