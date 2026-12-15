@@ -192,12 +192,15 @@ procedure Test_Runner is
    begin
       --  Port of the doc example of alpha0.
       Assert
-        (D.Ok and then D.Value.A = 0.0 and then D.Value.A_T = 2.5
+        (D.Ok
+         and then D.Value.A = 0.0
+         and then D.Value.A_T = 2.5
          and then D.Value.A_DD = -1.0,
          "alpha0 example");
       --  Port of planck_einstein_limits.
       Assert
-        (Far.Ok and then abs Far.Value.A <= Long_Float'Model_Small
+        (Far.Ok
+         and then abs Far.Value.A <= Long_Float'Model_Small
          and then abs Far.Value.A_TT <= Long_Float'Model_Small,
          "large x");
       Assert
@@ -206,14 +209,22 @@ procedure Test_Runner is
       IR64.Run ("values.tsv", False, Long_Float'Epsilon, Rows, Errors, Failed);
       Assert (Rows = 456 and then Failed = 0, "alpha0 f64 replay");
       IR32.Run
-        ("values_f32.tsv", False, Long_Float (Float'Epsilon), Rows, Errors,
+        ("values_f32.tsv",
+         False,
+         Long_Float (Float'Epsilon),
+         Rows,
+         Errors,
          Failed);
       Assert (Failed = 0, "alpha0 f32 replay");
       IR64.Run
         ("sinh_cosh.tsv", True, Long_Float'Epsilon, Rows, Errors, Failed);
       Assert (Rows = 36 and then Errors = 6 and then Failed = 0, "sinh f64");
       IR32.Run
-        ("sinh_cosh_f32.tsv", True, Long_Float (Float'Epsilon), Rows, Errors,
+        ("sinh_cosh_f32.tsv",
+         True,
+         Long_Float (Float'Epsilon),
+         Rows,
+         Errors,
          Failed);
       Assert (Rows = 36 and then Errors = 6 and then Failed = 0, "sinh f32");
    end Test_Ideal;

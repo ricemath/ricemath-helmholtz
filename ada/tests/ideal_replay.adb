@@ -54,8 +54,8 @@ package body Ideal_Replay is
    end To_Power;
 
    --  The text of field Kind of ideal set Code in cases.tsv.
-   function Field (Cases : Table; Code : Long_Float; Kind : String)
-      return String is
+   function Field
+     (Cases : Table; Code : Long_Float; Kind : String) return String is
    begin
       for Row of Cases.Rows loop
          if Row (1) = "ideal"
@@ -69,9 +69,7 @@ package body Ideal_Replay is
    end Field;
 
    --  The sinh and cosh term sets that the Rust sinh_cosh test builds.
-   procedure Sets
-     (Code : String; S, C : out I.Planck_Array)
-   is
+   procedure Sets (Code : String; S, C : out I.Planck_Array) is
       Inf : constant Real := Real'Last * Ops.Exp (1.0);
    begin
       if Code = "2" then
@@ -96,25 +94,32 @@ package body Ideal_Replay is
 
    --  Output 0, 1, 2 of a sinh row is a, a_t, a_tt of Derivs.
    function Slot (Out_Index : Natural) return Natural
-   is (case Out_Index is when 0 => 0, when 1 => 2, when others => 5);
+   is (case Out_Index is
+         when 0      => 0,
+         when 1      => 2,
+         when others => 5);
 
    function Pick (D : I.Derivs; Index : Natural) return Real
    is (case Index is
-         when 0 => D.A,
-         when 1 => D.A_D,
-         when 2 => D.A_T,
-         when 3 => D.A_DD,
-         when 4 => D.A_DT,
+         when 0      => D.A,
+         when 1      => D.A_D,
+         when 2      => D.A_T,
+         when 3      => D.A_DD,
+         when 4      => D.A_DT,
          when others => D.A_TT);
 
    --  Pass or fail of one row; Want is the error text, "-" for a value.
    function Passes
-     (R : I.Derivs_Result; Want : String; Index : Natural;
+     (R                : I.Derivs_Result;
+      Want             : String;
+      Index            : Natural;
       O, Scale, K, Eps : Long_Float) return Boolean is
    begin
       if Want = "-" then
-         return R.Ok
-           and then Within (Long_Float (Pick (R.Value, Index)), O, Scale, K, Eps);
+         return
+           R.Ok
+           and then Within
+                      (Long_Float (Pick (R.Value, Index)), O, Scale, K, Eps);
       elsif Want = "NoValue" then
          return not R.Ok and then R.Failure.Kind = No_Value;
       end if;
@@ -149,13 +154,17 @@ package body Ideal_Replay is
                Ok :=
                  Passes
                    (I.Sinh_Cosh_Terms (S, C, Real (Number (Row (4)))),
-                    Row (8), Slot (Natural (Number (Row (7)))),
-                    Number (Row (9)), Number (Row (10)), Number (Row (11)), Eps);
+                    Row (8),
+                    Slot (Natural (Number (Row (7)))),
+                    Number (Row (9)),
+                    Number (Row (10)),
+                    Number (Row (11)),
+                    Eps);
             end;
          elsif Row (1) = "alpha0" then
             declare
-               Code : constant Long_Float := Number (Row (2));
-               Cst  : constant String := Field (Cases, Code, "const");
+               Code   : constant Long_Float := Number (Row (2));
+               Cst    : constant String := Field (Cases, Code, "const");
                Comma1 : constant Natural := Ada.Strings.Fixed.Index (Cst, ",");
                Comma2 : constant Natural :=
                  Ada.Strings.Fixed.Index (Cst, ",", Comma1 + 1);
@@ -170,8 +179,12 @@ package body Ideal_Replay is
                        Pairs (Field (Cases, Code, "planck")),
                        Real (Number (Row (3))),
                        Real (Number (Row (4)))),
-                    Row (9), Natural (Number (Row (5))),
-                    Number (Row (10)), Number (Row (11)), Number (Row (12)), Eps);
+                    Row (9),
+                    Natural (Number (Row (5))),
+                    Number (Row (10)),
+                    Number (Row (11)),
+                    Number (Row (12)),
+                    Eps);
             end;
          end if;
          if Sinh or else Row (1) = "alpha0" then
