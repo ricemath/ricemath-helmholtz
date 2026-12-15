@@ -6,3 +6,4 @@ Start: run gate, fix gnatformat issues (test_runner.adb, solver_replay.ads) from
 - 2026-12-15T19:48:43Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-db6937f725a343babcf74fc1a7c03a31.md.
 - 2026-12-15T19:49:44Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-db6937f725a343babcf74fc1a7c03a31.md.
 - 2026-12-15T19:50:44Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-db6937f725a343babcf74fc1a7c03a31.md.
+Ran gnatformat on tests gpr; rerun gate.
