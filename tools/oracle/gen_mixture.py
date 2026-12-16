@@ -55,7 +55,7 @@ def ideal(i: int, delta: Number, tau: Number) -> Number:
 
 
 def residual(i: int, delta: Number, tau: Number) -> Number:
-    """alphar of component i."""
+    """Residual part of component i."""
     n1, n2 = RESIDUAL[i]
     return n1 * delta * tau**0.5 + n2 * delta**2 * tau**1.5 * mp.exp(-delta)
 
@@ -71,7 +71,9 @@ def reducing_rows() -> list:
                 rows.append((f"reducing_{method}", case, name, 0, values[k]))
                 for i in range(len(x)):
 
-                    def along(y: Number, i: int = i, k: int = k, x: list = x, m: str = method) -> Number:
+                    def along(
+                        y: Number, i: int = i, k: int = k, x: list = x, m: str = method
+                    ) -> Number:
                         return reducing(m, [*x[:i], y, *x[i + 1 :]])[k]
 
                     # one-sided step at a zero fraction, to stay inside the domain
