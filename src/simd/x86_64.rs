@@ -12,15 +12,8 @@ use core::arch::x86_64::{
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::fluid::AncillaryTerm;
 
-/// One batch call: the terms, `t_crit` and `rho_crit`. The value is the sum `s` of powers of
-/// `theta`, then `rho_crit (1 + s)` when `rho_crit` is given, else `s`.
-pub(crate) struct Sum<'a, T>(
-    pub(crate) &'a [AncillaryTerm<T>],
-    pub(crate) T,
-    pub(crate) Option<T>,
-);
+pub(crate) use super::Sum;
 
 // One `unsafe` block with one unsafe operation.
 macro_rules! avx2 {
