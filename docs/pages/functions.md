@@ -255,6 +255,18 @@ The sections below also describe errors from called functions.
 
 **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
+### gerg_terms
+
+**In plain words:** Finds the contribution of one special kind of bell-shaped term to energy and its rates of change. Use it when your model has terms of this kind.
+
+**Inputs:** `terms`: a list with no units; finite `n, t, epsilon, gamma`, integer `d` from 1 to 64, and finite `eta, beta` >= 0; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Method:** Evaluates each GERG-2008 exponential-Gaussian term and its derivatives, then adds them in list order.
+
 ### sinh_cosh_terms
 
 **In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.

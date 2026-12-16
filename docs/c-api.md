@@ -336,7 +336,7 @@ static const rm_helmholtz_ancillary_term liquid_terms[] = {{1.8, 0.35}};
 static const rm_helmholtz_ancillary_term vapor_terms[] = {{-2.5, 0.4}};
 ```
 
-Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal
+Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, `gerg_terms`
 
 The batch functions are in the Rust library only.
 
