@@ -28,8 +28,8 @@ const POWER: [[f64; 5]; 8] = [
     [0.015, 3.0, 3.0, 2.0, 1.0],
     [-0.002, 1.0, 4.0, 3.0, 1.3],
 ];
-const LIQUID: [f64; 2] = [1.8, 0.35];
-const VAPOR: [f64; 2] = [-2.5, 0.4];
+const LIQUID: [f64; 2] = [1.2, 0.35];
+const VAPOR: [f64; 2] = [-6.0, 0.4];
 
 fn flat_fluid() -> Vec<f64> {
     let mut a = HEAD.to_vec();
