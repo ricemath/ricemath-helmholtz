@@ -124,6 +124,9 @@ Each function has a double form `name` and a single form `name_f32`. The C expor
 | [`saturation_p`](#saturation_p) | `saturation_p_f32` | fluid, p, t0, rho_l0, vapor_start | column |
 | [`saturation_t`](#saturation_t) | `saturation_t_f32` | fluid, t, rho_l0, vapor_start | column |
 | [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) | `saturation_p_from_ancillary_f32` | fluid, pressure, liquid, vapor, t_min, p | column |
+| [`critical_point`](#critical_point) | `critical_point_f32` | fluid, t0, rho0 | column |
+| [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) | `saturation_t_from_ancillary_f32` | fluid, liquid, vapor, t | column |
+| [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) | `saturation_t_from_spinodal_f32` | fluid, t | column |
 | [`saturation_slopes`](#saturation_slopes) | `saturation_slopes_f32` | fluid, t, liquid0, vapor0 | column |
 | [`vaporization`](#vaporization) | `vaporization_f32` | fluid, t, rho_l0, rho_v0 | column |
 | [`spinodal_densities`](#spinodal_densities) | `spinodal_densities_f32` | fluid, t | column |
@@ -759,6 +762,60 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 - **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
 - **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
 
+### `critical_point`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** `result = ricemath.helmholtz.critical_point(fluid, t0, rho0)` or `[result, err] = ricemath.helmholtz.critical_point(fluid, t0, rho0)`. The single-precision call is `ricemath.helmholtz.critical_point_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Type | Meaning |
+|---|---|---|
+| `fluid` | struct | a model under the shared fluid rules |
+| `t0` | double scalar (`single` for `_f32`) | start temperature in K, finite and > 0 |
+| `rho0` | double scalar (`single` for `_f32`) | start density in mol/m³, above 0 and at most `rho_max` |
+
+- **Result:** a numeric column vector with the fields in the C order. Meaning: Critical temperature in K, density in mol/m³, pressure in Pa and the step count.
+- **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input`, `ricemath:helmholtz:no_value` or `ricemath:helmholtz:no_convergence`.
+- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** `result = ricemath.helmholtz.saturation_t_from_ancillary(fluid, liquid, vapor, t)` or `[result, err] = ricemath.helmholtz.saturation_t_from_ancillary(fluid, liquid, vapor, t)`. The single-precision call is `ricemath.helmholtz.saturation_t_from_ancillary_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Type | Meaning |
+|---|---|---|
+| `fluid` | struct | a model under the shared fluid rules |
+| `liquid` | term array | liquid density fit terms |
+| `vapor` | term array | vapor density fit terms |
+| `t` | double scalar (`single` for `_f32`) | temperature in K below the critical temperature |
+
+- **Result:** a numeric column vector with the fields in the C order. Meaning: Saturation pressure in Pa, both densities in mol/m³ and the step count.
+- **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input`, `ricemath:helmholtz:no_value` or `ricemath:helmholtz:no_convergence`.
+- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Method:** Evaluates both density fits, then runs the saturation solve.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** `result = ricemath.helmholtz.saturation_t_from_spinodal(fluid, t)` or `[result, err] = ricemath.helmholtz.saturation_t_from_spinodal(fluid, t)`. The single-precision call is `ricemath.helmholtz.saturation_t_from_spinodal_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Type | Meaning |
+|---|---|---|
+| `fluid` | struct | a model under the shared fluid rules |
+| `t` | double scalar (`single` for `_f32`) | temperature in K, above 0 and below the critical temperature |
+
+- **Result:** a numeric column vector with the fields in the C order. Meaning: Saturation pressure in Pa, both densities in mol/m³ and the step count.
+- **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input`, `ricemath:helmholtz:no_value` or `ricemath:helmholtz:no_convergence`.
+- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Method:** Bisects the pressure between the stability limits, then polishes the result.
+
 ### `spinodal_densities`
 
 - **In plain words:** Finds the density limits of the region where a uniform fluid loses mechanical stability. Use it to study liquid and vapor separation.
@@ -910,7 +967,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 - **Example:** the status `769` gives `invalid_input`, as the Quick start shows.
 - **Method:** Looks up the kind name in the C library.
 
-Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal
+Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel
 
 The batch functions are in the Rust library only.
 
