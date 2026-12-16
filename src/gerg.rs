@@ -15,7 +15,7 @@ use crate::residual::{check_point, second_power};
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::residual::GergTerm;
+/// use ricemath_helmholtz::gerg::GergTerm;
 /// let term = GergTerm { n: 1.0_f64, d: 1, t: 0.5, eta: 1.0, epsilon: 0.5, beta: 0.25, gamma: 0.5 };
 /// assert_eq!(term.d, 1);
 /// ```
