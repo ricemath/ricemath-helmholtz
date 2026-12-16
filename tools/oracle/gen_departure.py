@@ -67,7 +67,7 @@ def rows() -> list:
     x = [mp.mpf(v) for v in CASES["binary"]]
 
     def total(d: Number, t: Number, y: list) -> Number:
-        """sum x_i alphar_i plus the departure; both components have 0.5 delta tau^0.5."""
+        """Add sum x_i alphar_i to the departure; both components have 0.5 delta tau^0.5."""
         return sum(y) * d * mp.sqrt(t) / 2 + departure(y, d, t)
 
     for k, order in enumerate(ORDERS):
