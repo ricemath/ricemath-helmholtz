@@ -12,3 +12,4 @@ node prerequisite test passes (89/89); running full gate to find the failure.
 - 2026-12-16T02:07:34Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, tests/readme_layout.rs.
 first gate run cut at 590s in pytest; all earlier steps incl. NEON passed. Rerunning full gate in background.
 - 2026-12-16T02:09:35Z launcher: no commit for 60 s; 697 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, tests/readme_layout.rs.
+- 2026-12-16T02:10:35Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, tests/readme_layout.rs.
