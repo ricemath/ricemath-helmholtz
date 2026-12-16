@@ -3,9 +3,7 @@
 use ricemath_helmholtz::mixture::{
     Component, GergPair, LjPair, PureCritical, Reducing, mixture_alpha, reducing_gerg, reducing_lj,
 };
-use ricemath_helmholtz::{
-    Error, Float, Ideal, IdealPower, PlanckEinstein, PowerTerm, Residual,
-};
+use ricemath_helmholtz::{Error, Float, Ideal, IdealPower, PlanckEinstein, PowerTerm, Residual};
 
 const TABLE: &str = include_str!("data/mixture.tsv");
 const CASES: [(&str, &[f64]); 3] = [
@@ -268,7 +266,10 @@ fn bad_inputs<T: Float>() {
         beta_v: T::ZERO,
         ..g[0]
     };
-    assert_eq!(name(reducing_gerg(&x, &p, &[bad], &mut a, &mut b)), "beta_v");
+    assert_eq!(
+        name(reducing_gerg(&x, &p, &[bad], &mut a, &mut b)),
+        "beta_v"
+    );
     let bad = LjPair {
         zeta_t: t(f64::NAN),
         ..l[0]
@@ -280,7 +281,10 @@ fn bad_inputs<T: Float>() {
         ..l[0]
     };
     let half = [T::HALF, T::HALF];
-    assert_eq!(name(reducing_lj(&half, &p, &[low], &mut a, &mut b)), "other");
+    assert_eq!(
+        name(reducing_lj(&half, &p, &[low], &mut a, &mut b)),
+        "other"
+    );
 }
 
 #[test]

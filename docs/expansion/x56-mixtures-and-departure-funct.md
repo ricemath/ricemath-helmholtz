@@ -18,6 +18,11 @@ rule 3). `mixture` in `src/flash.rs` is a two-phase state of a pure fluid, not a
 | Departure functions (weighted sum of `power_terms` and `gerg_terms`) | to build | a later child of X56; the work packet gives no child task id |
 | GERG-2008 fluid, binary-pair and departure coefficient tables | left out | real-fluid data needs a read source, a licence row and an owner decision (`AGENTS.md` section 1, rule 3; `PROVENANCE.md`) |
 
+Mixture items (`src/mixture.rs`): no binary-parameter table is shipped, because no table was read and no
+licence row exists; critical values and pair parameters are caller input. The GERG-2008 and Lemmon-Jacobsen
+forms are from recall (`read: none`); check them against the papers before you use published parameters.
+References: `tests/data/mixture.tsv`, made-up data, `python3 tools/oracle/gen_mixture.py <date>` (mpmath).
+
 Limits of `gerg_terms` (Rust crate only, no other language layer): the form is from recall of Kunz and
 Wagner (2012), not read (`read: none`), so check it against the paper before you use published
 coefficients. References: `tests/data/gerg_terms*.tsv`, made from made-up coefficients by

@@ -130,7 +130,11 @@ fn reduce<T: Float, P>(
     let count = n * n.saturating_sub(1) / 2;
     check_rule("pairs", pairs.len() == count, "needs n (n - 1) / 2 entries")?;
     check_rule("dt_dx", dt_dx.len() == n, "needs one entry per component")?;
-    check_rule("drho_dx", drho_dx.len() == n, "needs one entry per component")?;
+    check_rule(
+        "drho_dx",
+        drho_dx.len() == n,
+        "needs one entry per component",
+    )?;
     check_fractions(x)?;
     for c in pure {
         check_positive("t_c", c.t_c)?;
@@ -295,15 +299,9 @@ pub fn reducing_lj<T: Float>(
         check_finite("zeta_t", p.zeta_t)?;
         check_finite("zeta_v", p.zeta_v)?;
     }
-    reduce(
-        x,
-        pure,
-        pairs,
-        false,
-        dt_dx,
-        drho_dx,
-        |p, [xi, xj], _| [p.zeta_t, p.zeta_v].map(|z| (xi * xj * z, xj * z, xi * z)),
-    )
+    reduce(x, pure, pairs, false, dt_dx, drho_dx, |p, [xi, xj], _| {
+        [p.zeta_t, p.zeta_v].map(|z| (xi * xj * z, xj * z, xi * z))
+    })
 }
 
 /// The mixture Helmholtz energy without departure function, with derivatives.
