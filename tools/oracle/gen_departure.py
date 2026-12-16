@@ -61,6 +61,18 @@ def rows() -> list:
                 lambda y, i=i, x=x: departure([*x[:i], y, *x[i + 1 :]], delta, tau), x[i]
             )
             out.append(("departure", case, "dx", i, slope))
+    x = [mp.mpf(v) for v in CASES["binary"]]
+
+    def total(d: Number, t: Number, y: list) -> Number:
+        """sum x_i alphar_i plus the departure; both components have 0.5 delta tau^0.5."""
+        return sum(y) * d * mp.sqrt(t) / 2 + departure(y, d, t)
+
+    for k, order in enumerate(ORDERS):
+        value = mp.diff(lambda d, t: total(d, t, x), (delta, tau), order)
+        out.append(("mixture_alpha_departure", "binary", "residual", k, value))
+    for i in range(len(x)):
+        slope = mp.diff(lambda y, i=i: total(delta, tau, [*x[:i], y, *x[i + 1 :]]), x[i])
+        out.append(("mixture_alpha_departure", "binary", "dar", i, slope))
     return out
 
 

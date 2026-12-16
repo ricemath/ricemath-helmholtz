@@ -26,3 +26,11 @@ departure	pure	alpha	4	0
 departure	pure	alpha	5	0
 departure	pure	dx	0	0
 departure	pure	dx	1	0.34438944964182872
+mixture_alpha_departure	binary	residual	0	0.34408151899531658
+mixture_alpha_departure	binary	residual	1	0.74170026353087737
+mixture_alpha_departure	binary	residual	2	0.14514783997400629
+mixture_alpha_departure	binary	residual	3	0.13412757986283971
+mixture_alpha_departure	binary	residual	4	0.34234289156369663
+mixture_alpha_departure	binary	residual	5	-0.045788201396517847
+mixture_alpha_departure	binary	dar	0	0.53780058441884526
+mixture_alpha_departure	binary	dar	1	0.3656058595979309

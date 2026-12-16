@@ -174,12 +174,11 @@ fn mixture_energy_with_departure() {
     )
     .unwrap();
     assert_eq!((with.ideal, i1), (base.ideal, i0));
-    let base_r = base.residual.to_array();
     for (k, v) in with.residual.to_array().into_iter().enumerate() {
-        close(v, base_r[k] + want("binary", "alpha", k), "residual");
+        close(v, want("binary", "residual", k), "residual");
     }
-    for i in 0..2 {
-        close(r1[i], r0[i] + want("binary", "dx", i), "residual_dx");
+    for (i, v) in r1.into_iter().enumerate() {
+        close(v, want("binary", "dar", i), "residual_dx");
     }
 }
 
