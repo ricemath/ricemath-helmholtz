@@ -124,7 +124,7 @@ def departure(x: list, delta: Number, tau: Number) -> Number:
 
 
 def departure_rows() -> list:
-    """The departure alone and added to the residual part, with all derivatives."""
+    """Give the departure alone and added to the residual part, with all derivatives."""
     rows = []
     delta, tau = mp.mpf(POINT[0]), mp.mpf(POINT[1])
     for case, fractions in CASES.items():
