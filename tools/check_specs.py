@@ -24,6 +24,7 @@ MODULES = [
     "virial",
     "flash",
     "batch",
+    "critical",
 ]
 KEYS = [
     "name",

@@ -46,11 +46,9 @@
 //! module `ancillary`). Near the critical temperature the start must be close: the fixture
 //! starts are 5 % of the density gap outside the solution.
 
-use crate::ancillary::{ancillary_liquid_density, ancillary_vapor_density};
-use crate::density::spinodal_densities;
 use crate::error::{Error, check_positive, check_rule};
 use crate::float::Float;
-use crate::fluid::{AncillaryTerm, Fluid, Residual};
+use crate::fluid::{Fluid, Residual};
 use crate::residual::alphar;
 use crate::state::state;
 
@@ -408,132 +406,4 @@ pub fn saturation_t<T: Float>(
     Err(Error::NoConvergence {
         reason: "saturation iteration exceeded 100 steps",
     })
-}
-/// [`saturation_t`] with start densities from two caller ancillary fits.
-///
-/// # Usage
-///
-/// Fits use `fluid.t_crit` and `fluid.rho_crit`; `t` is in K.
-///
-/// # Errors
-///
-/// Propagates the liquid fit, the vapor fit and [`saturation_t`], in that order.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_helmholtz::{AncillaryTerm, Error, Float, Fluid};
-/// use ricemath_helmholtz::saturation::{Saturation, saturation_t_from_ancillary};
-/// fn solve<T: Float>(f: &Fluid<'_, T>, fits: [&[AncillaryTerm<T>]; 2], t: T)
-///     -> Result<Saturation<T>, Error> {
-///     saturation_t_from_ancillary(f, fits[0], fits[1], t)
-/// }
-/// ```
-///
-/// # See also
-///
-/// [`saturation_t_from_spinodal`] needs no fit.
-pub fn saturation_t_from_ancillary<T: Float>(
-    fluid: &Fluid<'_, T>,
-    liquid: &[AncillaryTerm<T>],
-    vapor: &[AncillaryTerm<T>],
-    t: T,
-) -> Result<Saturation<T>, Error> {
-    let rho_l0 = ancillary_liquid_density(liquid, fluid.t_crit, fluid.rho_crit, t)?;
-    let vapor_start = ancillary_vapor_density(vapor, fluid.t_crit, fluid.rho_crit, t)?;
-    saturation_t(fluid, t, rho_l0, vapor_start)
-}
-
-/// Bisect `p(rho) = p` on a branch where the pressure increases from `lo` to `hi`.
-/// Returns the density and `delta a_d + a + ln(delta)`.
-fn branch_root<T: Float>(
-    fluid: &Fluid<'_, T>,
-    t: T,
-    p: T,
-    (mut lo, mut hi): (T, T),
-) -> Result<(T, T), Error> {
-    let tau = fluid.t_red / t;
-    for _ in 0..200 {
-        let mid = lo + (hi - lo) * T::HALF;
-        if hi - lo <= T::from_f64(4.0) * T::EPSILON * mid {
-            break;
-        }
-        let d = mid / fluid.rho_red;
-        let r = alphar(&fluid.residual, d, tau)?;
-        if mid * fluid.r * t * (T::ONE + d * r.a_d) < p {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    let rho = lo + (hi - lo) * T::HALF;
-    let d = rho / fluid.rho_red;
-    let r = alphar(&fluid.residual, d, tau)?;
-    Ok((rho, d * r.a_d + r.a + d.ln()))
-}
-
-/// Saturation at `t` with no caller start: the Maxwell construction between the spinodals.
-///
-/// Finds the two spinodals, bisects the pressure between them until the two stable
-/// branches have nearly equal Gibbs energy, then polishes with [`saturation_t`].
-///
-/// # Usage
-///
-/// Use when no ancillary fit or previous state exists. `t` is in K, `0 < t < t_crit`.
-/// It costs a few thousand residual evaluations.
-///
-/// # Errors
-///
-/// [`Error::InvalidInput`] follows `fluid.check()` then `0 < t < t_crit`.
-/// Other errors come from [`spinodal_densities`] and [`saturation_t`];
-/// [`Error::NoValue`] also reports an empty pressure interval. Very near `t_crit`
-/// the spinodals can merge below the scan resolution.
-///
-/// # Examples
-///
-/// ```no_run
-/// # fn example(fluid: &ricemath_helmholtz::Fluid<'_, f64>) -> Result<(), ricemath_helmholtz::Error> {
-/// use ricemath_helmholtz::saturation::saturation_t_from_spinodal;
-/// let s = saturation_t_from_spinodal(fluid, 300.0)?;
-/// assert!(s.rho_l > s.rho_v);
-/// # Ok(()) }
-/// ```
-///
-/// # See also
-///
-/// [`saturation_t_from_ancillary`] starts from fits.
-pub fn saturation_t_from_spinodal<T: Float>(
-    fluid: &Fluid<'_, T>,
-    t: T,
-) -> Result<Saturation<T>, Error> {
-    fluid.check()?;
-    check_positive("t", t)?;
-    check_rule("t", t < fluid.t_crit, "must be less than t_crit")?;
-    let [vapor_spinodal, liquid_spinodal] = spinodal_densities(fluid, t)?;
-    let pressure = |rho: T| -> Result<T, Error> {
-        let d = rho / fluid.rho_red;
-        let r = alphar(&fluid.residual, d, fluid.t_red / t)?;
-        Ok(rho * fluid.r * t * (T::ONE + d * r.a_d))
-    };
-    let bottom = pressure(liquid_spinodal)?;
-    let mut lo = if bottom > T::ZERO { bottom } else { T::ZERO };
-    let mut hi = pressure(vapor_spinodal)?;
-    if !(vapor_spinodal < liquid_spinodal && lo < hi) {
-        return Err(Error::NoValue {
-            reason: "no pressure interval between the spinodals",
-        });
-    }
-    let mut start = (fluid.rho_max, T::ZERO);
-    for _ in 0..40 {
-        let p = lo + (hi - lo) * T::HALF;
-        let (rv, kv) = branch_root(fluid, t, p, (T::ZERO, vapor_spinodal))?;
-        let (rl, kl) = branch_root(fluid, t, p, (liquid_spinodal, fluid.rho_max))?;
-        start = (rl, rv);
-        if kl > kv {
-            lo = p;
-        } else {
-            hi = p;
-        }
-    }
-    saturation_t(fluid, t, start.0, start.1)
 }

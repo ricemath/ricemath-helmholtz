@@ -5,14 +5,14 @@ Rust crate only; the C, Python, wasm and other language layers do not have them 
 
 ## Built
 
-In `ricemath_helmholtz::density`:
+In `ricemath_helmholtz::critical`:
 
 ```rust
 pub struct CriticalPoint<T> { pub t: T, pub rho: T, pub p: T, pub iterations: u32 }
 pub fn critical_point<T: Float>(fluid: &Fluid<'_, T>, t0: T, rho0: T) -> Result<CriticalPoint<T>, Error>
 ```
 
-In `ricemath_helmholtz::saturation`:
+In the same module:
 
 ```rust
 pub fn saturation_t_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t: T) -> Result<Saturation<T>, Error>

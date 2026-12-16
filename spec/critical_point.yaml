@@ -1,5 +1,5 @@
 name: critical_point
-module: density
+module: critical
 status: implemented
 row: HELM-X55-CRITICAL-POINT-SOLVER-AUTOMA-RS
 functions: [critical_point]

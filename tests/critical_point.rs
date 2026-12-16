@@ -2,8 +2,8 @@
 mod common;
 
 use common::{ancillary_set, fluid_data, index};
-use ricemath_helmholtz::density::critical_point;
-use ricemath_helmholtz::saturation::{saturation_t_from_ancillary, saturation_t_from_spinodal};
+use ricemath_helmholtz::critical::critical_point;
+use ricemath_helmholtz::critical::{saturation_t_from_ancillary, saturation_t_from_spinodal};
 use ricemath_helmholtz::{
     Error, Float, ancillary_liquid_density, ancillary_vapor_density, saturation_t,
 };

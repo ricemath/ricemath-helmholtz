@@ -1215,7 +1215,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Errors:** An input is invalid (`InvalidInput`), a value is not finite (`NoValue`), or the steps do not converge (`NoConvergence`).
 
-- **Example:** see the Rust documentation of `density::critical_point`.
+- **Example:** see the Rust documentation of `critical::critical_point`.
 
 - **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
 
@@ -1240,7 +1240,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Errors:** An input is invalid (`InvalidInput`), a value is not finite (`NoValue`), or the steps do not converge (`NoConvergence`).
 
-- **Example:** see the Rust documentation of `saturation::saturation_t_from_ancillary`.
+- **Example:** see the Rust documentation of `critical::saturation_t_from_ancillary`.
 
 - **Method:** Evaluates both density fits, then runs `saturation_t`.
 
@@ -1263,7 +1263,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Errors:** An input is invalid (`InvalidInput`), there is no pressure range between the stability limits (`NoValue`), or a solve does not converge (`NoConvergence`).
 
-- **Example:** see the Rust documentation of `saturation::saturation_t_from_spinodal`.
+- **Example:** see the Rust documentation of `critical::saturation_t_from_spinodal`.
 
 - **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
 

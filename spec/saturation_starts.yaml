@@ -1,5 +1,5 @@
 name: saturation_starts
-module: saturation
+module: critical
 status: implemented
 row: HELM-X55-CRITICAL-POINT-SOLVER-AUTOMA-RS
 functions: [saturation_t_from_ancillary, saturation_t_from_spinodal]
