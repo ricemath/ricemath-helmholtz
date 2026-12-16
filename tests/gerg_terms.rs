@@ -1,5 +1,5 @@
 //! Given generated references, when evaluated, then O bounds and route X agree.
-use ricemath_helmholtz::residual::{GergTerm, gerg_terms};
+use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
 use ricemath_helmholtz::{Error, Float};
 
 fn term<T: Float>(v: [f64; 6], d: u32) -> GergTerm<T> {

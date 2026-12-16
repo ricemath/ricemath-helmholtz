@@ -13,8 +13,8 @@ drops any of these functions. `PLAN.md` lists them as later work. The only limit
 |---|---|---|
 | Generalized Planck-Einstein `cosh`/`sinh` ideal terms (GERG-2008 ideal part) | already present | `src/ideal.rs:126`, `sinh_cosh_terms`; tests `tests/sinh_cosh.rs` |
 | GERG-2008 polynomial and exponential residual terms | already present | `src/residual.rs:249`, `power_terms` (`l = 0`; `l >= 1` with `gamma = 1`) |
-| GERG-2008 exponential-Gaussian residual term (`eta, epsilon, beta, gamma`) | already present (added by X56) | `src/residual.rs:488`, `gerg_terms`; tests `tests/gerg_terms.rs` |
-| Lemmon double-exponential residual terms | already present | `src/residual.rs:554`, `double_exp_terms` |
+| GERG-2008 exponential-Gaussian residual term (`eta, epsilon, beta, gamma`) | already present (added by X56) | `src/gerg.rs:103`, `gerg_terms`; tests `tests/gerg_terms.rs` |
+| Lemmon double-exponential residual terms | already present | `src/residual.rs:443`, `double_exp_terms` |
 | Mixture reducing functions (`T_r`, `rho_r` from composition) | to build | a later child of X56; the work packet gives no child task id |
 | Mixture residual Helmholtz energy (mole-fraction sum plus departure) | to build | a later child of X56; the work packet gives no child task id |
 | Departure functions (weighted sum of `power_terms` and `gerg_terms`) | to build | a later child of X56; the work packet gives no child task id |

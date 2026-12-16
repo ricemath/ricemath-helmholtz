@@ -1,5 +1,5 @@
 name: gerg_terms
-module: residual
+module: gerg
 status: implemented
 row: HELM-X56-MIXTURES-AND-DEPARTURE-FUNCT-RS-1
 functions: [gerg_terms]
