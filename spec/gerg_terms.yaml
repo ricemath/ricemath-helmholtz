@@ -1,0 +1,26 @@
+name: gerg_terms
+module: gerg
+status: implemented
+row: HELM-X56-MIXTURES-AND-DEPARTURE-FUNCT-RS-1
+functions: [gerg_terms]
+signatures: |
+  pub fn gerg_terms<T: Float>(terms: &[GergTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+summary: "GERG-2008 exponential-Gaussian residual terms and six plain partial derivatives"
+fixture: ../data/gerg_terms.tsv gerg_terms
+formula: "n delta^d tau^t exp(-eta (delta - epsilon)^2 - beta (delta - gamma))"
+range_note: "finite n,t,epsilon,gamma; d in 1..=64; finite eta,beta >= 0; delta >= 0, tau > 0 finite; terms checked first"
+citations:
+  - source: "Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032; term form as recalled, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated tables, when replay_f64 and replay_f32 run, then all six mp.diff derivatives pass"
+    test: tests/gerg_terms.rs
+  - route: X
+    what: "Given each value row, when replayed, then independent numpy float64 product derivatives agree within 1e-9 scale"
+    test: tests/gerg_terms.rs
+  - route: P
+    what: "Given empty slices and bad inputs, when empty_and_invalid_inputs runs, then zeros and the error names hold"
+    test: tests/gerg_terms.rs
+types: [f32, f64]

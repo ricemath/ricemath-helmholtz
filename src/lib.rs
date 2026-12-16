@@ -66,6 +66,7 @@ pub mod critical;
 pub mod density;
 pub mod flash;
 pub mod fluid;
+pub mod gerg;
 pub mod ideal;
 pub mod residual;
 pub mod saturation;
