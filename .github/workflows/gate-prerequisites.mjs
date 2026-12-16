@@ -6,8 +6,8 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = 'gnat gprbuild gnatformat gnatcheck gnatprove gprls c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const tools = 'gnat gprbuild gnatformat gnatcheck gnatprove gprls c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 
 function isolated(options, check) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
@@ -327,7 +327,7 @@ test('Given a tool that the gate needs, when the setup is read, then it installs
     'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt', goimports: 'goimports', 'golangci-lint': 'golangci-lint',
     mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==', mkoctfile: 'liboctave-dev',
     octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'staticcheck',
-    tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', 'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
   };
   for (const tool of tools) {
     if (image.has(tool)) continue;
@@ -336,7 +336,7 @@ test('Given a tool that the gate needs, when the setup is read, then it installs
   }
   for (const item of ['setuptools==', 'wheel==', 'pytest==', 'libffi-platypus-perl', 'libtest2-suite-perl',
     'eslint@', 'prettier@', 'typescript-eslint@', '@types/node@', '--manifest-path capi/Cargo.toml',
-    '--manifest-path python/pyo3/Cargo.toml', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']) {
+    '--manifest-path python/pyo3/Cargo.toml', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu']) {
     assert.ok(setup.includes(item), `the setup does not install ${item}`);
   }
 });

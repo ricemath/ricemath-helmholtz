@@ -47,9 +47,10 @@ impl fmt::Display for BatchError {
     }
 }
 
-/// The name of the kernel in use: `"avx2"` or `"scalar"`.
+/// The name of the kernel in use: `"avx2"`, `"neon"` or `"scalar"`.
 ///
 /// `"avx2"` needs the features `simd` and `std` and an `x86_64` processor with AVX2.
+/// `"neon"` needs the feature `simd` and an ARM64 processor.
 ///
 /// # Usage
 ///
@@ -59,7 +60,7 @@ impl fmt::Display for BatchError {
 ///
 /// ```
 /// let name = ricemath_helmholtz::batch::batch_kernel();
-/// assert!(name == "scalar" || name == "avx2");
+/// assert!(matches!(name, "scalar" | "avx2" | "neon"));
 /// ```
 ///
 /// # See also
@@ -70,6 +71,10 @@ pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if simd::avx2() {
         return "avx2";
+    }
+    #[cfg(feature = "simd")]
+    if simd::neon() {
+        return "neon";
     }
     "scalar"
 }
@@ -116,7 +121,7 @@ pub fn ancillary_liquid_density_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check_len(t.len(), out.len())?;
     let lane = |x| ancillary_liquid_density(terms, t_crit, rho_crit, x);
-    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
     if simd::run(&simd::Sum(terms, t_crit, Some(rho_crit)), t, out, &lane) {
         return Ok(());
     }
@@ -156,7 +161,7 @@ pub fn surface_tension_batch<T: Float>(
 ) -> Result<(), BatchError> {
     check_len(t.len(), out.len())?;
     let lane = |x| surface_tension(terms, t_crit, x);
-    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
     if simd::run(&simd::Sum(terms, t_crit, None), t, out, &lane) {
         return Ok(());
     }
