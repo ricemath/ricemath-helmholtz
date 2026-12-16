@@ -162,8 +162,8 @@ mod tests {
                             p: 0.0,
                             iterations: 0,
                         };
-                        // SAFETY: the pointers are live, aligned and disjoint; detail is null.
                         let status =
+                            // SAFETY: the pointers are live, aligned and disjoint; detail is null.
                             unsafe { $critical(c, 400.0, 5000.0, &raw mut got, ptr::null_mut()) };
                         assert_eq!(status, 0);
                         assert_eq!(
@@ -231,8 +231,8 @@ mod tests {
                         // SAFETY: as above.
                         let status = unsafe { $spinodal(c, -1.0, &raw mut got, ptr::null_mut()) };
                         assert_eq!(status, 1 + 256 * 2);
-                        // SAFETY: the null fluid is rejected before use.
                         let status =
+                            // SAFETY: the null fluid is rejected before use.
                             unsafe { $spinodal(ptr::null(), 300.0, &raw mut got, ptr::null_mut()) };
                         assert_eq!(status, 4 + 256);
                         assert_eq!(got, empty());
