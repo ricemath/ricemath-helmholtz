@@ -35,3 +35,18 @@ fn long_signatures_have_one_parameter_per_line() {
         }
     }
 }
+
+#[test]
+fn no_table_has_four_or_more_columns() {
+    // Given README.md, when every table row is read, then no table has four or more columns.
+    let mut rows = 0;
+    for (n, line) in README.lines().enumerate() {
+        let row = line.trim();
+        if row.starts_with('|') {
+            rows += 1;
+            let pipes = row.replace("\\|", "").matches('|').count();
+            assert!(pipes <= 4, "line {} has four or more columns", n + 1);
+        }
+    }
+    assert!(rows > 0, "no table row found");
+}
