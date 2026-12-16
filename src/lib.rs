@@ -62,6 +62,7 @@ mod simd;
 
 pub mod ancillary;
 pub mod batch;
+pub mod critical;
 pub mod density;
 pub mod flash;
 pub mod fluid;

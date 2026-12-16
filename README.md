@@ -1195,6 +1195,78 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 - **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
 
+### `critical_point`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:**
+
+  ```rust
+  pub fn critical_point<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t0: T,
+      rho0: T,
+  ) -> Result<CriticalPoint<T>, Error>
+  ```
+
+- **Inputs:** `fluid`: a model under the shared fluid rules; `t0`: start temperature > 0 K; `rho0`: start density in mol/m³, above 0 and at most `rho_max`.
+
+- **Result:** The critical temperature in K, density in mol/m³, pressure in Pa and the step count.
+
+- **Errors:** An input is invalid (`InvalidInput`), a value is not finite (`NoValue`), or the steps do not converge (`NoConvergence`).
+
+- **Example:** see the Rust documentation of `critical::critical_point`.
+
+- **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:**
+
+  ```rust
+  pub fn saturation_t_from_ancillary<T: Float>(
+      fluid: &Fluid<'_, T>,
+      liquid: &[AncillaryTerm<T>],
+      vapor: &[AncillaryTerm<T>],
+      t: T,
+  ) -> Result<Saturation<T>, Error>
+  ```
+
+- **Inputs:** `fluid`: a model under the shared fluid rules; `liquid`, `vapor`: fit terms; `t`: temperature in K below the critical temperature.
+
+- **Result:** Saturation pressure in Pa, both densities in mol/m³ and the step count.
+
+- **Errors:** An input is invalid (`InvalidInput`), a value is not finite (`NoValue`), or the steps do not converge (`NoConvergence`).
+
+- **Example:** see the Rust documentation of `critical::saturation_t_from_ancillary`.
+
+- **Method:** Evaluates both density fits, then runs `saturation_t`.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:**
+
+  ```rust
+  pub fn saturation_t_from_spinodal<T: Float>(
+      fluid: &Fluid<'_, T>,
+      t: T,
+  ) -> Result<Saturation<T>, Error>
+  ```
+
+- **Inputs:** `fluid`: a model under the shared fluid rules; `t`: temperature in K, above 0 and below the critical temperature.
+
+- **Result:** Saturation pressure in Pa, both densities in mol/m³ and the step count.
+
+- **Errors:** An input is invalid (`InvalidInput`), there is no pressure range between the stability limits (`NoValue`), or a solve does not converge (`NoConvergence`).
+
+- **Example:** see the Rust documentation of `critical::saturation_t_from_spinodal`.
+
+- **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
+
 ### `saturation_t`
 
 - **In plain words:** Finds the pressure at which a liquid boils at a given temperature. It also tells you the liquid and vapor densities at that point.

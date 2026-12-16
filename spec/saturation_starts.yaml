@@ -1,0 +1,27 @@
+name: saturation_starts
+module: critical
+status: implemented
+row: HELM-X55-CRITICAL-POINT-SOLVER-AUTOMA-RS
+functions: [saturation_t_from_ancillary, saturation_t_from_spinodal]
+signatures: |
+  pub fn saturation_t_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t: T) -> Result<Saturation<T>, Error>
+  pub fn saturation_t_from_spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<Saturation<T>, Error>
+summary: "saturation at temperature with automatic starts: caller fits, or Maxwell construction between spinodals"
+fixture: ../data/critical_point.tsv saturation_t_from_spinodal
+formula: "ancillary densities then saturation_t; or 40 pressure bisections between the spinodal pressures on equal Gibbs energy, then saturation_t"
+range_note: "0 < t < t_crit; empty spinodal pressure interval gives NoValue; fits must give convergent starts"
+citations:
+  - source: "equal pressure and Gibbs energy (Maxwell construction); no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit formulas.saturation_o; saturation_from_spinodal_f64, saturation_from_spinodal_f32 and saturation_from_ancillary"
+    test: tests/critical_point.rs
+  - route: X
+    what: "scipy fsolve equilibrium roots in the x column"
+    test: tests/critical_point.rs
+  - route: P
+    what: "ancillary start equals the explicit composition; invalid temperatures are rejected"
+    test: tests/critical_point.rs
+types: [f32, f64]
