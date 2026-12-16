@@ -1547,7 +1547,8 @@ mod tests {
             assert_eq!(bits(&got), bits(&exp), "function {k}");
             k += 1;
         });
-        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len()));
+        // wasm/tests/critical.rs covers the three functions of the `critical` module.
+        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 3));
     }
     #[test]
     fn every_function_gives_the_core_bits_f64() {
