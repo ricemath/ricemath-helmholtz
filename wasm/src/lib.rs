@@ -10,7 +10,7 @@ use ricemath_helmholtz::flash::{DensityFlash, QualityFlash};
 use ricemath_helmholtz::saturation::{Saturation, SaturationSlopes, Vaporization};
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm,
-    Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, density, flash,
+    Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, critical, density, flash,
     ideal, residual, saturation, saturation_p, state, virial,
 };
 use ricemath_helmholtz_capi::{
@@ -26,7 +26,7 @@ pub const MAX_ARGS: usize = 16_777_216;
 pub const C_EXPORTS: usize = 16;
 
 /// Function names; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 37] = [
+pub const FUNCTION_NAMES: [&CStr; 40] = [
     c"alpha0",
     c"alphar",
     c"power_terms",
@@ -64,9 +64,12 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"virial_b_dt",
     c"joule_thomson_zero_density",
     c"joule_thomson_inversion_zero_density",
+    c"critical_point",
+    c"saturation_t_from_ancillary",
+    c"saturation_t_from_spinodal",
 ];
 /// Input names of each function (for the position in an error code), in list order.
-const INPUTS: [&str; 37] = [
+const INPUTS: [&str; 40] = [
     "ideal delta tau",
     "res delta tau",
     "delta tau terms",
@@ -104,6 +107,9 @@ const INPUTS: [&str; 37] = [
     "fluid t",
     "fluid t",
     "fluid t_lo t_hi",
+    "fluid t0 rho0",
+    "fluid t liquid vapor",
+    "fluid t",
 ];
 
 /// Why a call failed.
@@ -590,6 +596,34 @@ fn g3<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fa
         31 => {
             fs!(rd, o, f, [t, q, l, v]);
             qf(out, flash::flash_tq(&f, t, q, l, v).map_err(Fault::Core)?);
+        }
+        _ => return Err(BAD_CALL),
+    }
+    Ok(())
+}
+fn g5<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    match k {
+        37 => {
+            fs!(rd, o, f, [t0, r0]);
+            let c = critical::critical_point(&f, t0, r0).map_err(Fault::Core)?;
+            put(out, &[c.t, c.rho, c.p]);
+            out.push(f64::from(c.iterations));
+        }
+        38 => {
+            fs!(rd, o, f, [t]);
+            let l = rd.counted(2, Rd::at)?;
+            let v = rd.rest(2, Rd::at)?;
+            sa(
+                out,
+                critical::saturation_t_from_ancillary(&f, &l, &v, t).map_err(Fault::Core)?,
+            );
+        }
+        39 => {
+            fs!(rd, o, f, [t]);
+            sa(
+                out,
+                critical::saturation_t_from_spinodal(&f, t).map_err(Fault::Core)?,
+            );
         }
         _ => return Err(BAD_CALL),
     }
@@ -1535,7 +1569,7 @@ mod tests {
     fn wrong_count_or_number_gives_100_and_empty_result() {
         let (st, out, code) = export(13, &FLUID, false);
         assert_eq!((st, out.len(), code), (100, 0, 100));
-        let (st, out, _) = export(37, &[], true);
+        let (st, out, _) = export(40, &[], true);
         assert_eq!((st, out.len()), (100, 0));
         let long = vec![0.0; MAX_ARGS + 1];
         let mut out = vec![1.0];
@@ -1596,8 +1630,9 @@ mod tests {
             .filter(|l| !l.contains("_f32;"))
             .count();
         assert_eq!(c, C_EXPORTS + 11);
-        assert_eq!(c + 10, FUNCTION_NAMES.len());
+        // The last three are the functions of the `critical` module.
+        assert_eq!(c + 13, FUNCTION_NAMES.len());
         assert_eq!(INPUTS.len(), FUNCTION_NAMES.len());
-        assert_eq!(rm_helmholtz_wasm_function_count(), 37);
+        assert_eq!(rm_helmholtz_wasm_function_count(), 40);
     }
 }

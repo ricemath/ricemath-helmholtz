@@ -68,6 +68,9 @@ const members = [
   ['virialBDt', 'virial_b_dt', 'fluid t', null],
   ['jouleThomsonZeroDensity', 'joule_thomson_zero_density', 'fluid t', null],
   ['jouleThomsonInversionZeroDensity', 'joule_thomson_inversion_zero_density', 'fluid t_lo t_hi', null],
+  ['criticalPoint', 'critical_point', 'fluid t0 rho0', ['t', 'rho', 'p', 'iterations']],
+  ['saturationTFromAncillary', 'saturation_t_from_ancillary', 'fluid t liquid vapor', sat],
+  ['saturationTFromSpinodal', 'saturation_t_from_spinodal', 'fluid t', sat],
 ];
 
 /** Read the helmholtz.wasm file packaged next to this file: node:fs in Node, fetch in a browser.
@@ -148,7 +151,8 @@ export async function load(source) {
         const flat = args.flatMap((arg, i) => {
           const values = typeof arg === 'number' ? [arg] : Array.from(arg);
           const counted = (name === 'sinh_cosh_terms' && names[i] === 'sinh') ||
-            (name === 'saturation_p_from_ancillary' && ['pressure', 'liquid'].includes(names[i] ?? ''));
+            (name === 'saturation_p_from_ancillary' && ['pressure', 'liquid'].includes(names[i] ?? '')) ||
+            (name === 'saturation_t_from_ancillary' && names[i] === 'liquid');
           return counted ? [values.length / 2, ...values] : values;
         });
         const values = call(name, flat);
