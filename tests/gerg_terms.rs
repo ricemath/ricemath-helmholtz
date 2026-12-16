@@ -84,15 +84,36 @@ fn inputs<T: Float>() {
         (GergTerm { d: 0, ..good }, "d"),
         (GergTerm { d: 65, ..good }, "d"),
         (GergTerm { t: bad, ..good }, "t"),
-        (GergTerm { eta: -T::ONE, ..good }, "eta"),
-        (GergTerm { epsilon: bad, ..good }, "epsilon"),
-        (GergTerm { beta: -T::ONE, ..good }, "beta"),
+        (
+            GergTerm {
+                eta: -T::ONE,
+                ..good
+            },
+            "eta",
+        ),
+        (
+            GergTerm {
+                epsilon: bad,
+                ..good
+            },
+            "epsilon",
+        ),
+        (
+            GergTerm {
+                beta: -T::ONE,
+                ..good
+            },
+            "beta",
+        ),
         (GergTerm { gamma: bad, ..good }, "gamma"),
     ] {
         assert_eq!(name(t, 1.0, 1.0), field);
     }
     // Given a result beyond the type, when evaluated, then NoValue.
-    let huge = GergTerm { t: T::from_f64(1e6), ..good };
+    let huge = GergTerm {
+        t: T::from_f64(1e6),
+        ..good
+    };
     assert!(matches!(
         gerg_terms(&[huge], T::ONE, T::from_f64(10.0)),
         Err(Error::NoValue { .. })

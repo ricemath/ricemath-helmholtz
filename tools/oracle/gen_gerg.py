@@ -27,7 +27,9 @@ def oracle(term: tuple, delta: Number, tau: Number) -> list:
     def value(x: Number, y: Number) -> Number:
         return n * x**d * y**t * mp.exp(-eta * (x - eps) ** 2 - beta * (x - gamma))
 
-    return [mp.diff(value, (delta, tau), order) for order in ORDERS]
+    # mp.diff leaves rounding noise where a derivative is exactly zero (delta = 0).
+    raw = [mp.diff(value, (delta, tau), order) for order in ORDERS]
+    return [mp.mpf(0) if abs(v) < mp.mpf("1e-50") else v for v in raw]
 
 
 def measured(term: tuple, delta: float, tau: float, c: type) -> list:
