@@ -10,8 +10,8 @@ use ricemath_helmholtz::flash::{DensityFlash, QualityFlash};
 use ricemath_helmholtz::saturation::{Saturation, SaturationSlopes, Vaporization};
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm,
-    Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, critical, density, flash,
-    ideal, residual, saturation, saturation_p, state, virial,
+    Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, critical, density,
+    flash, ideal, residual, saturation, saturation_p, state, virial,
 };
 use ricemath_helmholtz_capi::{
     RmHelmholtzErrorDetail, error_code, fault_of, rm_helmholtz_error_kind_name,
@@ -694,7 +694,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         8..=15 => g1(function, &mut rd, out),
         16..=23 => g2(function, &mut rd, out),
         24..=31 => g3(function, &mut rd, out),
-        _ => g4(function, &mut rd, out),
+        32..=36 => g4(function, &mut rd, out),
+        _ => g5(function, &mut rd, out),
     }
     .and_then(|()| rd.end());
     if r.is_err() {
