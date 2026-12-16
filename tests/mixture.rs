@@ -96,7 +96,7 @@ fn reducing<T: Float>() {
             assert_eq!(rows, 2 + 2 * n);
             if case == "pure" {
                 // Given x_1 = 1, then the values are those of the first component.
-                assert!(r.t_r == t(200.0));
+                assert_eq!(r.t_r, t(200.0));
                 assert!((r.rho_r - t(8000.0)).abs() <= t::<T>(16000.0) * T::EPSILON);
             }
         }
@@ -112,12 +112,15 @@ fn reducing_f32() {
     reducing::<f32>();
 }
 
+/// Ideal `[a1, a2, c, n, t, v, theta]` and the two residual `n` of each component.
+const DATA: [([f64; 7], [f64; 2]); 3] = [
+    ([0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2.0], [0.5, -1.25]),
+    ([-1.0, 0.5, 3.0, -0.25, 1.5, 0.5, 1.0], [-0.75, -0.5]),
+    ([0.25, 1.0, 3.5, 0.125, 2.0, 2.0, 0.5], [0.25, -1.75]),
+];
+
 fn alpha<T: Float>() {
-    let data = [
-        ([0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2.0], [0.5, -1.25]),
-        ([-1.0, 0.5, 3.0, -0.25, 1.5, 0.5, 1.0], [-0.75, -0.5]),
-        ([0.25, 1.0, 3.5, 0.125, 2.0, 2.0, 0.5], [0.25, -1.75]),
-    ];
+    let data = DATA;
     let power: Vec<[IdealPower<T>; 1]> = data
         .iter()
         .map(|(a, _)| {
@@ -206,10 +209,10 @@ fn alpha_f32() {
 }
 
 fn name<R>(result: Result<R, Error>) -> &'static str {
-    match result {
-        Err(Error::InvalidInput { name, .. }) => name,
-        Err(_) => "other",
-        Ok(_) => "none",
+    match result.err() {
+        Some(Error::InvalidInput { name, .. }) => name,
+        Some(_) => "other",
+        None => "none",
     }
 }
 
