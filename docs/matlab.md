@@ -910,7 +910,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 - **Example:** the status `769` gives `invalid_input`, as the Quick start shows.
 - **Method:** Looks up the kind name in the C library.
 
-Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha
+Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
 
 The batch functions are in the Rust library only.
 
