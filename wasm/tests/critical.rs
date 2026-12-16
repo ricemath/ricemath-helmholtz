@@ -61,7 +61,9 @@ mod tests {
         assert_eq!(bits(got), bits(want), "{got:?} {want:?}");
     }
 
-    fn agree<T: Float>() {
+    type Parts<T> = ([PlanckEinstein<T>; 2], [PowerTerm<T>; 8]);
+
+    fn parts<T: Float>() -> Parts<T> {
         let f = T::from_f64;
         let planck = [(1.2, 1.8), (0.6, 4.7)].map(|(v, theta)| PlanckEinstein {
             v: f(v),
@@ -74,7 +76,12 @@ mod tests {
             l: whole(p[3]),
             gamma: f(p[4]),
         });
-        let fluid = Fluid {
+        (planck, power)
+    }
+
+    fn core_fluid<T: Float>((planck, power): &Parts<T>) -> Fluid<'_, T> {
+        let f = T::from_f64;
+        Fluid {
             t_red: f(HEAD[0]),
             rho_red: f(HEAD[1]),
             r: f(HEAD[2]),
@@ -88,14 +95,20 @@ mod tests {
                 a2: f(4.5),
                 c: f(2.5),
                 power: &[],
-                planck: &planck,
+                planck,
             },
             residual: Residual {
-                power: &power,
+                power,
                 gauss: &[],
                 nonanalytic: &[],
             },
-        };
+        }
+    }
+
+    fn agree<T: Float>() {
+        let f = T::from_f64;
+        let parts = parts::<T>();
+        let fluid = core_fluid(&parts);
         let fit = |p: [f64; 2]| {
             [AncillaryTerm {
                 n: f(p[0]),
