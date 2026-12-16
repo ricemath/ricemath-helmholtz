@@ -3,6 +3,7 @@
 //! Run: `cargo bench --features simd --bench batch`. It prints one table row per case.
 
 use core::hint::black_box;
+use std::io::Write;
 use std::time::Instant;
 
 use ricemath_helmholtz::ancillary::surface_tension;
@@ -31,7 +32,8 @@ fn time(n: usize, mut f: impl FnMut()) -> f64 {
         for _ in 0..reps {
             f();
         }
-        let ns = start.elapsed().as_secs_f64() * 1e9 / (reps * n) as f64;
+        let count = f64::from(u32::try_from(reps * n).unwrap_or(u32::MAX));
+        let ns = start.elapsed().as_secs_f64() * 1e9 / count;
         best = best.min(ns);
     }
     best
@@ -61,7 +63,17 @@ fn measure(
         batch(black_box(t), &mut out);
         black_box(&out);
     });
-    println!("| {name} | {n} | {a:.2} | {b:.2} | {c:.2} | {:.2} |", a / c);
+    say(&format!(
+        "| {name} | {n} | {a:.2} | {b:.2} | {c:.2} | {:.2} |",
+        a / c
+    ));
+}
+
+/// Print one line; stop the program when stdout is closed.
+fn say(line: &str) {
+    if writeln!(std::io::stdout(), "{line}").is_err() {
+        std::process::exit(1);
+    }
 }
 
 fn main() {
@@ -71,19 +83,20 @@ fn main() {
         AncillaryTerm { n: -0.3, t: 2.5 },
     ];
     let (t_crit, rho_crit) = (400.0_f64, 300.0_f64);
-    println!("kernel: {}", batch_kernel());
-    println!("| function | elements | loop ns | batch scalar ns | batch simd ns | gain |");
-    println!("|---|---|---|---|---|---|");
+    say(&format!("kernel: {}", batch_kernel()));
+    say("| function | elements | loop ns | batch scalar ns | batch simd ns | gain |");
+    say("|---|---|---|---|---|---|");
     for n in SIZES {
+        let span = f64::from(u32::try_from(n).unwrap_or(1));
         let t: Vec<f64> = (0..n)
-            .map(|i| 200.0 + 190.0 * i as f64 / n as f64)
+            .map(|i| 200.0 + 190.0 * f64::from(u32::try_from(i).unwrap_or(0)) / span)
             .collect();
         measure(
             "ancillary_liquid_density",
             &t,
             &|x| ancillary_liquid_density(&terms, t_crit, rho_crit, x),
             &|t, o| {
-                ancillary_liquid_density_batch(&terms, t_crit, rho_crit, t, o).unwrap();
+                ancillary_liquid_density_batch(&terms, t_crit, rho_crit, t, o).ok();
             },
         );
         measure(
@@ -91,7 +104,7 @@ fn main() {
             &t,
             &|x| surface_tension(&terms, t_crit, x),
             &|t, o| {
-                surface_tension_batch(&terms, t_crit, t, o).unwrap();
+                surface_tension_batch(&terms, t_crit, t, o).ok();
             },
         );
     }
