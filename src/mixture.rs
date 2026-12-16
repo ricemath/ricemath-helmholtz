@@ -411,22 +411,9 @@ pub fn mixture_alpha<T: Float>(
 /// The departure function of the pair `(i, j)`, `i < j`: the factor `F_ij` and the terms of
 /// `alphar_ij(delta, tau)`, the sum of the `power` and `gerg` terms.
 ///
-/// The two GERG-2008 kinds differ only in what the caller puts here. A generalized departure
-/// function uses the same term slices in several pairs, each with its own `F_ij`. A
-/// binary-specific departure function has term slices for one pair (GERG-2008 sets its
-/// `F_ij` to 1). The crate ships no coefficients.
-///
-/// # Examples
-///
-/// ```
-/// use ricemath_helmholtz::PowerTerm;
-/// use ricemath_helmholtz::mixture::DeparturePair;
-/// // made-up shared terms, two generalized pairs
-/// let shared = [PowerTerm { n: 0.5_f64, d: 1, t: 1.0, l: 0, gamma: 0.0 }];
-/// let a = DeparturePair { f: 0.75, power: &shared, gerg: &[] };
-/// let b = DeparturePair { f: 0.25, ..a };
-/// assert_eq!(b.power, a.power);
-/// ```
+/// The GERG-2008 kinds differ only in the input: a generalized departure function shares
+/// term slices between pairs, each with its own `F_ij`; a binary-specific one has term slices
+/// for one pair. The crate ships no coefficients; [`departure`] has an example.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DeparturePair<'a, T> {
     /// `F_ij`, dimensionless and finite; 0 removes the pair.
@@ -475,18 +462,11 @@ fn add_departure<T: Float>(
             }
         }
     }
-    check_slopes(dx)?;
-    total.finite()
-}
-
-fn check_slopes<T: Float>(values: &[T]) -> Result<(), Error> {
-    if values.iter().all(|v| v.is_finite()) {
-        Ok(())
-    } else {
-        Err(Error::NoValue {
-            reason: "the composition derivatives are not finite",
-        })
+    if dx.iter().any(|v| !v.is_finite()) {
+        let reason = "the composition derivatives are not finite";
+        return Err(Error::NoValue { reason });
     }
+    total.finite()
 }
 
 /// The departure function `sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau)`, with derivatives.

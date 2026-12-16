@@ -14,7 +14,7 @@ rule 3). `mixture` in `src/flash.rs` is a two-phase state of a pure fluid, not a
 | GERG-2008 reducing functions (`beta_T, gamma_T, beta_v, gamma_v`) | built | `mixture::reducing_gerg(x, pure: &[PureCritical], pairs: &[GergPair], dt_dx, drho_dx) -> Result<Reducing, Error>`; `src/mixture.rs`, tests `tests/mixture.rs` |
 | Lemmon-Jacobsen reducing functions | built | `mixture::reducing_lj(x, pure: &[PureCritical], pairs: &[LjPair], dt_dx, drho_dx) -> Result<Reducing, Error>` |
 | Mixture Helmholtz energy without departure, with composition derivatives | built | `mixture::mixture_alpha(x, components: &[Component], reducing, delta, tau, ideal_dx, residual_dx) -> Result<MixtureAlpha, Error>` |
-| Departure functions (weighted sum of `power_terms` and `gerg_terms`), `tau`, `delta` and composition derivatives | built | `mixture::departure(x, pairs: &[DeparturePair], delta, tau, dx) -> Result<Derivs, Error>`; `src/mixture.rs`, tests `tests/departure.rs` |
+| Departure functions (weighted sum of `power_terms` and `gerg_terms`), `tau`, `delta` and composition derivatives | built | `mixture::departure(x, pairs: &[DeparturePair], delta, tau, dx) -> Result<Derivs, Error>`; `src/mixture.rs`, tests `tests/mixture.rs` |
 | Generalized departure (shared terms, scaled by `F_ij`) and binary-specific departure | built | the input type `mixture::DeparturePair { f, power, gerg }` of `departure`: share the slices between pairs, or give a pair its own |
 | Departure term added to the mixture energy | built | `mixture::mixture_alpha_departure(x, components, reducing, pairs: &[DeparturePair], delta, tau, ideal_dx, residual_dx) -> Result<MixtureAlpha, Error>`; `mixture_alpha` is unchanged |
 | Second composition derivatives and mixed composition-`delta`, composition-`tau` derivatives | left out | not asked for; a fugacity or phase-equilibrium task needs them |
@@ -32,7 +32,7 @@ coefficients. References: `tests/data/gerg_terms*.tsv`, made from made-up coeffi
 `python3 tools/oracle/gen_gerg.py <date>` (mpmath 1.3.0, numpy 2.3.5).
 
 Departure items (`src/mixture.rs`): the form is from recall of Kunz and Wagner (2012), not read
-(`read: none`). References: `tests/data/departure.tsv`, made-up data,
-`python3 tools/oracle/gen_departure.py <date>` (mpmath). Rust crate only, no other language layer.
+(`read: none`). References: `tests/data/mixture.tsv`, made-up data,
+`python3 tools/oracle/gen_mixture.py <date>` (mpmath). Rust crate only, no other language layer.
 `departure` returns exactly zero (value, `delta`, `tau` derivatives) for `F_ij = 0` or a pure
 component; for a pure component, `dx` of another component is `F alphar` of that pair, not zero.

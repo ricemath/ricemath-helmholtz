@@ -21,6 +21,11 @@ RESIDUAL = [(0.5, -1.25), (-0.75, -0.5), (0.25, -1.75)]  # (n of term 1, n of te
 CASES = {"binary": (0.25, 0.75), "ternary": (0.25, 0.375, 0.375), "pure": (1.0, 0.0)}
 POINT = (0.5, 1.25, 320, 5120)  # delta, tau, T_r, rho_r
 ORDERS = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]
+# Departure terms: power (n, d, t, l); exponential-Gaussian (n, d, t, eta, epsilon, beta, gamma).
+SHARED = ([(0.5, 1, 0.25, 0), (-0.25, 2, 1.5, 1)], [(0.75, 2, 1.25, 1.0, 0.5, 0.25, 0.5)])
+OWN = ([(-0.375, 3, 0.75, 0)],
+       [(0.25, 1, 2.5, 0.75, 0.25, 1.5, 0.5), (-0.5, 4, 1.0, 0.0, 0.0, 0.0, 0.0)])
+PAIRS = {(0, 1): (0.75, SHARED), (0, 2): (-0.5, SHARED), (1, 2): (1.0, OWN)}  # F_ij, terms
 
 
 def reducing(method: str, x: list) -> tuple:
@@ -105,6 +110,44 @@ def alpha_rows() -> list:
     return rows
 
 
+def departure(x: list, delta: Number, tau: Number) -> Number:
+    """Sum over i<j of x_i x_j F_ij alphar_ij."""
+    total = mp.mpf(0)
+    for (i, j), (f, (power, gauss)) in PAIRS.items():
+        if j >= len(x):
+            continue
+        a = sum(n * delta**d * tau**t * (mp.exp(-(delta**e)) if e else 1) for n, d, t, e in power)
+        for n, d, t, eta, eps, beta, g in gauss:
+            a += n * delta**d * tau**t * mp.exp(-eta * (delta - eps) ** 2 - beta * (delta - g))
+        total += x[i] * x[j] * f * a
+    return total
+
+
+def departure_rows() -> list:
+    """The departure alone and added to the residual part, with all derivatives."""
+    rows = []
+    delta, tau = mp.mpf(POINT[0]), mp.mpf(POINT[1])
+    for case, fractions in CASES.items():
+        x = [mp.mpf(v) for v in fractions]
+
+        def total(y: list, d: Number, t: Number) -> Number:
+            return departure(y, d, t) + sum(yi * residual(i, d, t) for i, yi in enumerate(y))
+
+        for function, name, slope_name, f in (
+            ("departure", "alpha", "dx", departure),
+            ("mixture_alpha_departure", "residual", "dar", total),
+        ):
+            for out, order in enumerate(ORDERS):
+                value = mp.diff(lambda d, t, x=x, f=f: f(x, d, t), (delta, tau), order)
+                rows.append((function, case, name, out, value))
+            for i in range(len(x)):
+                slope = mp.diff(
+                    lambda v, i=i, x=x, f=f: f([*x[:i], v, *x[i + 1 :]], delta, tau), x[i]
+                )
+                rows.append((function, case, slope_name, i, slope))
+    return rows
+
+
 @mp.workdps(60)
 def main() -> None:
     """Write the reference table."""
@@ -117,7 +160,7 @@ def main() -> None:
     )
     body = "".join(
         f"{f}\t{case}\t{out}\t{i}\t{float(v):.17g}\n"
-        for f, case, out, i, v in reducing_rows() + alpha_rows()
+        for f, case, out, i, v in reducing_rows() + alpha_rows() + departure_rows()
     )
     path = HERE.parent.parent / "tests" / "data" / "mixture.tsv"
     path.write_text(header + body, encoding="utf-8")

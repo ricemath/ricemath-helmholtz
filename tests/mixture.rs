@@ -1,7 +1,9 @@
 //! Given generated mpmath references and made-up data, when the mixture functions run, then
 //! values and derivatives agree, and bad compositions give errors.
+use ricemath_helmholtz::gerg::GergTerm;
 use ricemath_helmholtz::mixture::{
-    Component, GergPair, LjPair, PureCritical, Reducing, mixture_alpha, reducing_gerg, reducing_lj,
+    Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing, departure, mixture_alpha,
+    mixture_alpha_departure, reducing_gerg, reducing_lj,
 };
 use ricemath_helmholtz::{Error, Float, Ideal, IdealPower, PlanckEinstein, PowerTerm, Residual};
 
@@ -112,6 +114,52 @@ fn reducing_f32() {
     reducing::<f32>();
 }
 
+/// Made-up departure terms: (0,1) and (0,2) share theirs, (1,2) has its own.
+struct Terms<T>([Vec<PowerTerm<T>>; 2], [Vec<GergTerm<T>>; 2]);
+
+fn terms<T: Float>() -> Terms<T> {
+    let power = |n: f64, d: u32, tp: f64, l: u32| PowerTerm {
+        n: t(n),
+        d,
+        t: t(tp),
+        l,
+        gamma: t(f64::from(l)),
+    };
+    let gauss = |n: f64, d: u32, tp: f64, [eta, epsilon, beta, gamma]: [f64; 4]| GergTerm {
+        n: t(n),
+        d,
+        t: t(tp),
+        eta: t(eta),
+        epsilon: t(epsilon),
+        beta: t(beta),
+        gamma: t(gamma),
+    };
+    Terms(
+        [
+            vec![power(0.5, 1, 0.25, 0), power(-0.25, 2, 1.5, 1)],
+            vec![power(-0.375, 3, 0.75, 0)],
+        ],
+        [
+            vec![gauss(0.75, 2, 1.25, [1.0, 0.5, 0.25, 0.5])],
+            vec![
+                gauss(0.25, 1, 2.5, [0.75, 0.25, 1.5, 0.5]),
+                gauss(-0.5, 4, 1.0, [0.0; 4]),
+            ],
+        ],
+    )
+}
+
+fn departures<T: Float>(n: usize, terms: &Terms<T>) -> Vec<DeparturePair<'_, T>> {
+    [(0.75, 0), (-0.5, 0), (1.0, 1)][..n * (n - 1) / 2]
+        .iter()
+        .map(|&(f, k)| DeparturePair {
+            f: t(f),
+            power: &terms.0[k],
+            gerg: &terms.1[k],
+        })
+        .collect()
+}
+
 /// Ideal `[a1, a2, c, n, t, v, theta]` and the two residual `n` of each component.
 const DATA: [([f64; 7], [f64; 2]); 3] = [
     ([0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2.0], [0.5, -1.25]),
@@ -195,6 +243,38 @@ fn alpha<T: Float>() {
         assert_eq!(rows, 12 + n + present);
         if case == "pure" {
             assert!(da0[1] < -T::MAX);
+        }
+        let own = terms();
+        let pairs = departures(n, &own);
+        let mut dx = vec![t::<T>(9.0); n];
+        let d = departure(&x, &pairs, t(0.5), t(1.25), &mut dx).unwrap();
+        let rows = compare("departure", case, |out, i| match out {
+            "alpha" => d.to_array()[i],
+            _ => dx[i],
+        });
+        assert_eq!(rows, 6 + n);
+        let (ideal_dx, mut full) = (da0.clone(), vec![T::ZERO; n]);
+        let w =
+            mixture_alpha_departure(&x, &parts, r, &pairs, t(0.5), t(1.25), &mut da0, &mut full)
+                .unwrap();
+        assert_eq!((w.ideal, &da0), (m.ideal, &ideal_dx));
+        let rows = compare("mixture_alpha_departure", case, |out, i| match out {
+            "residual" => w.residual.to_array()[i],
+            _ => full[i],
+        });
+        assert_eq!(rows, 6 + n);
+        // Given F_ij = 0 or a pure component, then the departure is exactly zero.
+        let none: Vec<_> = pairs
+            .iter()
+            .map(|&p| DeparturePair { f: T::ZERO, ..p })
+            .collect();
+        let z = departure(&x, &none, t(0.5), t(1.25), &mut dx).unwrap();
+        assert_eq!((z.to_array(), &dx), ([T::ZERO; 6], &vec![T::ZERO; n]));
+        let same =
+            mixture_alpha_departure(&x, &parts, r, &none, t(0.5), t(1.25), &mut da0, &mut full);
+        assert_eq!((same.unwrap(), &full), (m, &dar));
+        if case == "pure" {
+            assert_eq!(d.to_array(), [T::ZERO; 6]);
         }
     }
 }
@@ -288,6 +368,24 @@ fn bad_inputs<T: Float>() {
         name(reducing_lj(&half, &p, &[low], &mut a, &mut b)),
         "other"
     );
+}
+
+#[test]
+fn bad_departure_inputs() {
+    let own = terms::<f64>();
+    let one = departures(2, &own);
+    let bad = [DeparturePair {
+        f: f64::NAN,
+        ..one[0]
+    }];
+    let x = [0.5, 0.5];
+    let mut dx = [0.0; 2];
+    assert_eq!(name(departure(&x, &[], 0.5, 1.0, &mut dx)), "pairs");
+    assert_eq!(name(departure(&x, &one, 0.5, 1.0, &mut [0.0])), "dx");
+    assert_eq!(name(departure(&[0.5, 0.6], &one, 0.5, 1.0, &mut dx)), "x");
+    assert_eq!(name(departure(&x, &one, -1.0, 1.0, &mut dx)), "delta");
+    assert_eq!(name(departure(&x, &one, 0.5, 0.0, &mut dx)), "tau");
+    assert_eq!(name(departure(&x, &bad, 0.5, 1.0, &mut dx)), "f");
 }
 
 #[test]
