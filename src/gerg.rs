@@ -95,11 +95,6 @@ fn gerg_one<T: Float>(term: &GergTerm<T>, delta: T, tau: T) -> Derivs<T> {
 /// assert_eq!(r.a, 0.5);
 /// assert_eq!(r.a_d, 0.5); // 1 - delta * beta
 /// ```
-///
-/// # See also
-///
-/// [`crate::gauss_terms`] evaluates bell terms in `delta` and `tau`; [`crate::power_terms`] the
-/// polynomial and exponential terms.
 pub fn gerg_terms<T: Float>(terms: &[GergTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
     for term in terms {
         crate::error::check_finite("n", term.n)?;

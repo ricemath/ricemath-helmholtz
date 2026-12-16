@@ -78,36 +78,15 @@ fn inputs<T: Float>() {
     for tau in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         assert_eq!(name(good, 1.0, tau), "tau");
     }
-    let bad = T::from_f64(f64::NAN);
-    for (t, field) in [
-        (GergTerm { n: bad, ..good }, "n"),
-        (GergTerm { d: 0, ..good }, "d"),
-        (GergTerm { d: 65, ..good }, "d"),
-        (GergTerm { t: bad, ..good }, "t"),
-        (
-            GergTerm {
-                eta: -T::ONE,
-                ..good
-            },
-            "eta",
-        ),
-        (
-            GergTerm {
-                epsilon: bad,
-                ..good
-            },
-            "epsilon",
-        ),
-        (
-            GergTerm {
-                beta: -T::ONE,
-                ..good
-            },
-            "beta",
-        ),
-        (GergTerm { gamma: bad, ..good }, "gamma"),
-    ] {
-        assert_eq!(name(t, 1.0, 1.0), field);
+    for d in [0, 65] {
+        assert_eq!(name(GergTerm { d, ..good }, 1.0, 1.0), "d");
+    }
+    let fields = ["n", "t", "eta", "epsilon", "beta", "gamma"];
+    for (i, field) in fields.into_iter().enumerate() {
+        // eta and beta must not be negative; the other fields must be finite.
+        let mut v = [1.0; 6];
+        v[i] = if i == 2 || i == 4 { -1.0 } else { f64::NAN };
+        assert_eq!(name(term::<T>(v, 1), 1.0, 1.0), field);
     }
     // Given a result beyond the type, when evaluated, then NoValue.
     let huge = GergTerm {
