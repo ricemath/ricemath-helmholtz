@@ -21,3 +21,4 @@ first gate run cut at 590s in pytest; all earlier steps incl. NEON passed. Rerun
 - 2026-12-16T02:16:38Z launcher: no commit for 60 s; 1120 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, tests/readme_layout.rs.
 - 2026-12-16T02:17:39Z launcher: no commit for 61 s; 1182 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, tests/readme_layout.rs.
 gate fails only at excel/tests/dispatch.test.ts (fake rustup lacks aarch64 target). Out of row scope; verifying 1-line fix temporarily.
+- 2026-12-16T02:19:11Z launcher: no commit for 60 s; 1273 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, excel/tests/dispatch.test.ts, tests/readme_layout.rs.
