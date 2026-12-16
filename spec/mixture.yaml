@@ -1,0 +1,31 @@
+name: mixture
+module: mixture
+status: implemented
+row: HELM-X56-MIXTURES-AND-DEPARTURE-FUNCT-RS-2
+functions: [reducing_gerg, reducing_lj, mixture_alpha]
+signatures: |
+  pub fn reducing_gerg<T: Float>(x: &[T], pure: &[PureCritical<T>], pairs: &[GergPair<T>], dt_dx: &mut [T], drho_dx: &mut [T]) -> Result<Reducing<T>, Error>
+  pub fn reducing_lj<T: Float>(x: &[T], pure: &[PureCritical<T>], pairs: &[LjPair<T>], dt_dx: &mut [T], drho_dx: &mut [T]) -> Result<Reducing<T>, Error>
+  pub fn mixture_alpha<T: Float>(x: &[T], components: &[Component<'_, T>], reducing: Reducing<T>, delta: T, tau: T, ideal_dx: &mut [T], residual_dx: &mut [T]) -> Result<MixtureAlpha<T>, Error>
+summary: "GERG-2008 and Lemmon-Jacobsen reducing functions and mixture Helmholtz energy without departure"
+fixture: ../data/mixture.tsv reducing_gerg
+formula: "sum x_i (alpha0_i + ln x_i) + sum x_i alphar_i(delta, tau); reducing forms in src/mixture.rs"
+range_note: "x_i >= 0 summing to 1 within max(1e-10, 64 eps); critical values, beta, gamma > 0; zeta finite; delta, tau > 0"
+citations:
+  - source: "Kunz and Wagner, GERG-2008, J. Chem. Eng. Data (2012); forms as recalled, no source text read"
+    locator: missing
+    read: none
+  - source: "Lemmon and Jacobsen, mixture models of 1999 and 2004; forms as recalled, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given the generated table, when reducing and alpha tests run, then mpmath values and derivatives agree"
+    test: tests/mixture.rs
+  - route: X
+    what: "Given x_1 = 1, when the reducing functions run, then the first critical values come back"
+    test: tests/mixture.rs
+  - route: P
+    what: "Given bad compositions, lengths and parameters, when called, then the error names hold"
+    test: tests/mixture.rs
+types: [f32, f64]

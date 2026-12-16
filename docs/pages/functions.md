@@ -267,6 +267,42 @@ The sections below also describe errors from called functions.
 
 **Method:** Evaluates each GERG-2008 exponential-Gaussian term and its derivatives, then adds them in list order.
 
+### reducing_gerg
+
+**In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
+
+**Inputs:** `x`: mole fractions >= 0 that sum to 1; `pure`: critical temperature (K) and molar density (mol/m^3) of each component; `pairs`: four positive parameters for each pair; `dt_dx`, `drho_dx`: output lists with one entry per component.
+
+**Result:** A `Reducing` with `t_r` (K) and `rho_r` (mol/m^3); the lists receive their rates of change with each mole fraction.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite and positive (`NoValue`).
+
+**Method:** Adds the pure-component parts and the GERG-2008 pair parts, written from recall and not checked against the paper.
+
+### reducing_lj
+
+**In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
+
+**Inputs:** `x`: mole fractions >= 0 that sum to 1; `pure`: critical temperature (K) and molar density (mol/m^3) of each component; `pairs`: `zeta_t` (K) and `zeta_v` (m^3/mol) for each pair; `dt_dx`, `drho_dx`: output lists with one entry per component.
+
+**Result:** A `Reducing` with `t_r` (K) and `rho_r` (mol/m^3); the lists receive their rates of change with each mole fraction.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite and positive (`NoValue`).
+
+**Method:** Adds mole-fraction averages and a product term for each pair, written from recall and not checked against the papers.
+
+### mixture_alpha
+
+**In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
+
+**Inputs:** `x`: mole fractions; `components`: critical values and equation parts of each component; `reducing`: from a reducing function; `delta`, `tau`: finite positive reduced density and inverse temperature; `ideal_dx`, `residual_dx`: output lists with one entry per component.
+
+**Result:** A `MixtureAlpha` with ideal and residual parts, without units; the lists receive the rates of change with each mole fraction.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite (`NoValue`).
+
+**Method:** Adds each component's energy weighted by its mole fraction, plus the ideal mixing term.
+
 ### sinh_cosh_terms
 
 **In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.

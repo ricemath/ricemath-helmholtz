@@ -17,6 +17,7 @@ MODULES = [
     "ideal",
     "residual",
     "gerg",
+    "mixture",
     "state",
     "density",
     "saturation",
