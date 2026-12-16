@@ -162,8 +162,8 @@ pub fn critical_point<T: Float>(
 ///
 /// ```
 /// use ricemath_helmholtz::{AncillaryTerm, Error, Float, Fluid};
-/// use ricemath_helmholtz::critical::saturation_t_from_ancillary};
-/// use ricemath_helmholtz::saturation::{Saturation;
+/// use ricemath_helmholtz::critical::saturation_t_from_ancillary;
+/// use ricemath_helmholtz::saturation::Saturation;
 /// fn solve<T: Float>(f: &Fluid<'_, T>, fits: [&[AncillaryTerm<T>]; 2], t: T)
 ///     -> Result<Saturation<T>, Error> {
 ///     saturation_t_from_ancillary(f, fits[0], fits[1], t)
