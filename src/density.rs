@@ -161,7 +161,7 @@ const NO_SPINODAL: Error = Error::NoValue {
     reason: "no spinodal bracket",
 };
 
-fn stiffness<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<T, Error> {
+pub(crate) fn stiffness<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<T, Error> {
     let d = rho / fluid.rho_red;
     let r = alphar(&fluid.residual, d, fluid.t_red / t)?;
     let s = T::ONE + T::TWO * d * r.a_d + d * d * r.a_dd;

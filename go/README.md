@@ -168,7 +168,7 @@ The Go package has one function for each numerical function of the library, with
 | [`BoyleTemperature`](#boyletemperature) | `func BoyleTemperature[T Float](f *Fluid[T], lo, hi T) (T, error)` |
 | [`JouleThomsonInversionZeroDensity`](#joulethomsoninversionzerodensity) | `func JouleThomsonInversionZeroDensity[T Float](f *Fluid[T], lo, hi T) (T, error)` |
 
-Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel
+Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal
 
 The batch functions are in the Rust library only.
 
