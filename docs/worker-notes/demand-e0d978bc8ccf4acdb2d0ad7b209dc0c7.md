@@ -24,3 +24,4 @@ gate fails only at excel/tests/dispatch.test.ts (fake rustup lacks aarch64 targe
 - 2026-12-16T02:19:11Z launcher: no commit for 60 s; 1273 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, excel/tests/dispatch.test.ts, tests/readme_layout.rs.
 - 2026-12-16T02:20:11Z launcher: no commit for 60 s; 1334 s elapsed. Files changed so far: docs/planning/milestone_HELM-README-SUMMARY-TABLES-AS-LISTS.md, docs/worker-notes/demand-e0d978bc8ccf4acdb2d0ad7b209dc0c7.md, excel/tests/dispatch.test.ts, tests/readme_layout.rs.
 reverted trial fix; wrote NEEDS_OWNER.json (option 1: one line in excel test). Stopping.
+interim snapshot had captured the trial edit; restored the file from e0b36902.

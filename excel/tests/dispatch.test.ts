@@ -113,7 +113,7 @@ await test("Excel gate requires absent tools and leaves Excel files unchanged", 
             "-c",
             `set -euo pipefail
 command() { [ "$2" != "${tool}" ]; }
-rustup() { printf '%s\\n' thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; }
+rustup() { printf '%s\\n' thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; }
 perl() { :; }
 python3() { :; }
 cargo() { case "$*" in "fmt --version"|"clippy --version") return 0;; esac; return 73; }
