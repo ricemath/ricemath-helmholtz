@@ -132,6 +132,8 @@ fn automatic_starts_reject_bad_temperatures() {
             saturation_t_from_spinodal(&f, bad),
             Err(Error::InvalidInput { name: "t", .. })
         ));
-        assert!(saturation_t_from_ancillary(&f, &ancillary_set(2.0), &ancillary_set(3.0), bad).is_err());
+        assert!(
+            saturation_t_from_ancillary(&f, &ancillary_set(2.0), &ancillary_set(3.0), bad).is_err()
+        );
     }
 }

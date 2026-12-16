@@ -537,4 +537,3 @@ pub fn saturation_t_from_spinodal<T: Float>(
     }
     saturation_t(fluid, t, start.0, start.1)
 }
-

@@ -351,7 +351,11 @@ pub fn critical_point<T: Float>(
         let (rd, rt) = (step_d.abs() / d, step_t.abs() / tau);
         let size = if rd > rt { rd } else { rt };
         let quarter = T::HALF * T::HALF;
-        let lam = if size > quarter { quarter / size } else { T::ONE };
+        let lam = if size > quarter {
+            quarter / size
+        } else {
+            T::ONE
+        };
         d = d + lam * step_d;
         tau = tau + lam * step_t;
         if d * fluid.rho_red > fluid.rho_max {
