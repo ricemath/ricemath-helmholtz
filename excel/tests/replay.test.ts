@@ -144,9 +144,21 @@ await test("Given an invalid phase, when density is requested, then VALUE preced
   assert.ok(Object.isFrozen(f.PHASE));
 });
 
+// docs/excel.md lists these wasm members under "Not in this language".
+const notInExcel: Readonly<Record<string, string>> = {
+  criticalPoint: "critical_point",
+  saturationTFromAncillary: "saturation_t_from_ancillary",
+  saturationTFromSpinodal: "saturation_t_from_spinodal",
+};
+
+function coveredMembers(): string[] {
+  return Object.keys(loaded.f64).filter(
+    (member): boolean => member !== "call" && !(member in notInExcel),
+  );
+}
+
 function checkCoverage(available: Readonly<Record<string, unknown>>, source: string): void {
-  for (const member of Object.keys(loaded.f64)) {
-    if (member === "call") continue;
+  for (const member of coveredMembers()) {
     const name = member
       .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
       .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
