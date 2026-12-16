@@ -38,6 +38,7 @@ ricemath-helmholtz = "0.1"
 - Versions: the releases 0.1.0, 0.1.1 and 0.1.2 are on crates.io. The crate needs Rust 1.85 or later (edition 2024).
 - Platforms: the crate has no platform-specific code. It works on every platform that Rust supports, with or without the standard library.
 - `no_std`: add `default-features = false` to the dependency.
+- Feature `simd`: add `features = ["simd"]` to the dependency, or run `cargo build --features simd`. It is off by default. It adds vector kernels (AVX2 on x86-64, NEON on ARM64) for the batch functions. Results have the same bits as the scalar functions. The gain depends on the processor and can be less than 1: see [docs/benchmarks.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/benchmarks.md).
 - Import: `use ricemath_helmholtz::{Error, Fluid, Ideal, Residual, state};`
 - Other functions live in the modules `ancillary`, `density`, `flash`, `fluid`, `ideal`, `residual`, `saturation`, `saturation_p`, `state` and `virial`. Each module name is also a path: `use ricemath_helmholtz::flash::flash_ph;`.
 

@@ -21,6 +21,10 @@ include = [
     "!/tests/fn_docs_check.rs", "!/tests/gen_fixtures.rs", "!/tests/lint_gate.rs",
 ]
 
+[[bench]]
+name = "batch"
+harness = false
+
 [lib]
 name = "ricemath_helmholtz"
 
