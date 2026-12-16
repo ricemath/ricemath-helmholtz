@@ -2,8 +2,8 @@
 //! values and derivatives agree, and bad compositions give errors.
 use ricemath_helmholtz::gerg::GergTerm;
 use ricemath_helmholtz::mixture::{
-    Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing, departure, mixture_alpha,
-    mixture_alpha_departure, reducing_gerg, reducing_lj,
+    Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing, departure,
+    mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
 };
 use ricemath_helmholtz::{Error, Float, Ideal, IdealPower, PlanckEinstein, PowerTerm, Residual};
 
@@ -244,38 +244,49 @@ fn alpha<T: Float>() {
         if case == "pure" {
             assert!(da0[1] < -T::MAX);
         }
-        let own = dep_terms();
-        let pairs = departures(n, &own);
-        let mut dx = vec![t::<T>(9.0); n];
-        let d = departure(&x, &pairs, t(0.5), t(1.25), &mut dx).unwrap();
-        let rows = compare("departure", case, |out, i| match out {
-            "alpha" => d.to_array()[i],
-            _ => dx[i],
-        });
-        assert_eq!(rows, 6 + n);
-        let (ideal_dx, mut full) = (da0.clone(), vec![T::ZERO; n]);
-        let w =
-            mixture_alpha_departure(&x, &parts, r, &pairs, t(0.5), t(1.25), &mut da0, &mut full)
-                .unwrap();
-        assert_eq!((w.ideal, &da0), (m.ideal, &ideal_dx));
-        let rows = compare("mixture_alpha_departure", case, |out, i| match out {
-            "residual" => w.residual.to_array()[i],
-            _ => full[i],
-        });
-        assert_eq!(rows, 6 + n);
-        // Given F_ij = 0 or a pure component, then the departure is exactly zero.
-        let none: Vec<_> = pairs
-            .iter()
-            .map(|&p| DeparturePair { f: T::ZERO, ..p })
-            .collect();
-        let z = departure(&x, &none, t(0.5), t(1.25), &mut dx).unwrap();
-        assert_eq!((z.to_array(), &dx), ([T::ZERO; 6], &vec![T::ZERO; n]));
-        let same =
-            mixture_alpha_departure(&x, &parts, r, &none, t(0.5), t(1.25), &mut da0, &mut full);
-        assert_eq!((same.unwrap(), &full), (m, &dar));
-        if case == "pure" {
-            assert_eq!(d.to_array(), [T::ZERO; 6]);
-        }
+        with_departure(case, &x, &parts, r, (m, &da0, &dar));
+    }
+}
+
+/// The departure alone and added to the mixture energy `base` of the same case.
+fn with_departure<T: Float>(
+    case: &str,
+    x: &[T],
+    parts: &[Component<'_, T>],
+    r: Reducing<T>,
+    base: (MixtureAlpha<T>, &[T], &[T]),
+) {
+    let (n, (m, ideal_dx, dar)) = (x.len(), base);
+    let mut da0 = vec![T::ZERO; n];
+    let own = dep_terms();
+    let pairs = departures(n, &own);
+    let mut dx = vec![t::<T>(9.0); n];
+    let d = departure(x, &pairs, t(0.5), t(1.25), &mut dx).unwrap();
+    let rows = compare("departure", case, |out, i| match out {
+        "alpha" => d.to_array()[i],
+        _ => dx[i],
+    });
+    assert_eq!(rows, 6 + n);
+    let mut full = vec![T::ZERO; n];
+    let w =
+        mixture_alpha_departure(x, parts, r, &pairs, t(0.5), t(1.25), &mut da0, &mut full).unwrap();
+    assert_eq!((w.ideal, da0.as_slice()), (m.ideal, ideal_dx));
+    let rows = compare("mixture_alpha_departure", case, |out, i| match out {
+        "residual" => w.residual.to_array()[i],
+        _ => full[i],
+    });
+    assert_eq!(rows, 6 + n);
+    // Given F_ij = 0 or a pure component, then the departure is exactly zero.
+    let none: Vec<_> = pairs
+        .iter()
+        .map(|&p| DeparturePair { f: T::ZERO, ..p })
+        .collect();
+    let z = departure(x, &none, t(0.5), t(1.25), &mut dx).unwrap();
+    assert_eq!((z.to_array(), &dx), ([T::ZERO; 6], &vec![T::ZERO; n]));
+    let same = mixture_alpha_departure(x, parts, r, &none, t(0.5), t(1.25), &mut da0, &mut full);
+    assert_eq!((same.unwrap(), full.as_slice()), (m, dar));
+    if case == "pure" {
+        assert_eq!(d.to_array(), [T::ZERO; 6]);
     }
 }
 
