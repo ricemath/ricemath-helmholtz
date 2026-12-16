@@ -88,7 +88,7 @@ Use one instance for each thread. Call it one call at a time.
 | [`powerTerms`](#powerterms), [`gaussTerms`](#gaussterms), [`nonanalyticTerms`](#nonanalyticterms), [`sinhCoshTerms`](#sinhcoshterms), [`doubleExpTerms`](#doubleexpterms) | Single term families with derivatives. |
 | [`state`](#state), [`stateDerived`](#statederived) | Properties at a given temperature and density. |
 | [`densityPt`](#densitypt), [`flashPt`](#flashpt), [`flashPh`](#flashph), [`flashPs`](#flashps), [`flashTq`](#flashtq), [`flashPq`](#flashpq), [`flashTrho`](#flashtrho) | Density and flash calculations. |
-| [`saturationT`](#saturationt), [`saturationP`](#saturationp), [`saturationPFromAncillary`](#saturationpfromancillary), [`saturationSlopes`](#saturationslopes), [`vaporization`](#vaporization) | Saturation states and their slopes. |
+| [`saturationT`](#saturationt), [`criticalPoint`](#criticalpoint), [`saturationTFromAncillary`](#saturationtfromancillary), [`saturationTFromSpinodal`](#saturationtfromspinodal), [`saturationP`](#saturationp), [`saturationPFromAncillary`](#saturationpfromancillary), [`saturationSlopes`](#saturationslopes), [`vaporization`](#vaporization) | Saturation states and their slopes. |
 | [`ancillaryPressure`](#ancillarypressure), [`ancillaryLiquidDensity`](#ancillaryliquiddensity), [`ancillaryVaporDensity`](#ancillaryvapordensity), [`ancillaryTemperature`](#ancillarytemperature), [`ancillaryPressureDt`](#ancillarypressuredt), [`ancillaryLiquidDensityDt`](#ancillaryliquiddensitydt), [`ancillaryVaporDensityDt`](#ancillaryvapordensitydt) | Ancillary equations and their temperature derivatives. |
 | [`virialB`](#virialb), [`virialC`](#virialc), [`virialBDt`](#virialbdt), [`boyleTemperature`](#boyletemperature) | Virial coefficients and the Boyle temperature. |
 | [`surfaceTension`](#surfacetension), [`surfaceTensionDt`](#surfacetensiondt) | Surface tension and its slope. |
@@ -138,7 +138,7 @@ const show = (value) => console.log(JSON.stringify(value, (key, x) =>
   (typeof x === 'number' ? Number(x.toPrecision(8)) : x)));
 ```
 
-Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, `gerg_terms`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`
+Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, `critical_point`, `saturation_t_from_ancillary`, `saturation_t_from_spinodal`, `gerg_terms`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`
 
 The batch functions are in the Rust library only.
 
@@ -506,6 +506,96 @@ show(m.f64.saturationT(fluid, 202.22665405273438, 10859.751953125, 12.3845596313
 ```
 
 - **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
+
+### `criticalPoint`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** `m.f64.criticalPoint(fluid, t0, rho0)` returns `CriticalPoint`. Use `m.f32.criticalPoint` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
+| `t0` | number | K | Start temperature | finite and > 0 |
+| `rho0` | number | mol/m³ | Start density | finite, > 0 and at most `rho_max` |
+
+- **Result:** `CriticalPoint`. The critical temperature `t` in K, density `rho` in mol/m³, pressure `p` in Pa and the step count.
+
+- **Errors:** The function throws `HelmholtzError`. An input or fit term is invalid (``invalid_input``), a required value is not finite or has no solution range (``no_value``), or a solve does not converge (``no_convergence``). The members `status`, `code`, `input` and `reason` name the fault.
+
+- **Example:**
+
+```js
+show(m.f64.criticalPoint(fluid, 400, 5000));
+```
+
+```text
+{"t":404.45328,"rho":5178.6039,"p":5036423.8,"iterations":7}
+```
+
+- **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
+
+### `saturationTFromAncillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** `m.f64.saturationTFromAncillary(fluid, t, liquid, vapor)` returns `Saturation`. Use `m.f32.saturationTFromAncillary` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
+| `t` | number | K | Temperature | finite, `0 < t < fluid.t_crit` |
+| `liquid` | Slots (flat list of numbers) | mol/m³ | Liquid density fit terms | pairs `n, t` under the ancillary rules |
+| `vapor` | Slots (flat list of numbers) | mol/m³ | Vapor density fit terms | pairs `n, t` under the ancillary rules |
+
+- **Result:** `Saturation`. Saturation pressure `p` in Pa, densities `rho_l, rho_v` in mol/m³ and the step count.
+
+- **Errors:** The function throws `HelmholtzError`. An input or fit term is invalid (``invalid_input``), a required value is not finite or has no solution range (``no_value``), or a solve does not converge (``no_convergence``). The members `status`, `code`, `input` and `reason` name the fault.
+
+- **Example:**
+
+```js
+show(m.f64.saturationTFromAncillary(fluid, 242.67198181152344, [1.2, 0.35], [-6, 0.4]));
+```
+
+```text
+{"p":150249.89,"rho_l":9708.2251,"rho_v":78.47931,"iterations":5}
+```
+
+- **Method:** Evaluates both density fits, then runs the saturation solve at the temperature.
+
+### `saturationTFromSpinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** `m.f64.saturationTFromSpinodal(fluid, t)` returns `Saturation`. Use `m.f32.saturationTFromSpinodal` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | Slots (flat list of numbers) | none | The fluid model | a model under the shared fluid rules |
+| `t` | number | K | Temperature | finite, `0 < t < fluid.t_crit` |
+
+- **Result:** `Saturation`. Saturation pressure `p` in Pa, densities `rho_l, rho_v` in mol/m³ and the step count.
+
+- **Errors:** The function throws `HelmholtzError`. An input or fit term is invalid (``invalid_input``), a required value is not finite or has no solution range (``no_value``), or a solve does not converge (``no_convergence``). The members `status`, `code`, `input` and `reason` name the fault.
+
+- **Example:**
+
+```js
+show(m.f64.saturationTFromSpinodal(fluid, 242.67198181152344));
+```
+
+```text
+{"p":150249.89,"rho_l":9708.2251,"rho_v":78.47931,"iterations":3}
+```
+
+- **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then polishes the result.
 
 ### `saturationP`
 

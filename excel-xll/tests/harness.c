@@ -121,14 +121,21 @@ TEST_ANC(ancillary_pressure)
 TEST_ANC(ancillary_liquid_density)
 TEST_ANC(ancillary_vapor_density)
 TEST_SURF(surface_tension)
+/* docs/excel.md lists these functions under "Not in this language". */
+static int not_in_excel(const char *name) {
+    return strcmp(name, "critical_point") == 0 || strcmp(name, "saturation_t_from_ancillary") == 0
+        || strcmp(name, "saturation_t_from_spinodal") == 0;
+}
 /* Given a header export without a registration row, fail and name it. */
 static unsigned check_exports(void) {
     FILE *file = fopen("capi/include/ricemath_helmholtz.h", "r"); if (file == NULL) { return 1; }
     char line[2048]; unsigned missing = 0; unsigned exports = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         char name[128]; if (sscanf(line, "int32_t rm_helmholtz_%127[a-z0-9_]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        ++exports; int found = 0;
+        int found = 0;
         for (size_t i = 0; i < UDF_COUNT; ++i) { if (strcmp(name, expected_registry[i].procedure + 4) == 0) { found = 1; } }
+        if (!found && not_in_excel(name)) { continue; }
+        ++exports;
         if (!found) { fprintf(stderr, "Missing UDF row: rm_helmholtz_%s\n", name); ++missing; }
     }
     (void)fclose(file); return missing + (exports != 37 ? 1U : 0U);

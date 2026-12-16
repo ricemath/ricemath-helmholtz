@@ -144,9 +144,21 @@ await test("Given an invalid phase, when density is requested, then VALUE preced
   assert.ok(Object.isFrozen(f.PHASE));
 });
 
+// docs/excel.md lists these wasm members under "Not in this language".
+const notInExcel: Readonly<Record<string, string>> = {
+  criticalPoint: "critical_point",
+  saturationTFromAncillary: "saturation_t_from_ancillary",
+  saturationTFromSpinodal: "saturation_t_from_spinodal",
+};
+
+function coveredMembers(): string[] {
+  return Object.keys(loaded.f64).filter(
+    (member): boolean => member !== "call" && !(member in notInExcel),
+  );
+}
+
 function checkCoverage(available: Readonly<Record<string, unknown>>, source: string): void {
-  for (const member of Object.keys(loaded.f64)) {
-    if (member === "call") continue;
+  for (const member of coveredMembers()) {
     const name = member
       .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
       .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
@@ -165,8 +177,11 @@ function checkCoverage(available: Readonly<Record<string, unknown>>, source: str
 await test("Given every f64 member, when coverage runs, then each has one custom function", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   checkCoverage(f, source);
-  for (const member of Object.keys(loaded.f64)) {
-    if (member === "call") continue;
+  for (const [member, name] of Object.entries(notInExcel)) {
+    assert.ok(member in loaded.f64, `stale exclusion ${member}`);
+    assert.ok(!(name in f), `${member} has a custom function; remove its exclusion`);
+  }
+  for (const member of coveredMembers()) {
     const name = member
       .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
       .replace(/([a-z0-9])([A-Z])/g, "$1_$2")

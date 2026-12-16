@@ -37,7 +37,7 @@ function functionNames() {
 
 test('each public function has its own section with the seven labels in order', () => {
   const names = functionNames();
-  assert.equal(names.length, 37);
+  assert.equal(names.length, 40);
   const labels = ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'];
   for (const name of names) {
     const start = page.indexOf(`\n### \`${name}\`\n`);

@@ -80,6 +80,8 @@ typedef struct rm_helmholtz_double_exp_term { double n; uint32_t d; double t; ui
 typedef struct rm_helmholtz_double_exp_term_f32 { float n; uint32_t d; float t; uint32_t ld; float gd; uint32_t lt; float gt; } rm_helmholtz_double_exp_term_f32;
 typedef struct rm_helmholtz_spinodal { double rho_v; double rho_l; } rm_helmholtz_spinodal;
 typedef struct rm_helmholtz_spinodal_f32 { float rho_v; float rho_l; } rm_helmholtz_spinodal_f32;
+typedef struct rm_helmholtz_critical_point_values { double t; double rho; double p; uint32_t iterations; } rm_helmholtz_critical_point_values;
+typedef struct rm_helmholtz_critical_point_values_f32 { float t; float rho; float p; uint32_t iterations; } rm_helmholtz_critical_point_values_f32;
 /* Evaluates: export. */
 int32_t rm_helmholtz_alpha0(const rm_helmholtz_ideal * ideal, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_alpha0_f32(const rm_helmholtz_ideal_f32 * ideal, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
@@ -143,6 +145,12 @@ int32_t rm_helmholtz_sinh_cosh_terms_f32(const rm_helmholtz_planck_einstein_f32 
 int32_t rm_helmholtz_double_exp_terms_f32(const rm_helmholtz_double_exp_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_spinodal_densities_f32(const rm_helmholtz_fluid_f32 * fluid, float t, rm_helmholtz_spinodal_f32 * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_saturation_p_from_ancillary_f32(const rm_helmholtz_fluid_f32 * fluid, const rm_helmholtz_ancillary_term_f32 * pressure, size_t pressure_len, const rm_helmholtz_ancillary_term_f32 * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term_f32 * vapor, size_t vapor_len, float t_min, float p, rm_helmholtz_saturation_p_values_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_critical_point(const rm_helmholtz_fluid * fluid, double t0, double rho0, rm_helmholtz_critical_point_values * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_saturation_t_from_ancillary(const rm_helmholtz_fluid * fluid, const rm_helmholtz_ancillary_term * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term * vapor, size_t vapor_len, double t, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_saturation_t_from_spinodal(const rm_helmholtz_fluid * fluid, double t, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_critical_point_f32(const rm_helmholtz_fluid_f32 * fluid, float t0, float rho0, rm_helmholtz_critical_point_values_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_saturation_t_from_ancillary_f32(const rm_helmholtz_fluid_f32 * fluid, const rm_helmholtz_ancillary_term_f32 * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term_f32 * vapor, size_t vapor_len, float t, rm_helmholtz_saturation_values_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_saturation_t_from_spinodal_f32(const rm_helmholtz_fluid_f32 * fluid, float t, rm_helmholtz_saturation_values_f32 * out, rm_helmholtz_error_detail * detail);
 /* Evaluates: fluid_export. */
 int32_t rm_helmholtz_state_derived(const rm_helmholtz_fluid * fluid, double t, double rho, rm_helmholtz_state_derived_values * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_vaporization(const rm_helmholtz_fluid * fluid, double t, double rho_l0, double rho_v0, rm_helmholtz_vaporization_values * out, rm_helmholtz_error_detail * detail);

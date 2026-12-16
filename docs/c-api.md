@@ -205,6 +205,9 @@ Each function has a `_f32` twin for single precision. Names below omit the prefi
 | [`spinodal_densities`](#spinodaldensities) | Finds the density limits of the region where a uniform fluid loses mechanical stability. |
 | [`flash_pt`](#flashpt) | Finds the stable state when you know pressure and temperature. |
 | [`saturation_t`](#saturationt) | Finds the pressure at which a liquid boils at a given temperature. |
+| [`saturation_t_from_spinodal`](#saturationtfromspinodal) | Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves. |
+| [`saturation_t_from_ancillary`](#saturationtfromancillary) | Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits. |
+| [`critical_point`](#criticalpoint) | Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model. |
 | [`saturation_p`](#saturationp) | Finds the boiling temperature at a given pressure. |
 | [`vaporization`](#vaporization) | Finds the heat needed to turn liquid into vapor at its boiling point. |
 | [`saturation_slopes`](#saturationslopes) | Finds how liquid and vapor properties change as the boiling temperature changes. |
@@ -336,7 +339,7 @@ static const rm_helmholtz_ancillary_term liquid_terms[] = {{1.8, 0.35}};
 static const rm_helmholtz_ancillary_term vapor_terms[] = {{-2.5, 0.4}};
 ```
 
-Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, `gerg_terms`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`
+Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, `critical_point`, `saturation_t_from_ancillary`, `saturation_t_from_spinodal`, `gerg_terms`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`
 
 The batch functions are in the Rust library only.
 
@@ -1015,6 +1018,138 @@ iterations=7
 ```
 
 - **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
+
+### `critical_point`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** `rm_helmholtz_critical_point` returns an `int32_t` status code. Use `rm_helmholtz_critical_point_f32` for single precision. It takes `float` arguments and the `_f32` structs.
+
+```c
+int32_t rm_helmholtz_critical_point(const rm_helmholtz_fluid * fluid,
+    double t0,
+    double rho0,
+    rm_helmholtz_critical_point_values * out,
+    rm_helmholtz_error_detail * detail);
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | `const rm_helmholtz_fluid *` | none | The whole model | not null; constants finite and positive |
+| `t0` | `double` | K | Start temperature | finite and > 0 |
+| `rho0` | `double` | mol/m³ | Start density | finite, > 0 and at most `rho_max` |
+| `out` | `rm_helmholtz_critical_point_values *` | none | Result | not null; writable; no overlap with an input |
+| `detail` | `rm_helmholtz_error_detail *` | none | Optional error detail | may be NULL; see Error details |
+
+- **Result:** The function returns a status code. Zero means success. On success it writes `*out`, a `rm_helmholtz_critical_point_values`. The critical temperature `t` in K, density `rho` in mol/m³, pressure `p` in Pa and the step count. A failure leaves `*out` unchanged.
+
+- **Errors:** An input or fit term is invalid (kind 1 (`invalid_input`)), a required value is not finite or has no solution range (kind 2 (`no_value`)), or a solve does not converge (kind 3 (`no_convergence`)). A required null pointer gives kind 4 (`null_pointer`). See Errors.
+
+- **Example:**
+
+```c
+rm_helmholtz_critical_point_values c;
+    if (rm_helmholtz_critical_point(&fluid, 400, 5000, &c, NULL) != 0) return 1;
+    printf("t=%.8g rho=%.8g p=%.8g\n", c.t, c.rho, c.p);
+```
+
+```text
+t=404.45328 rho=5178.6039 p=5036423.8
+```
+
+- **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** `rm_helmholtz_saturation_t_from_ancillary` returns an `int32_t` status code. Use `rm_helmholtz_saturation_t_from_ancillary_f32` for single precision. It takes `float` arguments and the `_f32` structs.
+
+```c
+int32_t rm_helmholtz_saturation_t_from_ancillary(const rm_helmholtz_fluid * fluid,
+    const rm_helmholtz_ancillary_term * liquid,
+    size_t liquid_len,
+    const rm_helmholtz_ancillary_term * vapor,
+    size_t vapor_len,
+    double t,
+    rm_helmholtz_saturation_values * out,
+    rm_helmholtz_error_detail * detail);
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | `const rm_helmholtz_fluid *` | none | The whole model | not null; constants finite and positive |
+| `t` | `double` | K | Temperature | finite, `0 < t < fluid.t_crit` |
+| `liquid` | `const rm_helmholtz_ancillary_term *` | mol/m³ | Liquid density fit terms | pairs `n, t` under the ancillary rules |
+| `liquid_len` | `size_t` | none | Number of liquid terms | at most 64 |
+| `vapor` | `const rm_helmholtz_ancillary_term *` | mol/m³ | Vapor density fit terms | pairs `n, t` under the ancillary rules |
+| `vapor_len` | `size_t` | none | Number of vapor terms | at most 64 |
+| `out` | `rm_helmholtz_saturation_values *` | none | Result | not null; writable; no overlap with an input |
+| `detail` | `rm_helmholtz_error_detail *` | none | Optional error detail | may be NULL; see Error details |
+
+- **Result:** The function returns a status code. Zero means success. On success it writes `*out`, a `rm_helmholtz_saturation_values`. Saturation pressure `p` in Pa, densities `rho_l, rho_v` in mol/m³ and the step count. A failure leaves `*out` unchanged.
+
+- **Errors:** An input or fit term is invalid (kind 1 (`invalid_input`)), a required value is not finite or has no solution range (kind 2 (`no_value`)), or a solve does not converge (kind 3 (`no_convergence`)). A required null pointer gives kind 4 (`null_pointer`). See Errors.
+
+- **Example:**
+
+```c
+const rm_helmholtz_ancillary_term liquid[] = {{1.2, 0.35}};
+    const rm_helmholtz_ancillary_term vapor[] = {{-6, 0.4}};
+    rm_helmholtz_saturation_values s;
+    if (rm_helmholtz_saturation_t_from_ancillary(&fluid, liquid, 1, vapor, 1, 242.67198181152344, &s, NULL) != 0) return 1;
+    printf("p=%.8g rho_l=%.8g rho_v=%.8g\n", s.p, s.rho_l, s.rho_v);
+```
+
+```text
+p=150249.89 rho_l=9708.2251 rho_v=78.47931
+```
+
+- **Method:** Evaluates both density fits, then runs the saturation solve at the temperature.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** `rm_helmholtz_saturation_t_from_spinodal` returns an `int32_t` status code. Use `rm_helmholtz_saturation_t_from_spinodal_f32` for single precision. It takes `float` arguments and the `_f32` structs.
+
+```c
+int32_t rm_helmholtz_saturation_t_from_spinodal(const rm_helmholtz_fluid * fluid,
+    double t,
+    rm_helmholtz_saturation_values * out,
+    rm_helmholtz_error_detail * detail);
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | `const rm_helmholtz_fluid *` | none | The whole model | not null; constants finite and positive |
+| `t` | `double` | K | Temperature | finite, `0 < t < fluid.t_crit` |
+| `out` | `rm_helmholtz_saturation_values *` | none | Result | not null; writable; no overlap with an input |
+| `detail` | `rm_helmholtz_error_detail *` | none | Optional error detail | may be NULL; see Error details |
+
+- **Result:** The function returns a status code. Zero means success. On success it writes `*out`, a `rm_helmholtz_saturation_values`. Saturation pressure `p` in Pa, densities `rho_l, rho_v` in mol/m³ and the step count. A failure leaves `*out` unchanged.
+
+- **Errors:** An input or fit term is invalid (kind 1 (`invalid_input`)), a required value is not finite or has no solution range (kind 2 (`no_value`)), or a solve does not converge (kind 3 (`no_convergence`)). A required null pointer gives kind 4 (`null_pointer`). See Errors.
+
+- **Example:**
+
+```c
+rm_helmholtz_saturation_values s;
+    if (rm_helmholtz_saturation_t_from_spinodal(&fluid, 242.67198181152344, &s, NULL) != 0) return 1;
+    printf("p=%.8g rho_l=%.8g rho_v=%.8g\n", s.p, s.rho_l, s.rho_v);
+```
+
+```text
+p=150249.89 rho_l=9708.2251 rho_v=78.47931
+```
+
+- **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then polishes the result.
 
 ### `saturation_p`
 
