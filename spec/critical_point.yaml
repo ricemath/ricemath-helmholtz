@@ -1,0 +1,26 @@
+name: critical_point
+module: density
+status: implemented
+row: HELM-X55-CRITICAL-POINT-SOLVER-AUTOMA-RS
+functions: [critical_point]
+signatures: |
+  pub fn critical_point<T: Float>(fluid: &Fluid<'_, T>, t0: T, rho0: T) -> Result<CriticalPoint<T>, Error>
+summary: "critical point (dp/drho = d2p/drho2 = 0) from a start"
+fixture: ../data/critical_point.tsv critical_point
+formula: "Newton on (delta, tau) for s=1+2 delta a_d+delta^2 a_dd=0 and ds/ddelta=0; finite differences, step eps^0.2"
+range_note: "fluid.check first; finite positive t0; finite 0 < rho0 <= rho_max; singular step or 100 steps gives NoConvergence"
+citations:
+  - source: "pressure derivatives and Newton iteration; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath findroot, formulas.critical_point; critical_point_f64 and critical_point_f32"
+    test: tests/critical_point.rs
+  - route: X
+    what: "scipy fsolve with float64 textbook derivatives in the x column"
+    test: tests/critical_point.rs
+  - route: P
+    what: "invalid starts are rejected by name"
+    test: tests/critical_point.rs
+types: [f32, f64]
