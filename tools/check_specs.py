@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
     "ideal",
     "residual",
+    "gerg",
     "state",
     "density",
     "saturation",

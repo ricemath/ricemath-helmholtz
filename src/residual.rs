@@ -64,13 +64,13 @@ use crate::fluid::{
     check_nonanalytic_terms, check_power_terms,
 };
 
-fn check_point<T: Float>(delta: T, tau: T) -> Result<(), Error> {
+pub(crate) fn check_point<T: Float>(delta: T, tau: T) -> Result<(), Error> {
     check_non_negative("delta", delta)?;
     check_positive("tau", tau)
 }
 
 /// `d (d - 1) delta^(d - 2)` for `d >= 2`, else 0.
-fn second_power<T: Float>(d: u32, delta: T) -> T {
+pub(crate) fn second_power<T: Float>(d: u32, delta: T) -> T {
     if d >= 2 {
         T::from_u32(d) * T::from_u32(d - 1) * delta.powi(d - 2)
     } else {
