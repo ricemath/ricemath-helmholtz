@@ -117,7 +117,7 @@ fn reducing_f32() {
 /// Made-up departure terms: (0,1) and (0,2) share theirs, (1,2) has its own.
 struct Terms<T>([Vec<PowerTerm<T>>; 2], [Vec<GergTerm<T>>; 2]);
 
-fn terms<T: Float>() -> Terms<T> {
+fn dep_terms<T: Float>() -> Terms<T> {
     let power = |n: f64, d: u32, tp: f64, l: u32| PowerTerm {
         n: t(n),
         d,
@@ -244,7 +244,7 @@ fn alpha<T: Float>() {
         if case == "pure" {
             assert!(da0[1] < -T::MAX);
         }
-        let own = terms();
+        let own = dep_terms();
         let pairs = departures(n, &own);
         let mut dx = vec![t::<T>(9.0); n];
         let d = departure(&x, &pairs, t(0.5), t(1.25), &mut dx).unwrap();
@@ -372,7 +372,7 @@ fn bad_inputs<T: Float>() {
 
 #[test]
 fn bad_departure_inputs() {
-    let own = terms::<f64>();
+    let own = dep_terms::<f64>();
     let one = departures(2, &own);
     let bad = [DeparturePair {
         f: f64::NAN,
