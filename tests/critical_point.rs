@@ -137,3 +137,14 @@ fn automatic_starts_reject_bad_temperatures() {
         );
     }
 }
+
+/// Given the shared density fixture, the densities that the solvers build on still replay.
+#[test]
+fn density_fixture_replays() {
+    let report = common::replay::<f64, _>("density_pt", |a| {
+        let data = fluid_data::<f64>(a[0]);
+        ricemath_helmholtz::density_pt(&data.fluid(), a[1], a[2], common::phase(a[3]))
+    });
+    assert!(report.counts().0 > 0);
+    assert!(!common::rows::<f64>().is_empty());
+}
