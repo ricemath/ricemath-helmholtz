@@ -26,7 +26,6 @@ def oracle(term: tuple, delta: Number, tau: Number) -> list:
     def value(x: Number, y: Number) -> Number:
         return n * x**d * y**t * mp.exp(-eta * (x - eps) ** 2 - beta * (x - gamma))
 
-    # Clear mp.diff noise where a derivative is exactly zero.
     raw = [mp.diff(value, (delta, tau), order) for order in ORDERS]
     return [mp.mpf(0) if abs(v) < mp.mpf("1e-50") else v for v in raw]
 
@@ -73,7 +72,6 @@ def records(dtype: type) -> list:
             x, y = (float(np.float32(v)) for v in (delta, tau))
             parts = [oracle(term, mp.mpf(x), mp.mpf(y)) for term in terms]
             mirror = [measured(term, x, y, dtype) for term in terms]
-            independent = [route_x(term, x, y) for term in terms]
             for out in range(6):
                 o = sum(p[out] for p in parts)
                 scale = float(abs(o) + sum(abs(p[out]) for p in parts))
@@ -81,9 +79,8 @@ def records(dtype: type) -> list:
                 for p in mirror:
                     got = got + p[out]
                 err = abs(float(got) - float(o)) / (np.finfo(dtype).eps * scale) if scale else 0
-                xv = sum(p[out] for p in independent)
                 row = ["gerg_terms", code, x, y, "-", 0, out, "-", float(o)]
-                pending.append((row, scale, err, xv))
+                pending.append((row, scale, err, sum(route_x(t, x, y)[out] for t in terms)))
     return pending
 
 

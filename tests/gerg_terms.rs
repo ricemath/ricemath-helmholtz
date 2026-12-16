@@ -17,13 +17,12 @@ fn term<T: Float>(v: [f64; 6], d: u32) -> GergTerm<T> {
 
 /// The made-up sets of `tools/oracle/gen_gerg.py`, by code.
 fn terms<T: Float>(code: &str) -> Vec<GergTerm<T>> {
-    let one = term([0.75, 0.5, 1.0, 0.5, 0.25, 0.5], 1);
-    let two = term([-0.25, 1.75, 0.5, 0.5, 2.0, 0.5], 3);
-    match code {
-        "1" => vec![one],
-        "2" => vec![two],
-        _ => vec![one, two],
-    }
+    let mut all = vec![
+        term([0.75, 0.5, 1.0, 0.5, 0.25, 0.5], 1),
+        term([-0.25, 1.75, 0.5, 0.5, 2.0, 0.5], 3),
+    ];
+    all.retain(|t| code == "3" || code == t.d.div_ceil(2).to_string());
+    all
 }
 
 fn replay<T: Float>(text: &str) {

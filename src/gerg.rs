@@ -65,10 +65,7 @@ fn gerg_one<T: Float>(term: &GergTerm<T>, delta: T, tau: T) -> Derivs<T> {
 /// up to second order, in slice order.
 ///
 /// Each term is `n delta^d tau^t exp(-eta (delta - epsilon)^2 - beta (delta - gamma))`, the
-/// form of the GERG-2008 departure functions. With `w = -2 eta (delta - epsilon) - beta` and
-/// `c` the term without `delta^d`: `a_d = c (d delta^(d-1) + delta^d w)` and
-/// `a_dd = c (d (d-1) delta^(d-2) + 2 d delta^(d-1) w + delta^d (w^2 - 2 eta))`.
-/// The polynomial and exponential GERG-2008 terms are [`crate::PowerTerm`] (`gamma = 1`).
+/// form of the GERG-2008 departure functions.
 ///
 /// Citation: O. Kunz and W. Wagner, J. Chem. Eng. Data 57 (2012) 3032 (GERG-2008). The form
 /// is written from recall; the paper was not read and no locator is given.
@@ -95,6 +92,10 @@ fn gerg_one<T: Float>(term: &GergTerm<T>, delta: T, tau: T) -> Derivs<T> {
 /// assert_eq!(r.a, 0.5);
 /// assert_eq!(r.a_d, 0.5); // 1 - delta * beta
 /// ```
+///
+/// # See also
+///
+/// [`crate::power_terms`] (GERG-2008 polynomial and exponential terms), [`crate::gauss_terms`].
 pub fn gerg_terms<T: Float>(terms: &[GergTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
     for term in terms {
         crate::error::check_finite("n", term.n)?;
