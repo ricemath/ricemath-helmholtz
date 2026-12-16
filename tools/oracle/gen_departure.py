@@ -39,10 +39,13 @@ def binary(terms: tuple, delta: Number, tau: Number) -> Number:
 
 
 def departure(x: list, delta: Number, tau: Number) -> Number:
-    """sum_{i<j} x_i x_j F_ij alphar_ij."""
+    """Sum over i<j of x_i x_j F_ij alphar_ij."""
     pairs = [(i, j) for i in range(len(x)) for j in range(i + 1, len(x))]
     return sum(
-        (x[i] * x[j] * f * binary(terms, delta, tau) for (i, j), (f, terms) in zip(pairs, PAIRS)),
+        (
+            x[i] * x[j] * f * binary(terms, delta, tau)
+            for (i, j), (f, terms) in zip(pairs, PAIRS, strict=False)
+        ),
         mp.mpf(0),
     )
 
