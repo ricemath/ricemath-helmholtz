@@ -68,6 +68,7 @@ pub mod flash;
 pub mod fluid;
 pub mod gerg;
 pub mod ideal;
+pub mod mixture;
 pub mod residual;
 pub mod saturation;
 pub mod saturation_p;
