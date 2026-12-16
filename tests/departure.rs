@@ -159,10 +159,8 @@ fn mixture_energy_with_departure() {
     let (mut i0, mut r0, mut i1, mut r1) = ([0.0; 2], [0.0; 2], [0.0; 2], [0.0; 2]);
     let base = mixture_alpha(&x, &parts, reducing, 0.5, 1.25, &mut i0, &mut r0).unwrap();
     let none = [pair(0.0, &g)];
-    let same = mixture_alpha_departure(
-        &x, &parts, reducing, &none, 0.5, 1.25, &mut i1, &mut r1,
-    )
-    .unwrap();
+    let same =
+        mixture_alpha_departure(&x, &parts, reducing, &none, 0.5, 1.25, &mut i1, &mut r1).unwrap();
     assert_eq!((same, i1, r1), (base, i0, r0));
     let with = mixture_alpha_departure(
         &x,
