@@ -5,10 +5,10 @@
 use core::hint::black_box;
 use std::time::Instant;
 
+use ricemath_helmholtz::ancillary::surface_tension;
 use ricemath_helmholtz::batch::{
     ancillary_liquid_density_batch, batch_kernel, surface_tension_batch,
 };
-use ricemath_helmholtz::ancillary::surface_tension;
 use ricemath_helmholtz::{AncillaryTerm, Error, ancillary_liquid_density};
 
 type Lane = Result<f64, Error>;
