@@ -6,7 +6,7 @@ functions: [reducing_gerg, reducing_lj, mixture_alpha]
 signatures: |
   pub fn reducing_gerg<T: Float>(x: &[T], pure: &[PureCritical<T>], pairs: &[GergPair<T>], dt_dx: &mut [T], drho_dx: &mut [T]) -> Result<Reducing<T>, Error>
   pub fn reducing_lj<T: Float>(x: &[T], pure: &[PureCritical<T>], pairs: &[LjPair<T>], dt_dx: &mut [T], drho_dx: &mut [T]) -> Result<Reducing<T>, Error>
-  pub fn mixture_alpha<T: Float>(x: &[T], components: &[Component<'_, T>], reducing: Reducing<T>, delta: T, tau: T, da0_dx: &mut [T], dar_dx: &mut [T]) -> Result<MixtureAlpha<T>, Error>
+  pub fn mixture_alpha<T: Float>(x: &[T], components: &[Component<'_, T>], reducing: Reducing<T>, delta: T, tau: T, ideal_dx: &mut [T], residual_dx: &mut [T]) -> Result<MixtureAlpha<T>, Error>
 summary: "GERG-2008 and Lemmon-Jacobsen reducing functions and mixture Helmholtz energy without departure"
 fixture: ../data/mixture.tsv reducing_gerg
 formula: "sum x_i (alpha0_i + ln x_i) + sum x_i alphar_i(delta, tau); reducing forms in src/mixture.rs"

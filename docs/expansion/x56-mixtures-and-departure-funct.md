@@ -13,7 +13,7 @@ rule 3). `mixture` in `src/flash.rs` is a two-phase state of a pure fluid, not a
 | Lemmon double-exponential residual terms | already present | `src/residual.rs:443`, `double_exp_terms` |
 | GERG-2008 reducing functions (`beta_T, gamma_T, beta_v, gamma_v`) | built | `mixture::reducing_gerg(x, pure: &[PureCritical], pairs: &[GergPair], dt_dx, drho_dx) -> Result<Reducing, Error>`; `src/mixture.rs`, tests `tests/mixture.rs` |
 | Lemmon-Jacobsen reducing functions | built | `mixture::reducing_lj(x, pure: &[PureCritical], pairs: &[LjPair], dt_dx, drho_dx) -> Result<Reducing, Error>` |
-| Mixture Helmholtz energy without departure, with composition derivatives | built | `mixture::mixture_alpha(x, components: &[Component], reducing, delta, tau, da0_dx, dar_dx) -> Result<MixtureAlpha, Error>` |
+| Mixture Helmholtz energy without departure, with composition derivatives | built | `mixture::mixture_alpha(x, components: &[Component], reducing, delta, tau, ideal_dx, residual_dx) -> Result<MixtureAlpha, Error>` |
 | Departure term added to the mixture energy | to build | with the departure functions |
 | Departure functions (weighted sum of `power_terms` and `gerg_terms`) | to build | a later child of X56; the work packet gives no child task id |
 | GERG-2008 fluid, binary-pair and departure coefficient tables | left out | real-fluid data needs a read source, a licence row and an owner decision (`AGENTS.md` section 1, rule 3; `PROVENANCE.md`) |

@@ -312,7 +312,7 @@ pub fn reducing_lj<T: Float>(
 ///
 /// The result holds the `delta` and `tau` derivatives at constant `x` and constant reducing
 /// values. The slices receive the composition derivatives at constant `delta`, `tau` and
-/// reducing values: `da0_dx[i] = alpha0_i + ln x_i + 1` and `dar_dx[i] = alphar_i`. For a
+/// reducing values: `ideal_dx[i] = alpha0_i + ln x_i + 1` and `residual_dx[i] = alphar_i`. For a
 /// fugacity, add the change of `delta` and `tau` with `x` from the derivatives of the
 /// reducing function.
 ///
@@ -324,7 +324,7 @@ pub fn reducing_lj<T: Float>(
 /// All outputs are dimensionless. Valid range: the input rules of the [module](self);
 /// finite `delta > 0` and `tau > 0`; finite `t_r > 0` and `rho_r > 0`; the component data of
 /// [`Ideal::check`] and [`Residual::check`]; all slices have the length of `x`. A component
-/// with `x_i = 0` adds nothing to `alpha`, and its `da0_dx` is negative infinity (the limit
+/// with `x_i = 0` adds nothing to `alpha`, and its `ideal_dx` is negative infinity (the limit
 /// of `ln x_i`). On an error the content of the output slices is not defined.
 ///
 /// # Errors
