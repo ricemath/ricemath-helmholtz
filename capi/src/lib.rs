@@ -25,6 +25,9 @@ use ricemath_helmholtz::{
         ancillary_liquid_density_dt, ancillary_pressure, ancillary_pressure_dt,
         ancillary_vapor_density_dt, surface_tension, surface_tension_dt,
     },
+    critical::{
+        CriticalPoint, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal,
+    },
     density::spinodal_densities,
     ideal::sinh_cosh_terms,
     residual::{DoubleExpTerm, double_exp_terms},
@@ -618,6 +621,7 @@ fluid_export!(rm_helmholtz_boyle_temperature_f32; f32; f32; boyle_temperature; O
 
 term!(RmHelmholtzDoubleExpTerm; DoubleExpTerm { n: T, d: u32, t: T, ld: u32, gd: T, lt: u32, gt: T });
 c_struct!(RmHelmholtzSpinodal { rho_v: T, rho_l: T });
+c_struct!(RmHelmholtzCriticalPointValues from CriticalPoint { t: T, rho: T, p: T, iterations: u32 });
 // Probe calls validate coefficient fields only; their numerical results are irrelevant.
 fn check_fields<T>(result: &Result<T, Error>, k: usize) -> Result<(), Fault> {
     match result {
@@ -689,6 +693,30 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         }
         saturation_p_from_ancillary(&fluid,p,l,v,$min,$target).map_err(|e| fault_of(&e,$inputs))
     }};
+    (@call critical_point; $t:ty; $inputs:ident; $f:ident,$t0:ident,$rho0:ident) => {{
+        let mut b = RmHelmholtzTerms::new();
+        let fluid = build_fluid(&*$f,&mut b).map_err(|f| f.at(0))?;
+        fluid.check().map_err(|e| fault_of(&e,&[]).at(0))?;
+        critical_point(&fluid,$t0,$rho0).map_err(|e| fault_of(&e,$inputs))
+    }};
+    (@call saturation_t_from_spinodal; $t:ty; $inputs:ident; $f:ident,$temp:ident) => {{
+        let mut b = RmHelmholtzTerms::new();
+        let fluid = build_fluid(&*$f,&mut b).map_err(|f| f.at(0))?;
+        fluid.check().map_err(|e| fault_of(&e,&[]).at(0))?;
+        saturation_t_from_spinodal(&fluid,$temp).map_err(|e| fault_of(&e,$inputs))
+    }};
+    (@call saturation_t_from_ancillary; $t:ty; $inputs:ident; $f:ident,$l:ident,$ll:ident,$v:ident,$vl:ident,$temp:ident) => {{
+        let mut b = RmHelmholtzTerms::new();
+        let fluid = build_fluid(&*$f,&mut b).map_err(|f| f.at(0))?;
+        fluid.check().map_err(|e| fault_of(&e,&[]).at(0))?;
+        let mut bl = RmHelmholtzTerms::new(); let mut bv = RmHelmholtzTerms::new();
+        let l = copy_terms($l,$ll,&mut bl.ancillary,"liquid").map_err(|f| f.at(1))?;
+        let v = copy_terms($v,$vl,&mut bv.ancillary,"vapor").map_err(|f| f.at(3))?;
+        for (terms,k) in [(l,1),(v,3)] {
+            check_fields(&ancillary_pressure(terms,1.0,1.0,0.5),k)?;
+        }
+        saturation_t_from_ancillary(&fluid,l,v,$temp).map_err(|e| fault_of(&e,$inputs))
+    }};
     (@call $core:ident; $t:ty; $inputs:ident; $p:ident,$len:ident,$($arg:ident),*) => {{
         let mut b = RmHelmholtzTerms::new();
         let terms = copy_terms($p,$len,&mut b.ancillary,"terms").map_err(|f| f.at(0))?;
@@ -739,6 +767,12 @@ extra_export!(rm_helmholtz_sinh_cosh_terms_f32; f32; RmHelmholtzDerivs<f32>; sin
 extra_export!(rm_helmholtz_double_exp_terms_f32; f32; RmHelmholtzDerivs<f32>; double_exp_terms; |v| Ok(derivs_of(v)); terms: *const RmHelmholtzDoubleExpTerm<f32> => "terms", terms_len: usize => "terms_len", delta: f32 => "delta", tau: f32 => "tau");
 extra_export!(rm_helmholtz_spinodal_densities_f32; f32; RmHelmholtzSpinodal<f32>; spinodal_densities; |[rho_v, rho_l]: [_; 2]| Ok(RmHelmholtzSpinodal { rho_v, rho_l }); fluid: *const RmHelmholtzFluid<f32> => "fluid", t: f32 => "t");
 extra_export!(rm_helmholtz_saturation_p_from_ancillary_f32; f32; RmHelmholtzSaturationP<f32>; saturation_p_from_ancillary; |v| Ok(RmHelmholtzSaturationP::from(v)); fluid: *const RmHelmholtzFluid<f32> => "fluid", pressure: *const RmHelmholtzAncillaryTerm<f32> => "pressure", pressure_len: usize => "pressure_len", liquid: *const RmHelmholtzAncillaryTerm<f32> => "liquid", liquid_len: usize => "liquid_len", vapor: *const RmHelmholtzAncillaryTerm<f32> => "vapor", vapor_len: usize => "vapor_len", t_min: f32 => "t_min", p: f32 => "p");
+extra_export!(rm_helmholtz_critical_point; f64; RmHelmholtzCriticalPointValues<f64>; critical_point; |v| Ok(RmHelmholtzCriticalPointValues::from(v)); fluid: *const RmHelmholtzFluid<f64> => "fluid", t0: f64 => "t0", rho0: f64 => "rho0");
+extra_export!(rm_helmholtz_saturation_t_from_ancillary; f64; RmHelmholtzSaturation<f64>; saturation_t_from_ancillary; |v| Ok(RmHelmholtzSaturation::from(v)); fluid: *const RmHelmholtzFluid<f64> => "fluid", liquid: *const RmHelmholtzAncillaryTerm<f64> => "liquid", liquid_len: usize => "liquid_len", vapor: *const RmHelmholtzAncillaryTerm<f64> => "vapor", vapor_len: usize => "vapor_len", t: f64 => "t");
+extra_export!(rm_helmholtz_saturation_t_from_spinodal; f64; RmHelmholtzSaturation<f64>; saturation_t_from_spinodal; |v| Ok(RmHelmholtzSaturation::from(v)); fluid: *const RmHelmholtzFluid<f64> => "fluid", t: f64 => "t");
+extra_export!(rm_helmholtz_critical_point_f32; f32; RmHelmholtzCriticalPointValues<f32>; critical_point; |v| Ok(RmHelmholtzCriticalPointValues::from(v)); fluid: *const RmHelmholtzFluid<f32> => "fluid", t0: f32 => "t0", rho0: f32 => "rho0");
+extra_export!(rm_helmholtz_saturation_t_from_ancillary_f32; f32; RmHelmholtzSaturation<f32>; saturation_t_from_ancillary; |v| Ok(RmHelmholtzSaturation::from(v)); fluid: *const RmHelmholtzFluid<f32> => "fluid", liquid: *const RmHelmholtzAncillaryTerm<f32> => "liquid", liquid_len: usize => "liquid_len", vapor: *const RmHelmholtzAncillaryTerm<f32> => "vapor", vapor_len: usize => "vapor_len", t: f32 => "t");
+extra_export!(rm_helmholtz_saturation_t_from_spinodal_f32; f32; RmHelmholtzSaturation<f32>; saturation_t_from_spinodal; |v| Ok(RmHelmholtzSaturation::from(v)); fluid: *const RmHelmholtzFluid<f32> => "fluid", t: f32 => "t");
 
 fluid_export!(rm_helmholtz_state_derived; f64; RmHelmholtzStateDerivedValues<f64>; state_derived; |v| Ok(RmHelmholtzStateDerivedValues::from(v)); t: f64 => "t", rho: f64 => "rho");
 fluid_export!(rm_helmholtz_vaporization; f64; RmHelmholtzVaporizationValues<f64>; vaporization; |v| Ok(vaporization_of(v)); t: f64 => "t", rho_l0: f64 => "rho_l0", rho_v0: f64 => "rho_v0");
