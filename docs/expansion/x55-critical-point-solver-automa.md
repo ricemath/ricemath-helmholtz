@@ -1,7 +1,8 @@
 # X55: critical-point solver and automatic saturation starts (Rust crate)
 
 `PLAN.md` left both out of release 0.1. The owner request of 2026-12-15 asked for them. They are in the
-Rust crate only; the C, Python, wasm and other language layers do not have them yet.
+Rust crate, the C library (and so the generated MATLAB gateway) and the wasm module with its
+JavaScript and TypeScript wrapper. The Python, Go, Perl, Ada and Excel layers do not have them yet.
 
 ## Built
 
@@ -21,6 +22,14 @@ pub fn saturation_t_from_spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Resul
 
 Units are molar SI. References: `tests/data/critical_point.tsv`, made by
 `python3 tools/oracle/gen_critical_point.py --date <date>` (mpmath 1.3.0, scipy).
+
+## C and JavaScript
+
+- C: `rm_helmholtz_critical_point`, `rm_helmholtz_saturation_t_from_ancillary` and
+  `rm_helmholtz_saturation_t_from_spinodal`, each with an `_f32` form (`capi/tests/critical.rs`).
+- wasm: `criticalPoint`, `saturationTFromAncillary` and `saturationTFromSpinodal`
+  (`wasm/tests/critical.rs`). They have no fixture rows, so the replays of the other languages do not
+  call them.
 
 ## Already present
 

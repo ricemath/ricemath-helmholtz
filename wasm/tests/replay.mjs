@@ -41,7 +41,8 @@ for (const line of lines) {
   seen.add(`${type}/${k}`); count++;
 }
 assert.equal(count, end, 'END count differs or is missing');
-for (const type of ['53', '24']) for (let k = 0; k < m.functionNames.length; k++)
+// The critical module (the last three) has no fixture rows; wasm/tests/critical.rs compares it with Rust.
+for (const type of ['53', '24']) for (let k = 0; k < m.functionNames.indexOf('critical_point'); k++)
   assert.ok(seen.has(`${type}/${k}`), `no fixture line for ${type}/${k}`);
 assert.equal(examples.size, 6);
 for (const { api, k, input: a, results } of examples.values()) {

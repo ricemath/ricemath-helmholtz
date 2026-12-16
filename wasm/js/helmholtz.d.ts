@@ -12,6 +12,7 @@ export type QualityFlash = Readonly<{ t: number; p: number; rho_l: number; rho_v
 /** quality is NaN for a single phase, matching the ABI. */
 export type PxFlash = Readonly<{ t: number; rho: number; quality: number }>;
 export type DensityFlash = Readonly<{ tag: 0; state: State }> | Readonly<{ tag: 1; quality: number; flash: QualityFlash }>;
+export type CriticalPoint = Readonly<{ t: number; rho: number; p: number; iterations: number }>;
 export type SpinodalDensities = Readonly<{ low: number; high: number }>;
 export declare const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
 export declare class HelmholtzError extends Error {
@@ -61,6 +62,9 @@ export interface Functions {
   virialBDt(fluid: Slots, t: number): number;
   jouleThomsonZeroDensity(fluid: Slots, t: number): number;
   jouleThomsonInversionZeroDensity(fluid: Slots, t_lo: number, t_hi: number): number;
+  criticalPoint(fluid: Slots, t0: number, rho0: number): CriticalPoint;
+  saturationTFromAncillary(fluid: Slots, t: number, liquid: Slots, vapor: Slots): Saturation;
+  saturationTFromSpinodal(fluid: Slots, t: number): Saturation;
 }
 export type Loaded = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: ReadonlyArray<string>; f64: Readonly<Functions>; f32: Readonly<Functions> }>;
 /** With no argument, load the helmholtz.wasm file packaged next to helmholtz.js. */

@@ -193,6 +193,20 @@ static rm_helmholtz_fluid_f32 read_rm_helmholtz_fluid_f32(const mxArray *input)
     out.residual = read_rm_helmholtz_residual_f32(struct_field(input, "residual"));
     return out;
 }
+static mxArray *result_rm_helmholtz_critical_point_values(const rm_helmholtz_critical_point_values *value)
+{
+    mxArray *result = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
+    const double all[] = {(double)value->t, (double)value->rho, (double)value->p, (double)value->iterations};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_critical_point_values_f32(const rm_helmholtz_critical_point_values_f32 *value)
+{
+    mxArray *result = mxCreateNumericMatrix(4, 1, mxSINGLE_CLASS, mxREAL);
+    const float all[] = {(float)value->t, (float)value->rho, (float)value->p, (float)value->iterations};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
 static mxArray *result_rm_helmholtz_density_flash(const rm_helmholtz_density_flash *value)
 {
     mxArray *result = mxCreateNumericMatrix(23, 1, mxDOUBLE_CLASS, mxREAL);
@@ -707,6 +721,28 @@ static mxArray *call_boyle_temperature_f32(const mxArray *prhs[])
     const float s3 = (float)scalar_arg(prhs[3]);
     check_code(rm_helmholtz_boyle_temperature_f32(&s1, s2, s3, &out, &detail), &detail);
     return single_scalar(out);
+}
+
+static mxArray *call_critical_point(const mxArray *prhs[])
+{
+    rm_helmholtz_critical_point_values out;
+    rm_helmholtz_error_detail detail = {0};
+    rm_helmholtz_fluid s1 = read_rm_helmholtz_fluid(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    check_code(rm_helmholtz_critical_point(&s1, s2, s3, &out, &detail), &detail);
+    return result_rm_helmholtz_critical_point_values(&out);
+}
+
+static mxArray *call_critical_point_f32(const mxArray *prhs[])
+{
+    rm_helmholtz_critical_point_values_f32 out;
+    rm_helmholtz_error_detail detail = {0};
+    rm_helmholtz_fluid_f32 s1 = read_rm_helmholtz_fluid_f32(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    const float s3 = (float)scalar_arg(prhs[3]);
+    check_code(rm_helmholtz_critical_point_f32(&s1, s2, s3, &out, &detail), &detail);
+    return result_rm_helmholtz_critical_point_values_f32(&out);
 }
 
 static mxArray *call_density_pt(const mxArray *prhs[])
@@ -1266,6 +1302,82 @@ static mxArray *call_saturation_t_f32(const mxArray *prhs[])
     const float s3 = (float)scalar_arg(prhs[3]);
     const float s4 = (float)scalar_arg(prhs[4]);
     check_code(rm_helmholtz_saturation_t_f32(&s1, s2, s3, s4, &out, &detail), &detail);
+    return result_rm_helmholtz_saturation_values_f32(&out);
+}
+
+static mxArray *call_saturation_t_from_ancillary(const mxArray *prhs[])
+{
+    rm_helmholtz_saturation_values out;
+    rm_helmholtz_error_detail detail = {0};
+    rm_helmholtz_fluid s1 = read_rm_helmholtz_fluid(prhs[1]);
+    mxArray *h_2 = NULL;
+    size_t n_2 = 0;
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
+    rm_helmholtz_ancillary_term *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
+    const double *p_2 = mxGetPr(h_2);
+    for (size_t i = 0; i < n_2; ++i) {
+        v_2[i].n = (double)p_2[i + 0 * n_2];
+        v_2[i].t = (double)p_2[i + 1 * n_2];
+    }
+    mxArray *h_3 = NULL;
+    size_t n_3 = 0;
+    (void)table_arg(prhs[3], 2, &n_3, &h_3);
+    rm_helmholtz_ancillary_term *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
+    const double *p_3 = mxGetPr(h_3);
+    for (size_t i = 0; i < n_3; ++i) {
+        v_3[i].n = (double)p_3[i + 0 * n_3];
+        v_3[i].t = (double)p_3[i + 1 * n_3];
+    }
+    const double s4 = scalar_arg(prhs[4]);
+    check_code(rm_helmholtz_saturation_t_from_ancillary(&s1, v_2, n_2, v_3, n_3, s4, &out, &detail), &detail);
+    return result_rm_helmholtz_saturation_values(&out);
+}
+
+static mxArray *call_saturation_t_from_ancillary_f32(const mxArray *prhs[])
+{
+    rm_helmholtz_saturation_values_f32 out;
+    rm_helmholtz_error_detail detail = {0};
+    rm_helmholtz_fluid_f32 s1 = read_rm_helmholtz_fluid_f32(prhs[1]);
+    mxArray *h_2 = NULL;
+    size_t n_2 = 0;
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
+    rm_helmholtz_ancillary_term_f32 *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
+    const double *p_2 = mxGetPr(h_2);
+    for (size_t i = 0; i < n_2; ++i) {
+        v_2[i].n = (float)p_2[i + 0 * n_2];
+        v_2[i].t = (float)p_2[i + 1 * n_2];
+    }
+    mxArray *h_3 = NULL;
+    size_t n_3 = 0;
+    (void)table_arg(prhs[3], 2, &n_3, &h_3);
+    rm_helmholtz_ancillary_term_f32 *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
+    const double *p_3 = mxGetPr(h_3);
+    for (size_t i = 0; i < n_3; ++i) {
+        v_3[i].n = (float)p_3[i + 0 * n_3];
+        v_3[i].t = (float)p_3[i + 1 * n_3];
+    }
+    const float s4 = (float)scalar_arg(prhs[4]);
+    check_code(rm_helmholtz_saturation_t_from_ancillary_f32(&s1, v_2, n_2, v_3, n_3, s4, &out, &detail), &detail);
+    return result_rm_helmholtz_saturation_values_f32(&out);
+}
+
+static mxArray *call_saturation_t_from_spinodal(const mxArray *prhs[])
+{
+    rm_helmholtz_saturation_values out;
+    rm_helmholtz_error_detail detail = {0};
+    rm_helmholtz_fluid s1 = read_rm_helmholtz_fluid(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_saturation_t_from_spinodal(&s1, s2, &out, &detail), &detail);
+    return result_rm_helmholtz_saturation_values(&out);
+}
+
+static mxArray *call_saturation_t_from_spinodal_f32(const mxArray *prhs[])
+{
+    rm_helmholtz_saturation_values_f32 out;
+    rm_helmholtz_error_detail detail = {0};
+    rm_helmholtz_fluid_f32 s1 = read_rm_helmholtz_fluid_f32(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_saturation_t_from_spinodal_f32(&s1, s2, &out, &detail), &detail);
     return result_rm_helmholtz_saturation_values_f32(&out);
 }
 
