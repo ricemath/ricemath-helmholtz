@@ -358,22 +358,22 @@ pub fn mixture_alpha<T: Float>(
     reducing: Reducing<T>,
     delta: T,
     tau: T,
-    da0_dx: &mut [T],
-    dar_dx: &mut [T],
+    ideal_dx: &mut [T],
+    residual_dx: &mut [T],
 ) -> Result<MixtureAlpha<T>, Error> {
     let n = x.len();
     let per = "needs one entry per component";
     check_rule("components", components.len() == n, per)?;
-    check_rule("da0_dx", da0_dx.len() == n, per)?;
-    check_rule("dar_dx", dar_dx.len() == n, per)?;
+    check_rule("ideal_dx", ideal_dx.len() == n, per)?;
+    check_rule("residual_dx", residual_dx.len() == n, per)?;
     check_fractions(x)?;
     check_positive("t_r", reducing.t_r)?;
     check_positive("rho_r", reducing.rho_r)?;
     check_positive("delta", delta)?;
     check_positive("tau", tau)?;
     let (mut ideal, mut residual) = (Derivs::zero(), Derivs::zero());
-    let outputs = da0_dx.iter_mut().zip(dar_dx.iter_mut());
-    for ((&xi, c), (da0, dar)) in x.iter().zip(components).zip(outputs) {
+    let outputs = ideal_dx.iter_mut().zip(residual_dx.iter_mut());
+    for ((&xi, c), (slot, other)) in x.iter().zip(components).zip(outputs) {
         check_positive("t_c", c.critical.t_c)?;
         check_positive("rho_c", c.critical.rho_c)?;
         let s = reducing.rho_r / c.critical.rho_c;
@@ -381,8 +381,8 @@ pub fn mixture_alpha<T: Float>(
         let pure = alpha0(&c.ideal, delta * s, tau * r)?;
         let res = alphar(&c.residual, delta, tau)?;
         let ln_x = xi.ln();
-        *da0 = pure.a + ln_x + T::ONE;
-        *dar = res.a;
+        *slot = pure.a + ln_x + T::ONE;
+        *other = res.a;
         let mix_ln = if xi > T::ZERO { xi * ln_x } else { T::ZERO };
         ideal = ideal.plus(Derivs {
             a: xi * pure.a + mix_ln,
