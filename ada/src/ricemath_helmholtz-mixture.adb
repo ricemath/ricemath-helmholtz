@@ -36,6 +36,24 @@ package body Ricemath_Helmholtz.Mixture is
       Value   : out Reducing;
       Status  : out F.Check_Result);
 
+   function Check_Reduce_Inputs
+     (X       : Real_Array;
+      Pure    : Pure_Array;
+      Count   : Natural;
+      Dt_Dx   : Real_Array;
+      Drho_Dx : Real_Array) return F.Check_Result;
+
+   function Reduce_Finite
+     (T, Rho_R : Real; Dt_Dx, Drho_Dx : Real_Array) return Boolean;
+
+   function Check_Alpha_Inputs
+     (X           : Real_Array;
+      Components  : Component_Array;
+      Red         : Reducing;
+      Dens, Tau   : Real;
+      Ideal_Dx    : Real_Array;
+      Residual_Dx : Real_Array) return F.Check_Result;
+
    function Scale (D : F.Derivs; W : Real) return F.Derivs;
 
    function To_Result (D : F.Derivs_Result) return F.Check_Result;
@@ -135,34 +153,14 @@ package body Ricemath_Helmholtz.Mixture is
       K     : Natural := 0;
       Rho_R : Real;
       Third : constant Real := 1.0 / 3.0;
-      Per   : constant String := "needs one entry per component";
    begin
       Value := (0.0, 0.0);
       Dt_Dx := [others => 0.0];
       Drho_Dx := [others => 0.0];
-      if not Pass (F.Check_Rule ("pure", Pure'Length = N, Per), Status)
-        or else not Pass
-                      (F.Check_Rule
-                         ("pairs",
-                          Count = Pair_Count (N),
-                          "needs n (n - 1) / 2 entries"),
-                       Status)
-        or else not Pass
-                      (F.Check_Rule ("dt_dx", Dt_Dx'Length = N, Per), Status)
-        or else not Pass
-                      (F.Check_Rule ("drho_dx", Drho_Dx'Length = N, Per),
-                       Status)
-        or else not Pass (Check_Fractions (X), Status)
-      then
+      Status := Check_Reduce_Inputs (X, Pure, Count, Dt_Dx, Drho_Dx);
+      if not Status.Ok then
          return;
       end if;
-      for C of Pure loop
-         if not Pass (F.Check_Positive ("t_c", C.T_C), Status)
-           or else not Pass (F.Check_Positive ("rho_c", C.Rho_C), Status)
-         then
-            return;
-         end if;
-      end loop;
       for A in 1 .. N loop
          declare
             Xi     : constant Real := X (X'First + A - 1);
@@ -225,30 +223,16 @@ package body Ricemath_Helmholtz.Mixture is
       for D of Drho_Dx loop
          D := -(D * Rho_R * Rho_R);
       end loop;
-      declare
-         Good : Boolean :=
-           Ops.Is_Finite (T)
-           and then T > 0.0
-           and then Ops.Is_Finite (Rho_R)
-           and then Rho_R > 0.0;
-      begin
-         for D of Dt_Dx loop
-            Good := Good and then Ops.Is_Finite (D);
-         end loop;
-         for D of Drho_Dx loop
-            Good := Good and then Ops.Is_Finite (D);
-         end loop;
-         if Good then
-            Value := (T, Rho_R);
-            Status := (Ok => True);
-         else
-            Status :=
-              (Ok      => False,
-               Failure =>
-                 No_Value_Error
-                   ("the reducing values are not finite and positive"));
-         end if;
-      end;
+      if Reduce_Finite (T, Rho_R, Dt_Dx, Drho_Dx) then
+         Value := (T, Rho_R);
+         Status := (Ok => True);
+      else
+         Status :=
+           (Ok      => False,
+            Failure =>
+              No_Value_Error
+                ("the reducing values are not finite and positive"));
+      end if;
    end Reduce;
 
    procedure Reducing_Gerg
@@ -300,6 +284,94 @@ package body Ricemath_Helmholtz.Mixture is
       end loop;
       Reduce (X, Pure, False, No_Gerg, Pairs, Dt_Dx, Drho_Dx, Value, Status);
    end Reducing_Lj;
+
+   function Check_Reduce_Inputs
+     (X       : Real_Array;
+      Pure    : Pure_Array;
+      Count   : Natural;
+      Dt_Dx   : Real_Array;
+      Drho_Dx : Real_Array) return F.Check_Result
+   is
+      N      : constant Natural := X'Length;
+      Per    : constant String := "needs one entry per component";
+      Status : F.Check_Result;
+   begin
+      if not Pass (F.Check_Rule ("pure", Pure'Length = N, Per), Status)
+        or else not Pass
+                      (F.Check_Rule
+                         ("pairs",
+                          Count = Pair_Count (N),
+                          "needs n (n - 1) / 2 entries"),
+                       Status)
+        or else not Pass
+                      (F.Check_Rule ("dt_dx", Dt_Dx'Length = N, Per), Status)
+        or else not Pass
+                      (F.Check_Rule ("drho_dx", Drho_Dx'Length = N, Per),
+                       Status)
+        or else not Pass (Check_Fractions (X), Status)
+      then
+         return Status;
+      end if;
+      for C of Pure loop
+         if not Pass (F.Check_Positive ("t_c", C.T_C), Status)
+           or else not Pass (F.Check_Positive ("rho_c", C.Rho_C), Status)
+         then
+            return Status;
+         end if;
+      end loop;
+      return (Ok => True);
+   end Check_Reduce_Inputs;
+
+   function Reduce_Finite
+     (T, Rho_R : Real; Dt_Dx, Drho_Dx : Real_Array) return Boolean
+   is
+      Good : Boolean :=
+        Ops.Is_Finite (T)
+        and then T > 0.0
+        and then Ops.Is_Finite (Rho_R)
+        and then Rho_R > 0.0;
+   begin
+      for D of Dt_Dx loop
+         Good := Good and then Ops.Is_Finite (D);
+      end loop;
+      for D of Drho_Dx loop
+         Good := Good and then Ops.Is_Finite (D);
+      end loop;
+      return Good;
+   end Reduce_Finite;
+
+   function Check_Alpha_Inputs
+     (X           : Real_Array;
+      Components  : Component_Array;
+      Red         : Reducing;
+      Dens, Tau   : Real;
+      Ideal_Dx    : Real_Array;
+      Residual_Dx : Real_Array) return F.Check_Result
+   is
+      N      : constant Natural := X'Length;
+      Per    : constant String := "needs one entry per component";
+      Status : F.Check_Result;
+   begin
+      if not Pass
+               (F.Check_Rule ("components", Components'Length = N, Per),
+                Status)
+        or else not Pass
+                      (F.Check_Rule ("ideal_dx", Ideal_Dx'Length = N, Per),
+                       Status)
+        or else not Pass
+                      (F.Check_Rule
+                         ("residual_dx", Residual_Dx'Length = N, Per),
+                       Status)
+        or else not Pass (Check_Fractions (X), Status)
+        or else not Pass (F.Check_Positive ("t_r", Red.T_R), Status)
+        or else not Pass (F.Check_Positive ("rho_r", Red.Rho_R), Status)
+        or else not Pass (F.Check_Positive ("delta", Dens), Status)
+        or else not Pass (F.Check_Positive ("tau", Tau), Status)
+      then
+         return Status;
+      end if;
+      return (Ok => True);
+   end Check_Alpha_Inputs;
 
    function Scale (D : F.Derivs; W : Real) return F.Derivs
    is (A    => W * D.A,
@@ -512,7 +584,6 @@ package body Ricemath_Helmholtz.Mixture is
       Status      : out F.Check_Result)
    is
       N        : constant Natural := X'Length;
-      Per      : constant String := "needs one entry per component";
       Ideal    : F.Derivs := F.Zero;
       Residual : F.Derivs := F.Zero;
       Big      : constant Real := Real'Last;
@@ -520,22 +591,9 @@ package body Ricemath_Helmholtz.Mixture is
       Value := (F.Zero, F.Zero);
       Ideal_Dx := [others => 0.0];
       Residual_Dx := [others => 0.0];
-      if not Pass
-               (F.Check_Rule ("components", Components'Length = N, Per),
-                Status)
-        or else not Pass
-                      (F.Check_Rule ("ideal_dx", Ideal_Dx'Length = N, Per),
-                       Status)
-        or else not Pass
-                      (F.Check_Rule
-                         ("residual_dx", Residual_Dx'Length = N, Per),
-                       Status)
-        or else not Pass (Check_Fractions (X), Status)
-        or else not Pass (F.Check_Positive ("t_r", Red.T_R), Status)
-        or else not Pass (F.Check_Positive ("rho_r", Red.Rho_R), Status)
-        or else not Pass (F.Check_Positive ("delta", Dens), Status)
-        or else not Pass (F.Check_Positive ("tau", Tau), Status)
-      then
+      Status :=
+        Check_Alpha_Inputs (X, Components, Red, Dens, Tau, Ideal_Dx, Residual_Dx);
+      if not Status.Ok then
          return;
       end if;
       for A in 1 .. N loop
