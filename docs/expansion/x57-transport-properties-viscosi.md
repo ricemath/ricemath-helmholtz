@@ -30,3 +30,5 @@ was offline, so no paper could be read. No code was changed.
 Go (`go/`): nothing new to port, as no transport or melting/sublimation function is built; `SurfaceTension` and `SurfaceTensionDt` are already in `go/ancillary.go`.
 
 C and wasm/TypeScript (row X57-C): the only built function is surface tension, and `capi/` and `wasm/` already export it (`capi/src/lib.rs`, `capi/include/ricemath_helmholtz.h`, `wasm/src/lib.rs`, `wasm/js/helmholtz.js`). No transport or melting/sublimation function is built, so nothing new is added for this part.
+
+Ada and Perl (row X57-ADAPL): this file lists no transport or melting/sublimation function as built, so nothing new is added for this part. Surface tension is already in `ada/src/ricemath_helmholtz-ancillary.ads` and `perl/lib/Math/RiceMath/Helmholtz.pm`.
