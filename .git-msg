@@ -1,0 +1,8 @@
+HELM-PERL-TESTS-PASS-ON-CLEAN-TARBALL: Perl tests pass without a checkout
+
+00-dist.t ignores the files Makefile.PL and make generate (Makefile.old,
+MYMETA.*, dist tarballs and directories). 10-replay.t skips with a reason
+that names RICEMATH_HELMHOLTZ_RESULTS when the variable is unset. tools/gate.sh
+runs the replay directly and fails if it is skipped.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
