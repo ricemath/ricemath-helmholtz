@@ -21,7 +21,7 @@ fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Outpu
         .split_once("step \"Python: package name prefix")
         .unwrap();
     let (_, helpers) = gate.split_once("fail() ").unwrap();
-    let (helpers, _) = helpers.split_once("for tool in c++").unwrap();
+    let (helpers, _) = helpers.split_once("for tool in R Rscript c++").unwrap();
     Command::new("bash")
         .arg("-c")
         .arg(format!(
