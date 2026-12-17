@@ -997,6 +997,53 @@ struct MixtureCall<T> {
     residual_dx: *mut T,
     out: *mut RmHelmholtzMixtureAlpha<T>,
 }
+/// A component with no terms, to fill the unused entries.
+fn no_component<'a, T: Float>() -> Component<'a, T> {
+    let z = T::ZERO;
+    Component {
+        critical: PureCritical { t_c: z, rho_c: z },
+        ideal: Ideal {
+            a1: z,
+            a2: z,
+            c: z,
+            power: &[],
+            planck: &[],
+        },
+        residual: Residual {
+            power: &[],
+            gauss: &[],
+            nonanalytic: &[],
+        },
+    }
+}
+/// Copies the components; the component array is the C argument at position 1.
+unsafe fn build_components<'a, T: Float>(
+    src: &[RmHelmholtzComponent<T>],
+    buffers: &'a mut [RmHelmholtzTerms<T>; RM_HELMHOLTZ_MAX_COMPONENTS],
+    out: &mut [Component<'a, T>; RM_HELMHOLTZ_MAX_COMPONENTS],
+) -> Result<(), Fault> {
+    for ((c, buf), dst) in src.iter().zip(buffers.iter_mut()).zip(out.iter_mut()) {
+        // SAFETY: caller guarantees validity of the nested ideal arrays.
+        let ideal = unsafe { build_ideal_parts(&c.ideal, &mut buf.ideal, &mut buf.planck) }
+            .map_err(|f| f.at(1))?;
+        // SAFETY: caller guarantees validity of the nested residual arrays.
+        let residual = unsafe {
+            build_residual_parts(
+                &c.residual,
+                &mut buf.power,
+                &mut buf.gauss,
+                &mut buf.nonanalytic,
+            )
+        }
+        .map_err(|f| f.at(1))?;
+        *dst = Component {
+            critical: c.critical.into(),
+            ideal,
+            residual,
+        };
+    }
+    Ok(())
+}
 macro_rules! mixture_body {
     ($name:ident; $t:ty) => {
         /// Evaluates the mixture energy; `pairs` adds the departure term.
@@ -1036,45 +1083,9 @@ macro_rules! mixture_body {
             };
             let mut buffers: [RmHelmholtzTerms<$t>; RM_HELMHOLTZ_MAX_COMPONENTS] =
                 core::array::from_fn(|_| RmHelmholtzTerms::new());
-            let empty = Component {
-                critical: PureCritical {
-                    t_c: 0.0,
-                    rho_c: 0.0,
-                },
-                ideal: Ideal {
-                    a1: 0.0,
-                    a2: 0.0,
-                    c: 0.0,
-                    power: &[],
-                    planck: &[],
-                },
-                residual: Residual {
-                    power: &[],
-                    gauss: &[],
-                    nonanalytic: &[],
-                },
-            };
-            let mut built = [empty; RM_HELMHOLTZ_MAX_COMPONENTS];
-            for ((c, buf), dst) in src.iter().zip(buffers.iter_mut()).zip(built.iter_mut()) {
-                // SAFETY: caller guarantees validity of the nested ideal arrays.
-                let ideal = unsafe { build_ideal_parts(&c.ideal, &mut buf.ideal, &mut buf.planck) }
-                    .map_err(|f| f.at(1))?;
-                // SAFETY: caller guarantees validity of the nested residual arrays.
-                let residual = unsafe {
-                    build_residual_parts(
-                        &c.residual,
-                        &mut buf.power,
-                        &mut buf.gauss,
-                        &mut buf.nonanalytic,
-                    )
-                }
-                .map_err(|f| f.at(1))?;
-                *dst = Component {
-                    critical: c.critical.into(),
-                    ideal,
-                    residual,
-                };
-            }
+            let mut built = [no_component(); RM_HELMHOLTZ_MAX_COMPONENTS];
+            // SAFETY: caller guarantees validity of the nested arrays.
+            unsafe { build_components(src, &mut buffers, &mut built) }?;
             let built = built.get(..n).unwrap_or(&[]);
             let (mut a, mut b) = (
                 [0.0; RM_HELMHOLTZ_MAX_COMPONENTS],
