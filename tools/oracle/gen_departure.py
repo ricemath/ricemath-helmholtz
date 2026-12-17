@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import sys
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gen_mixture as base
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp = base.mp
 Number = Any
@@ -47,10 +50,12 @@ def residual(x: list, delta: Number, tau: Number) -> Number:
     return pure + departure(x, delta, tau)
 
 
-def rows_of(name: str, f: Any, case: str, x: list, delta: Number, tau: Number) -> list:
+def rows_of(key: tuple, f: Callable[..., Number], x: list, point: tuple) -> list:
     """Value, delta and tau derivatives and composition derivatives of f."""
+    name, case = key
+    delta, tau = point
     rows = [
-        (name, case, "d", k, mp.diff(lambda d, t: f(x, d, t), (delta, tau), order))
+        (name, case, "d", k, mp.diff(lambda d, t: f(x, d, t), point, order))
         for k, order in enumerate(base.ORDERS)
     ]
     for i in range(len(x)):
@@ -76,11 +81,11 @@ def main() -> None:
         for case, fractions in base.CASES.items():
             x = [mp.mpf(v) for v in fractions]
             delta, tau = mp.mpf(d), mp.mpf(t)
-            rows += rows_of("departure", departure, f"{case}_{point}", x, delta, tau)
+            rows += rows_of(("departure", f"{case}_{point}"), departure, x, (delta, tau))
     delta, tau = (mp.mpf(v) for v in base.POINT[:2])
     for case, fractions in base.CASES.items():
         x = [mp.mpf(v) for v in fractions]
-        rows += rows_of("mixture_alpha_departure", residual, case, x, delta, tau)
+        rows += rows_of(("mixture_alpha_departure", case), residual, x, (delta, tau))
     for name, case, out, index, value in rows:
         print(f"{name}\t{case}\t{out}\t{index}\t{mp.nstr(value, 17, strip_zeros=True)}")
 
