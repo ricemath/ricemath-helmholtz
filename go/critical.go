@@ -98,9 +98,9 @@ func branchRoot[T Float](fluid *Fluid[T], t, p, lo, hi T) (rho, k T, err error) 
 			break
 		}
 		d := mid / fluid.RhoRed
-		r, err := Alphar(&fluid.Residual, d, tau)
-		if err != nil {
-			return 0, 0, err
+		r, alphaErr := Alphar(&fluid.Residual, d, tau)
+		if alphaErr != nil {
+			return 0, 0, alphaErr
 		}
 		if T(T(T(mid*fluid.R)*t)*T(1+T(d*r.AD))) < p {
 			lo = mid
@@ -159,12 +159,12 @@ func SaturationTFromSpinodal[T Float](fluid *Fluid[T], t T) (Saturation[T], erro
 // spinodalPressureBracket returns the pressure interval (lower, upper) between the two spinodal
 // densities vs (vapor) and ls (liquid) at t in K; the lower end is at least zero.
 // Errors: those of Alphar; NoValueError for an empty interval.
-func spinodalPressureBracket[T Float](fluid *Fluid[T], t, vs, ls T) (T, T, error) {
+func spinodalPressureBracket[T Float](fluid *Fluid[T], t, vs, ls T) (lower, upper T, err error) {
 	pressure := func(rho T) (T, error) {
 		d := rho / fluid.RhoRed
-		r, err := Alphar(&fluid.Residual, d, fluid.TRed/t)
-		if err != nil {
-			return 0, err
+		r, alphaErr := Alphar(&fluid.Residual, d, fluid.TRed/t)
+		if alphaErr != nil {
+			return 0, alphaErr
 		}
 		return T(T(T(rho*fluid.R)*t) * T(1+T(d*r.AD))), nil
 	}
@@ -190,27 +190,26 @@ func spinodalPressureBracket[T Float](fluid *Fluid[T], t, vs, ls T) (T, T, error
 // criticalStep returns the Newton step (in delta, in tau) and its larger relative size at (d, tau),
 // with finite-difference step factor h.
 // Errors: those of criticalPair; NoConvergenceError for a nonfinite step.
-func criticalStep[T Float](fluid *Fluid[T], d, tau, h T) (T, T, T, error) {
+func criticalStep[T Float](fluid *Fluid[T], d, tau, h T) (stepD, stepT, size T, err error) {
 	hd, ht := T(h*d), T(h*tau)
 	pts := [5][2]T{{d, tau}, {d + hd, tau}, {d - hd, tau}, {d, tau + ht}, {d, tau - ht}}
 	var r [5][2]T
 	for i, p := range pts {
-		v, err := criticalPair(fluid, p[0], p[1], h)
+		r[i], err = criticalPair(fluid, p[0], p[1], h)
 		if err != nil {
 			return 0, 0, 0, err
 		}
-		r[i] = v
 	}
 	s, g := r[0][0], r[0][1]
 	sD, gD := T(r[1][0]-r[2][0])/T(2*hd), T(r[1][1]-r[2][1])/T(2*hd)
 	sT, gT := T(r[3][0]-r[4][0])/T(2*ht), T(r[3][1]-r[4][1])/T(2*ht)
 	det := T(sD*gT) - T(sT*gD)
-	stepD, stepT := T(T(sT*g)-T(s*gT))/det, T(T(s*gD)-T(sD*g))/det
+	stepD, stepT = T(T(sT*g)-T(s*gT))/det, T(T(s*gD)-T(sD*g))/det
 	if !isFinite(stepD) || !isFinite(stepT) {
 		return 0, 0, 0, errNoCritical
 	}
 	rd, rt := abs(stepD)/d, abs(stepT)/tau
-	size := rd
+	size = rd
 	if rt > rd {
 		size = rt
 	}
