@@ -16,8 +16,9 @@ if ( !$ENV{RICEMATH_REPLAY_CHILD} ) {
     my $child_output = do {
         local $ENV{RICEMATH_REPLAY_CHILD} = 1;
         local $ENV{$results_var} = q{};
+
         # The child gets the parent's @INC, so it finds the module under test as well as t/lib.
-        open my $ph, '-|', $^X, ( map { "-I$_" } @INC ), "$Bin/10-replay.t"
+        open my $ph, '-|', $^X, ( map {"-I$_"} @INC ), "$Bin/10-replay.t"
             or croak "cannot start the child run: $!";
         my $text = do { local $/ = undef; <$ph> };
         close $ph;
