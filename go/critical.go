@@ -102,7 +102,7 @@ func branchRoot[T Float](fluid *Fluid[T], t, p, lo, hi T) (rho, k T, err error) 
 		if alphaErr != nil {
 			return 0, 0, alphaErr
 		}
-		ifT(T(T(mid*fluid.R)*t)*T(1+T(d*r.AD))) < p {
+		if T(T(T(mid*fluid.R)*t)*T(1+T(d*r.AD))) < p {
 			lo = mid
 		} else {
 			hi = mid

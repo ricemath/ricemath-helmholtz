@@ -64,7 +64,7 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
     _fluid = ["fluid", "fluid" + _suffix + "*"]
     _term = "ancillary_term" + _suffix
     _tail = [["detail", "error_detail*"]]
-    _saturation = [["out", "saturation_values" + _suffix + "*"]] + _tail
+    _saturation = [["out", "saturation_values" + _suffix + "*"], *_tail]
     PROTOTYPES.append(
         (
             "critical_point" + _suffix,
