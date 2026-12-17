@@ -257,12 +257,12 @@ SEXP C_fluid_vector(SEXP id, SEXP fluid, SEXP args) {
 }
 
 static const R_CallMethodDef calls[] = {
-  {"C_version", (DL_FUNC)&C_version, 0},
-  {"C_kind", (DL_FUNC)&C_kind, 1},
-  {"C_sum", (DL_FUNC)&C_sum, 3},
-  {"C_ancillary", (DL_FUNC)&C_ancillary, 3},
-  {"C_fluid_scalar", (DL_FUNC)&C_fluid_scalar, 3},
-  {"C_fluid_vector", (DL_FUNC)&C_fluid_vector, 3},
+  {"version", (DL_FUNC)&C_version, 0},
+  {"kind", (DL_FUNC)&C_kind, 1},
+  {"sum", (DL_FUNC)&C_sum, 3},
+  {"ancillary", (DL_FUNC)&C_ancillary, 3},
+  {"fluid_scalar", (DL_FUNC)&C_fluid_scalar, 3},
+  {"fluid_vector", (DL_FUNC)&C_fluid_vector, 3},
   {NULL, NULL, 0}};
 
 void R_init_ricemathhelmholtz(DllInfo *dll) {
