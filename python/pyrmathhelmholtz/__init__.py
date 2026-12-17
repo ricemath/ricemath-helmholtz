@@ -3,7 +3,7 @@
 import importlib
 from types import ModuleType
 
-from . import _errors, _functions
+from . import _errors, _functions, _mixture
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
@@ -39,5 +39,10 @@ _SOURCES = {
 }
 globals().update({name: getattr(source, name) for name, source in _SOURCES.items()})
 globals().update({name: getattr(_errors, name) for name in _ERROR_NAMES})
+# Mixture and departure functions: the pyo3 module when it has the name, else the ctypes layer.
+for _name in _mixture.MIXTURE_FUNCTIONS:
+    _source = _NATIVE if _NATIVE is not None and hasattr(_NATIVE, _name) else _mixture
+    globals()[_name] = getattr(_source, _name)
+__all__ += _mixture.MIXTURE_FUNCTIONS
 Phase = _functions.Phase
 __version__ = LIB.rm_helmholtz_version().decode()
