@@ -7,6 +7,10 @@ use core::cell::RefCell;
 use core::ffi::CStr;
 use core::marker::PhantomData;
 use ricemath_helmholtz::flash::{DensityFlash, QualityFlash};
+use ricemath_helmholtz::gerg::GergTerm;
+use ricemath_helmholtz::mixture::{
+    self, Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing,
+};
 use ricemath_helmholtz::saturation::{Saturation, SaturationSlopes, Vaporization};
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm,
@@ -26,7 +30,7 @@ pub const MAX_ARGS: usize = 16_777_216;
 pub const C_EXPORTS: usize = 16;
 
 /// Function names; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 40] = [
+pub const FUNCTION_NAMES: [&CStr; 45] = [
     c"alpha0",
     c"alphar",
     c"power_terms",
@@ -67,6 +71,11 @@ pub const FUNCTION_NAMES: [&CStr; 40] = [
     c"critical_point",
     c"saturation_t_from_ancillary",
     c"saturation_t_from_spinodal",
+    c"reducing_gerg",
+    c"reducing_lj",
+    c"mixture_alpha",
+    c"departure",
+    c"mixture_alpha_departure",
 ];
 /// Input names of each function (for the position in an error code), in list order.
 const INPUTS: [&str; 40] = [
@@ -673,6 +682,136 @@ fn g4<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fa
     Ok(())
 }
 
+type Comp<T> = (PureCritical<T>, Id<T>, Re<T>);
+type Pair<T> = (T, Vec<PowerTerm<T>>, Vec<GergTerm<T>>);
+impl<T: Float> Rd<'_, T> {
+    fn pc(&mut self) -> Result<PureCritical<T>, Fault> {
+        Ok(PureCritical {
+            t_c: self.f()?,
+            rho_c: self.f()?,
+        })
+    }
+    fn gp(&mut self) -> Result<GergPair<T>, Fault> {
+        let [beta_t, gamma_t, beta_v, gamma_v] = self.arr()?;
+        Ok(GergPair {
+            beta_t,
+            gamma_t,
+            beta_v,
+            gamma_v,
+        })
+    }
+    fn lp(&mut self) -> Result<LjPair<T>, Fault> {
+        Ok(LjPair {
+            zeta_t: self.f()?,
+            zeta_v: self.f()?,
+        })
+    }
+    fn gt(&mut self) -> Result<GergTerm<T>, Fault> {
+        Ok(GergTerm {
+            n: self.f()?,
+            d: self.u()?,
+            t: self.f()?,
+            eta: self.f()?,
+            epsilon: self.f()?,
+            beta: self.f()?,
+            gamma: self.f()?,
+        })
+    }
+    fn comp(&mut self) -> Result<Comp<T>, Fault> {
+        Ok((self.pc()?, self.ideal()?, self.residual()?))
+    }
+    fn pair(&mut self) -> Result<Pair<T>, Fault> {
+        let f = self.f()?;
+        let (np, ng) = (self.u()?, self.u()?);
+        let power = self.list(usize::try_from(np).map_err(|_| BAD_LIST)?, 5, Self::pw)?;
+        let gerg = self.list(usize::try_from(ng).map_err(|_| BAD_LIST)?, 7, Self::gt)?;
+        Ok((f, power, gerg))
+    }
+}
+fn comps_of<T: Float>(c: &[Comp<T>]) -> Vec<Component<'_, T>> {
+    c.iter()
+        .map(|c| Component {
+            critical: c.0,
+            ideal: ideal_of(&c.1),
+            residual: res_of(&c.2),
+        })
+        .collect()
+}
+fn pairs_of<T: Float>(p: &[Pair<T>]) -> Vec<DeparturePair<'_, T>> {
+    p.iter()
+        .map(|p| DeparturePair {
+            f: p.0,
+            power: &p.1,
+            gerg: &p.2,
+        })
+        .collect()
+}
+fn g6<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    if !(40..=44).contains(&k) {
+        return Err(BAD_CALL);
+    }
+    let x = rd.counted(1, Rd::f)?;
+    let (mut a, mut b) = (vec![T::ZERO; x.len()], vec![T::ZERO; x.len()]);
+    match k {
+        40 | 41 => {
+            let pure = rd.counted(2, Rd::pc)?;
+            let r = if k == 40 {
+                let pairs = rd.counted(4, Rd::gp)?;
+                rd.end()?;
+                mixture::reducing_gerg(&x, &pure, &pairs, &mut a, &mut b)
+            } else {
+                let pairs = rd.counted(2, Rd::lp)?;
+                rd.end()?;
+                mixture::reducing_lj(&x, &pure, &pairs, &mut a, &mut b)
+            }
+            .map_err(Fault::Core)?;
+            put(out, &[r.t_r, r.rho_r]);
+            put(out, &a);
+            put(out, &b);
+        }
+        43 => {
+            let pairs = rd.counted(3, Rd::pair)?;
+            let [delta, tau] = rd.arr()?;
+            let d = mixture::departure(&x, &pairs_of(&pairs), delta, tau, &mut a)
+                .map_err(Fault::Core)?;
+            dv(out, d);
+            put(out, &a);
+        }
+        _ => {
+            // a component has at least its critical point, ideal head and residual counts
+            let comps = rd.counted(10, Rd::comp)?;
+            let [t_r, rho_r] = rd.arr()?;
+            let r = Reducing { t_r, rho_r };
+            let pairs = if k == 44 {
+                Some(rd.counted(3, Rd::pair)?)
+            } else {
+                None
+            };
+            let [delta, tau] = rd.arr()?;
+            let c = comps_of(&comps);
+            let m = match &pairs {
+                None => mixture::mixture_alpha(&x, &c, r, delta, tau, &mut a, &mut b),
+                Some(p) => mixture::mixture_alpha_departure(
+                    &x,
+                    &c,
+                    r,
+                    &pairs_of(p),
+                    delta,
+                    tau,
+                    &mut a,
+                    &mut b,
+                ),
+            }
+            .map_err(Fault::Core)?;
+            dv(out, m.ideal);
+            dv(out, m.residual);
+            put(out, &a);
+            put(out, &b);
+        }
+    }
+    Ok(())
+}
+
 /// Calls function number `function` with the list `args`; the result list goes to `out`.
 ///
 /// On any error `out` is empty.
@@ -695,7 +834,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         16..=23 => g2(function, &mut rd, out),
         24..=31 => g3(function, &mut rd, out),
         32..=36 => g4(function, &mut rd, out),
-        _ => g5(function, &mut rd, out),
+        37..=39 => g5(function, &mut rd, out),
+        _ => g6(function, &mut rd, out),
     }
     .and_then(|()| rd.end());
     if r.is_err() {
@@ -1547,8 +1687,8 @@ mod tests {
             assert_eq!(bits(&got), bits(&exp), "function {k}");
             k += 1;
         });
-        // wasm/tests/critical.rs covers the three functions of the `critical` module.
-        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 3));
+        // wasm/tests/critical.rs and wasm/tests/mixture.rs cover the last eight functions.
+        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 8));
     }
     #[test]
     fn every_function_gives_the_core_bits_f64() {
@@ -1571,7 +1711,7 @@ mod tests {
     fn wrong_count_or_number_gives_100_and_empty_result() {
         let (st, out, code) = export(13, &FLUID, false);
         assert_eq!((st, out.len(), code), (100, 0, 100));
-        let (st, out, _) = export(40, &[], true);
+        let (st, out, _) = export(45, &[], true);
         assert_eq!((st, out.len()), (100, 0));
         let long = vec![0.0; MAX_ARGS + 1];
         let mut out = vec![1.0];
@@ -1632,9 +1772,9 @@ mod tests {
             .filter(|l| !l.contains("_f32;"))
             .count();
         assert_eq!(c, C_EXPORTS + 11);
-        // The last three are the functions of the `critical` module.
-        assert_eq!(c + 13, FUNCTION_NAMES.len());
+        // The last eight are the functions of the `critical` and `mixture` modules.
+        assert_eq!(c + 18, FUNCTION_NAMES.len());
         assert_eq!(INPUTS.len(), FUNCTION_NAMES.len());
-        assert_eq!(rm_helmholtz_wasm_function_count(), 40);
+        assert_eq!(rm_helmholtz_wasm_function_count(), 45);
     }
 }
