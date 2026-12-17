@@ -1,2 +1,0 @@
-- start: reviewing gate.sh and perl/t/00-dist.t, 10-replay.t to make tests pass on clean tarball
-- done: 10-replay.t delete-local replaced by local assignment (perlcritic init policy); clean export make test passes; perltidy/perlcritic not installed here, gate not runnable
