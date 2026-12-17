@@ -1,0 +1,802 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given no R, when the gate runs, then it fails before cargo
+ok 1 - Given no R, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.14512
+  type: 'test'
+  ...
+# Subtest: Given no Rscript, when the gate runs, then it fails before cargo
+ok 2 - Given no Rscript, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.692771
+  type: 'test'
+  ...
+# Subtest: Given no gnat, when the gate runs, then it fails before cargo
+ok 3 - Given no gnat, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.581181
+  type: 'test'
+  ...
+# Subtest: Given no gprbuild, when the gate runs, then it fails before cargo
+ok 4 - Given no gprbuild, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.292682
+  type: 'test'
+  ...
+# Subtest: Given no gnatformat, when the gate runs, then it fails before cargo
+ok 5 - Given no gnatformat, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.799362
+  type: 'test'
+  ...
+# Subtest: Given no gnatcheck, when the gate runs, then it fails before cargo
+ok 6 - Given no gnatcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.061764
+  type: 'test'
+  ...
+# Subtest: Given no gnatprove, when the gate runs, then it fails before cargo
+ok 7 - Given no gnatprove, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.808267
+  type: 'test'
+  ...
+# Subtest: Given no gprls, when the gate runs, then it fails before cargo
+ok 8 - Given no gprls, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.714514
+  type: 'test'
+  ...
+# Subtest: Given no c++, when the gate runs, then it fails before cargo
+ok 9 - Given no c++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.291152
+  type: 'test'
+  ...
+# Subtest: Given no cargo, when the gate runs, then it fails before cargo
+ok 10 - Given no cargo, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 8.918302
+  type: 'test'
+  ...
+# Subtest: Given no cc, when the gate runs, then it fails before cargo
+ok 11 - Given no cc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.539459
+  type: 'test'
+  ...
+# Subtest: Given no clang-tidy, when the gate runs, then it fails before cargo
+ok 12 - Given no clang-tidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.692955
+  type: 'test'
+  ...
+# Subtest: Given no cppcheck, when the gate runs, then it fails before cargo
+ok 13 - Given no cppcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.174451
+  type: 'test'
+  ...
+# Subtest: Given no g++, when the gate runs, then it fails before cargo
+ok 14 - Given no g++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.174111
+  type: 'test'
+  ...
+# Subtest: Given no gcc, when the gate runs, then it fails before cargo
+ok 15 - Given no gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.354168
+  type: 'test'
+  ...
+# Subtest: Given no go, when the gate runs, then it fails before cargo
+ok 16 - Given no go, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.421138
+  type: 'test'
+  ...
+# Subtest: Given no gofumpt, when the gate runs, then it fails before cargo
+ok 17 - Given no gofumpt, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.033327
+  type: 'test'
+  ...
+# Subtest: Given no goimports, when the gate runs, then it fails before cargo
+ok 18 - Given no goimports, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.12058
+  type: 'test'
+  ...
+# Subtest: Given no golangci-lint, when the gate runs, then it fails before cargo
+ok 19 - Given no golangci-lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.04964
+  type: 'test'
+  ...
+# Subtest: Given no mh_lint, when the gate runs, then it fails before cargo
+ok 20 - Given no mh_lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.805147
+  type: 'test'
+  ...
+# Subtest: Given no mh_metric, when the gate runs, then it fails before cargo
+ok 21 - Given no mh_metric, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.45918
+  type: 'test'
+  ...
+# Subtest: Given no mh_style, when the gate runs, then it fails before cargo
+ok 22 - Given no mh_style, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.371594
+  type: 'test'
+  ...
+# Subtest: Given no maturin, when the gate runs, then it fails before cargo
+ok 23 - Given no maturin, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.192135
+  type: 'test'
+  ...
+# Subtest: Given no mkoctfile, when the gate runs, then it fails before cargo
+ok 24 - Given no mkoctfile, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.96714
+  type: 'test'
+  ...
+# Subtest: Given no node, when the gate runs, then it fails before cargo
+ok 25 - Given no node, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.801592
+  type: 'test'
+  ...
+# Subtest: Given no octave, when the gate runs, then it fails before cargo
+ok 26 - Given no octave, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.584594
+  type: 'test'
+  ...
+# Subtest: Given no perl, when the gate runs, then it fails before cargo
+ok 27 - Given no perl, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.026001
+  type: 'test'
+  ...
+# Subtest: Given no perlcritic, when the gate runs, then it fails before cargo
+ok 28 - Given no perlcritic, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.150697
+  type: 'test'
+  ...
+# Subtest: Given no perltidy, when the gate runs, then it fails before cargo
+ok 29 - Given no perltidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.577815
+  type: 'test'
+  ...
+# Subtest: Given no podchecker, when the gate runs, then it fails before cargo
+ok 30 - Given no podchecker, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.793757
+  type: 'test'
+  ...
+# Subtest: Given no prove, when the gate runs, then it fails before cargo
+ok 31 - Given no prove, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.937715
+  type: 'test'
+  ...
+# Subtest: Given no python3, when the gate runs, then it fails before cargo
+ok 32 - Given no python3, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.695388
+  type: 'test'
+  ...
+# Subtest: Given no ruff, when the gate runs, then it fails before cargo
+ok 33 - Given no ruff, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.600003
+  type: 'test'
+  ...
+# Subtest: Given no rustup, when the gate runs, then it fails before cargo
+ok 34 - Given no rustup, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.924801
+  type: 'test'
+  ...
+# Subtest: Given no staticcheck, when the gate runs, then it fails before cargo
+ok 35 - Given no staticcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.120651
+  type: 'test'
+  ...
+# Subtest: Given no tsc, when the gate runs, then it fails before cargo
+ok 36 - Given no tsc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.448903
+  type: 'test'
+  ...
+# Subtest: Given no wine, when the gate runs, then it fails before cargo
+ok 37 - Given no wine, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.817294
+  type: 'test'
+  ...
+# Subtest: Given no x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+ok 38 - Given no x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 16.170434
+  type: 'test'
+  ...
+# Subtest: Given no qemu-aarch64, when the gate runs, then it fails before cargo
+ok 39 - Given no qemu-aarch64, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.066034
+  type: 'test'
+  ...
+# Subtest: Given no aarch64-linux-gnu-gcc, when the gate runs, then it fails before cargo
+ok 40 - Given no aarch64-linux-gnu-gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.299139
+  type: 'test'
+  ...
+# Subtest: Given no thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+ok 41 - Given no thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.602937
+  type: 'test'
+  ...
+# Subtest: Given no wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+ok 42 - Given no wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.289562
+  type: 'test'
+  ...
+# Subtest: Given no x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+ok 43 - Given no x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 21.720056
+  type: 'test'
+  ...
+# Subtest: Given no aarch64-unknown-linux-gnu, when the gate runs, then it fails before cargo
+ok 44 - Given no aarch64-unknown-linux-gnu, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 30.755183
+  type: 'test'
+  ...
+# Subtest: Given rustup fails, when targets are checked, then the gate reports the failure
+ok 45 - Given rustup fails, when targets are checked, then the gate reports the failure
+  ---
+  duration_ms: 15.835096
+  type: 'test'
+  ...
+# Subtest: Given no FFI::Platypus, when the gate runs, then it fails before cargo
+ok 46 - Given no FFI::Platypus, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 28.497043
+  type: 'test'
+  ...
+# Subtest: Given no Test2::V0, when the gate runs, then it fails before cargo
+ok 47 - Given no Test2::V0, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 29.71179
+  type: 'test'
+  ...
+# Subtest: Given no pytest, when the gate runs, then it fails before cargo
+ok 48 - Given no pytest, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 29.195655
+  type: 'test'
+  ...
+# Subtest: Given no fmt, when the gate runs, then it reports the missing component
+ok 49 - Given no fmt, when the gate runs, then it reports the missing component
+  ---
+  duration_ms: 34.786628
+  type: 'test'
+  ...
+# Subtest: Given no clippy, when the gate runs, then it reports the missing component
+ok 50 - Given no clippy, when the gate runs, then it reports the missing component
+  ---
+  duration_ms: 46.992085
+  type: 'test'
+  ...
+# Subtest: Given no eslint, when the gate runs, then it reports the missing tool
+ok 51 - Given no eslint, when the gate runs, then it reports the missing tool
+  ---
+  duration_ms: 47.2588
+  type: 'test'
+  ...
+# Subtest: Given no prettier, when the gate runs, then it reports the missing tool
+ok 52 - Given no prettier, when the gate runs, then it reports the missing tool
+  ---
+  duration_ms: 37.829927
+  type: 'test'
+  ...
+# Subtest: Given no @types/node, when the gate runs, then it reports the missing module
+ok 53 - Given no @types/node, when the gate runs, then it reports the missing module
+  ---
+  duration_ms: 47.581245
+  type: 'test'
+  ...
+# Subtest: Given no typescript-eslint, when the gate runs, then it reports the missing module
+ok 54 - Given no typescript-eslint, when the gate runs, then it reports the missing module
+  ---
+  duration_ms: 47.035532
+  type: 'test'
+  ...
+# Subtest: Given an unpinned action, when checked, then the gate fails
+ok 55 - Given an unpinned action, when checked, then the gate fails
+  ---
+  duration_ms: 5.85068
+  type: 'test'
+  ...
+# Subtest: Given a full action hash and tag, when checked, then the gate passes
+ok 56 - Given a full action hash and tag, when checked, then the gate passes
+  ---
+  duration_ms: 5.332625
+  type: 'test'
+  ...
+# Subtest: Given no workflows, when checked, then the gate passes
+ok 57 - Given no workflows, when checked, then the gate passes
+  ---
+  duration_ms: 4.533607
+  type: 'test'
+  ...
+# Subtest: Given a workflow that names macos-13, when checked, then the gate fails
+ok 58 - Given a workflow that names macos-13, when checked, then the gate fails
+  ---
+  duration_ms: 6.554384
+  type: 'test'
+  ...
+# Subtest: Given a workflow that names macos-14, when checked, then the gate fails
+ok 59 - Given a workflow that names macos-14, when checked, then the gate fails
+  ---
+  duration_ms: 6.01127
+  type: 'test'
+  ...
+# Subtest: Given a workflow that names macos-15-intel and macos-15, when checked, then the gate passes
+ok 60 - Given a workflow that names macos-15-intel and macos-15, when checked, then the gate passes
+  ---
+  duration_ms: 7.545196
+  type: 'test'
+  ...
+# Subtest: Given invalid action pin actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when checked, then the gate fails
+ok 61 - Given invalid action pin actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when checked, then the gate fails
+  ---
+  duration_ms: 5.180325
+  type: 'test'
+  ...
+# Subtest: Given invalid action pin actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when checked, then the gate fails
+ok 62 - Given invalid action pin actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when checked, then the gate fails
+  ---
+  duration_ms: 6.909548
+  type: 'test'
+  ...
+# Subtest: Given invalid action pin actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4, when checked, then the gate fails
+ok 63 - Given invalid action pin actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4, when checked, then the gate fails
+  ---
+  duration_ms: 4.935235
+  type: 'test'
+  ...
+# Subtest: Given invalid action pin actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when checked, then the gate fails
+ok 64 - Given invalid action pin actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when checked, then the gate fails
+  ---
+  duration_ms: 5.694864
+  type: 'test'
+  ...
+# Subtest: Given a reusable action path and uppercase hash, when checked, then the gate passes
+ok 65 - Given a reusable action path and uppercase hash, when checked, then the gate passes
+  ---
+  duration_ms: 5.372439
+  type: 'test'
+  ...
+# Subtest: Given remaining skip paths, when inspected, then they name repository files
+ok 66 - Given remaining skip paths, when inspected, then they name repository files
+  ---
+  duration_ms: 1.540186
+  type: 'test'
+  ...
+# Subtest: Given XLL link commands, when compiling thread-local storage, then no compiler DLL is needed
+ok 67 - Given XLL link commands, when compiling thread-local storage, then no compiler DLL is needed
+  ---
+  duration_ms: 112.211363
+  type: 'test'
+  ...
+# Subtest: Given real release files, when checked, then blank owner metadata passes
+ok 68 - Given real release files, when checked, then blank owner metadata passes
+  ---
+  duration_ms: 48.788577
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in CITATION.cff, when checked, then the gate fails
+ok 69 - Given a filled doi in CITATION.cff, when checked, then the gate fails
+  ---
+  duration_ms: 42.307219
+  type: 'test'
+  ...
+# Subtest: Given a filled doi in .zenodo.json, when checked, then the gate fails
+ok 70 - Given a filled doi in .zenodo.json, when checked, then the gate fails
+  ---
+  duration_ms: 48.023144
+  type: 'test'
+  ...
+# Subtest: Given mismatched title, when release files are checked, then the gate fails
+ok 71 - Given mismatched title, when release files are checked, then the gate fails
+  ---
+  duration_ms: 48.193012
+  type: 'test'
+  ...
+# Subtest: Given wrong Zenodo license, when release files are checked, then the gate fails
+ok 72 - Given wrong Zenodo license, when release files are checked, then the gate fails
+  ---
+  duration_ms: 50.445082
+  type: 'test'
+  ...
+# Subtest: Given filled publication date, when release files are checked, then the gate fails
+ok 73 - Given filled publication date, when release files are checked, then the gate fails
+  ---
+  duration_ms: 50.309066
+  type: 'test'
+  ...
+# Subtest: Given filled creator orcid, when release files are checked, then the gate fails
+ok 74 - Given filled creator orcid, when release files are checked, then the gate fails
+  ---
+  duration_ms: 46.966855
+  type: 'test'
+  ...
+# Subtest: Given filled second creator orcid, when release files are checked, then the gate fails
+ok 75 - Given filled second creator orcid, when release files are checked, then the gate fails
+  ---
+  duration_ms: 43.098421
+  type: 'test'
+  ...
+# Subtest: Given missing creators, when release files are checked, then the gate fails
+ok 76 - Given missing creators, when release files are checked, then the gate fails
+  ---
+  duration_ms: 44.912633
+  type: 'test'
+  ...
+# Subtest: Given empty creators, when release files are checked, then the gate fails
+ok 77 - Given empty creators, when release files are checked, then the gate fails
+  ---
+  duration_ms: 48.192462
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF version, when release files are checked, then the gate fails
+ok 78 - Given wrong CFF version, when release files are checked, then the gate fails
+  ---
+  duration_ms: 75.938396
+  type: 'test'
+  ...
+# Subtest: Given missing CFF title, when release files are checked, then the gate fails
+ok 79 - Given missing CFF title, when release files are checked, then the gate fails
+  ---
+  duration_ms: 48.059016
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF license, when release files are checked, then the gate fails
+ok 80 - Given wrong CFF license, when release files are checked, then the gate fails
+  ---
+  duration_ms: 40.027637
+  type: 'test'
+  ...
+# Subtest: Given filled CFF release date, when release files are checked, then the gate fails
+ok 81 - Given filled CFF release date, when release files are checked, then the gate fails
+  ---
+  duration_ms: 39.717582
+  type: 'test'
+  ...
+# Subtest: Given filled author orcid, when release files are checked, then the gate fails
+ok 82 - Given filled author orcid, when release files are checked, then the gate fails
+  ---
+  duration_ms: 38.454789
+  type: 'test'
+  ...
+# Subtest: Given explicitly empty CFF owner fields, when checked, then the gate passes
+ok 83 - Given explicitly empty CFF owner fields, when checked, then the gate passes
+  ---
+  duration_ms: 37.39203
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo JSON, when checked, then the gate fails
+ok 84 - Given invalid Zenodo JSON, when checked, then the gate fails
+  ---
+  duration_ms: 196.333189
+  type: 'test'
+  ...
+# Subtest: Given the CI workflow, when inspected, then pinned actions prepare and run the gate on both events
+ok 85 - Given the CI workflow, when inspected, then pinned actions prepare and run the gate on both events
+  ---
+  duration_ms: 14.065941
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when checked, then the gate passes
+ok 86 - Given the package list of this repository, when checked, then the gate passes
+  ---
+  duration_ms: 81.292008
+  type: 'test'
+  ...
+# Subtest: Given an extra path in the package, when checked, then the gate fails and names it
+ok 87 - Given an extra path in the package, when checked, then the gate fails and names it
+  ---
+  duration_ms: 61.688373
+  type: 'test'
+  ...
+# Subtest: Given a package without LICENSE-MIT, when checked, then the gate fails
+ok 88 - Given a package without LICENSE-MIT, when checked, then the gate fails
+  ---
+  duration_ms: 81.963769
+  type: 'test'
+  ...
+# Subtest: Given a failing cargo, when the package is checked, then the gate fails
+ok 89 - Given a failing cargo, when the package is checked, then the gate fails
+  ---
+  duration_ms: 67.381633
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when inspected, then only a tag publishes with the organization token
+ok 90 - Given the release workflow, when inspected, then only a tag publishes with the organization token
+  ---
+  duration_ms: 12.019811
+  type: 'test'
+  ...
+# Subtest: Given a tool that the gate needs, when the setup is read, then it installs the tool or the runner image has it
+ok 91 - Given a tool that the gate needs, when the setup is read, then it installs the tool or the runner image has it
+  ---
+  duration_ms: 1.070863
+  type: 'test'
+  ...
+1..91
+# tests 91
+# suites 0
+# pass 91
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2692.615963
+
+== workflow actions are pinned by full commit hash
+
+== workflows name no retired macOS runner (macos-13, macos-14)
+
+== wheels workflow: py-v* trigger, publish job, pinned trusted publishing
+wheels workflow: trigger, publish job, pins and id-token scope are as required
+
+== release files: CITATION.cff and .zenodo.json
+
+== versions: python/pyproject.toml equals the root Cargo.toml
+versions: python/pyproject.toml and Cargo.toml both state 0.1.2
+
+== crates.io package: file list and size
+crates.io package: 157 files, archive 548608 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 27 specs, 49 functions, 49 implemented, all consistent
+
+== workflow action pins are 40-character shas, none is the known-bad pypi pin (standard-library check)
+check_action_pins self-test: 3 cases passed
+action pins: every workflow pin is a 40-character sha and none is the known-bad pin
+
+== workflow before-script-linux: cd only inside a subshell; mkdir folder has a chmod (standard-library check)
+check_linux_before_script self-test: 6 cases passed
+before-script-linux: no workflow changes directory outside a subshell
+
+== npm workflow: publish only on tag npm-v* in environment npm; manual run is a dry run (standard-library check)
+check_npm_workflow self-test: 6 cases passed
+
+== user pages: shared words, public functions and language links
+check_pages: self-test passed
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 58 public functions, all sections present
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: ok, 3 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-139345-599c39e10c0a45de8b0414d720b87895/demand-7165b38ce9e24da48d877ec5439ffa52-20261217-170948/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-139345-599c39e10c0a45de8b0414d720b87895/demand-7165b38ce9e24da48d877ec5439ffa52-20261217-170948/work/capi/tests/smoke.c.
+5611 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-helmholtz/c9dfc9f511edf5c8/out/ricemath_helmholtz-c9dfc9f511edf5c8)
+
+running 40 tests
+test ancillary::tests::sum_at_the_critical_temperature_is_zero ... ok
+test density::mutant_tests::branch_rejects_nonpositive_and_outside_newton_steps ... ok
+test density::mutant_tests::logarithmic_grid_has_exact_endpoints ... ok
+test density::mutant_tests::pressure_rejects_partial_overflow ... ok
+test density::mutant_tests::decreasing_noise_step_is_not_premature_convergence ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test density::mutant_tests::spinodal_bisection_finds_an_exact_linear_stiffness_zero ... ok
+test density::mutant_tests::spinodal_scan_includes_the_upper_endpoint_from_both_directions ... ok
+test flash::mutants_1_tests::density_scales ... ok
+test flash::mutants_1_tests::either_critical_bound_stops_the_search ... ok
+test flash::mutants_1_tests::mixture_tolerance_endpoints ... ok
+test flash::mutants_1_tests::distinct_coexistence_and_bounds ... ok
+test density::mutant_tests::stable_density_uses_vapor_on_an_exact_gibbs_tie ... ok
+test density::mutant_tests::close_density_roots_keep_the_vapor_bits ... ok
+test flash::mutants_1_tests::repulsive_fluid_has_no_coexistence ... ok
+test flash::mutants_1_tests::coexistence_with_low_density_ceiling ... ok
+test flash::mutants_1_tests::coexistence_with_moderate_density_ceiling ... ok
+test flash::mutants_1_tests::subcritical_search_brackets ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test fluid::tests::a_valid_fluid_passes ... ok
+test fluid::tests::checks_name_the_field ... ok
+test fluid::tests::derivs_plus_and_array ... ok
+test fluid::tests::maximum_density_must_strictly_exceed_critical ... ok
+test fluid::tests::nonanalytic_beta_excludes_zero ... ok
+test ideal::tests::planck_einstein_limits ... ok
+test saturation_p::tests::determinant_with_zero_diagonal_and_singular_matrix ... ok
+test saturation_p::tests::pressure_temperature_derivative_cancels_residual ... ok
+test saturation_p::tests::step_halving_preserves_the_domain ... ok
+test saturation_p::tests::step_halving_rejects_exact_boundaries ... ok
+test tests::version_is_set ... ok
+test virial::tests::a_non_finite_coefficient_is_no_value ... ok
+test flash::mutants_1_tests::coexistence_straddles_critical_density ... ok
+test flash::mutants_1_tests::coexistence_with_high_density_ceiling ... ok
+test flash::mutants_1_tests::near_critical_f32_phases_are_distinct ... ok
+test flash::mutants_1_tests::repulsive_powers_f32 ... ok
+test flash::mutants_1_tests::repulsive_powers_f64 ... ok
+test flash::mutants_1_tests::steep_repulsive_powers_f32 ... ok
+test flash::mutants_1_tests::steep_repulsive_powers_f64 ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/ancillary.rs (target/debug/build/ricemath-helmholtz/9bd373df3d6c1e22/out/ancillary-9bd373df3d6c1e22)
+
+running 5 tests
+test at_critical_temperature_the_value_is_the_critical_value ... ok
+test input_checks ... ok
+test one_term_liquid_density_is_the_linear_form ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/ancillary_slopes.rs (target/debug/build/ricemath-helmholtz/513746e809d6b3fa/out/ancillary_slopes-513746e809d6b3fa)
+
+running 1 test
+test oracle_and_route_x_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/batch.rs (target/debug/build/ricemath-helmholtz/85bed52d88fddc36/out/batch-85bed52d88fddc36)
+
+running 6 tests
+test kernel_name_and_display ... ok
+test length_errors_write_nothing ... ok
+test bad_lane_only_f64_and_f32 ... ok
+test lane_counts_f64_and_f32 ... ok
+test mixed_lanes_f64_and_f32 ... ok
+test fixture_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-helmholtz/7d735d6e4ea2d72d/out/benchmarks_doc-7d735d6e4ea2d72d)
+
+running 2 tests
+test readme_shows_feature_and_same_bits ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/critical.rs (target/debug/build/ricemath-helmholtz/74da67744d7afe0d/out/critical-74da67744d7afe0d)
+
+running 5 tests
+test selects_outermost_roots_in_both_precisions ... ok
+test thermodynamic_identities_and_inputs_f64 ... ok
+test thermodynamic_identities_and_inputs_f32 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/critical_point.rs (target/debug/build/ricemath-helmholtz/b70533c6f60e0c14/out/critical_point-b70533c6f60e0c14)
+
+running 8 tests
+test automatic_starts_reject_bad_temperatures ... ok
+test critical_point_rejects_bad_starts ... ok
+test critical_point_f64 ... ok
+test critical_point_f32 ... ok
+test saturation_from_ancillary ... ok
+test density_fixture_replays ... ok
+test saturation_from_spinodal_f32 ... ok
+test saturation_from_spinodal_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/density.rs (target/debug/build/ricemath-helmholtz/21ff4c6467bad608/out/density-21ff4c6467bad608)
+
+running 5 tests
+test no_root_and_input_checks ... ok
+test pressure_equation_and_positive_slope ... ok
+test two_roots_and_least_gibbs_energy ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-helmholtz/fd62e53d3c20473f/out/doc_examples-fd62e53d3c20473f)
+
+running 16 tests
+test helmholtz_energy_and_derivatives_block_1 ... ok
+test density_and_flash_from_pressure_and_temperature_block_1 ... ok
+test package_metadata_is_search_ready ... ok
+test guide_index_covers_readme_tasks_and_questions ... ok
+test readme_quick_start_block_1 ... ok
+test saturation_from_temperature_or_pressure_block_1 ... ok
+test state_from_temperature_and_density_block_1 ... ok
+test readme_sections_and_root_function_index ... ok
+test vapor_pressure_and_saturated_densities_block_1 ... ok
+test virial_coefficients_and_boyle_temperature_block_1 ... ok
+test readme_rust_blocks_fit_in_72_characters ... ok
+test guide_pages_have_sections_and_tested_blocks ... ok
+test readme_function_sections_match_the_functions ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_quick_start_programs ... ok
+test readme_function_examples_print_the_documented_results ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
+
+     Running tests/double_exp.rs (target/debug/build/ricemath-helmholtz/bd380c1bba2bba4f/out/double_exp-bd380c1bba2bba4f)
+
+running 4 tests
+test input_boundaries_and_nonfinite_results ... ok
+test limiting_power_sum_and_empty ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-helmholtz/6c1fcf64d978f5dc/out/fixtures-6c1fcf64d978f5dc)
+
+running 4 tests
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test both_files_hold_the_plan ... ok
+test the_ideal_part_replays ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/flash.rs (target/debug/build/ricemath-helmholtz/88905170d949ee00/out/flash-88905170d949ee00)
+
+running 5 tests
+test input_checks ... ok
+test phase_labels ... ok
+test state_pressure_equals_p ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/flash_ph.rs (target/debug/build/ricemath-helmholtz/f3a087960bee129e/out/flash_ph-f3a087960bee129e)
+
+running 3 tests
+test coexistence_endpoints_and_interior ... ok
+test single_phase_round_trip ... ok
