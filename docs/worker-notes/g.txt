@@ -2909,3 +2909,6 @@ perl/t/22-pod.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests and standalone CPAN tarball under prove
+    Finished `release` profile [optimized] target(s) in 0.08s
