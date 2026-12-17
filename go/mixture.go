@@ -2,7 +2,6 @@ package helmholtz
 
 import "slices"
 
-// n components have n(n-1)/2 pairs in the order (0,1), (0,2), ..., (1,2), ... Forms are from recall; no data.
 type (
 	// PureCritical holds the critical values of a pure component: TC in K, RhoC in mol/m^3.
 	PureCritical[T Float] struct{ TC, RhoC T }
@@ -60,7 +59,6 @@ func GergTerms[T Float](terms []GergTerm[T], delta, tau T) (Derivs[T], error) {
 	}
 	return sum.finite()
 }
-
 func checkFractions[T Float](x []T) error {
 	var sum T
 	for _, v := range x {
@@ -71,9 +69,7 @@ func checkFractions[T Float](x []T) error {
 	}
 	return checkRule("x", abs(sum-1) <= max(64*epsilon[T](), T(1e-10)), "must sum to 1")
 }
-
 func pairCount(n int) int { return max(n*(n-1)/2, 0) }
-
 func gergPair[T Float](xi, xj, beta, gamma, y T) pairTerm[T] {
 	b2, den := beta*beta, beta*beta*xi+xj
 	if den <= 0 {
@@ -82,7 +78,6 @@ func gergPair[T Float](xi, xj, beta, gamma, y T) pairTerm[T] {
 	c, q := 2*beta*gamma*y, xi*xj*(xi+xj)/den
 	return pairTerm[T]{c * q, c * (xj*(2*xi+xj) - q*b2) / den, c * (xi*(xi+2*xj) - q) / den}
 }
-
 func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic bool, dtDx, drhoDx []T, terms func(P, [2]T, [2]PureCritical[T]) [2]pairTerm[T]) (Reducing[T], error) {
 	n := len(x)
 	const one, half = "needs one entry per component", "needs n (n - 1) / 2 entries"
@@ -179,7 +174,6 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 	fr, err2 := residual.finite()
 	return MixtureAlpha[T]{fi, fr}, firstError(err, err2)
 }
-
 func addDeparture[T Float](x []T, pairs []DeparturePair[T], delta, tau T, dx []T) (Derivs[T], error) {
 	n := len(x)
 	if err := checkRule("pairs", len(pairs) == pairCount(n), "needs n (n - 1) / 2 entries"); err != nil {
@@ -206,15 +200,12 @@ func addDeparture[T Float](x []T, pairs []DeparturePair[T], delta, tau T, dx []T
 	}
 	return sum.finite()
 }
-
 func checkCritical[T Float](c PureCritical[T]) error {
 	return firstError(checkPositive("t_c", c.TC), checkPositive("rho_c", c.RhoC))
 }
-
 func scaled[T Float](d Derivs[T], w T) Derivs[T] {
 	return Derivs[T]{w * d.A, w * d.AD, w * d.AT, w * d.ADd, w * d.ADt, w * d.ATt}
 }
-
 func checkSlopes[T Float](values ...[]T) error {
 	if slices.ContainsFunc(slices.Concat(values...), func(v T) bool { return !isFinite(v) }) {
 		return &NoValueError{Reason: "a composition derivative is not finite"}
