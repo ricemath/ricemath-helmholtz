@@ -22,11 +22,9 @@ package body Ricemath_Helmholtz.Critical is
    is (Ok => False, Failure => E);
 
    --  1 + 2 delta a_d + delta^2 a_dd. A non-finite value is No_Bracket.
-   function Stiffness
-     (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result;
+   function Stiffness (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result;
 
-   function Stiffness
-     (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result
+   function Stiffness (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result
    is
       D  : constant Real := Rho / Fluid.Rho_Red;
       Ar : constant F.Derivs_Result :=
@@ -129,8 +127,7 @@ package body Ricemath_Helmholtz.Critical is
    function Pressure_At
      (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result;
 
-   function Pressure_At
-     (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result
+   function Pressure_At (Fluid : M.Fluid_Model; T, Rho : Real) return Sc.Result
    is
       D  : constant Real := Rho / Fluid.Rho_Red;
       Ar : constant F.Derivs_Result :=
@@ -260,8 +257,7 @@ package body Ricemath_Helmholtz.Critical is
       for Step_No in 1 .. 40 loop
          declare
             P   : constant Real := Lo + (Hi - Lo) * 0.5;
-            Vap : constant Gibbs :=
-              Branch_Root (Fluid, T, P, 0.0, Vapor_Rho);
+            Vap : constant Gibbs := Branch_Root (Fluid, T, P, 0.0, Vapor_Rho);
             Liq : constant Gibbs :=
               Branch_Root (Fluid, T, P, Liquid_Rho, Fluid.Rho_Max);
          begin
@@ -311,12 +307,12 @@ package body Ricemath_Helmholtz.Critical is
    function Critical_Pair
      (Fluid : M.Fluid_Model; D, Tau, H : Real) return Pair_Result
    is
-      Step    : constant Real := H * D;
-      Center  : constant Sc.Result := At_Stiffness (Fluid, Tau, D);
-      Near_P  : Sc.Result;
-      Near_M  : Sc.Result;
-      Far_P   : Sc.Result;
-      Far_M   : Sc.Result;
+      Step             : constant Real := H * D;
+      Center           : constant Sc.Result := At_Stiffness (Fluid, Tau, D);
+      Near_P           : Sc.Result;
+      Near_M           : Sc.Result;
+      Far_P            : Sc.Result;
+      Far_M            : Sc.Result;
       Near, Far, Slope : Real;
    begin
       if not Center.Ok then
@@ -414,11 +410,11 @@ package body Ricemath_Helmholtz.Critical is
    function Apply_Step
      (D, Tau : Real; Center : Pair; Slope : Slopes) return Step
    is
-      Det    : constant Real :=
+      Det               : constant Real :=
         Slope.S_D * Slope.G_T - Slope.S_T * Slope.G_D;
-      Step_D : constant Real :=
+      Step_D            : constant Real :=
         (Slope.S_T * Center.G - Center.S * Slope.G_T) / Det;
-      Step_T : constant Real :=
+      Step_T            : constant Real :=
         (Center.S * Slope.G_D - Slope.S_D * Center.G) / Det;
       Rd, Rt, Size, Lam : Real;
    begin
@@ -436,12 +432,9 @@ package body Ricemath_Helmholtz.Critical is
          E    => Lam * Size);
    end Apply_Step;
 
-   function One_Step
-     (Fluid : M.Fluid_Model; D, Tau, H : Real) return Step;
+   function One_Step (Fluid : M.Fluid_Model; D, Tau, H : Real) return Step;
 
-   function One_Step
-     (Fluid : M.Fluid_Model; D, Tau, H : Real) return Step
-   is
+   function One_Step (Fluid : M.Fluid_Model; D, Tau, H : Real) return Step is
       Center : constant Pair_Result := Critical_Pair (Fluid, D, Tau, H);
       Deriv  : Slope_Result;
    begin
@@ -538,8 +531,7 @@ package body Ricemath_Helmholtz.Critical is
       if not Rl.Ok then
          return Bad_Sat (Rl.Failure);
       end if;
-      Rv :=
-        A.Ancillary_Vapor_Density (Vapor, Fluid.T_Crit, Fluid.Rho_Crit, T);
+      Rv := A.Ancillary_Vapor_Density (Vapor, Fluid.T_Crit, Fluid.Rho_Crit, T);
       if not Rv.Ok then
          return Bad_Sat (Rv.Failure);
       end if;
