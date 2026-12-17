@@ -21,19 +21,19 @@ SCALARS = {
 }
 
 
-def cname(text):
+def cname(text: str) -> str:
     """COBOL name of a C name."""
     return text.replace("_", "-").upper()
 
 
-def parse(text):
+def parse(text: str) -> tuple[list, list]:
     """Return constants and structs (name, [(type, pointer, field, array_len)])."""
-    consts = re.findall(r"^#define (RM_HELMHOLTZ_\w+) (\d+)$", text, re.M)
+    consts = re.findall(r"^#define (RM_HELMHOLTZ_\w+) (\d+)$", text, re.MULTILINE)
     structs = []
     for body, name in re.findall(r"typedef struct \w+ \{(.*?)\} (\w+);", text):
         fields = []
-        for decl in body.split(";"):
-            decl = re.sub(r"^const ", "", decl.strip())
+        for raw in body.split(";"):
+            decl = re.sub(r"^const ", "", raw.strip())
             if not decl:
                 continue
             match = re.match(r"(\w+) (\*)? ?(\w+)(?:\[(\d+)\])?$", decl)
@@ -42,15 +42,16 @@ def parse(text):
     return consts, structs
 
 
-def layout(name, fields, known, level):
+def layout(name: str, fields: list, known: dict, level: int) -> tuple[int, int, list]:
     """Return (size, align, lines) of one struct; lines are COBOL entries at a level."""
     lines, offset, align = [], 0, 1
 
-    def pad(to):
+    def pad(to: int) -> None:
+        """Add a filler entry that aligns the offset to a multiple of to."""
         nonlocal offset
         if offset % to:
             gap = to - offset % to
-            lines.append((level, "FILLER PIC X(%d)." % gap))
+            lines.append((level, f"FILLER PIC X({gap})."))
             offset += gap
 
     for ctype, pointer, field, count in fields:
@@ -58,7 +59,7 @@ def layout(name, fields, known, level):
         if pointer:
             size, a, usage = 8, 8, "POINTER"
         elif ctype == "char":
-            size, a, usage = count, 1, "PIC X(%d)" % count
+            size, a, usage = count, 1, f"PIC X({count})"
         elif ctype in SCALARS:
             size, a, usage = SCALARS[ctype][0], SCALARS[ctype][0], SCALARS[ctype][1]
         else:
@@ -77,20 +78,21 @@ def layout(name, fields, known, level):
     return offset, align, lines
 
 
-def render(names, known):
+def render(names: list, known: dict) -> list:
     """Copybook text for the named structs."""
     out = []
     for name in names:
-        out.append("01 %s." % cname(name))
+        out.append(f"01 {cname(name)}.")
         for level, line in known[name][2]:
-            out.append("   %02d %s" % (level, line))
+            out.append(f"   {level:02d} {line}")
     return out
 
 
 STRUCTS = {}
 
 
-def main():
+def main() -> None:
+    """Write or check the copybooks."""
     consts, structs = parse(HEADER.read_text(encoding="utf-8"))
     STRUCTS.update(dict(structs))
     known = {}
@@ -98,7 +100,7 @@ def main():
         known[name] = layout(name, fields, known, 5)
     names = [n for n, _ in structs]
     files = {
-        "rmconst.cpy": ["01 %s CONSTANT %s." % (cname(n), v) for n, v in consts],
+        "rmconst.cpy": [f"01 {cname(n)} CONSTANT {v}." for n, v in consts],
         "rmstruct.cpy": render([n for n in names if not n.endswith("_f32")], known),
         "rmstruct32.cpy": render([n for n in names if n.endswith("_f32")], known),
     }
@@ -112,7 +114,8 @@ def main():
         else:
             path.write_text(body, encoding="utf-8")
     if not ok:
-        raise SystemExit("cobol copybooks differ from the header: run tools/cobol/gen_copybooks.py")
+        message = "cobol copybooks differ from the header: run tools/cobol/gen_copybooks.py"
+        raise SystemExit(message)
 
 
 main()
