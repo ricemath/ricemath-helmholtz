@@ -145,6 +145,8 @@ static unsigned check_exports(void) {
     char line[2048]; unsigned missing = 0; unsigned exports = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         char name[128]; if (sscanf(line, "int32_t rm_helmholtz_%127[a-z0-9_]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        char key[136]; (void)snprintf(key, sizeof key, "|%s|", name);
+        if (strstr("|reducing_gerg|reducing_lj|mixture_alpha|departure|mixture_alpha_departure|", key) != NULL) { continue; } /* struct arguments: no worksheet cell holds them */
         int found = 0;
         for (size_t i = 0; i < UDF_COUNT; ++i) { if (strcmp(name, expected_registry[i].procedure + 4) == 0) { found = 1; } }
         ++exports;
