@@ -22,8 +22,10 @@ File::Find::find(
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
             $rel =~ s{\\}{/}gxms;
             return if $rel =~ m{\A blib/}xms;
-            return if $rel =~ /\A (?:Makefile|pm_to_blib) \z/xms;
-            return if $rel =~ /\A (?:MY)?META \. (?:yml|json) \z/xms;
+            # Files that Makefile.PL and make generate (MYMETA, Makefile.old, pm_to_blib, dist tarball).
+            return if $rel =~ /\A (?:Makefile(?:\.old)?|pm_to_blib|(?:MY)?META\.(?:yml|json)) \z/xms;
+            return if $rel =~ /\.(?:bs|tar\.gz) \z/xms;
+            return if $rel =~ m{\A Math-RiceMath-Helmholtz-[^/]+/}xms;
             push @files, $rel;
             return;
         },
