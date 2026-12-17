@@ -28,3 +28,5 @@ was offline, so no paper could be read. No code was changed.
 3. Caller-supplied coefficients only (as for `surface_tension`), so no fluid data is shipped.
 
 Go (`go/`): nothing new to port, as no transport or melting/sublimation function is built; `SurfaceTension` and `SurfaceTensionDt` are already in `go/ancillary.go`.
+
+C and wasm/TypeScript (row X57-C): the only built function is surface tension, and `capi/` and `wasm/` already export it (`capi/src/lib.rs`, `capi/include/ricemath_helmholtz.h`, `wasm/src/lib.rs`, `wasm/js/helmholtz.js`). No transport or melting/sublimation function is built, so nothing new is added for this part.
