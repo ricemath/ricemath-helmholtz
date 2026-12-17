@@ -1404,6 +1404,19 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`. A model can have more than one solution; the start decides which one is found.
 
+- **Example:**
+
+  ```python
+  out = helm.critical_point(fluid, 400.0, 5000.0)
+  print(f"t={out.t:.6g} rho={out.rho:.6g} p={out.p:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  t=404.453 rho=5178.6 p=5.03642e+06 iterations=7
+  ```
+
+- **Method:** Solves for the state where the first and second derivatives of pressure with respect to density are both zero, with a Newton iteration from your start.
+
 ### `saturation_t_from_spinodal`
 
 - **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
@@ -1418,6 +1431,19 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
 
+- **Example:**
+
+  ```python
+  out = helm.saturation_t_from_spinodal(fluid, 300.0)
+  print(f"p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  p=784101 rho_l=8836.45 rho_v=377.167 iterations=2
+  ```
+
+- **Method:** Finds the spinodal densities, takes starts from them, then solves for equal pressure and equal Gibbs energy.
+
 ### `saturation_t_from_ancillary`
 
 - **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
@@ -1431,6 +1457,19 @@ The class of a result is not exported by the package. You read its fields by nam
 - **Result:** A frozen dataclass `saturation_values`, as for [`saturation_t_from_spinodal`](#saturation_t_from_spinodal).
 
 - **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_t_from_ancillary(fluid, liquid_fit, vapor_fit, 300.0)
+  print(f"p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  p=784101 rho_l=8836.45 rho_v=377.167 iterations=9
+  ```
+
+- **Method:** Evaluates both density fits at the temperature and solves for equal pressure and equal Gibbs energy from these starts.
 
 ### `virial_b`
 
