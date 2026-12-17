@@ -2,9 +2,7 @@ package helmholtz
 
 import "slices"
 
-// Mixture reducing functions, departure functions and the mixture Helmholtz energy; no data is shipped.
-// n components have n(n-1)/2 pairs in the order (0,1), (0,2), ..., (1,2), ...; fractions sum to 1.
-// Forms are from recall of Kunz and Wagner (2012) and Lemmon and Jacobsen; the papers were not read.
+// n components have n(n-1)/2 pairs in the order (0,1), (0,2), ..., (1,2), ... Forms are from recall; no data.
 
 // PureCritical holds the critical values of a pure component: TC in K, RhoC in mol/m^3.
 type PureCritical[T Float] struct{ TC, RhoC T }
@@ -138,7 +136,7 @@ func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic 
 	for i := range drhoDx {
 		drhoDx[i] = -(drhoDx[i] * rhoR * rhoR)
 	}
-	if !isFinite(t) || t <= 0 || !isFinite(rhoR) || rhoR <= 0 || checkSlopes(dtDx) != nil || checkSlopes(drhoDx) != nil {
+	if !isFinite(t) || t <= 0 || !isFinite(rhoR) || rhoR <= 0 || checkSlopes(dtDx, drhoDx) != nil {
 		return Reducing[T]{}, &NoValueError{Reason: "the reducing values are not finite and positive"}
 	}
 	return Reducing[T]{t, rhoR}, nil
@@ -196,10 +194,13 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 		if err = firstError(err, err2); err != nil {
 			return MixtureAlpha[T]{}, err
 		}
-		lnX := ln(xi)
+		lnX, xLnX := ln(xi), T(0)
+		if xi > 0 {
+			xLnX = xi * lnX
+		}
 		idealDx[i] = pure.A + lnX + 1
 		residualDx[i] = res.A
-		ideal = ideal.Plus(Derivs[T]{xi*pure.A + mixLn(xi, lnX), xi * pure.AD * s, xi * pure.AT * r, xi * pure.ADd * s * s, xi * pure.ADt * s * r, xi * pure.ATt * r * r})
+		ideal = ideal.Plus(Derivs[T]{xi*pure.A + xLnX, xi * pure.AD * s, xi * pure.AT * r, xi * pure.ADd * s * s, xi * pure.ADt * s * r, xi * pure.ATt * r * r})
 		residual = residual.Plus(scaled(res, xi))
 	}
 	fi, err := ideal.finite()
@@ -250,15 +251,8 @@ func scaled[T Float](d Derivs[T], w T) Derivs[T] {
 	return Derivs[T]{w * d.A, w * d.AD, w * d.AT, w * d.ADd, w * d.ADt, w * d.ATt}
 }
 
-func mixLn[T Float](xi, lnX T) T {
-	if xi > 0 {
-		return xi * lnX
-	}
-	return 0
-}
-
-func checkSlopes[T Float](values []T) error {
-	if slices.ContainsFunc(values, func(v T) bool { return !isFinite(v) }) {
+func checkSlopes[T Float](values ...[]T) error {
+	if slices.ContainsFunc(slices.Concat(values...), func(v T) bool { return !isFinite(v) }) {
 		return &NoValueError{Reason: "a composition derivative is not finite"}
 	}
 	return nil

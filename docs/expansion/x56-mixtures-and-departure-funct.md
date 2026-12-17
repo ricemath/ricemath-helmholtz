@@ -36,6 +36,5 @@ Departure references: synthetic (made-up) data only, forms recalled from Kunz an
 Later work: check against a licensed source of departure coefficients and a published test state.
 
 Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`),
-`MixtureAlphaDeparture`, `Departure`, the types `PureCritical`, `GergPair`, `LjPair`, `Reducing`, `Component`, `MixtureAlpha`,
-`DeparturePair`, and `GergTerm`/`GergTerms`, which `Departure` needs. Go and Rust agree under the same 64-epsilon bound on
-the Rust tables `tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
+`MixtureAlphaDeparture`, `Departure`, their types and `GergTerm`/`GergTerms`. Go agrees with Rust within 64 epsilon on
+`tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
