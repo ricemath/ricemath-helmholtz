@@ -179,7 +179,11 @@ await test("Given every f64 member, when coverage runs, then each has one custom
   checkCoverage(f, source);
   for (const [member, name] of Object.entries(notInExcel)) {
     assert.ok(member in loaded.f64, `stale exclusion ${member}`);
-    assert.equal(typeof (f as Readonly<Record<string, unknown>>)[name], "function", `${member} needs a custom function (no fixture rows, so no replay)`);
+    assert.equal(
+      typeof (f as Readonly<Record<string, unknown>>)[name],
+      "function",
+      `${member} needs a custom function (no fixture rows, so no replay)`,
+    );
   }
   for (const member of coveredMembers()) {
     const name = member
