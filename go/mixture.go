@@ -36,11 +36,9 @@ type (
 
 func gergOne[T Float](term GergTerm[T], delta, tau T) Derivs[T] {
 	de, eta, d, t := delta-term.Epsilon, term.Eta, T(term.D), term.T
-	w := -(2 * eta * de) - term.Beta
-	dd, dd1 := powi(delta, term.D), powi(delta, term.D-1)
+	w, dd, dd1 := -(2*eta*de)-term.Beta, powi(delta, term.D), powi(delta, term.D-1)
 	c := term.N * powf(tau, t) * exp(T(-(eta*de*de))-T(term.Beta*(delta-term.Gamma)))
-	a := c * dd
-	ad := c * T(T(d*dd1)+T(dd*w))
+	a, ad := c*dd, c*T(T(d*dd1)+T(dd*w))
 	add := c * T(T(secondPower(term.D, delta)+T(2*d*dd1*w))+T(dd*T(T(w*w)-T(2*eta))))
 	return Derivs[T]{a, ad, t * a / tau, add, t * ad / tau, t * (t - 1) * a / (tau * tau)}
 }
@@ -126,10 +124,8 @@ func ReducingGerg[T Float](x []T, pure []PureCritical[T], pairs []GergPair[T], d
 	}
 	third := 1 / T(3)
 	return reduce(x, pure, pairs, true, dtDx, drhoDx, func(p GergPair[T], f [2]T, c [2]PureCritical[T]) [2]pairTerm[T] {
-		tij := sqrt(c[0].TC * c[1].TC)
-		s := powf(1/c[0].RhoC, third) + powf(1/c[1].RhoC, third)
-		vij := T(0.125) * s * s * s
-		return [2]pairTerm[T]{gergPair(f[0], f[1], p.BetaT, p.GammaT, tij), gergPair(f[0], f[1], p.BetaV, p.GammaV, vij)}
+		tij, s := sqrt(c[0].TC*c[1].TC), powf(1/c[0].RhoC, third)+powf(1/c[1].RhoC, third)
+		return [2]pairTerm[T]{gergPair(f[0], f[1], p.BetaT, p.GammaT, tij), gergPair(f[0], f[1], p.BetaV, p.GammaV, T(0.125)*s*s*s)}
 	})
 }
 

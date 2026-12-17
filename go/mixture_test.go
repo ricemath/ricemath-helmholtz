@@ -9,7 +9,6 @@ import (
 	"ricemath.com/helmholtz/internal/fixture"
 )
 
-// Given Rust reference rows, when the mixture functions run, then values agree within 64 epsilon.
 var mixCases = []struct {
 	name string
 	x    []float64
@@ -30,7 +29,6 @@ func within[T Float](got T, want float64) bool {
 	return math.Abs(float64(got)-want) <= 64*float64(epsilon[T]())*max(math.Abs(want), 1)
 }
 
-// mixRows compares every row of one function and case of mixture.tsv with vals[output][index]; it returns the row count.
 func mixRows[T Float](t *testing.T, function, caseName string, vals map[string][]T) (rows int) {
 	t.Helper()
 	for _, r := range must(fixture.Read(repoPath(t, "tests/data/mixture.tsv"))).Rows {
@@ -84,7 +82,6 @@ func mixPairs[T Float](n int) []DeparturePair[T] {
 	return []DeparturePair[T]{{0.75, power[:2], gerg[:1]}, {1.25, power[:2], gerg[:1]}, {1, power[2:], gerg[1:]}}[:pairCount(n)]
 }
 
-// compareDeparture checks d and dx against the row of departure.tsv for the function and case.
 func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs[T], dx []T) {
 	t.Helper()
 	got := append(d.ToArray()[:], dx...)
