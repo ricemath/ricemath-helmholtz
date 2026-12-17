@@ -571,6 +571,9 @@ cargo build --offline --locked $J --release -p ricemath-helmholtz-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+# The replay must run against the native results here, not skip: a skip would hide a broken stream.
+RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/perl/fixture_results.tsv" perl -Iperl/lib perl/t/10-replay.t > target/perl/replay.out 2>&1 || { cat target/perl/replay.out; fail "Perl replay test failed"; }
+if grep -qi '# skip' target/perl/replay.out; then cat target/perl/replay.out; fail "Perl replay test was skipped in the gate"; fi
 
 step "R: package r/ builds against the C library and testthat passes"
 cargo build --offline --locked $J --release -p ricemath-helmholtz-capi
