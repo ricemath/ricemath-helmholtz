@@ -124,6 +124,11 @@ Each function has a double form `name` and a single form `name_f32`. The C expor
 | [`saturation_p`](#saturation_p) | `saturation_p_f32` | fluid, p, t0, rho_l0, vapor_start | column |
 | [`saturation_t`](#saturation_t) | `saturation_t_f32` | fluid, t, rho_l0, vapor_start | column |
 | [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) | `saturation_p_from_ancillary_f32` | fluid, pressure, liquid, vapor, t_min, p | column |
+| [`reducing_gerg`](#reducing_gerg) | `reducing_gerg_f32` | x, pure, pairs | struct |
+| [`reducing_lj`](#reducing_lj) | `reducing_lj_f32` | x, pure, pairs | struct |
+| [`mixture_alpha`](#mixture_alpha) | `mixture_alpha_f32` | x, components, reducing, delta, tau | struct |
+| [`departure`](#departure) | `departure_f32` | x, pairs, delta, tau | struct |
+| [`mixture_alpha_departure`](#mixture_alpha_departure) | `mixture_alpha_departure_f32` | x, components, reducing, delta, tau, pairs | struct |
 | [`critical_point`](#critical_point) | `critical_point_f32` | fluid, t0, rho0 | column |
 | [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) | `saturation_t_from_ancillary_f32` | fluid, liquid, vapor, t | column |
 | [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) | `saturation_t_from_spinodal_f32` | fluid, t | column |
@@ -970,6 +975,92 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
 
 The batch functions are in the Rust library only.
+
+### `reducing_gerg`
+
+- **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
+
+- **Call:** `result = ricemath.helmholtz.reducing_gerg(x, pure, pairs)` or `[result, err] = ricemath.helmholtz.reducing_gerg(x, pure, pairs)`. The single-precision call is `ricemath.helmholtz.reducing_gerg_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `x` | double vector, at most 8 mole fractions; its length sets the component count |
+| `pure` | double matrix, one row per component: `t_c`, `rho_c` |
+| `pairs` | see the C layout in docs/c-api.md: a matrix of pair rows, or a cell array of structs for the departure pairs |
+
+- **Result:** a struct with the fields `dt_dx`, `drho_dx` (columns, one entry per component) and `out` (`t_r`, `rho_r`).
+- **Errors:** An input is invalid (`InvalidInput`), or a value has no solution (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` or `ricemath:helmholtz:no_value`.
+
+### `reducing_lj`
+
+- **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
+
+- **Call:** `result = ricemath.helmholtz.reducing_lj(x, pure, pairs)` or `[result, err] = ricemath.helmholtz.reducing_lj(x, pure, pairs)`. The single-precision call is `ricemath.helmholtz.reducing_lj_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `x` | double vector, at most 8 mole fractions; its length sets the component count |
+| `pure` | double matrix, one row per component: `t_c`, `rho_c` |
+| `pairs` | see the C layout in docs/c-api.md: a matrix of pair rows, or a cell array of structs for the departure pairs |
+
+- **Result:** a struct with the fields `dt_dx`, `drho_dx` (columns, one entry per component) and `out` (`t_r`, `rho_r`).
+- **Errors:** An input is invalid (`InvalidInput`), or a value has no solution (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` or `ricemath:helmholtz:no_value`.
+
+### `mixture_alpha`
+
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
+
+- **Call:** `result = ricemath.helmholtz.mixture_alpha(x, components, reducing, delta, tau)` or `[result, err] = ricemath.helmholtz.mixture_alpha(x, components, reducing, delta, tau)`. The single-precision call is `ricemath.helmholtz.mixture_alpha_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `x` | double vector, at most 8 mole fractions; its length sets the component count |
+| `components` | cell array with one component struct per component (`critical`, `ideal`, `residual`) |
+| `reducing` | struct with `t_r` and `rho_r` |
+| `delta` | double scalar (`single` for `_f32`), reduced density |
+| `tau` | double scalar (`single` for `_f32`), inverse reduced temperature |
+
+- **Result:** a struct with the fields `ideal_dx`, `residual_dx` (columns) and `out` (12 values: ideal then residual derivatives).
+- **Errors:** An input is invalid (`InvalidInput`), or a value has no solution (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` or `ricemath:helmholtz:no_value`.
+
+### `departure`
+
+- **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
+
+- **Call:** `result = ricemath.helmholtz.departure(x, pairs, delta, tau)` or `[result, err] = ricemath.helmholtz.departure(x, pairs, delta, tau)`. The single-precision call is `ricemath.helmholtz.departure_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `x` | double vector, at most 8 mole fractions; its length sets the component count |
+| `pairs` | see the C layout in docs/c-api.md: a matrix of pair rows, or a cell array of structs for the departure pairs |
+| `delta` | double scalar (`single` for `_f32`), reduced density |
+| `tau` | double scalar (`single` for `_f32`), inverse reduced temperature |
+
+- **Result:** a struct with the fields `dx` (column) and `out` (6 values: a, a_d, a_t, a_dd, a_dt, a_tt).
+- **Errors:** An input is invalid (`InvalidInput`), or a value has no solution (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` or `ricemath:helmholtz:no_value`.
+
+### `mixture_alpha_departure`
+
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
+
+- **Call:** `result = ricemath.helmholtz.mixture_alpha_departure(x, components, reducing, delta, tau, pairs)` or `[result, err] = ricemath.helmholtz.mixture_alpha_departure(x, components, reducing, delta, tau, pairs)`. The single-precision call is `ricemath.helmholtz.mixture_alpha_departure_f32(...)`: it takes and returns `single`.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `x` | double vector, at most 8 mole fractions; its length sets the component count |
+| `components` | cell array with one component struct per component (`critical`, `ideal`, `residual`) |
+| `reducing` | struct with `t_r` and `rho_r` |
+| `delta` | double scalar (`single` for `_f32`), reduced density |
+| `tau` | double scalar (`single` for `_f32`), inverse reduced temperature |
+| `pairs` | see the C layout in docs/c-api.md: a matrix of pair rows, or a cell array of structs for the departure pairs |
+
+- **Result:** a struct with the fields `ideal_dx`, `residual_dx` (columns) and `out` (12 values: ideal then residual derivatives).
+- **Errors:** An input is invalid (`InvalidInput`), or a value has no solution (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` or `ricemath:helmholtz:no_value`.
 
 ## Errors
 
