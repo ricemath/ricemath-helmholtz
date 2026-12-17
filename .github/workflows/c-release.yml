@@ -56,9 +56,9 @@ jobs:
           set -euo pipefail
           native_libs=()
           if [ "$RUNNER_OS" = Linux ]; then native_libs=(-ldl -lpthread -lm); fi
-          cc -std=c99 -Wall -Wextra -Werror -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${native_libs[@]}" -o smoke-static
+          cc -std=c99 -Wall -Wextra -Werror -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" ${native_libs[@]+"${native_libs[@]}"} -o smoke-static
           ./smoke-static
-          cc -std=c99 -Wall -Wextra -Werror -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" -lricemath_helmholtz_capi "${native_libs[@]}" -o smoke-shared
+          cc -std=c99 -Wall -Wextra -Werror -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" -lricemath_helmholtz_capi ${native_libs[@]+"${native_libs[@]}"} -o smoke-shared
           LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" ./smoke-shared
       - name: Compile and run against the staged Windows DLL and import library
         if: runner.os == 'Windows'
