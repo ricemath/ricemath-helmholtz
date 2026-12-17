@@ -916,7 +916,7 @@ static mxArray *call_density_pt_f32(const mxArray *prhs[])
 static mxArray *call_departure(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -954,7 +954,7 @@ static mxArray *call_departure(const mxArray *prhs[])
 static mxArray *call_departure_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1284,7 +1284,7 @@ static mxArray *call_joule_thomson_zero_density_f32(const mxArray *prhs[])
 static mxArray *call_mixture_alpha(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1328,7 +1328,7 @@ static mxArray *call_mixture_alpha(const mxArray *prhs[])
 static mxArray *call_mixture_alpha_departure(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1380,7 +1380,7 @@ static mxArray *call_mixture_alpha_departure(const mxArray *prhs[])
 static mxArray *call_mixture_alpha_departure_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1432,7 +1432,7 @@ static mxArray *call_mixture_alpha_departure_f32(const mxArray *prhs[])
 static mxArray *call_mixture_alpha_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1570,7 +1570,7 @@ static mxArray *call_power_terms_f32(const mxArray *prhs[])
 static mxArray *call_reducing_gerg(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1627,7 +1627,7 @@ static mxArray *call_reducing_gerg(const mxArray *prhs[])
 static mxArray *call_reducing_gerg_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1684,7 +1684,7 @@ static mxArray *call_reducing_gerg_f32(const mxArray *prhs[])
 static mxArray *call_reducing_lj(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
@@ -1739,7 +1739,7 @@ static mxArray *call_reducing_lj(const mxArray *prhs[])
 static mxArray *call_reducing_lj_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
+    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
     const size_t cnt = mxGetNumberOfElements(prhs[0]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");

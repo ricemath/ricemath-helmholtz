@@ -126,7 +126,7 @@ def thunk_multi(name: str, plan: Multi) -> str:
         src = f"prhs[{pos - 1}]"
         if kind == "vec":
             body += [
-                f"    mxArray *h_{tag} = real_input({src}, \"vector must be full real numeric\");",
+                f"    const mxArray *h_{tag} = real_input({src}, \"vector must be full real numeric\");",
                 f"    const size_t cnt = mxGetNumberOfElements({src});",
                 "    if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {",
                 '        invalid("more than 8 components");',
