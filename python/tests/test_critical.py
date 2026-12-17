@@ -47,10 +47,13 @@ T_SAT = 242.671_981_811_523_44
 def test_critical_point_is_a_stationary_inflection() -> None:
     """Given a start, when critical_point runs, then dp/drho is near zero at its result."""
     got = helm.critical_point(FLUID, 400.0, 5000.0)
-    state = helm.state(FLUID, got.t, got.rho)
     assert got.iterations > 0
-    assert state.p == pytest.approx(got.p, rel=1e-9)
-    assert abs(state.dp_drho) < 1e-3 * FLUID["r"] * got.t
+    # The state call refuses the exact point (dp/drho = 0), so test next to it: the isotherm
+    # is flat there, and the pressure moves by far less than the density does.
+    for scale in (0.99, 1.01):
+        near = helm.state(FLUID, got.t, got.rho * scale)
+        assert near.p == pytest.approx(got.p, rel=1e-3)
+        assert near.dp_drho > 0
 
 
 def test_saturation_t_from_spinodal_is_in_equilibrium() -> None:

@@ -31,6 +31,13 @@ Units are molar SI. References: `tests/data/critical_point.tsv`, made by
   (`wasm/tests/critical.rs`). They have no fixture rows, so the replays of the other languages do not
   call them.
 
+## Python
+
+- ctypes: `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`, each with an
+  `_f32` form (`python/tests/test_critical.py`). They have no fixture rows, so the replay does not call
+  them. The pyo3 module does not have them yet; they are in the `PENDING` list of
+  `python/pyo3/tests/parity.py` with the other functions that the ctypes layer serves alone.
+
 ## Already present
 
 - Automatic start at given pressure: `saturation_p::saturation_p_from_ancillary` (and

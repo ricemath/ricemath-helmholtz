@@ -108,6 +108,9 @@ All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mo
 | [`surface_tension_dt`](#surface_tension_dt) | Finds how surface tension changes as temperature rises. |
 | [`ancillary_temperature`](#ancillary_temperature) | Finds a boiling temperature from a fitted pressure curve. |
 | [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) | Finds a boiling state at a known pressure with fitted curves to supply the starting values. |
+| [`critical_point`](#critical_point) | Finds the critical point of a model from a start temperature and density. |
+| [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) | Finds the boiling state at a known temperature with no start values. |
+| [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) | Finds the boiling state at a known temperature with fitted curves to supply the starting values. |
 | [`virial_b`](#virial_b) | Finds the first correction to ideal-gas behavior as density rises. |
 | [`virial_c`](#virial_c) | Finds the next correction to ideal-gas behavior at low density. |
 | [`virial_b_dt`](#virial_b_dt) | Finds how the first low-density gas correction changes with temperature. |
@@ -1386,6 +1389,48 @@ The class of a result is not exported by the package. You read its fields by nam
   ```
 
 - **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+### `critical_point`
+
+- **In plain words:** Finds the critical point of a model from a start temperature and density.
+
+- **Call:** `critical_point(fluid: Mapping[str, object], t0: float, rho0: float) -> object`
+
+- **Float32 form:** `critical_point_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:** `fluid` is the shared fluid mapping; `t0` is the start temperature in K; `rho0` is the start density in mol/m³ (for example the reducing values).
+
+- **Result:** A frozen dataclass `critical_point_values` with the fields `t` (K), `rho` (mol/m³), `p` (Pa) and `iterations`.
+
+- **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`. A model can have more than one solution; the start decides which one is found.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the boiling state at a known temperature with no start values.
+
+- **Call:** `saturation_t_from_spinodal(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `saturation_t_from_spinodal_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:** `fluid` is the shared fluid mapping; `t` is the temperature in K, below the critical temperature.
+
+- **Result:** A frozen dataclass `saturation_values` with the fields `p`, `rho_l`, `rho_v`, `iterations`, as for [`saturation_t`](#saturation_t).
+
+- **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the boiling state at a known temperature with fitted density curves to supply the starting values.
+
+- **Call:** `saturation_t_from_ancillary(fluid: Mapping[str, object], liquid: Sequence[Mapping[str, object]], vapor: Sequence[Mapping[str, object]], t: float) -> object`
+
+- **Float32 form:** `saturation_t_from_ancillary_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:** `fluid` is the shared fluid mapping; `liquid` and `vapor` are lists of mappings with `n` and `t` (fits of the liquid and vapor density); `t` is the temperature in K.
+
+- **Result:** A frozen dataclass `saturation_values`, as for [`saturation_t_from_spinodal`](#saturation_t_from_spinodal).
+
+- **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
 
 ### `virial_b`
 
