@@ -204,12 +204,12 @@ func criticalStep[T Float](fluid *Fluid[T], d, tau, h T) (stepD, stepT, size T, 
 	sD, gD := T(r[1][0]-r[2][0])/T(2*hd), T(r[1][1]-r[2][1])/T(2*hd)
 	sT, gT := T(r[3][0]-r[4][0])/T(2*ht), T(r[3][1]-r[4][1])/T(2*ht)
 	det := T(sD*gT) - T(sT*gD)
-	stepD, stepT := T(T(sT*g)-T(s*gT))/det, T(T(s*gD)-T(sD*g))/det
+	stepD, stepT = T(T(sT*g)-T(s*gT))/det, T(T(s*gD)-T(sD*g))/det
 	if !isFinite(stepD) || !isFinite(stepT) {
 		return 0, 0, 0, errNoCritical
 	}
 	rd, rt := abs(stepD)/d, abs(stepT)/tau
-	size := rd
+	size = rd
 	if rt > rd {
 		size = rt
 	}
