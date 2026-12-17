@@ -14,6 +14,9 @@ export type PxFlash = Readonly<{ t: number; rho: number; quality: number }>;
 export type DensityFlash = Readonly<{ tag: 0; state: State }> | Readonly<{ tag: 1; quality: number; flash: QualityFlash }>;
 export type CriticalPoint = Readonly<{ t: number; rho: number; p: number; iterations: number }>;
 export type SpinodalDensities = Readonly<{ low: number; high: number }>;
+export type Reducing = Readonly<{ t_r: number; rho_r: number; dt_dx: ReadonlyArray<number>; drho_dx: ReadonlyArray<number> }>;
+export type MixtureAlpha = Readonly<{ ideal: Derivs; residual: Derivs; ideal_dx: ReadonlyArray<number>; residual_dx: ReadonlyArray<number> }>;
+export type Departure = Derivs & Readonly<{ dx: ReadonlyArray<number> }>;
 export declare const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
 export declare class HelmholtzError extends Error {
   status: number;
@@ -65,6 +68,11 @@ export interface Functions {
   criticalPoint(fluid: Slots, t0: number, rho0: number): CriticalPoint;
   saturationTFromAncillary(fluid: Slots, t: number, liquid: Slots, vapor: Slots): Saturation;
   saturationTFromSpinodal(fluid: Slots, t: number): Saturation;
+  reducingGerg(x: Slots, pure: Slots, pairs: Slots): Reducing;
+  reducingLj(x: Slots, pure: Slots, pairs: Slots): Reducing;
+  mixtureAlpha(x: Slots, components: ReadonlyArray<Slots>, t_r: number, rho_r: number, delta: number, tau: number): MixtureAlpha;
+  departure(x: Slots, pairs: ReadonlyArray<Slots>, delta: number, tau: number): Departure;
+  mixtureAlphaDeparture(x: Slots, components: ReadonlyArray<Slots>, t_r: number, rho_r: number, pairs: ReadonlyArray<Slots>, delta: number, tau: number): MixtureAlpha;
 }
 export type Loaded = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: ReadonlyArray<string>; f64: Readonly<Functions>; f32: Readonly<Functions> }>;
 /** With no argument, load the helmholtz.wasm file packaged next to helmholtz.js. */

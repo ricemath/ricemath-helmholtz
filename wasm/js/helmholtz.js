@@ -17,7 +17,8 @@ export class HelmholtzError extends Error {
 
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new HelmholtzError(STATUS.BAD_CALL, 'bad_call', '', reason); }
-/** @typedef {number | ReadonlyArray<number> | Float64Array | Float32Array} Argument */
+/** @typedef {number | ReadonlyArray<number> | Float64Array | Float32Array |
+ *   ReadonlyArray<ReadonlyArray<number> | Float64Array | Float32Array>} Argument */
 /** @typedef {ReadonlyArray<string | readonly [string, Schema]>} Schema */
 /** @typedef {Readonly<{[field: string]: number | Result}>} Result */
 const derivs = ['a', 'a_d', 'a_t', 'a_dd', 'a_dt', 'a_tt'];
@@ -71,7 +72,16 @@ const members = [
   ['criticalPoint', 'critical_point', 'fluid t0 rho0', ['t', 'rho', 'p', 'iterations']],
   ['saturationTFromAncillary', 'saturation_t_from_ancillary', 'fluid t liquid vapor', sat],
   ['saturationTFromSpinodal', 'saturation_t_from_spinodal', 'fluid t', sat],
+  ['reducingGerg', 'reducing_gerg', 'x pure pairs', []],
+  ['reducingLj', 'reducing_lj', 'x pure ljPairs', []],
+  ['mixtureAlpha', 'mixture_alpha', 'x components t_r rho_r delta tau', []],
+  ['departure', 'departure', 'x departurePairs delta tau', []],
+  ['mixtureAlphaDeparture', 'mixture_alpha_departure', 'x components t_r rho_r departurePairs delta tau', []],
 ];
+/** Slots per record of the counted lists of the mixture functions.
+ * @type {Readonly<{[name: string]: number}>}
+ */
+const widths = { x: 1, pure: 2, pairs: 4, ljPairs: 2 };
 
 /** Read the helmholtz.wasm file packaged next to this file: node:fs in Node, fetch in a browser.
  * @returns {Promise<BufferSource>}
@@ -149,10 +159,18 @@ export async function load(source) {
         const names = arguments_.split(' ');
         if (args.length !== names.length) return badCall(`${member} expects ${names.length} arguments`);
         const flat = args.flatMap((arg, i) => {
+          const argName = names[i] ?? '';
+          // one Slots entry for each component or pair
+          if (argName === 'components' || argName === 'departurePairs') {
+            const records = /** @type {ReadonlyArray<ArrayLike<number>>} */ (arg);
+            return [records.length, ...Array.from(records).flatMap(record => Array.from(record))];
+          }
           const values = typeof arg === 'number' ? [arg] : Array.from(arg);
           const counted = (name === 'sinh_cosh_terms' && names[i] === 'sinh') ||
             (name === 'saturation_p_from_ancillary' && ['pressure', 'liquid'].includes(names[i] ?? '')) ||
             (name === 'saturation_t_from_ancillary' && names[i] === 'liquid');
+          const width = widths[argName];
+          if (width !== undefined) return [values.length / width, ...values];
           return counted ? [values.length / 2, ...values] : values;
         });
         const values = call(name, flat);
@@ -160,6 +178,15 @@ export async function load(source) {
         /** @param {Schema} fields @returns {Result} */
         const record = (fields) => Object.freeze(Object.fromEntries(fields.map(field =>
           typeof field === 'string' ? [field, values[at++]] : [field[0], record(field[1])])));
+        const n = Array.isArray(args[0]) || ArrayBuffer.isView(args[0]) ? args[0].length : 0;
+        const take = () => Object.freeze(values.slice(at, at += n));
+        if (name === 'reducing_gerg' || name === 'reducing_lj')
+          return Object.freeze({ ...record(['t_r', 'rho_r']), dt_dx: take(), drho_dx: take() });
+        if (name === 'departure') return Object.freeze({ ...record(derivs), dx: take() });
+        if (name === 'mixture_alpha' || name === 'mixture_alpha_departure') {
+          return Object.freeze({ ...record([['ideal', derivs], ['residual', derivs]]),
+            ideal_dx: take(), residual_dx: take() });
+        }
         if (name === 'flash_trho') {
           const tag = values[at++];
           return tag === 0 ? Object.freeze({ tag, state: record(state) }) :

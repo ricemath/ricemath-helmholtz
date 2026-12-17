@@ -35,4 +35,12 @@ Departure references: synthetic (made-up) data only, forms recalled from Kunz an
 1.3.0 (`tools/oracle/gen_departure.py`); `departure_is_exactly_zero` and `departure_bad_inputs` are exact.
 Later work: check against a licensed source of departure coefficients and a published test state.
 
+## C, WebAssembly, JavaScript and TypeScript (X56-C)
+
+The five functions with status "built" are exported: `rm_helmholtz_reducing_gerg`, `_reducing_lj`,
+`_mixture_alpha`, `_departure` and `_mixture_alpha_departure`, each also with `_f32`, in `capi/` (at most 8
+components); and `reducingGerg`, `reducingLj`, `mixtureAlpha`, `departure` and `mixtureAlphaDeparture` in
+`wasm/`. Tests `capi/tests/mixture.rs` and `wasm/tests/mixture.rs` compare the bits with the Rust core.
+`gerg_terms` has no call of its own in these layers (its status is not "built"); departure pairs accept GERG terms.
+
 Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`), `MixtureAlphaDeparture`, `Departure`, their types and `GergTerm`/`GergTerms`. Go agrees with Rust within 64 epsilon on `tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
