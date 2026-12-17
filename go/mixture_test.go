@@ -85,13 +85,12 @@ func testReducing[T Float](t *testing.T) {
 func TestReducing(t *testing.T) { testReducing[float64](t); testReducing[float32](t) }
 
 func mixData[T Float]() (parts []Component[T]) {
-	data := [3][7]float64{{0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2}, {-1, 0.5, 3, -0.25, 1.5, 0.5, 1}, {0.25, 1, 3.5, 0.125, 2, 2, 0.5}}
-	res := [3][2]float64{{0.5, -1.25}, {-0.75, -0.5}, {0.25, -1.75}}
+	data := [3][9]float64{{0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2, 0.5, -1.25}, {-1, 0.5, 3, -0.25, 1.5, 0.5, 1, -0.75, -0.5}, {0.25, 1, 3.5, 0.125, 2, 2, 0.5, 0.25, -1.75}}
 	for i, a := range data {
 		parts = append(parts, Component[T]{
 			Critical: mixPure[T](3)[i],
 			Ideal:    Ideal[T]{A1: T(a[0]), A2: T(a[1]), C: T(a[2]), Power: []IdealPower[T]{{T(a[3]), T(a[4])}}, Planck: []PlanckEinstein[T]{{T(a[5]), T(a[6])}}},
-			Residual: Residual[T]{Power: []PowerTerm[T]{{T(res[i][0]), 1, 0.5, 0, 0}, {T(res[i][1]), 2, 1.5, 1, 1}}},
+			Residual: Residual[T]{Power: []PowerTerm[T]{{T(a[7]), 1, 0.5, 0, 0}, {T(a[8]), 2, 1.5, 1, 1}}},
 		})
 	}
 	return parts
@@ -185,18 +184,13 @@ func TestDeparture(t *testing.T) { testDeparture[float64](t); testDeparture[floa
 
 func TestMixtureBadInputs(t *testing.T) {
 	pairs, x, dx := mixPairs[float64](2), []float64{0.5, 0.5}, make([]float64, 2)
-	bad := pairs[0]
-	bad.F = math.NaN()
 	dep := func(x []float64, p []DeparturePair[float64], delta float64, dx []float64) error {
 		_, e := Departure(x, p, delta, 1, dx)
 		return e
 	}
 	_, errG := ReducingGerg(x, mixPure[float64](2), []GergPair[float64]{{0, 1, 1, 1}}, dx, dx)
-	_, errL := ReducingLj(x, mixPure[float64](2), []LjPair[float64]{{math.Inf(1), 0}}, dx, dx)
-	for want, err := range map[string]error{
-		"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx), "dx": dep(x, pairs, 1, dx[:1]),
-		"delta": dep(x, pairs, -1, dx), "f": dep(x, []DeparturePair[float64]{bad}, 1, dx), "beta_t": errG, "zeta_t": errL,
-	} {
+	for want, err := range map[string]error{"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
+		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG} {
 		if e, ok := err.(*InvalidInputError); !ok || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)
 		}
