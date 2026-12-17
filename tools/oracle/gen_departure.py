@@ -40,8 +40,7 @@ def mixed(x: list, delta: Number, tau: Number) -> Number:
 @mp.workdps(60)
 def main() -> None:
     """Write the reference table."""
-    print(f"# generator: gen_departure.py 1.0; date {sys.argv[1]}; mpmath {mp.__version__}")
-    print("# synthetic (made-up) coefficients, F_ij and states; O 60 digits, mp.diff")
+    print(f"# gen_departure.py 1.0; {sys.argv[1]}; mpmath {mp.__version__}; synthetic data, mp.diff")
     print("function\tcase\ta a_d a_t a_dd a_dt a_tt dx...")
     for name, f, point in (("departure", departure, (1.25, 0.875)),
                            ("mixture_alpha_departure", mixed, base.POINT[:2])):

@@ -32,15 +32,9 @@ coefficients. References: `tests/data/gerg_terms*.tsv`, made from made-up coeffi
 
 ## Departure functions: references and later work
 
-Kunz and Wagner (2012) forms as recalled, not read (`read: none`); no departure coefficients or `F_ij` ship.
-References: `tests/data/departure.tsv`, `python3 tools/oracle/gen_departure.py <date>`
-(mpmath 1.3.0, 60 digits).
-
-| Test in `tests/mixture.rs` | Reference data |
-|---|---|
-| `departure_matches_synthetic_mpmath` | synthetic (made-up) coefficients, `F_ij` and states; mpmath |
-| `alpha_with_departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) components, coefficients, `F_ij` and state; mpmath |
-| `departure_is_exactly_zero`, `departure_bad_inputs` | synthetic (made-up) coefficients; exact expectations, no reference table |
-
-Later work (not part of this row): check the departure functions against a licensed source of departure
-coefficients and a published test state.
+Forms from recall of Kunz and Wagner (2012), not read (`read: none`); no coefficients or `F_ij` ship.
+Tests in `tests/mixture.rs`, all on synthetic (made-up) data: `departure_matches_synthetic_mpmath` and
+`alpha_with_departure_matches_synthetic_mpmath_f64`, `_f32` against mpmath 1.3.0 values from
+`tools/oracle/gen_departure.py`; `departure_is_exactly_zero` and `departure_bad_inputs` with exact expectations.
+Later work (not part of this row): check against a licensed source of departure coefficients and a
+published test state.

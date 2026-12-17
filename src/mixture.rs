@@ -467,27 +467,20 @@ fn add_departure<T: Float>(
 
 /// The departure function `sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau)` with derivatives.
 ///
-/// The result holds the value and the `delta` and `tau` derivatives at constant `x`. The slice
-/// receives the composition derivatives at constant `delta` and `tau`, the other fractions
-/// held constant: `dx[i] = sum_{j != i} x_j F_ij alphar_ij`.
-///
-/// Citation: O. Kunz and W. Wagner, J. Chem. Eng. Data 57 (2012) 3032 (GERG-2008). Written
-/// from recall; the paper was not read and no locator is given.
+/// Returns the value and the `delta` and `tau` derivatives at constant `x`; `dx[i]` receives
+/// `sum_{j != i} x_j F_ij alphar_ij`, the composition derivative at constant `delta` and `tau`.
+/// Citation: Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032, from recall, not read.
 ///
 /// # Usage
 ///
-/// All inputs and outputs are dimensionless. Valid range: mole fractions by the rules of the
-/// [module](self); finite `delta >= 0` and `tau > 0`; finite `f`; the term rules of
-/// [`power_terms`] and [`gerg_terms`]. `pairs` has `n (n - 1) / 2` entries in the module
-/// order and `dx` has the length of `x`. The value and the `delta` and `tau` derivatives are
-/// exactly zero for a pure component and when every `f` is 0; `dx` of an absent component is
-/// in general not zero for a pure component. The crate ships no coefficients. On an error the
-/// content of `dx` is not defined.
+/// All values are dimensionless. Valid range: fractions by the [module](self) rules; finite
+/// `delta >= 0`, `tau > 0` and `f`; the term rules of [`power_terms`] and [`gerg_terms`].
+/// `pairs` has `n (n - 1) / 2` entries, `dx` the length of `x` (undefined on an error). The
+/// result is exactly zero for a pure component or all `f = 0`; `dx` need not be zero.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad argument or term field; [`Error::NoValue`] when a result
-/// is not finite.
+/// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a result not finite.
 ///
 /// # Examples
 ///
@@ -535,23 +528,18 @@ fn check_slopes<T: Float>(values: &[T]) -> Result<(), Error> {
 
 /// The mixture Helmholtz energy of [`mixture_alpha`] plus the departure function.
 ///
-/// `residual` gains [`departure`] and its `delta` and `tau` derivatives, and `residual_dx[i]`
-/// gains `sum_{j != i} x_j F_ij alphar_ij`. `ideal` and `ideal_dx` are those of
-/// [`mixture_alpha`]. With every `f = 0` all results are those of [`mixture_alpha`].
-///
-/// Citation: O. Kunz and W. Wagner, J. Chem. Eng. Data 57 (2012) 3032 (GERG-2008). Written
-/// from recall; the paper was not read and no locator is given.
+/// `residual` and `residual_dx` gain the [`departure`] results; the ideal outputs, and all
+/// outputs when every `f = 0`, are those of [`mixture_alpha`].
+/// Citation: Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032, from recall, not read.
 ///
 /// # Usage
 ///
-/// All outputs are dimensionless. Valid range: that of [`mixture_alpha`] for the components
-/// and the state, and that of [`departure`] for `pairs`. On an error the content of the
-/// output slices is not defined.
+/// All outputs are dimensionless. Valid range: that of [`mixture_alpha`] and, for `pairs`,
+/// of [`departure`]. On an error the output slices are not defined.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for a bad argument or field; [`Error::NoValue`] when a result is
-/// not finite.
+/// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a result not finite.
 ///
 /// # Examples
 ///
