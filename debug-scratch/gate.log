@@ -2691,3 +2691,25 @@ ok 5 - a README line naming the old repository is found with its line number
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/helmholtz	78.637s
+ok  	ricemath.com/helmholtz/cgo	9.665s
+?   	ricemath.com/helmholtz/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/helmholtz	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/helmholtz/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFlashPtGo-88               	       1	     82737 ns/op
+BenchmarkFlashPtCgo-88              	       1	    178119 ns/op
+BenchmarkAncillaryPressureGo-88     	       1	     13372 ns/op
+BenchmarkAncillaryPressureCgo-88    	       1	     69035 ns/op
+PASS
+ok  	ricemath.com/helmholtz/cgo	0.033s
+?   	ricemath.com/helmholtz/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
