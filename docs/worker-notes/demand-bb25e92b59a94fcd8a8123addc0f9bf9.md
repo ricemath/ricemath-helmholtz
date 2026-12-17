@@ -1,6 +1,7 @@
 Plan: the head already has the MATLAB/Excel work; check the two review criteria (conflict marker in docs/excel.md, gate exit 0).
 Why: earlier reviews failed on gate errors; fix only what still fails.
 - t0: grep for conflict markers finds none; next run tools/gate.sh.
+- final: gate 2 exit 0, last line GATE GREEN; no conflict marker found. Done.
 - gate 1: one Excel test expected 37 functions (now 40); same stale count in XLL harness and excel-xll.md. Fixed, committed; gate 2 running.
 - 2026-12-17T07:56:27Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md.
 - 2026-12-17T07:57:28Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md.
