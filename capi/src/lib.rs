@@ -36,8 +36,8 @@ use ricemath_helmholtz::{
 use ricemath_helmholtz::{
     gerg::GergTerm,
     mixture::{
-        Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing, departure,
-        mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
+        Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing,
+        departure, mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
     },
 };
 // Core functions return errors and do not panic; the final Rust firmware artifact holds the panic handler.
@@ -1000,44 +1000,113 @@ struct MixtureCall<T> {
 macro_rules! mixture_body {
     ($name:ident; $t:ty) => {
         /// Evaluates the mixture energy; `pairs` adds the departure term.
-        unsafe fn $name(call: MixtureCall<$t>, pairs: Option<&[DeparturePair<'_, $t>]>) -> Result<(), Fault> {
-            let MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out } = call;
-            if reducing.is_null() { return Err(null("reducing", 3)); }
-            if ideal_dx.is_null() { return Err(null("ideal_dx", 6)); }
-            if residual_dx.is_null() { return Err(null("residual_dx", 7)); }
-            if out.is_null() { return Err(null("out", 8)); }
+        unsafe fn $name(
+            call: MixtureCall<$t>,
+            pairs: Option<&[DeparturePair<'_, $t>]>,
+        ) -> Result<(), Fault> {
+            let MixtureCall {
+                x,
+                components,
+                n,
+                reducing,
+                delta,
+                tau,
+                ideal_dx,
+                residual_dx,
+                out,
+            } = call;
+            if reducing.is_null() {
+                return Err(null("reducing", 3));
+            }
+            if ideal_dx.is_null() {
+                return Err(null("ideal_dx", 6));
+            }
+            if residual_dx.is_null() {
+                return Err(null("residual_dx", 7));
+            }
+            if out.is_null() {
+                return Err(null("out", 8));
+            }
             // SAFETY: caller guarantees validity of both arrays.
-            let (x, src) = unsafe {(
-                list(x, n, RM_HELMHOLTZ_MAX_COMPONENTS, "x", 0)?,
-                list(components, n, RM_HELMHOLTZ_MAX_COMPONENTS, "components", 1)?,
-            )};
-            let mut buffers: [RmHelmholtzTerms<$t>; RM_HELMHOLTZ_MAX_COMPONENTS] = core::array::from_fn(|_| RmHelmholtzTerms::new());
+            let (x, src) = unsafe {
+                (
+                    list(x, n, RM_HELMHOLTZ_MAX_COMPONENTS, "x", 0)?,
+                    list(components, n, RM_HELMHOLTZ_MAX_COMPONENTS, "components", 1)?,
+                )
+            };
+            let mut buffers: [RmHelmholtzTerms<$t>; RM_HELMHOLTZ_MAX_COMPONENTS] =
+                core::array::from_fn(|_| RmHelmholtzTerms::new());
             let empty = Component {
-                critical: PureCritical { t_c: 0.0, rho_c: 0.0 },
-                ideal: Ideal { a1: 0.0, a2: 0.0, c: 0.0, power: &[], planck: &[] },
-                residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+                critical: PureCritical {
+                    t_c: 0.0,
+                    rho_c: 0.0,
+                },
+                ideal: Ideal {
+                    a1: 0.0,
+                    a2: 0.0,
+                    c: 0.0,
+                    power: &[],
+                    planck: &[],
+                },
+                residual: Residual {
+                    power: &[],
+                    gauss: &[],
+                    nonanalytic: &[],
+                },
             };
             let mut built = [empty; RM_HELMHOLTZ_MAX_COMPONENTS];
             for ((c, buf), dst) in src.iter().zip(buffers.iter_mut()).zip(built.iter_mut()) {
                 // SAFETY: caller guarantees validity of the nested ideal arrays.
-                let ideal = unsafe { build_ideal_parts(&c.ideal, &mut buf.ideal, &mut buf.planck) }.map_err(|f| f.at(1))?;
+                let ideal = unsafe { build_ideal_parts(&c.ideal, &mut buf.ideal, &mut buf.planck) }
+                    .map_err(|f| f.at(1))?;
                 // SAFETY: caller guarantees validity of the nested residual arrays.
-                let residual = unsafe { build_residual_parts(&c.residual, &mut buf.power, &mut buf.gauss, &mut buf.nonanalytic) }.map_err(|f| f.at(1))?;
-                *dst = Component { critical: c.critical.into(), ideal, residual };
+                let residual = unsafe {
+                    build_residual_parts(
+                        &c.residual,
+                        &mut buf.power,
+                        &mut buf.gauss,
+                        &mut buf.nonanalytic,
+                    )
+                }
+                .map_err(|f| f.at(1))?;
+                *dst = Component {
+                    critical: c.critical.into(),
+                    ideal,
+                    residual,
+                };
             }
             let built = built.get(..n).unwrap_or(&[]);
-            let (mut a, mut b) = ([0.0; RM_HELMHOLTZ_MAX_COMPONENTS], [0.0; RM_HELMHOLTZ_MAX_COMPONENTS]);
-            let (Some(a), Some(b)) = (a.get_mut(..n), b.get_mut(..n)) else { return Err(null("x", 0)); };
+            let (mut a, mut b) = (
+                [0.0; RM_HELMHOLTZ_MAX_COMPONENTS],
+                [0.0; RM_HELMHOLTZ_MAX_COMPONENTS],
+            );
+            let (Some(a), Some(b)) = (a.get_mut(..n), b.get_mut(..n)) else {
+                return Err(null("x", 0));
+            };
             // SAFETY: reducing is nonnull; caller guarantees it is readable and aligned.
             let reducing = Reducing::from(unsafe { *reducing });
-            let names = ["x", "components", "n", "reducing", "delta", "tau", "ideal_dx", "residual_dx", "out"];
+            let names = [
+                "x",
+                "components",
+                "n",
+                "reducing",
+                "delta",
+                "tau",
+                "ideal_dx",
+                "residual_dx",
+                "out",
+            ];
             let m = match pairs {
                 None => mixture_alpha(x, built, reducing, delta, tau, a, b),
                 Some(p) => mixture_alpha_departure(x, built, reducing, p, delta, tau, a, b),
             }
             .map_err(|e| fault_of(&e, &names))?;
             // SAFETY: caller guarantees the outputs are writable for n entries and one struct.
-            unsafe { write_list(ideal_dx, a); write_list(residual_dx, b); out.write(m.into()); }
+            unsafe {
+                write_list(ideal_dx, a);
+                write_list(residual_dx, b);
+                out.write(m.into());
+            }
             Ok(())
         }
     };
