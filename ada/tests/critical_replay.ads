@@ -20,8 +20,7 @@ generic
    with package A is new Ricemath_Helmholtz.Ancillary (Real);
    with package SA is new
      Ricemath_Helmholtz.Saturation (Real, F, I, M, others => <>);
-   with package C is new
-     Ricemath_Helmholtz.Critical (Real, F, I, M, R, A, SA);
+   with package C is new Ricemath_Helmholtz.Critical (Real, F, I, M, R, A, SA);
    with package SR is new Solver_Replay (Real, F, I, M, others => <>);
 package Critical_Replay is
 

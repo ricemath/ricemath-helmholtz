@@ -57,8 +57,7 @@ package body Critical_Replay is
       begin
          for K in R'Range loop
             declare
-               Pair : constant String_Vectors.Vector :=
-                 Split (Parts (K), ',');
+               Pair : constant String_Vectors.Vector := Split (Parts (K), ',');
             begin
                R (K) :=
                  (N => Real (SR.Number (Pair (Pair.First_Index))),
@@ -134,9 +133,7 @@ package body Critical_Replay is
          end if;
       end Check_Spinodal;
 
-      function Same
-        (Left, Right : SA.Saturation_Result) return Boolean
-      is
+      function Same (Left, Right : SA.Saturation_Result) return Boolean is
       begin
          if Left.Ok or else Right.Ok then
             return

@@ -117,7 +117,14 @@ procedure Test_Runner is
         Anc64,
         Sa64);
    package Cr32 is new
-     Ricemath_Helmholtz.Critical (Float, Fl32, Idl32, Mod32, Res32, Anc32, Sa32);
+     Ricemath_Helmholtz.Critical
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Res32,
+        Anc32,
+        Sa32);
    package CR64 is new
      Critical_Replay
        (Long_Float,
@@ -821,7 +828,9 @@ procedure Test_Runner is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Flash'Unrestricted_Access, "Flash and virial");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Critical'Unrestricted_Access, "Critical point and auto starts");
+        (T,
+         Test_Critical'Unrestricted_Access,
+         "Critical point and auto starts");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
