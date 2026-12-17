@@ -151,9 +151,19 @@ const notInExcel: Readonly<Record<string, string>> = {
   saturationTFromSpinodal: "saturation_t_from_spinodal",
 };
 
+// These wasm members take component structs and term tables; a spreadsheet cell holds neither.
+const notForCells: readonly string[] = [
+  "reducingGerg",
+  "reducingLj",
+  "mixtureAlpha",
+  "departure",
+  "mixtureAlphaDeparture",
+];
+
 function coveredMembers(): string[] {
   return Object.keys(loaded.f64).filter(
-    (member): boolean => member !== "call" && !(member in notInExcel),
+    (member): boolean =>
+      member !== "call" && !(member in notInExcel) && !notForCells.includes(member),
   );
 }
 
@@ -177,6 +187,9 @@ function checkCoverage(available: Readonly<Record<string, unknown>>, source: str
 await test("Given every f64 member, when coverage runs, then each has one custom function", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   checkCoverage(f, source);
+  for (const member of notForCells) {
+    assert.ok(member in loaded.f64, `stale exclusion ${member}`);
+  }
   for (const [member, name] of Object.entries(notInExcel)) {
     assert.ok(member in loaded.f64, `stale exclusion ${member}`);
     assert.equal(
