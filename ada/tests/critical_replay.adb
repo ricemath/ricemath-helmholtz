@@ -68,6 +68,10 @@ package body Critical_Replay is
          return R;
       end Ancillary;
 
+      procedure Miss;
+      function Same (Left, Right : SA.Saturation_Result) return Boolean;
+      procedure Named (Got : Error; Expect : String);
+
       procedure Miss is
       begin
          Failed := Failed + 1;
