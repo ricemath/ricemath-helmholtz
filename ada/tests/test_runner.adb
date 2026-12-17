@@ -107,7 +107,7 @@ procedure Test_Runner is
    package FR32 is new
      Flash_Replay (Float, Fl32, Idl32, Mod32, Vir32, Fla32, SR32.Build);
 
-   package Cr64 is new
+   package Crit64 is new
      Ricemath_Helmholtz.Critical
        (Long_Float,
         Fl64,
@@ -116,7 +116,7 @@ procedure Test_Runner is
         Res64,
         Anc64,
         Sa64);
-   package Cr32 is new
+   package Crit32 is new
      Ricemath_Helmholtz.Critical
        (Float,
         Fl32,
@@ -134,7 +134,7 @@ procedure Test_Runner is
         Res64,
         Anc64,
         Sa64,
-        Cr64,
+        Crit64,
         SR64);
    package CR32 is new
      Critical_Replay
@@ -145,7 +145,7 @@ procedure Test_Runner is
         Res32,
         Anc32,
         Sa32,
-        Cr32,
+        Crit32,
         SR32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
