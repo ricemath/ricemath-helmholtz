@@ -104,194 +104,85 @@ mod tests {
                     assert_eq!((bits(&dt), bits(&dv)), (bits(&want_dt), bits(&want_dv)));
                 }
 
-                #[test]
-                fn mixture_and_departure_give_the_core_bits() {
-                    let power = [PowerTerm {
-                        n: -0.5,
-                        d: 1,
-                        t: 1.25,
-                        l: 0,
-                        gamma: 0.0,
-                    }];
-                    let gerg = [GergTerm {
-                        n: 0.25,
-                        d: 2,
-                        t: 0.5,
-                        eta: 1.0,
-                        epsilon: 0.5,
-                        beta: 0.5,
-                        gamma: 0.5,
-                    }];
-                    let c_power = [RmHelmholtzPowerTerm {
-                        n: -0.5,
-                        d: 1,
-                        t: 1.25,
-                        l: 0,
-                        gamma: 0.0,
-                    }];
-                    let c_gerg = [RmHelmholtzGergTerm {
-                        n: 0.25,
-                        d: 2,
-                        t: 0.5,
-                        eta: 1.0,
-                        epsilon: 0.5,
-                        beta: 0.5,
-                        gamma: 0.5,
-                    }];
-                    let pairs = [DeparturePair {
-                        f: 0.75,
-                        power: &power,
-                        gerg: &gerg,
-                    }];
-                    let c_pairs = [RmHelmholtzDeparturePair {
-                        f: 0.75,
-                        power: c_power.as_ptr(),
-                        power_len: 1,
-                        gerg: c_gerg.as_ptr(),
-                        gerg_len: 1,
-                    }];
-                    let components = pure().map(|critical| Component {
-                        critical,
-                        ideal: Ideal {
-                            a1: 1.0,
-                            a2: -2.0,
-                            c: 2.5,
-                            power: &[],
-                            planck: &[],
-                        },
-                        residual: Residual {
-                            power: &power,
-                            gauss: &[],
-                            nonanalytic: &[],
-                        },
-                    });
-                    let c_components = c_pure().map(|critical| RmHelmholtzComponent {
-                        critical,
-                        ideal: RmHelmholtzIdeal {
-                            a1: 1.0,
-                            a2: -2.0,
-                            c: 2.5,
-                            power: ptr::null(),
-                            power_len: 0,
-                            planck: ptr::null(),
-                            planck_len: 0,
-                        },
-                        residual: RmHelmholtzResidual {
-                            power: c_power.as_ptr(),
-                            power_len: 1,
-                            gauss: ptr::null(),
-                            gauss_len: 0,
-                            nonanalytic: ptr::null(),
-                            nonanalytic_len: 0,
-                        },
-                    });
-                    let reducing = Reducing {
-                        t_r: 275.0,
-                        rho_r: 5500.0,
-                    };
-                    let c_reducing = RmHelmholtzReducing {
-                        t_r: 275.0,
-                        rho_r: 5500.0,
-                    };
+                #[rustfmt::skip]
+                const POWER: [PowerTerm<$t>; 1] = [PowerTerm { n: -0.5, d: 1, t: 1.25, l: 0, gamma: 0.0 }];
+                #[rustfmt::skip]
+                const GERG: [GergTerm<$t>; 1] = [GergTerm { n: 0.25, d: 2, t: 0.5, eta: 1.0, epsilon: 0.5, beta: 0.5, gamma: 0.5 }];
+                #[rustfmt::skip]
+                const C_POWER: [RmHelmholtzPowerTerm<$t>; 1] = [RmHelmholtzPowerTerm { n: -0.5, d: 1, t: 1.25, l: 0, gamma: 0.0 }];
+                #[rustfmt::skip]
+                const C_GERG: [RmHelmholtzGergTerm<$t>; 1] = [RmHelmholtzGergTerm { n: 0.25, d: 2, t: 0.5, eta: 1.0, epsilon: 0.5, beta: 0.5, gamma: 0.5 }];
+                #[rustfmt::skip]
+                const ZERO: RmHelmholtzDerivs<$t> = RmHelmholtzDerivs { a: 0.0, a_d: 0.0, a_t: 0.0, a_dd: 0.0, a_dt: 0.0, a_tt: 0.0 };
 
+                #[rustfmt::skip]
+                fn pairs() -> [DeparturePair<'static, $t>; 1] {
+                    [DeparturePair { f: 0.75, power: &POWER, gerg: &GERG }]
+                }
+                #[rustfmt::skip]
+                fn c_pairs() -> [RmHelmholtzDeparturePair<$t>; 1] {
+                    [RmHelmholtzDeparturePair { f: 0.75, power: C_POWER.as_ptr(), power_len: 1, gerg: C_GERG.as_ptr(), gerg_len: 1 }]
+                }
+                #[rustfmt::skip]
+                fn components() -> [Component<'static, $t>; 2] {
+                    pure().map(|critical| Component {
+                        critical,
+                        ideal: Ideal { a1: 1.0, a2: -2.0, c: 2.5, power: &[], planck: &[] },
+                        residual: Residual { power: &POWER, gauss: &[], nonanalytic: &[] },
+                    })
+                }
+                #[rustfmt::skip]
+                fn c_components() -> [RmHelmholtzComponent<$t>; 2] {
+                    c_pure().map(|critical| RmHelmholtzComponent {
+                        critical,
+                        ideal: RmHelmholtzIdeal { a1: 1.0, a2: -2.0, c: 2.5, power: ptr::null(), power_len: 0, planck: ptr::null(), planck_len: 0 },
+                        residual: RmHelmholtzResidual { power: C_POWER.as_ptr(), power_len: 1, gauss: ptr::null(), gauss_len: 0, nonanalytic: ptr::null(), nonanalytic_len: 0 },
+                    })
+                }
+
+                #[test]
+                fn departure_gives_the_core_bits() {
                     let (mut dx, mut want_dx) = ([0.0; 2], [0.0; 2]);
-                    let zero = RmHelmholtzDerivs {
-                        a: 0.0,
-                        a_d: 0.0,
-                        a_t: 0.0,
-                        a_dd: 0.0,
-                        a_dt: 0.0,
-                        a_tt: 0.0,
-                    };
-                    let mut d = zero;
+                    let mut d = ZERO;
                     // SAFETY: every pointer is valid for its stated length or is a tested null.
                     let code = unsafe {
-                        $departure(
-                            X.as_ptr(),
-                            2,
-                            c_pairs.as_ptr(),
-                            1,
-                            0.5,
-                            1.25,
-                            dx.as_mut_ptr(),
-                            &mut d,
-                            ptr::null_mut(),
-                        )
+                        $departure(X.as_ptr(), 2, c_pairs().as_ptr(), 1, 0.5, 1.25, dx.as_mut_ptr(), &mut d, ptr::null_mut())
                     };
-                    let want = departure(&X, &pairs, 0.5, 1.25, &mut want_dx).unwrap();
+                    let want = departure(&X, &pairs(), 0.5, 1.25, &mut want_dx).unwrap();
                     assert_eq!(code, 0);
-                    assert_eq!(
-                        (bits(&c_six(d)), bits(&dx)),
-                        (bits(&six(want)), bits(&want_dx))
-                    );
+                    assert_eq!((bits(&c_six(d)), bits(&dx)), (bits(&six(want)), bits(&want_dx)));
+                }
 
-                    for with_pairs in [false, true] {
-                        let (mut a, mut b) = ([0.0; 2], [0.0; 2]);
-                        let (mut want_a, mut want_b) = ([0.0; 2], [0.0; 2]);
-                        let mut out = RmHelmholtzMixtureAlpha {
-                            ideal: zero,
-                            residual: zero,
-                        };
-                        // SAFETY: every pointer is valid for its stated length or is a tested null.
-                        let code = unsafe {
-                            if with_pairs {
-                                $alpha_departure(
-                                    X.as_ptr(),
-                                    c_components.as_ptr(),
-                                    2,
-                                    &c_reducing,
-                                    0.5,
-                                    1.25,
-                                    a.as_mut_ptr(),
-                                    b.as_mut_ptr(),
-                                    &mut out,
-                                    c_pairs.as_ptr(),
-                                    1,
-                                    ptr::null_mut(),
-                                )
-                            } else {
-                                $alpha(
-                                    X.as_ptr(),
-                                    c_components.as_ptr(),
-                                    2,
-                                    &c_reducing,
-                                    0.5,
-                                    1.25,
-                                    a.as_mut_ptr(),
-                                    b.as_mut_ptr(),
-                                    &mut out,
-                                    ptr::null_mut(),
-                                )
-                            }
-                        };
-                        let want = if with_pairs {
-                            mixture_alpha_departure(
-                                &X,
-                                &components,
-                                reducing,
-                                &pairs,
-                                0.5,
-                                1.25,
-                                &mut want_a,
-                                &mut want_b,
-                            )
+                fn check_alpha(with_pairs: bool) {
+                    let c_reducing = RmHelmholtzReducing { t_r: 275.0, rho_r: 5500.0 };
+                    let reducing = Reducing { t_r: 275.0, rho_r: 5500.0 };
+                    let (mut a, mut b) = ([0.0; 2], [0.0; 2]);
+                    let (mut want_a, mut want_b) = ([0.0; 2], [0.0; 2]);
+                    let mut out = RmHelmholtzMixtureAlpha { ideal: ZERO, residual: ZERO };
+                    // SAFETY: every pointer is valid for its stated length or is a tested null.
+                    let code = unsafe {
+                        if with_pairs {
+                            $alpha_departure(X.as_ptr(), c_components().as_ptr(), 2, &c_reducing, 0.5, 1.25, a.as_mut_ptr(), b.as_mut_ptr(), &mut out, c_pairs().as_ptr(), 1, ptr::null_mut())
                         } else {
-                            mixture_alpha(
-                                &X,
-                                &components,
-                                reducing,
-                                0.5,
-                                1.25,
-                                &mut want_a,
-                                &mut want_b,
-                            )
+                            $alpha(X.as_ptr(), c_components().as_ptr(), 2, &c_reducing, 0.5, 1.25, a.as_mut_ptr(), b.as_mut_ptr(), &mut out, ptr::null_mut())
                         }
-                        .unwrap();
-                        assert_eq!(code, 0);
-                        assert_eq!(bits(&c_six(out.ideal)), bits(&six(want.ideal)));
-                        assert_eq!(bits(&c_six(out.residual)), bits(&six(want.residual)));
-                        assert_eq!((bits(&a), bits(&b)), (bits(&want_a), bits(&want_b)));
+                    };
+                    let want = if with_pairs {
+                        mixture_alpha_departure(&X, &components(), reducing, &pairs(), 0.5, 1.25, &mut want_a, &mut want_b)
+                    } else {
+                        mixture_alpha(&X, &components(), reducing, 0.5, 1.25, &mut want_a, &mut want_b)
                     }
+                    .unwrap();
+                    assert_eq!(code, 0);
+                    assert_eq!(bits(&c_six(out.ideal)), bits(&six(want.ideal)));
+                    assert_eq!(bits(&c_six(out.residual)), bits(&six(want.residual)));
+                    assert_eq!((bits(&a), bits(&b)), (bits(&want_a), bits(&want_b)));
+                }
+
+                #[test]
+                fn mixture_functions_give_the_core_bits() {
+                    check_alpha(false);
+                    check_alpha(true);
                 }
 
                 #[test]
