@@ -182,7 +182,7 @@ def thunk_multi(name: str, plan: Multi) -> str:
             cls = "mxSINGLE_CLASS" if step[2] == "float" else "mxDOUBLE_CLASS"
             build += [
                 f"    mxArray *r_{step[1]} = mxCreateNumericMatrix((mwSize)cnt, 1, {cls}, mxREAL);",
-                f"    if (cnt > 0U) {{",
+                "    if (cnt > 0U) {",
                 f"        (void)memcpy(mxGetData(r_{step[1]}), o_{step[1]}, cnt * sizeof(*o_{step[1]}));",
                 "    }",
             ]
