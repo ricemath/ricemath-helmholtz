@@ -3,7 +3,6 @@ package helmholtz
 import "slices"
 
 // n components have n(n-1)/2 pairs in the order (0,1), (0,2), ..., (1,2), ... Forms are from recall; no data.
-
 type (
 	// PureCritical holds the critical values of a pure component: TC in K, RhoC in mol/m^3.
 	PureCritical[T Float] struct{ TC, RhoC T }
@@ -21,25 +20,29 @@ type (
 	}
 	// MixtureAlpha holds the ideal and residual parts of the mixture alpha with their derivatives.
 	MixtureAlpha[T Float] struct{ Ideal, Residual Derivs[T] }
+	// GergTerm is the dimensionless N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(delta-Gamma)).
+	GergTerm[T Float] struct {
+		N                            T
+		D                            uint32
+		T, Eta, Epsilon, Beta, Gamma T
+	}
+	// DeparturePair holds F_ij and the terms of alphar_ij: shared terms with own F are generalized, own terms with F=1 are binary-specific.
+	DeparturePair[T Float] struct {
+		F     T
+		Power []PowerTerm[T]
+		Gerg  []GergTerm[T]
+	}
+	pairTerm[T Float] [3]T
 )
 
-// GergTerm is the dimensionless N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(delta-Gamma)).
-type GergTerm[T Float] struct {
-	N                            T
-	D                            uint32
-	T, Eta, Epsilon, Beta, Gamma T
-}
-
 func gergOne[T Float](term GergTerm[T], delta, tau T) Derivs[T] {
-	de, eta := delta-term.Epsilon, term.Eta
+	de, eta, d, t := delta-term.Epsilon, term.Eta, T(term.D), term.T
 	w := -(2 * eta * de) - term.Beta
-	c := term.N * powf(tau, term.T) * exp(T(-(eta*de*de))-T(term.Beta*(delta-term.Gamma)))
-	d := T(term.D)
 	dd, dd1 := powi(delta, term.D), powi(delta, term.D-1)
+	c := term.N * powf(tau, t) * exp(T(-(eta*de*de))-T(term.Beta*(delta-term.Gamma)))
 	a := c * dd
 	ad := c * T(T(d*dd1)+T(dd*w))
 	add := c * T(T(secondPower(term.D, delta)+T(2*d*dd1*w))+T(dd*T(T(w*w)-T(2*eta))))
-	t := term.T
 	return Derivs[T]{a, ad, t * a / tau, add, t * ad / tau, t * (t - 1) * a / (tau * tau)}
 }
 
@@ -71,12 +74,8 @@ func checkFractions[T Float](x []T) error {
 
 func pairCount(n int) int { return max(n*(n-1)/2, 0) }
 
-// pairTerm is a value and its derivatives with respect to x_i and x_j.
-type pairTerm[T Float] [3]T
-
 func gergPair[T Float](xi, xj, beta, gamma, y T) pairTerm[T] {
-	b2 := beta * beta
-	den := b2*xi + xj
+	b2, den := beta*beta, beta*beta*xi+xj
 	if den <= 0 {
 		return pairTerm[T]{}
 	}
@@ -84,13 +83,10 @@ func gergPair[T Float](xi, xj, beta, gamma, y T) pairTerm[T] {
 	return pairTerm[T]{c * q, c * (xj*(2*xi+xj) - q*b2) / den, c * (xi*(xi+2*xj) - q) / den}
 }
 
-// reduce is the sum shared by both methods, for T_r and the molar volume v=1/rho_r. The pure
-// part is x^2*Y when quadratic, else x*Y.
 func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic bool, dtDx, drhoDx []T, terms func(P, [2]T, [2]PureCritical[T]) [2]pairTerm[T]) (Reducing[T], error) {
 	n := len(x)
 	const one, half = "needs one entry per component", "needs n (n - 1) / 2 entries"
-	if err := firstError(checkRule("pure", len(pure) == n, one), checkRule("pairs", len(pairs) == pairCount(n), half),
-		checkRule("dt_dx", len(dtDx) == n, one), checkRule("drho_dx", len(drhoDx) == n, one), checkFractions(x)); err != nil {
+	if err := firstError(checkRule("pure", len(pure) == n, one), checkRule("pairs", len(pairs) == pairCount(n), half), checkRule("dt_dx", len(dtDx) == n, one), checkRule("drho_dx", len(drhoDx) == n, one), checkFractions(x)); err != nil {
 		return Reducing[T]{}, err
 	}
 	var t, v T
@@ -98,15 +94,11 @@ func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic 
 		if err := checkCritical(pure[i]); err != nil {
 			return Reducing[T]{}, err
 		}
-		vc := 1 / pure[i].RhoC
-		weight, slope := xi, T(1)
+		w, s, vc := xi, T(1), 1/pure[i].RhoC
 		if quadratic {
-			weight, slope = xi*xi, 2*xi
+			w, s = xi*xi, 2*xi
 		}
-		t += weight * pure[i].TC
-		v += weight * vc
-		dtDx[i] = slope * pure[i].TC
-		drhoDx[i] = slope * vc
+		t, v, dtDx[i], drhoDx[i] = t+w*pure[i].TC, v+w*vc, s*pure[i].TC, s*vc
 	}
 	k := 0
 	for i := range x {
@@ -128,7 +120,7 @@ func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic 
 	return Reducing[T]{t, rhoR}, nil
 }
 
-// ReducingGerg returns the GERG-2008 reducing functions T_r(x) in K and rho_r(x) in mol/m^3
+// ReducingGerg returns the GERG-2008 reducing functions T_r(x) in K and rho_r(x) in mol/m^3.
 func ReducingGerg[T Float](x []T, pure []PureCritical[T], pairs []GergPair[T], dtDx, drhoDx []T) (Reducing[T], error) {
 	for _, p := range pairs {
 		if err := firstError(checkPositive("beta_t", p.BetaT), checkPositive("gamma_t", p.GammaT), checkPositive("beta_v", p.BetaV), checkPositive("gamma_v", p.GammaV)); err != nil {
@@ -144,7 +136,7 @@ func ReducingGerg[T Float](x []T, pure []PureCritical[T], pairs []GergPair[T], d
 	})
 }
 
-// ReducingLj returns the Lemmon-Jacobsen reducing functions: T_r = sum x_i T_ci + sum_{i<j} x_i x_j zeta_t
+// ReducingLj returns the Lemmon-Jacobsen reducing functions: T_r = sum x_i T_ci + sum_{i<j} x_i x_j zeta_t.
 func ReducingLj[T Float](x []T, pure []PureCritical[T], pairs []LjPair[T], dtDx, drhoDx []T) (Reducing[T], error) {
 	for _, p := range pairs {
 		if err := firstError(checkFinite("zeta_t", p.ZetaT), checkFinite("zeta_v", p.ZetaV)); err != nil {
@@ -156,13 +148,11 @@ func ReducingLj[T Float](x []T, pure []PureCritical[T], pairs []LjPair[T], dtDx,
 	})
 }
 
-// MixtureAlphaOf returns alpha = sum x_i (alpha0_i(delta_i, tau_i) + ln x_i) + sum x_i alphar_i(delta, tau)
+// MixtureAlphaOf returns alpha = sum x_i (alpha0_i(delta_i, tau_i) + ln x_i) + sum x_i alphar_i(delta, tau).
 func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing[T], delta, tau T, idealDx, residualDx []T) (MixtureAlpha[T], error) {
 	n := len(x)
 	const one = "needs one entry per component"
-	if err := firstError(checkRule("components", len(components) == n, one), checkRule("ideal_dx", len(idealDx) == n, one),
-		checkRule("residual_dx", len(residualDx) == n, one), checkFractions(x), checkPositive("t_r", reducing.TR),
-		checkPositive("rho_r", reducing.RhoR), checkPositive("delta", delta), checkPositive("tau", tau)); err != nil {
+	if err := firstError(checkRule("components", len(components) == n, one), checkRule("ideal_dx", len(idealDx) == n, one), checkRule("residual_dx", len(residualDx) == n, one), checkFractions(x), checkPositive("t_r", reducing.TR), checkPositive("rho_r", reducing.RhoR), checkPositive("delta", delta), checkPositive("tau", tau)); err != nil {
 		return MixtureAlpha[T]{}, err
 	}
 	var ideal, residual Derivs[T]
@@ -181,22 +171,13 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 		if xi > 0 {
 			xLnX = xi * lnX
 		}
-		idealDx[i] = pure.A + lnX + 1
-		residualDx[i] = res.A
+		idealDx[i], residualDx[i] = pure.A+lnX+1, res.A
 		ideal = ideal.Plus(Derivs[T]{xi*pure.A + xLnX, xi * pure.AD * s, xi * pure.AT * r, xi * pure.ADd * s * s, xi * pure.ADt * s * r, xi * pure.ATt * r * r})
 		residual = residual.Plus(scaled(res, xi))
 	}
 	fi, err := ideal.finite()
 	fr, err2 := residual.finite()
 	return MixtureAlpha[T]{fi, fr}, firstError(err, err2)
-}
-
-// DeparturePair holds F_ij and the terms of alphar_ij of the pair (i, j), i<j: shared terms with own F are
-// generalized, own terms with F=1 are binary-specific.
-type DeparturePair[T Float] struct {
-	F     T
-	Power []PowerTerm[T]
-	Gerg  []GergTerm[T]
 }
 
 func addDeparture[T Float](x []T, pairs []DeparturePair[T], delta, tau T, dx []T) (Derivs[T], error) {
@@ -241,8 +222,7 @@ func checkSlopes[T Float](values ...[]T) error {
 	return nil
 }
 
-// Departure returns sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau) with its partials at constant x; dx[i] gets
-// sum_{j!=i} x_j F_ij alphar_ij. InvalidInputError for bad input; NoValueError for a nonfinite result.
+// Departure returns sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau) and partials at constant x; dx[i] gets sum_{j!=i} x_j F_ij alphar_ij.
 func Departure[T Float](x []T, pairs []DeparturePair[T], delta, tau T, dx []T) (Derivs[T], error) {
 	if err := firstError(checkRule("dx", len(dx) == len(x), "needs one entry per component"), checkFractions(x), checkPoint(delta, tau)); err != nil {
 		return Derivs[T]{}, err

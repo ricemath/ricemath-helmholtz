@@ -9,8 +9,7 @@ import (
 	"ricemath.com/helmholtz/internal/fixture"
 )
 
-// Given the Rust reference tables and made-up data, when the mixture functions run,
-// then values and derivatives agree with Rust under the 64-epsilon bound.
+// Given Rust reference rows, when the mixture functions run, then values agree within 64 epsilon.
 
 var mixCases = []struct {
 	name string
@@ -91,8 +90,7 @@ func mixPairs[T Float](n int) []DeparturePair[T] {
 // compareDeparture checks d and dx against the row of departure.tsv for the function and case.
 func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs[T], dx []T) {
 	t.Helper()
-	arr := d.ToArray()
-	got := append(arr[:], dx...)
+	got := append(d.ToArray()[:], dx...)
 	for _, line := range strings.Split(string(repoFile(t, "tests/data/departure.tsv")), "\n") {
 		if r := strings.Split(line, "\t"); len(r) == 2+len(got) && r[0] == function && r[1] == caseName {
 			for i, v := range got {
