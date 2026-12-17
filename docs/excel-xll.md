@@ -16,7 +16,7 @@ names, so load only one at a time.
 
 ## Functions
 
-All 37 registered UDFs call the double-precision C API. The last column uses the
+All 40 registered UDFs call the double-precision C API. The last column uses the
 full C name; Excel supplies ranges rather than C pointers and lengths, and the
 XLL handles the C output and error-detail arguments internally.
 Temperatures (`t`, `t0`, `t_min`, `t_lo`, `t_hi`, `t_crit`) are K, pressures (`p`,

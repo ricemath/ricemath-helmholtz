@@ -260,7 +260,7 @@ int main(int argc, char **argv) {
     Lifecycle close; LOAD_PROC(close, dll, "xlAutoClose");
     Manager manager; LOAD_PROC(manager, dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || manager == NULL) { return 2; }
-    check(open() == 1); check(registrations == 37);
+    check(open() == 1); check(registrations == 40);
     for (size_t i = 0; i < UDF_COUNT; ++i) { check(seen[i] == 1); check(GetProcAddress(dll, expected_registry[i].procedure) != NULL); }
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(same_text(manager(&action), "ricemath helmholtz"));
