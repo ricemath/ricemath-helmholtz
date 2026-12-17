@@ -163,7 +163,7 @@ package body Ricemath_Helmholtz.Critical is
       Lo  : Real := Lo0;
       Hi  : Real := Hi0;
 
-      function At (Rho : Real) return F.Derivs_Result
+      function Alphar_At (Rho : Real) return F.Derivs_Result
       is (R.Alphar (Fluid.Residual, Rho / Fluid.Rho_Red, Tau));
    begin
       for Step_No in 1 .. 200 loop
@@ -174,7 +174,7 @@ package body Ricemath_Helmholtz.Critical is
             if Hi - Lo <= 4.0 * Eps * Mid then
                exit;
             end if;
-            Ar := At (Mid);
+            Ar := Alphar_At (Mid);
             if not Ar.Ok then
                return (Ok => False, Failure => Ar.Failure);
             end if;
@@ -190,7 +190,7 @@ package body Ricemath_Helmholtz.Critical is
       declare
          Rho : constant Real := Lo + (Hi - Lo) * 0.5;
          D   : constant Real := Rho / Fluid.Rho_Red;
-         Ar  : constant F.Derivs_Result := At (Rho);
+         Ar  : constant F.Derivs_Result := Alphar_At (Rho);
       begin
          if not Ar.Ok then
             return (Ok => False, Failure => Ar.Failure);
