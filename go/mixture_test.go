@@ -33,13 +33,13 @@ func within[T Float](got T, want float64) bool {
 	return math.Abs(float64(got)-want) <= 64*float64(epsilon[T]())*math.Max(math.Abs(want), 1)
 }
 
-// mixRows compares every row of one function and case of mixture.tsv; it returns the row count.
-func mixRows[T Float](t *testing.T, function, caseName string, got func(out string, i int) T) int {
+// mixRows compares every row of one function and case of mixture.tsv with vals[output][index]; it returns the row count.
+func mixRows[T Float](t *testing.T, function, caseName string, vals map[string][]T) int {
 	t.Helper()
 	rows := 0
 	for _, r := range must(fixture.Read(repoPath(t, "tests/data/mixture.tsv"))).Rows {
 		if r[0] == function && r[1] == caseName {
-			if v := got(r[2], int(index(number(r[3])))); !within(v, number(r[4])) {
+			if v := vals[r[2]][int(index(number(r[3])))]; !within(v, number(r[4])) {
 				t.Errorf("%v: got %v", r, v)
 			}
 			rows++
@@ -62,22 +62,9 @@ func testReducing[T Float](t *testing.T) {
 			} else {
 				r, err = ReducingLj(vec[T](c.x), mixPure[T](n), lj[:pairCount(n)], dt, drho)
 			}
-			if err != nil {
-				t.Fatal(err)
-			}
-			rows := mixRows(t, name, c.name, func(out string, i int) T {
-				switch out {
-				case "t_r":
-					return r.TR
-				case "rho_r":
-					return r.RhoR
-				case "dt_r":
-					return dt[i]
-				}
-				return drho[i]
-			})
-			if rows != 2+2*n || (c.name == "pure" && r.TR != 200) {
-				t.Errorf("%s %s: %d rows, t_r %v", name, c.name, rows, r.TR)
+			rows := mixRows(t, name, c.name, map[string][]T{"t_r": {r.TR}, "rho_r": {r.RhoR}, "dt_r": dt, "drho_r": drho})
+			if err != nil || rows != 2+2*n || (c.name == "pure" && r.TR != 200) {
+				t.Errorf("%s %s: %d rows, t_r %v, %v", name, c.name, rows, r.TR, err)
 			}
 		}
 	}
@@ -129,17 +116,8 @@ func testAlpha[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rows := mixRows(t, "mixture_alpha", c.name, func(out string, i int) T {
-			switch out {
-			case "ideal":
-				return m.Ideal.ToArray()[i]
-			case "residual":
-				return m.Residual.ToArray()[i]
-			case "da0":
-				return da0[i]
-			}
-			return dar[i]
-		})
+		id, re := m.Ideal.ToArray(), m.Residual.ToArray()
+		rows := mixRows(t, "mixture_alpha", c.name, map[string][]T{"ideal": id[:], "residual": re[:], "da0": da0, "dar": dar})
 		if rows == 0 {
 			t.Errorf("%s: no rows", c.name)
 		}
@@ -190,10 +168,8 @@ func TestMixtureBadInputs(t *testing.T) {
 		return e
 	}
 	_, errG := ReducingGerg(x, mixPure[float64](2), []GergPair[float64]{{0, 1, 1, 1}}, dx, dx)
-	for want, err := range map[string]error{
-		"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
-		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG,
-	} {
+	for want, err := range map[string]error{"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
+		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG} {
 		var e *InvalidInputError
 		if !errors.As(err, &e) || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)

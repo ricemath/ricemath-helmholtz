@@ -1,5 +1,7 @@
 package helmholtz
 
+import "slices"
+
 // Mixture reducing functions, departure functions and the mixture Helmholtz energy; no data is shipped.
 // n components have n(n-1)/2 pairs in the order (0,1), (0,2), ..., (1,2), ...; fractions sum to 1.
 // Forms are from recall of Kunz and Wagner (2012) and Lemmon and Jacobsen; the papers were not read.
@@ -76,10 +78,7 @@ func checkFractions[T Float](x []T) error {
 }
 
 func pairCount(n int) int {
-	if n < 1 {
-		return 0
-	}
-	return n * (n - 1) / 2
+	return max(n*(n-1)/2, 0)
 }
 
 // pairTerm is a value and its derivatives with respect to x_i and x_j.
@@ -259,10 +258,8 @@ func mixLn[T Float](xi, lnX T) T {
 }
 
 func checkSlopes[T Float](values []T) error {
-	for _, v := range values {
-		if !isFinite(v) {
-			return &NoValueError{Reason: "a composition derivative is not finite"}
-		}
+	if slices.ContainsFunc(values, func(v T) bool { return !isFinite(v) }) {
+		return &NoValueError{Reason: "a composition derivative is not finite"}
 	}
 	return nil
 }
