@@ -66,6 +66,49 @@ class Multi(list):
     """The plan of a function with vector inputs, a shared component count and several outputs."""
 
 
+OUT_KINDS = ("outvec", "outstruct")
+NO_INPUT = ("count", *OUT_KINDS)
+
+
+def out_step(item: str, structs: dict) -> tuple | None:
+    """Return the plan step of a non-const output pointer, or None."""
+    vec = re.fullmatch(r"(double|float) \* (\w+)", item)
+    if vec:
+        return ("outvec", vec[2], vec[1])
+    out = re.fullmatch(r"(\w+) \* (\w+)", item)
+    if out and out[1] in structs:
+        return ("outstruct", out[2], out[1])
+    return None
+
+
+def in_step(item: str, items: list[str], structs: dict) -> tuple | None:
+    """Return the plan step of an input item; the item after it may be consumed."""
+    vec = re.fullmatch(r"const (double|float) \* (\w+)", item)
+    arr = re.fullmatch(r"const (\w+) \* (\w+)", item)
+    if vec:
+        return ("vec", vec[2], vec[1])
+    if item == "size_t n":
+        return ("count", "n", "size_t")
+    scalar = re.fullmatch(r"(double|float) (\w+)", item)
+    if scalar:
+        return ("scalar", scalar[2], scalar[1])
+    return array_step(arr, items, structs) if arr else None
+
+
+def array_step(arr: re.Match, items: list[str], structs: dict) -> tuple | None:
+    """Return the plan step of a pointer to a header struct, with its length item if any."""
+    if arr[1] not in structs:
+        return None
+    fields = structs[arr[1]]
+    flat = all(kind in FIELDS for kind, _ in fields)
+    if items and items[0] == "size_t n":
+        return ("shared", arr[2], arr[1], fields, flat)
+    if items and items[0] == f"size_t {arr[2]}_len":
+        items.pop(0)
+        return ("array" if flat else "cells", arr[2], arr[1], fields)
+    return ("struct", arr[2], arr[1])
+
+
 def parse_multi(args: str, structs: dict[str, list[tuple[str, str]]]) -> Multi | None:
     """Return the plan of a mixture prototype (vectors, struct arrays, output pointers), or None."""
     plan = Multi()
@@ -75,135 +118,151 @@ def parse_multi(args: str, structs: dict[str, list[tuple[str, str]]]) -> Multi |
     items.pop()
     while items:
         item = items.pop(0)
-        vec = re.fullmatch(r"const (double|float) \* (\w+)", item)
-        arr = re.fullmatch(r"const (\w+) \* (\w+)", item)
-        outvec = re.fullmatch(r"(double|float) \* (\w+)", item)
-        outstruct = re.fullmatch(r"(\w+) \* (\w+)", item)
-        if vec:
-            plan.append(("vec", vec[2], vec[1]))
-        elif item == "size_t n":
-            plan.append(("count", "n", "size_t"))
-        elif arr and arr[1] in structs and items and items[0] == "size_t n":
-            flat = all(kind in FIELDS for kind, _ in structs[arr[1]])
-            plan.append(("shared", arr[2], arr[1], structs[arr[1]], flat))
-        elif arr and arr[1] in structs and items and items[0] == f"size_t {arr[2]}_len":
-            items.pop(0)
-            flat = all(kind in FIELDS for kind, _ in structs[arr[1]])
-            plan.append(("array" if flat else "cells", arr[2], arr[1], structs[arr[1]]))
-        elif arr and arr[1] in structs:
-            plan.append(("struct", arr[2], arr[1]))
-        elif re.fullmatch(r"(double|float) \w+", item):
-            plan.append(("scalar", item.split()[1], item.split()[0]))
-        elif outvec:
-            plan.append(("outvec", outvec[2], outvec[1]))
-        elif outstruct and outstruct[1] in structs:
-            plan.append(("outstruct", outstruct[2], outstruct[1]))
-        else:
+        step = in_step(item, items, structs) or out_step(item, structs)
+        if step is None:
             return None
-    if not any(step[0] in ("outvec", "outstruct") for step in plan):
-        return None
-    return plan
+        plan.append(step)
+    return plan if any(step[0] in OUT_KINDS for step in plan) else None
+
+
+def cell_loop(step: tuple, src: str, tag: str, count: str) -> list[str]:
+    """C lines that read a cell array of structs into a calloc'd array."""
+    return [
+        f"    {step[2]} *v_{tag} = mxCalloc({count} + 1U, sizeof(*v_{tag}));",
+        f"    for (size_t i = 0; i < {count}; ++i) {{",
+        f"        v_{tag}[i] = read_{step[2]}(mxGetCell({src}, (mwIndex)i));",
+        "    }",
+    ]
+
+
+def emit_vec(step: tuple, src: str, tag: str, pos: int) -> tuple[list[str], list[str]]:
+    """C lines that copy a real vector and fix the shared component count."""
+    del pos
+    kind = step[2]
+    body = [
+        f'    const mxArray *h_{tag} = real_input({src}, "vector must be full real numeric");',
+        f"    const size_t cnt = mxGetNumberOfElements({src});",
+        "    if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {",
+        '        invalid("more than 8 components");',
+        "    }",
+        f"    {kind} *v_{tag} = mxCalloc(cnt + 1U, sizeof(*v_{tag}));",
+        "    for (size_t i = 0; i < cnt; ++i) {",
+        f"        v_{tag}[i] = ({kind})mxGetPr(h_{tag})[i];",
+        "    }",
+    ]
+    return body, [f"v_{tag}"]
+
+
+def emit_shared(step: tuple, src: str, tag: str, pos: int) -> tuple[list[str], list[str]]:
+    """C lines for an array whose length is the shared component count."""
+    del pos
+    if step[4]:
+        body = unpack(src, tag, step[2], step[3], "    ")
+        body += [
+            f"    if (n_{tag} != cnt) {{",
+            '        invalid("table rows must equal the component count");',
+            "    }",
+        ]
+        return body, [f"v_{tag}"]
+    body = [
+        f"    if (!mxIsCell({src}) || mxGetNumberOfElements({src}) != cnt) {{",
+        '        invalid("argument must be a cell array with one struct per component");',
+        "    }",
+        *cell_loop(step, src, tag, "cnt"),
+    ]
+    return body, [f"v_{tag}"]
+
+
+def emit_array(step: tuple, src: str, tag: str, pos: int) -> tuple[list[str], list[str]]:
+    """C lines for a table with its own length."""
+    del pos
+    return unpack(src, tag, step[2], step[3], "    "), [f"v_{tag}", f"n_{tag}"]
+
+
+def emit_cells(step: tuple, src: str, tag: str, pos: int) -> tuple[list[str], list[str]]:
+    """C lines for a cell array of structs with its own length."""
+    del pos
+    body = [
+        f"    if (!mxIsCell({src}) || mxGetNumberOfElements({src}) > 28U) {{",
+        '        invalid("argument must be a cell array of at most 28 structs");',
+        "    }",
+        f"    const size_t n_{tag} = mxGetNumberOfElements({src});",
+        *cell_loop(step, src, tag, f"n_{tag}"),
+    ]
+    return body, [f"v_{tag}", f"n_{tag}"]
+
+
+def emit_struct(step: tuple, src: str, tag: str, pos: int) -> tuple[list[str], list[str]]:
+    """C lines for one struct passed by pointer."""
+    del tag
+    return [f"    {step[2]} s{pos} = read_{step[2]}({src});"], [f"&s{pos}"]
+
+
+def emit_scalar(step: tuple, src: str, tag: str, pos: int) -> tuple[list[str], list[str]]:
+    """C lines for one real scalar."""
+    del tag
+    cast = f"({step[2]})" if step[2] == "float" else ""
+    return [f"    const {step[2]} s{pos} = {cast}scalar_arg({src});"], [f"s{pos}"]
+
+
+EMIT = {
+    "vec": emit_vec,
+    "shared": emit_shared,
+    "array": emit_array,
+    "cells": emit_cells,
+    "struct": emit_struct,
+    "scalar": emit_scalar,
+}
+
+
+def emit_out(step: tuple) -> tuple[list[str], str, list[str]]:
+    """Return the C declaration lines, the call argument and the result lines of one output."""
+    name, kind = step[1], step[2]
+    if step[0] == "outvec":
+        cls = "mxSINGLE_CLASS" if kind == "float" else "mxDOUBLE_CLASS"
+        decl = [f"    {kind} *o_{name} = mxCalloc(cnt + 1U, sizeof(*o_{name}));"]
+        build = [
+            f"    mxArray *r_{name} = mxCreateNumericMatrix((mwSize)cnt, 1, {cls}, mxREAL);",
+            "    if (cnt > 0U) {",
+            f"        (void)memcpy(mxGetData(r_{name}), o_{name}, cnt * sizeof(*o_{name}));",
+            "    }",
+        ]
+        return decl, f"o_{name}", build
+    decl = [f"    {kind} o_{name};", f"    (void)memset(&o_{name}, 0, sizeof(o_{name}));"]
+    return decl, f"&o_{name}", [f"    mxArray *r_{name} = result_{kind}(&o_{name});"]
 
 
 def thunk_multi(name: str, plan: Multi) -> str:
     """Render the C function of a mixture prototype; the result is a struct of the outputs."""
-    body, outs, call, pos = [], [], [], 0
+    body, outs, call, build, pos = [], [], [], [], 0
+    outputs = [step for step in plan if step[0] in OUT_KINDS]
     for step in plan:
-        kind, field = step[0], step[1]
-        if kind in ("outvec", "outstruct"):
-            if kind == "outvec":
-                outs.append(f"    {step[2]} *o_{field} = mxCalloc(cnt + 1U, sizeof(*o_{field}));")
-            else:
-                outs.append(f"    {step[2]} o_{field};")
-                outs.append(f"    (void)memset(&o_{field}, 0, sizeof(o_{field}));")
-            call.append(f"o_{field}" if kind == "outvec" else f"&o_{field}")
-            continue
-        if kind == "count":
+        if step[0] in OUT_KINDS:
+            decl, arg, lines = emit_out(step)
+            outs += decl
+            call.append(arg)
+            build += [*lines, f'    mxSetField(result, 0, "{step[1]}", r_{step[1]});']
+        elif step[0] == "count":
             call.append("cnt")
-            continue
-        pos += 1
-        tag = str(pos)
-        src = f"prhs[{pos - 1}]"
-        if kind == "vec":
-            body += [
-                f"    const mxArray *h_{tag} = real_input({src}, \"vector must be full real numeric\");",
-                f"    const size_t cnt = mxGetNumberOfElements({src});",
-                "    if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {",
-                '        invalid("more than 8 components");',
-                "    }",
-                f"    {step[2]} *v_{tag} = mxCalloc(cnt + 1U, sizeof(*v_{tag}));",
-                "    for (size_t i = 0; i < cnt; ++i) {",
-                f"        v_{tag}[i] = ({step[2]})mxGetPr(h_{tag})[i];",
-                "    }",
-            ]
-            call.append(f"v_{tag}")
-        elif kind == "shared" and step[4]:
-            body += unpack(src, tag, step[2], step[3], "    ")
-            body += [f"    if (n_{tag} != cnt) {{", '        invalid("table rows must equal the component count");', "    }"]
-            call.append(f"v_{tag}")
-        elif kind == "shared":
-            body += [
-                f"    if (!mxIsCell({src}) || mxGetNumberOfElements({src}) != cnt) {{",
-                '        invalid("argument must be a cell array with one struct per component");',
-                "    }",
-                f"    {step[2]} *v_{tag} = mxCalloc(cnt + 1U, sizeof(*v_{tag}));",
-                "    for (size_t i = 0; i < cnt; ++i) {",
-                f"        v_{tag}[i] = read_{step[2]}(mxGetCell({src}, (mwIndex)i));",
-                "    }",
-            ]
-            call.append(f"v_{tag}")
-        elif kind == "array":
-            body += unpack(src, tag, step[2], step[3], "    ")
-            call += [f"v_{tag}", f"n_{tag}"]
-        elif kind == "cells":
-            body += [
-                f"    if (!mxIsCell({src}) || mxGetNumberOfElements({src}) > 28U) {{",
-                '        invalid("argument must be a cell array of at most 28 structs");',
-                "    }",
-                f"    const size_t n_{tag} = mxGetNumberOfElements({src});",
-                f"    {step[2]} *v_{tag} = mxCalloc(n_{tag} + 1U, sizeof(*v_{tag}));",
-                f"    for (size_t i = 0; i < n_{tag}; ++i) {{",
-                f"        v_{tag}[i] = read_{step[2]}(mxGetCell({src}, (mwIndex)i));",
-                "    }",
-            ]
-            call += [f"v_{tag}", f"n_{tag}"]
-        elif kind == "struct":
-            body.append(f"    {step[2]} s{pos} = read_{step[2]}({src});")
-            call.append(f"&s{pos}")
         else:
-            cast = f"({step[2]})" if step[2] == "float" else ""
-            body.append(f"    const {step[2]} s{pos} = {cast}scalar_arg({src});")
-            call.append(f"s{pos}")
-    fields = [step for step in plan if step[0] in ("outvec", "outstruct")]
-    names = ", ".join(f'"{step[1]}"' for step in fields)
-    build = []
-    for step in fields:
-        if step[0] == "outvec":
-            cls = "mxSINGLE_CLASS" if step[2] == "float" else "mxDOUBLE_CLASS"
-            build += [
-                f"    mxArray *r_{step[1]} = mxCreateNumericMatrix((mwSize)cnt, 1, {cls}, mxREAL);",
-                "    if (cnt > 0U) {",
-                f"        (void)memcpy(mxGetData(r_{step[1]}), o_{step[1]}, cnt * sizeof(*o_{step[1]}));",
-                "    }",
-            ]
-        else:
-            build.append(f"    mxArray *r_{step[1]} = result_{step[2]}(&o_{step[1]});")
-        build.append(f'    mxSetField(result, 0, "{step[1]}", r_{step[1]});')
-    build.insert(0, f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, names);")
+            pos += 1
+            lines, args = EMIT[step[0]](step, f"prhs[{pos - 1}]", str(pos), pos)
+            body += lines
+            call += args
+    names = ", ".join(f'"{step[1]}"' for step in outputs)
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{"]
     lines += ["    rm_helmholtz_error_detail detail = {0};", *body, *outs]
     lines.append(f"    const char *names[] = {{{names}}};")
     lines.append(f"    check_code(rm_helmholtz_{name}({', '.join(call)}, &detail), &detail);")
+    lines.append(f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(outputs)}, names);")
     return "\n".join([*lines, *build, "    return result;", "}", ""])
 
 
 def describe_multi(plan: Multi) -> str:
     """Describe the inputs and outputs of a mixture function for the wrapper help."""
-    inputs = "; ".join(
-        f"{s[1]} ({s[0]}, see docs/c-api.md)" for s in plan if s[0] not in ("count", "outvec", "outstruct")
-    )
-    outputs = ", ".join(s[1] for s in plan if s[0] in ("outvec", "outstruct"))
-    return f"{inputs}. Output: struct with fields {outputs}"
+    given = [f"{s[1]} ({s[0]}, see docs/c-api.md)" for s in plan if s[0] not in NO_INPUT]
+    outputs = ", ".join(s[1] for s in plan if s[0] in OUT_KINDS)
+    return f"{'; '.join(given)}. Output: struct with fields {outputs}"
 
 
 def unpack(src: str, tag: str, term: str, fields: list, indent: str) -> list[str]:
@@ -298,7 +357,8 @@ def struct_helpers(structs: dict[str, list[tuple[str, str]]], plans: dict) -> li
     for kind in sorted(kinds):
         reader(kind)
     outputs = {plan[-1][2] for plan in plans.values() if not isinstance(plan, Multi)}
-    outputs |= {s[2] for p in plans.values() if isinstance(p, Multi) for s in p if s[0] == "outstruct"}
+    multis = [p for p in plans.values() if isinstance(p, Multi)]
+    outputs |= {s[2] for p in multis for s in p if s[0] == "outstruct"}
     outputs &= structs.keys()
     return lines + [result_helper(kind, structs) for kind in sorted(outputs)]
 
@@ -366,9 +426,10 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
         table.append(f'{{"{name}", {int(bool(arg))}, FIXED_{name.upper()}, NULL}},')
     for name, plan in supported.items():
         multi = isinstance(plan, Multi)
-        steps = [x for x in plan if x[0] not in ("count", "outvec", "outstruct")] if multi else plan[:-1]
+        steps = [x for x in plan if x[0] not in NO_INPUT] if multi else plan[:-1]
         args = [step[1] for step in steps]
-        text = f"C function rm_helmholtz_{name}.\n%   Input: {describe_multi(plan) if multi else describe(plan)}."
+        described = describe_multi(plan) if multi else describe(plan)
+        text = f"C function rm_helmholtz_{name}.\n%   Input: {described}."
         wrappers[name] = (", ".join(args), text)
         table.append(f'{{"{name}", {len(args)}, FIXED_NONE, call_{name}}},')
         calls.append(thunk_multi(name, plan) if multi else thunk(name, plan))
