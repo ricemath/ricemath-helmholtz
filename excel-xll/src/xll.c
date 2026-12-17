@@ -87,6 +87,7 @@ static XLOPER12 *pack_state_values(int32_t code, rm_helmholtz_state_values out) 
 static XLOPER12 *pack_saturation_values(int32_t code, rm_helmholtz_saturation_values out) { const double values[] = {out.p, out.rho_l, out.rho_v, out.iterations}; return numbers(code, values, sizeof values / sizeof values[0]); }
 static XLOPER12 *pack_saturation_p_values(int32_t code, rm_helmholtz_saturation_p_values out) { const double values[] = {out.t, out.rho_l, out.rho_v, out.iterations}; return numbers(code, values, sizeof values / sizeof values[0]); }
 static XLOPER12 *pack_flash_values(int32_t code, rm_helmholtz_flash_values out) { const double values[] = {out.phase, out.rho, out.state.p, out.state.z, out.state.u, out.state.h, out.state.s, out.state.a, out.state.g, out.state.cv, out.state.cp, out.state.w, out.state.dp_drho, out.state.dp_dt, out.state.ln_phi}; return numbers(code, values, sizeof values / sizeof values[0]); }
+static XLOPER12 *pack_critical_point_values(int32_t code, rm_helmholtz_critical_point_values out) { const double values[] = {out.t, out.rho, out.p, out.iterations}; return numbers(code, values, sizeof values / sizeof values[0]); }
 static XLOPER12 *pack_spinodal(int32_t code, rm_helmholtz_spinodal out) { const double values[] = {out.rho_v, out.rho_l}; return numbers(code, values, sizeof values / sizeof values[0]); }
 static XLOPER12 *pack_state_derived_values(int32_t code, rm_helmholtz_state_derived_values out) { const double values[] = {out.kappa_t, out.alpha_p, out.mu_jt, out.kappa_s, out.gamma, out.kappa_isentropic}; return numbers(code, values, sizeof values / sizeof values[0]); }
 static XLOPER12 *pack_vaporization_values(int32_t code, rm_helmholtz_vaporization_values out) { const double values[] = {out.sat.p, out.sat.rho_l, out.sat.rho_v, out.sat.iterations, out.dh, out.ds, out.dp_dt}; return numbers(code, values, sizeof values / sizeof values[0]); }
@@ -181,6 +182,15 @@ static XLOPER12 *pack_density_flash(int32_t code, rm_helmholtz_density_flash out
 #define AUTO_TYPE "QQQQQBB$"
 #define MAKE_AUTO(name) \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * pressure, XLOPER12 * liquid, XLOPER12 * vapor, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * pressure, XLOPER12 * liquid, XLOPER12 * vapor, double a, double b) { READ_MODEL(fluid) READ_TABLE(pressure, ancillary_term, 2, p, np) READ_TABLE(liquid, ancillary_term, 2, l, nl) READ_TABLE(vapor, ancillary_term, 2, v, nv) rm_helmholtz_saturation_p_values out = {0}; int32_t code = rm_helmholtz_##name(&model, p, np, l, nl, v, nv, a, b, &out, NULL); return pack_saturation_p_values(code, out); }
+#define F2_CRITICAL_POINT_VALUES_TYPE "QQBB$"
+#define MAKE_F2_CRITICAL_POINT_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b) { READ_MODEL(fluid) rm_helmholtz_critical_point_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, b, &out, NULL); return pack_critical_point_values(code, out); }
+#define F1_SATURATION_VALUES_TYPE "QQB$"
+#define MAKE_F1_SATURATION_VALUES(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a) { READ_MODEL(fluid) rm_helmholtz_saturation_values out = {0}; int32_t code = rm_helmholtz_##name(&model, a, &out, NULL); return pack_saturation_values(code, out); }
+#define AUTO_T_TYPE "QQQQB$"
+#define MAKE_AUTO_T(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * liquid, XLOPER12 * vapor, double a); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * liquid, XLOPER12 * vapor, double a) { READ_MODEL(fluid) READ_TABLE(liquid, ancillary_term, 2, l, nl) READ_TABLE(vapor, ancillary_term, 2, v, nv) rm_helmholtz_saturation_values out = {0}; int32_t code = rm_helmholtz_##name(&model, l, nl, v, nv, a, &out, NULL); return pack_saturation_values(code, out); }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF

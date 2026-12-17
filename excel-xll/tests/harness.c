@@ -56,6 +56,9 @@ static void check(int condition) { if (!condition) { ++failures; } }
 #define F1_SCALAR_EXPECT "QQB$"
 #define F2_SCALAR_EXPECT "QQBB$"
 #define AUTO_EXPECT "QQQQQBB$"
+#define F2_CRITICAL_POINT_VALUES_EXPECT "QQBB$"
+#define F1_SATURATION_VALUES_EXPECT "QQB$"
+#define AUTO_T_EXPECT "QQQQB$"
 typedef struct { const char *procedure; const char *types; const char *name; const char *help; } ExpectedRegistration;
 static const ExpectedRegistration expected_registry[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, shape##_EXPECT, "HELMHOLTZ." #id, help},
