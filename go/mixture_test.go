@@ -73,9 +73,11 @@ func TestReducing(t *testing.T) { testReducing[float64](t); testReducing[float32
 func mixData[T Float]() (parts []Component[T]) {
 	data := [3][9]float64{{0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2, 0.5, -1.25}, {-1, 0.5, 3, -0.25, 1.5, 0.5, 1, -0.75, -0.5}, {0.25, 1, 3.5, 0.125, 2, 2, 0.5, 0.25, -1.75}}
 	for i, a := range data {
-		parts = append(parts, Component[T]{mixPure[T](3)[i],
+		parts = append(parts, Component[T]{
+			mixPure[T](3)[i],
 			Ideal[T]{A1: T(a[0]), A2: T(a[1]), C: T(a[2]), Power: []IdealPower[T]{{T(a[3]), T(a[4])}}, Planck: []PlanckEinstein[T]{{T(a[5]), T(a[6])}}},
-			Residual[T]{Power: []PowerTerm[T]{{T(a[7]), 1, 0.5, 0, 0}, {T(a[8]), 2, 1.5, 1, 1}}}})
+			Residual[T]{Power: []PowerTerm[T]{{T(a[7]), 1, 0.5, 0, 0}, {T(a[8]), 2, 1.5, 1, 1}}},
+		})
 	}
 	return parts
 }
@@ -153,8 +155,10 @@ func TestMixtureBadInputs(t *testing.T) {
 		return e
 	}
 	_, errG := ReducingGerg(x, mixPure[float64](2), []GergPair[float64]{{0, 1, 1, 1}}, dx, dx)
-	for want, err := range map[string]error{"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
-		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG} {
+	for want, err := range map[string]error{
+		"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
+		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG,
+	} {
 		if e := new(InvalidInputError); !errors.As(err, &e) || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)
 		}
