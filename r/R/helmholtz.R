@@ -1,0 +1,141 @@
+#' Check a C result and return its values, or stop with an R error.
+#' @noRd
+rm_unwrap <- function(res) {
+  if (res$code != 0L) {
+    kind <- .Call(C_kind, res$code)
+    msg <- paste0("ricemathhelmholtz: ", kind)
+    if (nzchar(res$field)) msg <- paste0(msg, " in ", res$field)
+    if (nzchar(res$reason)) msg <- paste0(msg, ": ", res$reason)
+    stop(structure(
+      class = c(paste0("ricemath_", kind), "ricemath_error", "error", "condition"),
+      list(message = msg, call = NULL, code = res$code, field = res$field, reason = res$reason)
+    ))
+  }
+  res$values
+}
+
+rm_nums <- function(...) {
+  x <- c(...)
+  if (!is.numeric(x) || anyNA(x)) stop("inputs must be numbers", call. = FALSE)
+  as.double(x)
+}
+
+rm_pairs <- function(terms) {
+  if (is.null(terms) || length(terms) == 0L) return(NULL)
+  m <- as.matrix(terms)
+  storage.mode(m) <- "double"
+  m
+}
+
+rm_cols <- c("a", "a_d", "a_t", "a_dd", "a_dt", "a_tt")
+
+rm_derivs <- function(values) stats::setNames(values, rm_cols)
+
+#' @export
+rm_version <- function() .Call(C_version)
+
+#' @export
+rm_alpha0 <- function(ideal, delta, tau) {
+  ideal$power <- rm_pairs(ideal$power)
+  ideal$planck <- rm_pairs(ideal$planck)
+  rm_derivs(rm_unwrap(.Call(C_sum, 0L, ideal, rm_nums(delta, tau))))
+}
+
+#' @export
+rm_alphar <- function(residual, delta, tau) {
+  for (k in c("power", "gauss", "nonanalytic")) {
+    if (!is.null(residual[[k]]) && length(residual[[k]]) > 0L) {
+      residual[[k]] <- as.matrix(residual[[k]])
+      storage.mode(residual[[k]]) <- "double"
+    } else {
+      residual[k] <- list(NULL)
+    }
+  }
+  rm_derivs(rm_unwrap(.Call(C_sum, 1L, residual, rm_nums(delta, tau))))
+}
+
+rm_anc <- function(id, terms, ...) rm_unwrap(.Call(C_ancillary, id, rm_pairs(terms), rm_nums(...)))
+
+#' @export
+rm_ancillary_pressure <- function(terms, t_crit, p_crit, t) rm_anc(0L, terms, t_crit, p_crit, t)
+#' @export
+rm_ancillary_liquid_density <- function(terms, t_crit, rho_crit, t) rm_anc(1L, terms, t_crit, rho_crit, t)
+#' @export
+rm_ancillary_vapor_density <- function(terms, t_crit, rho_crit, t) rm_anc(2L, terms, t_crit, rho_crit, t)
+#' @export
+rm_ancillary_pressure_dt <- function(terms, t_crit, p_crit, t) rm_anc(3L, terms, t_crit, p_crit, t)
+#' @export
+rm_ancillary_liquid_density_dt <- function(terms, t_crit, rho_crit, t) rm_anc(4L, terms, t_crit, rho_crit, t)
+#' @export
+rm_ancillary_vapor_density_dt <- function(terms, t_crit, rho_crit, t) rm_anc(5L, terms, t_crit, rho_crit, t)
+#' @export
+rm_surface_tension <- function(terms, t_crit, t) rm_anc(6L, terms, t_crit, t)
+#' @export
+rm_surface_tension_dt <- function(terms, t_crit, t) rm_anc(7L, terms, t_crit, t)
+
+rm_fluid <- function(fluid) {
+  fluid$ideal$power <- rm_pairs(fluid$ideal$power)
+  fluid$ideal$planck <- rm_pairs(fluid$ideal$planck)
+  for (k in c("power", "gauss", "nonanalytic")) {
+    if (!is.null(fluid$residual[[k]]) && length(fluid$residual[[k]]) > 0L) {
+      fluid$residual[[k]] <- as.matrix(fluid$residual[[k]])
+      storage.mode(fluid$residual[[k]]) <- "double"
+    } else {
+      fluid$residual[k] <- list(NULL)
+    }
+  }
+  fluid
+}
+
+rm_fs <- function(id, fluid, ...) rm_unwrap(.Call(C_fluid_scalar, id, rm_fluid(fluid), rm_nums(...)))
+rm_fv <- function(id, fluid, ...) rm_unwrap(.Call(C_fluid_vector, id, rm_fluid(fluid), rm_nums(...)))
+
+state_names <- c("p", "z", "u", "h", "s", "a", "g", "cv", "cp", "w", "dp_drho", "dp_dt", "ln_phi")
+
+#' @export
+rm_state <- function(fluid, t, rho) stats::setNames(rm_fv(0L, fluid, t, rho), state_names)
+
+#' @export
+rm_state_derived <- function(fluid, t, rho) {
+  stats::setNames(rm_fv(1L, fluid, t, rho),
+                  c("kappa_t", "alpha_p", "mu_jt", "kappa_s", "gamma", "kappa_isentropic"))
+}
+
+#' @export
+rm_density_pt <- function(fluid, p, t, phase = 2L) rm_fs(5L, fluid, p, t, phase)
+
+#' @export
+rm_flash_pt <- function(fluid, p, t) {
+  v <- rm_fv(2L, fluid, p, t)
+  c(list(phase = c("liquid", "vapor", "supercritical")[v[1] + 1], rho = v[2]),
+    as.list(stats::setNames(v[3:15], state_names)))
+}
+
+#' @export
+rm_saturation_t <- function(fluid, t, rho_l0, vapor_start) {
+  stats::setNames(rm_fv(3L, fluid, t, rho_l0, vapor_start), c("p", "rho_l", "rho_v", "iterations"))
+}
+
+#' @export
+rm_saturation_p <- function(fluid, p, t0, rho_l0, vapor_start) {
+  stats::setNames(rm_fv(4L, fluid, p, t0, rho_l0, vapor_start), c("t", "rho_l", "rho_v", "iterations"))
+}
+
+#' @export
+rm_spinodal_densities <- function(fluid, t) stats::setNames(rm_fv(5L, fluid, t), c("rho_v", "rho_l"))
+
+#' @export
+rm_critical_point <- function(fluid, t0, rho0) {
+  stats::setNames(rm_fv(6L, fluid, t0, rho0), c("t", "rho", "p", "iterations"))
+}
+
+#' @export
+rm_virial_b <- function(fluid, t) rm_fs(0L, fluid, t)
+#' @export
+rm_virial_c <- function(fluid, t) rm_fs(1L, fluid, t)
+#' @export
+rm_virial_b_dt <- function(fluid, t) rm_fs(2L, fluid, t)
+#' @export
+rm_joule_thomson_zero_density <- function(fluid, t) rm_fs(3L, fluid, t)
+#' @export
+rm_boyle_temperature <- function(fluid, t_lo, t_hi) rm_fs(4L, fluid, t_lo, t_hi)

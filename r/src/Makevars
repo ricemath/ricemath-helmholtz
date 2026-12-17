@@ -1,0 +1,2 @@
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = -L"$(RICEMATH_HELMHOLTZ_LIBDIR)" -Wl,-rpath,"$(RICEMATH_HELMHOLTZ_LIBDIR)" -lricemath_helmholtz_capi
