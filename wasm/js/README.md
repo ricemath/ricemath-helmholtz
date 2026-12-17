@@ -138,7 +138,7 @@ const show = (value) => console.log(JSON.stringify(value, (key, x) =>
   (typeof x === 'number' ? Number(x.toPrecision(8)) : x)));
 ```
 
-Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, `critical_point`, `saturation_t_from_ancillary`, `saturation_t_from_spinodal`, `gerg_terms`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`
+Not in this language: `Ideal::check`, `Residual::check`, `Fluid::check`, `Derivs::zero`, `Derivs::plus`, `Derivs::to_array`, `State::to_array`, `StateDerived::to_array`, `Float::from_f64`, `Float::to_f64`, `Float::from_u32`, `Float::abs`, `Float::sqrt`, `Float::exp`, `Float::exp_m1`, `Float::ln`, `Float::ln_1p`, `Float::powf`, `Float::powi`, `Float::mul_add`, `Float::is_finite`, `ancillary_liquid_density_batch`, `surface_tension_batch`, `batch_kernel`, `critical_point`, `saturation_t_from_ancillary`, `saturation_t_from_spinodal`, `gerg_terms`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`, `departure`, `mixture_alpha_departure`
 
 The batch functions are in the Rust library only.
 
