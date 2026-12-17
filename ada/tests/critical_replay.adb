@@ -1,3 +1,4 @@
+with Fixture_Reader;
 with Ricemath_Helmholtz;
 
 package body Critical_Replay is
