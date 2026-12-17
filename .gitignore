@@ -14,3 +14,12 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# Ada (gprbuild) build output
+/ada/obj/
+/ada/tests/obj/
+/ada/lib/
+/ada/bin/
+*.ali
+*.bexch
+*.adb.stdout
+*.adb.stderr

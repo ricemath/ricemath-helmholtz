@@ -1,0 +1,193 @@
+*> Replay of the Rust fixture results through the C library, called from COBOL.
+*> Usage: replay cases.txt   (cases.txt comes from tools/cobol/make_cases.py)
+IDENTIFICATION DIVISION.
+PROGRAM-ID. REPLAY.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT CASES ASSIGN TO CASE-PATH ORGANIZATION LINE SEQUENTIAL.
+DATA DIVISION.
+FILE SECTION.
+FD CASES.
+01 CASE-LINE PIC X(3000).
+WORKING-STORAGE SECTION.
+COPY "rmconst.cpy".
+COPY "rmstruct.cpy".
+01 CASE-PATH PIC X(256).
+01 AT-END PIC 9 VALUE 0.
+01 V-TABLE.
+   05 V-ENTRY OCCURS 100.
+      10 V-BYTES PIC X(8).
+01 V-DOUBLES REDEFINES V-TABLE.
+   05 D COMP-2 OCCURS 100.
+01 TERMS.
+   05 TT COMP-2 OCCURS 128.
+01 SC-TABLE.
+   05 SC COMP-2 OCCURS 4.
+01 OUT-AREA.
+   05 OUT-VALUE COMP-2.
+01 OUT-BYTES REDEFINES OUT-AREA PIC X(8).
+01 FN PIC 99.
+01 EXPECTED-STATUS PIC 9(5).
+01 NARGS PIC 999.
+01 NOUT PIC 99.
+01 TAIL PIC 9.
+01 NTERMS BINARY-DOUBLE UNSIGNED.
+01 RC BINARY-LONG.
+01 RC-EDIT PIC -(5)9.
+01 POS PIC 9(5).
+01 I PIC 999.
+01 K PIC 9.
+01 BYTE-N PIC 999.
+01 ROWS-DONE PIC 9(6) VALUE 0.
+01 ROWS-BAD PIC 9(6) VALUE 0.
+01 NULL-PTR USAGE POINTER VALUE NULL.
+01 VERSION-PTR USAGE POINTER.
+01 BYTE-TEXT PIC X(3).
+LINKAGE SECTION.
+01 VERSION-TEXT PIC X(16).
+PROCEDURE DIVISION.
+MAIN-PARA.
+    ACCEPT CASE-PATH FROM COMMAND-LINE
+    OPEN INPUT CASES
+    PERFORM UNTIL AT-END = 1
+        READ CASES
+            AT END MOVE 1 TO AT-END
+            NOT AT END PERFORM RUN-CASE
+        END-READ
+    END-PERFORM
+    CLOSE CASES
+    PERFORM CHECK-NULL
+    PERFORM CHECK-VERSION
+    DISPLAY "replayed " ROWS-DONE " rows, " ROWS-BAD " differences"
+    IF ROWS-BAD NOT = 0 OR ROWS-DONE = 0
+        DISPLAY "COBOL REPLAY FAILED"
+        MOVE 1 TO RETURN-CODE
+    ELSE
+        DISPLAY "COBOL REPLAY OK"
+    END-IF
+    STOP RUN.
+
+RUN-CASE.
+    MOVE CASE-LINE(1:2) TO FN
+    MOVE CASE-LINE(3:5) TO EXPECTED-STATUS
+    MOVE CASE-LINE(8:3) TO NARGS
+    MOVE CASE-LINE(11:2) TO NOUT
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > NARGS + NOUT
+        PERFORM VARYING K FROM 1 BY 1 UNTIL K > 8
+            COMPUTE POS = 12 + (I - 1) * 24 + (K - 1) * 3
+            MOVE CASE-LINE(POS:3) TO BYTE-TEXT
+            MOVE BYTE-TEXT TO BYTE-N
+            MOVE FUNCTION CHAR(BYTE-N + 1) TO V-BYTES(I)(K:1)
+        END-PERFORM
+    END-PERFORM
+    EVALUATE FN
+        WHEN 16 WHEN 17 MOVE 2 TO TAIL
+        WHEN 24 MOVE 4 TO TAIL
+        WHEN OTHER MOVE 3 TO TAIL
+    END-EVALUATE
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > TAIL
+        MOVE D(I) TO SC(I)
+    END-PERFORM
+    COMPUTE NTERMS = (NARGS - TAIL) / 2
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > NARGS - TAIL
+        MOVE D(TAIL + I) TO TT(I)
+    END-PERFORM
+    INITIALIZE RM-HELMHOLTZ-ERROR-DETAIL
+    MOVE 0 TO OUT-VALUE
+    PERFORM CALL-C
+    ADD 1 TO ROWS-DONE
+    IF RC NOT = EXPECTED-STATUS
+        ADD 1 TO ROWS-BAD
+        MOVE RC TO RC-EDIT
+        DISPLAY "status differs for function " FN " got" RC-EDIT
+    ELSE
+        IF NOUT = 1 AND RC = RM-HELMHOLTZ-OK
+            IF OUT-BYTES NOT = V-BYTES(NARGS + 1)
+                ADD 1 TO ROWS-BAD
+                DISPLAY "result differs for function " FN
+            END-IF
+        END-IF
+    END-IF.
+
+CALL-C.
+    EVALUATE FN
+        WHEN 5
+            CALL "rm_helmholtz_ancillary_pressure" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 6
+            CALL "rm_helmholtz_ancillary_liquid_density" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 7
+            CALL "rm_helmholtz_ancillary_vapor_density" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 16
+            CALL "rm_helmholtz_surface_tension" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 17
+            CALL "rm_helmholtz_surface_tension_dt" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 18
+            CALL "rm_helmholtz_ancillary_pressure_dt" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 19
+            CALL "rm_helmholtz_ancillary_liquid_density_dt" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 20
+            CALL "rm_helmholtz_ancillary_vapor_density_dt" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+        WHEN 24
+            CALL "rm_helmholtz_ancillary_temperature" USING
+                BY REFERENCE TERMS BY VALUE NTERMS
+                BY VALUE SC(1) BY VALUE SC(2) BY VALUE SC(3) BY VALUE SC(4)
+                BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+                RETURNING RC
+    END-EVALUATE.
+
+*> Given a null terms pointer, when the C library is called, then it returns the
+*> null-pointer status and the process goes on.
+CHECK-NULL.
+    ADD 1 TO ROWS-DONE
+    CALL "rm_helmholtz_ancillary_pressure" USING
+        BY VALUE NULL-PTR BY VALUE 1
+        BY VALUE 500.0 BY VALUE 1.0E6 BY VALUE 400.0
+        BY REFERENCE OUT-VALUE BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL
+        RETURNING RC
+    IF RC NOT = RM-HELMHOLTZ-NULL-POINTER
+        ADD 1 TO ROWS-BAD
+        DISPLAY "null pointer status differs"
+    END-IF.
+
+CHECK-VERSION.
+    ADD 1 TO ROWS-DONE
+    CALL "rm_helmholtz_version" RETURNING VERSION-PTR
+    IF VERSION-PTR = NULL
+        ADD 1 TO ROWS-BAD
+    ELSE
+        SET ADDRESS OF VERSION-TEXT TO VERSION-PTR
+        DISPLAY "library version " VERSION-TEXT
+    END-IF.
