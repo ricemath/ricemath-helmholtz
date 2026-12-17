@@ -1392,7 +1392,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `critical_point`
 
-- **In plain words:** Finds the critical point of a model from a start temperature and density.
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
 
 - **Call:** `critical_point(fluid: Mapping[str, object], t0: float, rho0: float) -> object`
 
@@ -1406,7 +1406,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `saturation_t_from_spinodal`
 
-- **In plain words:** Finds the boiling state at a known temperature with no start values.
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
 
 - **Call:** `saturation_t_from_spinodal(fluid: Mapping[str, object], t: float) -> object`
 
@@ -1420,7 +1420,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `saturation_t_from_ancillary`
 
-- **In plain words:** Finds the boiling state at a known temperature with fitted density curves to supply the starting values.
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
 
 - **Call:** `saturation_t_from_ancillary(fluid: Mapping[str, object], liquid: Sequence[Mapping[str, object]], vapor: Sequence[Mapping[str, object]], t: float) -> object`
 
