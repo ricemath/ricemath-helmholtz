@@ -641,7 +641,7 @@ Words that all functions share:
 
 ### `saturation_t_from_spinodal`
 
-- **In plain words:** Finds the liquid and vapor that coexist at a temperature, without any start from you. Use it when you have no fitted curves.
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
 
 - **Call:** type `=HELMHOLTZ.SATURATION_T_FROM_SPINODAL(fluid, t)` in a cell. Limits and units: 0 < t < t_crit.
 - **Inputs:**
