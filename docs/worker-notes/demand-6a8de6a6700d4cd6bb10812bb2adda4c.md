@@ -1,0 +1,1 @@
+- start: reviewing gate.sh and perl/t/00-dist.t, 10-replay.t to make tests pass on clean tarball
