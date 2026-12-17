@@ -34,3 +34,8 @@ Departure references: synthetic (made-up) data only, forms recalled from Kunz an
 `departure_matches_synthetic_mpmath`, `alpha_with_departure_matches_synthetic_mpmath_f64` and `_f32` use mpmath
 1.3.0 (`tools/oracle/gen_departure.py`); `departure_is_exactly_zero` and `departure_bad_inputs` are exact.
 Later work: check against a licensed source of departure coefficients and a published test state.
+
+Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`),
+`MixtureAlphaDeparture`, `Departure`, the types `PureCritical`, `GergPair`, `LjPair`, `Reducing`, `Component`, `MixtureAlpha`,
+`DeparturePair`, and `GergTerm`/`GergTerms`, which `Departure` needs. Go and Rust agree under the same 64-epsilon bound on
+the Rust tables `tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
