@@ -51,6 +51,7 @@ mod tests {
                         beta_v: 0.75,
                         gamma_v: 1.125,
                     }];
+                    // SAFETY: every pointer is valid for its stated length or is a tested null.
                     let code = unsafe {
                         $reducing_gerg(
                             X.as_ptr(),
@@ -79,6 +80,7 @@ mod tests {
                         zeta_t: -12.5,
                         zeta_v: 0.000_015,
                     }];
+                    // SAFETY: every pointer is valid for its stated length or is a tested null.
                     let code = unsafe {
                         $reducing_lj(
                             X.as_ptr(),
@@ -202,6 +204,7 @@ mod tests {
                         a_tt: 0.0,
                     };
                     let mut d = zero;
+                    // SAFETY: every pointer is valid for its stated length or is a tested null.
                     let code = unsafe {
                         $departure(
                             X.as_ptr(),
@@ -229,6 +232,7 @@ mod tests {
                             ideal: zero,
                             residual: zero,
                         };
+                        // SAFETY: every pointer is valid for its stated length or is a tested null.
                         let code = unsafe {
                             if with_pairs {
                                 $alpha_departure(
@@ -305,6 +309,7 @@ mod tests {
                     let call = |x: *const $t,
                                 n: usize,
                                 dx: *mut $t,
+                                // SAFETY: every pointer is valid for its stated length or is a tested null.
                                 d: &mut RmHelmholtzDerivs<$t>| unsafe {
                         $departure(x, n, ptr::null(), 0, 0.5, 1.25, dx, d, ptr::null_mut())
                     };

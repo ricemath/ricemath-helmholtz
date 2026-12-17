@@ -74,7 +74,6 @@ mod tests {
             rho_c: t(b),
         });
         let counted_x: &[f64] = &[2.0, X[0], X[1]];
-        let head: &[f64] = &[2.0, PURE[0], PURE[1], PURE[2], PURE[3]];
         let (mut a, mut b) = ([t(0.0); 2], [t(0.0); 2]);
 
         let power = [PowerTerm {
