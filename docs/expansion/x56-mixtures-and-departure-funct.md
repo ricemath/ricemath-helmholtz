@@ -42,3 +42,5 @@ The five functions with status "built" are exported: `rm_helmholtz_reducing_gerg
 components); and `reducingGerg`, `reducingLj`, `mixtureAlpha`, `departure` and `mixtureAlphaDeparture` in
 `wasm/`. Tests `capi/tests/mixture.rs` and `wasm/tests/mixture.rs` compare the bits with the Rust core.
 `gerg_terms` has no call of its own in these layers (its status is not "built"); departure pairs accept GERG terms.
+
+Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`), `MixtureAlphaDeparture`, `Departure`, their types and `GergTerm`/`GergTerms`. Go agrees with Rust within 64 epsilon on `tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.

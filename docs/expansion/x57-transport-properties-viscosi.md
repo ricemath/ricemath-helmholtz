@@ -26,3 +26,5 @@ was offline, so no paper could be read. No code was changed.
 2. Reference values from `tools/oracle` (mpmath), added to `tests/fixtures/` by the generator, with a
    change to `tools/` and `MANIFEST` allowed for that row.
 3. Caller-supplied coefficients only (as for `surface_tension`), so no fluid data is shipped.
+
+Go (`go/`): nothing new to port, as no transport or melting/sublimation function is built; `SurfaceTension` and `SurfaceTensionDt` are already in `go/ancillary.go`.
