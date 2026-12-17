@@ -26,3 +26,4 @@ Why: earlier reviews failed on gate errors; fix only what still fails.
 - 2026-12-17T08:20:17Z launcher: no commit for 60 s; 1521 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md, excel-xll/tests/harness.c, excel/tests/addin.test.ts.
 - 2026-12-17T08:21:18Z launcher: no commit for 60 s; 1582 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md, excel-xll/tests/harness.c, excel/tests/addin.test.ts.
 - 2026-12-17T08:22:20Z launcher: no commit for 61 s; 1643 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md, excel-xll/tests/harness.c, excel/tests/addin.test.ts.
+- 2026-12-17T08:23:20Z launcher: no commit for 60 s; 1704 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md, excel-xll/tests/harness.c, excel/tests/addin.test.ts.
