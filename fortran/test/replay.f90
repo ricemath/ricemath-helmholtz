@@ -182,6 +182,13 @@ contains
     pos = pos + 1
   end function
 
+  function opt() result(v)
+    real(c_double) :: v
+    v = 0
+    if (pos <= size(a)) v = a(pos)
+    pos = pos + 1
+  end function
+
   function count_next() result(c)
     integer :: c
     real(c_double) :: v
@@ -410,7 +417,7 @@ contains
       if (status == 0) got = [satp%t, satp%rho_l, satp%rho_v, real(satp%iterations, c_double)]
     case default
       call take_fluid(f)
-      s1 = nxt(); s2 = nxt(); s3 = nxt(); s4 = nxt(); s5 = nxt()
+      s1 = opt(); s2 = opt(); s3 = opt(); s4 = opt(); s5 = opt()
       ! Fixed positions: the functions read the leading scalars they need.
       select case (k)
       case (8)
