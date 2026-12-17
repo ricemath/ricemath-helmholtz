@@ -61,6 +61,12 @@ __all__ = [
     "power_terms_f32",
     "saturation_p",
     "saturation_p_f32",
+    "critical_point",
+    "critical_point_f32",
+    "saturation_t_from_ancillary",
+    "saturation_t_from_ancillary_f32",
+    "saturation_t_from_spinodal",
+    "saturation_t_from_spinodal_f32",
     "saturation_p_from_ancillary",
     "saturation_p_from_ancillary_f32",
     "saturation_slopes",
@@ -190,6 +196,22 @@ def saturation_p_from_ancillary_f32(
     vapor: Sequence[Mapping[str, object]],
     t_min: float,
     p: float,
+) -> object: ...
+def critical_point(fluid: Mapping[str, object], t0: float, rho0: float) -> object: ...
+def saturation_t_from_spinodal(fluid: Mapping[str, object], t: float) -> object: ...
+def saturation_t_from_ancillary(
+    fluid: Mapping[str, object],
+    liquid: Sequence[Mapping[str, object]],
+    vapor: Sequence[Mapping[str, object]],
+    t: float,
+) -> object: ...
+def critical_point_f32(fluid: Mapping[str, object], t0: float, rho0: float) -> object: ...
+def saturation_t_from_spinodal_f32(fluid: Mapping[str, object], t: float) -> object: ...
+def saturation_t_from_ancillary_f32(
+    fluid: Mapping[str, object],
+    liquid: Sequence[Mapping[str, object]],
+    vapor: Sequence[Mapping[str, object]],
+    t: float,
 ) -> object: ...
 
 _M: TypeAlias = Mapping[str, object]

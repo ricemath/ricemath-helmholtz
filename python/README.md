@@ -108,6 +108,9 @@ All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mo
 | [`surface_tension_dt`](#surface_tension_dt) | Finds how surface tension changes as temperature rises. |
 | [`ancillary_temperature`](#ancillary_temperature) | Finds a boiling temperature from a fitted pressure curve. |
 | [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) | Finds a boiling state at a known pressure with fitted curves to supply the starting values. |
+| [`critical_point`](#critical_point) | Finds the critical point of a model from a start temperature and density. |
+| [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) | Finds the boiling state at a known temperature with no start values. |
+| [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) | Finds the boiling state at a known temperature with fitted curves to supply the starting values. |
 | [`virial_b`](#virial_b) | Finds the first correction to ideal-gas behavior as density rises. |
 | [`virial_c`](#virial_c) | Finds the next correction to ideal-gas behavior at low density. |
 | [`virial_b_dt`](#virial_b_dt) | Finds how the first low-density gas correction changes with temperature. |
@@ -115,7 +118,7 @@ All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mo
 | [`boyle_temperature`](#boyle_temperature) | Finds a temperature where the first low-density correction to ideal-gas behavior is zero. |
 | [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density) | Finds where a very dilute gas changes between cooling and warming during a pressure drop. |
 
-Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha
+Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha
 
 The batch functions are in the Rust library only.
 
@@ -1386,6 +1389,87 @@ The class of a result is not exported by the package. You read its fields by nam
   ```
 
 - **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+### `critical_point`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** `critical_point(fluid: Mapping[str, object], t0: float, rho0: float) -> object`
+
+- **Float32 form:** `critical_point_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:** `fluid` is the shared fluid mapping; `t0` is the start temperature in K; `rho0` is the start density in mol/m³ (for example the reducing values).
+
+- **Result:** A frozen dataclass `critical_point_values` with the fields `t` (K), `rho` (mol/m³), `p` (Pa) and `iterations`.
+
+- **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`. A model can have more than one solution; the start decides which one is found.
+
+- **Example:**
+
+  ```python
+  out = helm.critical_point(fluid, 400.0, 5000.0)
+  print(f"t={out.t:.6g} rho={out.rho:.6g} p={out.p:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  t=404.453 rho=5178.6 p=5.03642e+06 iterations=7
+  ```
+
+- **Method:** Solves for the state where the first and second derivatives of pressure with respect to density are both zero, with a Newton iteration from your start.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** `saturation_t_from_spinodal(fluid: Mapping[str, object], t: float) -> object`
+
+- **Float32 form:** `saturation_t_from_spinodal_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:** `fluid` is the shared fluid mapping; `t` is the temperature in K, below the critical temperature.
+
+- **Result:** A frozen dataclass `saturation_values` with the fields `p`, `rho_l`, `rho_v`, `iterations`, as for [`saturation_t`](#saturation_t).
+
+- **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_t_from_spinodal(fluid, 300.0)
+  print(f"p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  p=784101 rho_l=8836.45 rho_v=377.167 iterations=2
+  ```
+
+- **Method:** Finds the spinodal densities, takes starts from them, then solves for equal pressure and equal Gibbs energy.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** `saturation_t_from_ancillary(fluid: Mapping[str, object], liquid: Sequence[Mapping[str, object]], vapor: Sequence[Mapping[str, object]], t: float) -> object`
+
+- **Float32 form:** `saturation_t_from_ancillary_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:** `fluid` is the shared fluid mapping; `liquid` and `vapor` are lists of mappings with `n` and `t` (fits of the liquid and vapor density); `t` is the temperature in K.
+
+- **Result:** A frozen dataclass `saturation_values`, as for [`saturation_t_from_spinodal`](#saturation_t_from_spinodal).
+
+- **Errors:** Propagates `InvalidInputError`, `NoValueError` and `NoConvergenceError`.
+
+- **Example:**
+
+  ```python
+  out = helm.saturation_t_from_ancillary(fluid, liquid_fit, vapor_fit, 300.0)
+  print(f"p={out.p:.6g} rho_l={out.rho_l:.6g} rho_v={out.rho_v:.6g} iterations={out.iterations}")
+  ```
+
+  ```text
+  p=784101 rho_l=8836.45 rho_v=377.167 iterations=9
+  ```
+
+- **Method:** Evaluates both density fits at the temperature and solves for equal pressure and equal Gibbs energy from these starts.
 
 ### `virial_b`
 

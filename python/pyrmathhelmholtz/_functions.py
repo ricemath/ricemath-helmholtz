@@ -33,11 +33,12 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ("px_flash", "t rho quality"),
         ("quality_flash", "t p rho_l rho_v rho u h s"),
         ("density_flash", "phase:int32_t quality state:state_values flash:quality_flash"),
+        ("critical_point_values", "t rho p iterations:uint32_t"),
     ):
         _members = []
         for _entry in _fields.split():
             _field, _, _kind = _entry.partition(":")
-            _kind = (_kind + _suffix if _kind and _kind != "int32_t" else _kind) or _float
+            _kind = (_kind + _suffix if _kind and _kind not in ("int32_t", "uint32_t") else _kind) or _float
             _members.append((_field, ctype(_kind)))
         TYPES[_layout + _suffix] = type(_layout + _suffix, (ct.Structure,), {"_fields_": _members})
     for _name, _out, _fields in (
@@ -58,6 +59,41 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ]
         _args += [["out", (_out + _suffix if _out else _float) + "*"], ["detail", "error_detail*"]]
         PROTOTYPES.append((_name + _suffix, "int32_t", _args))
+    _fluid = ["fluid", "fluid" + _suffix + "*"]
+    _term = "ancillary_term" + _suffix
+    _tail = [["detail", "error_detail*"]]
+    _saturation = [["out", "saturation_values" + _suffix + "*"]] + _tail
+    PROTOTYPES.append(
+        (
+            "critical_point" + _suffix,
+            "int32_t",
+            [_fluid, ["t0", _float], ["rho0", _float]]
+            + [["out", "critical_point_values" + _suffix + "*"]]
+            + _tail,
+        )
+    )
+    PROTOTYPES.append(
+        (
+            "saturation_t_from_spinodal" + _suffix,
+            "int32_t",
+            [_fluid, ["t", _float]] + _saturation,
+        )
+    )
+    PROTOTYPES.append(
+        (
+            "saturation_t_from_ancillary" + _suffix,
+            "int32_t",
+            [
+                _fluid,
+                ["liquid", _term + "*"],
+                ["liquid_len", "size_t"],
+                ["vapor", _term + "*"],
+                ["vapor_len", "size_t"],
+                ["t", _float],
+            ]
+            + _saturation,
+        )
+    )
 
 
 def build(kind: type, value: object) -> object:

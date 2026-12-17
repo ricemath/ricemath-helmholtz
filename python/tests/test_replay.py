@@ -58,6 +58,9 @@ FUNCTIONS = {
     36: ("joule_thomson_inversion_zero_density", "fluid", (), 0),
 }
 
+# Functions with no fixture rows in the stream (they have their own tests in test_critical.py).
+NO_ROWS = ("critical_point", "saturation_t_from_ancillary", "saturation_t_from_spinodal")
+
 
 @dataclass(frozen=True)
 class Row:
@@ -231,7 +234,7 @@ def test_every_function_covered() -> None:
     rows = read_rows()
     seen = {(row.precision, row.number) for row in rows}
     assert seen == {(precision, number) for precision in ("53", "24") for number in FUNCTIONS}
-    names = {name + suffix for name, *_ in FUNCTIONS.values() for suffix in ("", "_f32")}
+    names = {name + suffix for name in (*(n for n, *_ in FUNCTIONS.values()), *NO_ROWS) for suffix in ("", "_f32")}
     assert names == set(helm.__all__)
     assert all(callable(getattr(helm, name)) for name in names)
 

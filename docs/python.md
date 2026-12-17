@@ -110,6 +110,9 @@ the C term structs. The arguments are in the order of the C function, without th
 | `double_exp_terms` | `double_exp_terms_f32` | `rm_helmholtz_double_exp_terms` | `derivs` |
 | `spinodal_densities` | `spinodal_densities_f32` | `rm_helmholtz_spinodal_densities` | `spinodal` |
 | `saturation_p_from_ancillary` | `saturation_p_from_ancillary_f32` | `rm_helmholtz_saturation_p_from_ancillary` | `saturation_p_values` |
+| `critical_point` | `critical_point_f32` | `rm_helmholtz_critical_point` | `critical_point_values` |
+| `saturation_t_from_ancillary` | `saturation_t_from_ancillary_f32` | `rm_helmholtz_saturation_t_from_ancillary` | `saturation_values` |
+| `saturation_t_from_spinodal` | `saturation_t_from_spinodal_f32` | `rm_helmholtz_saturation_t_from_spinodal` | `saturation_values` |
 | `state_derived` | `state_derived_f32` | `rm_helmholtz_state_derived` | `state_derived_values` |
 | `vaporization` | `vaporization_f32` | `rm_helmholtz_vaporization` | `vaporization_values` |
 | `saturation_slopes` | `saturation_slopes_f32` | `rm_helmholtz_saturation_slopes` | `saturation_slopes_values` |

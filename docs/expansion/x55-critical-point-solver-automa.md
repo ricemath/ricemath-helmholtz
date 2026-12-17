@@ -2,7 +2,7 @@
 
 `PLAN.md` left both out of release 0.1. The owner request of 2026-12-15 asked for them. They are in the
 Rust crate, the C library (and so the generated MATLAB gateway) and the wasm module with its
-JavaScript and TypeScript wrapper. The Go package has them too (see "Go"). The Python, Perl, Ada and Excel layers do not have them yet.
+JavaScript and TypeScript wrapper. The Go package has them too (see "Go"). The Python (ctypes) layer has them too (see "Python"). The Perl, Ada and Excel layers do not have them yet.
 
 ## Built
 
@@ -30,6 +30,13 @@ Units are molar SI. References: `tests/data/critical_point.tsv`, made by
 - wasm: `criticalPoint`, `saturationTFromAncillary` and `saturationTFromSpinodal`
   (`wasm/tests/critical.rs`). They have no fixture rows, so the replays of the other languages do not
   call them.
+
+## Python
+
+- ctypes: `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`, each with an
+  `_f32` form (`python/tests/test_critical.py`). They have no fixture rows, so the replay does not call
+  them. The pyo3 module does not have them yet; they are in the `PENDING` list of
+  `python/pyo3/tests/parity.py` with the other functions that the ctypes layer serves alone.
 
 ## Go
 
