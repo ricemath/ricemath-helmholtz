@@ -124,10 +124,20 @@ TEST_ANC(ancillary_pressure)
 TEST_ANC(ancillary_liquid_density)
 TEST_ANC(ancillary_vapor_density)
 TEST_SURF(surface_tension)
-/* docs/excel.md lists these functions under "Not in this language". */
-static int not_in_excel(const char *name) {
-    return strcmp(name, "critical_point") == 0 || strcmp(name, "saturation_t_from_ancillary") == 0
-        || strcmp(name, "saturation_t_from_spinodal") == 0;
+/* Given a model range of one text cell, each new UDF returns a value error, not a crash. */
+static void test_critical_shapes(HMODULE dll) {
+    typedef XLOPER12 * (WINAPI *Point)(XLOPER12 *, double, double);
+    typedef XLOPER12 * (WINAPI *Spinodal)(XLOPER12 *, double);
+    typedef XLOPER12 * (WINAPI *FromAncillary)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
+    Point point; Spinodal spinodal; FromAncillary ancillary;
+    LOAD_PROC(point, dll, "xll_critical_point"); LOAD_PROC(spinodal, dll, "xll_saturation_t_from_spinodal");
+    LOAD_PROC(ancillary, dll, "xll_saturation_t_from_ancillary");
+    if (point == NULL || spinodal == NULL || ancillary == NULL) { ++failures; return; }
+    XLOPER12 cell = {.xltype = xltypeStr};
+    XLOPER12 model = {.val.array = {&cell, 1, 1}, .xltype = xltypeMulti};
+    error(point(&model, 300, 10000), xlerrValue);
+    error(spinodal(&model, 300), xlerrValue);
+    error(ancillary(&model, &model, &model, 300), xlerrValue);
 }
 /* Given a header export without a registration row, fail and name it. */
 static unsigned check_exports(void) {
@@ -137,11 +147,10 @@ static unsigned check_exports(void) {
         char name[128]; if (sscanf(line, "int32_t rm_helmholtz_%127[a-z0-9_]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         int found = 0;
         for (size_t i = 0; i < UDF_COUNT; ++i) { if (strcmp(name, expected_registry[i].procedure + 4) == 0) { found = 1; } }
-        if (!found && not_in_excel(name)) { continue; }
         ++exports;
         if (!found) { fprintf(stderr, "Missing UDF row: rm_helmholtz_%s\n", name); ++missing; }
     }
-    (void)fclose(file); return missing + (exports != 37 ? 1U : 0U);
+    (void)fclose(file); return missing + (exports != 40 ? 1U : 0U);
 }
 /* Given the native stream, every f64 UDF result must preserve bits and errors. */
 #include <stdlib.h>
@@ -257,7 +266,7 @@ int main(int argc, char **argv) {
     check(same_text(manager(&action), "ricemath helmholtz"));
     action.val.num = 0; error(manager(&action), xlerrValue);
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
-    test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll);
+    test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll);
     failures += check_exports();
     failures += check_document(dll);
     if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }
