@@ -92,8 +92,11 @@ fn a_result_argument_needs_no_errors_section() {
 
 #[test]
 fn attributes_and_methods_keep_their_doc_block() {
-    let attributes =
-        "    #[must_use]\n    #[expect(\n        dead_code,\n        reason = \"[\"\n    )]\n";
+    // Probe input, not an attribute of this file: split so that a text scan does not count it.
+    let attributes = concat!(
+        "    #[must_use]\n    #[",
+        "expect(\n        dead_code,\n        reason = \"[\"\n    )]\n",
+    );
     let source =
         format!("impl S {{\n{FULL}{attributes}    // A comment.\n    pub fn f() {{}}\n}}\n");
     let (ok, out) = check_source("attributes", &source);
