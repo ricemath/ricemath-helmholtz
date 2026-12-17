@@ -2852,3 +2852,25 @@ perl/t/22-pod.t ..... ok
 All tests successful.
 Files=8, Tests=39483, 14 wallclock secs ( 2.59 usr  0.12 sys + 13.00 cusr  1.05 csys = 16.76 CPU)
 Result: PASS
+
+== R: package r/ builds against the C library and testthat passes
+    Finished `release` profile [optimized] target(s) in 0.01s
+helmholtz: ........................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== MATLAB: generated files match the C header
+MATLAB generated check: 0 seconds
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 93 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 93 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 93 file(s) excluded from analysis
+MATLAB miss_hit: 2 seconds
+
+== MATLAB: MEX gateway C lint
+4461 warnings generated.
+MATLAB C lint: 9 seconds
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
