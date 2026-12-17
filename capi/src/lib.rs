@@ -33,6 +33,13 @@ use ricemath_helmholtz::{
     residual::{DoubleExpTerm, double_exp_terms},
     saturation_p::{ancillary_temperature, saturation_p_from_ancillary},
 };
+use ricemath_helmholtz::{
+    gerg::GergTerm,
+    mixture::{
+        Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing, departure,
+        mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
+    },
+};
 // Core functions return errors and do not panic; the final Rust firmware artifact holds the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -797,6 +804,297 @@ fluid_export!(rm_helmholtz_virial_b_dt_f32; f32; f32; virial_b_dt; Ok; t: f32 =>
 fluid_export!(rm_helmholtz_joule_thomson_zero_density_f32; f32; f32; joule_thomson_zero_density; Ok; t: f32 => "t");
 fluid_export!(rm_helmholtz_joule_thomson_inversion_zero_density_f32; f32; f32; joule_thomson_inversion_zero_density; Ok; t_lo: f32 => "t_lo", t_hi: f32 => "t_hi");
 
+/// Maximum number of components of a mixture; binary pairs are at most `n (n - 1) / 2`.
+pub const RM_HELMHOLTZ_MAX_COMPONENTS: usize = 8;
+const MAX_PAIRS: usize = RM_HELMHOLTZ_MAX_COMPONENTS * (RM_HELMHOLTZ_MAX_COMPONENTS - 1) / 2;
+term!(RmHelmholtzGergTerm; GergTerm { n: T, d: u32, t: T, eta: T, epsilon: T, beta: T, gamma: T });
+term!(RmHelmholtzPureCritical; PureCritical { t_c: T, rho_c: T });
+term!(RmHelmholtzGergPair; GergPair { beta_t: T, gamma_t: T, beta_v: T, gamma_v: T });
+term!(RmHelmholtzLjPair; LjPair { zeta_t: T, zeta_v: T });
+term!(RmHelmholtzReducing; Reducing { t_r: T, rho_r: T });
+c_struct!(RmHelmholtzComponent { critical: RmHelmholtzPureCritical<T>, ideal: RmHelmholtzIdeal<T>, residual: RmHelmholtzResidual<T> });
+c_struct!(RmHelmholtzDeparturePair { f: T, power: *const RmHelmholtzPowerTerm<T>, power_len: usize, gerg: *const RmHelmholtzGergTerm<T>, gerg_len: usize });
+c_struct!(RmHelmholtzMixtureAlpha { ideal: RmHelmholtzDerivs<T>, residual: RmHelmholtzDerivs<T> });
+impl<T: Float> From<Reducing<T>> for RmHelmholtzReducing<T> {
+    fn from(v: Reducing<T>) -> Self {
+        Self {
+            t_r: v.t_r,
+            rho_r: v.rho_r,
+        }
+    }
+}
+impl<T: Float> From<MixtureAlpha<T>> for RmHelmholtzMixtureAlpha<T> {
+    fn from(v: MixtureAlpha<T>) -> Self {
+        Self {
+            ideal: v.ideal.into(),
+            residual: v.residual.into(),
+        }
+    }
+}
+fn null(field: &'static str, k: usize) -> Fault {
+    Fault::new(RM_HELMHOLTZ_NULL_POINTER, field, "the pointer is null").at(k)
+}
+/// Borrows a caller array of at most `max` entries; `k` is the C argument position.
+unsafe fn list<'a, C>(
+    p: *const C,
+    len: usize,
+    max: usize,
+    field: &'static str,
+    k: usize,
+) -> Result<&'a [C], Fault> {
+    if len > max {
+        return Err(Fault {
+            expected: u64::try_from(max).ok(),
+            found: u64::try_from(len).ok(),
+            ..Fault::new(RM_HELMHOLTZ_INVALID_INPUT, field, "the array is too long")
+        }
+        .at(k));
+    }
+    if len == 0 {
+        return Ok(&[]);
+    }
+    if p.is_null() {
+        return Err(null(field, k));
+    }
+    // SAFETY: caller guarantees a readable, aligned array of len entries.
+    Ok(unsafe { core::slice::from_raw_parts(p, len) })
+}
+/// Copies a caller array of structs into `buf`, which also sets the longest accepted length.
+unsafe fn copy_list<'a, C: Copy, R: From<C>>(
+    p: *const C,
+    len: usize,
+    buf: &'a mut [R],
+    field: &'static str,
+    k: usize,
+) -> Result<&'a [R], Fault> {
+    // SAFETY: caller guarantees a readable, aligned array of len entries.
+    let src = unsafe { list(p, len, buf.len(), field, k) }?;
+    for (dst, value) in buf.iter_mut().zip(src) {
+        *dst = R::from(*value);
+    }
+    buf.get(..len).ok_or_else(|| null(field, k))
+}
+unsafe fn write_list<T>(out: *mut T, src: &[T]) {
+    // SAFETY: caller guarantees out is writable for src.len() entries and disjoint from src.
+    unsafe { core::ptr::copy_nonoverlapping(src.as_ptr(), out, src.len()) }
+}
+struct PairBuffers<T> {
+    power: [PowerTerm<T>; RM_HELMHOLTZ_MAX_TERMS],
+    gerg: [GergTerm<T>; RM_HELMHOLTZ_MAX_TERMS],
+}
+impl<T: Float> PairBuffers<T> {
+    fn new() -> Self {
+        let z = T::ZERO;
+        Self {
+            power: [PowerTerm {
+                n: z,
+                d: 1,
+                t: z,
+                l: 0,
+                gamma: z,
+            }; RM_HELMHOLTZ_MAX_TERMS],
+            #[rustfmt::skip]
+            gerg: [GergTerm { n: z, d: 1, t: z, eta: z, epsilon: z, beta: z, gamma: z }; RM_HELMHOLTZ_MAX_TERMS],
+        }
+    }
+}
+/// Copies the departure pairs; `k` is the C argument position of the pair array.
+unsafe fn build_pairs<'a, T: Float>(
+    p: *const RmHelmholtzDeparturePair<T>,
+    len: usize,
+    buffers: &'a mut [PairBuffers<T>; MAX_PAIRS],
+    out: &mut [DeparturePair<'a, T>; MAX_PAIRS],
+    k: usize,
+) -> Result<(), Fault> {
+    // SAFETY: caller guarantees a readable, aligned array of len pairs.
+    let src = unsafe { list(p, len, MAX_PAIRS, "pairs", k) }?;
+    for ((pair, buf), dst) in src.iter().zip(buffers.iter_mut()).zip(out.iter_mut()) {
+        // SAFETY: caller guarantees validity of the nested term arrays.
+        let power = unsafe { copy_terms(pair.power, pair.power_len, &mut buf.power, "power") }
+            .map_err(|f| f.at(k))?;
+        // SAFETY: as above.
+        let gerg = unsafe { copy_terms(pair.gerg, pair.gerg_len, &mut buf.gerg, "gerg") }
+            .map_err(|f| f.at(k))?;
+        *dst = DeparturePair {
+            f: pair.f,
+            power,
+            gerg,
+        };
+    }
+    Ok(())
+}
+macro_rules! reducing_export {
+    ($name:ident; $t:ty; $pair:ident; $core:ident; $zero:expr) => {
+        #[doc = concat!("Reducing values and their composition derivatives through the core. Outputs change only on success.
+# Safety
+`x`, `pure`, `dt_dx` and `drho_dx` hold `n` entries and `pairs` holds `pairs_len`; non-null pointers are aligned and valid,
+outputs are writable and disjoint from the inputs. The detail pointer is null or valid for one struct write.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: *const $t, pure: *const RmHelmholtzPureCritical<$t>, n: usize, pairs: *const $pair<$t>, pairs_len: usize, dt_dx: *mut $t, drho_dx: *mut $t, out: *mut RmHelmholtzReducing<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let result = run(|| {
+                if dt_dx.is_null() { return Err(null("dt_dx", 5)); }
+                if drho_dx.is_null() { return Err(null("drho_dx", 6)); }
+                if out.is_null() { return Err(null("out", 7)); }
+                let mut pure_buf = [PureCritical { t_c: 0.0, rho_c: 0.0 }; RM_HELMHOLTZ_MAX_COMPONENTS];
+                let mut pair_buf = [$zero; MAX_PAIRS];
+                // SAFETY: caller guarantees validity of the three input arrays.
+                let (x, pure, pairs) = unsafe {(
+                    list(x, n, RM_HELMHOLTZ_MAX_COMPONENTS, "x", 0)?,
+                    copy_list(pure, n, &mut pure_buf, "pure", 1)?,
+                    copy_list(pairs, pairs_len, &mut pair_buf, "pairs", 3)?,
+                )};
+                let (mut dt, mut drho) = ([0.0; RM_HELMHOLTZ_MAX_COMPONENTS], [0.0; RM_HELMHOLTZ_MAX_COMPONENTS]);
+                let (Some(dt), Some(drho)) = (dt.get_mut(..n), drho.get_mut(..n)) else { return Err(null("x", 0)); };
+                let r = $core(x, pure, pairs, dt, drho).map_err(|e| fault_of(&e, &["x", "pure", "n", "pairs", "pairs_len", "dt_dx", "drho_dx", "out"]))?;
+                // SAFETY: caller guarantees the outputs are writable for n entries and one struct.
+                unsafe { write_list(dt_dx, dt); write_list(drho_dx, drho); out.write(r.into()); }
+                Ok(())
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+macro_rules! departure_export {
+    ($name:ident; $t:ty) => {
+        #[doc = concat!("Departure energy and its composition derivatives through the core. Outputs change only on success.
+# Safety
+`x` and `dx` hold `n` entries and `pairs` holds `pairs_len` with valid nested arrays; non-null pointers are aligned and valid,
+outputs are writable and disjoint from the inputs. The detail pointer is null or valid for one struct write.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: *const $t, n: usize, pairs: *const RmHelmholtzDeparturePair<$t>, pairs_len: usize, delta: $t, tau: $t, dx: *mut $t, out: *mut RmHelmholtzDerivs<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let result = run(|| {
+                if dx.is_null() { return Err(null("dx", 6)); }
+                if out.is_null() { return Err(null("out", 7)); }
+                let mut buffers = core::array::from_fn(|_| PairBuffers::<$t>::new());
+                let mut built = [DeparturePair { f: 0.0, power: &[], gerg: &[] }; MAX_PAIRS];
+                // SAFETY: caller guarantees validity of x, the pairs and their term arrays.
+                let x = unsafe { list(x, n, RM_HELMHOLTZ_MAX_COMPONENTS, "x", 0) }?;
+                // SAFETY: as above.
+                unsafe { build_pairs(pairs, pairs_len, &mut buffers, &mut built, 2) }?;
+                let pairs = built.get(..pairs_len).unwrap_or(&[]);
+                let mut slopes = [0.0; RM_HELMHOLTZ_MAX_COMPONENTS];
+                let Some(slopes) = slopes.get_mut(..n) else { return Err(null("x", 0)); };
+                let d = departure(x, pairs, delta, tau, slopes).map_err(|e| fault_of(&e, &["x", "n", "pairs", "pairs_len", "delta", "tau", "dx", "out"]))?;
+                // SAFETY: caller guarantees the outputs are writable for n entries and one struct.
+                unsafe { write_list(dx, slopes); out.write(derivs_of(d)); }
+                Ok(())
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+/// Caller pointers and point of a mixture call, shared by the two mixture functions.
+struct MixtureCall<T> {
+    x: *const T,
+    components: *const RmHelmholtzComponent<T>,
+    n: usize,
+    reducing: *const RmHelmholtzReducing<T>,
+    delta: T,
+    tau: T,
+    ideal_dx: *mut T,
+    residual_dx: *mut T,
+    out: *mut RmHelmholtzMixtureAlpha<T>,
+}
+macro_rules! mixture_body {
+    ($name:ident; $t:ty) => {
+        /// Evaluates the mixture energy; `pairs` adds the departure term.
+        unsafe fn $name(call: MixtureCall<$t>, pairs: Option<&[DeparturePair<'_, $t>]>) -> Result<(), Fault> {
+            let MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out } = call;
+            if reducing.is_null() { return Err(null("reducing", 3)); }
+            if ideal_dx.is_null() { return Err(null("ideal_dx", 6)); }
+            if residual_dx.is_null() { return Err(null("residual_dx", 7)); }
+            if out.is_null() { return Err(null("out", 8)); }
+            // SAFETY: caller guarantees validity of both arrays.
+            let (x, src) = unsafe {(
+                list(x, n, RM_HELMHOLTZ_MAX_COMPONENTS, "x", 0)?,
+                list(components, n, RM_HELMHOLTZ_MAX_COMPONENTS, "components", 1)?,
+            )};
+            let mut buffers: [RmHelmholtzTerms<$t>; RM_HELMHOLTZ_MAX_COMPONENTS] = core::array::from_fn(|_| RmHelmholtzTerms::new());
+            let empty = Component {
+                critical: PureCritical { t_c: 0.0, rho_c: 0.0 },
+                ideal: Ideal { a1: 0.0, a2: 0.0, c: 0.0, power: &[], planck: &[] },
+                residual: Residual { power: &[], gauss: &[], nonanalytic: &[] },
+            };
+            let mut built = [empty; RM_HELMHOLTZ_MAX_COMPONENTS];
+            for ((c, buf), dst) in src.iter().zip(buffers.iter_mut()).zip(built.iter_mut()) {
+                // SAFETY: caller guarantees validity of the nested ideal arrays.
+                let ideal = unsafe { build_ideal_parts(&c.ideal, &mut buf.ideal, &mut buf.planck) }.map_err(|f| f.at(1))?;
+                // SAFETY: caller guarantees validity of the nested residual arrays.
+                let residual = unsafe { build_residual_parts(&c.residual, &mut buf.power, &mut buf.gauss, &mut buf.nonanalytic) }.map_err(|f| f.at(1))?;
+                *dst = Component { critical: c.critical.into(), ideal, residual };
+            }
+            let built = built.get(..n).unwrap_or(&[]);
+            let (mut a, mut b) = ([0.0; RM_HELMHOLTZ_MAX_COMPONENTS], [0.0; RM_HELMHOLTZ_MAX_COMPONENTS]);
+            let (Some(a), Some(b)) = (a.get_mut(..n), b.get_mut(..n)) else { return Err(null("x", 0)); };
+            // SAFETY: reducing is nonnull; caller guarantees it is readable and aligned.
+            let reducing = Reducing::from(unsafe { *reducing });
+            let names = ["x", "components", "n", "reducing", "delta", "tau", "ideal_dx", "residual_dx", "out"];
+            let m = match pairs {
+                None => mixture_alpha(x, built, reducing, delta, tau, a, b),
+                Some(p) => mixture_alpha_departure(x, built, reducing, p, delta, tau, a, b),
+            }
+            .map_err(|e| fault_of(&e, &names))?;
+            // SAFETY: caller guarantees the outputs are writable for n entries and one struct.
+            unsafe { write_list(ideal_dx, a); write_list(residual_dx, b); out.write(m.into()); }
+            Ok(())
+        }
+    };
+}
+mixture_body!(mixture_f64; f64);
+mixture_body!(mixture_f32; f32);
+macro_rules! mixture_export {
+    ($name:ident; $t:ty; $body:ident) => {
+        #[doc = concat!("Mixture Helmholtz energy without departure through the core. Outputs change only on success.
+# Safety
+`x`, `components`, `ideal_dx` and `residual_dx` hold `n` entries with valid nested arrays; non-null pointers are aligned
+and valid, outputs are writable and disjoint from the inputs. The detail pointer is null or valid for one struct write.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureAlpha<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let result = run(|| {
+                let call = MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out };
+                // SAFETY: caller guarantees the validity rules above.
+                unsafe { $body(call, None) }
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+macro_rules! mixture_departure_export {
+    ($name:ident; $t:ty; $body:ident) => {
+        #[doc = concat!("Mixture Helmholtz energy with the departure term through the core. Outputs change only on success.
+# Safety
+`x`, `components`, `ideal_dx` and `residual_dx` hold `n` entries and `pairs` holds `pairs_len`, with valid nested arrays;
+non-null pointers are aligned and valid, outputs are writable and disjoint from the inputs. The detail pointer is null or
+valid for one struct write.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureAlpha<$t>, pairs: *const RmHelmholtzDeparturePair<$t>, pairs_len: usize, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let result = run(|| {
+                let mut buffers = core::array::from_fn(|_| PairBuffers::<$t>::new());
+                let mut built = [DeparturePair { f: 0.0, power: &[], gerg: &[] }; MAX_PAIRS];
+                // SAFETY: caller guarantees validity of the pairs and their term arrays.
+                unsafe { build_pairs(pairs, pairs_len, &mut buffers, &mut built, 9) }?;
+                let call = MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out };
+                // SAFETY: caller guarantees the validity rules above.
+                unsafe { $body(call, Some(built.get(..pairs_len).unwrap_or(&[]))) }
+            });
+            // SAFETY: caller guarantees validity and exclusive use of non-null detail.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+reducing_export!(rm_helmholtz_reducing_gerg; f64; RmHelmholtzGergPair; reducing_gerg; GergPair { beta_t: 0.0, gamma_t: 0.0, beta_v: 0.0, gamma_v: 0.0 });
+reducing_export!(rm_helmholtz_reducing_gerg_f32; f32; RmHelmholtzGergPair; reducing_gerg; GergPair { beta_t: 0.0, gamma_t: 0.0, beta_v: 0.0, gamma_v: 0.0 });
+reducing_export!(rm_helmholtz_reducing_lj; f64; RmHelmholtzLjPair; reducing_lj; LjPair { zeta_t: 0.0, zeta_v: 0.0 });
+reducing_export!(rm_helmholtz_reducing_lj_f32; f32; RmHelmholtzLjPair; reducing_lj; LjPair { zeta_t: 0.0, zeta_v: 0.0 });
+mixture_export!(rm_helmholtz_mixture_alpha; f64; mixture_f64);
+mixture_export!(rm_helmholtz_mixture_alpha_f32; f32; mixture_f32);
+departure_export!(rm_helmholtz_departure; f64);
+departure_export!(rm_helmholtz_departure_f32; f32);
+mixture_departure_export!(rm_helmholtz_mixture_alpha_departure; f64; mixture_f64);
+mixture_departure_export!(rm_helmholtz_mixture_alpha_departure_f32; f32; mixture_f32);
 #[cfg(test)]
 mod tests {
     use super::*;

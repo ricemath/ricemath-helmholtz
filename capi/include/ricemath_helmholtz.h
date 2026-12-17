@@ -35,6 +35,7 @@ extern "C" {
 #define RM_HELMHOLTZ_FLASH_LIQUID 0
 #define RM_HELMHOLTZ_FLASH_VAPOR 1
 #define RM_HELMHOLTZ_FLASH_SUPERCRITICAL 2
+#define RM_HELMHOLTZ_MAX_COMPONENTS 8
 typedef struct rm_helmholtz_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_helmholtz_error_detail;
 typedef struct rm_helmholtz_ideal_power { double n; double t; } rm_helmholtz_ideal_power;
 typedef struct rm_helmholtz_ideal_power_f32 { float n; float t; } rm_helmholtz_ideal_power_f32;
@@ -82,6 +83,22 @@ typedef struct rm_helmholtz_spinodal { double rho_v; double rho_l; } rm_helmholt
 typedef struct rm_helmholtz_spinodal_f32 { float rho_v; float rho_l; } rm_helmholtz_spinodal_f32;
 typedef struct rm_helmholtz_critical_point_values { double t; double rho; double p; uint32_t iterations; } rm_helmholtz_critical_point_values;
 typedef struct rm_helmholtz_critical_point_values_f32 { float t; float rho; float p; uint32_t iterations; } rm_helmholtz_critical_point_values_f32;
+typedef struct rm_helmholtz_gerg_term { double n; uint32_t d; double t; double eta; double epsilon; double beta; double gamma; } rm_helmholtz_gerg_term;
+typedef struct rm_helmholtz_gerg_term_f32 { float n; uint32_t d; float t; float eta; float epsilon; float beta; float gamma; } rm_helmholtz_gerg_term_f32;
+typedef struct rm_helmholtz_pure_critical { double t_c; double rho_c; } rm_helmholtz_pure_critical;
+typedef struct rm_helmholtz_pure_critical_f32 { float t_c; float rho_c; } rm_helmholtz_pure_critical_f32;
+typedef struct rm_helmholtz_gerg_pair { double beta_t; double gamma_t; double beta_v; double gamma_v; } rm_helmholtz_gerg_pair;
+typedef struct rm_helmholtz_gerg_pair_f32 { float beta_t; float gamma_t; float beta_v; float gamma_v; } rm_helmholtz_gerg_pair_f32;
+typedef struct rm_helmholtz_lj_pair { double zeta_t; double zeta_v; } rm_helmholtz_lj_pair;
+typedef struct rm_helmholtz_lj_pair_f32 { float zeta_t; float zeta_v; } rm_helmholtz_lj_pair_f32;
+typedef struct rm_helmholtz_reducing { double t_r; double rho_r; } rm_helmholtz_reducing;
+typedef struct rm_helmholtz_reducing_f32 { float t_r; float rho_r; } rm_helmholtz_reducing_f32;
+typedef struct rm_helmholtz_component { rm_helmholtz_pure_critical critical; rm_helmholtz_ideal ideal; rm_helmholtz_residual residual; } rm_helmholtz_component;
+typedef struct rm_helmholtz_component_f32 { rm_helmholtz_pure_critical_f32 critical; rm_helmholtz_ideal_f32 ideal; rm_helmholtz_residual_f32 residual; } rm_helmholtz_component_f32;
+typedef struct rm_helmholtz_departure_pair { double f; const rm_helmholtz_power_term * power; size_t power_len; const rm_helmholtz_gerg_term * gerg; size_t gerg_len; } rm_helmholtz_departure_pair;
+typedef struct rm_helmholtz_departure_pair_f32 { float f; const rm_helmholtz_power_term_f32 * power; size_t power_len; const rm_helmholtz_gerg_term_f32 * gerg; size_t gerg_len; } rm_helmholtz_departure_pair_f32;
+typedef struct rm_helmholtz_mixture_alpha { rm_helmholtz_derivs ideal; rm_helmholtz_derivs residual; } rm_helmholtz_mixture_alpha;
+typedef struct rm_helmholtz_mixture_alpha_f32 { rm_helmholtz_derivs_f32 ideal; rm_helmholtz_derivs_f32 residual; } rm_helmholtz_mixture_alpha_f32;
 /* Evaluates: export. */
 int32_t rm_helmholtz_alpha0(const rm_helmholtz_ideal * ideal, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_alpha0_f32(const rm_helmholtz_ideal_f32 * ideal, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
@@ -174,6 +191,20 @@ int32_t rm_helmholtz_flash_trho_f32(const rm_helmholtz_fluid_f32 * fluid, float 
 int32_t rm_helmholtz_virial_b_dt_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_joule_thomson_zero_density_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_joule_thomson_inversion_zero_density_f32(const rm_helmholtz_fluid_f32 * fluid, float t_lo, float t_hi, float * out, rm_helmholtz_error_detail * detail);
+/* Reducing values and their composition derivatives through the core. Outputs change only on success.: reducing_export. */
+int32_t rm_helmholtz_reducing_gerg(const double * x, const rm_helmholtz_pure_critical * pure, size_t n, const rm_helmholtz_gerg_pair * pairs, size_t pairs_len, double * dt_dx, double * drho_dx, rm_helmholtz_reducing * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_reducing_gerg_f32(const float * x, const rm_helmholtz_pure_critical_f32 * pure, size_t n, const rm_helmholtz_gerg_pair_f32 * pairs, size_t pairs_len, float * dt_dx, float * drho_dx, rm_helmholtz_reducing_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_reducing_lj(const double * x, const rm_helmholtz_pure_critical * pure, size_t n, const rm_helmholtz_lj_pair * pairs, size_t pairs_len, double * dt_dx, double * drho_dx, rm_helmholtz_reducing * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_reducing_lj_f32(const float * x, const rm_helmholtz_pure_critical_f32 * pure, size_t n, const rm_helmholtz_lj_pair_f32 * pairs, size_t pairs_len, float * dt_dx, float * drho_dx, rm_helmholtz_reducing_f32 * out, rm_helmholtz_error_detail * detail);
+/* Mixture Helmholtz energy without departure through the core. Outputs change only on success.: mixture_export. */
+int32_t rm_helmholtz_mixture_alpha(const double * x, const rm_helmholtz_component * components, size_t n, const rm_helmholtz_reducing * reducing, double delta, double tau, double * ideal_dx, double * residual_dx, rm_helmholtz_mixture_alpha * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_mixture_alpha_f32(const float * x, const rm_helmholtz_component_f32 * components, size_t n, const rm_helmholtz_reducing_f32 * reducing, float delta, float tau, float * ideal_dx, float * residual_dx, rm_helmholtz_mixture_alpha_f32 * out, rm_helmholtz_error_detail * detail);
+/* Departure energy and its composition derivatives through the core. Outputs change only on success.: departure_export. */
+int32_t rm_helmholtz_departure(const double * x, size_t n, const rm_helmholtz_departure_pair * pairs, size_t pairs_len, double delta, double tau, double * dx, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_departure_f32(const float * x, size_t n, const rm_helmholtz_departure_pair_f32 * pairs, size_t pairs_len, float delta, float tau, float * dx, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+/* Mixture Helmholtz energy with the departure term through the core. Outputs change only on success.: mixture_departure_export. */
+int32_t rm_helmholtz_mixture_alpha_departure(const double * x, const rm_helmholtz_component * components, size_t n, const rm_helmholtz_reducing * reducing, double delta, double tau, double * ideal_dx, double * residual_dx, rm_helmholtz_mixture_alpha * out, const rm_helmholtz_departure_pair * pairs, size_t pairs_len, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_mixture_alpha_departure_f32(const float * x, const rm_helmholtz_component_f32 * components, size_t n, const rm_helmholtz_reducing_f32 * reducing, float delta, float tau, float * ideal_dx, float * residual_dx, rm_helmholtz_mixture_alpha_f32 * out, const rm_helmholtz_departure_pair_f32 * pairs, size_t pairs_len, rm_helmholtz_error_detail * detail);
 #ifdef __cplusplus
 }
 #endif
