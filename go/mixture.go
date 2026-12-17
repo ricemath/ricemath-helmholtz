@@ -139,7 +139,7 @@ func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic 
 	for i := range drhoDx {
 		drhoDx[i] = -(drhoDx[i] * rhoR * rhoR)
 	}
-	if !(isFinite(t) && t > 0 && isFinite(rhoR) && rhoR > 0) || checkSlopes(dtDx) != nil || checkSlopes(drhoDx) != nil {
+	if !isFinite(t) || t <= 0 || !isFinite(rhoR) || rhoR <= 0 || checkSlopes(dtDx) != nil || checkSlopes(drhoDx) != nil {
 		return Reducing[T]{}, &NoValueError{Reason: "the reducing values are not finite and positive"}
 	}
 	return Reducing[T]{t, rhoR}, nil

@@ -1,6 +1,7 @@
 package helmholtz
 
 import (
+	"errors"
 	"math"
 	"strings"
 	"testing"
@@ -193,7 +194,8 @@ func TestMixtureBadInputs(t *testing.T) {
 		"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
 		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG,
 	} {
-		if e, ok := err.(*InvalidInputError); !ok || e.Name != want {
+		var e *InvalidInputError
+		if !errors.As(err, &e) || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)
 		}
 	}
