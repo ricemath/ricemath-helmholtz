@@ -63,12 +63,7 @@ fn lj<T: Float>(n: usize) -> Vec<LjPair<T>> {
 }
 
 /// Compare every row of one function and case; return the number of rows.
-fn compare<T: Float>(
-    table: &str,
-    function: &str,
-    case: &str,
-    got: impl Fn(&str, usize) -> T,
-) -> usize {
+fn compare<T: Float>(function: &str, case: &str, got: impl Fn(&str, usize) -> T) -> usize {
     let mut rows = 0;
     for line in TABLE.lines() {
         let f: Vec<_> = line.split('\t').collect();

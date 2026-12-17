@@ -32,13 +32,13 @@ coefficients. References: `tests/data/gerg_terms*.tsv`, made from made-up coeffi
 
 ## Departure functions: references and later work
 
-The form is from recall of Kunz and Wagner (2012), not read (`read: none`). The crate ships no departure
-coefficients and no `F_ij`. References: `tests/data/departure.tsv`, `python3 tools/oracle/gen_departure.py <date>`
+Kunz and Wagner (2012) forms as recalled, not read (`read: none`); no departure coefficients or `F_ij` ship.
+References: `tests/data/departure.tsv`, `python3 tools/oracle/gen_departure.py <date>`
 (mpmath 1.3.0, 60 digits).
 
 | Test in `tests/mixture.rs` | Reference data |
 |---|---|
-| `departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) coefficients, `F_ij` and states; mpmath |
+| `departure_matches_synthetic_mpmath` | synthetic (made-up) coefficients, `F_ij` and states; mpmath |
 | `alpha_with_departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) components, coefficients, `F_ij` and state; mpmath |
 | `departure_is_exactly_zero`, `departure_bad_inputs` | synthetic (made-up) coefficients; exact expectations, no reference table |
 
