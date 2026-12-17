@@ -45,16 +45,14 @@ func gergOne[T Float](term GergTerm[T], delta, tau T) Derivs[T] {
 
 // GergTerms sums GERG-2008 exponential-Gaussian terms and their partials in slice order.
 func GergTerms[T Float](terms []GergTerm[T], delta, tau T) (Derivs[T], error) {
-	for _, v := range terms {
-		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkNonNegative("eta", v.Eta), checkFinite("epsilon", v.Epsilon), checkNonNegative("beta", v.Beta), checkFinite("gamma", v.Gamma)); err != nil {
-			return Derivs[T]{}, err
-		}
-	}
 	var sum Derivs[T]
 	if err := checkPoint(delta, tau); err != nil {
 		return sum, err
 	}
 	for _, v := range terms {
+		if err := firstError(checkFinite("n", v.N), checkRule("d", v.D >= 1 && v.D <= 64, "must be in 1..=64"), checkFinite("t", v.T), checkNonNegative("eta", v.Eta), checkFinite("epsilon", v.Epsilon), checkNonNegative("beta", v.Beta), checkFinite("gamma", v.Gamma)); err != nil {
+			return Derivs[T]{}, err
+		}
 		sum = sum.Plus(gergOne(v, delta, tau))
 	}
 	return sum.finite()
@@ -71,9 +69,7 @@ func checkFractions[T Float](x []T) error {
 	return checkRule("x", abs(sum-1) <= max(64*epsilon[T](), T(1e-10)), "must sum to 1")
 }
 
-func pairCount(n int) int {
-	return max(n*(n-1)/2, 0)
-}
+func pairCount(n int) int { return max(n*(n-1)/2, 0) }
 
 // pairTerm is a value and its derivatives with respect to x_i and x_j.
 type pairTerm[T Float] [3]T
@@ -97,13 +93,11 @@ func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic 
 		checkRule("dt_dx", len(dtDx) == n, one), checkRule("drho_dx", len(drhoDx) == n, one), checkFractions(x)); err != nil {
 		return Reducing[T]{}, err
 	}
-	for _, c := range pure {
-		if err := checkCritical(c); err != nil {
-			return Reducing[T]{}, err
-		}
-	}
 	var t, v T
 	for i, xi := range x {
+		if err := checkCritical(pure[i]); err != nil {
+			return Reducing[T]{}, err
+		}
 		vc := 1 / pure[i].RhoC
 		weight, slope := xi, T(1)
 		if quadratic {
