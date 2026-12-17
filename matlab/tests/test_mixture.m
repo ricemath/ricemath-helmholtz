@@ -80,7 +80,8 @@ end
 %!endfunction
 
 %!test
-%! % Given the generator cases, when reducing_gerg and reducing_lj run, then results match tests/data/mixture.tsv.
+%! % Given the generator cases, when reducing_gerg and reducing_lj run,
+%! % then results match tests/data/mixture.tsv.
 %! rows = mix_rows('mixture');
 %! gerg = [1.25, 0.875, 0.75, 1.125; 0.875, 1.25, 1.5, 0.75; 1.0625, 0.9375, 0.9375, 1.0625];
 %! lj = [-12.5, 2^-16; 8, -2^-17; 4, 2^-18];
@@ -103,20 +104,23 @@ end
 %! end
 
 %!test
-%! % Given the generator cases, when mixture_alpha runs, then ideal, residual and derivatives match the table.
+%! % Given the generator cases, when mixture_alpha runs,
+%! % then ideal, residual and derivatives match the table.
 %! rows = mix_rows('mixture');
 %! reducing = struct('t_r', 320, 'rho_r', 5120);
 %! for name = {'binary', 'ternary', 'pure'}
 %!     x = mix_x(name{1});
 %!     r = ricemath.helmholtz.mixture_alpha(x, mix_components(numel(x)), reducing, 0.5, 1.25);
 %!     assert(mix_close(r.out(1:6), mix_want(rows, 'mixture_alpha', name{1}, 'ideal'), 'double'));
-%!     assert(mix_close(r.out(7:12), mix_want(rows, 'mixture_alpha', name{1}, 'residual'), 'double'));
+%!     want = mix_want(rows, 'mixture_alpha', name{1}, 'residual');
+%!     assert(mix_close(r.out(7:12), want, 'double'));
 %!     assert(mix_close(r.ideal_dx, mix_want(rows, 'mixture_alpha', name{1}, 'da0'), 'double'));
 %!     assert(mix_close(r.residual_dx, mix_want(rows, 'mixture_alpha', name{1}, 'dar'), 'double'));
 %! end
 
 %!test
-%! % Given the generator cases, when departure and mixture_alpha_departure run, then results match tests/data/departure.tsv.
+%! % Given the generator cases, when departure and mixture_alpha_departure run,
+%! % then results match tests/data/departure.tsv.
 %! rows = mix_rows('departure');
 %! reducing = struct('t_r', 320, 'rho_r', 5120);
 %! for name = {'binary', 'ternary', 'pure'}
@@ -145,7 +149,8 @@ end
 %!test
 %! % Given a single precision wrapper, when it runs, then it agrees within 64 single epsilon.
 %! rows = mix_rows('mixture');
-%! r = ricemath.helmholtz.reducing_gerg_f32(mix_x('binary'), mix_pure(2), [1.25, 0.875, 0.75, 1.125]);
+%! r = ricemath.helmholtz.reducing_gerg_f32(mix_x('binary'), mix_pure(2), ...
+%!     [1.25, 0.875, 0.75, 1.125]);
 %! assert(class(r.out), 'single');
 %! assert(mix_close(r.out, [mix_want(rows, 'reducing_gerg', 'binary', 't_r'); ...
 %!                          mix_want(rows, 'reducing_gerg', 'binary', 'rho_r')], 'single'));
