@@ -38,8 +38,9 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         _members = []
         for _entry in _fields.split():
             _field, _, _kind = _entry.partition(":")
-            _kind = (_kind + _suffix if _kind and _kind not in ("int32_t", "uint32_t") else _kind) or _float
-            _members.append((_field, ctype(_kind)))
+            if _kind and _kind not in ("int32_t", "uint32_t"):
+                _kind += _suffix
+            _members.append((_field, ctype(_kind or _float)))
         TYPES[_layout + _suffix] = type(_layout + _suffix, (ct.Structure,), {"_fields_": _members})
     for _name, _out, _fields in (
         ("state_derived", "state_derived_values", "t rho"),
@@ -54,29 +55,34 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ("joule_thomson_zero_density", None, "t"),
         ("joule_thomson_inversion_zero_density", None, "t_lo t_hi"),
     ):
-        _args = [["fluid", "fluid" + _suffix + "*"]] + [
-            [field, _float] for field in _fields.split()
+        _args = [
+            ["fluid", "fluid" + _suffix + "*"],
+            *([field, _float] for field in _fields.split()),
         ]
         _args += [["out", (_out + _suffix if _out else _float) + "*"], ["detail", "error_detail*"]]
         PROTOTYPES.append((_name + _suffix, "int32_t", _args))
     _fluid = ["fluid", "fluid" + _suffix + "*"]
     _term = "ancillary_term" + _suffix
     _tail = [["detail", "error_detail*"]]
-    _saturation = [["out", "saturation_values" + _suffix + "*"]] + _tail
+    _saturation = [["out", "saturation_values" + _suffix + "*"], *_tail]
     PROTOTYPES.append(
         (
             "critical_point" + _suffix,
             "int32_t",
-            [_fluid, ["t0", _float], ["rho0", _float]]
-            + [["out", "critical_point_values" + _suffix + "*"]]
-            + _tail,
+            [
+                _fluid,
+                ["t0", _float],
+                ["rho0", _float],
+                ["out", "critical_point_values" + _suffix + "*"],
+                *_tail,
+            ],
         )
     )
     PROTOTYPES.append(
         (
             "saturation_t_from_spinodal" + _suffix,
             "int32_t",
-            [_fluid, ["t", _float]] + _saturation,
+            [_fluid, ["t", _float], *_saturation],
         )
     )
     PROTOTYPES.append(
@@ -90,8 +96,8 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
                 ["vapor", _term + "*"],
                 ["vapor_len", "size_t"],
                 ["t", _float],
-            ]
-            + _saturation,
+                *_saturation,
+            ],
         )
     )
 
