@@ -2933,3 +2933,14 @@ perl/t/lib/Replay.pm source OK
 
 == Perl: tests and standalone CPAN tarball under prove
     Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=39483, 16 wallclock secs ( 2.87 usr  0.15 sys + 14.81 cusr  1.19 csys = 19.02 CPU)
+Result: PASS
