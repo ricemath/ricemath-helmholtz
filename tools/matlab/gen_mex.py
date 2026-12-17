@@ -246,7 +246,7 @@ def thunk_multi(name: str, plan: Multi) -> str:
             call.append("cnt")
         else:
             pos += 1
-            lines, args = EMIT[step[0]](step, f"prhs[{pos}]", str(pos), pos)
+            lines, args = EMIT[step[0]](step, f"prhs[{pos - 1}]", str(pos), pos)
             body += lines
             call += args
     names = ", ".join(f'"{step[1]}"' for step in outputs)
