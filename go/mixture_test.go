@@ -17,10 +17,9 @@ var mixCases = []struct {
 	x    []float64
 }{{"binary", []float64{0.25, 0.75}}, {"ternary", []float64{0.25, 0.375, 0.375}}, {"pure", []float64{1, 0}}}
 
-func vec[T Float](v []float64) []T {
-	out := make([]T, len(v))
-	for i, a := range v {
-		out[i] = T(a)
+func vec[T Float](v []float64) (out []T) {
+	for _, a := range v {
+		out = append(out, T(a))
 	}
 	return out
 }
@@ -30,17 +29,16 @@ func mixPure[T Float](n int) []PureCritical[T] {
 }
 
 func within[T Float](got T, want float64) bool {
-	return math.Abs(float64(got)-want) <= 64*float64(epsilon[T]())*math.Max(math.Abs(want), 1)
+	return math.Abs(float64(got)-want) <= 64*float64(epsilon[T]())*max(math.Abs(want), 1)
 }
 
 // mixRows compares every row of one function and case of mixture.tsv with vals[output][index]; it returns the row count.
-func mixRows[T Float](t *testing.T, function, caseName string, vals map[string][]T) int {
+func mixRows[T Float](t *testing.T, function, caseName string, vals map[string][]T) (rows int) {
 	t.Helper()
-	rows := 0
 	for _, r := range must(fixture.Read(repoPath(t, "tests/data/mixture.tsv"))).Rows {
-		if r[0] == function && r[1] == caseName {
-			if v := vals[r[2]][int(index(number(r[3])))]; !within(v, number(r[4])) {
-				t.Errorf("%v: got %v", r, v)
+		if v := vals[r[2]]; r[0] == function && r[1] == caseName {
+			if got := v[int(index(number(r[3])))]; !within(got, number(r[4])) {
+				t.Errorf("%v: got %v", r, got)
 			}
 			rows++
 		}
@@ -142,7 +140,7 @@ func testDeparture[T Float](t *testing.T) {
 		compareDeparture(t, "departure", c.name, d, dx)
 	}
 	if d, err := Departure(vec[T]([]float64{0, 1, 0}), mixPairs[T](3), 0.5, 1.25, make([]T, 3)); err != nil || d != (Derivs[T]{}) {
-		t.Errorf("a pure component gives exactly zero: %+v %v", d, err) // Rust departure_is_exactly_zero
+		t.Errorf("pure: %+v %v", d, err)
 	}
 }
 

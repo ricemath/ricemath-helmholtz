@@ -68,8 +68,7 @@ func checkFractions[T Float](x []T) error {
 		}
 		sum += v
 	}
-	tol := max(64*epsilon[T](), T(1e-10))
-	return checkRule("x", abs(sum-1) <= tol, "must sum to 1")
+	return checkRule("x", abs(sum-1) <= max(64*epsilon[T](), T(1e-10)), "must sum to 1")
 }
 
 func pairCount(n int) int {
@@ -93,13 +92,9 @@ func gergPair[T Float](xi, xj, beta, gamma, y T) pairTerm[T] {
 // part is x^2*Y when quadratic, else x*Y.
 func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic bool, dtDx, drhoDx []T, terms func(P, [2]T, [2]PureCritical[T]) [2]pairTerm[T]) (Reducing[T], error) {
 	n := len(x)
-	if err := firstError(
-		checkRule("pure", len(pure) == n, "needs one entry per component"),
-		checkRule("pairs", len(pairs) == pairCount(n), "needs n (n - 1) / 2 entries"),
-		checkRule("dt_dx", len(dtDx) == n, "needs one entry per component"),
-		checkRule("drho_dx", len(drhoDx) == n, "needs one entry per component"),
-		checkFractions(x),
-	); err != nil {
+	const one, half = "needs one entry per component", "needs n (n - 1) / 2 entries"
+	if err := firstError(checkRule("pure", len(pure) == n, one), checkRule("pairs", len(pairs) == pairCount(n), half),
+		checkRule("dt_dx", len(dtDx) == n, one), checkRule("drho_dx", len(drhoDx) == n, one), checkFractions(x)); err != nil {
 		return Reducing[T]{}, err
 	}
 	for _, c := range pure {
@@ -170,13 +165,10 @@ func ReducingLj[T Float](x []T, pure []PureCritical[T], pairs []LjPair[T], dtDx,
 // MixtureAlphaOf returns alpha = sum x_i (alpha0_i(delta_i, tau_i) + ln x_i) + sum x_i alphar_i(delta, tau)
 func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing[T], delta, tau T, idealDx, residualDx []T) (MixtureAlpha[T], error) {
 	n := len(x)
-	if err := firstError(
-		checkRule("components", len(components) == n, "needs one entry per component"),
-		checkRule("ideal_dx", len(idealDx) == n, "needs one entry per component"),
-		checkRule("residual_dx", len(residualDx) == n, "needs one entry per component"),
-		checkFractions(x), checkPositive("t_r", reducing.TR), checkPositive("rho_r", reducing.RhoR),
-		checkPositive("delta", delta), checkPositive("tau", tau),
-	); err != nil {
+	const one = "needs one entry per component"
+	if err := firstError(checkRule("components", len(components) == n, one), checkRule("ideal_dx", len(idealDx) == n, one),
+		checkRule("residual_dx", len(residualDx) == n, one), checkFractions(x), checkPositive("t_r", reducing.TR),
+		checkPositive("rho_r", reducing.RhoR), checkPositive("delta", delta), checkPositive("tau", tau)); err != nil {
 		return MixtureAlpha[T]{}, err
 	}
 	var ideal, residual Derivs[T]
