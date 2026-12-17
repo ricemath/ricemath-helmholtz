@@ -814,7 +814,7 @@ term!(RmHelmholtzLjPair; LjPair { zeta_t: T, zeta_v: T });
 term!(RmHelmholtzReducing; Reducing { t_r: T, rho_r: T });
 c_struct!(RmHelmholtzComponent { critical: RmHelmholtzPureCritical<T>, ideal: RmHelmholtzIdeal<T>, residual: RmHelmholtzResidual<T> });
 c_struct!(RmHelmholtzDeparturePair { f: T, power: *const RmHelmholtzPowerTerm<T>, power_len: usize, gerg: *const RmHelmholtzGergTerm<T>, gerg_len: usize });
-c_struct!(RmHelmholtzMixtureAlpha { ideal: RmHelmholtzDerivs<T>, residual: RmHelmholtzDerivs<T> });
+c_struct!(RmHelmholtzMixtureValues { ideal: RmHelmholtzDerivs<T>, residual: RmHelmholtzDerivs<T> });
 impl<T: Float> From<Reducing<T>> for RmHelmholtzReducing<T> {
     fn from(v: Reducing<T>) -> Self {
         Self {
@@ -823,7 +823,7 @@ impl<T: Float> From<Reducing<T>> for RmHelmholtzReducing<T> {
         }
     }
 }
-impl<T: Float> From<MixtureAlpha<T>> for RmHelmholtzMixtureAlpha<T> {
+impl<T: Float> From<MixtureAlpha<T>> for RmHelmholtzMixtureValues<T> {
     fn from(v: MixtureAlpha<T>) -> Self {
         Self {
             ideal: v.ideal.into(),
@@ -995,7 +995,7 @@ struct MixtureCall<T> {
     tau: T,
     ideal_dx: *mut T,
     residual_dx: *mut T,
-    out: *mut RmHelmholtzMixtureAlpha<T>,
+    out: *mut RmHelmholtzMixtureValues<T>,
 }
 /// A component with no terms, to fill the unused entries.
 fn no_component<'a, T: Float>() -> Component<'a, T> {
@@ -1131,7 +1131,7 @@ macro_rules! mixture_export {
 `x`, `components`, `ideal_dx` and `residual_dx` hold `n` entries with valid nested arrays; non-null pointers are aligned
 and valid, outputs are writable and disjoint from the inputs. The detail pointer is null or valid for one struct write.")]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureAlpha<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureValues<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
             let result = run(|| {
                 let call = MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out };
                 // SAFETY: caller guarantees the validity rules above.
@@ -1150,7 +1150,7 @@ macro_rules! mixture_departure_export {
 non-null pointers are aligned and valid, outputs are writable and disjoint from the inputs. The detail pointer is null or
 valid for one struct write.")]
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureAlpha<$t>, pairs: *const RmHelmholtzDeparturePair<$t>, pairs_len: usize, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureValues<$t>, pairs: *const RmHelmholtzDeparturePair<$t>, pairs_len: usize, detail: *mut RmHelmholtzErrorDetail) -> i32 {
             let result = run(|| {
                 let mut buffers = core::array::from_fn(|_| PairBuffers::<$t>::new());
                 let mut built = [DeparturePair { f: 0.0, power: &[], gerg: &[] }; MAX_PAIRS];

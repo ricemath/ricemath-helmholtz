@@ -158,7 +158,7 @@ mod tests {
                     let reducing = Reducing { t_r: 275.0, rho_r: 5500.0 };
                     let (mut a, mut b) = ([0.0; 2], [0.0; 2]);
                     let (mut want_a, mut want_b) = ([0.0; 2], [0.0; 2]);
-                    let mut out = RmHelmholtzMixtureAlpha { ideal: ZERO, residual: ZERO };
+                    let mut out = RmHelmholtzMixtureValues { ideal: ZERO, residual: ZERO };
                     // SAFETY: every pointer is valid for its stated length or is a tested null.
                     let code = unsafe {
                         if with_pairs {
