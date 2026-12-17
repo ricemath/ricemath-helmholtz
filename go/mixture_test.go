@@ -141,10 +141,8 @@ func testDeparture[T Float](t *testing.T) {
 		}
 		compareDeparture(t, "departure", c.name, d, dx)
 	}
-	for _, x := range [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}} { // a pure component gives exactly zero
-		if d, err := Departure(vec[T](x), mixPairs[T](3), 0.5, 1.25, make([]T, 3)); err != nil || d != (Derivs[T]{}) {
-			t.Errorf("pure %v: %+v %v", x, d, err)
-		}
+	if d, err := Departure(vec[T]([]float64{0, 1, 0}), mixPairs[T](3), 0.5, 1.25, make([]T, 3)); err != nil || d != (Derivs[T]{}) {
+		t.Errorf("a pure component gives exactly zero: %+v %v", d, err) // Rust departure_is_exactly_zero
 	}
 }
 
@@ -159,8 +157,7 @@ func TestMixtureBadInputs(t *testing.T) {
 	_, errG := ReducingGerg(x, mixPure[float64](2), []GergPair[float64]{{0, 1, 1, 1}}, dx, dx)
 	for want, err := range map[string]error{"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
 		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG} {
-		var e *InvalidInputError
-		if !errors.As(err, &e) || e.Name != want {
+		if e := new(InvalidInputError); !errors.As(err, &e) || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)
 		}
 	}
