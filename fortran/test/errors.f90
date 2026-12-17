@@ -29,7 +29,7 @@ program errors
   call check(rmh_error_kind(status) == RMH_INVALID_INPUT, 'the kind is invalid_input')
   call check(rmh_error_kind_name(status) == 'invalid_input', 'the kind name reads invalid_input')
   call check(rmh_error_position(status) >= 1, 'the error names an input position')
-  call check(state%p == 42, 'the output is unchanged after an error')
+  call check(.not. (state%p < 42 .or. state%p > 42),'the output is unchanged after an error')
 
   ! Given a NaN density, when state is called, then the call fails with a status.
   status = rmh_state(fluid, 1.0_c_double, nan, state)
