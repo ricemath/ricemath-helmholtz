@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds and tests the R package against the C library in $1 (a folder holding libricemath_helmholtz_capi.so).
 set -euo pipefail
+PATH="$HOME/.local/rlang/bin:$PATH"
 libdir=$(cd "$1" && pwd)
 here=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
