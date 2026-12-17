@@ -1,0 +1,14 @@
+Package: ricemathhelmholtz
+Type: Package
+Title: Helmholtz Energy Equations of State from the RiceMath C Library
+Version: 0.1.2
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "noreply@example.com")
+Description: Calls the RiceMath Helmholtz C library to calculate Helmholtz
+    energy sums, pressure, heat capacities, saturation and flash states.
+    Fluid coefficients are inputs of the caller.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+SystemRequirements: the RiceMath C library (libricemath_helmholtz_capi)
+NeedsCompilation: yes
