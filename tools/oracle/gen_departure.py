@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from functools import partial
 from typing import Any
 
 import formulas
@@ -39,10 +40,7 @@ def main() -> None:
     for name, pure, point in (("departure", 0, (1.25, 0.875)),
                               ("mixture_alpha_departure", 1, base.POINT[:2])):
         for case, x in base.CASES.items():
-            at = [mp.mpf(v) for v in (*point, *x)]
-
-            def f(*v: Number, pure: int = pure) -> Number:
-                return value(*v, pure=pure)
+            at, f = [mp.mpf(v) for v in (*point, *x)], partial(value, pure=pure)
 
             orders = [*base.ORDERS, *((0, 0, *(int(i == k) for i in range(len(x))))
                                       for k in range(len(x)))]

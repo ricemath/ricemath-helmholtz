@@ -30,11 +30,7 @@ Wagner (2012), not read (`read: none`), so check it against the paper before you
 coefficients. References: `tests/data/gerg_terms*.tsv`, made from made-up coefficients by
 `python3 tools/oracle/gen_gerg.py <date>` (mpmath 1.3.0, numpy 2.3.5).
 
-## Departure functions: references and later work
-
-Forms from recall of Kunz and Wagner (2012), not read (`read: none`); no coefficients or `F_ij` ship.
-Tests in `tests/mixture.rs`, all on synthetic (made-up) data: `departure_matches_synthetic_mpmath` and
-`alpha_with_departure_matches_synthetic_mpmath_f64`, `_f32` against mpmath 1.3.0 values from
-`tools/oracle/gen_departure.py`; `departure_is_exactly_zero` and `departure_bad_inputs` with exact expectations.
-Later work (not part of this row): check against a licensed source of departure coefficients and a
-published test state.
+Departure references: synthetic (made-up) data only, forms recalled from Kunz and Wagner 2012 (`read: none`).
+`departure_matches_synthetic_mpmath`, `alpha_with_departure_matches_synthetic_mpmath_f64` and `_f32` use mpmath
+1.3.0 (`tools/oracle/gen_departure.py`); `departure_is_exactly_zero` and `departure_bad_inputs` are exact.
+Later work: check against a licensed source of departure coefficients and a published test state.

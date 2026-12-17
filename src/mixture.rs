@@ -1,6 +1,5 @@
 //! Mixture reducing functions, departure functions and the mixture Helmholtz energy.
-//! Specs `spec/mixture.yaml` and `spec/departure.yaml`, tests `tests/mixture.rs`. Rust crate
-//! only.
+//! Specs `spec/mixture.yaml`, `spec/departure.yaml`; tests `tests/mixture.rs`. Rust crate only.
 //!
 //! The crate ships no component or binary-pair data: all are caller input. A mixture of `n`
 //! components has `n (n - 1) / 2` pairs, in the order (0,1), (0,2), ..., (1,2), ...
@@ -452,14 +451,10 @@ fn add_departure<T: Float>(
             add(dx, i, xj * pair.f * part.a);
             add(dx, j, xi * pair.f * part.a);
             let w = xi * xj * pair.f;
-            sum = sum.plus(Derivs {
-                a: w * part.a,
-                a_d: w * part.a_d,
-                a_t: w * part.a_t,
-                a_dd: w * part.a_dd,
-                a_dt: w * part.a_dt,
-                a_tt: w * part.a_tt,
-            });
+            let [a, d, t, dd, dt, tt] = part.to_array().map(|v| w * v);
+            #[rustfmt::skip]
+            let scaled = Derivs { a, a_d: d, a_t: t, a_dd: dd, a_dt: dt, a_tt: tt };
+            sum = sum.plus(scaled);
         }
     }
     sum.finite()
@@ -503,7 +498,6 @@ pub fn departure<T: Float>(
 ) -> Result<Derivs<T>, Error> {
     check_rule("dx", dx.len() == x.len(), "needs one entry per component")?;
     check_fractions(x)?;
-    // also covers a mixture without pairs
     crate::residual::check_point(delta, tau)?;
     dx.fill(T::ZERO);
     let sum = add_departure(x, pairs, delta, tau, dx)?;

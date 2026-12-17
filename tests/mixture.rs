@@ -343,12 +343,9 @@ fn compare_departure<T: Float>(function: &str, case: &str, d: Derivs<T>, dx: &[T
 }
 
 /// The mixture energy with departure against `plain`, the results of `mixture_alpha`.
+#[rustfmt::skip]
 fn with_departure<T: Float>(
-    case: &str,
-    x: &[T],
-    parts: &[Component<'_, T>],
-    r: Reducing<T>,
-    (plain, ideal, residual): (MixtureAlpha<T>, &[T], &[T]),
+    case: &str, x: &[T], parts: &[Component<'_, T>], r: Reducing<T>, (plain, ideal, residual): (MixtureAlpha<T>, &[T], &[T]),
 ) {
     with_pairs(x.len(), |mut pairs| {
         let (mut da, mut dar) = (x.to_vec(), x.to_vec());
@@ -406,20 +403,16 @@ fn departure_is_exactly_zero() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn departure_bad_inputs() {
     with_pairs::<f64>(2, |pairs| {
         let (x, mut dx) = ([0.5, 0.5], [0.0; 2]);
-        let run = |x: &[f64], p: &[DeparturePair<'_, f64>], delta, dx: &mut [f64]| {
-            name(departure(x, p, delta, 1.0, dx))
-        };
+        let run = |x: &[f64], p: &[DeparturePair<'_, f64>], delta, dx: &mut [f64]| name(departure(x, p, delta, 1.0, dx));
         assert_eq!(run(&[0.5, 0.25], &pairs, 1.0, &mut dx), "x");
         assert_eq!(run(&x, &[], 1.0, &mut dx), "pairs");
         assert_eq!(run(&x, &pairs, 1.0, &mut dx[..1]), "dx");
         assert_eq!(run(&x, &pairs, -1.0, &mut dx), "delta");
-        let bad = DeparturePair {
-            f: f64::NAN,
-            ..pairs[0]
-        };
+        let bad = DeparturePair { f: f64::NAN, ..pairs[0] };
         assert_eq!(run(&x, &[bad], 1.0, &mut dx), "f");
     });
 }
