@@ -409,12 +409,10 @@ pub fn mixture_alpha<T: Float>(
     })
 }
 
-/// The departure function of the pair `(i, j)`, `i < j`: the factor `F_ij` and the terms of
-/// `alphar_ij(delta, tau)`, the sum of the `power` and the `gerg` terms.
+/// `F_ij` and the terms of `alphar_ij(delta, tau)` of the pair `(i, j)`, `i < j`.
 ///
-/// A generalized departure function (Kunz and Wagner 2012) is one set of terms that several
-/// pairs borrow, each with its own `f`. A binary-specific departure function is a set of terms
-/// of one pair only, usually with `f = 1`. A pair without departure has `f = 0`.
+/// Pairs that borrow one set of terms, each with its own `f`, have a generalized departure
+/// function (Kunz and Wagner 2012); own terms (usually `f = 1`) are binary-specific.
 ///
 /// # Examples
 ///
@@ -558,20 +556,10 @@ fn check_slopes<T: Float>(values: &[T]) -> Result<(), Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::mixture::{
-///     Component, PureCritical, Reducing, mixture_alpha_departure,
-/// };
-/// use ricemath_helmholtz::{Ideal, Residual};
-/// // a made-up component; one component has no pairs
-/// let critical = PureCritical { t_c: 300.0_f64, rho_c: 5000.0 };
-/// let ideal = Ideal { a1: 0.0, a2: 0.0, c: 2.5, power: &[], planck: &[] };
-/// let residual = Residual { power: &[], gauss: &[], nonanalytic: &[] };
-/// let part = Component { critical, ideal, residual };
-/// let reducing = Reducing { t_r: 300.0, rho_r: 5000.0 };
-/// let (mut da0, mut dar) = ([0.0], [0.0]);
-/// let m = mixture_alpha_departure(&[1.0], &[part], reducing, &[], 1.0, 1.0, &mut da0, &mut dar)
-///     .unwrap();
-/// assert_eq!(m.residual.a, 0.0);
+/// use ricemath_helmholtz::mixture::{Reducing, mixture_alpha_departure};
+/// // no components: the fractions do not sum to 1
+/// let r = Reducing { t_r: 300.0_f64, rho_r: 5000.0 };
+/// assert!(mixture_alpha_departure(&[], &[], r, &[], 1.0, 1.0, &mut [], &mut []).is_err());
 /// ```
 ///
 /// # See also
