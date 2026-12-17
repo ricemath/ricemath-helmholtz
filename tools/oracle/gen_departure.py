@@ -18,9 +18,9 @@ SPECIFIC = (((-0.125, 3, 0.75, 0, 0.0),),
 PAIRS = {(0, 1): (0.75, SHARED), (0, 2): (1.25, SHARED), (1, 2): (1.0, SPECIFIC)}  # (F_ij, terms)
 
 
-def departure(x: list, delta: Number, tau: Number) -> Number:
-    """Sum over i < j of x_i x_j F_ij alphar_ij."""
-    total = mp.mpf(0)
+def value(delta: Number, tau: Number, *x: Number, pure: int) -> Number:
+    """Departure sum over i < j; with `pure` = 1 plus the residual parts of the components."""
+    total = pure * sum(xi * base.residual(i, delta, tau) for i, xi in enumerate(x))
     for (i, j), (f, (power, gerg)) in PAIRS.items():
         if j < len(x):
             part = sum(formulas.power_term_o(term, delta, tau)[0] for term in power)
@@ -31,31 +31,22 @@ def departure(x: list, delta: Number, tau: Number) -> Number:
     return total
 
 
-def mixed(x: list, delta: Number, tau: Number) -> Number:
-    """Residual part of the mixture with departure."""
-    pure = sum(xi * base.residual(i, delta, tau) for i, xi in enumerate(x))
-    return pure + departure(x, delta, tau)
-
-
 @mp.workdps(60)
 def main() -> None:
     """Write the reference table."""
-    print(f"# gen_departure.py 1.0; {sys.argv[1]}; mpmath {mp.__version__}; synthetic data, mp.diff")
+    print(f"# gen_departure.py 1.0; {sys.argv[1]}; mpmath {mp.__version__}; synthetic data")
     print("function\tcase\ta a_d a_t a_dd a_dt a_tt dx...")
-    for name, f, point in (("departure", departure, (1.25, 0.875)),
-                           ("mixture_alpha_departure", mixed, base.POINT[:2])):
-        delta, tau = (mp.mpf(v) for v in point)
-        for case, fractions in base.CASES.items():
-            x = [mp.mpf(v) for v in fractions]
-            values = [mp.diff(lambda d, t, f=f, x=x: f(x, d, t), (delta, tau), o) for o in base.ORDERS]
-            for i, xi in enumerate(x):
+    for name, pure, point in (("departure", 0, (1.25, 0.875)),
+                              ("mixture_alpha_departure", 1, base.POINT[:2])):
+        for case, x in base.CASES.items():
+            at = [mp.mpf(v) for v in (*point, *x)]
 
-                def along(
-                    y: Number, i: int = i, f: Any = f, x: list = x, at: tuple = (delta, tau)
-                ) -> Number:
-                    return f([*x[:i], y, *x[i + 1 :]], *at)
+            def f(*v: Number, pure: int = pure) -> Number:
+                return value(*v, pure=pure)
 
-                values.append(mp.diff(along, xi))
+            orders = [*base.ORDERS, *((0, 0, *(int(i == k) for i in range(len(x))))
+                                      for k in range(len(x)))]
+            values = [mp.diff(f, at, o + (0,) * (len(at) - len(o))) for o in orders]
             print(name, case, *(mp.nstr(v, 17, strip_zeros=True) for v in values), sep="\t")
 
 

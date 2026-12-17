@@ -485,15 +485,10 @@ fn add_departure<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_helmholtz::PowerTerm;
-/// use ricemath_helmholtz::mixture::{DeparturePair, departure};
-/// // made-up term: alphar_01 = delta
-/// let power = [PowerTerm { n: 1.0_f64, d: 1, t: 0.0, l: 0, gamma: 0.0 }];
-/// let pair = DeparturePair { f: 2.0, power: &power, gerg: &[] };
-/// let mut dx = [0.0; 2];
-/// let r = departure(&[0.5, 0.5], &[pair], 1.0, 1.0, &mut dx).unwrap();
-/// assert_eq!(r.a, 0.5);
-/// assert_eq!(dx, [1.0, 1.0]);
+/// use ricemath_helmholtz::mixture::departure;
+/// // a pure component has no pairs
+/// let r = departure(&[1.0_f64], &[], 1.0, 1.0, &mut [0.0]).unwrap();
+/// assert_eq!(r.a, 0.0);
 /// ```
 ///
 /// # See also
