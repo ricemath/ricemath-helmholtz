@@ -56,10 +56,10 @@ FUNCTIONS = {
     34: ("virial_b_dt", "fluid", (), 0),
     35: ("joule_thomson_zero_density", "fluid", (), 0),
     36: ("joule_thomson_inversion_zero_density", "fluid", (), 0),
-    37: ("critical_point", "fluid", (), 0),
-    38: ("saturation_t_from_ancillary", "fluid", (), 0),
-    39: ("saturation_t_from_spinodal", "fluid", (), 0),
 }
+
+# Functions with no fixture rows in the stream (they have their own tests in test_critical.py).
+NO_ROWS = ("critical_point", "saturation_t_from_ancillary", "saturation_t_from_spinodal")
 
 
 @dataclass(frozen=True)
@@ -106,12 +106,6 @@ def read_rows() -> list[Row]:
 
 def arguments(number: int, values: list[float]) -> list:
     """Reuse the existing input decoder for both fixture function groups."""
-    if number == 38:
-        fluid, t, count, *rest = core_arguments(12, values)
-        pairs = [{"n": rest[i], "t": rest[i + 1]} for i in range(0, len(rest), 2)]
-        return [fluid, pairs[: int(count)], pairs[int(count) :], t]
-    if number in (37, 39):
-        return core_arguments(12, values)
     if number in FLUID_FUNCTIONS:
         return core_arguments(9, [*values, 0])[:-1]
     return core_arguments(number, values)
@@ -240,7 +234,7 @@ def test_every_function_covered() -> None:
     rows = read_rows()
     seen = {(row.precision, row.number) for row in rows}
     assert seen == {(precision, number) for precision in ("53", "24") for number in FUNCTIONS}
-    names = {name + suffix for name, *_ in FUNCTIONS.values() for suffix in ("", "_f32")}
+    names = {name + suffix for name in (*(n for n, *_ in FUNCTIONS.values()), *NO_ROWS) for suffix in ("", "_f32")}
     assert names == set(helm.__all__)
     assert all(callable(getattr(helm, name)) for name in names)
 
