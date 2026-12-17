@@ -348,20 +348,20 @@ fn with_departure<T: Float>(
     x: &[T],
     parts: &[Component<'_, T>],
     r: Reducing<T>,
-    (plain, da0, dar0): (MixtureAlpha<T>, &[T], &[T]),
+    (plain, ideal, residual): (MixtureAlpha<T>, &[T], &[T]),
 ) {
     with_pairs(x.len(), |mut pairs| {
         let (mut da, mut dar) = (x.to_vec(), x.to_vec());
         let (d, tau) = (t(0.5), t(1.25));
         let m = mixture_alpha_departure(x, parts, r, &pairs, d, tau, &mut da, &mut dar).unwrap();
         compare_departure("mixture_alpha_departure", case, m.residual, &dar);
-        assert_eq!((m.ideal, da.as_slice()), (plain.ideal, da0));
+        assert_eq!((m.ideal, da.as_slice()), (plain.ideal, ideal));
         // F_ij = 0: the same results as without departure
         for p in &mut pairs {
             p.f = T::ZERO;
         }
         let m = mixture_alpha_departure(x, parts, r, &pairs, d, tau, &mut da, &mut dar).unwrap();
-        assert_eq!((m, dar.as_slice()), (plain, dar0));
+        assert_eq!((m, dar.as_slice()), (plain, residual));
     });
 }
 
