@@ -2377,3 +2377,222 @@ running 5 tests
 test input_checks_and_the_critical_point_of_a_term ... ok
 test alphar_is_the_sum_of_the_kinds ... ok
 test limits_and_differences ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/saturation.rs (target/debug/build/ricemath-helmholtz/1b24a0841f64660b/out/saturation-1b24a0841f64660b)
+
+running 5 tests
+test input_checks_in_signature_order ... ok
+test equilibrium_and_iteration_bounds ... ok
+test nearly_equal_starts_do_not_converge ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/saturation_auto.rs (target/debug/build/ricemath-helmholtz/5bdd22ca5daded48/out/saturation_auto-5bdd22ca5daded48)
+
+running 3 tests
+test inversion_input_checks_and_lower_endpoint ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/saturation_p.rs (target/debug/build/ricemath-helmholtz/68acda8105a740e0/out/saturation_p-68acda8105a740e0)
+
+running 5 tests
+test first_invalid_input_is_reported ... ok
+test input_checks_in_signature_order ... ok
+test phase_equilibrium_and_iteration_bounds ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/saturation_slopes.rs (target/debug/build/ricemath-helmholtz/526e6e9b020867a6/out/saturation_slopes-526e6e9b020867a6)
+
+running 4 tests
+test input_errors_pass_through ... ok
+test signs_and_central_differences ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/sinh_cosh.rs (target/debug/build/ricemath-helmholtz/05fd7bc96698c5ab/out/sinh_cosh-05fd7bc96698c5ab)
+
+running 3 tests
+test identities_limits_and_inputs ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/state.rs (target/debug/build/ricemath-helmholtz/ea6aedc2f23028c6/out/state-ea6aedc2f23028c6)
+
+running 6 tests
+test input_checks_and_instability ... ok
+test energy_identities_and_heat_capacities ... ok
+test pressure_derivatives_agree_with_differences ... ok
+test dilute_gas_limits ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/state_derived.rs (target/debug/build/ricemath-helmholtz/d3ef8394e5211963/out/state_derived-d3ef8394e5211963)
+
+running 3 tests
+test dilute_limits_and_identities ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-helmholtz/cc7b94ed8edd9bc8/out/sverif-cc7b94ed8edd9bc8)
+
+running 7 tests
+test ancillary_at_critical_is_critical_value ... ok
+test fresh_points_header_names_the_generator ... ok
+test virial_rejects_bad_temperature ... ok
+test shared_replay_helper_runs_virial ... ok
+test fresh_points_are_not_fixture_rows ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/vaporization.rs (target/debug/build/ricemath-helmholtz/7005a765a82b2487/out/vaporization-7005a765a82b2487)
+
+running 3 tests
+test clapeyron_identity_and_pressure_difference ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/version_gate.rs (target/debug/build/ricemath-helmholtz/3615694f92b9b4e1/out/version_gate-3615694f92b9b4e1)
+
+running 3 tests
+test repository_python_version_equals_the_crate_version ... ok
+test equal_versions_pass_the_gate ... ok
+test differing_python_version_fails_the_gate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/virial.rs (target/debug/build/ricemath-helmholtz/d48e0569b26db46a/out/virial-d48e0569b26db46a)
+
+running 5 tests
+test input_checks_and_no_sign_change ... ok
+test second_virial_is_zero_at_the_boyle_temperature ... ok
+test dilute_limit_matches_the_virial_expansion ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/virial_dt.rs (target/debug/build/ricemath-helmholtz/0189ad645c609b88/out/virial_dt-0189ad645c609b88)
+
+running 2 tests
+test derivative_matches_central_difference_and_inversion_zeroes_mu ... ok
+test oracle_replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+   Doc-tests ricemath_helmholtz
+
+running 61 tests
+test src/ancillary.rs - ancillary::surface_tension (line 225) ... ok
+test src/ancillary.rs - ancillary::ancillary_vapor_density_dt (line 308) ... ok
+test src/ancillary.rs - ancillary::ancillary_liquid_density (line 150) ... ok
+test src/ancillary.rs - ancillary::ancillary_pressure (line 104) ... ok
+test src/ancillary.rs - ancillary::surface_tension_dt (line 241) ... ok
+test src/ancillary.rs - ancillary::ancillary_pressure_dt (line 262) ... ok
+test src/ancillary.rs - ancillary::ancillary_liquid_density_dt (line 286) ... ok
+test src/ancillary.rs - ancillary::ancillary_vapor_density (line 196) ... ok
+test src/critical.rs - critical::saturation_t_from_spinodal (line 234) - compile ... ok
+test src/density.rs - density::spinodal_densities (line 234) - compile ... ok
+test src/batch.rs - batch::batch_kernel (line 61) ... ok
+test src/batch.rs - batch::surface_tension_batch (line 144) ... ok
+test src/critical.rs - critical::CriticalPoint (line 15) ... ok
+test src/batch.rs - batch::ancillary_liquid_density_batch (line 102) ... ok
+test src/density.rs - density::density_pt (line 109) ... ok
+test src/critical.rs - critical::critical_point (line 67) ... ok
+test src/critical.rs - critical::saturation_t_from_ancillary (line 163) ... ok
+test src/flash.rs - flash::FlashPhase (line 52) ... ok
+test src/flash.rs - flash::flash_pq (line 462) ... ok
+test src/flash.rs - flash::flash_pt (line 108) ... ok
+test src/flash.rs - flash::flash_ps (line 340) ... ok
+test src/flash.rs - flash::flash_tq (line 431) ... ok
+test src/flash.rs - flash::flash_ph (line 293) ... ok
+test src/fluid.rs - fluid::Derivs<T>::plus (line 74) ... ok
+test src/fluid.rs - fluid::Fluid<'_,T>::check (line 423) ... ok
+test src/fluid.rs - fluid::Derivs<T>::to_array (line 107) ... ok
+test src/flash.rs - flash::flash_trho (line 512) ... ok
+test src/fluid.rs - fluid::Ideal<'_,T>::check (line 185) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/ideal.rs - ideal::sinh_cosh_terms (line 116) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/fluid.rs - fluid::Residual<'_,T>::check (line 360) ... ok
+test src/ideal.rs - ideal::alpha0 (line 48) ... ok
+test src/mixture.rs - mixture::reducing_gerg (line 207) ... ok
+test src/mixture.rs - mixture::reducing_lj (line 277) ... ok
+test src/residual.rs - residual::gauss_terms (line 281) ... ok
+test src/residual.rs - residual::double_exp_terms (line 432) ... ok
+test src/residual.rs - residual::alphar (line 374) ... ok
+test src/residual.rs - residual::nonanalytic_terms (line 325) ... ok
+test src/residual.rs - residual::power_terms (line 236) ... ok
+test src/saturation.rs - saturation::Vaporization (line 68) ... ok
+test src/gerg.rs - gerg::gerg_terms (line 87) ... ok
+test src/saturation.rs - saturation::saturation_slopes (line 203) ... ok
+test src/saturation_p.rs - saturation_p::saturation_p (line 177) ... ok
+test src/saturation.rs - saturation::saturation_t (line 325) ... ok
+test src/saturation_p.rs - saturation_p::ancillary_temperature (line 252) ... ok
+test src/saturation_p.rs - saturation_p::saturation_p_from_ancillary (line 316) ... ok
+test src/fluid.rs - fluid::Derivs<T>::zero (line 43) ... ok
+test src/state.rs - state::StateDerived<T>::to_array (line 126) ... ok
+test src/state.rs - state::state (line 296) ... ok
+test src/virial.rs - virial::joule_thomson_zero_density (line 331) ... ok
+test src/state.rs - state::State<T>::to_array (line 233) ... ok
+test src/virial.rs - virial::boyle_temperature (line 194) ... ok
+test src/virial.rs - virial::virial_b (line 96) ... ok
+test src/gerg.rs - gerg::GergTerm (line 17) ... ok
+test src/state.rs - state::state_derived (line 170) ... ok
+test src/saturation_p.rs - saturation_p::SaturationP (line 64) ... ok
+test src/mixture.rs - mixture::mixture_alpha (line 337) ... ok
+test src/virial.rs - virial::joule_thomson_inversion_zero_density (line 383) ... ok
+test src/virial.rs - virial::virial_b_dt (line 282) ... ok
+test src/virial.rs - virial::virial_c (line 143) ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 1.05s; merged doctests compilation took 0.97s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-136509-583542bf3c494c2699c1cbc9d2f9c28c/demand-58d770ab20c44829967e7a45094d297c-20261216-235102/work/target/doc/ricemath_helmholtz/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+235 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 0.07s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.15s
+types check: 3 value exports, 41 Functions members
