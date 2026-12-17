@@ -35,6 +35,4 @@ Departure references: synthetic (made-up) data only, forms recalled from Kunz an
 1.3.0 (`tools/oracle/gen_departure.py`); `departure_is_exactly_zero` and `departure_bad_inputs` are exact.
 Later work: check against a licensed source of departure coefficients and a published test state.
 
-Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`),
-`MixtureAlphaDeparture`, `Departure`, their types and `GergTerm`/`GergTerms`. Go agrees with Rust within 64 epsilon on
-`tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
+Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`), `MixtureAlphaDeparture`, `Departure`, their types and `GergTerm`/`GergTerms`. Go agrees with Rust within 64 epsilon on `tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
