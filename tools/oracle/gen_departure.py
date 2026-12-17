@@ -42,14 +42,13 @@ def main() -> None:
     """Write the reference table."""
     print(f"# generator: gen_departure.py 1.0; date {sys.argv[1]}; mpmath {mp.__version__}")
     print("# synthetic (made-up) coefficients, F_ij and states; O 60 digits, mp.diff")
-    print("function\tcase\tout\tindex\tvalue")
+    print("function\tcase\ta a_d a_t a_dd a_dt a_tt dx...")
     for name, f, point in (("departure", departure, (1.25, 0.875)),
                            ("mixture_alpha_departure", mixed, base.POINT[:2])):
         delta, tau = (mp.mpf(v) for v in point)
         for case, fractions in base.CASES.items():
             x = [mp.mpf(v) for v in fractions]
-            rows = [("d", k, mp.diff(lambda d, t, f=f, x=x: f(x, d, t), (delta, tau), order))
-                    for k, order in enumerate(base.ORDERS)]
+            values = [mp.diff(lambda d, t, f=f, x=x: f(x, d, t), (delta, tau), o) for o in base.ORDERS]
             for i, xi in enumerate(x):
 
                 def along(
@@ -57,9 +56,8 @@ def main() -> None:
                 ) -> Number:
                     return f([*x[:i], y, *x[i + 1 :]], *at)
 
-                rows.append(("dx", i, mp.diff(along, xi)))
-            for out, index, value in rows:
-                print(f"{name}\t{case}\t{out}\t{index}\t{mp.nstr(value, 17, strip_zeros=True)}")
+                values.append(mp.diff(along, xi))
+            print(name, case, *(mp.nstr(v, 17, strip_zeros=True) for v in values), sep="\t")
 
 
 if __name__ == "__main__":

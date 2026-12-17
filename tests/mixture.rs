@@ -2,8 +2,8 @@
 //! values and derivatives agree, and bad compositions give errors.
 use ricemath_helmholtz::gerg::GergTerm;
 use ricemath_helmholtz::mixture::{
-    Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing, departure, mixture_alpha,
-    mixture_alpha_departure, reducing_gerg, reducing_lj,
+    Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing, departure,
+    mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
 };
 use ricemath_helmholtz::{
     Derivs, Error, Float, Ideal, IdealPower, PlanckEinstein, PowerTerm, Residual,
@@ -70,7 +70,7 @@ fn compare<T: Float>(
     got: impl Fn(&str, usize) -> T,
 ) -> usize {
     let mut rows = 0;
-    for line in table.lines() {
+    for line in TABLE.lines() {
         let f: Vec<_> = line.split('\t').collect();
         if f[0] != function || f[1] != case {
             continue;
@@ -96,7 +96,7 @@ fn reducing<T: Float>() {
                 reducing_lj(&x, &pure(n), &lj(n), &mut dt, &mut drho)
             }
             .unwrap();
-            let rows = compare(TABLE, function, case, |out, i| match out {
+            let rows = compare(function, case, |out, i| match out {
                 "t_r" => r.t_r,
                 "rho_r" => r.rho_r,
                 "dt_r" => dt[i],
@@ -194,22 +194,8 @@ fn alpha<T: Float>() {
         };
         let (mut da0, mut dar) = (vec![T::ZERO; n], vec![T::ZERO; n]);
         let m = mixture_alpha(&x, &parts, r, t(0.5), t(1.25), &mut da0, &mut dar).unwrap();
-        with_pairs(n, |mut pairs| {
-            let (mut da, mut dr) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-            let mut run = |p: &[DeparturePair<'_, T>]| {
-                let (d, tau) = (t(0.5), t(1.25));
-                let m = mixture_alpha_departure(&x, &parts, r, p, d, tau, &mut da, &mut dr);
-                (m.unwrap(), da.clone(), dr.clone())
-            };
-            let (with, da, dr) = run(&pairs);
-            compare_departure("mixture_alpha_departure", case, with.residual, &dr);
-            assert_eq!((with.ideal, da), (m.ideal, da0.clone()));
-            // F_ij = 0: the same results as without departure
-            pairs.iter_mut().for_each(|p| p.f = T::ZERO);
-            let (zero, _, dr) = run(&pairs);
-            assert_eq!((zero, dr), (m, dar.clone()));
-        });
-        let rows = compare(TABLE, "mixture_alpha", case, |out, i| match out {
+        with_departure(case, &x, &parts, r, (m, &da0, &dar));
+        let rows = compare("mixture_alpha", case, |out, i| match out {
             "ideal" => m.ideal.to_array()[i],
             "residual" => m.residual.to_array()[i],
             "da0" => da0[i],
@@ -325,50 +311,70 @@ fn bad_inputs_f32() {
 
 // Departure functions: all terms, F_ij and states are synthetic (made up); the references are
 // mpmath values from `tools/oracle/gen_departure.py`.
-const DEPARTURE: &str = include_str!("data/departure.tsv");
 
 /// Run `test` with the pairs (0,1), (0,2), (1,2) of `n` components: the first two borrow one
 /// generalized function, the last has its own.
+#[rustfmt::skip]
 fn with_pairs<T: Float>(n: usize, test: impl FnOnce(Vec<DeparturePair<'_, T>>)) {
-    #[rustfmt::skip]
     let power = [(0.5, 1, 0.5, 0, 0.0), (-0.25, 2, 1.5, 1, 1.0), (-0.125, 3, 0.75, 0, 0.0)]
         .map(|(n, d, e, l, g)| PowerTerm { n: t(n), d, t: t(e), l, gamma: t(g) });
-    #[rustfmt::skip]
     let gerg = [
-        (0.375, 2, [1.25, 1.0, 0.5, 0.75, 0.5]),
-        (0.625, 1, [2.0, 0.5, 0.25, 0.25, 0.75]),
-        (-0.5, 3, [1.0, 1.25, 0.5, 0.5, 0.25]),
+        (2, [0.375, 1.25, 1.0, 0.5, 0.75, 0.5]),
+        (1, [0.625, 2.0, 0.5, 0.25, 0.25, 0.75]),
+        (3, [-0.5, 1.0, 1.25, 0.5, 0.5, 0.25]),
     ]
-    .map(|(n, d, v): (f64, u32, [f64; 5])| {
-        let [e, eta, epsilon, beta, gamma] = v.map(t::<T>);
-        GergTerm { n: t(n), d, t: e, eta, epsilon, beta, gamma }
+    .map(|(d, v)| {
+        let [n, e, eta, epsilon, beta, gamma] = v.map(t::<T>);
+        GergTerm { n, d, t: e, eta, epsilon, beta, gamma }
     });
-    #[rustfmt::skip]
     let all = [(0.75, 0..2, 0..1), (1.25, 0..2, 0..1), (1.0, 2..3, 1..3)];
-    let pairs = all.into_iter().take(n * (n - 1) / 2);
-    test(
-        pairs
-            .map(|(f, p, g)| DeparturePair {
-                f: t(f),
-                power: &power[p],
-                gerg: &gerg[g],
-            })
-            .collect(),
-    );
+    test(all.into_iter().take(n * (n - 1) / 2)
+        .map(|(f, p, g)| DeparturePair { f: t(f), power: &power[p], gerg: &gerg[g] })
+        .collect());
 }
 
+/// Compare the row of one function and case: the six `Derivs` values, then `dx`.
 fn compare_departure<T: Float>(function: &str, case: &str, d: Derivs<T>, dx: &[T]) {
-    let rows = compare(DEPARTURE, function, case, |out, i| {
-        if out == "d" { d.to_array()[i] } else { dx[i] }
+    let table = include_str!("data/departure.tsv");
+    let start = format!("{function}\t{case}\t");
+    let row = table.lines().find_map(|l| l.strip_prefix(&start)).unwrap();
+    let got = d.to_array().into_iter().chain(dx.iter().copied());
+    assert_eq!(row.split('\t').count(), 6 + dx.len(), "{start}");
+    for (want, value) in row.split('\t').zip(got) {
+        let want: f64 = want.parse().unwrap();
+        let bound = 64.0 * T::EPSILON.to_f64() * want.abs().max(1.0);
+        assert!((value.to_f64() - want).abs() <= bound, "{start}{want}");
+    }
+}
+
+/// The mixture energy with departure against `plain`, the results of `mixture_alpha`.
+fn with_departure<T: Float>(
+    case: &str,
+    x: &[T],
+    parts: &[Component<'_, T>],
+    r: Reducing<T>,
+    (plain, da0, dar0): (MixtureAlpha<T>, &[T], &[T]),
+) {
+    with_pairs(x.len(), |mut pairs| {
+        let (mut da, mut dar) = (x.to_vec(), x.to_vec());
+        let (d, tau) = (t(0.5), t(1.25));
+        let m = mixture_alpha_departure(x, parts, r, &pairs, d, tau, &mut da, &mut dar).unwrap();
+        compare_departure("mixture_alpha_departure", case, m.residual, &dar);
+        assert_eq!((m.ideal, da.as_slice()), (plain.ideal, da0));
+        // F_ij = 0: the same results as without departure
+        for p in &mut pairs {
+            p.f = T::ZERO;
+        }
+        let m = mixture_alpha_departure(x, parts, r, &pairs, d, tau, &mut da, &mut dar).unwrap();
+        assert_eq!((m, dar.as_slice()), (plain, dar0));
     });
-    assert_eq!(rows, 6 + dx.len(), "{function} {case}");
 }
 
 fn departure_reference<T: Float>() {
     for (case, fractions) in CASES {
         let x: Vec<T> = fractions.iter().map(|&v| t(v)).collect();
         with_pairs(x.len(), |pairs| {
-            let mut dx = vec![T::ONE; x.len()];
+            let mut dx = x.clone();
             let d = departure(&x, &pairs, t(1.25), t(0.875), &mut dx).unwrap();
             compare_departure("departure", case, d, &dx);
         });
@@ -376,11 +382,8 @@ fn departure_reference<T: Float>() {
 }
 
 #[test]
-fn departure_matches_synthetic_mpmath_f64() {
+fn departure_matches_synthetic_mpmath() {
     departure_reference::<f64>();
-}
-#[test]
-fn departure_matches_synthetic_mpmath_f32() {
     departure_reference::<f32>();
 }
 
@@ -392,7 +395,9 @@ fn departure_zero<T: Float>() {
             let d = departure(&x.map(t::<T>), &pairs, t(0.5), t(1.25), &mut dx).unwrap();
             assert_eq!(d.to_array(), [T::ZERO; 6]);
         }
-        pairs.iter_mut().for_each(|p| p.f = T::ZERO);
+        for p in &mut pairs {
+            p.f = T::ZERO;
+        }
         let x = [0.25, 0.375, 0.375].map(t::<T>);
         let d = departure(&x, &pairs, t(0.5), t(1.25), &mut dx).unwrap();
         assert_eq!((d.to_array(), dx), ([T::ZERO; 6], [T::ZERO; 3]));
@@ -427,14 +432,10 @@ fn departure_bad_inputs() {
 #[test]
 fn x56_record_lists_functions_and_marks_synthetic_tests() {
     let record = include_str!("../docs/expansion/x56-mixtures-and-departure-funct.md");
-    for text in [
-        "mixture::departure(",
-        "mixture::mixture_alpha_departure(",
-        "departure_matches_synthetic_mpmath",
-        "alpha_with_departure_matches_synthetic_mpmath",
-        "synthetic",
-        "Later work",
-    ] {
+    #[rustfmt::skip]
+    let needed = ["mixture::departure(", "mixture::mixture_alpha_departure(", "synthetic", "Later work",
+        "departure_matches_synthetic_mpmath", "alpha_with_departure_matches_synthetic_mpmath"];
+    for text in needed {
         assert!(record.contains(text), "{text}");
     }
     assert!(!record.contains("| to build |"));
