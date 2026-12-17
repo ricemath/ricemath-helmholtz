@@ -2918,3 +2918,113 @@ perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
 perl/t/10-replay.t .. ok
 perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=39483, 24 wallclock secs ( 3.49 usr  0.22 sys + 21.87 cusr  1.51 csys = 27.09 CPU)
+Result: PASS
+
+== R: package r/ builds against the C library and testthat passes
+    Finished `release` profile [optimized] target(s) in 0.10s
+helmholtz: 123456789abcd
+
+══ Failed ══════════════════════════════════════════════════════════════════════
+── 1. Error ('test-helmholtz.R:12:3'): version is the C library version ────────
+Error in `rm_version()`: object 'C_version' not found
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_match(rm_version(), "^[0-9]+\\.[0-9]+\\.[0-9]+") at test-helmholtz.R:12:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. └─ricemathhelmholtz::rm_version()
+
+── 2. Error ('test-helmholtz.R:17:3'): state, density and flash agree with the i
+Error in `rm_fv(0L, fluid, t, rho)`: object 'C_fluid_vector' not found
+Backtrace:
+    ▆
+ 1. └─ricemathhelmholtz::rm_state(f, 300, 100) at test-helmholtz.R:17:3
+ 2.   ├─stats::setNames(rm_fv(0L, fluid, t, rho), state_names)
+ 3.   └─ricemathhelmholtz:::rm_fv(0L, fluid, t, rho)
+ 4.     └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 3. Error ('test-helmholtz.R:30:3'): the sums of terms of an empty residual ar
+Error in `rm_alphar(list(), 0.5, 0.8)`: object 'C_sum' not found
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_equal(...) at test-helmholtz.R:30:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. ├─base::unname(rm_alphar(list(), 0.5, 0.8))
+ 5. └─ricemathhelmholtz::rm_alphar(list(), 0.5, 0.8)
+ 6.   ├─ricemathhelmholtz:::rm_derivs(...)
+ 7.   │ └─stats::setNames(values, rm_cols)
+ 8.   └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 4. Error ('test-helmholtz.R:38:3'): one power term of the residual matches it
+Error in `rm_alphar(list(power = term), 0.5, 2)`: object 'C_sum' not found
+Backtrace:
+    ▆
+ 1. └─ricemathhelmholtz::rm_alphar(list(power = term), 0.5, 2) at test-helmholtz.R:38:3
+ 2.   ├─ricemathhelmholtz:::rm_derivs(...)
+ 3.   │ └─stats::setNames(values, rm_cols)
+ 4.   └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 5. Error ('test-helmholtz.R:44:3'): ancillary equations with no terms give th
+Error in `rm_anc(0L, terms, t_crit, p_crit, t)`: object 'C_ancillary' not found
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_equal(...) at test-helmholtz.R:44:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. └─ricemathhelmholtz::rm_ancillary_pressure(NULL, 300, 1e+06, 300)
+ 5.   └─ricemathhelmholtz:::rm_anc(0L, terms, t_crit, p_crit, t)
+ 6.     └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 6. Error ('test-helmholtz.R:56:3'): an ancillary term follows the sum formula
+Error in `rm_anc(0L, terms, t_crit, p_crit, t)`: object 'C_ancillary' not found
+Backtrace:
+    ▆
+ 1. └─ricemathhelmholtz::rm_ancillary_pressure(terms, 300, 1e+06, 270) at test-helmholtz.R:56:3
+ 2.   └─ricemathhelmholtz:::rm_anc(0L, terms, t_crit, p_crit, t)
+ 3.     └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 7. Error ('test-helmholtz.R:62:3'): virial and thermal functions of an ideal 
+Error in `rm_fs(0L, fluid, t)`: object 'C_fluid_scalar' not found
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_equal(rm_virial_b(f, 300), 0, tolerance = 1e-12) at test-helmholtz.R:62:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. └─ricemathhelmholtz::rm_virial_b(f, 300)
+ 5.   └─ricemathhelmholtz:::rm_fs(0L, fluid, t)
+ 6.     └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 8. Failure ('test-helmholtz.R:70:3'): the vector functions return named resul
+Expected `rm_spinodal_densities` to have length 2.
+Actual length: 1.
+
+── 9. Error ('test-helmholtz.R:71:3'): the vector functions return named results
+Error in `rm_fv(3L, fluid, t, rho_l0, vapor_start)`: object 'C_fluid_vector' not found
+Backtrace:
+     ▆
+  1. ├─testthat::expect_error(rm_saturation_t(f, 300, 1000, 1), class = "ricemath_error") at test-helmholtz.R:71:3
+  2. │ └─testthat:::expect_condition_matching_(...)
+  3. │   └─testthat:::quasi_capture(...)
+  4. │     ├─testthat (local) .capture(...)
+  5. │     │ └─base::withCallingHandlers(...)
+  6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+  7. └─ricemathhelmholtz::rm_saturation_t(f, 300, 1000, 1)
+  8.   ├─stats::setNames(...)
+  9.   └─ricemathhelmholtz:::rm_fv(3L, fluid, t, rho_l0, vapor_start)
+ 10.     └─ricemathhelmholtz:::rm_unwrap(...)
+
+── 10. Failure ('test-helmholtz.R:81:3'): input the C library rejects raises an 
+Expected `err` to inherit from "ricemath_error".
+Actual class: "simpleError"/"error"/"condition".
+  ... and 3 more
+
+
+Maximum number of 10 failures reached, some test results may be missing.
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+No one is perfect!
