@@ -39,7 +39,7 @@ coefficients and no `F_ij`. References: `tests/data/departure.tsv`, `python3 too
 | Test in `tests/mixture.rs` | Reference data |
 |---|---|
 | `departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) coefficients, `F_ij` and states; mpmath |
-| `mixture_with_departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) components, coefficients, `F_ij` and state; mpmath |
+| `alpha_with_departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) components, coefficients, `F_ij` and state; mpmath |
 | `departure_is_exactly_zero`, `departure_bad_inputs` | synthetic (made-up) coefficients; exact expectations, no reference table |
 
 Later work (not part of this row): check the departure functions against a licensed source of departure
