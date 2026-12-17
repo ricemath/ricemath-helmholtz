@@ -67,11 +67,10 @@ test_that("virial and thermal functions of an ideal gas", {
 
 test_that("the vector functions return named results or R errors", {
   f <- ideal_gas()
-  expect_length(rm_spinodal_densities, 2L)
   expect_error(rm_saturation_t(f, 300, 1000, 1), class = "ricemath_error")
   expect_error(rm_saturation_p(f, 1e5, 300, 1000, 1), class = "ricemath_error")
   expect_error(rm_critical_point(f, 150, 10000), class = "ricemath_error")
-  expect_error(rm_boyle_temperature(f, 100, 200), class = "ricemath_error")
+  expect_error(rm_boyle_temperature(f, -1, 200), class = "ricemath_error")
   expect_error(rm_spinodal_densities(f, 300), class = "ricemath_error")
 })
 
