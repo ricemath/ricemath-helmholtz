@@ -303,68 +303,38 @@ fn bad_inputs_f32() {
     bad_inputs::<f32>();
 }
 
-// Departure functions. All coefficients, F_ij and states are synthetic (made up); the
-// references are mpmath values from `tools/oracle/gen_departure.py`.
+// Departure functions: all terms, F_ij and states are synthetic (made up); the references are
+// mpmath values from `tools/oracle/gen_departure.py`.
 const DEPARTURE: &str = include_str!("data/departure.tsv");
-const POINTS: [(&str, f64, f64); 2] = [("a", 0.5, 1.25), ("b", 1.25, 0.875)];
-const RECORD: &str = include_str!("../docs/expansion/x56-mixtures-and-departure-funct.md");
 
-fn power<T: Float>(v: (f64, u32, f64, u32, f64)) -> PowerTerm<T> {
-    PowerTerm {
-        n: t(v.0),
-        d: v.1,
-        t: t(v.2),
-        l: v.3,
-        gamma: t(v.4),
-    }
-}
-
-fn bell<T: Float>(n: f64, d: u32, v: [f64; 5]) -> GergTerm<T> {
-    GergTerm {
-        n: t(n),
-        d,
-        t: t(v[0]),
-        eta: t(v[1]),
-        epsilon: t(v[2]),
-        beta: t(v[3]),
-        gamma: t(v[4]),
-    }
-}
-
-/// The power and GERG terms of the shared (generalized) and the binary-specific function.
-struct Terms<T> {
-    power: [Vec<PowerTerm<T>>; 2],
-    gerg: [Vec<GergTerm<T>>; 2],
-}
-
-impl<T: Float> Terms<T> {
-    fn new() -> Self {
-        Self {
-            power: [
-                vec![power((0.5, 1, 0.5, 0, 0.0)), power((-0.25, 2, 1.5, 1, 1.0))],
-                vec![power((-0.125, 3, 0.75, 0, 0.0))],
-            ],
-            gerg: [
-                vec![bell(0.375, 2, [1.25, 1.0, 0.5, 0.75, 0.5])],
-                vec![
-                    bell(0.625, 1, [2.0, 0.5, 0.25, 0.25, 0.75]),
-                    bell(-0.5, 3, [1.0, 1.25, 0.5, 0.5, 0.25]),
-                ],
-            ],
-        }
-    }
-
-    /// The pairs (0,1), (0,2), (1,2) of `n` components.
-    fn pairs(&self, n: usize) -> Vec<DeparturePair<'_, T>> {
-        [(0.75, 0), (1.25, 0), (1.0, 1)][..n * (n - 1) / 2]
-            .iter()
-            .map(|&(f, k)| DeparturePair {
+/// Run `test` with the pairs (0,1), (0,2), (1,2) of `n` components: the first two borrow one
+/// generalized function, the last has its own.
+fn with_pairs<T: Float>(n: usize, test: impl FnOnce(Vec<DeparturePair<'_, T>>)) {
+    #[rustfmt::skip]
+    let power = [(0.5, 1, 0.5, 0, 0.0), (-0.25, 2, 1.5, 1, 1.0), (-0.125, 3, 0.75, 0, 0.0)]
+        .map(|(n, d, e, l, g)| PowerTerm { n: t(n), d, t: t(e), l, gamma: t(g) });
+    #[rustfmt::skip]
+    let gerg = [
+        (0.375, 2, [1.25, 1.0, 0.5, 0.75, 0.5]),
+        (0.625, 1, [2.0, 0.5, 0.25, 0.25, 0.75]),
+        (-0.5, 3, [1.0, 1.25, 0.5, 0.5, 0.25]),
+    ]
+    .map(|(n, d, v): (f64, u32, [f64; 5])| {
+        let [e, eta, epsilon, beta, gamma] = v.map(t::<T>);
+        GergTerm { n: t(n), d, t: e, eta, epsilon, beta, gamma }
+    });
+    #[rustfmt::skip]
+    let all = [(0.75, 0..2, 0..1), (1.25, 0..2, 0..1), (1.0, 2..3, 1..3)];
+    let pairs = all.into_iter().take(n * (n - 1) / 2);
+    test(
+        pairs
+            .map(|(f, p, g)| DeparturePair {
                 f: t(f),
-                power: &self.power[k],
-                gerg: &self.gerg[k],
+                power: &power[p],
+                gerg: &gerg[g],
             })
-            .collect()
-    }
+            .collect(),
+    );
 }
 
 fn compare_departure<T: Float>(function: &str, case: &str, d: Derivs<T>, dx: &[T]) {
