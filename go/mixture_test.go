@@ -10,7 +10,6 @@ import (
 )
 
 // Given Rust reference rows, when the mixture functions run, then values agree within 64 epsilon.
-
 var mixCases = []struct {
 	name string
 	x    []float64
@@ -22,11 +21,9 @@ func vec[T Float](v []float64) (out []T) {
 	}
 	return out
 }
-
 func mixPure[T Float](n int) []PureCritical[T] {
 	return []PureCritical[T]{{200, 8000}, {300, 5000}, {400, 3000}}[:n]
 }
-
 func within[T Float](got T, want float64) bool {
 	return math.Abs(float64(got)-want) <= 64*float64(epsilon[T]())*max(math.Abs(want), 1)
 }
@@ -44,7 +41,6 @@ func mixRows[T Float](t *testing.T, function, caseName string, vals map[string][
 	}
 	return rows
 }
-
 func testReducing[T Float](t *testing.T) {
 	gerg := []GergPair[T]{{1.25, 0.875, 0.75, 1.125}, {0.875, 1.25, 1.5, 0.75}, {1.0625, 0.9375, 0.9375, 1.0625}}
 	lj := []LjPair[T]{{-12.5, T(math.Ldexp(1, -16))}, {8, T(-math.Ldexp(1, -17))}, {4, T(math.Ldexp(1, -18))}}
@@ -66,9 +62,7 @@ func testReducing[T Float](t *testing.T) {
 		}
 	}
 }
-
 func TestReducing(t *testing.T) { testReducing[float64](t); testReducing[float32](t) }
-
 func mixData[T Float]() (parts []Component[T]) {
 	data := [3][9]float64{{0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2, 0.5, -1.25}, {-1, 0.5, 3, -0.25, 1.5, 0.5, 1, -0.75, -0.5}, {0.25, 1, 3.5, 0.125, 2, 2, 0.5, 0.25, -1.75}}
 	for i, a := range data {
@@ -80,7 +74,6 @@ func mixData[T Float]() (parts []Component[T]) {
 	}
 	return parts
 }
-
 func mixPairs[T Float](n int) []DeparturePair[T] {
 	power := []PowerTerm[T]{{0.5, 1, 0.5, 0, 0}, {-0.25, 2, 1.5, 1, 1}, {-0.125, 3, 0.75, 0, 0}}
 	gerg := []GergTerm[T]{{0.375, 2, 1.25, 1, 0.5, 0.75, 0.5}, {0.625, 1, 2, 0.5, 0.25, 0.25, 0.75}, {-0.5, 3, 1, 1.25, 0.5, 0.5, 0.25}}
@@ -103,7 +96,6 @@ func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs
 	}
 	t.Fatalf("no row %s %s", function, caseName)
 }
-
 func testAlpha[T Float](t *testing.T) {
 	for _, c := range mixCases {
 		n, x := len(c.x), vec[T](c.x)
@@ -127,9 +119,7 @@ func testAlpha[T Float](t *testing.T) {
 		}
 	}
 }
-
 func TestAlphaWithDeparture(t *testing.T) { testAlpha[float64](t); testAlpha[float32](t) }
-
 func testDeparture[T Float](t *testing.T) {
 	for _, c := range mixCases {
 		dx := make([]T, len(c.x))
@@ -143,9 +133,7 @@ func testDeparture[T Float](t *testing.T) {
 		t.Errorf("pure: %+v %v", d, err)
 	}
 }
-
 func TestDeparture(t *testing.T) { testDeparture[float64](t); testDeparture[float32](t) }
-
 func TestMixtureBadInputs(t *testing.T) {
 	pairs, x, dx := mixPairs[float64](2), []float64{0.5, 0.5}, make([]float64, 2)
 	dep := func(x []float64, p []DeparturePair[float64], delta float64, dx []float64) error {
