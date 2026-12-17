@@ -2,3 +2,4 @@ Plan: the head already has the MATLAB/Excel work; check the two review criteria 
 Why: earlier reviews failed on gate errors; fix only what still fails.
 - t0: grep for conflict markers finds none; next run tools/gate.sh.
 - 2026-12-17T07:56:27Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md.
+- 2026-12-17T07:57:28Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-bb25e92b59a94fcd8a8123addc0f9bf9.md.
