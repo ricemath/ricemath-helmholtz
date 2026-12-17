@@ -2490,3 +2490,204 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 3 tests
 test dilute_limits_and_identities ... ok
 test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-helmholtz/cc7b94ed8edd9bc8/out/sverif-cc7b94ed8edd9bc8)
+
+running 7 tests
+test ancillary_at_critical_is_critical_value ... ok
+test fresh_points_header_names_the_generator ... ok
+test virial_rejects_bad_temperature ... ok
+test shared_replay_helper_runs_virial ... ok
+test fresh_points_are_not_fixture_rows ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vaporization.rs (target/debug/build/ricemath-helmholtz/7005a765a82b2487/out/vaporization-7005a765a82b2487)
+
+running 3 tests
+test clapeyron_identity_and_pressure_difference ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/version_gate.rs (target/debug/build/ricemath-helmholtz/3615694f92b9b4e1/out/version_gate-3615694f92b9b4e1)
+
+running 3 tests
+test repository_python_version_equals_the_crate_version ... ok
+test differing_python_version_fails_the_gate ... ok
+test equal_versions_pass_the_gate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/virial.rs (target/debug/build/ricemath-helmholtz/d48e0569b26db46a/out/virial-d48e0569b26db46a)
+
+running 5 tests
+test input_checks_and_no_sign_change ... ok
+test second_virial_is_zero_at_the_boyle_temperature ... ok
+test dilute_limit_matches_the_virial_expansion ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/virial_dt.rs (target/debug/build/ricemath-helmholtz/0189ad645c609b88/out/virial_dt-0189ad645c609b88)
+
+running 2 tests
+test derivative_matches_central_difference_and_inversion_zeroes_mu ... ok
+test oracle_replay_f64_and_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests ricemath_helmholtz
+
+running 64 tests
+test src/ancillary.rs - ancillary::ancillary_liquid_density (line 150) ... ok
+test src/ancillary.rs - ancillary::ancillary_vapor_density (line 196) ... ok
+test src/ancillary.rs - ancillary::ancillary_vapor_density_dt (line 308) ... ok
+test src/ancillary.rs - ancillary::ancillary_pressure (line 104) ... ok
+test src/ancillary.rs - ancillary::surface_tension_dt (line 241) ... ok
+test src/ancillary.rs - ancillary::ancillary_pressure_dt (line 262) ... ok
+test src/ancillary.rs - ancillary::surface_tension (line 225) ... ok
+test src/ancillary.rs - ancillary::ancillary_liquid_density_dt (line 286) ... ok
+test src/critical.rs - critical::saturation_t_from_spinodal (line 234) - compile ... ok
+test src/batch.rs - batch::ancillary_liquid_density_batch (line 102) ... ok
+test src/density.rs - density::spinodal_densities (line 234) - compile ... ok
+test src/batch.rs - batch::batch_kernel (line 61) ... ok
+test src/critical.rs - critical::saturation_t_from_ancillary (line 163) ... ok
+test src/batch.rs - batch::surface_tension_batch (line 144) ... ok
+test src/critical.rs - critical::critical_point (line 67) ... ok
+test src/flash.rs - flash::flash_ph (line 293) ... ok
+test src/critical.rs - critical::CriticalPoint (line 15) ... ok
+test src/flash.rs - flash::FlashPhase (line 52) ... ok
+test src/flash.rs - flash::flash_pq (line 462) ... ok
+test src/density.rs - density::density_pt (line 109) ... ok
+test src/flash.rs - flash::flash_ps (line 340) ... ok
+test src/flash.rs - flash::flash_tq (line 431) ... ok
+test src/fluid.rs - fluid::Derivs<T>::plus (line 74) ... ok
+test src/flash.rs - flash::flash_trho (line 512) ... ok
+test src/fluid.rs - fluid::Derivs<T>::to_array (line 107) ... ok
+test src/flash.rs - flash::flash_pt (line 108) ... ok
+test src/fluid.rs - fluid::Derivs<T>::zero (line 43) ... ok
+test src/fluid.rs - fluid::Fluid<'_,T>::check (line 423) ... ok
+test src/fluid.rs - fluid::Ideal<'_,T>::check (line 185) ... ok
+test src/fluid.rs - fluid::Residual<'_,T>::check (line 360) ... ok
+test src/gerg.rs - gerg::GergTerm (line 17) ... ok
+test src/ideal.rs - ideal::sinh_cosh_terms (line 116) ... ok
+test src/ideal.rs - ideal::alpha0 (line 48) ... ok
+test src/lib.rs - (line 35) ... ok
+test src/mixture.rs - mixture::DeparturePair (line 418) ... ok
+test src/gerg.rs - gerg::gerg_terms (line 87) ... ok
+test src/mixture.rs - mixture::departure (line 482) ... ok
+test src/mixture.rs - mixture::mixture_alpha (line 338) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/mixture.rs - mixture::mixture_alpha_departure (line 535) ... ok
+test src/mixture.rs - mixture::reducing_gerg (line 208) ... ok
+test src/residual.rs - residual::alphar (line 374) ... ok
+test src/residual.rs - residual::double_exp_terms (line 432) ... ok
+test src/residual.rs - residual::gauss_terms (line 281) ... ok
+test src/mixture.rs - mixture::reducing_lj (line 278) ... ok
+test src/residual.rs - residual::power_terms (line 236) ... ok
+test src/saturation.rs - saturation::Vaporization (line 68) ... ok
+test src/saturation.rs - saturation::saturation_slopes (line 203) ... ok
+test src/residual.rs - residual::nonanalytic_terms (line 325) ... ok
+test src/saturation.rs - saturation::saturation_t (line 325) ... ok
+test src/saturation_p.rs - saturation_p::ancillary_temperature (line 252) ... ok
+test src/saturation_p.rs - saturation_p::SaturationP (line 64) ... ok
+test src/state.rs - state::State<T>::to_array (line 233) ... ok
+test src/saturation_p.rs - saturation_p::saturation_p_from_ancillary (line 316) ... ok
+test src/state.rs - state::StateDerived<T>::to_array (line 126) ... ok
+test src/saturation_p.rs - saturation_p::saturation_p (line 177) ... ok
+test src/state.rs - state::state_derived (line 170) ... ok
+test src/virial.rs - virial::boyle_temperature (line 194) ... ok
+test src/state.rs - state::state (line 296) ... ok
+test src/virial.rs - virial::joule_thomson_inversion_zero_density (line 383) ... ok
+test src/virial.rs - virial::joule_thomson_zero_density (line 331) ... ok
+test src/virial.rs - virial::virial_b (line 96) ... ok
+test src/virial.rs - virial::virial_c (line 143) ... ok
+test src/virial.rs - virial::virial_b_dt (line 282) ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.77s; merged doctests compilation took 0.75s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-139345-599c39e10c0a45de8b0414d720b87895/demand-7165b38ce9e24da48d877ec5439ffa52-20261217-170948/work/target/doc/ricemath_helmholtz/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+235 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 46 Functions members
+wasm replay: 12056 fixture rows with equal bits
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 2.56256
+  type: 'test'
+  ...
+# Subtest: every link is absolute https or a \# link, and no line names the old repository
+ok 2 - every link is absolute https or a \# link, and no line names the old repository
+  ---
+  duration_ms: 2.926015
+  type: 'test'
+  ...
+# Subtest: each public function has its own section with the seven labels in order
+ok 3 - each public function has its own section with the seven labels in order
+  ---
+  duration_ms: 8.283914
+  type: 'test'
+  ...
+# Subtest: every example runs on the built package and prints the text block after it
+ok 4 - every example runs on the built package and prints the text block after it
+  ---
+  duration_ms: 3257.990123
+  type: 'test'
+  ...
+# Subtest: a README line naming the old repository is found with its line number
+ok 5 - a README line naming the old repository is found with its line number
+  ---
+  duration_ms: 0.897938
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3380.511971
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
