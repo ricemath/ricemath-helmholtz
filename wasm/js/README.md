@@ -1395,7 +1395,7 @@ show(m.f64.reducingGerg(x, pure, [1.25, 0.875, 0.75, 1.125]));
 ```
 
 ```text
-@@reducingGerg@@
+{"t_r":269.33097,"rho_r":5649.6085,"dt_dx":[419.74598,578.30059],"drho_dx":[-9899.3846,-11765.828]}
 ```
 
 - **Method:** Combines the critical values of the components with the pair parameters. The formulas are written from memory of the literature and are not checked against the papers.
@@ -1430,7 +1430,7 @@ show(m.f64.reducingLj(x, pure, [-12.5, 0.000015]));
 ```
 
 ```text
-@@reducingLj@@
+{"t_r":272.65625,"rho_r":5432.9372,"dt_dx":[190.625,296.875],"drho_dx":[-4021.6649,-6014.0493]}
 ```
 
 - **Method:** Adds a binary term to the linear mixing of the critical temperature and volume. The formulas are written from memory of the literature and are not checked against the papers.
@@ -1466,7 +1466,7 @@ show(m.f64.mixtureAlpha([0.25, 0.75], components, 275, 5500, 0.5, 1.25));
 ```
 
 ```text
-@@mixtureAlpha@@
+{"ideal":{"a":-2.2557014,"a_d":2,"a_t":5.5511151e-17,"a_dd":-4,"a_dt":0,"a_tt":-1.6},"residual":{"a":-0.33042852,"a_d":-0.66085704,"a_t":-0.33042852,"a_dd":0,"a_dt":-0.66085704,"a_tt":-0.066085704},"ideal_dx":[-2.5105923,-0.83740448],"residual_dx":[-0.33042852,-0.33042852]}
 ```
 
 - **Method:** Sums the pure-component energies and the ideal mixing term.
@@ -1500,7 +1500,7 @@ show(m.f64.departure([0.25, 0.75], pairs, 0.5, 1.25));
 ```
 
 ```text
-@@departure@@
+{"a":-0.046466511,"a_d":-0.092933021,"a_t":-0.046466511,"a_dd":0,"a_dt":-0.092933021,"a_tt":-0.0092933021,"dx":[-0.18586604,-0.061955347]}
 ```
 
 - **Method:** Sums `x_i x_j f` times the pair terms. The formulas are written from memory of the literature and are not checked against the papers.
@@ -1538,7 +1538,7 @@ show(m.f64.mixtureAlphaDeparture([0.25, 0.75], components, 275, 5500, pairs, 0.5
 ```
 
 ```text
-@@mixtureAlphaDeparture@@
+{"ideal":{"a":-2.2557014,"a_d":2,"a_t":5.5511151e-17,"a_dd":-4,"a_dt":0,"a_tt":-1.6},"residual":{"a":-0.37689503,"a_d":-0.75379006,"a_t":-0.37689503,"a_dd":0,"a_dt":-0.75379006,"a_tt":-0.075379006},"ideal_dx":[-2.5105923,-0.83740448],"residual_dx":[-0.51629456,-0.39238387]}
 ```
 
 - **Method:** Adds the result of `departure` to the result of `mixtureAlpha`.
