@@ -444,6 +444,46 @@ export function saturation_t(
 ): number[][] {
   return row(() => engine().f64.saturationT(fluid.flat(), t, rho_l0, vapor_start));
 }
+/**
+ * Critical point of a fluid model, found by Newton iteration from a start.
+ * @customfunction CRITICAL_POINT
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t0 Start temperature in K, finite and > 0.
+ * @param rho0 Start molar density in mol/m^3, finite and > 0.
+ * @returns One row t (K), rho (mol/m^3), p (Pa), iterations.
+ */
+export function critical_point(fluid: number[][], t0: number, rho0: number): number[][] {
+  return row(() => engine().f64.criticalPoint(fluid.flat(), t0, rho0));
+}
+/**
+ * Saturation at temperature, started from ancillary density fits.
+ * @customfunction SATURATION_T_FROM_ANCILLARY
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and 0 < t < t_crit.
+ * @param liquid Ancillary liquid-density rows n, t; n finite, t finite and > 0.
+ * @param vapor Ancillary vapor-density rows n, t; n finite, t finite and > 0.
+ * @returns One row p (Pa), rho_l, rho_v (mol/m^3), iterations.
+ */
+export function saturation_t_from_ancillary(
+  fluid: number[][],
+  t: number,
+  liquid: number[][],
+  vapor: number[][],
+): number[][] {
+  return row(() =>
+    engine().f64.saturationTFromAncillary(fluid.flat(), t, liquid.flat(), vapor.flat()),
+  );
+}
+/**
+ * Saturation at temperature, started from the spinodal densities.
+ * @customfunction SATURATION_T_FROM_SPINODAL
+ * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.
+ * @param t Temperature in K, finite and 0 < t < t_crit.
+ * @returns One row p (Pa), rho_l, rho_v (mol/m^3), iterations.
+ */
+export function saturation_t_from_spinodal(fluid: number[][], t: number): number[][] {
+  return row(() => engine().f64.saturationTFromSpinodal(fluid.flat(), t));
+}
 /** Stable phase and state at pressure and temperature.
  * @customfunction FLASH_PT
  * @param fluid Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.

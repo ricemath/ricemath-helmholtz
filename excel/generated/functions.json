@@ -822,6 +822,93 @@
       }
     },
     {
+      "id": "CRITICAL_POINT",
+      "name": "CRITICAL_POINT",
+      "description": "Critical point of a fluid model, found by Newton iteration from a start.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t0",
+          "description": "Start temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho0",
+          "description": "Start molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_T_FROM_ANCILLARY",
+      "name": "SATURATION_T_FROM_ANCILLARY",
+      "description": "Saturation at temperature, started from ancillary density fits.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and 0 < t < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "liquid",
+          "description": "Ancillary liquid-density rows n, t; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "vapor",
+          "description": "Ancillary vapor-density rows n, t; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SATURATION_T_FROM_SPINODAL",
+      "name": "SATURATION_T_FROM_SPINODAL",
+      "description": "Saturation at temperature, started from the spinodal densities.",
+      "parameters": [
+        {
+          "name": "fluid",
+          "description": "Slots; finite constants > 0, rho_max > rho_crit. K, mol/m^3, J/(mol K), kg/mol, Pa.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and 0 < t < t_crit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FLASH_PT",
       "name": "FLASH_PT",
       "description": "Stable phase and state at pressure and temperature.",
