@@ -78,7 +78,7 @@ pub const FUNCTION_NAMES: [&CStr; 45] = [
     c"mixture_alpha_departure",
 ];
 /// Input names of each function (for the position in an error code), in list order.
-const INPUTS: [&str; 40] = [
+const INPUTS: [&str; 45] = [
     "ideal delta tau",
     "res delta tau",
     "delta tau terms",
@@ -119,6 +119,11 @@ const INPUTS: [&str; 40] = [
     "fluid t0 rho0",
     "fluid t liquid vapor",
     "fluid t",
+    "x pure pairs",
+    "x pure pairs",
+    "x components t_r rho_r delta tau",
+    "x pairs delta tau",
+    "x components t_r rho_r pairs delta tau",
 ];
 
 /// Why a call failed.

@@ -1365,6 +1365,184 @@ show(m.f64.jouleThomsonInversionZeroDensity(fluid, 300, 3000));
 
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
+### `reducingGerg`
+
+- **In plain words:** Finds the reducing temperature and density of a mixture with the GERG-2008 form. The data in the example is made up. The library includes no mixture parameters.
+
+- **Call:** `m.f64.reducingGerg(x, pure, pairs)` returns `Reducing`. Use `m.f32.reducingGerg` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | Slots | none | Mole fractions | each at least 0; the sum is 1 |
+| `pure` | Slots | K, mol/m³ | `t_c, rho_c` of each component | finite, greater than 0 |
+| `pairs` | Slots | none | `beta_t, gamma_t, beta_v, gamma_v` of each pair | greater than 0; n (n - 1) / 2 pairs |
+
+- **Result:** `Reducing`. `t_r` in K, `rho_r` in mol/m³, and their composition derivatives `dt_dx` and `drho_dx`.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or a result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+const show = v => console.log(JSON.stringify(v, (_, n) => typeof n === 'number' ? Number(n.toPrecision(8)) : n));
+const x = [0.25, 0.75];
+const pure = [200, 8000, 300, 5000];
+show(m.f64.reducingGerg(x, pure, [1.25, 0.875, 0.75, 1.125]));
+```
+
+```text
+@@reducingGerg@@
+```
+
+- **Method:** Combines the critical values of the components with the pair parameters. The formulas are written from memory of the literature and are not checked against the papers.
+
+### `reducingLj`
+
+- **In plain words:** Finds the reducing temperature and density of a mixture with the Lemmon-Jacobsen form. The data in the example is made up. The library includes no mixture parameters.
+
+- **Call:** `m.f64.reducingLj(x, pure, pairs)` returns `Reducing`. Use `m.f32.reducingLj` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | Slots | none | Mole fractions | each at least 0; the sum is 1 |
+| `pure` | Slots | K, mol/m³ | `t_c, rho_c` of each component | finite, greater than 0 |
+| `pairs` | Slots | K, m³/mol | `zeta_t, zeta_v` of each pair | finite; n (n - 1) / 2 pairs |
+
+- **Result:** `Reducing`, as for `reducingGerg`.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or a result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+const show = v => console.log(JSON.stringify(v, (_, n) => typeof n === 'number' ? Number(n.toPrecision(8)) : n));
+const x = [0.25, 0.75];
+const pure = [200, 8000, 300, 5000];
+show(m.f64.reducingLj(x, pure, [-12.5, 0.000015]));
+```
+
+```text
+@@reducingLj@@
+```
+
+- **Method:** Adds a binary term to the linear mixing of the critical temperature and volume. The formulas are written from memory of the literature and are not checked against the papers.
+
+### `mixtureAlpha`
+
+- **In plain words:** Finds the Helmholtz energy of a mixture without a departure term. The data in the example is made up. The library includes no mixture parameters.
+
+- **Call:** `m.f64.mixtureAlpha(x, components, t_r, rho_r, delta, tau)` returns `MixtureAlpha`. Use `m.f32.mixtureAlpha` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | Slots | none | Mole fractions | each at least 0; the sum is 1 |
+| `components` | list of Slots | none | For each component: `t_c, rho_c`, then the ideal part, then the residual part, as in the fluid model | one entry for each fraction |
+| `t_r`, `rho_r` | number | K, mol/m³ | Reducing values, for example from `reducingGerg` | finite, greater than 0 |
+| `delta`, `tau` | number | none | Reduced density and inverse reduced temperature | finite, greater than 0 |
+
+- **Result:** `MixtureAlpha`. `ideal` and `residual` hold the value and derivatives; `ideal_dx` and `residual_dx` hold the composition derivatives.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or a result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+const show = v => console.log(JSON.stringify(v, (_, n) => typeof n === 'number' ? Number(n.toPrecision(8)) : n));
+const component = (t_c, rho_c) => [t_c, rho_c, 1, -2, 2.5, 0, 0, 1, 0, 0, -0.5, 1, 1.25, 0, 0];
+const components = [component(200, 8000), component(300, 5000)];
+show(m.f64.mixtureAlpha([0.25, 0.75], components, 275, 5500, 0.5, 1.25));
+```
+
+```text
+@@mixtureAlpha@@
+```
+
+- **Method:** Sums the pure-component energies and the ideal mixing term.
+
+### `departure`
+
+- **In plain words:** Finds the departure energy of the component pairs. The data in the example is made up. The library includes no mixture parameters.
+
+- **Call:** `m.f64.departure(x, pairs, delta, tau)` returns `Departure`. Use `m.f32.departure` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | Slots | none | Mole fractions | each at least 0; the sum is 1 |
+| `pairs` | list of Slots | none | For each pair: `f`, the number of power terms, the number of GERG terms, the power terms (`n, d, t, l, gamma`), the GERG terms (`n, d, t, eta, epsilon, beta, gamma`) | n (n - 1) / 2 entries, in the order (0,1), (0,2), (1,2) |
+| `delta`, `tau` | number | none | Reduced density and inverse reduced temperature | finite, greater than 0 |
+
+- **Result:** `Departure`. The value `a`, the derivatives `a_d, a_t, a_dd, a_dt, a_tt` and the composition derivatives `dx`.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or a result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+const show = v => console.log(JSON.stringify(v, (_, n) => typeof n === 'number' ? Number(n.toPrecision(8)) : n));
+const pairs = [[0.75, 1, 0, -0.5, 1, 1.25, 0, 0]];
+show(m.f64.departure([0.25, 0.75], pairs, 0.5, 1.25));
+```
+
+```text
+@@departure@@
+```
+
+- **Method:** Sums `x_i x_j f` times the pair terms. The formulas are written from memory of the literature and are not checked against the papers.
+
+### `mixtureAlphaDeparture`
+
+- **In plain words:** Finds the Helmholtz energy of a mixture with the departure term. The data in the example is made up. The library includes no mixture parameters.
+
+- **Call:** `m.f64.mixtureAlphaDeparture(x, components, t_r, rho_r, pairs, delta, tau)` returns `MixtureAlpha`. Use `m.f32.mixtureAlphaDeparture` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | Slots | none | Mole fractions | each at least 0; the sum is 1 |
+| `components` | list of Slots | none | For each component: `t_c, rho_c`, then the ideal part, then the residual part, as in the fluid model | one entry for each fraction |
+| `t_r`, `rho_r` | number | K, mol/m³ | Reducing values, for example from `reducingGerg` | finite, greater than 0 |
+| `pairs` | list of Slots | none | For each pair: `f`, the number of power terms, the number of GERG terms, the power terms (`n, d, t, l, gamma`), the GERG terms (`n, d, t, eta, epsilon, beta, gamma`) | n (n - 1) / 2 entries, in the order (0,1), (0,2), (1,2) |
+| `delta`, `tau` | number | none | Reduced density and inverse reduced temperature | finite, greater than 0 |
+
+- **Result:** `MixtureAlpha`, as for `mixtureAlpha`, with the departure term in `residual`.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or a result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+const show = v => console.log(JSON.stringify(v, (_, n) => typeof n === 'number' ? Number(n.toPrecision(8)) : n));
+const component = (t_c, rho_c) => [t_c, rho_c, 1, -2, 2.5, 0, 0, 1, 0, 0, -0.5, 1, 1.25, 0, 0];
+const components = [component(200, 8000), component(300, 5000)];
+const pairs = [[0.75, 1, 0, -0.5, 1, 1.25, 0, 0]];
+show(m.f64.mixtureAlphaDeparture([0.25, 0.75], components, 275, 5500, pairs, 0.5, 1.25));
+```
+
+```text
+@@mixtureAlphaDeparture@@
+```
+
+- **Method:** Adds the result of `departure` to the result of `mixtureAlpha`.
+
 ## Errors
 
 A numerical failure throws `HelmholtzError`. It has these members:

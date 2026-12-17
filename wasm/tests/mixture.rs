@@ -34,7 +34,7 @@ mod tests {
         d.to_array()
     }
 
-    fn each<T: Float>() {
+    fn reducing<T: Float>() {
         let t = T::from_f64;
         let x = X.map(t);
         let pure = [(200.0, 8000.0), (300.0, 5000.0)].map(|(a, b)| PureCritical {
@@ -64,6 +64,18 @@ mod tests {
         let r = reducing_lj(&x, &pure, &l, &mut a, &mut b).unwrap();
         let got = run::<T>("reducing_lj", &[counted_x, head, &[1.0, -12.5, 0.000_015]]);
         assert_eq!(got, bits(&[&[r.t_r, r.rho_r], &a, &b]));
+    }
+
+    fn energies<T: Float>() {
+        let t = T::from_f64;
+        let x = X.map(t);
+        let pure = [(200.0, 8000.0), (300.0, 5000.0)].map(|(a, b)| PureCritical {
+            t_c: t(a),
+            rho_c: t(b),
+        });
+        let counted_x: &[f64] = &[2.0, X[0], X[1]];
+        let head: &[f64] = &[2.0, PURE[0], PURE[1], PURE[2], PURE[3]];
+        let (mut a, mut b) = ([t(0.0); 2], [t(0.0); 2]);
 
         let power = [PowerTerm {
             n: t(-0.5),
@@ -135,11 +147,13 @@ mod tests {
 
     #[test]
     fn every_mixture_function_gives_the_core_bits_f64() {
-        each::<f64>();
+        reducing::<f64>();
+        energies::<f64>();
     }
     #[test]
     fn every_mixture_function_gives_the_core_bits_f32() {
-        each::<f32>();
+        reducing::<f32>();
+        energies::<f32>();
     }
     #[test]
     fn mixture_errors_give_no_result() {
@@ -148,7 +162,7 @@ mod tests {
         // fractions that do not sum to 1, then a list that ends too early
         let r = call::<f64>(k, &[1.0, 0.5, 0.0, 0.5, 1.25], &mut out);
         assert!(matches!(r, Err(Fault::Core(_))));
-        assert!(out.is_empty());
+        assert_eq!(out, [0.0; 0]);
         let r = call::<f64>(k, &[1.0, 1.0, 0.0, 0.5], &mut out);
         assert!(matches!(r, Err(Fault::BadCall(_))));
     }
