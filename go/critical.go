@@ -150,28 +150,9 @@ func SaturationTFromSpinodal[T Float](fluid *Fluid[T], t T) (Saturation[T], erro
 		return Saturation[T]{}, err
 	}
 	vs, ls := sp[0], sp[1]
-	pressure := func(rho T) (T, error) {
-		d := rho / fluid.RhoRed
-		r, err := Alphar(&fluid.Residual, d, fluid.TRed/t)
-		if err != nil {
-			return 0, err
-		}
-		return T(T(T(rho*fluid.R)*t) * T(1+T(d*r.AD))), nil
-	}
-	bottom, err := pressure(ls)
+	lo, hi, err := spinodalPressureBracket(fluid, t, vs, ls)
 	if err != nil {
 		return Saturation[T]{}, err
-	}
-	lo := T(0)
-	if bottom > 0 {
-		lo = bottom
-	}
-	hi, err := pressure(vs)
-	if err != nil {
-		return Saturation[T]{}, err
-	}
-	if !(vs < ls && lo < hi) {
-		return Saturation[T]{}, &NoValueError{Reason: "no pressure interval between the spinodals"}
 	}
 	rl, rv := fluid.RhoMax, T(0)
 	for range 40 {
@@ -192,4 +173,35 @@ func SaturationTFromSpinodal[T Float](fluid *Fluid[T], t T) (Saturation[T], erro
 		}
 	}
 	return SaturationT(fluid, t, rl, rv)
+}
+
+// spinodalPressureBracket returns the pressure interval (lower, upper) between the two spinodal
+// densities vs (vapor) and ls (liquid) at t in K; the lower end is at least zero.
+// Errors: those of Alphar; NoValueError for an empty interval.
+func spinodalPressureBracket[T Float](fluid *Fluid[T], t, vs, ls T) (T, T, error) {
+	pressure := func(rho T) (T, error) {
+		d := rho / fluid.RhoRed
+		r, err := Alphar(&fluid.Residual, d, fluid.TRed/t)
+		if err != nil {
+			return 0, err
+		}
+		return T(T(T(rho*fluid.R)*t) * T(1+T(d*r.AD))), nil
+	}
+	bottom, err := pressure(ls)
+	if err != nil {
+		return 0, 0, err
+	}
+	lo := T(0)
+	if bottom > 0 {
+		lo = bottom
+	}
+	hi, err := pressure(vs)
+	if err != nil {
+		return 0, 0, err
+	}
+	ordered := vs < ls && lo < hi
+	if !ordered {
+		return 0, 0, &NoValueError{Reason: "no pressure interval between the spinodals"}
+	}
+	return lo, hi, nil
 }
