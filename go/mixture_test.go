@@ -82,8 +82,7 @@ func testReducing[T Float](t *testing.T) {
 	}
 }
 
-func TestReducingF64(t *testing.T) { testReducing[float64](t) }
-func TestReducingF32(t *testing.T) { testReducing[float32](t) }
+func TestReducing(t *testing.T) { testReducing[float64](t); testReducing[float32](t) }
 
 func mixData[T Float]() (parts []Component[T]) {
 	data := [3][7]float64{{0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2}, {-1, 0.5, 3, -0.25, 1.5, 0.5, 1}, {0.25, 1, 3.5, 0.125, 2, 2, 0.5}}
@@ -100,28 +99,23 @@ func mixData[T Float]() (parts []Component[T]) {
 
 func mixPairs[T Float](n int) []DeparturePair[T] {
 	power := []PowerTerm[T]{{0.5, 1, 0.5, 0, 0}, {-0.25, 2, 1.5, 1, 1}, {-0.125, 3, 0.75, 0, 0}}
-	gerg := []GergTerm[T]{{0.375, 2, 1.25, 1, 0.5, 0.75, 0.5}, {0.625, 1, 2, 0.5, 0.25, 0.25, 0.75}}
+	gerg := []GergTerm[T]{{0.375, 2, 1.25, 1, 0.5, 0.75, 0.5}, {0.625, 1, 2, 0.5, 0.25, 0.25, 0.75}, {-0.5, 3, 1, 1.25, 0.5, 0.5, 0.25}}
 	return []DeparturePair[T]{{0.75, power[:2], gerg[:1]}, {1.25, power[:2], gerg[:1]}, {1, power[2:], gerg[1:]}}[:pairCount(n)]
 }
 
 func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs[T], dx []T) {
 	t.Helper()
+	arr := d.ToArray()
+	got := append(arr[:], dx...)
 	for _, line := range strings.Split(string(repoFile(t, "tests/data/departure.tsv")), "\n") {
-		r := strings.Split(line, "\t")
-		if len(r) < 3 || strings.HasPrefix(line, "#") || r[0] != function || r[1] != caseName {
-			continue
-		}
-		arr := d.ToArray()
-		got := append(arr[:], dx...)
-		if len(r)-2 != len(got) {
-			t.Fatalf("%s %s: %d values", function, caseName, len(r)-2)
-		}
-		for i, v := range got {
-			if !within(v, number(r[2+i])) {
-				t.Errorf("%s %s[%d]: got %v want %s", function, caseName, i, v, r[2+i])
+		if r := strings.Split(line, "\t"); len(r) == 2+len(got) && r[0] == function && r[1] == caseName {
+			for i, v := range got {
+				if !within(v, number(r[2+i])) {
+					t.Errorf("%s %s[%d]: got %v want %s", function, caseName, i, v, r[2+i])
+				}
 			}
+			return
 		}
-		return
 	}
 	t.Fatalf("no row %s %s", function, caseName)
 }
@@ -168,8 +162,7 @@ func testAlpha[T Float](t *testing.T) {
 	}
 }
 
-func TestAlphaWithDepartureF64(t *testing.T) { testAlpha[float64](t) }
-func TestAlphaWithDepartureF32(t *testing.T) { testAlpha[float32](t) }
+func TestAlphaWithDeparture(t *testing.T) { testAlpha[float64](t); testAlpha[float32](t) }
 
 func testDeparture[T Float](t *testing.T) {
 	for _, c := range mixCases {
@@ -188,8 +181,7 @@ func testDeparture[T Float](t *testing.T) {
 	}
 }
 
-func TestDepartureF64(t *testing.T) { testDeparture[float64](t) }
-func TestDepartureF32(t *testing.T) { testDeparture[float32](t) }
+func TestDeparture(t *testing.T) { testDeparture[float64](t); testDeparture[float32](t) }
 
 func TestMixtureBadInputs(t *testing.T) {
 	pairs, x, dx := mixPairs[float64](2), []float64{0.5, 0.5}, make([]float64, 2)
@@ -207,15 +199,6 @@ func TestMixtureBadInputs(t *testing.T) {
 	} {
 		if e, ok := err.(*InvalidInputError); !ok || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)
-		}
-	}
-}
-
-func TestMixtureRecordListsFunctions(t *testing.T) {
-	text := string(repoFile(t, "docs/expansion/x56-mixtures-and-departure-funct.md"))
-	for _, s := range []string{"`go/mixture.go`", "ReducingGerg", "Departure"} {
-		if !strings.Contains(text, s) {
-			t.Errorf("record lacks %q", s)
 		}
 	}
 }

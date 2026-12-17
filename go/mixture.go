@@ -53,10 +53,10 @@ func GergTerms[T Float](terms []GergTerm[T], delta, tau T) (Derivs[T], error) {
 			return Derivs[T]{}, err
 		}
 	}
-	if err := checkPoint(delta, tau); err != nil {
-		return Derivs[T]{}, err
-	}
 	var sum Derivs[T]
+	if err := checkPoint(delta, tau); err != nil {
+		return sum, err
+	}
 	for _, v := range terms {
 		sum = sum.Plus(gergOne(v, delta, tau))
 	}
@@ -109,7 +109,7 @@ func reduce[T Float, P any](x []T, pure []PureCritical[T], pairs []P, quadratic 
 		return Reducing[T]{}, err
 	}
 	for _, c := range pure {
-		if err := firstError(checkPositive("t_c", c.TC), checkPositive("rho_c", c.RhoC)); err != nil {
+		if err := checkCritical(c); err != nil {
 			return Reducing[T]{}, err
 		}
 	}
@@ -180,8 +180,7 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 		checkRule("components", len(components) == n, "needs one entry per component"),
 		checkRule("ideal_dx", len(idealDx) == n, "needs one entry per component"),
 		checkRule("residual_dx", len(residualDx) == n, "needs one entry per component"),
-		checkFractions(x),
-		checkPositive("t_r", reducing.TR), checkPositive("rho_r", reducing.RhoR),
+		checkFractions(x), checkPositive("t_r", reducing.TR), checkPositive("rho_r", reducing.RhoR),
 		checkPositive("delta", delta), checkPositive("tau", tau),
 	); err != nil {
 		return MixtureAlpha[T]{}, err
@@ -189,17 +188,13 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 	var ideal, residual Derivs[T]
 	for i, xi := range x {
 		c := &components[i]
-		if err := firstError(checkPositive("t_c", c.Critical.TC), checkPositive("rho_c", c.Critical.RhoC)); err != nil {
+		if err := checkCritical(c.Critical); err != nil {
 			return MixtureAlpha[T]{}, err
 		}
-		s := reducing.RhoR / c.Critical.RhoC
-		r := c.Critical.TC / reducing.TR
+		s, r := reducing.RhoR/c.Critical.RhoC, c.Critical.TC/reducing.TR
 		pure, err := Alpha0(&c.Ideal, delta*s, tau*r)
-		if err != nil {
-			return MixtureAlpha[T]{}, err
-		}
-		res, err := Alphar(&c.Residual, delta, tau)
-		if err != nil {
+		res, err2 := Alphar(&c.Residual, delta, tau)
+		if err = firstError(err, err2); err != nil {
 			return MixtureAlpha[T]{}, err
 		}
 		lnX := ln(xi)
@@ -213,9 +208,8 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 	return MixtureAlpha[T]{fi, fr}, firstError(err, err2)
 }
 
-// DeparturePair holds F_ij and the terms of alphar_ij(delta, tau) of the pair (i, j), i<j.
-// Pairs that share one set of terms, each with its own F, are generalized; own terms with F=1
-// are binary-specific.
+// DeparturePair holds F_ij and the terms of alphar_ij of the pair (i, j), i<j: shared terms with own F are
+// generalized, own terms with F=1 are binary-specific.
 type DeparturePair[T Float] struct {
 	F     T
 	Power []PowerTerm[T]
@@ -242,13 +236,15 @@ func addDeparture[T Float](x []T, pairs []DeparturePair[T], delta, tau T, dx []T
 				return Derivs[T]{}, err
 			}
 			part := p.Plus(g)
-			dx[i] += x[j] * pair.F * part.A
-			dx[j] += xi * pair.F * part.A
-			w := xi * x[j] * pair.F
-			sum = sum.Plus(scaled(part, w))
+			dx[i], dx[j] = dx[i]+x[j]*pair.F*part.A, dx[j]+xi*pair.F*part.A
+			sum = sum.Plus(scaled(part, xi*x[j]*pair.F))
 		}
 	}
 	return sum.finite()
+}
+
+func checkCritical[T Float](c PureCritical[T]) error {
+	return firstError(checkPositive("t_c", c.TC), checkPositive("rho_c", c.RhoC))
 }
 
 func scaled[T Float](d Derivs[T], w T) Derivs[T] {
