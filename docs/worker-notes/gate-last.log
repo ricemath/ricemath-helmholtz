@@ -2715,3 +2715,47 @@ ok  	ricemath.com/helmholtz/cgo	0.032s
 == Ada: gnatformat --check
 
 == Ada: gnatcheck
+
+== Ada: gnatprove level 2, silver (SPARK units)
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (29 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-139338-85877bb57efa42e7ade1076340362c53/demand-4582c75ed8d341a589d8ca3b9f46f7bc-20261217-170432/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+
+OK Errors, version and results : Version equals Cargo.toml
+OK Errors, version and results : Error texts equal the Rust text
+OK Errors, version and results : Results for Float and Long_Float
+OK Errors, version and results : Fixture row counts
+OK Errors, version and results : Bad row names its line
+OK Errors, version and results : Replay bound and numbers
+OK Errors, version and results : Float helpers
+OK Errors, version and results : Ancillary replay
+OK Errors, version and results : Ideal replay
+OK Errors, version and results : Residual alphar
+OK Errors, version and results : Density and saturation_p
+OK Errors, version and results : State and saturation_t
+OK Errors, version and results : Flash and virial
+OK Errors, version and results : Critical point and auto starts
+
+Total Tests Run:   14
+Successful Tests:  14
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/helmholtz	3.177s
+?   	ricemath.com/helmholtz/cgo	[no test files]
+?   	ricemath.com/helmholtz/internal/fixture	[no test files]
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+24 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+.......................s.s.........
