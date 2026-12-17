@@ -4,7 +4,7 @@ Each function has an f64 form and an `_f32` form. At most 8 components and 28 pa
 """
 
 import ctypes as ct
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ._errors import check
@@ -170,5 +170,3 @@ for _s in ("", "_f32"):
     ):
         globals()[_fn.__name__] = _fn
         MIXTURE_FUNCTIONS.append(_fn.__name__)
-
-assert isinstance(RESULTS, Mapping)
