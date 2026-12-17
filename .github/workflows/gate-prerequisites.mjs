@@ -323,7 +323,7 @@ test('Given a tool that the gate needs, when the setup is read, then it installs
   const setup = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
   const image = new Set('c++ cc g++ gcc cargo rustup node perl prove podchecker python3 go'.split(' '));
   const installed = {
-    gnat: 'gnat', gprbuild: 'gprbuild', gprls: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'spark',
+    R: 'r-base', Rscript: 'r-base', gnat: 'gnat', gprbuild: 'gprbuild', gprls: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'spark',
     'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt', goimports: 'goimports', 'golangci-lint': 'golangci-lint',
     mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==', mkoctfile: 'liboctave-dev',
     octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'staticcheck',
