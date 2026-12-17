@@ -592,7 +592,8 @@ package body Ricemath_Helmholtz.Mixture is
       Ideal_Dx := [others => 0.0];
       Residual_Dx := [others => 0.0];
       Status :=
-        Check_Alpha_Inputs (X, Components, Red, Dens, Tau, Ideal_Dx, Residual_Dx);
+        Check_Alpha_Inputs
+          (X, Components, Red, Dens, Tau, Ideal_Dx, Residual_Dx);
       if not Status.Ok then
          return;
       end if;
