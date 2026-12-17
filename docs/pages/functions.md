@@ -303,6 +303,30 @@ The sections below also describe errors from called functions.
 
 **Method:** Adds each component's energy weighted by its mole fraction, plus the ideal mixing term.
 
+### departure
+
+**In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
+
+**Inputs:** `x`: mole fractions >= 0 that sum to 1; `pairs`: for each pair, a finite factor `f` without units and its lists of terms; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units; `dx`: output list with one entry per component.
+
+**Result:** A `Derivs` with the departure energy and its five partial derivatives, without units; `dx` receives the rates of change with each mole fraction.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite (`NoValue`).
+
+**Method:** Adds, for each pair, the two mole fractions times the factor times the pair's terms, written from recall and not checked against the paper.
+
+### mixture_alpha_departure
+
+**In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
+
+**Inputs:** The inputs of `mixture_alpha`, and `pairs` as for `departure`.
+
+**Result:** A `MixtureAlpha` with ideal and residual parts, without units; the lists receive the rates of change with each mole fraction.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite (`NoValue`).
+
+**Method:** Works out `mixture_alpha`, then adds the departure energy to the residual part.
+
 ### sinh_cosh_terms
 
 **In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.
