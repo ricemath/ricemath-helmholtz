@@ -65,6 +65,9 @@ units above. See [the C API](c-api.md) for coefficient rules.
 | `HELMHOLTZ.SATURATION_P` | `fluid, p, t0, rho_l0, vapor_start`; 0 < p < p_crit | `rm_helmholtz_saturation_p` |
 | `HELMHOLTZ.ANCILLARY_TEMPERATURE` | `terms, t_crit, p_crit, t_min, p`; 0 < t_min < t_crit, 0 < p < p_crit | `rm_helmholtz_ancillary_temperature` |
 | `HELMHOLTZ.SATURATION_P_FROM_ANCILLARY` | `fluid, pressure, liquid, vapor, t_min, p`; 0 < p < p_crit | `rm_helmholtz_saturation_p_from_ancillary` |
+| `HELMHOLTZ.CRITICAL_POINT` | `fluid, t0, rho0`; t0 > 0, 0 < rho0 <= rho_max | `rm_helmholtz_critical_point` |
+| `HELMHOLTZ.SATURATION_T_FROM_ANCILLARY` | `fluid, liquid, vapor, t`; 0 < t < t_crit | `rm_helmholtz_saturation_t_from_ancillary` |
+| `HELMHOLTZ.SATURATION_T_FROM_SPINODAL` | `fluid, t`; 0 < t < t_crit | `rm_helmholtz_saturation_t_from_spinodal` |
 | `HELMHOLTZ.STATE_DERIVED` | `fluid, t, rho`; t, rho > 0 | `rm_helmholtz_state_derived` |
 | `HELMHOLTZ.STATE` | `fluid, t, rho`; t, rho > 0; row p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi | `rm_helmholtz_state` |
 | `HELMHOLTZ.VAPORIZATION` | `fluid, t, rho_l0, rho_v0`; 0 < t < t_crit, 0 < rho_v0 < rho_l0 | `rm_helmholtz_vaporization` |
