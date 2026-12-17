@@ -1,2 +1,0 @@
-Start: fix gate failure 'ruff-baseline.toml pairs differ from ruff' after COBOL binding merge.
-- 2026-12-17T16:34:54Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/expansion/x57-transport-properties-viscosi.md, docs/worker-notes/demand-895ce316fbee4904a07fa0cead66d8a8.md, fortran/fpm.toml, fortran/src/ricemath_helmholtz.f90, fortran/src/ricemath_helmholtz_c.f90, fortran/test/errors.f90, fortran/test/replay.f90, tools/cobol/gen_copybooks.py, tools/cobol/make_cases.py, tools/fortran_test.sh.
