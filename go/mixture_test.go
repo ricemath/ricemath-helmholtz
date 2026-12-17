@@ -75,11 +75,9 @@ func TestReducing(t *testing.T) { testReducing[float64](t); testReducing[float32
 func mixData[T Float]() (parts []Component[T]) {
 	data := [3][9]float64{{0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2, 0.5, -1.25}, {-1, 0.5, 3, -0.25, 1.5, 0.5, 1, -0.75, -0.5}, {0.25, 1, 3.5, 0.125, 2, 2, 0.5, 0.25, -1.75}}
 	for i, a := range data {
-		parts = append(parts, Component[T]{
-			Critical: mixPure[T](3)[i],
-			Ideal:    Ideal[T]{A1: T(a[0]), A2: T(a[1]), C: T(a[2]), Power: []IdealPower[T]{{T(a[3]), T(a[4])}}, Planck: []PlanckEinstein[T]{{T(a[5]), T(a[6])}}},
-			Residual: Residual[T]{Power: []PowerTerm[T]{{T(a[7]), 1, 0.5, 0, 0}, {T(a[8]), 2, 1.5, 1, 1}}},
-		})
+		parts = append(parts, Component[T]{mixPure[T](3)[i],
+			Ideal[T]{A1: T(a[0]), A2: T(a[1]), C: T(a[2]), Power: []IdealPower[T]{{T(a[3]), T(a[4])}}, Planck: []PlanckEinstein[T]{{T(a[5]), T(a[6])}}},
+			Residual[T]{Power: []PowerTerm[T]{{T(a[7]), 1, 0.5, 0, 0}, {T(a[8]), 2, 1.5, 1, 1}}}})
 	}
 	return parts
 }
@@ -90,6 +88,7 @@ func mixPairs[T Float](n int) []DeparturePair[T] {
 	return []DeparturePair[T]{{0.75, power[:2], gerg[:1]}, {1.25, power[:2], gerg[:1]}, {1, power[2:], gerg[1:]}}[:pairCount(n)]
 }
 
+// compareDeparture checks d and dx against the row of departure.tsv for the function and case.
 func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs[T], dx []T) {
 	t.Helper()
 	arr := d.ToArray()
@@ -110,31 +109,22 @@ func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs
 func testAlpha[T Float](t *testing.T) {
 	for _, c := range mixCases {
 		n, x := len(c.x), vec[T](c.x)
-		parts, r := mixData[T]()[:n], Reducing[T]{320, 5120}
+		parts, r, pairs := mixData[T]()[:n], Reducing[T]{320, 5120}, mixPairs[T](n)
 		da0, dar, da, dr := make([]T, n), make([]T, n), make([]T, n), make([]T, n)
 		m, err := MixtureAlphaOf(x, parts, r, 0.5, 1.25, da0, dar)
-		if err != nil {
-			t.Fatal(err)
-		}
 		id, re := m.Ideal.ToArray(), m.Residual.ToArray()
-		rows := mixRows(t, "mixture_alpha", c.name, map[string][]T{"ideal": id[:], "residual": re[:], "da0": da0, "dar": dar})
-		if rows == 0 {
-			t.Errorf("%s: no rows", c.name)
+		if rows := mixRows(t, "mixture_alpha", c.name, map[string][]T{"ideal": id[:], "residual": re[:], "da0": da0, "dar": dar}); rows == 0 || err != nil {
+			t.Fatalf("%s: %d rows, %v", c.name, rows, err)
 		}
-		pairs := mixPairs[T](n)
 		md, err := MixtureAlphaDeparture(x, parts, r, pairs, 0.5, 1.25, da, dr)
-		if err != nil {
-			t.Fatal(err)
-		}
 		compareDeparture(t, "mixture_alpha_departure", c.name, md.Residual, dr)
-		if md.Ideal != m.Ideal || da[0] != da0[0] {
-			t.Errorf("%s: ideal part changed by departure", c.name)
+		if err != nil || md.Ideal != m.Ideal || da[0] != da0[0] {
+			t.Errorf("%s: ideal part changed by departure (%v)", c.name, err)
 		}
 		for i := range pairs {
 			pairs[i].F = 0
 		}
-		md, err = MixtureAlphaDeparture(x, parts, r, pairs, 0.5, 1.25, da, dr)
-		if err != nil || md != m || dr[n-1] != dar[n-1] {
+		if md, err = MixtureAlphaDeparture(x, parts, r, pairs, 0.5, 1.25, da, dr); err != nil || md != m || dr[n-1] != dar[n-1] {
 			t.Errorf("%s: F=0 differs from MixtureAlphaOf (%v)", c.name, err)
 		}
 	}
@@ -152,8 +142,7 @@ func testDeparture[T Float](t *testing.T) {
 		compareDeparture(t, "departure", c.name, d, dx)
 	}
 	for _, x := range [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}} { // a pure component gives exactly zero
-		d, err := Departure(vec[T](x), mixPairs[T](3), 0.5, 1.25, make([]T, 3))
-		if err != nil || d != (Derivs[T]{}) {
+		if d, err := Departure(vec[T](x), mixPairs[T](3), 0.5, 1.25, make([]T, 3)); err != nil || d != (Derivs[T]{}) {
 			t.Errorf("pure %v: %+v %v", x, d, err)
 		}
 	}

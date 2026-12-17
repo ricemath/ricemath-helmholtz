@@ -4,27 +4,24 @@ import "slices"
 
 // n components have n(n-1)/2 pairs in the order (0,1), (0,2), ..., (1,2), ... Forms are from recall; no data.
 
-// PureCritical holds the critical values of a pure component: TC in K, RhoC in mol/m^3.
-type PureCritical[T Float] struct{ TC, RhoC T }
-
-// GergPair holds the dimensionless GERG-2008 parameters of the pair (i, j), i<j.
-type GergPair[T Float] struct{ BetaT, GammaT, BetaV, GammaV T }
-
-// LjPair holds the Lemmon-Jacobsen parameters of a pair: ZetaT in K, ZetaV in m^3/mol.
-type LjPair[T Float] struct{ ZetaT, ZetaV T }
-
-// Reducing holds the reducing values of a mixture: TR in K, RhoR in mol/m^3.
-type Reducing[T Float] struct{ TR, RhoR T }
-
-// Component is a pure component: its critical values and its two equation parts.
-type Component[T Float] struct {
-	Critical PureCritical[T]
-	Ideal    Ideal[T]
-	Residual Residual[T]
-}
-
-// MixtureAlpha holds the ideal and residual parts of the mixture alpha with their derivatives.
-type MixtureAlpha[T Float] struct{ Ideal, Residual Derivs[T] }
+type (
+	// PureCritical holds the critical values of a pure component: TC in K, RhoC in mol/m^3.
+	PureCritical[T Float] struct{ TC, RhoC T }
+	// GergPair holds the dimensionless GERG-2008 parameters of the pair (i, j), i<j.
+	GergPair[T Float] struct{ BetaT, GammaT, BetaV, GammaV T }
+	// LjPair holds the Lemmon-Jacobsen parameters of a pair: ZetaT in K, ZetaV in m^3/mol.
+	LjPair[T Float] struct{ ZetaT, ZetaV T }
+	// Reducing holds the reducing values of a mixture: TR in K, RhoR in mol/m^3.
+	Reducing[T Float] struct{ TR, RhoR T }
+	// Component is a pure component: its critical values and its two equation parts.
+	Component[T Float] struct {
+		Critical PureCritical[T]
+		Ideal    Ideal[T]
+		Residual Residual[T]
+	}
+	// MixtureAlpha holds the ideal and residual parts of the mixture alpha with their derivatives.
+	MixtureAlpha[T Float] struct{ Ideal, Residual Derivs[T] }
+)
 
 // GergTerm is the dimensionless N*delta^D*tau^T*exp(-Eta*(delta-Epsilon)^2-Beta*(delta-Gamma)).
 type GergTerm[T Float] struct {
