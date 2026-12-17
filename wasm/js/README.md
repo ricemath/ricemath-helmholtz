@@ -1367,7 +1367,7 @@ show(m.f64.jouleThomsonInversionZeroDensity(fluid, 300, 3000));
 
 ### `reducingGerg`
 
-- **In plain words:** Finds the reducing temperature and density of a mixture with the GERG-2008 form. The data in the example is made up. The library includes no mixture parameters.
+- **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
 
 - **Call:** `m.f64.reducingGerg(x, pure, pairs)` returns `Reducing`. Use `m.f32.reducingGerg` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
 
@@ -1398,11 +1398,11 @@ show(m.f64.reducingGerg(x, pure, [1.25, 0.875, 0.75, 1.125]));
 {"t_r":269.33097,"rho_r":5649.6085,"dt_dx":[419.74598,578.30059],"drho_dx":[-9899.3846,-11765.828]}
 ```
 
-- **Method:** Combines the critical values of the components with the pair parameters. The formulas are written from memory of the literature and are not checked against the papers.
+- **Method:** Combines the critical values of the components with the pair parameters. The formulas are written from memory of the literature and are not checked against the papers. The data in the example is made up; the library includes no mixture parameters.
 
 ### `reducingLj`
 
-- **In plain words:** Finds the reducing temperature and density of a mixture with the Lemmon-Jacobsen form. The data in the example is made up. The library includes no mixture parameters.
+- **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
 - **Call:** `m.f64.reducingLj(x, pure, pairs)` returns `Reducing`. Use `m.f32.reducingLj` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
 
@@ -1433,11 +1433,11 @@ show(m.f64.reducingLj(x, pure, [-12.5, 0.000015]));
 {"t_r":272.65625,"rho_r":5432.9372,"dt_dx":[190.625,296.875],"drho_dx":[-4021.6649,-6014.0493]}
 ```
 
-- **Method:** Adds a binary term to the linear mixing of the critical temperature and volume. The formulas are written from memory of the literature and are not checked against the papers.
+- **Method:** Adds a binary term to the linear mixing of the critical temperature and volume. The formulas are written from memory of the literature and are not checked against the papers. The data in the example is made up; the library includes no mixture parameters.
 
 ### `mixtureAlpha`
 
-- **In plain words:** Finds the Helmholtz energy of a mixture without a departure term. The data in the example is made up. The library includes no mixture parameters.
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
 
 - **Call:** `m.f64.mixtureAlpha(x, components, t_r, rho_r, delta, tau)` returns `MixtureAlpha`. Use `m.f32.mixtureAlpha` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
 
@@ -1469,11 +1469,11 @@ show(m.f64.mixtureAlpha([0.25, 0.75], components, 275, 5500, 0.5, 1.25));
 {"ideal":{"a":-2.2557014,"a_d":2,"a_t":5.5511151e-17,"a_dd":-4,"a_dt":0,"a_tt":-1.6},"residual":{"a":-0.33042852,"a_d":-0.66085704,"a_t":-0.33042852,"a_dd":0,"a_dt":-0.66085704,"a_tt":-0.066085704},"ideal_dx":[-2.5105923,-0.83740448],"residual_dx":[-0.33042852,-0.33042852]}
 ```
 
-- **Method:** Sums the pure-component energies and the ideal mixing term.
+- **Method:** Sums the pure-component energies and the ideal mixing term. The data in the example is made up; the library includes no mixture parameters.
 
 ### `departure`
 
-- **In plain words:** Finds the departure energy of the component pairs. The data in the example is made up. The library includes no mixture parameters.
+- **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
 
 - **Call:** `m.f64.departure(x, pairs, delta, tau)` returns `Departure`. Use `m.f32.departure` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
 
@@ -1503,11 +1503,11 @@ show(m.f64.departure([0.25, 0.75], pairs, 0.5, 1.25));
 {"a":-0.046466511,"a_d":-0.092933021,"a_t":-0.046466511,"a_dd":0,"a_dt":-0.092933021,"a_tt":-0.0092933021,"dx":[-0.18586604,-0.061955347]}
 ```
 
-- **Method:** Sums `x_i x_j f` times the pair terms. The formulas are written from memory of the literature and are not checked against the papers.
+- **Method:** Sums `x_i x_j f` times the pair terms. The formulas are written from memory of the literature and are not checked against the papers. The data in the example is made up; the library includes no mixture parameters.
 
 ### `mixtureAlphaDeparture`
 
-- **In plain words:** Finds the Helmholtz energy of a mixture with the departure term. The data in the example is made up. The library includes no mixture parameters.
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
 
 - **Call:** `m.f64.mixtureAlphaDeparture(x, components, t_r, rho_r, pairs, delta, tau)` returns `MixtureAlpha`. Use `m.f32.mixtureAlphaDeparture` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
 
@@ -1541,7 +1541,7 @@ show(m.f64.mixtureAlphaDeparture([0.25, 0.75], components, 275, 5500, pairs, 0.5
 {"ideal":{"a":-2.2557014,"a_d":2,"a_t":5.5511151e-17,"a_dd":-4,"a_dt":0,"a_tt":-1.6},"residual":{"a":-0.37689503,"a_d":-0.75379006,"a_t":-0.37689503,"a_dd":0,"a_dt":-0.75379006,"a_tt":-0.075379006},"ideal_dx":[-2.5105923,-0.83740448],"residual_dx":[-0.51629456,-0.39238387]}
 ```
 
-- **Method:** Adds the result of `departure` to the result of `mixtureAlpha`.
+- **Method:** Adds the result of `departure` to the result of `mixtureAlpha`. The data in the example is made up; the library includes no mixture parameters.
 
 ## Errors
 
