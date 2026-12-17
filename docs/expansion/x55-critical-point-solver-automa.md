@@ -2,7 +2,7 @@
 
 `PLAN.md` left both out of release 0.1. The owner request of 2026-12-15 asked for them. They are in the
 Rust crate, the C library (and so the generated MATLAB gateway) and the wasm module with its
-JavaScript and TypeScript wrapper. The Go package has them too (see "Go"). The Python (ctypes) layer has them too (see "Python"). The Perl, Ada and Excel layers do not have them yet.
+JavaScript and TypeScript wrapper. The Go package has them too (see "Go"). The Python (ctypes) layer has them too (see "Python"). The MATLAB/Octave layer and the Excel layers (Office.js and XLL) have them too (see "MATLAB and Excel"). The Perl and Ada layers do not have them yet.
 
 ## Built
 
@@ -37,6 +37,17 @@ Units are molar SI. References: `tests/data/critical_point.tsv`, made by
   `_f32` form (`python/tests/test_critical.py`). They have no fixture rows, so the replay does not call
   them. The pyo3 module does not have them yet; they are in the `PENDING` list of
   `python/pyo3/tests/parity.py` with the other functions that the ctypes layer serves alone.
+
+## MATLAB and Excel
+
+- MATLAB/Octave: `ricemath.helmholtz.critical_point`, `saturation_t_from_ancillary` and
+  `saturation_t_from_spinodal`, each with an `_f32` form. They are generated from the C header with the other
+  functions (`matlab/generated/`), so they agree with the Rust results through the C library.
+- Office.js: `CRITICAL_POINT`, `SATURATION_T_FROM_ANCILLARY` and `SATURATION_T_FROM_SPINODAL`
+  (`excel/src/functions.ts`; `excel/tests/critical.test.ts` compares bits with the wasm members).
+- XLL: `HELMHOLTZ.CRITICAL_POINT`, `HELMHOLTZ.SATURATION_T_FROM_ANCILLARY` and
+  `HELMHOLTZ.SATURATION_T_FROM_SPINODAL` (`excel-xll/src/udf_list.h`). They have no fixture rows, so the XLL
+  replay does not call them; `excel-xll/tests/harness.c` checks registration and the shape errors.
 
 ## Go
 

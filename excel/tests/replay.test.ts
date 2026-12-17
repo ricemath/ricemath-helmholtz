@@ -144,7 +144,7 @@ await test("Given an invalid phase, when density is requested, then VALUE preced
   assert.ok(Object.isFrozen(f.PHASE));
 });
 
-// docs/excel.md lists these wasm members under "Not in this language".
+// These wasm members have custom functions but no fixture rows, so the replay does not call them.
 const notInExcel: Readonly<Record<string, string>> = {
   criticalPoint: "critical_point",
   saturationTFromAncillary: "saturation_t_from_ancillary",
@@ -179,7 +179,11 @@ await test("Given every f64 member, when coverage runs, then each has one custom
   checkCoverage(f, source);
   for (const [member, name] of Object.entries(notInExcel)) {
     assert.ok(member in loaded.f64, `stale exclusion ${member}`);
-    assert.ok(!(name in f), `${member} has a custom function; remove its exclusion`);
+    assert.equal(
+      typeof (f as Readonly<Record<string, unknown>>)[name],
+      "function",
+      `${member} needs a custom function (no fixture rows, so no replay)`,
+    );
   }
   for (const member of coveredMembers()) {
     const name = member

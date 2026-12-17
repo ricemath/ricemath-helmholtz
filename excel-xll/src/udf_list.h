@@ -36,3 +36,6 @@ UDF(boyle_temperature, BOYLE_TEMPERATURE, F2_SCALAR, "boyle temperature. Output:
 UDF(virial_b_dt, VIRIAL_B_DT, F1_SCALAR, "virial b dt. Output: m^3/(mol K).")
 UDF(joule_thomson_zero_density, JOULE_THOMSON_ZERO_DENSITY, F1_SCALAR, "joule thomson zero density. Output: K/Pa.")
 UDF(joule_thomson_inversion_zero_density, JOULE_THOMSON_INVERSION_ZERO_DENSITY, F2_SCALAR, "joule thomson inversion zero density. Output: K.")
+UDF(critical_point, CRITICAL_POINT, F2_CRITICAL_POINT_VALUES, "critical point. Output: K, mol/m^3, Pa, iterations.")
+UDF(saturation_t_from_ancillary, SATURATION_T_FROM_ANCILLARY, AUTO_T, "saturation t from ancillary. Output: Pa, mol/m^3, iterations.")
+UDF(saturation_t_from_spinodal, SATURATION_T_FROM_SPINODAL, F1_SATURATION_VALUES, "saturation t from spinodal. Output: Pa, mol/m^3, iterations.")

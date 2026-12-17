@@ -208,6 +208,9 @@ Words that all functions share:
 | [`HELMHOLTZ.SATURATION_P`](#saturation_p) | fluid, p, t0, rho_l0, vapor_start | 0 < p < p_crit |
 | [`HELMHOLTZ.ANCILLARY_TEMPERATURE`](#ancillary_temperature) | terms, t_crit, p_crit, t_min, p | 0 < t_min < t_crit, 0 < p < p_crit |
 | [`HELMHOLTZ.SATURATION_P_FROM_ANCILLARY`](#saturation_p_from_ancillary) | fluid, pressure, liquid, vapor, t_min, p | 0 < p < p_crit |
+| [`HELMHOLTZ.CRITICAL_POINT`](#critical_point) | fluid, t0, rho0 | t0 > 0, 0 < rho0 <= rho_max |
+| [`HELMHOLTZ.SATURATION_T_FROM_ANCILLARY`](#saturation_t_from_ancillary) | fluid, t, liquid, vapor | 0 < t < t_crit |
+| [`HELMHOLTZ.SATURATION_T_FROM_SPINODAL`](#saturation_t_from_spinodal) | fluid, t | 0 < t < t_crit |
 | [`HELMHOLTZ.STATE_DERIVED`](#state_derived) | fluid, t, rho | t, rho > 0 |
 | [`HELMHOLTZ.STATE`](#state) | fluid, t, rho | t, rho > 0; row p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi |
 | [`HELMHOLTZ.VAPORIZATION`](#vaporization) | fluid, t, rho_l0, rho_v0 | 0 < t < t_crit, 0 < rho_v0 < rho_l0 |
@@ -599,6 +602,60 @@ Words that all functions share:
 - **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
 - **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
 
+### `critical_point`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** type `=HELMHOLTZ.CRITICAL_POINT(fluid, t0, rho0)` in a cell. Replace each name with a cell, a range or a number. Limits and units: t0 > 0 in K, 0 < rho0 <= rho_max in mol/m³.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | range, 2 rows of 8 cells | see Limits | the fluid model | a model under the shared fluid rules |
+| `t0` | number or one cell with a number | K | start temperature | finite and > 0 |
+| `rho0` | number or one cell with a number | mol/m³ | start density | above 0 and at most `rho_max` |
+
+- **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Critical temperature in K, density in mol/m³, pressure in Pa and the step count.
+- **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure.
+- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** type `=HELMHOLTZ.SATURATION_T_FROM_ANCILLARY(fluid, t, liquid, vapor)` in a cell. In the XLL add-in the order is `fluid, liquid, vapor, t`. Limits and units: 0 < t < t_crit.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | range, 2 rows of 8 cells | see Limits | the fluid model | a model under the shared fluid rules |
+| `t` | number or one cell with a number | K | temperature | finite, `0 < t < fluid.t_crit` |
+| `liquid` | range, one term per row (at most 64 rows) | see Limits | liquid density fit terms | ancillary term list under the shared rules |
+| `vapor` | range, one term per row (at most 64 rows) | see Limits | vapor density fit terms | ancillary term list under the shared rules |
+
+- **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Pressure in Pa, liquid and vapor densities in mol/m³ and an iteration count.
+- **Errors:** A fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure.
+- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Method:** Evaluates both density fits at `t`, then calls `saturation_t` with these starts.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** type `=HELMHOLTZ.SATURATION_T_FROM_SPINODAL(fluid, t)` in a cell. Limits and units: 0 < t < t_crit.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fluid` | range, 2 rows of 8 cells | see Limits | the fluid model | a model under the shared fluid rules |
+| `t` | number or one cell with a number | K | temperature | finite, `0 < t < fluid.t_crit` |
+
+- **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Pressure in Pa, liquid and vapor densities in mol/m³ and an iteration count.
+- **Errors:** The fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure.
+- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Method:** Takes the spinodal densities at `t` as starts, then calls `saturation_t`.
+
 ### `state_derived`
 
 - **In plain words:** Finds how a substance responds to changes in temperature and pressure. Use it to study expansion, compression or cooling during a pressure drop.
@@ -915,7 +972,7 @@ Words that all functions share:
 - **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
-Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
+Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
 
 The batch functions are in the Rust library only.
 
