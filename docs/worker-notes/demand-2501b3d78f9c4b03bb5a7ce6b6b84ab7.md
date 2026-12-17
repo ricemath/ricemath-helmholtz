@@ -35,3 +35,4 @@ Committed doc line. Gate hit the 570 s foreground limit; rerunning in background
 - 2026-12-17T17:10:00Z launcher: no commit for 60 s; 2060 s elapsed. Files changed so far: docs/expansion/x57-transport-properties-viscosi.md, docs/worker-notes/demand-2501b3d78f9c4b03bb5a7ce6b6b84ab7.md.
 - 2026-12-17T17:11:00Z launcher: no commit for 60 s; 2121 s elapsed. Files changed so far: docs/expansion/x57-transport-properties-viscosi.md, docs/worker-notes/demand-2501b3d78f9c4b03bb5a7ce6b6b84ab7.md.
 - 2026-12-17T17:12:01Z launcher: no commit for 60 s; 2181 s elapsed. Files changed so far: docs/expansion/x57-transport-properties-viscosi.md, docs/worker-notes/demand-2501b3d78f9c4b03bb5a7ce6b6b84ab7.md.
+Done: tools/gate.sh ended GATE GREEN; go test ./... ok. No Go code change.
