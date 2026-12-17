@@ -189,8 +189,10 @@ func TestMixtureBadInputs(t *testing.T) {
 		return e
 	}
 	_, errG := ReducingGerg(x, mixPure[float64](2), []GergPair[float64]{{0, 1, 1, 1}}, dx, dx)
-	for want, err := range map[string]error{"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
-		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG} {
+	for want, err := range map[string]error{
+		"x": dep([]float64{0.5, 0.25}, pairs, 1, dx), "pairs": dep(x, nil, 1, dx),
+		"dx": dep(x, pairs, 1, dx[:1]), "delta": dep(x, pairs, -1, dx), "beta_t": errG,
+	} {
 		if e, ok := err.(*InvalidInputError); !ok || e.Name != want {
 			t.Errorf("want %s, got %v", want, err)
 		}
