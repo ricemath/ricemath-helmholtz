@@ -1,5 +1,5 @@
-//! Mixture reducing functions and the mixture Helmholtz energy without departure function.
-//! Spec `spec/mixture.yaml`, tests `tests/mixture.rs`. Rust crate only.
+//! Mixture reducing functions, departure functions and the mixture Helmholtz energy.
+//! Specs `spec/mixture.yaml`, `spec/departure.yaml`; tests `tests/mixture.rs`. Rust crate only.
 //!
 //! The crate ships no component or binary-pair data: all are caller input. A mixture of `n`
 //! components has `n (n - 1) / 2` pairs, in the order (0,1), (0,2), ..., (1,2), ...
@@ -12,9 +12,10 @@
 
 use crate::error::{Error, check_finite, check_non_negative, check_positive, check_rule};
 use crate::float::Float;
-use crate::fluid::{Derivs, Ideal, Residual};
+use crate::fluid::{Derivs, Ideal, PowerTerm, Residual};
+use crate::gerg::{GergTerm, gerg_terms};
 use crate::ideal::alpha0;
-use crate::residual::alphar;
+use crate::residual::{alphar, power_terms};
 
 /// The critical (reducing) values of a pure component: `t_c` in K, `rho_c` in mol/m^3.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -405,4 +406,155 @@ pub fn mixture_alpha<T: Float>(
         ideal: ideal.finite()?,
         residual: residual.finite()?,
     })
+}
+
+/// `F_ij` and the terms of `alphar_ij(delta, tau)` of the pair `(i, j)`, `i < j`.
+///
+/// Pairs that borrow one set of terms, each with its own `f`, have a generalized departure
+/// function (Kunz and Wagner 2012); own terms (usually `f = 1`) are binary-specific.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::mixture::DeparturePair;
+/// let pair = DeparturePair { f: 0.0_f64, power: &[], gerg: &[] };
+/// assert_eq!(pair.f, 0.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DeparturePair<'a, T> {
+    /// `F_ij`, dimensionless and finite.
+    pub f: T,
+    /// Polynomial and exponential terms, with the rules of [`power_terms`].
+    pub power: &'a [PowerTerm<T>],
+    /// Exponential-Gaussian terms, with the rules of [`gerg_terms`].
+    pub gerg: &'a [GergTerm<T>],
+}
+
+/// Add the departure sum to the returned value and its `x` derivatives to `dx`.
+fn add_departure<T: Float>(
+    x: &[T],
+    pairs: &[DeparturePair<'_, T>],
+    delta: T,
+    tau: T,
+    dx: &mut [T],
+) -> Result<Derivs<T>, Error> {
+    let n = x.len();
+    let count = n * n.saturating_sub(1) / 2;
+    check_rule("pairs", pairs.len() == count, "needs n (n - 1) / 2 entries")?;
+    let mut sum = Derivs::zero();
+    let mut next = pairs.iter();
+    for (i, &xi) in x.iter().enumerate() {
+        for ((j, &xj), pair) in x.iter().enumerate().skip(i + 1).zip(&mut next) {
+            check_finite("f", pair.f)?;
+            let part =
+                power_terms(pair.power, delta, tau)?.plus(gerg_terms(pair.gerg, delta, tau)?);
+            add(dx, i, xj * pair.f * part.a);
+            add(dx, j, xi * pair.f * part.a);
+            let w = xi * xj * pair.f;
+            let [a, d, t, dd, dt, tt] = part.to_array().map(|v| w * v);
+            #[rustfmt::skip]
+            let scaled = Derivs { a, a_d: d, a_t: t, a_dd: dd, a_dt: dt, a_tt: tt };
+            sum = sum.plus(scaled);
+        }
+    }
+    sum.finite()
+}
+
+/// The departure function `sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau)` with derivatives.
+///
+/// Returns the value and the `delta` and `tau` derivatives at constant `x`; `dx[i]` receives
+/// `sum_{j != i} x_j F_ij alphar_ij`, the composition derivative at constant `delta` and `tau`.
+/// Citation: Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032, from recall, not read.
+///
+/// # Usage
+///
+/// All values are dimensionless. Valid range: fractions by the [module](self) rules; finite
+/// `delta >= 0`, `tau > 0` and `f`; the term rules of [`power_terms`] and [`gerg_terms`].
+/// `pairs` has `n (n - 1) / 2` entries, `dx` the length of `x` (undefined on an error). The
+/// result is exactly zero for a pure component or all `f = 0`; `dx` need not be zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a result not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::mixture::departure;
+/// // a pure component has no pairs
+/// let r = departure(&[1.0_f64], &[], 1.0, 1.0, &mut [0.0]).unwrap();
+/// assert_eq!(r.a, 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`mixture_alpha_departure`] adds this to the mixture energy.
+pub fn departure<T: Float>(
+    x: &[T],
+    pairs: &[DeparturePair<'_, T>],
+    delta: T,
+    tau: T,
+    dx: &mut [T],
+) -> Result<Derivs<T>, Error> {
+    check_rule("dx", dx.len() == x.len(), "needs one entry per component")?;
+    check_fractions(x)?;
+    crate::residual::check_point(delta, tau)?;
+    dx.fill(T::ZERO);
+    let sum = add_departure(x, pairs, delta, tau, dx)?;
+    check_slopes(dx)?;
+    Ok(sum)
+}
+
+fn check_slopes<T: Float>(values: &[T]) -> Result<(), Error> {
+    if values.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(Error::NoValue {
+            reason: "a composition derivative is not finite",
+        })
+    }
+}
+
+/// The mixture Helmholtz energy of [`mixture_alpha`] plus the departure function.
+///
+/// `residual` and `residual_dx` gain the [`departure`] results; the ideal outputs, and all
+/// outputs when every `f = 0`, are those of [`mixture_alpha`].
+/// Citation: Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032, from recall, not read.
+///
+/// # Usage
+///
+/// All outputs are dimensionless. Valid range: that of [`mixture_alpha`] and, for `pairs`,
+/// of [`departure`]. On an error the output slices are not defined.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for a bad input; [`Error::NoValue`] for a result not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::mixture::{Reducing, mixture_alpha_departure};
+/// // no components: the fractions do not sum to 1
+/// let r = Reducing { t_r: 300.0_f64, rho_r: 5000.0 };
+/// assert!(mixture_alpha_departure(&[], &[], r, &[], 1.0, 1.0, &mut [], &mut []).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`mixture_alpha`], [`departure`].
+pub fn mixture_alpha_departure<T: Float>(
+    x: &[T],
+    components: &[Component<'_, T>],
+    reducing: Reducing<T>,
+    pairs: &[DeparturePair<'_, T>],
+    delta: T,
+    tau: T,
+    ideal_dx: &mut [T],
+    residual_dx: &mut [T],
+) -> Result<MixtureAlpha<T>, Error> {
+    let mut m = mixture_alpha(x, components, reducing, delta, tau, ideal_dx, residual_dx)?;
+    let sum = add_departure(x, pairs, delta, tau, residual_dx)?;
+    check_slopes(residual_dx)?;
+    m.residual = m.residual.plus(sum).finite()?;
+    Ok(m)
 }
