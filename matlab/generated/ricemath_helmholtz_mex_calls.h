@@ -916,8 +916,8 @@ static mxArray *call_density_pt_f32(const mxArray *prhs[])
 static mxArray *call_departure(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -925,16 +925,16 @@ static mxArray *call_departure(const mxArray *prhs[])
     for (size_t i = 0; i < cnt; ++i) {
         v_1[i] = (double)mxGetPr(h_1)[i];
     }
-    if (!mxIsCell(prhs[1]) || mxGetNumberOfElements(prhs[1]) > 28U) {
+    if (!mxIsCell(prhs[2]) || mxGetNumberOfElements(prhs[2]) > 28U) {
         invalid("argument must be a cell array of at most 28 structs");
     }
-    const size_t n_2 = mxGetNumberOfElements(prhs[1]);
+    const size_t n_2 = mxGetNumberOfElements(prhs[2]);
     rm_helmholtz_departure_pair *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
     for (size_t i = 0; i < n_2; ++i) {
-        v_2[i] = read_rm_helmholtz_departure_pair(mxGetCell(prhs[1], (mwIndex)i));
+        v_2[i] = read_rm_helmholtz_departure_pair(mxGetCell(prhs[2], (mwIndex)i));
     }
-    const double s3 = scalar_arg(prhs[2]);
-    const double s4 = scalar_arg(prhs[3]);
+    const double s3 = scalar_arg(prhs[3]);
+    const double s4 = scalar_arg(prhs[4]);
     double *o_dx = mxCalloc(cnt + 1U, sizeof(*o_dx));
     rm_helmholtz_derivs o_out;
     (void)memset(&o_out, 0, sizeof(o_out));
@@ -954,8 +954,8 @@ static mxArray *call_departure(const mxArray *prhs[])
 static mxArray *call_departure_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -963,16 +963,16 @@ static mxArray *call_departure_f32(const mxArray *prhs[])
     for (size_t i = 0; i < cnt; ++i) {
         v_1[i] = (float)mxGetPr(h_1)[i];
     }
-    if (!mxIsCell(prhs[1]) || mxGetNumberOfElements(prhs[1]) > 28U) {
+    if (!mxIsCell(prhs[2]) || mxGetNumberOfElements(prhs[2]) > 28U) {
         invalid("argument must be a cell array of at most 28 structs");
     }
-    const size_t n_2 = mxGetNumberOfElements(prhs[1]);
+    const size_t n_2 = mxGetNumberOfElements(prhs[2]);
     rm_helmholtz_departure_pair_f32 *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
     for (size_t i = 0; i < n_2; ++i) {
-        v_2[i] = read_rm_helmholtz_departure_pair_f32(mxGetCell(prhs[1], (mwIndex)i));
+        v_2[i] = read_rm_helmholtz_departure_pair_f32(mxGetCell(prhs[2], (mwIndex)i));
     }
-    const float s3 = (float)scalar_arg(prhs[2]);
-    const float s4 = (float)scalar_arg(prhs[3]);
+    const float s3 = (float)scalar_arg(prhs[3]);
+    const float s4 = (float)scalar_arg(prhs[4]);
     float *o_dx = mxCalloc(cnt + 1U, sizeof(*o_dx));
     rm_helmholtz_derivs_f32 o_out;
     (void)memset(&o_out, 0, sizeof(o_out));
@@ -1284,8 +1284,8 @@ static mxArray *call_joule_thomson_zero_density_f32(const mxArray *prhs[])
 static mxArray *call_mixture_alpha(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1293,16 +1293,16 @@ static mxArray *call_mixture_alpha(const mxArray *prhs[])
     for (size_t i = 0; i < cnt; ++i) {
         v_1[i] = (double)mxGetPr(h_1)[i];
     }
-    if (!mxIsCell(prhs[1]) || mxGetNumberOfElements(prhs[1]) != cnt) {
+    if (!mxIsCell(prhs[2]) || mxGetNumberOfElements(prhs[2]) != cnt) {
         invalid("argument must be a cell array with one struct per component");
     }
     rm_helmholtz_component *v_2 = mxCalloc(cnt + 1U, sizeof(*v_2));
     for (size_t i = 0; i < cnt; ++i) {
-        v_2[i] = read_rm_helmholtz_component(mxGetCell(prhs[1], (mwIndex)i));
+        v_2[i] = read_rm_helmholtz_component(mxGetCell(prhs[2], (mwIndex)i));
     }
-    rm_helmholtz_reducing s3 = read_rm_helmholtz_reducing(prhs[2]);
-    const double s4 = scalar_arg(prhs[3]);
-    const double s5 = scalar_arg(prhs[4]);
+    rm_helmholtz_reducing s3 = read_rm_helmholtz_reducing(prhs[3]);
+    const double s4 = scalar_arg(prhs[4]);
+    const double s5 = scalar_arg(prhs[5]);
     double *o_ideal_dx = mxCalloc(cnt + 1U, sizeof(*o_ideal_dx));
     double *o_residual_dx = mxCalloc(cnt + 1U, sizeof(*o_residual_dx));
     rm_helmholtz_mixture_values o_out;
@@ -1328,8 +1328,8 @@ static mxArray *call_mixture_alpha(const mxArray *prhs[])
 static mxArray *call_mixture_alpha_departure(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1337,23 +1337,23 @@ static mxArray *call_mixture_alpha_departure(const mxArray *prhs[])
     for (size_t i = 0; i < cnt; ++i) {
         v_1[i] = (double)mxGetPr(h_1)[i];
     }
-    if (!mxIsCell(prhs[1]) || mxGetNumberOfElements(prhs[1]) != cnt) {
+    if (!mxIsCell(prhs[2]) || mxGetNumberOfElements(prhs[2]) != cnt) {
         invalid("argument must be a cell array with one struct per component");
     }
     rm_helmholtz_component *v_2 = mxCalloc(cnt + 1U, sizeof(*v_2));
     for (size_t i = 0; i < cnt; ++i) {
-        v_2[i] = read_rm_helmholtz_component(mxGetCell(prhs[1], (mwIndex)i));
+        v_2[i] = read_rm_helmholtz_component(mxGetCell(prhs[2], (mwIndex)i));
     }
-    rm_helmholtz_reducing s3 = read_rm_helmholtz_reducing(prhs[2]);
-    const double s4 = scalar_arg(prhs[3]);
-    const double s5 = scalar_arg(prhs[4]);
-    if (!mxIsCell(prhs[5]) || mxGetNumberOfElements(prhs[5]) > 28U) {
+    rm_helmholtz_reducing s3 = read_rm_helmholtz_reducing(prhs[3]);
+    const double s4 = scalar_arg(prhs[4]);
+    const double s5 = scalar_arg(prhs[5]);
+    if (!mxIsCell(prhs[6]) || mxGetNumberOfElements(prhs[6]) > 28U) {
         invalid("argument must be a cell array of at most 28 structs");
     }
-    const size_t n_6 = mxGetNumberOfElements(prhs[5]);
+    const size_t n_6 = mxGetNumberOfElements(prhs[6]);
     rm_helmholtz_departure_pair *v_6 = mxCalloc(n_6 + 1U, sizeof(*v_6));
     for (size_t i = 0; i < n_6; ++i) {
-        v_6[i] = read_rm_helmholtz_departure_pair(mxGetCell(prhs[5], (mwIndex)i));
+        v_6[i] = read_rm_helmholtz_departure_pair(mxGetCell(prhs[6], (mwIndex)i));
     }
     double *o_ideal_dx = mxCalloc(cnt + 1U, sizeof(*o_ideal_dx));
     double *o_residual_dx = mxCalloc(cnt + 1U, sizeof(*o_residual_dx));
@@ -1380,8 +1380,8 @@ static mxArray *call_mixture_alpha_departure(const mxArray *prhs[])
 static mxArray *call_mixture_alpha_departure_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1389,23 +1389,23 @@ static mxArray *call_mixture_alpha_departure_f32(const mxArray *prhs[])
     for (size_t i = 0; i < cnt; ++i) {
         v_1[i] = (float)mxGetPr(h_1)[i];
     }
-    if (!mxIsCell(prhs[1]) || mxGetNumberOfElements(prhs[1]) != cnt) {
+    if (!mxIsCell(prhs[2]) || mxGetNumberOfElements(prhs[2]) != cnt) {
         invalid("argument must be a cell array with one struct per component");
     }
     rm_helmholtz_component_f32 *v_2 = mxCalloc(cnt + 1U, sizeof(*v_2));
     for (size_t i = 0; i < cnt; ++i) {
-        v_2[i] = read_rm_helmholtz_component_f32(mxGetCell(prhs[1], (mwIndex)i));
+        v_2[i] = read_rm_helmholtz_component_f32(mxGetCell(prhs[2], (mwIndex)i));
     }
-    rm_helmholtz_reducing_f32 s3 = read_rm_helmholtz_reducing_f32(prhs[2]);
-    const float s4 = (float)scalar_arg(prhs[3]);
-    const float s5 = (float)scalar_arg(prhs[4]);
-    if (!mxIsCell(prhs[5]) || mxGetNumberOfElements(prhs[5]) > 28U) {
+    rm_helmholtz_reducing_f32 s3 = read_rm_helmholtz_reducing_f32(prhs[3]);
+    const float s4 = (float)scalar_arg(prhs[4]);
+    const float s5 = (float)scalar_arg(prhs[5]);
+    if (!mxIsCell(prhs[6]) || mxGetNumberOfElements(prhs[6]) > 28U) {
         invalid("argument must be a cell array of at most 28 structs");
     }
-    const size_t n_6 = mxGetNumberOfElements(prhs[5]);
+    const size_t n_6 = mxGetNumberOfElements(prhs[6]);
     rm_helmholtz_departure_pair_f32 *v_6 = mxCalloc(n_6 + 1U, sizeof(*v_6));
     for (size_t i = 0; i < n_6; ++i) {
-        v_6[i] = read_rm_helmholtz_departure_pair_f32(mxGetCell(prhs[5], (mwIndex)i));
+        v_6[i] = read_rm_helmholtz_departure_pair_f32(mxGetCell(prhs[6], (mwIndex)i));
     }
     float *o_ideal_dx = mxCalloc(cnt + 1U, sizeof(*o_ideal_dx));
     float *o_residual_dx = mxCalloc(cnt + 1U, sizeof(*o_residual_dx));
@@ -1432,8 +1432,8 @@ static mxArray *call_mixture_alpha_departure_f32(const mxArray *prhs[])
 static mxArray *call_mixture_alpha_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1441,16 +1441,16 @@ static mxArray *call_mixture_alpha_f32(const mxArray *prhs[])
     for (size_t i = 0; i < cnt; ++i) {
         v_1[i] = (float)mxGetPr(h_1)[i];
     }
-    if (!mxIsCell(prhs[1]) || mxGetNumberOfElements(prhs[1]) != cnt) {
+    if (!mxIsCell(prhs[2]) || mxGetNumberOfElements(prhs[2]) != cnt) {
         invalid("argument must be a cell array with one struct per component");
     }
     rm_helmholtz_component_f32 *v_2 = mxCalloc(cnt + 1U, sizeof(*v_2));
     for (size_t i = 0; i < cnt; ++i) {
-        v_2[i] = read_rm_helmholtz_component_f32(mxGetCell(prhs[1], (mwIndex)i));
+        v_2[i] = read_rm_helmholtz_component_f32(mxGetCell(prhs[2], (mwIndex)i));
     }
-    rm_helmholtz_reducing_f32 s3 = read_rm_helmholtz_reducing_f32(prhs[2]);
-    const float s4 = (float)scalar_arg(prhs[3]);
-    const float s5 = (float)scalar_arg(prhs[4]);
+    rm_helmholtz_reducing_f32 s3 = read_rm_helmholtz_reducing_f32(prhs[3]);
+    const float s4 = (float)scalar_arg(prhs[4]);
+    const float s5 = (float)scalar_arg(prhs[5]);
     float *o_ideal_dx = mxCalloc(cnt + 1U, sizeof(*o_ideal_dx));
     float *o_residual_dx = mxCalloc(cnt + 1U, sizeof(*o_residual_dx));
     rm_helmholtz_mixture_values_f32 o_out;
@@ -1570,8 +1570,8 @@ static mxArray *call_power_terms_f32(const mxArray *prhs[])
 static mxArray *call_reducing_gerg(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1581,7 +1581,7 @@ static mxArray *call_reducing_gerg(const mxArray *prhs[])
     }
     mxArray *h_2 = NULL;
     size_t n_2 = 0;
-    (void)table_arg(prhs[1], 2, &n_2, &h_2);
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
     rm_helmholtz_pure_critical *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
     const double *p_2 = mxGetPr(h_2);
     for (size_t i = 0; i < n_2; ++i) {
@@ -1593,7 +1593,7 @@ static mxArray *call_reducing_gerg(const mxArray *prhs[])
     }
     mxArray *h_3 = NULL;
     size_t n_3 = 0;
-    (void)table_arg(prhs[2], 4, &n_3, &h_3);
+    (void)table_arg(prhs[3], 4, &n_3, &h_3);
     rm_helmholtz_gerg_pair *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
     const double *p_3 = mxGetPr(h_3);
     for (size_t i = 0; i < n_3; ++i) {
@@ -1627,8 +1627,8 @@ static mxArray *call_reducing_gerg(const mxArray *prhs[])
 static mxArray *call_reducing_gerg_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1638,7 +1638,7 @@ static mxArray *call_reducing_gerg_f32(const mxArray *prhs[])
     }
     mxArray *h_2 = NULL;
     size_t n_2 = 0;
-    (void)table_arg(prhs[1], 2, &n_2, &h_2);
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
     rm_helmholtz_pure_critical_f32 *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
     const double *p_2 = mxGetPr(h_2);
     for (size_t i = 0; i < n_2; ++i) {
@@ -1650,7 +1650,7 @@ static mxArray *call_reducing_gerg_f32(const mxArray *prhs[])
     }
     mxArray *h_3 = NULL;
     size_t n_3 = 0;
-    (void)table_arg(prhs[2], 4, &n_3, &h_3);
+    (void)table_arg(prhs[3], 4, &n_3, &h_3);
     rm_helmholtz_gerg_pair_f32 *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
     const double *p_3 = mxGetPr(h_3);
     for (size_t i = 0; i < n_3; ++i) {
@@ -1684,8 +1684,8 @@ static mxArray *call_reducing_gerg_f32(const mxArray *prhs[])
 static mxArray *call_reducing_lj(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1695,7 +1695,7 @@ static mxArray *call_reducing_lj(const mxArray *prhs[])
     }
     mxArray *h_2 = NULL;
     size_t n_2 = 0;
-    (void)table_arg(prhs[1], 2, &n_2, &h_2);
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
     rm_helmholtz_pure_critical *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
     const double *p_2 = mxGetPr(h_2);
     for (size_t i = 0; i < n_2; ++i) {
@@ -1707,7 +1707,7 @@ static mxArray *call_reducing_lj(const mxArray *prhs[])
     }
     mxArray *h_3 = NULL;
     size_t n_3 = 0;
-    (void)table_arg(prhs[2], 2, &n_3, &h_3);
+    (void)table_arg(prhs[3], 2, &n_3, &h_3);
     rm_helmholtz_lj_pair *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
     const double *p_3 = mxGetPr(h_3);
     for (size_t i = 0; i < n_3; ++i) {
@@ -1739,8 +1739,8 @@ static mxArray *call_reducing_lj(const mxArray *prhs[])
 static mxArray *call_reducing_lj_f32(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
-    const mxArray *h_1 = real_input(prhs[0], "vector must be full real numeric");
-    const size_t cnt = mxGetNumberOfElements(prhs[0]);
+    const mxArray *h_1 = real_input(prhs[1], "vector must be full real numeric");
+    const size_t cnt = mxGetNumberOfElements(prhs[1]);
     if (cnt > RM_HELMHOLTZ_MAX_COMPONENTS) {
         invalid("more than 8 components");
     }
@@ -1750,7 +1750,7 @@ static mxArray *call_reducing_lj_f32(const mxArray *prhs[])
     }
     mxArray *h_2 = NULL;
     size_t n_2 = 0;
-    (void)table_arg(prhs[1], 2, &n_2, &h_2);
+    (void)table_arg(prhs[2], 2, &n_2, &h_2);
     rm_helmholtz_pure_critical_f32 *v_2 = mxCalloc(n_2 + 1U, sizeof(*v_2));
     const double *p_2 = mxGetPr(h_2);
     for (size_t i = 0; i < n_2; ++i) {
@@ -1762,7 +1762,7 @@ static mxArray *call_reducing_lj_f32(const mxArray *prhs[])
     }
     mxArray *h_3 = NULL;
     size_t n_3 = 0;
-    (void)table_arg(prhs[2], 2, &n_3, &h_3);
+    (void)table_arg(prhs[3], 2, &n_3, &h_3);
     rm_helmholtz_lj_pair_f32 *v_3 = mxCalloc(n_3 + 1U, sizeof(*v_3));
     const double *p_3 = mxGetPr(h_3);
     for (size_t i = 0; i < n_3; ++i) {
