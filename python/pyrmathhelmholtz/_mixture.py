@@ -121,25 +121,36 @@ def _reducing(name: str, pair: str, suffix: str):
     return call
 
 
-def _mixture(suffix: str, departure: bool):
-    name = "mixture_alpha_departure" if departure else "mixture_alpha"
+def _mixture_call(suffix: str, name: str, x, components, reducing, delta, tau, pairs):
+    """Call a mixture function; `pairs` is None for the form without departure."""
+    _float = ctype("double" if not suffix else "float")
+    n = len(x)
+    a, b = (_float * n)(), (_float * n)()
+    out, detail = TYPES["mixture_values" + suffix](), _detail()
+    args = [
+        _array(_float, x), _array(TYPES["component" + suffix], components), len(components),
+        ct.byref(build(TYPES["reducing" + suffix], reducing)), delta, tau, a, b, ct.byref(out),
+    ]  # fmt: skip
+    if pairs is not None:
+        args += [_array(TYPES["departure_pair" + suffix], pairs), len(pairs)]
+    status = getattr(LIB, f"rm_helmholtz_{name}{suffix}")(*args, ct.byref(detail))
+    _finish(status, detail)
+    return MixtureValues(result_of(out.ideal), result_of(out.residual), tuple(a), tuple(b))
 
-    def call(x, components, reducing, delta, tau, pairs=()) -> MixtureValues:
-        _float = ctype("double" if not suffix else "float")
-        n = len(x)
-        a, b = (_float * n)(), (_float * n)()
-        out, detail = TYPES["mixture_values" + suffix](), _detail()
-        args = [
-            _array(_float, x), _array(TYPES["component" + suffix], components), len(components),
-            ct.byref(build(TYPES["reducing" + suffix], reducing)), delta, tau, a, b, ct.byref(out),
-        ]  # fmt: skip
-        if departure:
-            args += [_array(TYPES["departure_pair" + suffix], pairs), len(pairs)]
-        status = getattr(LIB, f"rm_helmholtz_{name}{suffix}")(*args, ct.byref(detail))
-        _finish(status, detail)
-        return MixtureValues(result_of(out.ideal), result_of(out.residual), tuple(a), tuple(b))
 
-    call.__name__ = name + suffix
+def _mixture(suffix: str):
+    def call(x, components, reducing, delta, tau) -> MixtureValues:
+        return _mixture_call(suffix, "mixture_alpha", x, components, reducing, delta, tau, None)
+
+    call.__name__ = "mixture_alpha" + suffix
+    return call
+
+
+def _mixture_departure(suffix: str):
+    def call(x, components, reducing, delta, tau, pairs) -> MixtureValues:
+        return _mixture_call(suffix, "mixture_alpha_departure", x, components, reducing, delta, tau, pairs)
+
+    call.__name__ = "mixture_alpha_departure" + suffix
     return call
 
 
@@ -164,8 +175,8 @@ for _s in ("", "_f32"):
     for _fn in (
         _reducing("reducing_gerg", "gerg_pair", _s),
         _reducing("reducing_lj", "lj_pair", _s),
-        _mixture(_s, departure=False),
-        _mixture(_s, departure=True),
+        _mixture(_s),
+        _mixture_departure(_s),
         _departure(_s),
     ):
         globals()[_fn.__name__] = _fn
