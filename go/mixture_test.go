@@ -127,8 +127,10 @@ func mixPairs[T Float](n int) []DeparturePair[T] {
 
 func compareDeparture[T Float](t *testing.T, function, caseName string, d Derivs[T], dx []T) {
 	t.Helper()
-	for _, r := range must(fixture.Read(repoPath(t, "tests/data/departure.tsv"))).Rows {
-		if r[0] != function || r[1] != caseName {
+	repoPath(t, "tests/data/departure.tsv")
+	for _, line := range strings.Split(string(repoFile(t, "tests/data/departure.tsv")), "\n") {
+		r := strings.Split(line, "\t")
+		if len(r) < 3 || strings.HasPrefix(line, "#") || r[0] != function || r[1] != caseName {
 			continue
 		}
 		arr := d.ToArray()
