@@ -27,6 +27,8 @@ with Solver_Replay;
 with Flash_Replay;
 with Ricemath_Helmholtz.Virial;
 with Ricemath_Helmholtz.Flash;
+with Ricemath_Helmholtz.Critical;
+with Critical_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -104,6 +106,40 @@ procedure Test_Runner is
      Flash_Replay (Long_Float, Fl64, Idl64, Mod64, Vir64, Fla64, SR64.Build);
    package FR32 is new
      Flash_Replay (Float, Fl32, Idl32, Mod32, Vir32, Fla32, SR32.Build);
+
+   package Cr64 is new
+     Ricemath_Helmholtz.Critical
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Res64,
+        Anc64,
+        Sa64);
+   package Cr32 is new
+     Ricemath_Helmholtz.Critical (Float, Fl32, Idl32, Mod32, Res32, Anc32, Sa32);
+   package CR64 is new
+     Critical_Replay
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Res64,
+        Anc64,
+        Sa64,
+        Cr64,
+        SR64);
+   package CR32 is new
+     Critical_Replay
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Res32,
+        Anc32,
+        Sa32,
+        Cr32,
+        SR32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -291,6 +327,7 @@ procedure Test_Runner is
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -735,6 +772,23 @@ procedure Test_Runner is
          "flash_ph t_hi error");
    end Test_Flash;
 
+   --  Given tests/data/critical_point.tsv, when the Ada critical functions
+   --  run, then they agree with the Rust bounds (critical_replay.adb, Run).
+   procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      C64, S64, A64, F64 : Natural;
+      C32, S32, A32, F32 : Natural;
+   begin
+      CR64.Run (1.0e-9, C64, S64, A64, F64);
+      CR32.Run (2.0e-2, C32, S32, A32, F32);
+      Assert
+        (C64 >= 4 and then S64 >= 18 and then A64 > 0 and then F64 = 0,
+         "critical f64");
+      Assert
+        (C32 >= 4 and then S32 >= 18 and then A32 > 0 and then F32 = 0,
+         "critical f32");
+   end Test_Critical;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -766,6 +820,8 @@ procedure Test_Runner is
         (T, Test_State'Unrestricted_Access, "State and saturation_t");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Flash'Unrestricted_Access, "Flash and virial");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Critical'Unrestricted_Access, "Critical point and auto starts");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

@@ -59,7 +59,6 @@ package body Ricemath_Helmholtz.Critical is
       Sa : Real := Sa0;
    begin
       for Step_No in 1 .. 200 loop
-         pragma Unreferenced (Step_No);
          declare
             Mid : constant Real := A + (B - A) * 0.5;
             Sm  : Sc.Result;
@@ -168,7 +167,6 @@ package body Ricemath_Helmholtz.Critical is
       is (R.Alphar (Fluid.Residual, Rho / Fluid.Rho_Red, Tau));
    begin
       for Step_No in 1 .. 200 loop
-         pragma Unreferenced (Step_No);
          declare
             Mid : constant Real := Lo + (Hi - Lo) * 0.5;
             Ar  : F.Derivs_Result;
@@ -260,7 +258,6 @@ package body Ricemath_Helmholtz.Critical is
       Start_L := Fluid.Rho_Max;
       Start_V := 0.0;
       for Step_No in 1 .. 40 loop
-         pragma Unreferenced (Step_No);
          declare
             P   : constant Real := Lo + (Hi - Lo) * 0.5;
             Vap : constant Gibbs :=
