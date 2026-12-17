@@ -2854,3 +2854,93 @@ Found 1 error.
 265 passed, 4 skipped in 36.86s
 
 == Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathhelmholtz/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathhelmholtz-0.1.2-cp311-abi3-linux_x86_64.whl
+.................                                                        [100%]
+17 passed in 8.92s
+
+== Python: pyo3 package python/pyo3 builds outside the root workspace; fmt, clippy and tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (python/pyo3/target/debug/build/pyrmathhelmholtz-pyo3/e5dfde00bd69fd86/out/_native_pyo3-e5dfde00bd69fd86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pyo3_module.rs (python/pyo3/target/debug/build/pyrmathhelmholtz-pyo3/37ee43eda74e6e56/out/pyo3_module-37ee43eda74e6e56)
+
+running 5 tests
+test pyo3_manifest_settings ... ok
+test pyo3_package_builds_outside_the_root_workspace ... ok
+test native_module_imports ... ok
+test error_classes_match_the_ctypes_layer ... ok
+test status_maps_to_the_same_class ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/pyo3_parity.rs (python/pyo3/target/debug/build/pyrmathhelmholtz-pyo3/3382d01b54c934c5/out/pyo3_parity-3382d01b54c934c5)
+
+running 6 tests
+test no_numpy_and_no_unsafe ... ok
+test stubs_match_the_module ... ok
+test error_classes_match_per_function ... ok
+test f64_and_f32_forms_agree_with_ctypes ... ok
+test public_names_and_signatures_match ... ok
+test buffer_protocol_inputs_and_empty_slices ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Helmholtz/Error.pm syntax OK
+perl/lib/Math/RiceMath/Helmholtz/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Helmholtz.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Helmholtz/Error.pm source OK
+perl/lib/Math/RiceMath/Helmholtz/FFI.pm source OK
+perl/lib/Math/RiceMath/Helmholtz.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+--- perl/t/10-replay.t	2026-12-17 03:36:11.722819417 -0600
++++ -	2026-12-17 03:52:12.792104160 -0600
+@@ -16,8 +16,9 @@
+     my $child_output = do {
+         local $ENV{RICEMATH_REPLAY_CHILD} = 1;
+         local $ENV{$results_var} = q{};
++
+         # The child gets the parent's @INC, so it finds the module under test as well as t/lib.
+-        open my $ph, '-|', $^X, ( map { "-I$_" } @INC ), "$Bin/10-replay.t"
++        open my $ph, '-|', $^X, ( map {"-I$_"} @INC ), "$Bin/10-replay.t"
+             or croak "cannot start the child run: $!";
+         my $text = do { local $/ = undef; <$ph> };
+         close $ph;
+FAIL: perltidy perl/t/10-replay.t
