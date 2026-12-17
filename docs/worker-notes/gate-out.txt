@@ -3824,3 +3824,9 @@ Excel steps: 16 seconds
    Compiling libm v0.2.16
    Compiling ricemath-helmholtz v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-137105-edaf667c895e4caf88bc8638eb4ac304/demand-13b990a91b1b448984493e01092fba78-20261217-033610/work)
    Compiling ricemath-helmholtz-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-137105-edaf667c895e4caf88bc8638eb4ac304/demand-13b990a91b1b448984493e01092fba78-20261217-033610/work/capi)
+    Finished `release` profile [optimized] target(s) in 14.84s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-137105-edaf667c895e4caf88bc8638eb4ac304/demand-13b990a91b1b448984493e01092fba78-20261217-033610/work/excel-xll/src/xll.c.
