@@ -1,0 +1,27 @@
+name: departure
+module: mixture
+status: implemented
+row: HELM-X56-MIXTURES-AND-DEPARTURE-FUNCT-RS-3
+functions: [departure, mixture_alpha_departure]
+signatures: |
+  pub fn departure<T: Float>(x: &[T], pairs: &[DeparturePair<'_, T>], delta: T, tau: T, dx: &mut [T]) -> Result<Derivs<T>, Error>
+  pub fn mixture_alpha_departure<T: Float>(x: &[T], components: &[Component<'_, T>], reducing: Reducing<T>, pairs: &[DeparturePair<'_, T>], delta: T, tau: T, ideal_dx: &mut [T], residual_dx: &mut [T]) -> Result<MixtureAlpha<T>, Error>
+summary: "Generalized and binary-specific departure functions and the mixture energy with departure"
+fixture: ../data/departure.tsv departure
+formula: "sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau); alphar_ij is a sum of power and GERG terms"
+range_note: "x_i >= 0 summing to 1 within max(1e-10, 64 eps); F_ij finite; delta >= 0 (mixture energy: delta > 0), tau > 0"
+citations:
+  - source: "Kunz and Wagner, GERG-2008, J. Chem. Eng. Data 57 (2012) 3032; forms as recalled, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given synthetic coefficients, when the departure tests run, then mpmath values and derivatives agree"
+    test: tests/mixture.rs
+  - route: X
+    what: "Given a pure component or F_ij = 0, when the departure function runs, then it returns exactly zero"
+    test: tests/mixture.rs
+  - route: P
+    what: "Given bad compositions, lengths and factors, when called, then the error names hold"
+    test: tests/mixture.rs
+types: [f32, f64]

@@ -14,8 +14,10 @@ rule 3). `mixture` in `src/flash.rs` is a two-phase state of a pure fluid, not a
 | GERG-2008 reducing functions (`beta_T, gamma_T, beta_v, gamma_v`) | built | `mixture::reducing_gerg(x, pure: &[PureCritical], pairs: &[GergPair], dt_dx, drho_dx) -> Result<Reducing, Error>`; `src/mixture.rs`, tests `tests/mixture.rs` |
 | Lemmon-Jacobsen reducing functions | built | `mixture::reducing_lj(x, pure: &[PureCritical], pairs: &[LjPair], dt_dx, drho_dx) -> Result<Reducing, Error>` |
 | Mixture Helmholtz energy without departure, with composition derivatives | built | `mixture::mixture_alpha(x, components: &[Component], reducing, delta, tau, ideal_dx, residual_dx) -> Result<MixtureAlpha, Error>` |
-| Departure term added to the mixture energy | to build | with the departure functions |
-| Departure functions (weighted sum of `power_terms` and `gerg_terms`) | to build | a later child of X56; the work packet gives no child task id |
+| Departure term added to the mixture energy | built | `mixture::mixture_alpha_departure(x, components: &[Component], reducing, pairs: &[DeparturePair], delta, tau, ideal_dx, residual_dx) -> Result<MixtureAlpha, Error>`; `mixture_alpha` is unchanged |
+| Departure function `sum_{i<j} x_i x_j F_ij alphar_ij` with `tau`, `delta` and composition derivatives | built | `mixture::departure(x, pairs: &[DeparturePair], delta, tau, dx) -> Result<Derivs, Error>`; `src/mixture.rs`, tests `tests/mixture.rs` |
+| Generalized and binary-specific departure functions | built | `mixture::DeparturePair { f, power: &[PowerTerm], gerg: &[GergTerm] }`: pairs that borrow the same terms with their own `f` are generalized; own terms (`f = 1`) are binary-specific |
+| `delta` and `tau` derivatives of the composition derivatives, fugacity coefficients | left out | not in the X56 departure items; `mixture_alpha` gives the composition derivatives of the value only |
 | GERG-2008 fluid, binary-pair and departure coefficient tables | left out | real-fluid data needs a read source, a licence row and an owner decision (`AGENTS.md` section 1, rule 3; `PROVENANCE.md`) |
 
 Mixture items (`src/mixture.rs`): no binary-parameter table is shipped, because no table was read and no
@@ -27,3 +29,18 @@ Limits of `gerg_terms` (Rust crate only, no other language layer): the form is f
 Wagner (2012), not read (`read: none`), so check it against the paper before you use published
 coefficients. References: `tests/data/gerg_terms*.tsv`, made from made-up coefficients by
 `python3 tools/oracle/gen_gerg.py <date>` (mpmath 1.3.0, numpy 2.3.5).
+
+## Departure functions: references and later work
+
+The form is from recall of Kunz and Wagner (2012), not read (`read: none`). The crate ships no departure
+coefficients and no `F_ij`. References: `tests/data/departure.tsv`, `python3 tools/oracle/gen_departure.py <date>`
+(mpmath 1.3.0, 60 digits).
+
+| Test in `tests/mixture.rs` | Reference data |
+|---|---|
+| `departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) coefficients, `F_ij` and states; mpmath |
+| `mixture_with_departure_matches_synthetic_mpmath_f64`, `_f32` | synthetic (made-up) components, coefficients, `F_ij` and state; mpmath |
+| `departure_is_exactly_zero`, `departure_bad_inputs` | synthetic (made-up) coefficients; exact expectations, no reference table |
+
+Later work (not part of this row): check the departure functions against a licensed source of departure
+coefficients and a published test state.
