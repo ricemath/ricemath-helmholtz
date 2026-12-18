@@ -1096,6 +1096,7 @@ macro_rules! mixture_body {
             };
             // SAFETY: reducing is nonnull; caller guarantees it is readable and aligned.
             let reducing = Reducing::from(unsafe { *reducing });
+            eprintln!("DBG {} {} {} {}", reducing.t_r, reducing.rho_r, delta, tau);
             let names = [
                 "x",
                 "components",
