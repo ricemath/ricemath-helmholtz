@@ -7,8 +7,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyTuple;
 use rh::gerg::GergTerm;
 use rh::mixture::{
-    Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing, departure,
-    mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
+    Component, DeparturePair, GergPair, LjPair, MixtureAlpha, PureCritical, Reducing,
 };
 use rh::{
     Derivs, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, PlanckEinstein, PowerTerm, Residual,
@@ -16,7 +15,7 @@ use rh::{
 use ricemath_helmholtz as rh;
 
 use crate::functions::{
-    Real, Value, derivs, fault, field, finish, gauss_term, ideal_power, mapping, nonanalytic_term,
+    Real, derivs, fault, field, finish, gauss_term, ideal_power, mapping, nonanalytic_term,
     optional, planck, power_term, terms,
 };
 
@@ -264,7 +263,7 @@ fn reducing_gerg_of<T: Real>(
     let (mut dt, mut drho) = (vec![T::ZERO; x.len()], vec![T::ZERO; x.len()]);
     let result = m
         .py()
-        .detach(|| reducing_gerg(&x, &pure, &pairs, &mut dt, &mut drho));
+        .detach(|| rh::mixture::reducing_gerg(&x, &pure, &pairs, &mut dt, &mut drho));
     let names = [
         "x",
         "pure",
@@ -291,7 +290,7 @@ fn reducing_lj_of<T: Real>(
     let (mut dt, mut drho) = (vec![T::ZERO; x.len()], vec![T::ZERO; x.len()]);
     let result = m
         .py()
-        .detach(|| reducing_lj(&x, &pure, &pairs, &mut dt, &mut drho));
+        .detach(|| rh::mixture::reducing_lj(&x, &pure, &pairs, &mut dt, &mut drho));
     let names = [
         "x",
         "pure",
@@ -323,7 +322,7 @@ fn mixture_alpha_of<T: Real>(
     let (mut ideal_dx, mut residual_dx) = (vec![T::ZERO; x.len()], vec![T::ZERO; x.len()]);
     let result = m.py().detach(|| {
         let borrowed: Vec<Component<'_, T>> = owned.iter().map(OwnedComponent::as_core).collect();
-        mixture_alpha(
+        rh::mixture::mixture_alpha(
             &x,
             &borrowed,
             reducing,
@@ -370,7 +369,7 @@ fn mixture_alpha_departure_of<T: Real>(
     let result = m.py().detach(|| {
         let borrowed: Vec<Component<'_, T>> = owned.iter().map(OwnedComponent::as_core).collect();
         let dep: Vec<DeparturePair<'_, T>> = owned_pairs.iter().map(OwnedPair::as_core).collect();
-        mixture_alpha_departure(
+        rh::mixture::mixture_alpha_departure(
             &x,
             &borrowed,
             reducing,
@@ -412,7 +411,7 @@ fn departure_of<T: Real>(
     let mut dx = vec![T::ZERO; x.len()];
     let result = m.py().detach(|| {
         let dep: Vec<DeparturePair<'_, T>> = owned_pairs.iter().map(OwnedPair::as_core).collect();
-        departure(&x, &dep, delta, tau, &mut dx)
+        rh::mixture::departure(&x, &dep, delta, tau, &mut dx)
     });
     let names = ["x", "n", "pairs", "pairs_len", "delta", "tau", "dx", "out"];
     finish(m, result, &names, |out| departure_result(m, out, &dx))

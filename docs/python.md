@@ -124,10 +124,10 @@ the C term structs. The arguments are in the order of the C function, without th
 | `virial_b_dt` | `virial_b_dt_f32` | `rm_helmholtz_virial_b_dt` | float |
 | `joule_thomson_zero_density` | `joule_thomson_zero_density_f32` | `rm_helmholtz_joule_thomson_zero_density` | float |
 | `joule_thomson_inversion_zero_density` | `joule_thomson_inversion_zero_density_f32` | `rm_helmholtz_joule_thomson_inversion_zero_density` | float |
-| `reducing_gerg` | `reducing_gerg_f32` | `rm_helmholtz_reducing_gerg` | `Reducing` |
-| `reducing_lj` | `reducing_lj_f32` | `rm_helmholtz_reducing_lj` | `Reducing` |
-| `mixture_alpha` | `mixture_alpha_f32` | `rm_helmholtz_mixture_alpha` | `MixtureAlpha` |
-| `mixture_alpha_departure` | `mixture_alpha_departure_f32` | `rm_helmholtz_mixture_alpha_departure` | `MixtureAlpha` |
+| `reducing_gerg` | `reducing_gerg_f32` | `rm_helmholtz_reducing_gerg` | `ReducingValues` |
+| `reducing_lj` | `reducing_lj_f32` | `rm_helmholtz_reducing_lj` | `ReducingValues` |
+| `mixture_alpha` | `mixture_alpha_f32` | `rm_helmholtz_mixture_alpha` | `MixtureValues` |
+| `mixture_alpha_departure` | `mixture_alpha_departure_f32` | `rm_helmholtz_mixture_alpha_departure` | `MixtureValues` |
 | `departure` | `departure_f32` | `rm_helmholtz_departure` | `DepartureValues` |
 
 A result that is a C struct is a frozen dataclass with the C field names; nested structs are nested
