@@ -1679,7 +1679,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `reducing_gerg`
 
-- **In plain words:** Calculates the GERG-2008 reducing temperature and reducing molar density of a mixture from its mole fractions, pure-component critical points and binary parameters, together with their composition derivatives.
+- **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
 
 - **Call:** `reducing_gerg(x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]) -> object`
 
@@ -1715,7 +1715,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `reducing_lj`
 
-- **In plain words:** Calculates the Lemmon-Jacobsen reducing temperature and reducing molar density of a mixture from its mole fractions, pure-component critical points and binary excess parameters, together with their composition derivatives.
+- **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
 - **Call:** `reducing_lj(x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]) -> object`
 
@@ -1749,7 +1749,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `mixture_alpha`
 
-- **In plain words:** Evaluates the ideal-gas and residual reduced Helmholtz energy of a mixture without a departure function, along with density, temperature and composition derivatives.
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
 
 - **Call:** `mixture_alpha(x: Sequence[float], components: Sequence[Mapping[str, object]], reducing: Mapping[str, object], delta: float, tau: float) -> object`
 
@@ -1809,7 +1809,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `mixture_alpha_departure`
 
-- **In plain words:** Evaluates the ideal-gas and residual reduced Helmholtz energy of a mixture with binary departure functions added to the residual part.
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
 
 - **Call:** `mixture_alpha_departure(x: Sequence[float], components: Sequence[Mapping[str, object]], reducing: Mapping[str, object], delta: float, tau: float, pairs: Sequence[Mapping[str, object]]) -> object`
 
@@ -1854,7 +1854,7 @@ The class of a result is not exported by the package. You read its fields by nam
 
 ### `departure`
 
-- **In plain words:** Evaluates the binary mixture departure contribution `sum_{i<j} x_i x_j F_ij alpha^r_ij(delta, tau)` and its density, temperature and composition derivatives.
+- **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
 
 - **Call:** `departure(x: Sequence[float], pairs: Sequence[Mapping[str, object]], delta: float, tau: float) -> object`
 
