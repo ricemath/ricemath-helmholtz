@@ -228,6 +228,11 @@ Words that all functions share:
 | [`HELMHOLTZ.VIRIAL_B_DT`](#virial_b_dt) | fluid, t | t > 0; m^3/(mol K) |
 | [`HELMHOLTZ.JOULE_THOMSON_ZERO_DENSITY`](#joule_thomson_zero_density) | fluid, t | t > 0; K/Pa |
 | [`HELMHOLTZ.JOULE_THOMSON_INVERSION_ZERO_DENSITY`](#joule_thomson_inversion_zero_density) | fluid, t_lo, t_hi | 0 < t_lo < t_hi brackets the target |
+| `HELMHOLTZ.REDUCING_GERG` | x, pure, pairs | 1 to 8 components; t_r, rho_r, dt_dx, drho_dx |
+| `HELMHOLTZ.REDUCING_LJ` | x, pure, pairs | 1 to 8 components; t_r, rho_r, dt_dx, drho_dx |
+| `HELMHOLTZ.MIXTURE_ALPHA` | x, components, t_r, rho_r, delta, tau | ideal(6), residual(6), ideal_dx(n), residual_dx(n) |
+| `HELMHOLTZ.DEPARTURE` | x, pairs, delta, tau | a, a_d, a_t, a_dd, a_dt, a_tt, dx(n) |
+| `HELMHOLTZ.MIXTURE_ALPHA_DEPARTURE` | x, components, t_r, rho_r, pairs, delta, tau | ideal(6), residual(6), ideal_dx(n), residual_dx(n) |
 
 ### `ancillary_pressure`
 

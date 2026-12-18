@@ -50,6 +50,11 @@ export const associations = {
   VIRIAL_B_DT: functions.virial_b_dt,
   JOULE_THOMSON_ZERO_DENSITY: functions.joule_thomson_zero_density,
   JOULE_THOMSON_INVERSION_ZERO_DENSITY: functions.joule_thomson_inversion_zero_density,
+  REDUCING_GERG: functions.reducing_gerg,
+  REDUCING_LJ: functions.reducing_lj,
+  MIXTURE_ALPHA: functions.mixture_alpha,
+  DEPARTURE: functions.departure,
+  MIXTURE_ALPHA_DEPARTURE: functions.mixture_alpha_departure,
 };
 
 Office.onReady(async (): Promise<void> => {
