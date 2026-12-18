@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import pyrmathhelmholtz as helm
 import pytest
-from pyrmathhelmholtz import _errors, _functions
+from pyrmathhelmholtz import _errors, _functions, _mixture
 from test_replay import native_module
 
 PYTHON = Path(__file__).resolve().parents[1]
@@ -52,7 +52,9 @@ def test_fallback_to_the_ctypes_layer() -> None:
         with patch.dict(sys.modules, {"pyrmathhelmholtz._native_pyo3": None}):
             fallback = importlib.reload(helm)
             assert all(
-                getattr(fallback, name) is getattr(_functions, name) for name in helm.__all__
+                getattr(fallback, name)
+                is getattr(_mixture if name in _mixture.MIXTURE_FUNCTIONS else _functions, name)
+                for name in helm.__all__
             )
             assert public_names(fallback) == before
             assert fallback.InvalidInputError is _errors.InvalidInputError

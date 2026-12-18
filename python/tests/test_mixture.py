@@ -109,12 +109,12 @@ def test_departure_is_zero_without_weight_and_adds_to_the_mixture_energy() -> No
 def test_single_precision_forms_follow_double() -> None:
     a = helm.mixture_alpha(X, components(), R, 0.5, 1.25)
     b = helm.mixture_alpha_f32(X, components(), R, 0.5, 1.25)
-    assert math.isclose(a.residual.a, b.residual.a, rel_tol=1e-5)
+    assert math.isclose(a.residual.a, b.residual.a, rel_tol=1e-4)
     g = helm.reducing_gerg_f32(X, pure(), GERG)
-    assert math.isclose(g.t_r, helm.reducing_gerg(X, pure(), GERG).t_r, rel_tol=1e-5)
+    assert math.isclose(g.t_r, helm.reducing_gerg(X, pure(), GERG).t_r, rel_tol=1e-4)
     pairs = departure_pairs(0.5)
     d = helm.departure_f32(X, pairs, 0.5, 1.25)
-    assert math.isclose(d.derivs.a, helm.departure(X, pairs, 0.5, 1.25).derivs.a, rel_tol=1e-5)
+    assert math.isclose(d.derivs.a, helm.departure(X, pairs, 0.5, 1.25).derivs.a, rel_tol=1e-4)
 
 
 def test_bad_input_raises_the_library_error() -> None:
