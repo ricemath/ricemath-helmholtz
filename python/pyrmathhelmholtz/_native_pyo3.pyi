@@ -97,3 +97,51 @@ def sinh_cosh_terms_f32(
 def double_exp_terms_f32(
     terms: Sequence[Mapping[str, object]], delta: float, tau: float
 ) -> object: ...
+def reducing_gerg(
+    x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]
+) -> object: ...
+def reducing_gerg_f32(
+    x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]
+) -> object: ...
+def reducing_lj(
+    x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]
+) -> object: ...
+def reducing_lj_f32(
+    x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]
+) -> object: ...
+def mixture_alpha(
+    x: Sequence[float],
+    components: Sequence[Mapping[str, object]],
+    reducing: Mapping[str, object],
+    delta: float,
+    tau: float,
+) -> object: ...
+def mixture_alpha_f32(
+    x: Sequence[float],
+    components: Sequence[Mapping[str, object]],
+    reducing: Mapping[str, object],
+    delta: float,
+    tau: float,
+) -> object: ...
+def mixture_alpha_departure(
+    x: Sequence[float],
+    components: Sequence[Mapping[str, object]],
+    reducing: Mapping[str, object],
+    delta: float,
+    tau: float,
+    pairs: Sequence[Mapping[str, object]],
+) -> object: ...
+def mixture_alpha_departure_f32(
+    x: Sequence[float],
+    components: Sequence[Mapping[str, object]],
+    reducing: Mapping[str, object],
+    delta: float,
+    tau: float,
+    pairs: Sequence[Mapping[str, object]],
+) -> object: ...
+def departure(
+    x: Sequence[float], pairs: Sequence[Mapping[str, object]], delta: float, tau: float
+) -> object: ...
+def departure_f32(
+    x: Sequence[float], pairs: Sequence[Mapping[str, object]], delta: float, tau: float
+) -> object: ...

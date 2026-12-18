@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pyrmathhelmholtz as helm
 import pytest
+from pyrmathhelmholtz import _mixture
+from test_replay import native_module
 
 TABLE = Path(__file__).resolve().parents[2] / "tests" / "data" / "mixture.tsv"
 CRIT = [(200.0, 8000.0), (300.0, 5000.0)]
@@ -120,3 +122,20 @@ def test_single_precision_forms_follow_double() -> None:
 def test_bad_input_raises_the_library_error() -> None:
     with pytest.raises(helm.InvalidInputError):
         helm.mixture_alpha(X, components(), R, -1.0, 1.25)
+
+
+def test_pyo3_mixture_matches_ctypes_when_built() -> None:
+    native = native_module()
+    cases = [
+        ("reducing_gerg", (X, pure(), GERG)),
+        ("reducing_lj", (X, pure(), LJ)),
+        ("mixture_alpha", (X, components(), R, 0.5, 1.25)),
+        ("mixture_alpha_departure", (X, components(), R, 0.5, 1.25, departure_pairs(0.5))),
+        ("departure", (X, departure_pairs(0.5), 0.5, 1.25)),
+    ]
+    for base, args in cases:
+        for suffix in ("", "_f32"):
+            name = base + suffix
+            got = getattr(native, name)(*args)
+            want = getattr(_mixture, name)(*args)
+            assert repr(got) == repr(want), name
