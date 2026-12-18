@@ -1096,6 +1096,7 @@ macro_rules! mixture_body {
             };
             // SAFETY: reducing is nonnull; caller guarantees it is readable and aligned.
             let reducing = Reducing::from(unsafe { *reducing });
+std::eprintln!("RS t_r={:?} rho_r={:?}", reducing.t_r.to_f64(), reducing.rho_r.to_f64());
             let names = [
                 "x",
                 "components",
