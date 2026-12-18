@@ -55,3 +55,7 @@ Perl: not done. The binding calls the C ABI through `perl/lib/Math/RiceMath/Helm
 - MATLAB/Octave (`tools/matlab/gen_mex.py`, `matlab/generated/`, `matlab/tests/test_mixture.m`): the five built functions (`reducing_gerg`, `reducing_lj`, `mixture_alpha`, `departure`, `mixture_alpha_departure`, each also `_f32`) are generated through the MEX gateway and verified against `tests/data/mixture.tsv` and `tests/data/departure.tsv` within 64 epsilon.
 - Excel Office.js (`excel/src/functions.ts`, `excel/src/register.ts`, `excel/generated/functions.json`, `excel/tests/mixture.test.ts`): `HELMHOLTZ.REDUCING_GERG`, `HELMHOLTZ.REDUCING_LJ`, `HELMHOLTZ.MIXTURE_ALPHA`, `HELMHOLTZ.DEPARTURE`, and `HELMHOLTZ.MIXTURE_ALPHA_DEPARTURE` call the wasm module and match the wasm/Rust f64 results bit-for-bit.
 - Excel XLL (`excel-xll/src/udf_list.h`, `excel-xll/src/xll.c`, `excel-xll/tests/harness.c`): the same five `HELMHOLTZ.*` UDFs are registered and tested under Wine against the C API bit-for-bit.
+
+## Python (X56-PY)
+
+Python (`python/pyrmathhelmholtz/_mixture.py` for ctypes and `python/pyo3/src/mixture.rs` for pyo3, tests `python/tests/test_mixture.py` and `python/tests/test_pyo3_wheel.py`): all five built functions (`reducing_gerg`, `reducing_lj`, `mixture_alpha`, `mixture_alpha_departure`, `departure`, each also with `_f32`) are exported in both layers (at most 8 components and 28 pairs) and agree with the Rust core. No coefficient data is added.

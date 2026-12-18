@@ -10,6 +10,7 @@ use pyo3::types::{PyDict, PyList};
 use ricemath_helmholtz::Error;
 
 mod functions;
+mod mixture;
 
 /// The Python source of the exception classes (`errors.py` next to this file).
 const ERRORS_SOURCE: &core::ffi::CStr =
@@ -165,12 +166,30 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         let class = make.call((name, PyList::new(py, fields)?), Some(&frozen))?;
         m.setattr(format!("_{name}"), class)?;
     }
+    for (name, field_names) in [
+        ("ReducingValues", ["t_r", "rho_r", "dt_dx", "drho_dx"]),
+        (
+            "MixtureValues",
+            ["ideal", "residual", "ideal_dx", "residual_dx"],
+        ),
+    ] {
+        let fields = field_names.map(|f| (f, object.clone()));
+        let class = make.call((name, PyList::new(py, fields)?), Some(&frozen))?;
+        m.setattr(format!("_{name}"), class)?;
+    }
+    let dep_fields = ["derivs", "dx"].map(|f| (f, object.clone()));
+    let dep_class = make.call(
+        ("DepartureValues", PyList::new(py, dep_fields)?),
+        Some(&frozen),
+    )?;
+    m.setattr("_DepartureValues", dep_class)?;
     let mut names: Vec<&str> = CLASS_NAMES
         .iter()
         .chain(&["ERRORS", "check_status", "kind_name"])
         .copied()
         .collect();
     names.extend(functions::add(m)?);
+    names.extend(mixture::add(m)?);
     // `setattr`, not `add`: `add` keeps its own `__all__`; this module sets `__all__` once.
     m.setattr("check_status", wrap_pyfunction!(check_status, m)?)?;
     m.setattr("raise_core_error", wrap_pyfunction!(raise_core_error, m)?)?;

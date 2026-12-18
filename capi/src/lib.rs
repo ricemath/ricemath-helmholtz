@@ -1044,8 +1044,8 @@ unsafe fn build_components<'a, T: Float>(
     }
     Ok(())
 }
-/// Validates the non-slice pointers before entering the large-stack mixture body.
-fn check_mixture_call<T>(call: &MixtureCall<T>) -> Result<(), Fault> {
+/// Checks the non-array caller pointers of a mixture call before entering the large stack frame.
+fn check_mixture_ptrs<T>(call: &MixtureCall<T>) -> Result<(), Fault> {
     if call.reducing.is_null() {
         return Err(null("reducing", 3));
     }
@@ -1139,7 +1139,7 @@ and valid, outputs are writable and disjoint from the inputs. The detail pointer
         pub unsafe extern "C" fn $name(x: *const $t, components: *const RmHelmholtzComponent<$t>, n: usize, reducing: *const RmHelmholtzReducing<$t>, delta: $t, tau: $t, ideal_dx: *mut $t, residual_dx: *mut $t, out: *mut RmHelmholtzMixtureValues<$t>, detail: *mut RmHelmholtzErrorDetail) -> i32 {
             let result = run(|| {
                 let call = MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out };
-                check_mixture_call(&call)?;
+                check_mixture_ptrs(&call)?;
                 // SAFETY: caller guarantees the validity rules above.
                 unsafe { $body(call, None) }
             });
@@ -1163,7 +1163,7 @@ valid for one struct write.")]
                 // SAFETY: caller guarantees validity of the pairs and their term arrays.
                 unsafe { build_pairs(pairs, pairs_len, &mut buffers, &mut built, 9) }?;
                 let call = MixtureCall { x, components, n, reducing, delta, tau, ideal_dx, residual_dx, out };
-                check_mixture_call(&call)?;
+                check_mixture_ptrs(&call)?;
                 // SAFETY: caller guarantees the validity rules above.
                 unsafe { $body(call, Some(built.get(..pairs_len).unwrap_or(&[]))) }
             });
