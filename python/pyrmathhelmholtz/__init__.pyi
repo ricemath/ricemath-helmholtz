@@ -37,6 +37,8 @@ __all__ = [
     "critical_point_f32",
     "density_pt",
     "density_pt_f32",
+    "departure",
+    "departure_f32",
     "double_exp_terms",
     "double_exp_terms_f32",
     "flash_ph",
@@ -57,10 +59,18 @@ __all__ = [
     "joule_thomson_inversion_zero_density_f32",
     "joule_thomson_zero_density",
     "joule_thomson_zero_density_f32",
+    "mixture_alpha",
+    "mixture_alpha_departure",
+    "mixture_alpha_departure_f32",
+    "mixture_alpha_f32",
     "nonanalytic_terms",
     "nonanalytic_terms_f32",
     "power_terms",
     "power_terms_f32",
+    "reducing_gerg",
+    "reducing_gerg_f32",
+    "reducing_lj",
+    "reducing_lj_f32",
     "saturation_p",
     "saturation_p_f32",
     "saturation_p_from_ancillary",
@@ -216,6 +226,7 @@ def saturation_t_from_ancillary_f32(
 
 _M: TypeAlias = Mapping[str, object]
 _F: TypeAlias = float
+_S: TypeAlias = Sequence[object]
 
 def state_derived(fluid: _M, t: _F, rho: _F) -> object: ...
 def state_derived_f32(fluid: _M, t: _F, rho: _F) -> object: ...
@@ -251,3 +262,17 @@ def virial_c(fluid: _M, t: _F) -> object: ...
 def virial_c_f32(fluid: _M, t: _F) -> object: ...
 def boyle_temperature(fluid: _M, t_lo: _F, t_hi: _F) -> object: ...
 def boyle_temperature_f32(fluid: _M, t_lo: _F, t_hi: _F) -> object: ...
+def reducing_gerg(x: _S, pure: _S, pairs: _S) -> object: ...
+def reducing_gerg_f32(x: _S, pure: _S, pairs: _S) -> object: ...
+def reducing_lj(x: _S, pure: _S, pairs: _S) -> object: ...
+def reducing_lj_f32(x: _S, pure: _S, pairs: _S) -> object: ...
+def mixture_alpha(x: _S, components: _S, reducing: _M, delta: _F, tau: _F) -> object: ...
+def mixture_alpha_f32(x: _S, components: _S, reducing: _M, delta: _F, tau: _F) -> object: ...
+def mixture_alpha_departure(
+    x: _S, components: _S, reducing: _M, delta: _F, tau: _F, pairs: _S
+) -> object: ...
+def mixture_alpha_departure_f32(
+    x: _S, components: _S, reducing: _M, delta: _F, tau: _F, pairs: _S
+) -> object: ...
+def departure(x: _S, pairs: _S, delta: _F, tau: _F) -> object: ...
+def departure_f32(x: _S, pairs: _S, delta: _F, tau: _F) -> object: ...

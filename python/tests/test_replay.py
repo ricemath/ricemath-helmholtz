@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import pyrmathhelmholtz as helm
 import pytest
+from pyrmathhelmholtz import _mixture
 from test_part1 import FIELDS, decode
 from test_part1 import arguments as core_arguments
 from test_part2 import NAMES as FLUID_FUNCTIONS
@@ -236,7 +237,7 @@ def test_every_function_covered() -> None:
     assert seen == {(precision, number) for precision in ("53", "24") for number in FUNCTIONS}
     bases = (*(n for n, *_ in FUNCTIONS.values()), *NO_ROWS)
     names = {name + suffix for name in bases for suffix in ("", "_f32")}
-    assert names == set(helm.__all__)
+    assert names | set(_mixture.MIXTURE_FUNCTIONS) == set(helm.__all__)
     assert all(callable(getattr(helm, name)) for name in names)
 
 

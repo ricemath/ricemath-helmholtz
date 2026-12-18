@@ -118,7 +118,7 @@ All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mo
 | [`boyle_temperature`](#boyle_temperature) | Finds a temperature where the first low-density correction to ideal-gas behavior is zero. |
 | [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density) | Finds where a very dilute gas changes between cooling and warming during a pressure drop. |
 
-Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
+Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms
 
 The batch functions are in the Rust library only.
 
@@ -1676,6 +1676,215 @@ The class of a result is not exported by the package. You read its fields by nam
   ```
 
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+### `reducing_gerg`
+
+- **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
+
+- **Call:** `reducing_gerg(x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]) -> object`
+
+- **Float32 form:** `reducing_gerg_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `Sequence[float]` | mol/mol | Mole fractions of the components. | 1 to 8 finite non-negative numbers summing to 1 |
+  | `pure` | `Sequence[Mapping[str, object]]` | K, mol/m^3 | Pure-component critical points (`t_c`, `rho_c`). | same length as `x`, finite and positive |
+  | `pairs` | `Sequence[Mapping[str, object]]` | none | Binary GERG pair parameters (`beta_t`, `gamma_t`, `beta_v`, `gamma_v`) for `i < j`. | length `n * (n - 1) / 2`, finite and positive |
+
+- **Result:** A frozen dataclass with `t_r` (K), `rho_r` (mol/m^3), `dt_dx` (tuple of floats in K) and `drho_dx` (tuple of floats in mol/m^3).
+
+- **Errors:** Raises `InvalidInputError` for invalid lengths, fractions or parameters, and `NoValueError` if a reducing value is not finite and positive.
+
+- **Example:**
+
+  ```python
+  mix_x = [0.25, 0.75]
+  mix_pure = [{"t_c": 200.0, "rho_c": 8000.0}, {"t_c": 300.0, "rho_c": 5000.0}]
+  mix_gerg = [{"beta_t": 1.25, "gamma_t": 0.875, "beta_v": 0.75, "gamma_v": 1.125}]
+  out = helm.reducing_gerg(mix_x, mix_pure, mix_gerg)
+  print(f"{out.t_r:.6g} {out.rho_r:.6g}")
+  ```
+
+  ```text
+  269.331 5649.61
+  ```
+
+- **Method:** Evaluates the Kunz and Wagner GERG-2008 reducing sums and their exact analytical partial derivatives with respect to mole fractions.
+
+### `reducing_lj`
+
+- **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
+
+- **Call:** `reducing_lj(x: Sequence[float], pure: Sequence[Mapping[str, object]], pairs: Sequence[Mapping[str, object]]) -> object`
+
+- **Float32 form:** `reducing_lj_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `Sequence[float]` | mol/mol | Mole fractions of the components. | 1 to 8 finite non-negative numbers summing to 1 |
+  | `pure` | `Sequence[Mapping[str, object]]` | K, mol/m^3 | Pure-component critical points (`t_c`, `rho_c`). | same length as `x`, finite and positive |
+  | `pairs` | `Sequence[Mapping[str, object]]` | K, m^3/mol | Binary excess parameters (`zeta_t`, `zeta_v`) for `i < j`. | length `n * (n - 1) / 2`, finite of any sign |
+
+- **Result:** A frozen dataclass with `t_r` (K), `rho_r` (mol/m^3), `dt_dx` (tuple of floats in K) and `drho_dx` (tuple of floats in mol/m^3).
+
+- **Errors:** Raises `InvalidInputError` for invalid lengths, fractions or parameters, and `NoValueError` if a reducing value is not finite and positive.
+
+- **Example:**
+
+  ```python
+  mix_lj = [{"zeta_t": -12.5, "zeta_v": 2**-16}]
+  out = helm.reducing_lj(mix_x, mix_pure, mix_lj)
+  print(f"{out.t_r:.6g} {out.rho_r:.6g}")
+  ```
+
+  ```text
+  272.656 5431.51
+  ```
+
+- **Method:** Evaluates the Lemmon-Jacobsen reducing sums and their exact analytical partial derivatives with respect to mole fractions.
+
+### `mixture_alpha`
+
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
+
+- **Call:** `mixture_alpha(x: Sequence[float], components: Sequence[Mapping[str, object]], reducing: Mapping[str, object], delta: float, tau: float) -> object`
+
+- **Float32 form:** `mixture_alpha_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `Sequence[float]` | mol/mol | Mole fractions of the components. | 1 to 8 finite non-negative numbers summing to 1 |
+  | `components` | `Sequence[Mapping[str, object]]` | none | Component mappings with `critical`, `ideal` and `residual`. | same length as `x`; valid pure-component models |
+  | `reducing` | `Mapping[str, object]` | K, mol/m^3 | Mixture reducing state (`t_r`, `rho_r`). | finite and positive |
+  | `delta` | `float` | none | Reduced density `rho / rho_r`. | finite and greater than 0 |
+  | `tau` | `float` | none | Inverse reduced temperature `T_r / T`. | finite and greater than 0 |
+
+- **Result:** A frozen dataclass with `ideal` and `residual` derivative records (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`), plus `ideal_dx` and `residual_dx` tuples.
+
+- **Errors:** Raises `InvalidInputError` for invalid lengths, fractions, models or state inputs, and `NoValueError` if any derivative is not finite.
+
+- **Example:**
+
+  ```python
+  mix_components = [
+      {
+          "critical": mix_pure[0],
+          "ideal": {
+              "a1": 0.5,
+              "a2": -0.25,
+              "c": 2.5,
+              "power": [{"n": 0.75, "t": -0.5}],
+              "planck": [{"v": 1.5, "theta": 2.0}],
+          },
+          "residual": {"power": [{"n": 0.5, "d": 1, "t": 0.5, "l": 0, "gamma": 0.0}]},
+      },
+      {
+          "critical": mix_pure[1],
+          "ideal": {
+              "a1": -1.0,
+              "a2": 0.5,
+              "c": 3.0,
+              "power": [{"n": -0.25, "t": 1.5}],
+              "planck": [{"v": 0.5, "theta": 1.0}],
+          },
+          "residual": {"power": [{"n": -0.75, "d": 1, "t": 0.5, "l": 0, "gamma": 0.0}]},
+      },
+  ]
+  mix_red = {"t_r": 320.0, "rho_r": 5120.0}
+  out = helm.mixture_alpha(mix_x, mix_components, mix_red, 0.5, 1.25)
+  print(f"{out.ideal.a:.6g} {out.residual.a:.6g}")
+  ```
+
+  ```text
+  -1.63404 -0.24457
+  ```
+
+- **Method:** Sums the mole-fraction-weighted ideal-gas and residual Helmholtz energies of the components with the ideal-mixing term `x_i ln(x_i)` and exact scaling derivatives.
+
+### `mixture_alpha_departure`
+
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
+
+- **Call:** `mixture_alpha_departure(x: Sequence[float], components: Sequence[Mapping[str, object]], reducing: Mapping[str, object], delta: float, tau: float, pairs: Sequence[Mapping[str, object]]) -> object`
+
+- **Float32 form:** `mixture_alpha_departure_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `Sequence[float]` | mol/mol | Mole fractions of the components. | 1 to 8 finite non-negative numbers summing to 1 |
+  | `components` | `Sequence[Mapping[str, object]]` | none | Component mappings with `critical`, `ideal` and `residual`. | same length as `x`; valid pure-component models |
+  | `reducing` | `Mapping[str, object]` | K, mol/m^3 | Mixture reducing state (`t_r`, `rho_r`). | finite and positive |
+  | `delta` | `float` | none | Reduced density `rho / rho_r`. | finite and greater than 0 |
+  | `tau` | `float` | none | Inverse reduced temperature `T_r / T`. | finite and greater than 0 |
+  | `pairs` | `Sequence[Mapping[str, object]]` | none | Binary departure mappings (`f`, optional `power` and `gerg` term sequences) for `i < j`. | length `n * (n - 1) / 2`, finite `f` and valid terms |
+
+- **Result:** A frozen dataclass with `ideal` and `residual` derivative records (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`), plus `ideal_dx` and `residual_dx` tuples.
+
+- **Errors:** Raises `InvalidInputError` for invalid lengths, fractions, models, departure pairs or state inputs, and `NoValueError` if any derivative is not finite.
+
+- **Example:**
+
+  ```python
+  mix_dep = [
+      {
+          "f": 0.5,
+          "power": [{"n": 0.5, "d": 1, "t": 0.5, "l": 0, "gamma": 0.0}],
+          "gerg": [
+              {"n": 0.375, "d": 2, "t": 1.25, "eta": 1.0, "epsilon": 0.5, "beta": 0.75, "gamma": 0.5}
+          ],
+      }
+  ]
+  out = helm.mixture_alpha_departure(mix_x, mix_components, mix_red, 0.5, 1.25, mix_dep)
+  print(f"{out.ideal.a:.6g} {out.residual.a:.6g}")
+  ```
+
+  ```text
+  -1.63404 -0.206749
+  ```
+
+- **Method:** Evaluates `mixture_alpha` and adds the binary departure function derivatives and composition derivatives to the residual part.
+
+### `departure`
+
+- **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
+
+- **Call:** `departure(x: Sequence[float], pairs: Sequence[Mapping[str, object]], delta: float, tau: float) -> object`
+
+- **Float32 form:** `departure_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `Sequence[float]` | mol/mol | Mole fractions of the components. | 1 to 8 finite non-negative numbers summing to 1 |
+  | `pairs` | `Sequence[Mapping[str, object]]` | none | Binary departure mappings (`f`, optional `power` and `gerg` term sequences) for `i < j`. | length `n * (n - 1) / 2`, finite `f` and valid terms |
+  | `delta` | `float` | none | Reduced density `rho / rho_r`. | finite and greater than 0 |
+  | `tau` | `float` | none | Inverse reduced temperature `T_r / T`. | finite and greater than 0 |
+
+- **Result:** A frozen dataclass with `derivs` (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`) and `dx` (tuple of composition derivatives).
+
+- **Errors:** Raises `InvalidInputError` for invalid lengths, fractions, departure terms or state inputs, and `NoValueError` if any derivative is not finite.
+
+- **Example:**
+
+  ```python
+  out = helm.departure(mix_x, mix_dep, 0.5, 1.25)
+  print(f"{out.derivs.a:.6g} {out.derivs.a_d:.6g}")
+  ```
+
+  ```text
+  0.0378205 0.0901619
+  ```
+
+- **Method:** Sums the weighted power and GERG exponential-Gaussian departure terms over all unordered pairs `i < j`, skipping evaluation when `f == 0`.
 
 
 ## Errors

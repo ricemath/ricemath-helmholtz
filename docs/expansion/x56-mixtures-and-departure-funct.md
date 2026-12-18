@@ -49,3 +49,7 @@ Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, 
 
 Ada: `ada/src/ricemath_helmholtz-mixture.ads` and `.adb` hold the five built functions (`Reducing_Gerg`, `Reducing_Lj`, `Mixture_Alpha`, `Departure`, `Mixture_Alpha_Departure`), with replay tests in `ada/tests/mixture_replay.adb`. The body was split (`Check_Reduce_Inputs`, `Reduce_Finite`, `Check_Alpha_Inputs`) to meet the gnatcheck complexity limit of 20.
 Perl: not done. The binding calls the C ABI through `perl/lib/Math/RiceMath/Helmholtz/FFI.pm`, whose generic `call` has no support yet for the array and out-array arguments of the mixture functions. No Perl mixture function exists.
+
+## Python (X56-PY)
+
+Python (`python/pyrmathhelmholtz/_mixture.py` for ctypes and `python/pyo3/src/mixture.rs` for pyo3, tests `python/tests/test_mixture.py` and `python/tests/test_pyo3_wheel.py`): all five built functions (`reducing_gerg`, `reducing_lj`, `mixture_alpha`, `mixture_alpha_departure`, `departure`, each also with `_f32`) are exported in both layers (at most 8 components and 28 pairs) and agree with the Rust core. No coefficient data is added.
