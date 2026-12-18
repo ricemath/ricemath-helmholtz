@@ -157,8 +157,8 @@ func MixtureAlphaOf[T Float](x []T, components []Component[T], reducing Reducing
 		s, r := reducing.RhoR/c.Critical.RhoC, c.Critical.TC/reducing.TR
 		pure, err := Alpha0(&c.Ideal, delta*s, tau*r)
 		res, err2 := Alphar(&c.Residual, delta, tau)
-		if err := firstError(err, err2); err != nil {
-			return MixtureAlpha[T]{}, err
+		if both := firstError(err, err2); both != nil {
+			return MixtureAlpha[T]{}, both
 		}
 		lnX, xLnX := ln(xi), T(0)
 		if xi > 0 {
@@ -189,8 +189,8 @@ func addDeparture[T Float](x []T, pairs []DeparturePair[T], delta, tau T, dx []T
 			}
 			p, err := PowerTerms(pair.Power, delta, tau)
 			g, err2 := GergTerms(pair.Gerg, delta, tau)
-			if err := firstError(err, err2); err != nil {
-				return Derivs[T]{}, err
+			if both := firstError(err, err2); both != nil {
+				return Derivs[T]{}, both
 			}
 			part := p.Plus(g)
 			dx[i], dx[j] = dx[i]+x[j]*pair.F*part.A, dx[j]+xi*pair.F*part.A
