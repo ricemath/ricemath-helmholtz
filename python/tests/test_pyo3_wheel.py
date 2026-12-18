@@ -39,6 +39,8 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     used = [name for name in helm.__all__ if getattr(helm, name) is getattr(native, name, None)]
     assert "alpha0" in used
     assert "alphar_f32" in used
+    assert "reducing_gerg" in used
+    assert "mixture_alpha_f32" in used
     # The pyo3 module raises the classes of the package, so one `except` catches both layers.
     with pytest.raises(helm.InvalidInputError) as caught:
         native.raise_core_error("invalid_input")
@@ -72,7 +74,8 @@ def test_names_signatures_and_errors_agree() -> None:
     assert shared
     for name in shared:
         ours = inspect.signature(getattr(native, name)).parameters
-        theirs = inspect.signature(getattr(_functions, name)).parameters
+        source = _mixture if name in _mixture.MIXTURE_FUNCTIONS else _functions
+        theirs = inspect.signature(getattr(source, name)).parameters
         assert [(p.name, p.default) for p in ours.values()] == [
             (p.name, p.default) for p in theirs.values()
         ], name

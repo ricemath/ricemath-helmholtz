@@ -75,7 +75,7 @@ impl Real for f32 {
 ///
 /// # Errors
 /// Returns `TypeError` for a non-mapping.
-fn mapping(item: &Bound<'_, PyAny>) -> PyResult<()> {
+pub(crate) fn mapping(item: &Bound<'_, PyAny>) -> PyResult<()> {
     let abc = item.py().import("collections.abc")?.getattr("Mapping")?;
     if item.is_instance(&abc)? {
         Ok(())
@@ -88,7 +88,7 @@ fn mapping(item: &Bound<'_, PyAny>) -> PyResult<()> {
 ///
 /// # Errors
 /// Returns `KeyError` for a missing field or the conversion error.
-fn field<V: Value>(item: &Bound<'_, PyAny>, name: &str) -> PyResult<V> {
+pub(crate) fn field<V: Value>(item: &Bound<'_, PyAny>, name: &str) -> PyResult<V> {
     V::get(&item.get_item(name)?)
 }
 
@@ -96,7 +96,7 @@ fn field<V: Value>(item: &Bound<'_, PyAny>, name: &str) -> PyResult<V> {
 ///
 /// # Errors
 /// Returns the error of the `get` call.
-fn optional<'py>(item: &Bound<'py, PyAny>, name: &str) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn optional<'py>(item: &Bound<'py, PyAny>, name: &str) -> PyResult<Bound<'py, PyAny>> {
     item.call_method1("get", (name, PyTuple::empty(item.py())))
 }
 
@@ -104,7 +104,7 @@ fn optional<'py>(item: &Bound<'py, PyAny>, name: &str) -> PyResult<Bound<'py, Py
 ///
 /// # Errors
 /// Returns the Python error if the construction fails.
-fn fault(
+pub(crate) fn fault(
     m: &Bound<'_, PyModule>,
     kind: i32,
     position: usize,
@@ -144,7 +144,7 @@ fn probe<V>(m: &Bound<'_, PyModule>, result: &Result<V, Error>, position: usize)
 ///
 /// # Errors
 /// Returns the conversion error, or the exception of the C library for too many terms.
-fn terms<R>(
+pub(crate) fn terms<R>(
     m: &Bound<'_, PyModule>,
     obj: &Bound<'_, PyAny>,
     name: &str,
@@ -172,7 +172,7 @@ fn terms<R>(
 macro_rules! term_of {
     ($name:ident: $ty:ident { $($f:ident),* }) => {
         #[doc = concat!("A `", stringify!($ty), "` from a mapping.")]
-        fn $name<T: Real>(item: &Bound<'_, PyAny>) -> PyResult<$ty<T>> {
+        pub(crate) fn $name<T: Real>(item: &Bound<'_, PyAny>) -> PyResult<$ty<T>> {
             mapping(item)?;
             Ok($ty { $($f: field(item, stringify!($f))?,)* })
         }
@@ -190,7 +190,7 @@ term_of!(double_exp_term: DoubleExpTerm { n, d, t, ld, gd, lt, gt });
 ///
 /// # Errors
 /// Returns the Python error of the construction.
-fn derivs<T: Real>(m: &Bound<'_, PyModule>, d: &Derivs<T>) -> PyResult<Py<PyAny>> {
+pub(crate) fn derivs<T: Real>(m: &Bound<'_, PyModule>, d: &Derivs<T>) -> PyResult<Py<PyAny>> {
     let class = m.getattr(format!("_derivs{}", T::SUFFIX))?;
     let values = (
         d.a.wide(),
@@ -212,7 +212,7 @@ fn scalar<T: Real>(m: &Bound<'_, PyModule>, v: T) -> Py<PyAny> {
 ///
 /// # Errors
 /// Returns the exception of the core error.
-fn finish<V>(
+pub(crate) fn finish<V>(
     m: &Bound<'_, PyModule>,
     result: Result<V, Error>,
     inputs: &[&str],
