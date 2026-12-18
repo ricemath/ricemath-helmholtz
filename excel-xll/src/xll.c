@@ -49,6 +49,11 @@ static int parse_power_term(const double *a, rm_helmholtz_power_term *out) { if 
 static int parse_gauss_term(const double *a, rm_helmholtz_gauss_term *out) { if (!(integer(a[1], &out->d))) { return 0; } out->n = a[0]; out->t = a[2]; out->eta = a[3]; out->beta = a[4]; out->gamma = a[5]; out->epsilon = a[6]; return 1; }
 static int parse_nonanalytic_term(const double *a, rm_helmholtz_nonanalytic_term *out) { out->n = a[0]; out->a = a[1]; out->b = a[2]; out->beta = a[3]; out->big_a = a[4]; out->big_b = a[5]; out->big_c = a[6]; out->big_d = a[7]; return 1; }
 static int parse_double_exp_term(const double *a, rm_helmholtz_double_exp_term *out) { if (!(integer(a[1], &out->d) && integer(a[3], &out->ld) && integer(a[5], &out->lt))) { return 0; } out->n = a[0]; out->t = a[2]; out->gd = a[4]; out->gt = a[6]; return 1; }
+static int parse_pure_critical(const double *a, rm_helmholtz_pure_critical *out) { out->t_c = a[0]; out->rho_c = a[1]; return 1; }
+static int parse_gerg_pair(const double *a, rm_helmholtz_gerg_pair *out) { out->beta_t = a[0]; out->gamma_t = a[1]; out->beta_v = a[2]; out->gamma_v = a[3]; return 1; }
+static int parse_lj_pair(const double *a, rm_helmholtz_lj_pair *out) { out->zeta_t = a[0]; out->zeta_v = a[1]; return 1; }
+static int parse_gerg_term(const double *a, rm_helmholtz_gerg_term *out) { if (!integer(a[1], &out->d)) { return 0; } out->n = a[0]; out->t = a[2]; out->eta = a[3]; out->epsilon = a[4]; out->beta = a[5]; out->gamma = a[6]; return 1; }
+typedef struct { rm_helmholtz_power_term pw[64]; rm_helmholtz_gerg_term gg[64]; } PairTerms;
 typedef struct {
     rm_helmholtz_ideal_power ip[64]; rm_helmholtz_planck_einstein pe[64];
     rm_helmholtz_power_term pw[64]; rm_helmholtz_gauss_term ga[64]; rm_helmholtz_nonanalytic_term na[64];
@@ -96,6 +101,56 @@ static XLOPER12 *pack_px_flash(int32_t code, rm_helmholtz_px_flash out) { const 
 static XLOPER12 *pack_quality_flash(int32_t code, rm_helmholtz_quality_flash out) { const double values[] = {out.t, out.p, out.rho_l, out.rho_v, out.rho, out.u, out.h, out.s}; return numbers(code, values, sizeof values / sizeof values[0]); }
 static XLOPER12 *pack_scalar(int32_t code, double out) { return finish(code, out); }
 static XLOPER12 *pack_density_flash(int32_t code, rm_helmholtz_density_flash out) { if (code != 0) { return finish(code, 0); } if (out.phase == 0) { const double single[] = {0, out.state.p, out.state.z, out.state.u, out.state.h, out.state.s, out.state.a, out.state.g, out.state.cv, out.state.cp, out.state.w, out.state.dp_drho, out.state.dp_dt, out.state.ln_phi}; return numbers(0, single, sizeof single / sizeof single[0]); } const double v[] = {1, out.quality, out.flash.t, out.flash.p, out.flash.rho_l, out.flash.rho_v, out.flash.rho, out.flash.u, out.flash.h, out.flash.s}; return numbers(0, v, sizeof v / sizeof v[0]); }
+static XLOPER12 *pack_reducing(int32_t code, rm_helmholtz_reducing out, const double *dt_dx, const double *drho_dx, size_t n) {
+    if (code != 0) { return finish(code, 0); }
+    double values[18]; values[0] = out.t_r; values[1] = out.rho_r;
+    for (size_t i = 0; i < n; ++i) { values[2 + i] = dt_dx[i]; values[2 + n + i] = drho_dx[i]; }
+    return numbers(0, values, 2 + 2 * n);
+}
+static XLOPER12 *pack_mixture_values(int32_t code, rm_helmholtz_mixture_values out, const double *ideal_dx, const double *residual_dx, size_t n) {
+    if (code != 0) { return finish(code, 0); }
+    double values[28] = {out.ideal.a, out.ideal.a_d, out.ideal.a_t, out.ideal.a_dd, out.ideal.a_dt, out.ideal.a_tt, out.residual.a, out.residual.a_d, out.residual.a_t, out.residual.a_dd, out.residual.a_dt, out.residual.a_tt};
+    for (size_t i = 0; i < n; ++i) { values[12 + i] = ideal_dx[i]; values[12 + n + i] = residual_dx[i]; }
+    return numbers(0, values, 12 + 2 * n);
+}
+static XLOPER12 *pack_departure(int32_t code, rm_helmholtz_derivs out, const double *dx, size_t n) {
+    if (code != 0) { return finish(code, 0); }
+    double values[14] = {out.a, out.a_d, out.a_t, out.a_dd, out.a_dt, out.a_tt};
+    for (size_t i = 0; i < n; ++i) { values[6 + i] = dx[i]; }
+    return numbers(0, values, 6 + n);
+}
+static int read_components(XLOPER12 *input, ModelTerms storage[8], rm_helmholtz_component out[8], size_t *count) {
+    static _Thread_local double flat[4096]; size_t n = 0; size_t pos = 1; uint32_t cnt = 0;
+    if (!read_flat(input, flat, 1, 4096, &n)) { return xlerrValue; }
+    if (n == 0 || !integer(flat[0], &cnt) || cnt > 8) { return xlerrNum; }
+    for (size_t i = 0; i < cnt; ++i) {
+        if (pos > n || n - pos < 2) { return xlerrNum; }
+        (void)parse_pure_critical(flat + pos, &out[i].critical); pos += 2;
+        if (!parse_ideal(flat, n, &pos, &storage[i], &out[i].ideal) || !parse_residual(flat, n, &pos, &storage[i], &out[i].residual)) { return xlerrNum; }
+    }
+    if (pos != n) { return xlerrNum; }
+    *count = cnt; return 0;
+}
+static int parse_pair_terms(const double *a, size_t n, size_t *pos, PairTerms *storage, rm_helmholtz_departure_pair *out) {
+    size_t np = 0; size_t ng = 0;
+    if (*pos > n || n - *pos < 3 || !take_count(a, n, *pos + 1, &np) || !take_count(a, n, *pos + 2, &ng)) { return 0; }
+    out->f = a[*pos]; *pos += 3;
+    if (np > (n - *pos) / 5) { return 0; }
+    for (size_t j = 0; j < np; ++j) { if (!parse_power_term(a + *pos, &storage->pw[j])) { return 0; } *pos += 5; }
+    if (ng > (n - *pos) / 7) { return 0; }
+    for (size_t j = 0; j < ng; ++j) { if (!parse_gerg_term(a + *pos, &storage->gg[j])) { return 0; } *pos += 7; }
+    out->power = storage->pw; out->power_len = np; out->gerg = storage->gg; out->gerg_len = ng; return 1;
+}
+static int read_departure_pairs(XLOPER12 *input, PairTerms storage[28], rm_helmholtz_departure_pair out[28], size_t *count) {
+    static _Thread_local double flat[4096]; size_t n = 0; size_t pos = 1; uint32_t cnt = 0;
+    if (!read_flat(input, flat, 1, 4096, &n)) { return xlerrValue; }
+    if (n == 0 || !integer(flat[0], &cnt) || cnt > 28) { return xlerrNum; }
+    for (size_t i = 0; i < cnt; ++i) {
+        if (!parse_pair_terms(flat, n, &pos, &storage[i], &out[i])) { return xlerrNum; }
+    }
+    if (pos != n) { return xlerrNum; }
+    *count = cnt; return 0;
+}
 #define EXPORT __declspec(dllexport)
 #define READ_TABLE(input, ty, width, array, count) \
     rm_helmholtz_##ty array[64]; double array##_flat[64 * (width)]; size_t array##_n = 0; \
@@ -191,6 +246,60 @@ static XLOPER12 *pack_density_flash(int32_t code, rm_helmholtz_density_flash out
 #define AUTO_T_TYPE "QQQQB$"
 #define MAKE_AUTO_T(name) \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * liquid, XLOPER12 * vapor, double a); EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, XLOPER12 * liquid, XLOPER12 * vapor, double a) { READ_MODEL(fluid) READ_TABLE(liquid, ancillary_term, 2, l, nl) READ_TABLE(vapor, ancillary_term, 2, v, nv) rm_helmholtz_saturation_values out = {0}; int32_t code = rm_helmholtz_##name(&model, l, nl, v, nv, a, &out, NULL); return pack_saturation_values(code, out); }
+#define MIX_GERG_TYPE "QQQQ$"
+#define MAKE_MIX_GERG(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * pure_in, XLOPER12 * pairs_in); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * pure_in, XLOPER12 * pairs_in) { \
+        double x[8]; size_t nx = 0; if (!read_flat(x_in, x, 1, 8, &nx)) { return error_result(xlerrValue); } \
+        READ_TABLE(pure_in, pure_critical, 2, pure, npure) READ_TABLE(pairs_in, gerg_pair, 4, pairs, npairs) \
+        if (npure != nx) { return error_result(xlerrNum); } \
+        double dt_dx[8] = {0}; double drho_dx[8] = {0}; rm_helmholtz_reducing out = {0}; \
+        int32_t code = rm_helmholtz_##name(x, pure, nx, pairs, npairs, dt_dx, drho_dx, &out, NULL); \
+        return pack_reducing(code, out, dt_dx, drho_dx, nx); }
+#define MIX_LJ_TYPE "QQQQ$"
+#define MAKE_MIX_LJ(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * pure_in, XLOPER12 * pairs_in); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * pure_in, XLOPER12 * pairs_in) { \
+        double x[8]; size_t nx = 0; if (!read_flat(x_in, x, 1, 8, &nx)) { return error_result(xlerrValue); } \
+        READ_TABLE(pure_in, pure_critical, 2, pure, npure) READ_TABLE(pairs_in, lj_pair, 2, pairs, npairs) \
+        if (npure != nx) { return error_result(xlerrNum); } \
+        double dt_dx[8] = {0}; double drho_dx[8] = {0}; rm_helmholtz_reducing out = {0}; \
+        int32_t code = rm_helmholtz_##name(x, pure, nx, pairs, npairs, dt_dx, drho_dx, &out, NULL); \
+        return pack_reducing(code, out, dt_dx, drho_dx, nx); }
+#define MIX_ALPHA_TYPE "QQQBBBB$"
+#define MAKE_MIX_ALPHA(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * comps_in, double t_r, double rho_r, double delta, double tau); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * comps_in, double t_r, double rho_r, double delta, double tau) { \
+        static _Thread_local ModelTerms c_store[8]; rm_helmholtz_component comps[8]; size_t nc = 0; \
+        double x[8]; size_t nx = 0; if (!read_flat(x_in, x, 1, 8, &nx)) { return error_result(xlerrValue); } \
+        int cerr = read_components(comps_in, c_store, comps, &nc); if (cerr != 0) { return error_result(cerr); } \
+        if (nc != nx) { return error_result(xlerrNum); } \
+        rm_helmholtz_reducing red = {t_r, rho_r}; double idx[8] = {0}; double rdx[8] = {0}; rm_helmholtz_mixture_values out = {0}; \
+        int32_t code = rm_helmholtz_##name(x, comps, nx, &red, delta, tau, idx, rdx, &out, NULL); \
+        return pack_mixture_values(code, out, idx, rdx, nx); }
+#define MIX_DEP_TYPE "QQQBB$"
+#define MAKE_MIX_DEP(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * pairs_in, double delta, double tau); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * pairs_in, double delta, double tau) { \
+        static _Thread_local PairTerms p_store[28]; rm_helmholtz_departure_pair pairs[28]; size_t np = 0; \
+        double x[8]; size_t nx = 0; if (!read_flat(x_in, x, 1, 8, &nx)) { return error_result(xlerrValue); } \
+        int perr = read_departure_pairs(pairs_in, p_store, pairs, &np); if (perr != 0) { return error_result(perr); } \
+        double dx[8] = {0}; rm_helmholtz_derivs out = {0}; \
+        int32_t code = rm_helmholtz_##name(x, nx, pairs, np, delta, tau, dx, &out, NULL); \
+        return pack_departure(code, out, dx, nx); }
+#define MIX_ALPHA_DEP_TYPE "QQQBBQBB$"
+#define MAKE_MIX_ALPHA_DEP(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * comps_in, double t_r, double rho_r, XLOPER12 * pairs_in, double delta, double tau); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * x_in, XLOPER12 * comps_in, double t_r, double rho_r, XLOPER12 * pairs_in, double delta, double tau) { \
+        static _Thread_local ModelTerms c_store[8]; rm_helmholtz_component comps[8]; size_t nc = 0; \
+        static _Thread_local PairTerms p_store[28]; rm_helmholtz_departure_pair pairs[28]; size_t np = 0; \
+        double x[8]; size_t nx = 0; if (!read_flat(x_in, x, 1, 8, &nx)) { return error_result(xlerrValue); } \
+        int cerr = read_components(comps_in, c_store, comps, &nc); if (cerr != 0) { return error_result(cerr); } \
+        int perr = read_departure_pairs(pairs_in, p_store, pairs, &np); if (perr != 0) { return error_result(perr); } \
+        if (nc != nx) { return error_result(xlerrNum); } \
+        rm_helmholtz_reducing red = {t_r, rho_r}; double idx[8] = {0}; double rdx[8] = {0}; rm_helmholtz_mixture_values out = {0}; \
+        int32_t code = rm_helmholtz_##name(x, comps, nx, &red, delta, tau, idx, rdx, &out, pairs, np, NULL); \
+        return pack_mixture_values(code, out, idx, rdx, nx); }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -202,7 +311,7 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii) {
     out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    char argument_names[] = "input,a,b,c,d,e"; size_t commas = strlen(types) - 3;
+    char argument_names[] = "input,a,b,c,d,e,f"; size_t commas = strlen(types) - 3;
     for (char *c = argument_names; *c != '\0'; ++c) { if (*c == ',' && commas-- == 0) { *c = '\0'; break; } }
     const char *strings[] = {procedure, types, name, argument_names, "1", "ricemath helmholtz", "", "", help};
     XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 registered = {0}; XLOPER12 *args[10];

@@ -39,3 +39,8 @@ UDF(joule_thomson_inversion_zero_density, JOULE_THOMSON_INVERSION_ZERO_DENSITY, 
 UDF(critical_point, CRITICAL_POINT, F2_CRITICAL_POINT_VALUES, "critical point. Output: K, mol/m^3, Pa, iterations.")
 UDF(saturation_t_from_ancillary, SATURATION_T_FROM_ANCILLARY, AUTO_T, "saturation t from ancillary. Output: Pa, mol/m^3, iterations.")
 UDF(saturation_t_from_spinodal, SATURATION_T_FROM_SPINODAL, F1_SATURATION_VALUES, "saturation t from spinodal. Output: Pa, mol/m^3, iterations.")
+UDF(reducing_gerg, REDUCING_GERG, MIX_GERG, "GERG-2008 reducing functions. Output: K, mol/m^3, dt_dx, drho_dx.")
+UDF(reducing_lj, REDUCING_LJ, MIX_LJ, "Lemmon-Jacobsen reducing functions. Output: K, mol/m^3, dt_dx, drho_dx.")
+UDF(mixture_alpha, MIXTURE_ALPHA, MIX_ALPHA, "mixture alpha. Output: ideal, residual, ideal_dx, residual_dx.")
+UDF(departure, DEPARTURE, MIX_DEP, "departure. Output: a, a_d, a_t, a_dd, a_dt, a_tt, dx.")
+UDF(mixture_alpha_departure, MIXTURE_ALPHA_DEPARTURE, MIX_ALPHA_DEP, "mixture alpha with departure. Output: ideal, residual, ideal_dx, residual_dx.")
