@@ -75,7 +75,7 @@ end
 %!          -0.5, 3, 1, 1.25, 0.5, 0.5, 0.25];
 %!  all = {struct('f', 0.75, 'power', power(1:2, :), 'gerg', gerg(1, :)), ...
 %!         struct('f', 1.25, 'power', power(1:2, :), 'gerg', gerg(1, :)), ...
-%!         struct('f', 1, 'power', power(3, :), 'gerg', gerg(2, :))};
+%!         struct('f', 1, 'power', power(3, :), 'gerg', gerg(2:3, :))};
 %!  pairs = all(1:n * (n - 1) / 2);
 %!endfunction
 
@@ -114,8 +114,9 @@ end
 %!     assert(mix_close(r.out(1:6), mix_want(rows, 'mixture_alpha', name{1}, 'ideal'), 'double'));
 %!     want = mix_want(rows, 'mixture_alpha', name{1}, 'residual');
 %!     assert(mix_close(r.out(7:12), want, 'double'));
-%!     assert(mix_close(r.ideal_dx(x > 0), mix_want(rows, 'mixture_alpha', name{1}, 'da0'), 'double'));
-    assert(all(r.ideal_dx(x == 0) == -inf));
+%!     want_da0 = mix_want(rows, 'mixture_alpha', name{1}, 'da0');
+%!     assert(mix_close(r.ideal_dx(x > 0), want_da0, 'double'));
+%!     assert(all(r.ideal_dx(x == 0) == -inf));
 %!     assert(mix_close(r.residual_dx, mix_want(rows, 'mixture_alpha', name{1}, 'dar'), 'double'));
 %! end
 
