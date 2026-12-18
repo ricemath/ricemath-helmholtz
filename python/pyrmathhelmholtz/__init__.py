@@ -43,6 +43,6 @@ globals().update({name: getattr(_errors, name) for name in _ERROR_NAMES})
 for _name in _mixture.MIXTURE_FUNCTIONS:
     _source = _NATIVE if _NATIVE is not None and hasattr(_NATIVE, _name) else _mixture
     globals()[_name] = getattr(_source, _name)
-__all__ += _mixture.MIXTURE_FUNCTIONS
+    __all__.append(_name)
 Phase = _functions.Phase
 __version__ = LIB.rm_helmholtz_version().decode()

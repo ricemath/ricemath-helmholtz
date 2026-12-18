@@ -1,14 +1,16 @@
 """Mixture and departure functions over the C library (X56); inputs are mappings and sequences.
 
-Each function has an f64 form and an `_f32` form. At most 8 components and 28 pairs, as the C library.
+Each function has an f64 form and an `_f32` form.
+At most 8 components and 28 pairs, as the C library.
 """
 
 import ctypes as ct
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from inspect import Parameter, Signature
 
 from ._errors import check
-from ._functions import RESULTS, build, result_of
+from ._functions import build, result_of
 from ._native import LIB, TYPES, ctype
 
 _LAYOUTS = (
@@ -29,7 +31,7 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
             _field, _, _kind = _entry.partition(":")
             if not _kind:
                 _kind = _float
-            elif _kind != "uint32_t" and _kind != "size_t":
+            elif _kind not in {"uint32_t", "size_t"}:
                 _kind = _kind.replace("*", "") + _suffix + ("*" if "*" in _kind else "")
             _members.append((_field, ctype(_kind)))
         TYPES[_name + _suffix] = type(_name + _suffix, (ct.Structure,), {"_fields_": _members})
@@ -75,7 +77,7 @@ class ReducingValues:
 
 @dataclass(frozen=True)
 class MixtureValues:
-    """Ideal and residual derivatives (a, a_d, a_t, a_dd, a_dt, a_tt) with composition derivatives."""
+    """Ideal and residual derivatives (a, a_d, a_t, a_dd, a_dt, a_tt) with `ideal_dx`, `residual_dx`."""
 
     ideal: object
     residual: object
@@ -91,93 +93,96 @@ class DepartureValues:
     dx: tuple
 
 
-def _array(kind: type, values: Sequence) -> object:
-    """A C array of `kind` from a sequence (a mapping each for a structure)."""
-    return (kind * len(values))(*(build(kind, v) if issubclass(kind, ct.Structure) else v for v in values))
+def _array(kind: type, values: Sequence[object]) -> object:
+    """Return a C array of `kind` from a sequence (one mapping each for a structure)."""
+    items = (build(kind, v) if issubclass(kind, ct.Structure) else v for v in values)
+    return (kind * len(values))(*items)
 
 
-def _detail() -> object:
-    return TYPES["error_detail"]()
+def _precision(suffix: str) -> type:
+    """Return the C float type of the precision suffix."""
+    return ctype("float" if suffix else "double")
 
 
-def _finish(status: int, detail: object) -> None:
+def _reducing_body(name: str, pair: str, suffix: str, values: Sequence[object]) -> ReducingValues:
+    """Call a reducing function with the arguments `(x, pure, pairs)`."""
+    x, pure, pairs = values
+    _float = _precision(suffix)
+    pure_kind, pair_kind = TYPES["pure_critical" + suffix], TYPES[pair + suffix]
+    out, detail = TYPES["reducing" + suffix](), TYPES["error_detail"]()
+    dt, drho = (_float * len(x))(), (_float * len(x))()
+    status = getattr(LIB, f"rm_helmholtz_{name}{suffix}")(
+        _array(_float, x), _array(pure_kind, pure), len(pure), _array(pair_kind, pairs),
+        len(pairs), dt, drho, ct.byref(out), ct.byref(detail),
+    )  # fmt: skip
     check(status, detail)
+    return ReducingValues(out.t_r, out.rho_r, tuple(dt), tuple(drho))
 
 
-def _reducing(name: str, pair: str, suffix: str):
-    def call(x: Sequence, pure: Sequence, pairs: Sequence) -> ReducingValues:
-        _float = ctype("double" if not suffix else "float")
-        pure_kind, pair_kind = TYPES["pure_critical" + suffix], TYPES[pair + suffix]
-        out, detail = TYPES["reducing" + suffix](), _detail()
-        dt, drho = (_float * len(x))(), (_float * len(x))()
-        status = getattr(LIB, f"rm_helmholtz_{name}{suffix}")(
-            _array(_float, x), _array(pure_kind, pure), len(pure), _array(pair_kind, pairs),
-            len(pairs), dt, drho, ct.byref(out), ct.byref(detail),
-        )  # fmt: skip
-        _finish(status, detail)
-        return ReducingValues(out.t_r, out.rho_r, tuple(dt), tuple(drho))
-
-    call.__name__ = name + suffix
-    return call
-
-
-def _mixture_call(suffix: str, name: str, x, components, reducing, delta, tau, pairs):
-    """Call a mixture function; `pairs` is None for the form without departure."""
-    _float = ctype("double" if not suffix else "float")
-    n = len(x)
-    a, b = (_float * n)(), (_float * n)()
-    out, detail = TYPES["mixture_values" + suffix](), _detail()
+def _mixture_body(name: str, suffix: str, values: Sequence[object]) -> MixtureValues:
+    """Call a mixture function with `(x, components, reducing, delta, tau[, pairs])`."""
+    x, components, reducing, delta, tau, *rest = values
+    _float = _precision(suffix)
+    a, b = (_float * len(x))(), (_float * len(x))()
+    out, detail = TYPES["mixture_values" + suffix](), TYPES["error_detail"]()
     args = [
         _array(_float, x), _array(TYPES["component" + suffix], components), len(components),
         ct.byref(build(TYPES["reducing" + suffix], reducing)), delta, tau, a, b, ct.byref(out),
     ]  # fmt: skip
-    if pairs is not None:
-        args += [_array(TYPES["departure_pair" + suffix], pairs), len(pairs)]
-    status = getattr(LIB, f"rm_helmholtz_{name}{suffix}")(*args, ct.byref(detail))
-    _finish(status, detail)
+    if rest:
+        args += [_array(TYPES["departure_pair" + suffix], rest[0]), len(rest[0])]
+    check(getattr(LIB, f"rm_helmholtz_{name}{suffix}")(*args, ct.byref(detail)), detail)
     return MixtureValues(result_of(out.ideal), result_of(out.residual), tuple(a), tuple(b))
 
 
-def _mixture(suffix: str):
-    def call(x, components, reducing, delta, tau) -> MixtureValues:
-        return _mixture_call(suffix, "mixture_alpha", x, components, reducing, delta, tau, None)
-
-    call.__name__ = "mixture_alpha" + suffix
-    return call
-
-
-def _mixture_departure(suffix: str):
-    def call(x, components, reducing, delta, tau, pairs) -> MixtureValues:
-        return _mixture_call(suffix, "mixture_alpha_departure", x, components, reducing, delta, tau, pairs)
-
-    call.__name__ = "mixture_alpha_departure" + suffix
-    return call
+def _departure_body(suffix: str, values: Sequence[object]) -> DepartureValues:
+    """Call `departure` with the arguments `(x, pairs, delta, tau)`."""
+    x, pairs, delta, tau = values
+    _float = _precision(suffix)
+    dx = (_float * len(x))()
+    out, detail = TYPES["derivs" + suffix](), TYPES["error_detail"]()
+    status = getattr(LIB, "rm_helmholtz_departure" + suffix)(
+        _array(_float, x), len(x), _array(TYPES["departure_pair" + suffix], pairs), len(pairs),
+        delta, tau, dx, ct.byref(out), ct.byref(detail),
+    )  # fmt: skip
+    check(status, detail)
+    return DepartureValues(result_of(out), tuple(dx))
 
 
-def _departure(suffix: str):
-    def call(x, pairs, delta, tau) -> DepartureValues:
-        _float = ctype("double" if not suffix else "float")
-        dx = (_float * len(x))()
-        out, detail = TYPES["derivs" + suffix](), _detail()
-        status = getattr(LIB, "rm_helmholtz_departure" + suffix)(
-            _array(_float, x), len(x), _array(TYPES["departure_pair" + suffix], pairs), len(pairs),
-            delta, tau, dx, ct.byref(out), ct.byref(detail),
-        )  # fmt: skip
-        _finish(status, detail)
-        return DepartureValues(result_of(out), tuple(dx))
+def _public(
+    name: str, parameters: str, body: Callable[[Sequence[object]], object]
+) -> Callable[..., object]:
+    """Make the public function `name` with positional-or-keyword `parameters`."""
+    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()])
 
-    call.__name__ = "departure" + suffix
+    def call(*values: object, **keywords: object) -> object:
+        return body(tuple(signature.bind(*values, **keywords).arguments.values()))
+
+    call.__name__ = name
+    call.__doc__ = f"Evaluate {name} in molar SI units; inputs are mappings and sequences."
+    call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 
 
 MIXTURE_FUNCTIONS = []
 for _s in ("", "_f32"):
+    _pair_args = "x pure pairs"
+    _mix_args = "x components reducing delta tau"
     for _fn in (
-        _reducing("reducing_gerg", "gerg_pair", _s),
-        _reducing("reducing_lj", "lj_pair", _s),
-        _mixture(_s),
-        _mixture_departure(_s),
-        _departure(_s),
-    ):
+        _public(
+            "reducing_gerg" + _s, _pair_args,
+            lambda v, s=_s: _reducing_body("reducing_gerg", "gerg_pair", s, v),
+        ),
+        _public(
+            "reducing_lj" + _s, _pair_args,
+            lambda v, s=_s: _reducing_body("reducing_lj", "lj_pair", s, v),
+        ),
+        _public("mixture_alpha" + _s, _mix_args, lambda v, s=_s: _mixture_body("mixture_alpha", s, v)),
+        _public(
+            "mixture_alpha_departure" + _s, _mix_args + " pairs",
+            lambda v, s=_s: _mixture_body("mixture_alpha_departure", s, v),
+        ),
+        _public("departure" + _s, "x pairs delta tau", lambda v, s=_s: _departure_body(s, v)),
+    ):  # fmt: skip
         globals()[_fn.__name__] = _fn
         MIXTURE_FUNCTIONS.append(_fn.__name__)
