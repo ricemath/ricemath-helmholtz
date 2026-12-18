@@ -2691,3 +2691,58 @@ ok 5 - a README line naming the old repository is found with its line number
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/helmholtz	81.207s
+ok  	ricemath.com/helmholtz/cgo	9.869s
+?   	ricemath.com/helmholtz/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/helmholtz	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/helmholtz/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFlashPtGo-88               	       1	     91133 ns/op
+BenchmarkFlashPtCgo-88              	       1	    191413 ns/op
+BenchmarkAncillaryPressureGo-88     	       1	      9884 ns/op
+BenchmarkAncillaryPressureCgo-88    	       1	     88049 ns/op
+PASS
+ok  	ricemath.com/helmholtz/cgo	0.035s
+?   	ricemath.com/helmholtz/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+
+== Ada: gnatprove level 2, silver (SPARK units)
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (29 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-139896-a3f53061ce6446d4b5ce73f3dbe9b951/demand-267271afc0ed4448b03a8d3ee590627e-20261218-063357/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+
+OK Errors, version and results : Version equals Cargo.toml
+OK Errors, version and results : Error texts equal the Rust text
+OK Errors, version and results : Results for Float and Long_Float
+OK Errors, version and results : Fixture row counts
+OK Errors, version and results : Bad row names its line
+OK Errors, version and results : Replay bound and numbers
+OK Errors, version and results : Float helpers
+OK Errors, version and results : Ancillary replay
+OK Errors, version and results : Ideal replay
+OK Errors, version and results : Residual alphar
+OK Errors, version and results : Density and saturation_p
+OK Errors, version and results : State and saturation_t
+OK Errors, version and results : Flash and virial
+OK Errors, version and results : Critical point and auto starts
+
+Total Tests Run:   14
+Successful Tests:  14
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Go: the module alone (a copy of go/ outside the repository)
