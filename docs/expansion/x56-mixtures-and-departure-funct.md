@@ -44,3 +44,8 @@ components); and `reducingGerg`, `reducingLj`, `mixtureAlpha`, `departure` and `
 `gerg_terms` has no call of its own in these layers (its status is not "built"); departure pairs accept GERG terms.
 
 Go (`go/mixture.go`, tests `go/mixture_test.go`): `ReducingGerg`, `ReducingLj`, `MixtureAlphaOf` (Rust `mixture_alpha`), `MixtureAlphaDeparture`, `Departure`, their types and `GergTerm`/`GergTerms`. Go agrees with Rust within 64 epsilon on `tests/data/mixture.tsv` and `tests/data/departure.tsv`, in both precisions. No coefficient data is added.
+
+## Ada and Perl (X56-ADAPL)
+
+Ada: `ada/src/ricemath_helmholtz-mixture.ads` and `.adb` hold the five built functions (`Reducing_Gerg`, `Reducing_Lj`, `Mixture_Alpha`, `Departure`, `Mixture_Alpha_Departure`), with replay tests in `ada/tests/mixture_replay.adb`. The body was split (`Check_Reduce_Inputs`, `Reduce_Finite`, `Check_Alpha_Inputs`) to meet the gnatcheck complexity limit of 20.
+Perl: not done. The binding calls the C ABI through `perl/lib/Math/RiceMath/Helmholtz/FFI.pm`, whose generic `call` has no support yet for the array and out-array arguments of the mixture functions. No Perl mixture function exists.

@@ -165,7 +165,7 @@ export async function load(source) {
             const records = /** @type {ReadonlyArray<ArrayLike<number>>} */ (arg);
             return [records.length, ...Array.from(records).flatMap(record => Array.from(record))];
           }
-          const values = typeof arg === 'number' ? [arg] : Array.from(arg);
+          const values = typeof arg === 'number' ? [arg] : Array.from(/** @type {ArrayLike<number>} */ (arg));
           const counted = (name === 'sinh_cosh_terms' && names[i] === 'sinh') ||
             (name === 'saturation_p_from_ancillary' && ['pressure', 'liquid'].includes(names[i] ?? '')) ||
             (name === 'saturation_t_from_ancillary' && names[i] === 'liquid');
