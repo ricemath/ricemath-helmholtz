@@ -114,7 +114,8 @@ end
 %!     assert(mix_close(r.out(1:6), mix_want(rows, 'mixture_alpha', name{1}, 'ideal'), 'double'));
 %!     want = mix_want(rows, 'mixture_alpha', name{1}, 'residual');
 %!     assert(mix_close(r.out(7:12), want, 'double'));
-%!     assert(mix_close(r.ideal_dx, mix_want(rows, 'mixture_alpha', name{1}, 'da0'), 'double'));
+%!     assert(mix_close(r.ideal_dx(x > 0), mix_want(rows, 'mixture_alpha', name{1}, 'da0'), 'double'));
+    assert(all(r.ideal_dx(x == 0) == -inf));
 %!     assert(mix_close(r.residual_dx, mix_want(rows, 'mixture_alpha', name{1}, 'dar'), 'double'));
 %! end
 
