@@ -1095,7 +1095,7 @@ macro_rules! mixture_body {
                 return Err(null("x", 0));
             };
             // SAFETY: reducing is nonnull; caller guarantees it is readable and aligned.
-            let reducing = Reducing::from(unsafe { *reducing });
+            let reducing = { let r = unsafe { core::ptr::read_volatile(reducing) }; Reducing { t_r: r.t_r, rho_r: r.rho_r } };
             let names = [
                 "x",
                 "components",
