@@ -29,4 +29,6 @@ was offline, so no paper could be read. No code was changed.
 
 Go (`go/`): nothing new to port, as no transport or melting/sublimation function is built; `SurfaceTension` and `SurfaceTensionDt` are already in `go/ancillary.go`.
 
+MATLAB/Octave and Excel (row X57-MLXL): this file lists no transport or melting/sublimation function as built, so nothing new is added for this part. The only built function, surface tension, is already present: `matlab/generated/+ricemath/+helmholtz/surface_tension.m` and `surface_tension_dt.m`, `excel/generated/functions.json` (`SURFACE_TENSION`, `SURFACE_TENSION_DT`) and `excel-xll/src/udf_list.h`.
+
 C and wasm/TypeScript (row X57-C): the only built function is surface tension, and `capi/` and `wasm/` already export it (`capi/src/lib.rs`, `capi/include/ricemath_helmholtz.h`, `wasm/src/lib.rs`, `wasm/js/helmholtz.js`). No transport or melting/sublimation function is built, so nothing new is added for this part.
