@@ -1062,6 +1062,7 @@ macro_rules! mixture_body {
                 residual_dx,
                 out,
             } = call;
+std::eprintln!("A {:?} {:?}", unsafe { (*reducing).t_r }, delta);
             if reducing.is_null() {
                 return Err(null("reducing", 3));
             }
