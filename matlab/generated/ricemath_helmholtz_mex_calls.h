@@ -1301,7 +1301,6 @@ static mxArray *call_mixture_alpha(const mxArray *prhs[])
         v_2[i] = read_rm_helmholtz_component(mxGetCell(prhs[2], (mwIndex)i));
     }
     rm_helmholtz_reducing s3 = read_rm_helmholtz_reducing(prhs[3]);
-    mexPrintf("DBG %g %g\n", s3.t_r, s3.rho_r);
     const double s4 = scalar_arg(prhs[4]);
     const double s5 = scalar_arg(prhs[5]);
     double *o_ideal_dx = mxCalloc(cnt + 1U, sizeof(*o_ideal_dx));
@@ -1346,7 +1345,6 @@ static mxArray *call_mixture_alpha_departure(const mxArray *prhs[])
         v_2[i] = read_rm_helmholtz_component(mxGetCell(prhs[2], (mwIndex)i));
     }
     rm_helmholtz_reducing s3 = read_rm_helmholtz_reducing(prhs[3]);
-    mexPrintf("DBG %g %g\n", s3.t_r, s3.rho_r);
     const double s4 = scalar_arg(prhs[4]);
     const double s5 = scalar_arg(prhs[5]);
     if (!mxIsCell(prhs[6]) || mxGetNumberOfElements(prhs[6]) > 28U) {
