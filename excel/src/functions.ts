@@ -656,3 +656,116 @@ export function joule_thomson_inversion_zero_density(
 ): number {
   return call(() => engine().f64.jouleThomsonInversionZeroDensity(fluid.flat(), t_lo, t_hi));
 }
+/** GERG-2008 reducing functions and composition derivatives.
+ * @customfunction REDUCING_GERG
+ * @param x Mole fractions, 1 to 8 entries summing to 1.
+ * @param pure Critical t_c (K) and rho_c (mol/m^3), one row per component.
+ * @param pairs Binary beta_T, gamma_T, beta_v, gamma_v, one row per pair.
+ * @returns One row: t_r (K), rho_r (mol/m^3), dt_dx (K), drho_dx (mol/m^3).
+ */
+export function reducing_gerg(x: number[][], pure: number[][], pairs: number[][]): number[][] {
+  return call(() => {
+    const r = engine().f64.reducingGerg(x.flat(), pure.flat(), pairs.flat());
+    return [[r.t_r, r.rho_r, ...r.dt_dx, ...r.drho_dx]];
+  });
+}
+/** Lemmon-Jacobsen reducing functions and composition derivatives.
+ * @customfunction REDUCING_LJ
+ * @param x Mole fractions, 1 to 8 entries summing to 1.
+ * @param pure Critical t_c (K) and rho_c (mol/m^3), one row per component.
+ * @param pairs Binary zeta_T (K), zeta_v (m^3/mol), one row per pair.
+ * @returns One row: t_r (K), rho_r (mol/m^3), dt_dx (K), drho_dx (mol/m^3).
+ */
+export function reducing_lj(x: number[][], pure: number[][], pairs: number[][]): number[][] {
+  return call(() => {
+    const r = engine().f64.reducingLj(x.flat(), pure.flat(), pairs.flat());
+    return [[r.t_r, r.rho_r, ...r.dt_dx, ...r.drho_dx]];
+  });
+}
+/** Mixture Helmholtz energy without departure and composition derivatives.
+ * @customfunction MIXTURE_ALPHA
+ * @param x Mole fractions, 1 to 8 entries summing to 1.
+ * @param components Counted component slot stream: count, then each component's critical, ideal and residual slots.
+ * @param t_r Reducing temperature in K, finite and > 0.
+ * @param rho_r Reducing molar density in mol/m^3, finite and > 0.
+ * @param delta Reduced density, finite and > 0.
+ * @param tau Reciprocal reduced temperature, finite and > 0.
+ * @returns One row: ideal derivs (6), residual derivs (6), ideal_dx (n), residual_dx (n).
+ */
+export function mixture_alpha(
+  x: number[][],
+  components: number[][],
+  t_r: number,
+  rho_r: number,
+  delta: number,
+  tau: number,
+): number[][] {
+  return call(() => {
+    const xf = x.flat();
+    const out = engine().f64.call("mixture_alpha", [
+      xf.length,
+      ...xf,
+      ...components.flat(),
+      t_r,
+      rho_r,
+      delta,
+      tau,
+    ]);
+    return [[...out]];
+  });
+}
+/** Mixture departure function and composition derivatives.
+ * @customfunction DEPARTURE
+ * @param x Mole fractions, 1 to 8 entries summing to 1.
+ * @param pairs Counted departure-pair slot stream: count, then each pair's f, counts, power terms and GERG terms.
+ * @param delta Reduced density, finite and > 0.
+ * @param tau Reciprocal reduced temperature, finite and > 0.
+ * @returns One row: a, a_d, a_t, a_dd, a_dt, a_tt, dx (n).
+ */
+export function departure(
+  x: number[][],
+  pairs: number[][],
+  delta: number,
+  tau: number,
+): number[][] {
+  return call(() => {
+    const xf = x.flat();
+    const out = engine().f64.call("departure", [xf.length, ...xf, ...pairs.flat(), delta, tau]);
+    return [[...out]];
+  });
+}
+/** Mixture Helmholtz energy with departure and composition derivatives.
+ * @customfunction MIXTURE_ALPHA_DEPARTURE
+ * @param x Mole fractions, 1 to 8 entries summing to 1.
+ * @param components Counted component slot stream: count, then each component's critical, ideal and residual slots.
+ * @param t_r Reducing temperature in K, finite and > 0.
+ * @param rho_r Reducing molar density in mol/m^3, finite and > 0.
+ * @param pairs Counted departure-pair slot stream: count, then each pair's f, counts, power terms and GERG terms.
+ * @param delta Reduced density, finite and > 0.
+ * @param tau Reciprocal reduced temperature, finite and > 0.
+ * @returns One row: ideal derivs (6), residual derivs (6), ideal_dx (n), residual_dx (n).
+ */
+export function mixture_alpha_departure(
+  x: number[][],
+  components: number[][],
+  t_r: number,
+  rho_r: number,
+  pairs: number[][],
+  delta: number,
+  tau: number,
+): number[][] {
+  return call(() => {
+    const xf = x.flat();
+    const out = engine().f64.call("mixture_alpha_departure", [
+      xf.length,
+      ...xf,
+      ...components.flat(),
+      t_r,
+      rho_r,
+      ...pairs.flat(),
+      delta,
+      tau,
+    ]);
+    return [[...out]];
+  });
+}

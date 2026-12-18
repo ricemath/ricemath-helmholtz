@@ -1297,6 +1297,199 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "REDUCING_GERG",
+      "name": "REDUCING_GERG",
+      "description": "GERG-2008 reducing functions and composition derivatives.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions, 1 to 8 entries summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pure",
+          "description": "Critical t_c (K) and rho_c (mol/m^3), one row per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pairs",
+          "description": "Binary beta_T, gamma_T, beta_v, gamma_v, one row per pair.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDUCING_LJ",
+      "name": "REDUCING_LJ",
+      "description": "Lemmon-Jacobsen reducing functions and composition derivatives.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions, 1 to 8 entries summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pure",
+          "description": "Critical t_c (K) and rho_c (mol/m^3), one row per component.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pairs",
+          "description": "Binary zeta_T (K), zeta_v (m^3/mol), one row per pair.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXTURE_ALPHA",
+      "name": "MIXTURE_ALPHA",
+      "description": "Mixture Helmholtz energy without departure and composition derivatives.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions, 1 to 8 entries summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "components",
+          "description": "Counted component slot stream: count, then each component's critical, ideal and residual slots.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_r",
+          "description": "Reducing temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_r",
+          "description": "Reducing molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Reciprocal reduced temperature, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEPARTURE",
+      "name": "DEPARTURE",
+      "description": "Mixture departure function and composition derivatives.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions, 1 to 8 entries summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "pairs",
+          "description": "Counted departure-pair slot stream: count, then each pair's f, counts, power terms and GERG terms.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Reciprocal reduced temperature, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXTURE_ALPHA_DEPARTURE",
+      "name": "MIXTURE_ALPHA_DEPARTURE",
+      "description": "Mixture Helmholtz energy with departure and composition derivatives.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Mole fractions, 1 to 8 entries summing to 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "components",
+          "description": "Counted component slot stream: count, then each component's critical, ideal and residual slots.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_r",
+          "description": "Reducing temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_r",
+          "description": "Reducing molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pairs",
+          "description": "Counted departure-pair slot stream: count, then each pair's f, counts, power terms and GERG terms.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta",
+          "description": "Reduced density, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau",
+          "description": "Reciprocal reduced temperature, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

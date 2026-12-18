@@ -59,6 +59,11 @@ static void check(int condition) { if (!condition) { ++failures; } }
 #define F2_CRITICAL_POINT_VALUES_EXPECT "QQBB$"
 #define F1_SATURATION_VALUES_EXPECT "QQB$"
 #define AUTO_T_EXPECT "QQQQB$"
+#define MIX_GERG_EXPECT "QQQQ$"
+#define MIX_LJ_EXPECT "QQQQ$"
+#define MIX_ALPHA_EXPECT "QQQBBBB$"
+#define MIX_DEP_EXPECT "QQQBB$"
+#define MIX_ALPHA_DEP_EXPECT "QQQBBQBB$"
 typedef struct { const char *procedure; const char *types; const char *name; const char *help; } ExpectedRegistration;
 static const ExpectedRegistration expected_registry[] = {
 #define UDF(name, id, shape, help) {"xll_" #name, shape##_EXPECT, "HELMHOLTZ." #id, help},
@@ -251,6 +256,56 @@ static unsigned replay(HMODULE dll, const char *path) {
     for (size_t k = 0; k < 37; ++k) { char procedure[128]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_shapes[k].name); if (GetProcAddress(dll, procedure) != NULL && counts.valid[k] == 0) { fprintf(stderr, "No valid replay: rm_helmholtz_%s\n", replay_shapes[k].name); ++counts.differences; } }
     printf("XLL replay: %llu f64 rows; %llu unregistered; %u differences\n", (unsigned long long)counts.count, (unsigned long long)counts.skipped, counts.differences); return counts.differences;
 }
+static void test_mixture(HMODULE dll) {
+    typedef XLOPER12 *(WINAPI *RedFn)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *MixFn)(XLOPER12 *, XLOPER12 *, double, double, double, double);
+    typedef XLOPER12 *(WINAPI *DepFn)(XLOPER12 *, XLOPER12 *, double, double);
+    typedef XLOPER12 *(WINAPI *MixDepFn)(XLOPER12 *, XLOPER12 *, double, double, XLOPER12 *, double, double);
+    RedFn rg; RedFn rl; MixFn ma; DepFn dep; MixDepFn mad;
+    LOAD_PROC(rg, dll, "xll_reducing_gerg"); LOAD_PROC(rl, dll, "xll_reducing_lj");
+    LOAD_PROC(ma, dll, "xll_mixture_alpha"); LOAD_PROC(dep, dll, "xll_departure");
+    LOAD_PROC(mad, dll, "xll_mixture_alpha_departure");
+    if (rg == NULL || rl == NULL || ma == NULL || dep == NULL || mad == NULL) { ++failures; return; }
+    const double xv[] = {0.25, 0.75};
+    const double pv[] = {200, 8000, 300, 5000};
+    const double gv[] = {1.25, 0.875, 0.75, 1.125};
+    const double lv[] = {-12.5, 0.0000152587890625};
+    const double cv[] = {2, 200, 8000, 1, -2, 2.5, 0, 0, 1, 0, 0, -0.5, 1, 1.25, 0, 0, 300, 5000, 1, -2, 2.5, 0, 0, 1, 0, 0, -0.5, 1, 1.25, 0, 0};
+    const double dv[] = {1, 0.75, 1, 1, -0.5, 1, 1.25, 0, 0, 0.25, 2, 0.5, 1, 0.5, 0.5, 0.5};
+    XLOPER12 xc[2]; XLOPER12 pc[4]; XLOPER12 gc[4]; XLOPER12 lc[2]; XLOPER12 cc[31]; XLOPER12 dc[16];
+    XLOPER12 xr = replay_range(xv, 2, 1, xc); XLOPER12 pr = replay_range(pv, 4, 2, pc);
+    XLOPER12 gr = replay_range(gv, 4, 4, gc); XLOPER12 lr = replay_range(lv, 2, 2, lc);
+    XLOPER12 cr = replay_range(cv, 31, 1, cc); XLOPER12 dr = replay_range(dv, 16, 1, dc);
+    const rm_helmholtz_pure_critical pure[2] = {{200, 8000}, {300, 5000}};
+    const rm_helmholtz_gerg_pair gp = {1.25, 0.875, 0.75, 1.125};
+    const rm_helmholtz_lj_pair lp = {-12.5, 0.0000152587890625};
+    double a[2] = {0}; double b[2] = {0}; rm_helmholtz_reducing r = {0};
+    check(rm_helmholtz_reducing_gerg(xv, pure, 2, &gp, 1, a, b, &r, NULL) == 0);
+    const double want_rg[] = {r.t_r, r.rho_r, a[0], a[1], b[0], b[1]};
+    check(replay_equal(rg(&xr, &pr, &gr), want_rg, 6, 0));
+    check(rm_helmholtz_reducing_lj(xv, pure, 2, &lp, 1, a, b, &r, NULL) == 0);
+    const double want_rl[] = {r.t_r, r.rho_r, a[0], a[1], b[0], b[1]};
+    check(replay_equal(rl(&xr, &pr, &lr), want_rl, 6, 0));
+    const rm_helmholtz_power_term pw = {-0.5, 1, 1.25, 0, 0};
+    const rm_helmholtz_gerg_term gg = {0.25, 2, 0.5, 1, 0.5, 0.5, 0.5};
+    const rm_helmholtz_component comps[2] = {
+        {pure[0], {1, -2, 2.5, NULL, 0, NULL, 0}, {&pw, 1, NULL, 0, NULL, 0}},
+        {pure[1], {1, -2, 2.5, NULL, 0, NULL, 0}, {&pw, 1, NULL, 0, NULL, 0}},
+    };
+    const rm_helmholtz_reducing red = {275, 5500};
+    const rm_helmholtz_departure_pair dp = {0.75, &pw, 1, &gg, 1};
+    rm_helmholtz_mixture_values mv = {0}; rm_helmholtz_derivs md = {0};
+    check(rm_helmholtz_mixture_alpha(xv, comps, 2, &red, 0.5, 1.25, a, b, &mv, NULL) == 0);
+    const double want_ma[] = {mv.ideal.a, mv.ideal.a_d, mv.ideal.a_t, mv.ideal.a_dd, mv.ideal.a_dt, mv.ideal.a_tt, mv.residual.a, mv.residual.a_d, mv.residual.a_t, mv.residual.a_dd, mv.residual.a_dt, mv.residual.a_tt, a[0], a[1], b[0], b[1]};
+    check(replay_equal(ma(&xr, &cr, 275, 5500, 0.5, 1.25), want_ma, 16, 0));
+    check(rm_helmholtz_departure(xv, 2, &dp, 1, 0.5, 1.25, a, &md, NULL) == 0);
+    const double want_dep[] = {md.a, md.a_d, md.a_t, md.a_dd, md.a_dt, md.a_tt, a[0], a[1]};
+    check(replay_equal(dep(&xr, &dr, 0.5, 1.25), want_dep, 8, 0));
+    check(rm_helmholtz_mixture_alpha_departure(xv, comps, 2, &red, 0.5, 1.25, a, b, &mv, &dp, 1, NULL) == 0);
+    const double want_mad[] = {mv.ideal.a, mv.ideal.a_d, mv.ideal.a_t, mv.ideal.a_dd, mv.ideal.a_dt, mv.ideal.a_tt, mv.residual.a, mv.residual.a_d, mv.residual.a_t, mv.residual.a_dd, mv.residual.a_dt, mv.residual.a_tt, a[0], a[1], b[0], b[1]};
+    check(replay_equal(mad(&xr, &cr, 275, 5500, &dr, 0.5, 1.25), want_mad, 16, 0));
+    error(dep(&xr, &dr, -1, 1.25), xlerrNum);
+}
 #include "docs.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
@@ -262,13 +317,13 @@ int main(int argc, char **argv) {
     Lifecycle close; LOAD_PROC(close, dll, "xlAutoClose");
     Manager manager; LOAD_PROC(manager, dll, "xlAddInManagerInfo12");
     if (open == NULL || close == NULL || manager == NULL) { return 2; }
-    check(open() == 1); check(registrations == 40);
+    check(open() == 1); check(registrations == UDF_COUNT);
     for (size_t i = 0; i < UDF_COUNT; ++i) { check(seen[i] == 1); check(GetProcAddress(dll, expected_registry[i].procedure) != NULL); }
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(same_text(manager(&action), "ricemath helmholtz"));
     action.val.num = 0; error(manager(&action), xlerrValue);
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
-    test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll);
+    test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll); test_mixture(dll);
     failures += check_exports();
     failures += check_document(dll);
     if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }
