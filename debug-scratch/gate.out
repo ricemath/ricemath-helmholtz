@@ -2746,3 +2746,16 @@ Failed Assertions: 0
 Unexpected Errors: 0
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/helmholtz	2.897s
+?   	ricemath.com/helmholtz/cgo	[no test files]
+?   	ricemath.com/helmholtz/internal/fixture	[no test files]
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+24 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+.......................s.s................ss........
