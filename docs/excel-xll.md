@@ -85,6 +85,11 @@ units above. See [the C API](c-api.md) for coefficient rules.
 | `HELMHOLTZ.VIRIAL_B_DT` | `fluid, t`; t > 0; m^3/(mol K) | `rm_helmholtz_virial_b_dt` |
 | `HELMHOLTZ.JOULE_THOMSON_ZERO_DENSITY` | `fluid, t`; t > 0; K/Pa | `rm_helmholtz_joule_thomson_zero_density` |
 | `HELMHOLTZ.JOULE_THOMSON_INVERSION_ZERO_DENSITY` | `fluid, t_lo, t_hi`; 0 < t_lo < t_hi brackets the target | `rm_helmholtz_joule_thomson_inversion_zero_density` |
+| `HELMHOLTZ.REDUCING_GERG` | `x, pure, pairs`; 1 to 8 components; t_r, rho_r, dt_dx, drho_dx | `rm_helmholtz_reducing_gerg` |
+| `HELMHOLTZ.REDUCING_LJ` | `x, pure, pairs`; 1 to 8 components; t_r, rho_r, dt_dx, drho_dx | `rm_helmholtz_reducing_lj` |
+| `HELMHOLTZ.MIXTURE_ALPHA` | `x, components, t_r, rho_r, delta, tau`; ideal, residual, dx | `rm_helmholtz_mixture_alpha` |
+| `HELMHOLTZ.DEPARTURE` | `x, pairs, delta, tau`; a, a_d, a_t, a_dd, a_dt, a_tt, dx | `rm_helmholtz_departure` |
+| `HELMHOLTZ.MIXTURE_ALPHA_DEPARTURE` | `x, components, t_r, rho_r, pairs, delta, tau`; ideal, residual, dx | `rm_helmholtz_mixture_alpha_departure` |
 
 Density input `phase` numbers: 0 liquid, 1 vapor, 2 stable (least Gibbs energy,
 vapor on a tie). Flash output `phase`: 0 liquid, 1 vapor, 2 supercritical.
