@@ -31,11 +31,12 @@ def _load_native() -> ModuleType | None:
 
 
 _NATIVE = _load_native()
-__all__ = [name for name, _, _ in _functions.FUNCTIONS]
+_CORE_NAMES = [name for name, _, _ in _functions.FUNCTIONS]
+__all__ = [name for group in (_CORE_NAMES, _mixture.MIXTURE_FUNCTIONS) for name in group]
 # Each function comes from the pyo3 module when it has the name, else from the ctypes layer.
 _SOURCES = {
     name: _NATIVE if _NATIVE is not None and hasattr(_NATIVE, name) else _functions
-    for name in __all__
+    for name in _CORE_NAMES
 }
 globals().update({name: getattr(source, name) for name, source in _SOURCES.items()})
 globals().update({name: getattr(_errors, name) for name in _ERROR_NAMES})
@@ -43,6 +44,5 @@ globals().update({name: getattr(_errors, name) for name in _ERROR_NAMES})
 for _name in _mixture.MIXTURE_FUNCTIONS:
     _source = _NATIVE if _NATIVE is not None and hasattr(_NATIVE, _name) else _mixture
     globals()[_name] = getattr(_source, _name)
-    __all__.append(_name)
 Phase = _functions.Phase
 __version__ = LIB.rm_helmholtz_version().decode()

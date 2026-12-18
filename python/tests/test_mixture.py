@@ -23,7 +23,7 @@ R = {"t_r": 320.0, "rho_r": 5120.0}
 
 
 def table() -> dict:
-    """Reference rows by function, case, output and index."""
+    """Return reference rows by function, case, output and index."""
     rows = {}
     for line in TABLE.read_text().splitlines():
         if line.startswith(("#", "function")):
@@ -39,12 +39,12 @@ def close(a: float, b: float) -> bool:
 
 
 def pure() -> list:
-    """The two pure-fluid critical points."""
+    """Return the two pure-fluid critical points."""
     return [{"t_c": t, "rho_c": r} for t, r in CRIT]
 
 
 def components() -> list:
-    """The two made-up components of the generator."""
+    """Return the two made-up components of the generator."""
     return [
         {
             "critical": c,
@@ -74,6 +74,7 @@ def departure_pairs(f: float) -> list:
 
 
 def test_reducing_functions_agree_with_the_core_table() -> None:
+    """Given the reference table, reducing_gerg and reducing_lj agree with Rust."""
     ref = table()
     for name, pairs in (("gerg", GERG), ("lj", LJ)):
         got = getattr(helm, f"reducing_{name}")(X, pure(), pairs)
@@ -86,17 +87,20 @@ def test_reducing_functions_agree_with_the_core_table() -> None:
 
 
 def test_mixture_alpha_agrees_with_the_core_table() -> None:
+    """Given the reference table, mixture_alpha agrees with Rust."""
     ref = table()
     got = helm.mixture_alpha(X, components(), R, 0.5, 1.25)
     for part in ("ideal", "residual"):
         for k, field in enumerate(ORDER):
-            assert close(getattr(getattr(got, part), field), ref["mixture_alpha", "binary", part, k])
+            val = getattr(getattr(got, part), field)
+            assert close(val, ref["mixture_alpha", "binary", part, k])
     for i in range(2):
         assert close(got.ideal_dx[i], ref["mixture_alpha", "binary", "da0", i])
         assert close(got.residual_dx[i], ref["mixture_alpha", "binary", "dar", i])
 
 
 def test_departure_is_zero_without_weight_and_adds_to_the_mixture_energy() -> None:
+    """Given f=0, departure is zero; given f>0, it adds to mixture_alpha."""
     zero = helm.departure(X, departure_pairs(0.0), 0.5, 1.25)
     assert all(v == 0.0 for v in (*zero.dx, zero.derivs.a, zero.derivs.a_tt))
     d = helm.departure(X, departure_pairs(0.5), 0.5, 1.25)
@@ -109,6 +113,7 @@ def test_departure_is_zero_without_weight_and_adds_to_the_mixture_energy() -> No
 
 
 def test_single_precision_forms_follow_double() -> None:
+    """Given the f32 forms, their values agree with f64 within single precision."""
     a = helm.mixture_alpha(X, components(), R, 0.5, 1.25)
     b = helm.mixture_alpha_f32(X, components(), R, 0.5, 1.25)
     assert math.isclose(a.residual.a, b.residual.a, rel_tol=1e-4)
@@ -120,11 +125,13 @@ def test_single_precision_forms_follow_double() -> None:
 
 
 def test_bad_input_raises_the_library_error() -> None:
+    """Given a negative delta, mixture_alpha raises InvalidInputError."""
     with pytest.raises(helm.InvalidInputError):
         helm.mixture_alpha(X, components(), R, -1.0, 1.25)
 
 
 def test_pyo3_mixture_matches_ctypes_when_built() -> None:
+    """Given the pyo3 module, mixture functions match ctypes in both precisions."""
     native = native_module()
     cases = [
         ("reducing_gerg", (X, pure(), GERG)),

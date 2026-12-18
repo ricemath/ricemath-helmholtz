@@ -77,7 +77,7 @@ class ReducingValues:
 
 @dataclass(frozen=True)
 class MixtureValues:
-    """Ideal and residual derivatives (a, a_d, a_t, a_dd, a_dt, a_tt) with `ideal_dx`, `residual_dx`."""
+    """Ideal and residual derivatives (a, a_d, a_t, a_dd, a_dt, a_tt) with composition terms."""
 
     ideal: object
     residual: object
@@ -153,7 +153,9 @@ def _public(
     name: str, parameters: str, body: Callable[[Sequence[object]], object]
 ) -> Callable[..., object]:
     """Make the public function `name` with positional-or-keyword `parameters`."""
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()])
+    signature = Signature(
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]
+    )
 
     def call(*values: object, **keywords: object) -> object:
         return body(tuple(signature.bind(*values, **keywords).arguments.values()))
@@ -177,7 +179,11 @@ for _s in ("", "_f32"):
             "reducing_lj" + _s, _pair_args,
             lambda v, s=_s: _reducing_body("reducing_lj", "lj_pair", s, v),
         ),
-        _public("mixture_alpha" + _s, _mix_args, lambda v, s=_s: _mixture_body("mixture_alpha", s, v)),
+        _public(
+            "mixture_alpha" + _s,
+            _mix_args,
+            lambda v, s=_s: _mixture_body("mixture_alpha", s, v),
+        ),
         _public(
             "mixture_alpha_departure" + _s, _mix_args + " pairs",
             lambda v, s=_s: _mixture_body("mixture_alpha_departure", s, v),

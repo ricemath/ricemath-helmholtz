@@ -1775,12 +1775,24 @@ The class of a result is not exported by the package. You read its fields by nam
   mix_components = [
       {
           "critical": mix_pure[0],
-          "ideal": {"a1": 0.5, "a2": -0.25, "c": 2.5, "power": [{"n": 0.75, "t": -0.5}], "planck": [{"v": 1.5, "theta": 2.0}]},
+          "ideal": {
+              "a1": 0.5,
+              "a2": -0.25,
+              "c": 2.5,
+              "power": [{"n": 0.75, "t": -0.5}],
+              "planck": [{"v": 1.5, "theta": 2.0}],
+          },
           "residual": {"power": [{"n": 0.5, "d": 1, "t": 0.5, "l": 0, "gamma": 0.0}]},
       },
       {
           "critical": mix_pure[1],
-          "ideal": {"a1": -1.0, "a2": 0.5, "c": 3.0, "power": [{"n": -0.25, "t": 1.5}], "planck": [{"v": 0.5, "theta": 1.0}]},
+          "ideal": {
+              "a1": -1.0,
+              "a2": 0.5,
+              "c": 3.0,
+              "power": [{"n": -0.25, "t": 1.5}],
+              "planck": [{"v": 0.5, "theta": 1.0}],
+          },
           "residual": {"power": [{"n": -0.75, "d": 1, "t": 0.5, "l": 0, "gamma": 0.0}]},
       },
   ]
@@ -1825,7 +1837,9 @@ The class of a result is not exported by the package. You read its fields by nam
       {
           "f": 0.5,
           "power": [{"n": 0.5, "d": 1, "t": 0.5, "l": 0, "gamma": 0.0}],
-          "gerg": [{"n": 0.375, "d": 2, "t": 1.25, "eta": 1.0, "epsilon": 0.5, "beta": 0.75, "gamma": 0.5}],
+          "gerg": [
+              {"n": 0.375, "d": 2, "t": 1.25, "eta": 1.0, "epsilon": 0.5, "beta": 0.75, "gamma": 0.5}
+          ],
       }
   ]
   out = helm.mixture_alpha_departure(mix_x, mix_components, mix_red, 0.5, 1.25, mix_dep)
