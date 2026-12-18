@@ -1062,7 +1062,6 @@ macro_rules! mixture_body {
                 residual_dx,
                 out,
             } = call;
-std::eprintln!("A {:?} {:?}", unsafe { (*reducing).t_r }, delta);
             if reducing.is_null() {
                 return Err(null("reducing", 3));
             }
@@ -1096,7 +1095,7 @@ std::eprintln!("A {:?} {:?}", unsafe { (*reducing).t_r }, delta);
                 return Err(null("x", 0));
             };
             // SAFETY: reducing is nonnull; caller guarantees it is readable and aligned.
-            let reducing = { let r = unsafe { core::ptr::read_volatile(reducing) }; Reducing { t_r: r.t_r, rho_r: r.rho_r } };
+            let reducing = unsafe { *reducing };
             let names = [
                 "x",
                 "components",
