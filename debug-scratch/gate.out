@@ -2841,3 +2841,17 @@ perl/t/lib/Replay.pm source OK
 
 == Perl: tests and standalone CPAN tarball under prove
     Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=39483, 16 wallclock secs ( 2.84 usr  0.15 sys + 14.56 cusr  1.14 csys = 18.69 CPU)
+Result: PASS
+
+== R: package r/ builds against the C library and testthat passes
+    Finished `release` profile [optimized] target(s) in 0.01s
