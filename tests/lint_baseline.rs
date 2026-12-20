@@ -1,4 +1,4 @@
-//! Permanent C ABI exception: lint marker in capi/include/ricemath_helmholtz.h on rm_helmholtz_power_term.
+//! Permanent C ABI exception: lint marker in `capi/include/ricemath_helmholtz.h` on `rm_helmholtz_power_term`.
 //! Owner decision 2026-12-20. Reads only tools/lint/baseline.txt and the header.
 
 use std::fs;
@@ -25,7 +25,10 @@ fn permanent_c_abi_exception_keeps_its_marker_and_reason() {
         .lines()
         .find(|l| l.contains("} rm_helmholtz_power_term;"))
         .expect("struct rm_helmholtz_power_term");
-    let marker = format!("{}(clang-analyzer-optin.performance.Padding)", ["NO", "LINT"].concat());
+    let marker = format!(
+        "{}(clang-analyzer-optin.performance.Padding)",
+        ["NO", "LINT"].concat()
+    );
     assert!(line.contains(&marker));
     assert!(line.contains("capi/src/lib.rs"));
     assert!(line.contains("ABI"));
