@@ -166,7 +166,7 @@ pub fn melting_pressure<T: Float>(ice: IceForm, t: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_helmholtz::water_melting::sublimation_pressure;
 /// let p = sublimation_pressure::<f64>(230.0).unwrap();
-/// assert!((p - 8.94735e-3).abs() < 1e-7);
+/// assert!((p - 8.94735).abs() < 1e-4);
 /// ```
 ///
 /// # See also
