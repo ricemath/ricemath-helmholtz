@@ -10,3 +10,4 @@ Workspace Rust tests and 71 core doctests passed; validation-report checks are r
 Validation report matches committed measurements byte for byte. SIMD Clippy passed and SIMD tests are progressing; waiting for the remaining gate stages.
 Host SIMD tests and ARM64 NEON batch tests passed. The gate is now compiling and testing no_std mode; no source or fixture changes are needed.
 no_std tests, warning-free documentation and the microcontroller build passed. The gate reached Java fixture replay and the remaining language bindings.
+Java replay matched all 12,056 fixture rows bit for bit, and C smoke passed 235 checks. The gate continues with the C microcontroller static-library build.
