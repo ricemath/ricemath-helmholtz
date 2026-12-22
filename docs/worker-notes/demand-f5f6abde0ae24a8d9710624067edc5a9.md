@@ -15,3 +15,4 @@ C microcontroller static library and C documentation examples passed. WebAssembl
 WebAssembly replay matched all 12,056 fixture rows bit for bit; Node documentation tests passed. Go lint reports zero issues, and Go race tests are running.
 Go race-test stage is still running without new output or failures. Continue waiting for the declared gate; no additional edits are justified.
 Go tests, race checks and one-iteration benchmarks passed. The gate moved to Go cross builds; the Python test still awaits its prepared wheel environment.
+Go cross builds passed. Ada strict compilation, formatting, lint and all 29 SPARK proof checks passed; the gate is running Ada runtime tests.
