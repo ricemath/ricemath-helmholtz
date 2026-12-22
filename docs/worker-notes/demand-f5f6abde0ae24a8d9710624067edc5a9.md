@@ -12,3 +12,4 @@ Host SIMD tests and ARM64 NEON batch tests passed. The gate is now compiling and
 no_std tests, warning-free documentation and the microcontroller build passed. The gate reached Java fixture replay and the remaining language bindings.
 Java replay matched all 12,056 fixture rows bit for bit, and C smoke passed 235 checks. The gate continues with the C microcontroller static-library build.
 C microcontroller static library and C documentation examples passed. WebAssembly built successfully and its type checks passed; waiting for replay and wheel stages.
+WebAssembly replay matched all 12,056 fixture rows bit for bit; Node documentation tests passed. Go lint reports zero issues, and Go race tests are running.
