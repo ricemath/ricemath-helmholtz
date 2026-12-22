@@ -2419,6 +2419,80 @@ Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::ab
 
 The batch functions are in the Rust library only.
 
+## Ordinary-water transport (Rust)
+
+Supply temperature in K and **mass density in kg/m³** (the EOS API uses mol/m³).
+The plain calls omit critical enhancement:
+
+```rust
+let mu = ricemath_helmholtz::water_viscosity(298.15_f64, 998.0)?; // Pa s
+let lambda = ricemath_helmholtz::water_conductivity(298.15_f64, 998.0)?; // W/(m K)
+# Ok::<(), ricemath_helmholtz::Error>(())
+```
+
+For enhancement, call `water_viscosity_enhanced` with density-pressure derivatives at the state
+and at 970.644 K at the same density. Call `water_conductivity_enhanced` with
+`WaterConductivityCritical` (mass-specific cp and cv, enhanced viscosity and those derivatives).
+See the module docs for units, physical ranges, errors and examples. These implement the
+International Association for the Properties of Water and Steam releases R12-08 and R15-11;
+no water EOS or pressure/phase validation is included.
+
+### water_viscosity
+
+**In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R12-08 base correlation.
+
+### water_conductivity
+
+**In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R15-11 base correlation.
+
+### water_viscosity_enhanced
+
+**In plain words:** Finds how strongly ordinary water resists flow, including the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; drho_dp and drho_dp_ref in kg/(m³ Pa) >= 0, at t and 970.644 K at the same density. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R12-08 scientific critical enhancement.
+
+### water_conductivity_enhanced
+
+**In plain words:** Finds how well ordinary water conducts heat, including the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; critical holds cp >= cv > 0 in J/(kg K), viscosity > 0 in Pa s, and both density-pressure derivatives >= 0 in kg/(m³ Pa). All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R15-11 scientific critical enhancement.
+
 ## Errors
 
 The non-exhaustive [Error](https://github.com/ricemath/ricemath-helmholtz/blob/main/src/error.rs) enum has these variants:
@@ -2506,21 +2580,3 @@ Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Ordinary-water transport (Rust)
-
-Supply temperature in K and **mass density in kg/m³** (the EOS API uses mol/m³).
-The plain calls omit critical enhancement:
-
-```rust
-let mu = ricemath_helmholtz::water_viscosity(298.15_f64, 998.0)?; // Pa s
-let lambda = ricemath_helmholtz::water_conductivity(298.15_f64, 998.0)?; // W/(m K)
-# Ok::<(), ricemath_helmholtz::Error>(())
-```
-
-For enhancement, call `water_viscosity_enhanced` with density-pressure derivatives at the state
-and at 970.644 K at the same density. Call `water_conductivity_enhanced` with
-`WaterConductivityCritical` (mass-specific cp and cv, enhanced viscosity and those derivatives).
-See the module docs for units, physical ranges, errors and examples. These implement the
-International Association for the Properties of Water and Steam releases R12-08 and R15-11;
-no water EOS or pressure/phase validation is included.

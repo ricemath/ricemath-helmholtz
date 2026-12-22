@@ -129,6 +129,8 @@ def check(root: Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     bodies = sections(text)
     reference = {normalize(name): plain(body) for name, body in bodies}
+    rust_only = {normalize(name) for name, body in bodies
+                 if "**Languages:** Rust." in body.splitlines()}
     faults = [] if "<!-- user-page -->" in text.splitlines() else [f"{path}: missing marker"]
     for name in sorted(public_functions(root)):
         matches = [body for header, body in bodies if header == name]
@@ -147,7 +149,10 @@ def check(root: Path) -> list[str]:
     for page in sorted(paths):
         if page.is_file():
             faults.extend(check_page(str(page.relative_to(root)),
-                                     page.read_text(encoding="utf-8"), reference))
+                                     page.read_text(encoding="utf-8"),
+                                     reference if page in {path, root / "README.md"} else
+                                     {key: value for key, value in reference.items()
+                                      if key not in rust_only}))
     return faults
 
 
