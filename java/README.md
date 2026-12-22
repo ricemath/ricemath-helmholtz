@@ -9,25 +9,45 @@ It needs JDK 22 or newer and no third-party package.
 
 ## Install
 
-Get the [Java source](https://github.com/ricemath/ricemath-helmholtz/tree/main/java)
-and the matching C shared library from the same version.
-Build the Java classes from the repository root:
+Add the dependency to Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-helmholtz</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or to Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-helmholtz:0.1.2'
+```
+
+The jar includes C libraries for Linux (x86_64 and aarch64, glibc),
+macOS (x86_64 and aarch64), and Windows (x86_64).
+Windows aarch64 is not bundled. No separate C installation is needed on these platforms.
+Enable native access with `--enable-native-access=ALL-UNNAMED`.
+The loader extracts `native/<os>-<arch>/<file>` to a private temporary directory for the process;
+it closes the library and removes that directory on normal JVM shutdown.
+Abrupt process termination can leave the temporary directory behind.
+
+For another platform or an explicit library build, set
+`-Dricemath.helmholtz.lib=/absolute/path/to/the/file`.
+The loader tries this property, then `RICEMATH_HELMHOLTZ_LIB`, the jar,
+and the system library path. Missing-library errors name the platform and this property.
+Older jar resource paths under `com/ricemath/helmholtz/native/` remain supported.
+The OS names are `linux`, `macos`, and `windows`; processor names are `x86_64` and `aarch64`.
+
+To compile the source locally from the repository root:
 
 ```sh
 mkdir -p target/java
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/helmholtz/*.java
 ```
 
-Add `target/java` to your application's class path.
-The C library must match your operating system and processor.
-Its file name is `libricemath_helmholtz_capi.so` on Linux,
-`libricemath_helmholtz_capi.dylib` on macOS, or `ricemath_helmholtz_capi.dll` on Windows.
-Set `-Dricemath.helmholtz.lib=/absolute/path/to/the/file` when you run Java.
-The loader tries this property, then `RICEMATH_HELMHOLTZ_LIB`, then a library in the jar,
-then the system library path. A jar can store it at
-`com/ricemath/helmholtz/native/<os>-<arch>/<file>` or `com/ricemath/helmholtz/native/<file>`.
-The OS names are `linux`, `macos`, and `windows`; common processor names are `x86_64` and `aarch64`.
-Enable native access with `--enable-native-access=ALL-UNNAMED`.
+Add `target/java` to your application's class path and use an explicit C library path.
 
 ## Example
 
