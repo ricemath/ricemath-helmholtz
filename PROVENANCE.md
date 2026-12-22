@@ -27,6 +27,7 @@ TREND or of any GPL or LGPL library while writing this repository, did not read 
 copied no fluid data. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
 | https://iapws.org/documents/release/MeltSub.download | 2026-12-22 | 706b17a9c646979aa77c589db145a6a707e7b19527aefbdb70dc230898cfc839 | docs/sources/iapws-r14-08-melting.pdf |
 | https://iapws.org/documents/release/viscosity.download | 2026-12-22 | 6e89cafb61618f38aeca88a5740181948db7300d2b4beafbb4228bb164657bef | docs/sources/iapws-r12-08-viscosity.pdf |
 | https://iapws.org/documents/release/ThCond.download | 2026-12-22 | 08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78 | docs/sources/iapws-r15-11-conductivity.pdf |
