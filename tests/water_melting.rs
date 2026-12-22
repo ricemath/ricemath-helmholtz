@@ -35,7 +35,7 @@ fn replay<T: Float + Into<f64>>(text: &str, tol_column: usize) -> usize {
             continue;
         }
         let o: f64 = f[4].parse().unwrap();
-        if o < 1e-30 && std::mem::size_of::<T>() == 4 {
+        if o < 1e-30 && size_of::<T>() == 4 {
             continue; // f32 subnormal region: no relative accuracy
         }
         let got: f64 = match f[0] {
