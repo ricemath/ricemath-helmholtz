@@ -20,6 +20,16 @@ public final class DocumentationTest {
                 throw new AssertionError("Undocumented method " + method.getName());
         for (String required : List.of("## Release notes", "<!-- user-page -->", "## Errors", "**Languages:**"))
             if (!page.contains(required)) throw new AssertionError("Missing " + required);
+        // Existing navigation must still lead readers to the released Java page.
+        String oldPages = Files.readString(Path.of("docs/pages/under-construction.md"));
+        if (!oldPages.contains("<a id=\"java\"></a>") || !oldPages.contains(
+                "[Java page](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md)"))
+            throw new AssertionError("Legacy Java navigation has no destination");
+        String languages = page.lines().filter(line -> line.startsWith("**Languages:**")).findFirst().orElseThrow();
+        if (!languages.contains("[Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md)"))
+            throw new AssertionError("Java page must link directly to the available binding");
+        var pages = new ProcessBuilder("python3", "tools/check_pages.py").inheritIO().start();
+        if (pages.waitFor() != 0) throw new AssertionError("User-page navigation or coverage failed");
         Path directory = Path.of("target/java/example-doc");
         Files.createDirectories(directory);
         Path example = directory.resolve("Example.java");
