@@ -205,7 +205,7 @@ fn lint_self_test_ignores_unavailable_checkout_metadata() {
 fn rust_only_transport_pages_keep_other_languages_unchanged() {
     // Given a Rust-only function section, when checking a language without a binding,
     // then only the shared function is required; removing the marker restores the check.
-    let script = r#"
+    let script = r"
 import importlib.util
 import pathlib
 import tempfile
@@ -231,8 +231,8 @@ with tempfile.TemporaryDirectory() as folder:
     (root / 'docs/pages/functions.md').write_text(canonical.replace('**Languages:** Rust.', ''))
     assert any('go/README.md: missing function section waterviscosity' in fault
                for fault in module.check(root))
-"#;
-    let status = std::process::Command::new("python3")
+";
+    let status = Command::new("python3")
         .args(["-I", "-c", script])
         .status()
         .unwrap();

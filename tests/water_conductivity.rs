@@ -148,3 +148,27 @@ fn critical_inputs_and_limits() {
     ));
     assert!(water_conductivity(1e-300_f64, 1e300).is_err());
 }
+
+#[test]
+fn small_correlation_length_cutoff() {
+    // Given nonzero correlation lengths bracketing the release's cutoff, then the
+    // lower case is exactly the base value and the upper case adds enhancement.
+    let base = water_conductivity(647.35_f64, 322.0).unwrap();
+    for (y, suppressed) in [(1.19e-7_f64, true), (1.21e-7, false)] {
+        let xi = 0.40 * y;
+        let derivative = 0.06 * (xi / 0.13).powf(1.239 / 0.630) / (22.064e6 / 322.0);
+        let c = WaterConductivityCritical {
+            cp: 10000.0,
+            cv: 3000.0,
+            viscosity: 1e-30,
+            drho_dp: derivative,
+            drho_dp_ref: 0.0,
+        };
+        let got = water_conductivity_enhanced(647.35, 322.0, &c).unwrap();
+        if suppressed {
+            assert_eq!(got, base);
+        } else {
+            assert!(got > base);
+        }
+    }
+}
