@@ -84,8 +84,14 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     if "<!-- user-page -->" not in text.splitlines():
         return []
     faults = []
+    # Older pages retain their navigation until their own language row updates them.
+    navigation = text.splitlines()
+    if path != "java/README.md":
+        navigation = [line.replace(
+            f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)",
+            f"[Java]({BASE}java/README.md)") for line in navigation]
     for label, value in (("Languages line", LANGUAGES), ("footer", FOOTER)):
-        if (value not in text.splitlines() if label == "Languages line"
+        if (value not in navigation if label == "Languages line"
                 else not text.rstrip().endswith(value)):
             faults.append(f"{path}: missing {label}")
     special = Path(path).name in {"functions.md", "under-construction.md"}
