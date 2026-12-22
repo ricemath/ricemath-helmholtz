@@ -10,20 +10,25 @@ public final class JarTest {
     public static void main(String[] args) throws Exception {
         Path temporary = Files.createTempDirectory(Path.of("target"), "jar-test-");
         try {
-            for (boolean missing : new boolean[]{false, true}) {
+            for (String mode : List.of("replay", "bundled", "unsupported")) {
                 var command = new ArrayList<>(List.of(
                     Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                     "--enable-native-access=ALL-UNNAMED", "-Djava.io.tmpdir=" + temporary.toAbsolutePath()));
                 command.addAll(List.of("-cp", args[0] + java.io.File.pathSeparator
-                    + System.getProperty("java.class.path"), missing ? "LoaderTest" : "ReplayTest",
-                    missing ? "unsupported" : args[1]));
+                    + System.getProperty("java.class.path"), mode.equals("replay") ? "ReplayTest" : "LoaderTest",
+                    mode.equals("replay") ? args[1] : mode));
                 var builder = new ProcessBuilder(command).redirectErrorStream(true);
                 for (String variable : List.of("RICEMATH_HELMHOLTZ_LIB", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS",
                         "_JAVA_OPTIONS", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "CLASSPATH"))
                     builder.environment().remove(variable);
                 var process = builder.start();
                 String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-                if (process.waitFor() != 0 || !output.contains(missing ? "unsupported platform explained" : "fixture rows"))
+                String expected = switch (mode) {
+                    case "replay" -> "fixture rows";
+                    case "bundled" -> "private bundled library loaded";
+                    default -> "unsupported platform explained";
+                };
+                if (process.waitFor() != 0 || !output.contains(expected))
                     throw new AssertionError(output);
                 System.out.print(output);
                 try (var files = Files.list(temporary)) {

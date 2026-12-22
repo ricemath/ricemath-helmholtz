@@ -97,7 +97,10 @@ jobs:
           assert all(len(list(p.iterdir())) == 1 for p in root.iterdir())
           PY
       - name: Build binary, source and javadoc jars without publishing
-        run: mvn -B -f java/pom.xml package
+        run: |
+          mkdir -p java/src/main/resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/META-INF/
+          mvn -B -f java/pom.xml package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: java-jars
@@ -188,4 +191,6 @@ jobs:
           cat > "$settings" <<'XML'
           <settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>
           XML
+          mkdir -p java/src/main/resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/META-INF/
           mvn -B -s "$settings" -f java/pom.xml -Pcentral deploy
