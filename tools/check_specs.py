@@ -22,11 +22,14 @@ MODULES = [
     "density",
     "saturation",
     "saturation_p",
+    "water_melting",
     "ancillary",
     "virial",
     "flash",
     "batch",
     "critical",
+    "water_viscosity",
+    "water_conductivity",
 ]
 KEYS = [
     "name",

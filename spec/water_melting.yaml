@@ -1,0 +1,29 @@
+name: water_melting
+module: water_melting
+status: implemented
+row: HELM-WATER-MELTING-RS
+functions: [melting_pressure, melting_range, sublimation_pressure]
+signatures: |
+  pub enum IceForm { Ih, III, V, VI, VII }
+  pub fn melting_pressure<T: Float>(ice: IceForm, t: T) -> Result<T, Error>
+  pub fn melting_range<T: Float>(ice: IceForm) -> (T, T)
+  pub fn sublimation_pressure<T: Float>(t: T) -> Result<T, Error>
+summary: "Melting pressure of ice Ih, III, V, VI, VII and sublimation pressure of ice Ih of ordinary water"
+fixture: ../data/water_melting.tsv melting_pressure
+formula: "theta = T/T*; Ih: pi = 1 + sum a_i (1 - theta^b_i); III, V, VI: pi = 1 - c (1 - theta^b); VII: ln pi = sum c_i (1 - theta^b_i); sublimation: ln pi = (1/theta) sum a_i theta^b_i; p = pi p*, T in K, p in Pa"
+range_note: "t finite and inside the range of the ice form (Ih 251.165 to 273.16 K, III 251.165 to 256.164 K, V 256.164 to 273.31 K, VI 273.31 to 355 K, VII 355 to 715 K); sublimation 50 to 273.16 K; ends included. InvalidInput name t; NoValue for a non-finite result."
+citations:
+  - source: "IAPWS R14-08(2011), Revised Release on the Pressure along the Melting and Sublimation Curves of Ordinary Water Substance"
+    locator: "Eq. (1) to (6), Sections 3 and 4; ranges Sections 3 to 5; Table 3 (program verification)"
+    read: direct
+validation:
+  - route: O
+    what: "Given generated rows, when replayed in f64 and f32, then each pressure meets the row tolerance (32 eps times the amplification) and each invalid t gives InvalidInput t; mpmath at 50 digits, Table 3 values asserted by the generator"
+    test: tests/water_melting.rs
+  - route: P
+    what: "Given the five Table 3 temperatures, when evaluated, then they equal the printed pressures to 1e-5; the shared triple point 251.165 K agrees for Ih and III and a form outside its range is rejected"
+    test: tests/water_melting.rs
+  - route: X
+    what: "Given the generated rows, then the mpmath oracle is the independent route; the crate shares no code with it"
+    test: tests/water_melting.rs
+types: [f32, f64]

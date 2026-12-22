@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust: ordinary-water viscosity and thermal conductivity (IAPWS), with optional critical enhancement from caller EOS inputs.
+
 - Rust users can turn on the feature `simd`. On x86-64 processors with AVX2 the two batch functions then use AVX2, with the same bits as before.
 - With the feature `simd` on ARM64 processors, the two batch functions use NEON, with the same bits as before.
 - Rust users can call `ancillary_liquid_density_batch` and `surface_tension_batch` for many temperatures at once. Each result has the same bits as the scalar function.

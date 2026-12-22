@@ -5,7 +5,8 @@
 //! logarithm, power and Planck-Einstein terms) and the residual part ([`Residual`]: power
 //! (polynomial and exponential), Gaussian bell-shaped and non-analytic terms) of the reduced
 //! Helmholtz energy `a / (R T) = alpha0(delta, tau) + alphar(delta, tau)`. The crate ships no
-//! fluid coefficients. Release 0.1 holds the derivatives of both parts, the state from
+//! EOS fluid coefficients. Ordinary-water transport correlations are available in
+//! [`mod@water_viscosity`] and [`mod@water_conductivity`], using mass SI units. Release 0.1 holds the derivatives of both parts, the state from
 //! `(T, rho)`, the density from `(p, T)`, the saturation state at a given temperature or
 //! pressure, the ancillary equations, the virial coefficients and the `(p, T)` flash. Every
 //! function is generic over the sealed trait [`Float`] and returns a value or an [`Error`].
@@ -14,7 +15,7 @@
 //! for example [`alphar`] and [`residual::alphar`]. `PLAN.md` describes the release scope
 //! and validation routes.
 //!
-//! Units: SI, molar. `T` in K, `rho` in mol/m^3, `p` in Pa, energies in J/mol, entropy and
+//! EOS units: SI, molar. `T` in K, `rho` in mol/m^3, `p` in Pa, energies in J/mol, entropy and
 //! heat capacities in J/(mol K), the speed of sound in m/s (the molar mass in kg/mol).
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: the
@@ -74,6 +75,9 @@ pub mod saturation;
 pub mod saturation_p;
 pub mod state;
 pub mod virial;
+pub mod water_conductivity;
+pub mod water_melting;
+pub mod water_viscosity;
 
 pub use error::Error;
 pub use float::Float;
@@ -81,6 +85,10 @@ pub use fluid::{
     AncillaryTerm, Derivs, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, Phase,
     PlanckEinstein, PowerTerm, Residual,
 };
+pub use water_conductivity::{
+    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced,
+};
+pub use water_viscosity::{water_viscosity, water_viscosity_enhanced};
 
 pub use ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density};
 pub use density::density_pt;
@@ -91,6 +99,7 @@ pub use saturation::{Saturation, saturation_t};
 pub use saturation_p::{SaturationP, saturation_p};
 pub use state::{State, state};
 pub use virial::{boyle_temperature, virial_b, virial_c};
+pub use water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

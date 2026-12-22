@@ -200,3 +200,41 @@ fn lint_self_test_ignores_unavailable_checkout_metadata() {
     );
     assert!(String::from_utf8_lossy(&output.stdout).contains("lint standard v1: ok"));
 }
+
+#[test]
+fn rust_only_transport_pages_keep_other_languages_unchanged() {
+    // Given a Rust-only function section, when checking a language without a binding,
+    // then only the shared function is required; removing the marker restores the check.
+    let script = r"
+import importlib.util
+import pathlib
+import tempfile
+spec = importlib.util.spec_from_file_location('pages', 'tools/check_pages.py')
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+with tempfile.TemporaryDirectory() as folder:
+    root = pathlib.Path(folder)
+    (root / 'src').mkdir()
+    (root / 'docs/pages').mkdir(parents=True)
+    (root / 'go').mkdir()
+    (root / 'src/lib.rs').write_text('pub fn shared() {}\npub fn water_viscosity() {}\n')
+    def section(name, rust=False):
+        return ('### ' + name + '\n' + ('**Languages:** Rust.\n' if rust else '')
+                + '\n'.join('**' + label + ':** value' for label in module.LABELS) + '\n\n')
+    def page(body):
+        return module.LANGUAGES + '\n\n' + body + '## Release notes\n\n' + module.FOOTER
+    canonical = page(section('shared') + section('water_viscosity', True))
+    (root / 'docs/pages/functions.md').write_text(canonical)
+    (root / 'README.md').write_text(canonical)
+    (root / 'go/README.md').write_text(page(section('shared')))
+    assert module.check(root) == [], module.check(root)
+    (root / 'docs/pages/functions.md').write_text(canonical.replace('**Languages:** Rust.', ''))
+    assert any('go/README.md: missing function section waterviscosity' in fault
+               for fault in module.check(root))
+";
+    let status = Command::new("python3")
+        .args(["-I", "-c", script])
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
