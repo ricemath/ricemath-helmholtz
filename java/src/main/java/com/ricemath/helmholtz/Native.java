@@ -94,8 +94,7 @@ final class Native {
         if (padding != 0) parts.add(MemoryLayout.paddingLayout(padding));
         SCHEMAS.put(kind, new Schema(MemoryLayout.structLayout(parts.toArray(MemoryLayout[]::new)), List.copyOf(entries)));
         String simple = kind.getSimpleName();
-        CLASSES.put("rm_helmholtz_" + simple.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(java.util.Locale.ROOT)
-                    .replace("f32", "f32"), kind);
+        CLASSES.put("rm_helmholtz_" + simple.replaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2").replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(java.util.Locale.ROOT), kind);
     }
 
     private static String camel(String name) {

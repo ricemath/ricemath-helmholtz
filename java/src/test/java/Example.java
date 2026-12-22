@@ -1,7 +1,10 @@
 import com.ricemath.helmholtz.Helmholtz;
 import com.ricemath.helmholtz.HelmholtzException;
 
-public class Example {
+/** Complete user-page example. */
+public final class Example {
+    private Example() { }
+    /** Run the example. @param args unused */
     public static void main(String[] args) {
         var ideal = new Helmholtz.Ideal(0, 0, 1,
             new Helmholtz.IdealPower[0], new Helmholtz.PlanckEinstein[0]);
