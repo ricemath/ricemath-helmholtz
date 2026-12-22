@@ -1,0 +1,27 @@
+name: water_conductivity
+module: water_conductivity
+status: implemented
+row: HELM-WATER-TRANSPORT-RS
+functions: [water_conductivity, water_conductivity_enhanced]
+signatures: |
+  pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error>
+  pub fn water_conductivity_enhanced<T: Float>(t: T, rho: T, critical: &WaterConductivityCritical<T>) -> Result<T, Error>
+summary: "Ordinary-water transport with optional scientific critical enhancement"
+fixture: ../data/water_conductivity.tsv water_conductivity
+formula: "lambda = lambda0 lambda1 + lambda2; lambda2 from EOS heat capacities, viscosity and correlation length"
+range_note: "T > 0 K, rho >= 0 kg/m3; physical validity and units in module docs; derivatives nonnegative, cp >= cv > 0, viscosity > 0"
+citations:
+  - source: "IAPWS R15-11 (2011); attributed to International Association for the Properties of Water and Steam"
+    locator: "equations (1)-(24), tables 1-4"
+    read: direct
+validation:
+  - route: O
+    what: "Independent mpmath 80-digit generator; relative bounds in generated rows; printed base verification values checked by generator"
+    test: tests/water_conductivity.rs
+  - route: X
+    what: "Python math float64 direct release formulas, no crate code; coarse check of the same mathematics"
+    test: tests/water_conductivity.rs
+  - route: P
+    what: "Positive base values, zero-density limit, zero and clipped enhancement, enhanced value above base, input domains; common EOS fixture replay regression"
+    test: tests/water_conductivity.rs
+types: [f32, f64]

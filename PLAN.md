@@ -53,7 +53,9 @@ in m/s (the molar mass in kg/mol). `delta = rho / rho_red`, `tau = t_red / T`.
 4. Term kinds: polynomial, exponential (`exp(-gamma delta^l)`), Gaussian bell-shaped and the non-analytic
    form of the critical region. Not in 0.1: the GERG-2008 and Lemmon double-exponential terms, the
    generalized Planck-Einstein forms with `cosh`/`sinh`, mixtures and departure functions.
-5. Transport properties (viscosity, conductivity), surface tension, melting and sublimation lines: later.
+5. Ordinary-water viscosity and conductivity are implemented in `water_viscosity` and
+   `water_conductivity` (IAPWS releases; mass SI units, caller EOS inputs). Transport for other fluids,
+   melting and sublimation lines remain later; surface tension is in `ancillary`.
 6. Validity ranges of an equation of state are the caller's business: the crate checks only the mathematical
    domain (`delta >= 0`, `tau > 0`, positive constants) and `rho <= rho_max` in the solvers.
 
@@ -195,7 +197,7 @@ without a dependency run in parallel on disjoint files. Only the seed and the re
 
 Fluid coefficient files (each after its source and licence are read: IAPWS-95, CO2, refrigerants); the (p, h)
 and (p, s) flashes and two-phase states; automatic saturation starts and a critical-point solver; GERG-style
-and generalized Planck-Einstein terms; mixtures; transport properties and surface tension; the Python package,
+and generalized Planck-Einstein terms; mixtures; transport properties for other fluids; the Python package,
 WebAssembly and calculator pages; units.
 
 ## Not measured or not done in the seed

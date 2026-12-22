@@ -4,7 +4,8 @@
 
 This library helps you work out how a liquid or gas behaves.
 You supply a model, which is a set of numbers and rules for one substance.
-The library includes no data for real substances.
+The EOS engine includes no data for real substances. The Rust water transport functions use
+the IAPWS viscosity and conductivity correlations, with density and EOS properties from the caller.
 Engineers and scientists can use it to plan or check heating and cooling equipment.
 For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.
 You can also find when a liquid will boil.
@@ -2417,6 +2418,110 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
 
 The batch functions are in the Rust library only.
+
+## Ordinary-water transport (Rust)
+
+- [`water_viscosity`](#water_viscosity)
+- [`water_conductivity`](#water_conductivity)
+- [`water_viscosity_enhanced`](#water_viscosity_enhanced)
+- [`water_conductivity_enhanced`](#water_conductivity_enhanced)
+
+Supply temperature in K and **mass density in kg/m³** (the EOS API uses mol/m³).
+The plain calls omit critical enhancement:
+
+```rust
+use ricemath_helmholtz::{water_viscosity, water_conductivity};
+let mu = water_viscosity(298.15_f64, 998.0)?; // Pa s
+let lambda = water_conductivity(298.15_f64, 998.0)?; // W/(m K)
+# Ok::<(), ricemath_helmholtz::Error>(())
+```
+
+For enhancement, call `water_viscosity_enhanced` with density-pressure derivatives at the state
+and at 970.644 K at the same density. Call `water_conductivity_enhanced` with
+`WaterConductivityCritical` (mass-specific cp and cv, enhanced viscosity and those derivatives).
+See the module docs for units, physical ranges, errors and examples. These implement the
+International Association for the Properties of Water and Steam releases R12-08 and R15-11;
+no water EOS or pressure/phase validation is included.
+
+### `water_viscosity`
+
+- **Call:** `water_viscosity` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** InvalidInput for invalid arguments; NoValue for a nonfinite or nonpositive result.
+
+- **In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+**Languages:** Rust.
+
+- **Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+- **Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+- **Method:** IAPWS R12-08 base correlation.
+
+### `water_conductivity`
+
+- **Call:** `water_conductivity` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** InvalidInput for invalid arguments; NoValue for a nonfinite or nonpositive result.
+
+- **In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+**Languages:** Rust.
+
+- **Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+- **Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+- **Method:** IAPWS R15-11 base correlation.
+
+### `water_viscosity_enhanced`
+
+- **Call:** `water_viscosity_enhanced` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** InvalidInput for invalid arguments; NoValue for a nonfinite or nonpositive result.
+
+- **In plain words:** Finds how strongly ordinary water resists flow, including the extra effect near its critical point.
+
+**Languages:** Rust.
+
+- **Inputs:** t in K > 0; rho in kg/m³ >= 0; drho_dp and drho_dp_ref in kg/(m³ Pa) >= 0, at t and 970.644 K at the same density. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+- **Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+- **Method:** IAPWS R12-08 scientific critical enhancement.
+
+### `water_conductivity_enhanced`
+
+- **Call:** `water_conductivity_enhanced` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** InvalidInput for invalid arguments; NoValue for a nonfinite or nonpositive result.
+
+- **In plain words:** Finds how well ordinary water conducts heat, including the extra effect near its critical point.
+
+**Languages:** Rust.
+
+- **Inputs:** t in K > 0; rho in kg/m³ >= 0; critical holds cp >= cv > 0 in J/(kg K), viscosity > 0 in Pa s, and both density-pressure derivatives >= 0 in kg/(m³ Pa). All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+- **Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+- **Method:** IAPWS R15-11 scientific critical enhancement.
 
 ## Errors
 

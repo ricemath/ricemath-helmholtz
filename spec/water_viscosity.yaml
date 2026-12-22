@@ -1,0 +1,27 @@
+name: water_viscosity
+module: water_viscosity
+status: implemented
+row: HELM-WATER-TRANSPORT-RS
+functions: [water_viscosity, water_viscosity_enhanced]
+signatures: |
+  pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error>
+  pub fn water_viscosity_enhanced<T: Float>(t: T, rho: T, drho_dp: T, drho_dp_ref: T) -> Result<T, Error>
+summary: "Ordinary-water transport with optional scientific critical enhancement"
+fixture: ../data/water_viscosity.tsv water_viscosity
+formula: "mu = mu0 mu1 exp(0.068 Y); correlation length from EOS susceptibility difference"
+range_note: "T > 0 K, rho >= 0 kg/m3; physical validity and units in module docs; derivatives nonnegative, cp >= cv > 0, viscosity > 0"
+citations:
+  - source: "IAPWS R12-08 (2008); attributed to International Association for the Properties of Water and Steam"
+    locator: "equations (1)-(12), (14)-(21a), tables 1-5"
+    read: direct
+validation:
+  - route: O
+    what: "Independent mpmath 80-digit generator; relative bounds in generated rows; printed base verification values checked by generator"
+    test: tests/water_viscosity.rs
+  - route: X
+    what: "Python math float64 direct release formulas, no crate code; coarse check of the same mathematics"
+    test: tests/water_viscosity.rs
+  - route: P
+    what: "Positive base values, zero-density limit, zero and clipped enhancement, enhanced value above base, input domains; common EOS fixture replay regression"
+    test: tests/water_viscosity.rs
+types: [f32, f64]
