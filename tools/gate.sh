@@ -392,7 +392,7 @@ target/java/mixture-reference > target/java/mixture.tsv
 target/java/mixture-reference-f32 > target/java/mixture-f32.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java MixtureTest target/java/mixture.tsv target/java/mixture-f32.tsv
 java --enable-native-access=ALL-UNNAMED -cp target/java LoaderTest "$PWD/target/release/libricemath_helmholtz_capi.so"
-java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java Example
+java --enable-native-access=ALL-UNNAMED -cp target/java DocumentationTest "$PWD/target/release/libricemath_helmholtz_capi.so"
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/helmholtz/*.java
 
 step "C library: C99 smoke test"
