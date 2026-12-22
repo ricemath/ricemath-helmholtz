@@ -14,44 +14,44 @@ use crate::{Error, Float};
 // IAPWS R15-11 table 2, read: direct. Rows are powers of (1/Tr - 1).
 const L: [[f64; 6]; 5] = [
     [
-        1.60397357,
-        -0.646013523,
-        0.111443906,
-        0.102997357,
-        -0.0504123634,
-        0.00609859258,
+        1.603_973_57,
+        -0.646_013_523,
+        0.111_443_906,
+        0.102_997_357,
+        -0.050_412_363_4,
+        0.006_098_592_58,
     ],
     [
-        2.33771842,
-        -2.78843778,
-        1.53616167,
-        -0.463045512,
-        0.0832827019,
-        -0.00719201245,
+        2.337_718_42,
+        -2.788_437_78,
+        1.536_161_67,
+        -0.463_045_512,
+        0.083_282_701_9,
+        -0.007_192_012_45,
     ],
     [
-        2.19650529,
-        -4.54580785,
-        3.55777244,
-        -1.40944978,
-        0.275418278,
-        -0.0205938816,
+        2.196_505_29,
+        -4.545_807_85,
+        3.557_772_44,
+        -1.409_449_78,
+        0.275_418_278,
+        -0.020_593_881_6,
     ],
     [
-        -1.21051378,
-        1.60812989,
-        -0.621178141,
-        0.0716373224,
+        -1.210_513_78,
+        1.608_129_89,
+        -0.621_178_141,
+        0.071_637_322_4,
         0.0,
         0.0,
     ],
     [
-        -2.7203370,
-        4.57586331,
-        -3.18369245,
-        1.1168348,
-        -0.19268305,
-        0.012913842,
+        -2.720_337_0,
+        4.575_863_31,
+        -3.183_692_45,
+        1.116_834_8,
+        -0.192_683_05,
+        0.012_913_842,
     ],
 ];
 
@@ -98,12 +98,13 @@ pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error> {
     let tr = t / T::from_f64(647.096);
     let r = rho / T::from_f64(322.0);
     let inv = T::ONE / tr;
-    let gas = T::from_f64(0.002443221)
+    let gas = T::from_f64(0.002_443_221)
         + inv
-            * (T::from_f64(0.01323095)
+            * (T::from_f64(0.013_230_95)
                 + inv
-                    * (T::from_f64(0.006770357)
-                        + inv * (T::from_f64(-0.003454586) + inv * T::from_f64(0.0004096266))));
+                    * (T::from_f64(0.006_770_357)
+                        + inv
+                            * (T::from_f64(-0.003_454_586) + inv * T::from_f64(0.000_409_626_6))));
     let mut sum = T::ZERO;
     for row in L.iter().rev() {
         let poly = row
@@ -137,7 +138,7 @@ pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 /// use ricemath_helmholtz::{WaterConductivityCritical, water_conductivity_enhanced};
 /// // Illustrative inputs; obtain actual values from a water EOS and viscosity call.
 /// let critical = WaterConductivityCritical { cp: 4200.0_f64, cv: 4000.0,
-///     viscosity: 0.001, drho_dp: 0.000001, drho_dp_ref: 0.000001 };
+///     viscosity: 0.001, drho_dp: 0.000_001, drho_dp_ref: 0.000_001 };
 /// let lambda = water_conductivity_enhanced(298.15, 998.0, &critical)?;
 /// assert!(lambda > 0.0);
 /// # Ok::<(), ricemath_helmholtz::Error>(())
