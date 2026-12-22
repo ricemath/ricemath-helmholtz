@@ -11,13 +11,14 @@ import argparse
 import math
 import pathlib
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
 
 if TYPE_CHECKING:
     from types import ModuleType
 
+Number = Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # R12-08 table 2, sparse (i,j,coefficient), read: direct.
 H = """0 0 .520094;1 0 .0850895;2 0 -1.08374;3 0 -.289555;
@@ -27,7 +28,7 @@ H = """0 0 .520094;1 0 .0850895;2 0 -1.08374;3 0 -.289555;
 4 5 .00872102;3 6 -.00435673;5 6 -.000593264"""
 
 
-def base(t: mp.mpf, rho: mp.mpf, ctx: ModuleType) -> mp.mpf:
+def base(t: Number, rho: Number, ctx: ModuleType) -> Number:
     """Evaluate the literal double sum in R12-08 (11)-(12)."""
     n = mp.mpf if ctx is mp else float
     tr, r = t / n("647.096"), rho / n(322)
@@ -40,8 +41,8 @@ def base(t: mp.mpf, rho: mp.mpf, ctx: ModuleType) -> mp.mpf:
 
 
 def length(
-    t: mp.mpf, rho: mp.mpf, derivative: mp.mpf, reference: mp.mpf, ctx: ModuleType
-) -> mp.mpf:
+    t: Number, rho: Number, derivative: Number, reference: Number, ctx: ModuleType
+) -> Number:
     """Correlation length from (20)-(21a), table 3, read: direct."""
     n = mp.mpf if ctx is mp else float
     chi = rho / n(322) * (n("22064000") / 322) * (derivative - reference * n("970.644") / t)
@@ -49,8 +50,8 @@ def length(
 
 
 def enhanced(
-    t: mp.mpf, rho: mp.mpf, derivative: mp.mpf, reference: mp.mpf, ctx: ModuleType
-) -> mp.mpf:
+    t: Number, rho: Number, derivative: Number, reference: Number, ctx: ModuleType
+) -> Number:
     """Viscosity from (14)-(19), with acos as printed in the release."""
     n = mp.mpf if ctx is mp else float
     xi = length(t, rho, derivative, reference, ctx)
@@ -80,12 +81,12 @@ def header(generator: str, date: str) -> str:
     )
 
 
+@mp.workdps(80)
 def main() -> None:
     """Check the printed values and write independent generated references."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 80
     lines = [
         header("gen_water_viscosity", args.date),
         "function\tt\trho\tdrho_dp\tdrho_dp_ref\to\tx\trel64\trel32\n",
@@ -116,14 +117,14 @@ def main() -> None:
         )
     # Table 5 supplies rounded xi, not EOS derivatives. Invert (20)-(21a)
     # to exercise all six published correlation lengths with caller inputs.
-    for rs, xs, factor in [
+    for rs, xs, factor in (
         (122, ".309247", "1.00000289"),
         (222, "1.571405", "1.00375120"),
         (272, "5.266522", "1.03416789"),
         (322, "16.590209", "1.09190440"),
         (372, "5.603768", "1.03665871"),
         (422, "1.876244", "1.00596332"),
-    ]:
+    ):
         xi, t, r = mp.mpf(xs), mp.mpf("647.35"), mp.mpf(rs)
         d = (
             mp.mpf(".06")

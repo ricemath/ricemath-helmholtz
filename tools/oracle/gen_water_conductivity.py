@@ -11,7 +11,7 @@ import argparse
 import math
 import pathlib
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
 
@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gen_water_viscosity import header, length
 
+Number = Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # R15-11 table 2, rows i and columns j, read: direct.
 L = """1.60397357 -.646013523 .111443906 .102997357 -.0504123634 .00609859258;
@@ -30,7 +31,7 @@ L = """1.60397357 -.646013523 .111443906 .102997357 -.0504123634 .00609859258;
 -2.7203370 4.57586331 -3.18369245 1.1168348 -.19268305 .012913842"""
 
 
-def base(t: mp.mpf, rho: mp.mpf, ctx: ModuleType) -> mp.mpf:
+def base(t: Number, rho: Number, ctx: ModuleType) -> Number:
     """Literal double sum from (16)-(17), independent of Rust Horner evaluation."""
     n = mp.mpf if ctx is mp else float
     tr, r = t / n("647.096"), rho / n(322)
@@ -48,7 +49,7 @@ def base(t: mp.mpf, rho: mp.mpf, ctx: ModuleType) -> mp.mpf:
     return n(".001") * ctx.sqrt(tr) / gas * ctx.exp(r * exponent)
 
 
-def enhanced(values: list[mp.mpf], ctx: ModuleType) -> mp.mpf:
+def enhanced(values: list[Number], ctx: ModuleType) -> Number:
     """R15-11 (18)-(24), including explicit small-y cutoff (21)."""
     n = mp.mpf if ctx is mp else float
     t, rho, cp, cv, mu, derivative, reference = values
@@ -78,22 +79,22 @@ def enhanced(values: list[mp.mpf], ctx: ModuleType) -> mp.mpf:
     )
 
 
+@mp.workdps(80)
 def main() -> None:
     """Verify table 4 and emit scientific-enhancement test cases."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 80
     lines = [
         header("gen_water_conductivity", args.date),
         "function\tt\trho\tcp\tcv\tviscosity\tdrho_dp\tdrho_dp_ref\to\tx\trel64\trel32\n",
     ]
-    for ts, rs, printed in [
+    for ts, rs, printed in (
         ("298.15", "0", "18.4341883"),
         ("298.15", "998", "607.712868"),
         ("298.15", "1200", "799.038144"),
         ("873.15", "0", "79.1034659"),
-    ]:
+    ):
         t, r = mp.mpf(ts), mp.mpf(rs)
         value = base(t, r, mp)
         if abs(value * 1000 - mp.mpf(printed)) > mp.mpf(".0000005"):
