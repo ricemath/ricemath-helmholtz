@@ -242,6 +242,17 @@ final class Native {
         catch (Throwable e) { throw new IllegalStateException("Native call " + name, e); }
     }
 
+    @SuppressWarnings("restricted") // This diagnostic export accepts and returns only an int32_t.
+    static HelmholtzException.Kind kind(int code) {
+        try {
+            MethodHandle handle = HANDLES.computeIfAbsent("rm_helmholtz_error_kind",
+                key -> LINKER.downcallHandle(Library.LOOKUP.find(key).orElseThrow(),
+                    FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)));
+            return HelmholtzException.Kind.fromCode((Integer) handle.invokeExact(code));
+        } catch (RuntimeException | Error e) { throw e; }
+        catch (Throwable e) { throw new IllegalStateException(e); }
+    }
+
     static String version() { return string("rm_helmholtz_version"); }
     static String kindName(int code) { return string("rm_helmholtz_error_kind_name", code); }
     @SuppressWarnings("restricted") // The C contract returns static, terminated strings.

@@ -695,7 +695,7 @@ public final class Helmholtz {
      * @param code encoded C error
      * @return error category
      */
-    public static HelmholtzException.Kind errorKind(int code) { return HelmholtzException.Kind.fromCode(code); }
+    public static HelmholtzException.Kind errorKind(int code) { return Native.kind(code); }
     /** Decode a C error name.
      * @param code encoded C error
      * @return category name

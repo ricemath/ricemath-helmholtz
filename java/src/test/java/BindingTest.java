@@ -31,6 +31,9 @@ public final class BindingTest {
             count++;
         }
         if (count < 80) throw new AssertionError("Incomplete header coverage");
+        if (Helmholtz.errorKind(513) != HelmholtzException.Kind.INVALID_INPUT
+            || !Helmholtz.errorKindName(513).equals("invalid_input") || Helmholtz.version().isBlank())
+            throw new AssertionError("Diagnostic exports");
         var ideal = new Helmholtz.Ideal(0, 0, 1,
             new Helmholtz.IdealPower[0], new Helmholtz.PlanckEinstein[0]);
         try {
