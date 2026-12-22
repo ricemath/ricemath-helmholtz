@@ -1,6 +1,6 @@
 # ricemathhelmholtz for R
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/pyth <<cut 1645 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you work out how a liquid or gas behaves.
 You supply a model, which is a set of numbers and rules for one substance.
@@ -117,7 +117,7 @@ Every function name below is the name of the Rust function. In R each name has t
 
 **Result:** A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
 
-**It fails when:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also g <<cut 15 chars by kit>>
+**It fails when:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`.
 
 **Method:** Calls `state`, then calculates the six response properties from its values.
 
@@ -183,7 +183,7 @@ Every function name below is the name of the Rust function. In R each name has t
 
 **In plain words:** Finds the pressure at which a liquid boils at a given temperature. It also tells you the liquid and vapor densities at that point.
 
-**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0 <<cut 91 chars by kit>>
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 **Result:** A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 
@@ -197,7 +197,7 @@ Every function name below is the name of the Rust function. In R each name has t
 
 **In plain words:** Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
 
-**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_ <<cut 156 chars by kit>>
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 **Result:** A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 
@@ -227,5 +227,180 @@ Every function name below is the name of the Rust function. In R each name has t
 
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
-**Result:** Liquid molar density in mol/m³. This is a fitted estimate, not a ph
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 11363 bytes)
+**Result:** Liquid molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Scales one plus a power sum by critical density.
+
+### ancillary_vapor_density
+
+**R call:** `rm_ancillary_vapor_density(terms, t_crit, rho_crit, t)`
+
+**In plain words:** Estimates boiling vapor density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Scales the exponential of a power sum by critical density.
+
+### ancillary_pressure_dt
+
+**R call:** `rm_ancillary_pressure_dt(terms, t_crit, p_crit, t)`
+
+**In plain words:** Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope of your fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical value > 0 Pa; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Temperature slope in Pa/K.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### ancillary_liquid_density_dt
+
+**R call:** `rm_ancillary_liquid_density_dt(terms, t_crit, rho_crit, t)`
+
+**In plain words:** Finds how a fitted boiling liquid density changes with temperature. Use it when you need the slope of your fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical value > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Temperature slope in mol/(m³ K).
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### ancillary_vapor_density_dt
+
+**R call:** `rm_ancillary_vapor_density_dt(terms, t_crit, rho_crit, t)`
+
+**In plain words:** Finds how a fitted boiling vapor density changes with temperature. Use it when you need the slope of your fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical value > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Temperature slope in mol/(m³ K).
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+### surface_tension
+
+**R call:** `rm_surface_tension(terms, t_crit, t)`
+
+**In plain words:** Estimates the force along a liquid surface from your fitted data. Use it when you need the surface tension at a given temperature.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; Here `n` is in N/m; `t_crit`: finite critical temperature > 0 K; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Surface tension in N/m; zero at the critical temperature.
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
+
+**Method:** Adds powers of the reduced distance below the critical temperature in list order.
+
+### surface_tension_dt
+
+**R call:** `rm_surface_tension_dt(terms, t_crit, t)`
+
+**In plain words:** Finds how surface tension changes as temperature rises. Use it to find the slope of your surface-tension fit.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; Here `n` is in N/m; `t_crit`: finite critical temperature > 0 K; `t`: finite temperature with `0 < t <= t_crit`, in K.
+
+**Result:** Surface-tension slope in N/(m K).
+
+**It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
+
+**Method:** Differentiates the power sum with respect to temperature.
+
+### virial_b
+
+**R call:** `rm_virial_b(fluid, t)`
+
+**In plain words:** Finds the first correction to ideal-gas behavior as density rises. Use it for a gas at low density.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Second virial coefficient in m³/mol; either sign is allowed.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Evaluates the first residual density derivative at zero density and divides by the reference density.
+
+### virial_c
+
+**R call:** `rm_virial_c(fluid, t)`
+
+**In plain words:** Finds the next correction to ideal-gas behavior at low density. Use it when the first correction alone is not enough.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Third virial coefficient in m⁶/mol²; either sign is allowed.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
+
+### virial_b_dt
+
+**R call:** `rm_virial_b_dt(fluid, t)`
+
+**In plain words:** Finds how the first low-density gas correction changes with temperature. Use it to study temperature effects in a dilute gas.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Temperature derivative of the second virial coefficient in m³/(mol K).
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
+
+### joule_thomson_zero_density
+
+**R call:** `rm_joule_thomson_zero_density(fluid, t)`
+
+**In plain words:** Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use it for the limit as gas density approaches zero.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
+
+**Result:** Limiting Joule-Thomson coefficient in K/Pa.
+
+**It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
+
+**Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
+
+### boyle_temperature
+
+**R call:** `rm_boyle_temperature(fluid, t_lo, t_hi)`
+
+**In plain words:** Finds a temperature where the first low-density correction to ideal-gas behavior is zero. Use it to locate a Boyle temperature within your chosen limits.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+
+**Result:** A root temperature in K within the bracket; the interval can contain more than one root.
+
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
+
+**Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, power_terms, gauss_terms, nonanalytic_terms, double_exp_terms, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, sinh_cosh_terms, State::to_array, StateDerived::to_array, saturation_t_from_ancillary, saturation_t_from_spinodal, vaporization, saturation_slopes, flash_ph, flash_ps, flash_tq, flash_pq, flash_trho, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, ancillary_temperature, saturation_p_from_ancillary, joule_thomson_inversion_zero_density, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, departure, mixture_alpha_departure
+
+## Release notes
+
+### 0.1.2 — R 2026-12-16
+
+- New R package. It calls the C library and has the functions listed on this page.
+- No change to the results of the library.
+
+The source folder is at [github.com/ricemath/ricemath-helmholtz/tree/main/r](https://github.com/ricemath/ricemath-helmholtz/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
