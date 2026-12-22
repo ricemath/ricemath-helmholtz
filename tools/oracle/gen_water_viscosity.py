@@ -53,8 +53,8 @@ def enhanced(t, rho, derivative, reference, ctx):
         w = ctx.sqrt(abs((a-1)/(a+1))) * ctx.tan(psi/2)
         ell = ctx.log((1+w)/(1-w)) if a > 1 else 2*ctx.atan(w)
         y = (ctx.sin(3*psi)/12-ctx.sin(2*psi)/(4*a)
-             +(n(5)/4-a*a)*ctx.sin(psi)/(a*a)
-             -((n(3)/2*a*a-1)*psi-abs(a*a-1)**n("1.5")*ell)/(a**3))
+             +(1-n(5)/4*a*a)*ctx.sin(psi)/(a*a)
+             -((1-n(3)/2*a*a)*psi-abs(a*a-1)**n("1.5")*ell)/(a**3))
     return base(t, rho, ctx)*ctx.exp(n(".068")*y)
 
 

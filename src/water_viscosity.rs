@@ -5,8 +5,8 @@
 //! EOS derivatives at the state and at 970.644 K at the same density.
 //! Mathematical domain: finite T > 0 and rho >= 0. Physical validity requires
 //! stable fluid states within the pressure-dependent limits of release section 2.4:
-//! up to 1173.15 K at p <= 300 MPa, 873.15 K at 350 MPa, 433.15 K at
-//! 500 MPa and 373.15 K at 1000 MPa, above the melting line (273.16 K
+//! up to 1173.15 K at p <= 300 `MPa`, 873.15 K at 350 `MPa`, 433.15 K at
+//! 500 `MPa` and 373.15 K at 1000 `MPa`, above the melting line (273.16 K
 //! below triple-point pressure). Pressure and phase validity are caller checks.
 use crate::error::{check_non_negative, check_positive};
 use crate::{Error, Float};
@@ -42,6 +42,12 @@ const H: [(u32, u32, f64); 21] = [
 /// See the module's physical validity limits; rho = 0 gives the dilute-gas limit.
 /// IAPWS R12-08 equations (1)-(12), tables 1-2, read: direct.
 ///
+/// # Usage
+/// Supply temperature and mass density, then EOS inputs for the enhanced call.
+///
+/// # See also
+/// [`crate::water_conductivity`]
+///
 /// # Errors
 /// `InvalidInput` for a domain violation; `NoValue` for a nonpositive or nonfinite result.
 ///
@@ -73,6 +79,12 @@ pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 /// kg·m⁻³·Pa⁻¹, respectively at `t` and at 970.644 K at the same density.
 /// Use an EOS for stable ordinary water; no EOS coefficients are supplied here.
 /// IAPWS R12-08 equations (14)-(21a), table 3, read: direct.
+///
+/// # Usage
+/// Supply temperature and mass density, then EOS inputs for the enhanced call.
+///
+/// # See also
+/// [`crate::water_conductivity`]
 ///
 /// # Errors
 /// `InvalidInput` for invalid arguments, in signature order; `NoValue` for a
@@ -148,8 +160,8 @@ fn viscosity_y(xi: f64) -> f64 {
     } else {
         2.0 * libm::atan(w)
     };
-    (3.0 * s - 4.0 * s * s * s) / 12.0 - (2.0 * s * cos) / (4.0 * a) + (1.25 - a * a) * s / (a * a)
-        - ((1.5 * a * a - 1.0) * psi - libm::pow(libm::fabs(a * a - 1.0), 1.5) * l) / (a * a * a)
+    (3.0 * s - 4.0 * s * s * s) / 12.0 - (2.0 * s * cos) / (4.0 * a) + (1.0 - 1.25 * a * a) * s / (a * a)
+        - ((1.0 - 1.5 * a * a) * psi - libm::pow(libm::fabs(a * a - 1.0), 1.5) * l) / (a * a * a)
 }
 
 /// Shared positive finite transport-result check.

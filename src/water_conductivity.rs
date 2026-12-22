@@ -2,9 +2,9 @@
 //!
 //! Mass units are used here, unlike the molar EOS API. Mathematical domain:
 //! finite T > 0, rho >= 0. Physical validity requires stable fluid states in
-//! release section 2.4: above the melting line, up to 1173.15 K at p <= 100 MPa,
-//! 874 K at 250 MPa, 573 K at 687 MPa, 403 K at 785 MPa and 348 K at
-//! 1000 MPa (273.16 K minimum below triple-point pressure). The caller checks
+//! release section 2.4: above the melting line, up to 1173.15 K at p <= 100 `MPa`,
+//! 874 K at 250 `MPa`, 573 K at 687 `MPa`, 403 K at 785 `MPa` and 348 K at
+//! 1000 `MPa` (273.16 K minimum below triple-point pressure). The caller checks
 //! phase and pressure. The base call omits enhancement; the enhanced call
 //! takes the EOS properties and viscosity from the caller.
 use crate::error::{check_non_negative, check_positive, check_rule};
@@ -77,6 +77,12 @@ pub struct WaterConductivityCritical<T> {
 /// See the module's physical range. Zero density gives the dilute-gas limit.
 /// IAPWS R15-11 equations (1)-(17), tables 1-2, read: direct.
 ///
+/// # Usage
+/// Supply temperature and mass density, then EOS inputs for the enhanced call.
+///
+/// # See also
+/// [`crate::water_viscosity`]
+///
 /// # Errors
 /// `InvalidInput` for a domain violation; `NoValue` for a nonpositive or nonfinite result.
 ///
@@ -113,8 +119,14 @@ pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 ///
 /// `t` (K) and `rho` (kg/m³) have the base call's domain and physical range.
 /// `critical` supplies mass-specific EOS properties (see its field units).
-/// Validation order is t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref.
+/// Validation order is t, rho, cp, cv, viscosity, `drho_dp`, `drho_dp_ref`.
 /// IAPWS R15-11 equations (18)-(24), table 3, read: direct.
+///
+/// # Usage
+/// Supply temperature and mass density, then EOS inputs for the enhanced call.
+///
+/// # See also
+/// [`crate::water_viscosity`]
 ///
 /// # Errors
 /// `InvalidInput` for a domain violation (including cp < cv); `NoValue` for
