@@ -4,3 +4,4 @@ Both lint baselines already omit the target file, so there is no matching entry 
 Wrap only the docstring, then run focused lint checks and the declared project gate.
 Shortened the docstring summary; focused Ruff and the lint baseline checker pass. The gate passed workspace Clippy and is continuing through its checks.
 Direct Python test collection needs the C shared library, which is not built yet; the gate builds it before the Python package and installed-wheel tests. No code failure was observed.
+The gate passed C, JavaScript, Python and shell lint and started Rust tests. A direct retry now finds the C library but still needs the generated target/python replay stream; wait for the gate to prepare the complete test environment.
