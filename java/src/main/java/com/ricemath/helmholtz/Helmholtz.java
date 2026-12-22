@@ -691,11 +691,19 @@ public final class Helmholtz {
             return (DerivsF32) Native.read(DerivsF32.class, result);
         }
     }
-    /** error kind. @param code encoded C error @return error kind */
+    /** Decode a C error.
+     * @param code encoded C error
+     * @return error category
+     */
     public static HelmholtzException.Kind errorKind(int code) { return HelmholtzException.Kind.fromCode(code); }
-    /** error kind name. @param code encoded C error @return error kind name */
+    /** Decode a C error name.
+     * @param code encoded C error
+     * @return category name
+     */
     public static String errorKindName(int code) { return Native.kindName(code); }
-    /** version. @return version */
+    /** Library version.
+     * @return native library version
+     */
     public static String version() { return Native.version(); }
     /** ancillary pressure.
      * @param terms terms input or derivative output; molar SI units

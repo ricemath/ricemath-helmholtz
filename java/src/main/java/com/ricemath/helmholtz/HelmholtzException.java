@@ -20,15 +20,25 @@ public final class HelmholtzException extends RuntimeException {
             return kind < values().length ? values()[kind] : UNKNOWN_ERROR;
         }
     }
+    /** Stored kind detail. */
     private final Kind kind;
+    /** Stored position detail. */
     private final int position;
+    /** Stored set detail. */
     private final int set;
+    /** Stored expected detail. */
     private final long expected;
+    /** Stored found detail. */
     private final long found;
+    /** Stored index detail. */
     private final long index;
+    /** Stored expectedValue detail. */
     private final double expectedValue;
+    /** Stored foundValue detail. */
     private final double foundValue;
+    /** Stored field detail. */
     private final String field;
+    /** Stored reason detail. */
     private final String reason;
 
     HelmholtzException(int code, MemorySegment d) {
@@ -45,24 +55,44 @@ public final class HelmholtzException extends RuntimeException {
         field = d.asSlice(48, 32).getString(0);
         reason = d.asSlice(80, 128).getString(0);
     }
-    /** @return error category */
+    /** Get error category.
+     * @return error category
+     */
     public Kind kind() { return kind; }
-    /** @return zero-based C argument position, or -1 when absent */
+    /** Get zero-based C argument position, or -1 when absent.
+     * @return zero-based C argument position, or -1 when absent
+     */
     public int position() { return position; }
-    /** @return bit mask identifying populated optional fields */
+    /** Get bit mask identifying populated optional fields.
+     * @return bit mask identifying populated optional fields
+     */
     public int set() { return set; }
-    /** @return expected count, interpreted as unsigned */
+    /** Get expected count, interpreted as unsigned.
+     * @return expected count, interpreted as unsigned
+     */
     public long expected() { return expected; }
-    /** @return found count, interpreted as unsigned */
+    /** Get found count, interpreted as unsigned.
+     * @return found count, interpreted as unsigned
+     */
     public long found() { return found; }
-    /** @return element index, interpreted as unsigned */
+    /** Get element index, interpreted as unsigned.
+     * @return element index, interpreted as unsigned
+     */
     public long index() { return index; }
-    /** @return expected scalar value */
+    /** Get expected scalar value.
+     * @return expected scalar value
+     */
     public double expectedValue() { return expectedValue; }
-    /** @return found scalar value */
+    /** Get found scalar value.
+     * @return found scalar value
+     */
     public double foundValue() { return foundValue; }
-    /** @return core field name */
+    /** Get core field name.
+     * @return core field name
+     */
     public String field() { return field; }
-    /** @return rejection reason */
+    /** Get rejection reason.
+     * @return rejection reason
+     */
     public String reason() { return reason; }
 }
