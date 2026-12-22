@@ -101,7 +101,7 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when it is read, then the template matrix builds every platform with maturin.
+    """Given wheels.yml, when it is read, then the matrix builds every platform with maturin.
 
     Publish happens only in job publish.
     """
