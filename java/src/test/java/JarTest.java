@@ -14,7 +14,6 @@ public final class JarTest {
                 var command = new ArrayList<>(List.of(
                     Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                     "--enable-native-access=ALL-UNNAMED", "-Djava.io.tmpdir=" + temporary.toAbsolutePath()));
-                if (missing) command.addAll(List.of("-Dos.name=FreeBSD", "-Dos.arch=unsupported"));
                 command.addAll(List.of("-cp", args[0] + java.io.File.pathSeparator
                     + System.getProperty("java.class.path"), missing ? "LoaderTest" : "ReplayTest",
                     missing ? "unsupported" : args[1]));

@@ -7,6 +7,10 @@ public final class LoaderTest {
     /** Check loader behavior. @param args shared library path or probe mode @throws Exception on failure */
     public static void main(String[] args) throws Exception {
         if (args[0].equals("unsupported")) {
+            // Initialize the JDK linker before simulating an unavailable jar platform.
+            Class.forName("com.ricemath.helmholtz.Helmholtz");
+            System.setProperty("os.name", "FreeBSD");
+            System.setProperty("os.arch", "unsupported");
             try {
                 Helmholtz.version();
                 throw new AssertionError("Unsupported platform loaded a library");
