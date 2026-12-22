@@ -6,7 +6,7 @@
 //! (polynomial and exponential), Gaussian bell-shaped and non-analytic terms) of the reduced
 //! Helmholtz energy `a / (R T) = alpha0(delta, tau) + alphar(delta, tau)`. The crate ships no
 //! EOS fluid coefficients. Ordinary-water transport correlations are available in
-//! [`water_viscosity`] and [`water_conductivity`], using mass SI units. Release 0.1 holds the derivatives of both parts, the state from
+//! [`mod@water_viscosity`] and [`mod@water_conductivity`], using mass SI units. Release 0.1 holds the derivatives of both parts, the state from
 //! `(T, rho)`, the density from `(p, T)`, the saturation state at a given temperature or
 //! pressure, the ancillary equations, the virial coefficients and the `(p, T)` flash. Every
 //! function is generic over the sealed trait [`Float`] and returns a value or an [`Error`].

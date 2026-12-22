@@ -46,7 +46,7 @@ const H: [(u32, u32, f64); 21] = [
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
 ///
 /// # See also
-/// [`crate::water_conductivity`]
+/// [`crate::water_conductivity()`]
 ///
 /// # Errors
 /// `InvalidInput` for a domain violation; `NoValue` for a nonpositive or nonfinite result.
@@ -85,7 +85,7 @@ pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
 ///
 /// # See also
-/// [`crate::water_conductivity`]
+/// [`crate::water_conductivity()`]
 ///
 /// # Errors
 /// `InvalidInput` for invalid arguments, in signature order; `NoValue` for a

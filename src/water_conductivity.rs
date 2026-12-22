@@ -81,7 +81,7 @@ pub struct WaterConductivityCritical<T> {
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
 ///
 /// # See also
-/// [`crate::water_viscosity`]
+/// [`crate::water_viscosity()`]
 ///
 /// # Errors
 /// `InvalidInput` for a domain violation; `NoValue` for a nonpositive or nonfinite result.
@@ -127,7 +127,7 @@ pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
 ///
 /// # See also
-/// [`crate::water_viscosity`]
+/// [`crate::water_viscosity()`]
 ///
 /// # Errors
 /// `InvalidInput` for a domain violation (including cp < cv); `NoValue` for
