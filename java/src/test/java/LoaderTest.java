@@ -6,6 +6,17 @@ public final class LoaderTest {
     private LoaderTest() { }
     /** Check loader behavior. @param args shared library path or probe mode @throws Exception on failure */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("unsupported")) {
+            try {
+                Helmholtz.version();
+                throw new AssertionError("Unsupported platform loaded a library");
+            } catch (UnsatisfiedLinkError e) {
+                if (!e.getMessage().contains("freebsd-unsupported")
+                    || !e.getMessage().contains("ricemath.helmholtz.lib")) throw e;
+                System.out.println("unsupported platform explained");
+            }
+            return;
+        }
         if (args[0].equals("probe")) {
             try {
                 if (Helmholtz.version().isBlank()) throw new AssertionError("Blank version");
