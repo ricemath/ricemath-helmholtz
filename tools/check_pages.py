@@ -12,7 +12,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
-        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Java", "java/README.md"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
@@ -84,8 +84,14 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     if "<!-- user-page -->" not in text.splitlines():
         return []
     faults = []
+    # Older pages retain their navigation until their own language row updates them.
+    navigation = text.splitlines()
+    if path != "java/README.md":
+        navigation = [line.replace(
+            f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)",
+            f"[Java]({BASE}java/README.md)") for line in navigation]
     for label, value in (("Languages line", LANGUAGES), ("footer", FOOTER)):
-        if (value not in text.splitlines() if label == "Languages line"
+        if (value not in navigation if label == "Languages line"
                 else not text.rstrip().endswith(value)):
             faults.append(f"{path}: missing {label}")
     special = Path(path).name in {"functions.md", "under-construction.md"}
@@ -140,8 +146,8 @@ def check(root: Path) -> list[str]:
                           if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
                           or (label == "In plain words" and not plain(body)))
     paths = {root / p for p in
-             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-              "cobol/README.md")}
+             ("java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
+              "go/README.md", "r/README.md", "cobol/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
