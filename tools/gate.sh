@@ -386,6 +386,13 @@ javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/rice
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java ReplayTest target/java/fixture_results.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/mixture_reference.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/java/mixture-reference
+cc -std=c99 -Wall -Wextra -Werror -pedantic -DF32 -I capi/include java/src/test/c/mixture_reference.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/java/mixture-reference-f32
+target/java/mixture-reference > target/java/mixture.tsv
+target/java/mixture-reference-f32 > target/java/mixture-f32.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java MixtureTest target/java/mixture.tsv target/java/mixture-f32.tsv
+java --enable-native-access=ALL-UNNAMED -cp target/java LoaderTest "$PWD/target/release/libricemath_helmholtz_capi.so"
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java Example
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/helmholtz/*.java
 
 step "C library: C99 smoke test"
