@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 
 const gate = resolve('tools/gate.sh');
-const tools = 'R Rscript gnat gprbuild gnatformat gnatcheck gnatprove gprls c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc'.split(' ');
+const tools = 'java javac javadoc R Rscript gnat gprbuild gnatformat gnatcheck gnatprove gprls c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 
 function isolated(options, check) {
@@ -323,6 +323,7 @@ test('Given a tool that the gate needs, when the setup is read, then it installs
   const setup = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
   const image = new Set('c++ cc g++ gcc cargo rustup node perl prove podchecker python3 go'.split(' '));
   const installed = {
+    java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
     R: 'r-base', Rscript: 'r-base', gnat: 'gnat', gprbuild: 'gprbuild', gprls: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'spark',
     'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt', goimports: 'goimports', 'golangci-lint': 'golangci-lint',
     mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==', mkoctfile: 'liboctave-dev',
