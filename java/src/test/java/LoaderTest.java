@@ -19,13 +19,30 @@ public final class LoaderTest {
         }
         String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String library = Path.of(args[0]).toAbsolutePath().toString();
-        for (int route = 0; route < 4; route++) {
+        for (int route = 0; route < 5; route++) {
             String property = route == 0 ? library : "/missing-ricemath-java-library";
             var command = new java.util.ArrayList<String>();
             command.addAll(java.util.List.of(executable, "--enable-native-access=ALL-UNNAMED",
                 "-Dricemath.helmholtz.lib=" + property, "-Djava.library.path="
                     + (route == 2 ? Path.of(library).getParent() : "/missing-ricemath-java-directory"),
                 "-cp", System.getProperty("java.class.path"), "LoaderTest", "probe"));
+            if (route == 4) {
+                Path classes = Path.of("target/java");
+                Path jar = classes.resolve("loader-resource.jar");
+                try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(jar));
+                     var paths = java.nio.file.Files.walk(classes)) {
+                    for (Path file : paths.filter(p -> p.toString().endsWith(".class")).toList()) {
+                        zip.putNextEntry(new java.util.zip.ZipEntry(classes.relativize(file).toString().replace('\\', '/')));
+                        java.nio.file.Files.copy(file, zip);
+                        zip.closeEntry();
+                    }
+                    zip.putNextEntry(new java.util.zip.ZipEntry("com/ricemath/helmholtz/native/"
+                        + System.mapLibraryName("ricemath_helmholtz_capi")));
+                    java.nio.file.Files.copy(Path.of(library), zip);
+                    zip.closeEntry();
+                }
+                command.set(command.indexOf("-cp") + 1, jar.toString());
+            }
             var builder = new ProcessBuilder(command).redirectErrorStream(true);
             builder.environment().remove("RICEMATH_HELMHOLTZ_LIB");
             if (route == 0) builder.environment().put("RICEMATH_HELMHOLTZ_LIB", "/missing-environment-library");
@@ -35,6 +52,6 @@ public final class LoaderTest {
             if (process.waitFor() != 0 || !output.strip().equals(route == 3 ? "missing library explained" : "loaded"))
                 throw new AssertionError("Loader route " + route + ": " + output);
         }
-        System.out.println("Java loader: property, environment, system path and missing library passed");
+        System.out.println("Java loader: property, environment, jar resource, system path and missing library passed");
     }
 }
