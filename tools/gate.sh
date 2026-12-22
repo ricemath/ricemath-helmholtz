@@ -52,7 +52,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
+for tool in java javac javadoc R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -379,6 +379,14 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-helmholtz-capi
 mkdir -p target/capi
+
+step "Java: strict compilation, header coverage and fixture replay"
+mkdir -p target/java target/java-doc
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/helmholtz/*.java java/src/test/java/*.java
+cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java ReplayTest target/java/fixture_results.tsv
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/helmholtz/*.java
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/capi/smoke
