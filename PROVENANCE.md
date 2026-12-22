@@ -27,3 +27,4 @@ TREND or of any GPL or LGPL library while writing this repository, did not read 
 copied no fluid data. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+| https://iapws.org/documents/release/viscosity.download | 2026-12-22 | 6e89cafb61618f38aeca88a5740181948db7300d2b4beafbb4228bb164657bef | docs/sources/iapws-r12-08-viscosity.pdf |
