@@ -194,6 +194,23 @@ final class Native {
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
+    // The signature includes the result pointer and trailing error detail pointer.
+    // Insert both into their C positions; no call memory escapes the confined arena.
+    static <T> T result(Class<T> kind, String name, String signature, int resultIndex, Object... inputs) {
+        try (var arena = Arena.ofConfined()) {
+            MemoryLayout[] layouts = java.util.Arrays.stream(signature.split(";"))
+                .map(Native::type).toArray(MemoryLayout[]::new);
+            MemorySegment result = arena.allocate(SCHEMAS.get(kind).layout());
+            Object[] values = new Object[inputs.length + 2];
+            System.arraycopy(inputs, 0, values, 0, resultIndex);
+            values[resultIndex] = result;
+            System.arraycopy(inputs, resultIndex, values, resultIndex + 1, inputs.length - resultIndex);
+            values[values.length - 1] = arena.allocate(DETAIL);
+            call(arena, name, layouts, values);
+            return kind.cast(read(kind, result));
+        }
+    }
+
     @SuppressWarnings("restricted") // Signatures come from the C header; all pointer storage is call-scoped.
     static void call(Arena arena, String name, MemoryLayout[] layouts, Object[] values) {
         try {

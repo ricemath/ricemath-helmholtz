@@ -549,12 +549,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs alpha0(Ideal ideal, double delta, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_alpha0", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ideal *"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ideal, delta, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_alpha0",
+            "rm_helmholtz_ideal *;double;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 3, ideal, delta, tau);
     }
     /** alpha0.
      * @param ideal ideal input or derivative output; molar SI units
@@ -564,12 +560,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 alpha0(IdealF32 ideal, float delta, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_alpha0_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ideal_f32 *"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ideal, delta, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_alpha0_f32",
+            "rm_helmholtz_ideal_f32 *;float;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 3, ideal, delta, tau);
     }
     /** alphar.
      * @param residual residual input or derivative output; molar SI units
@@ -579,12 +571,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs alphar(Residual residual, double delta, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_alphar", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_residual *"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{residual, delta, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_alphar",
+            "rm_helmholtz_residual *;double;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 3, residual, delta, tau);
     }
     /** alphar.
      * @param residual residual input or derivative output; molar SI units
@@ -594,12 +582,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 alphar(ResidualF32 residual, float delta, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_alphar_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_residual_f32 *"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{residual, delta, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_alphar_f32",
+            "rm_helmholtz_residual_f32 *;float;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 3, residual, delta, tau);
     }
     /** power terms.
      * @param terms terms input or derivative output; molar SI units
@@ -609,12 +593,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs powerTerms(PowerTerm[] terms, double delta, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_power_terms", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_power_term *"), Native.type("size_t"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_power_terms",
+            "rm_helmholtz_power_term *;size_t;double;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** power terms.
      * @param terms terms input or derivative output; molar SI units
@@ -624,12 +604,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 powerTerms(PowerTermF32[] terms, float delta, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_power_terms_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_power_term_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_power_terms_f32",
+            "rm_helmholtz_power_term_f32 *;size_t;float;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** gauss terms.
      * @param terms terms input or derivative output; molar SI units
@@ -639,12 +615,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs gaussTerms(GaussTerm[] terms, double delta, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_gauss_terms", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_gauss_term *"), Native.type("size_t"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_gauss_terms",
+            "rm_helmholtz_gauss_term *;size_t;double;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** gauss terms.
      * @param terms terms input or derivative output; molar SI units
@@ -654,12 +626,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 gaussTerms(GaussTermF32[] terms, float delta, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_gauss_terms_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_gauss_term_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_gauss_terms_f32",
+            "rm_helmholtz_gauss_term_f32 *;size_t;float;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** nonanalytic terms.
      * @param terms terms input or derivative output; molar SI units
@@ -669,12 +637,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs nonanalyticTerms(NonanalyticTerm[] terms, double delta, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_nonanalytic_terms", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_nonanalytic_term *"), Native.type("size_t"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_nonanalytic_terms",
+            "rm_helmholtz_nonanalytic_term *;size_t;double;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** nonanalytic terms.
      * @param terms terms input or derivative output; molar SI units
@@ -684,12 +648,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 nonanalyticTerms(NonanalyticTermF32[] terms, float delta, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_nonanalytic_terms_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_nonanalytic_term_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_nonanalytic_terms_f32",
+            "rm_helmholtz_nonanalytic_term_f32 *;size_t;float;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** Decode a C error.
      * @param code encoded C error
@@ -761,12 +721,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static StateValues state(Fluid fluid, double t, double rho) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_state_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_state", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_state_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rho, result, detail});
-            return (StateValues) Native.read(StateValues.class, result);
-        }
+        return Native.result(StateValues.class, "rm_helmholtz_state",
+            "rm_helmholtz_fluid *;double;double;rm_helmholtz_state_values *;rm_helmholtz_error_detail *", 3, fluid, t, rho);
     }
     /** density pt.
      * @param fluid fluid input or derivative output; molar SI units
@@ -792,12 +748,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static FlashValues flashPt(Fluid fluid, double p, double t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_flash_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_pt", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_flash_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, t, result, detail});
-            return (FlashValues) Native.read(FlashValues.class, result);
-        }
+        return Native.result(FlashValues.class, "rm_helmholtz_flash_pt",
+            "rm_helmholtz_fluid *;double;double;rm_helmholtz_flash_values *;rm_helmholtz_error_detail *", 3, fluid, p, t);
     }
     /** saturation t.
      * @param fluid fluid input or derivative output; molar SI units
@@ -808,12 +760,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationValues saturationT(Fluid fluid, double t, double rhoL0, double vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_t", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_saturation_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rhoL0, vaporStart, result, detail});
-            return (SaturationValues) Native.read(SaturationValues.class, result);
-        }
+        return Native.result(SaturationValues.class, "rm_helmholtz_saturation_t",
+            "rm_helmholtz_fluid *;double;double;double;rm_helmholtz_saturation_values *;rm_helmholtz_error_detail *", 4, fluid, t, rhoL0, vaporStart);
     }
     /** saturation p.
      * @param fluid fluid input or derivative output; molar SI units
@@ -825,12 +773,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationPValues saturationP(Fluid fluid, double p, double t0, double rhoL0, double vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_p_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_p", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_saturation_p_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, t0, rhoL0, vaporStart, result, detail});
-            return (SaturationPValues) Native.read(SaturationPValues.class, result);
-        }
+        return Native.result(SaturationPValues.class, "rm_helmholtz_saturation_p",
+            "rm_helmholtz_fluid *;double;double;double;double;rm_helmholtz_saturation_p_values *;rm_helmholtz_error_detail *", 5, fluid, p, t0, rhoL0, vaporStart);
     }
     /** virial b.
      * @param fluid fluid input or derivative output; molar SI units
@@ -931,12 +875,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static StateValuesF32 state(FluidF32 fluid, float t, float rho) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_state_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_state_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_state_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rho, result, detail});
-            return (StateValuesF32) Native.read(StateValuesF32.class, result);
-        }
+        return Native.result(StateValuesF32.class, "rm_helmholtz_state_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;rm_helmholtz_state_values_f32 *;rm_helmholtz_error_detail *", 3, fluid, t, rho);
     }
     /** density pt.
      * @param fluid fluid input or derivative output; molar SI units
@@ -962,12 +902,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static FlashValuesF32 flashPt(FluidF32 fluid, float p, float t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_flash_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_pt_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_flash_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, t, result, detail});
-            return (FlashValuesF32) Native.read(FlashValuesF32.class, result);
-        }
+        return Native.result(FlashValuesF32.class, "rm_helmholtz_flash_pt_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;rm_helmholtz_flash_values_f32 *;rm_helmholtz_error_detail *", 3, fluid, p, t);
     }
     /** saturation t.
      * @param fluid fluid input or derivative output; molar SI units
@@ -978,12 +914,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationValuesF32 saturationT(FluidF32 fluid, float t, float rhoL0, float vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_t_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_saturation_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rhoL0, vaporStart, result, detail});
-            return (SaturationValuesF32) Native.read(SaturationValuesF32.class, result);
-        }
+        return Native.result(SaturationValuesF32.class, "rm_helmholtz_saturation_t_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;rm_helmholtz_saturation_values_f32 *;rm_helmholtz_error_detail *", 4, fluid, t, rhoL0, vaporStart);
     }
     /** saturation p.
      * @param fluid fluid input or derivative output; molar SI units
@@ -995,12 +927,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationPValuesF32 saturationP(FluidF32 fluid, float p, float t0, float rhoL0, float vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_p_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_p_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_saturation_p_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, t0, rhoL0, vaporStart, result, detail});
-            return (SaturationPValuesF32) Native.read(SaturationPValuesF32.class, result);
-        }
+        return Native.result(SaturationPValuesF32.class, "rm_helmholtz_saturation_p_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;float;rm_helmholtz_saturation_p_values_f32 *;rm_helmholtz_error_detail *", 5, fluid, p, t0, rhoL0, vaporStart);
     }
     /** virial b.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1148,12 +1076,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs sinhCoshTerms(PlanckEinstein[] sinh, PlanckEinstein[] cosh, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_sinh_cosh_terms", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_planck_einstein *"), Native.type("size_t"), Native.type("rm_helmholtz_planck_einstein *"), Native.type("size_t"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{sinh, sinh.length, cosh, cosh.length, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_sinh_cosh_terms",
+            "rm_helmholtz_planck_einstein *;size_t;rm_helmholtz_planck_einstein *;size_t;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 5, sinh, sinh.length, cosh, cosh.length, tau);
     }
     /** double exp terms.
      * @param terms terms input or derivative output; molar SI units
@@ -1163,12 +1087,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs doubleExpTerms(DoubleExpTerm[] terms, double delta, double tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_double_exp_terms", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_double_exp_term *"), Native.type("size_t"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_double_exp_terms",
+            "rm_helmholtz_double_exp_term *;size_t;double;double;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** spinodal densities.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1177,12 +1097,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Spinodal spinodalDensities(Fluid fluid, double t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_spinodal"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_spinodal_densities", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("rm_helmholtz_spinodal *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, result, detail});
-            return (Spinodal) Native.read(Spinodal.class, result);
-        }
+        return Native.result(Spinodal.class, "rm_helmholtz_spinodal_densities",
+            "rm_helmholtz_fluid *;double;rm_helmholtz_spinodal *;rm_helmholtz_error_detail *", 2, fluid, t);
     }
     /** saturation p from ancillary.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1195,12 +1111,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationPValues saturationPFromAncillary(Fluid fluid, AncillaryTerm[] pressure, AncillaryTerm[] liquid, AncillaryTerm[] vapor, double tMin, double p) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_p_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_p_from_ancillary", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_saturation_p_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, pressure, pressure.length, liquid, liquid.length, vapor, vapor.length, tMin, p, result, detail});
-            return (SaturationPValues) Native.read(SaturationPValues.class, result);
-        }
+        return Native.result(SaturationPValues.class, "rm_helmholtz_saturation_p_from_ancillary",
+            "rm_helmholtz_fluid *;rm_helmholtz_ancillary_term *;size_t;rm_helmholtz_ancillary_term *;size_t;rm_helmholtz_ancillary_term *;size_t;double;double;rm_helmholtz_saturation_p_values *;rm_helmholtz_error_detail *", 9, fluid, pressure, pressure.length, liquid, liquid.length, vapor, vapor.length, tMin, p);
     }
     /** surface tension.
      * @param terms terms input or derivative output; molar SI units
@@ -1305,12 +1217,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 sinhCoshTerms(PlanckEinsteinF32[] sinh, PlanckEinsteinF32[] cosh, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_sinh_cosh_terms_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_planck_einstein_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_planck_einstein_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{sinh, sinh.length, cosh, cosh.length, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_sinh_cosh_terms_f32",
+            "rm_helmholtz_planck_einstein_f32 *;size_t;rm_helmholtz_planck_einstein_f32 *;size_t;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 5, sinh, sinh.length, cosh, cosh.length, tau);
     }
     /** double exp terms.
      * @param terms terms input or derivative output; molar SI units
@@ -1320,12 +1228,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 doubleExpTerms(DoubleExpTermF32[] terms, float delta, float tau) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_double_exp_terms_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_double_exp_term_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{terms, terms.length, delta, tau, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_double_exp_terms_f32",
+            "rm_helmholtz_double_exp_term_f32 *;size_t;float;float;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 4, terms, terms.length, delta, tau);
     }
     /** spinodal densities.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1334,12 +1238,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SpinodalF32 spinodalDensities(FluidF32 fluid, float t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_spinodal_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_spinodal_densities_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("rm_helmholtz_spinodal_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, result, detail});
-            return (SpinodalF32) Native.read(SpinodalF32.class, result);
-        }
+        return Native.result(SpinodalF32.class, "rm_helmholtz_spinodal_densities_f32",
+            "rm_helmholtz_fluid_f32 *;float;rm_helmholtz_spinodal_f32 *;rm_helmholtz_error_detail *", 2, fluid, t);
     }
     /** saturation p from ancillary.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1352,12 +1252,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationPValuesF32 saturationPFromAncillary(FluidF32 fluid, AncillaryTermF32[] pressure, AncillaryTermF32[] liquid, AncillaryTermF32[] vapor, float tMin, float p) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_p_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_p_from_ancillary_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("rm_helmholtz_ancillary_term_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_ancillary_term_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_ancillary_term_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_saturation_p_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, pressure, pressure.length, liquid, liquid.length, vapor, vapor.length, tMin, p, result, detail});
-            return (SaturationPValuesF32) Native.read(SaturationPValuesF32.class, result);
-        }
+        return Native.result(SaturationPValuesF32.class, "rm_helmholtz_saturation_p_from_ancillary_f32",
+            "rm_helmholtz_fluid_f32 *;rm_helmholtz_ancillary_term_f32 *;size_t;rm_helmholtz_ancillary_term_f32 *;size_t;rm_helmholtz_ancillary_term_f32 *;size_t;float;float;rm_helmholtz_saturation_p_values_f32 *;rm_helmholtz_error_detail *", 9, fluid, pressure, pressure.length, liquid, liquid.length, vapor, vapor.length, tMin, p);
     }
     /** critical point.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1367,12 +1263,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static CriticalPointValues criticalPoint(Fluid fluid, double t0, double rho0) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_critical_point_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_critical_point", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_critical_point_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t0, rho0, result, detail});
-            return (CriticalPointValues) Native.read(CriticalPointValues.class, result);
-        }
+        return Native.result(CriticalPointValues.class, "rm_helmholtz_critical_point",
+            "rm_helmholtz_fluid *;double;double;rm_helmholtz_critical_point_values *;rm_helmholtz_error_detail *", 3, fluid, t0, rho0);
     }
     /** saturation t from ancillary.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1383,12 +1275,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationValues saturationTFromAncillary(Fluid fluid, AncillaryTerm[] liquid, AncillaryTerm[] vapor, double t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_t_from_ancillary", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("rm_helmholtz_saturation_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, liquid, liquid.length, vapor, vapor.length, t, result, detail});
-            return (SaturationValues) Native.read(SaturationValues.class, result);
-        }
+        return Native.result(SaturationValues.class, "rm_helmholtz_saturation_t_from_ancillary",
+            "rm_helmholtz_fluid *;rm_helmholtz_ancillary_term *;size_t;rm_helmholtz_ancillary_term *;size_t;double;rm_helmholtz_saturation_values *;rm_helmholtz_error_detail *", 6, fluid, liquid, liquid.length, vapor, vapor.length, t);
     }
     /** saturation t from spinodal.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1397,12 +1285,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationValues saturationTFromSpinodal(Fluid fluid, double t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_t_from_spinodal", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("rm_helmholtz_saturation_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, result, detail});
-            return (SaturationValues) Native.read(SaturationValues.class, result);
-        }
+        return Native.result(SaturationValues.class, "rm_helmholtz_saturation_t_from_spinodal",
+            "rm_helmholtz_fluid *;double;rm_helmholtz_saturation_values *;rm_helmholtz_error_detail *", 2, fluid, t);
     }
     /** critical point.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1412,12 +1296,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static CriticalPointValuesF32 criticalPoint(FluidF32 fluid, float t0, float rho0) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_critical_point_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_critical_point_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_critical_point_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t0, rho0, result, detail});
-            return (CriticalPointValuesF32) Native.read(CriticalPointValuesF32.class, result);
-        }
+        return Native.result(CriticalPointValuesF32.class, "rm_helmholtz_critical_point_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;rm_helmholtz_critical_point_values_f32 *;rm_helmholtz_error_detail *", 3, fluid, t0, rho0);
     }
     /** saturation t from ancillary.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1428,12 +1308,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationValuesF32 saturationTFromAncillary(FluidF32 fluid, AncillaryTermF32[] liquid, AncillaryTermF32[] vapor, float t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_t_from_ancillary_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("rm_helmholtz_ancillary_term_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_ancillary_term_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("rm_helmholtz_saturation_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, liquid, liquid.length, vapor, vapor.length, t, result, detail});
-            return (SaturationValuesF32) Native.read(SaturationValuesF32.class, result);
-        }
+        return Native.result(SaturationValuesF32.class, "rm_helmholtz_saturation_t_from_ancillary_f32",
+            "rm_helmholtz_fluid_f32 *;rm_helmholtz_ancillary_term_f32 *;size_t;rm_helmholtz_ancillary_term_f32 *;size_t;float;rm_helmholtz_saturation_values_f32 *;rm_helmholtz_error_detail *", 6, fluid, liquid, liquid.length, vapor, vapor.length, t);
     }
     /** saturation t from spinodal.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1442,12 +1318,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationValuesF32 saturationTFromSpinodal(FluidF32 fluid, float t) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_t_from_spinodal_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("rm_helmholtz_saturation_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, result, detail});
-            return (SaturationValuesF32) Native.read(SaturationValuesF32.class, result);
-        }
+        return Native.result(SaturationValuesF32.class, "rm_helmholtz_saturation_t_from_spinodal_f32",
+            "rm_helmholtz_fluid_f32 *;float;rm_helmholtz_saturation_values_f32 *;rm_helmholtz_error_detail *", 2, fluid, t);
     }
     /** state derived.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1457,12 +1329,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static StateDerivedValues stateDerived(Fluid fluid, double t, double rho) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_state_derived_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_state_derived", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_state_derived_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rho, result, detail});
-            return (StateDerivedValues) Native.read(StateDerivedValues.class, result);
-        }
+        return Native.result(StateDerivedValues.class, "rm_helmholtz_state_derived",
+            "rm_helmholtz_fluid *;double;double;rm_helmholtz_state_derived_values *;rm_helmholtz_error_detail *", 3, fluid, t, rho);
     }
     /** vaporization.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1473,12 +1341,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static VaporizationValues vaporization(Fluid fluid, double t, double rhoL0, double rhoV0) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_vaporization_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_vaporization", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_vaporization_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rhoL0, rhoV0, result, detail});
-            return (VaporizationValues) Native.read(VaporizationValues.class, result);
-        }
+        return Native.result(VaporizationValues.class, "rm_helmholtz_vaporization",
+            "rm_helmholtz_fluid *;double;double;double;rm_helmholtz_vaporization_values *;rm_helmholtz_error_detail *", 4, fluid, t, rhoL0, rhoV0);
     }
     /** saturation slopes.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1489,12 +1353,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationSlopesValues saturationSlopes(Fluid fluid, double t, double liquid0, double vapor0) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_slopes_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_slopes", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_saturation_slopes_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, liquid0, vapor0, result, detail});
-            return (SaturationSlopesValues) Native.read(SaturationSlopesValues.class, result);
-        }
+        return Native.result(SaturationSlopesValues.class, "rm_helmholtz_saturation_slopes",
+            "rm_helmholtz_fluid *;double;double;double;rm_helmholtz_saturation_slopes_values *;rm_helmholtz_error_detail *", 4, fluid, t, liquid0, vapor0);
     }
     /** flash ph.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1506,12 +1366,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static PxFlash flashPh(Fluid fluid, double p, double h, double tLo, double tHi) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_px_flash"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_ph", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_px_flash *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, h, tLo, tHi, result, detail});
-            return (PxFlash) Native.read(PxFlash.class, result);
-        }
+        return Native.result(PxFlash.class, "rm_helmholtz_flash_ph",
+            "rm_helmholtz_fluid *;double;double;double;double;rm_helmholtz_px_flash *;rm_helmholtz_error_detail *", 5, fluid, p, h, tLo, tHi);
     }
     /** flash ps.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1523,12 +1379,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static PxFlash flashPs(Fluid fluid, double p, double s, double tLo, double tHi) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_px_flash"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_ps", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_px_flash *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, s, tLo, tHi, result, detail});
-            return (PxFlash) Native.read(PxFlash.class, result);
-        }
+        return Native.result(PxFlash.class, "rm_helmholtz_flash_ps",
+            "rm_helmholtz_fluid *;double;double;double;double;rm_helmholtz_px_flash *;rm_helmholtz_error_detail *", 5, fluid, p, s, tLo, tHi);
     }
     /** flash tq.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1540,12 +1392,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static QualityFlash flashTq(Fluid fluid, double t, double quality, double rhoL0, double vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_quality_flash"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_tq", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_quality_flash *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, quality, rhoL0, vaporStart, result, detail});
-            return (QualityFlash) Native.read(QualityFlash.class, result);
-        }
+        return Native.result(QualityFlash.class, "rm_helmholtz_flash_tq",
+            "rm_helmholtz_fluid *;double;double;double;double;rm_helmholtz_quality_flash *;rm_helmholtz_error_detail *", 5, fluid, t, quality, rhoL0, vaporStart);
     }
     /** flash pq.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1558,12 +1406,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static QualityFlash flashPq(Fluid fluid, double p, double quality, double t0, double rhoL0, double vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_quality_flash"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_pq", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_quality_flash *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, quality, t0, rhoL0, vaporStart, result, detail});
-            return (QualityFlash) Native.read(QualityFlash.class, result);
-        }
+        return Native.result(QualityFlash.class, "rm_helmholtz_flash_pq",
+            "rm_helmholtz_fluid *;double;double;double;double;double;rm_helmholtz_quality_flash *;rm_helmholtz_error_detail *", 6, fluid, p, quality, t0, rhoL0, vaporStart);
     }
     /** flash trho.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1575,12 +1419,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DensityFlash flashTrho(Fluid fluid, double t, double rho, double rhoL0, double vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_density_flash"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_trho", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid *"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_density_flash *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rho, rhoL0, vaporStart, result, detail});
-            return (DensityFlash) Native.read(DensityFlash.class, result);
-        }
+        return Native.result(DensityFlash.class, "rm_helmholtz_flash_trho",
+            "rm_helmholtz_fluid *;double;double;double;double;rm_helmholtz_density_flash *;rm_helmholtz_error_detail *", 5, fluid, t, rho, rhoL0, vaporStart);
     }
     /** virial b dt.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1633,12 +1473,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static StateDerivedValuesF32 stateDerived(FluidF32 fluid, float t, float rho) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_state_derived_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_state_derived_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_state_derived_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rho, result, detail});
-            return (StateDerivedValuesF32) Native.read(StateDerivedValuesF32.class, result);
-        }
+        return Native.result(StateDerivedValuesF32.class, "rm_helmholtz_state_derived_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;rm_helmholtz_state_derived_values_f32 *;rm_helmholtz_error_detail *", 3, fluid, t, rho);
     }
     /** vaporization.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1649,12 +1485,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static VaporizationValuesF32 vaporization(FluidF32 fluid, float t, float rhoL0, float rhoV0) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_vaporization_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_vaporization_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_vaporization_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rhoL0, rhoV0, result, detail});
-            return (VaporizationValuesF32) Native.read(VaporizationValuesF32.class, result);
-        }
+        return Native.result(VaporizationValuesF32.class, "rm_helmholtz_vaporization_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;rm_helmholtz_vaporization_values_f32 *;rm_helmholtz_error_detail *", 4, fluid, t, rhoL0, rhoV0);
     }
     /** saturation slopes.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1665,12 +1497,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static SaturationSlopesValuesF32 saturationSlopes(FluidF32 fluid, float t, float liquid0, float vapor0) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_saturation_slopes_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_saturation_slopes_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_saturation_slopes_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, liquid0, vapor0, result, detail});
-            return (SaturationSlopesValuesF32) Native.read(SaturationSlopesValuesF32.class, result);
-        }
+        return Native.result(SaturationSlopesValuesF32.class, "rm_helmholtz_saturation_slopes_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;rm_helmholtz_saturation_slopes_values_f32 *;rm_helmholtz_error_detail *", 4, fluid, t, liquid0, vapor0);
     }
     /** flash ph.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1682,12 +1510,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static PxFlashF32 flashPh(FluidF32 fluid, float p, float h, float tLo, float tHi) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_px_flash_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_ph_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_px_flash_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, h, tLo, tHi, result, detail});
-            return (PxFlashF32) Native.read(PxFlashF32.class, result);
-        }
+        return Native.result(PxFlashF32.class, "rm_helmholtz_flash_ph_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;float;rm_helmholtz_px_flash_f32 *;rm_helmholtz_error_detail *", 5, fluid, p, h, tLo, tHi);
     }
     /** flash ps.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1699,12 +1523,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static PxFlashF32 flashPs(FluidF32 fluid, float p, float s, float tLo, float tHi) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_px_flash_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_ps_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_px_flash_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, s, tLo, tHi, result, detail});
-            return (PxFlashF32) Native.read(PxFlashF32.class, result);
-        }
+        return Native.result(PxFlashF32.class, "rm_helmholtz_flash_ps_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;float;rm_helmholtz_px_flash_f32 *;rm_helmholtz_error_detail *", 5, fluid, p, s, tLo, tHi);
     }
     /** flash tq.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1716,12 +1536,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static QualityFlashF32 flashTq(FluidF32 fluid, float t, float quality, float rhoL0, float vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_quality_flash_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_tq_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_quality_flash_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, quality, rhoL0, vaporStart, result, detail});
-            return (QualityFlashF32) Native.read(QualityFlashF32.class, result);
-        }
+        return Native.result(QualityFlashF32.class, "rm_helmholtz_flash_tq_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;float;rm_helmholtz_quality_flash_f32 *;rm_helmholtz_error_detail *", 5, fluid, t, quality, rhoL0, vaporStart);
     }
     /** flash pq.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1734,12 +1550,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static QualityFlashF32 flashPq(FluidF32 fluid, float p, float quality, float t0, float rhoL0, float vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_quality_flash_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_pq_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_quality_flash_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, p, quality, t0, rhoL0, vaporStart, result, detail});
-            return (QualityFlashF32) Native.read(QualityFlashF32.class, result);
-        }
+        return Native.result(QualityFlashF32.class, "rm_helmholtz_flash_pq_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;float;float;rm_helmholtz_quality_flash_f32 *;rm_helmholtz_error_detail *", 6, fluid, p, quality, t0, rhoL0, vaporStart);
     }
     /** flash trho.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1751,12 +1563,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DensityFlashF32 flashTrho(FluidF32 fluid, float t, float rho, float rhoL0, float vaporStart) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_density_flash_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_flash_trho_f32", new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_fluid_f32 *"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_density_flash_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{fluid, t, rho, rhoL0, vaporStart, result, detail});
-            return (DensityFlashF32) Native.read(DensityFlashF32.class, result);
-        }
+        return Native.result(DensityFlashF32.class, "rm_helmholtz_flash_trho_f32",
+            "rm_helmholtz_fluid_f32 *;float;float;float;float;rm_helmholtz_density_flash_f32 *;rm_helmholtz_error_detail *", 5, fluid, t, rho, rhoL0, vaporStart);
     }
     /** virial b dt.
      * @param fluid fluid input or derivative output; molar SI units
@@ -1811,12 +1619,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Reducing reducingGerg(double[] x, PureCritical[] pure, GergPair[] pairs, double[] dtDx, double[] drhoDx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_reducing"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_reducing_gerg", new java.lang.foreign.MemoryLayout[]{Native.type("double *"), Native.type("rm_helmholtz_pure_critical *"), Native.type("size_t"), Native.type("rm_helmholtz_gerg_pair *"), Native.type("size_t"), Native.type("double *"), Native.type("double *"), Native.type("rm_helmholtz_reducing *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, pure, x.length, pairs, pairs.length, dtDx, drhoDx, result, detail});
-            return (Reducing) Native.read(Reducing.class, result);
-        }
+        return Native.result(Reducing.class, "rm_helmholtz_reducing_gerg",
+            "double *;rm_helmholtz_pure_critical *;size_t;rm_helmholtz_gerg_pair *;size_t;double *;double *;rm_helmholtz_reducing *;rm_helmholtz_error_detail *", 7, x, pure, x.length, pairs, pairs.length, dtDx, drhoDx);
     }
     /** reducing gerg.
      * @param x x input or derivative output; molar SI units
@@ -1828,12 +1632,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static ReducingF32 reducingGerg(float[] x, PureCriticalF32[] pure, GergPairF32[] pairs, float[] dtDx, float[] drhoDx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_reducing_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_reducing_gerg_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float *"), Native.type("rm_helmholtz_pure_critical_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_gerg_pair_f32 *"), Native.type("size_t"), Native.type("float *"), Native.type("float *"), Native.type("rm_helmholtz_reducing_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, pure, x.length, pairs, pairs.length, dtDx, drhoDx, result, detail});
-            return (ReducingF32) Native.read(ReducingF32.class, result);
-        }
+        return Native.result(ReducingF32.class, "rm_helmholtz_reducing_gerg_f32",
+            "float *;rm_helmholtz_pure_critical_f32 *;size_t;rm_helmholtz_gerg_pair_f32 *;size_t;float *;float *;rm_helmholtz_reducing_f32 *;rm_helmholtz_error_detail *", 7, x, pure, x.length, pairs, pairs.length, dtDx, drhoDx);
     }
     /** reducing lj.
      * @param x x input or derivative output; molar SI units
@@ -1845,12 +1645,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Reducing reducingLj(double[] x, PureCritical[] pure, LjPair[] pairs, double[] dtDx, double[] drhoDx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_reducing"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_reducing_lj", new java.lang.foreign.MemoryLayout[]{Native.type("double *"), Native.type("rm_helmholtz_pure_critical *"), Native.type("size_t"), Native.type("rm_helmholtz_lj_pair *"), Native.type("size_t"), Native.type("double *"), Native.type("double *"), Native.type("rm_helmholtz_reducing *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, pure, x.length, pairs, pairs.length, dtDx, drhoDx, result, detail});
-            return (Reducing) Native.read(Reducing.class, result);
-        }
+        return Native.result(Reducing.class, "rm_helmholtz_reducing_lj",
+            "double *;rm_helmholtz_pure_critical *;size_t;rm_helmholtz_lj_pair *;size_t;double *;double *;rm_helmholtz_reducing *;rm_helmholtz_error_detail *", 7, x, pure, x.length, pairs, pairs.length, dtDx, drhoDx);
     }
     /** reducing lj.
      * @param x x input or derivative output; molar SI units
@@ -1862,12 +1658,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static ReducingF32 reducingLj(float[] x, PureCriticalF32[] pure, LjPairF32[] pairs, float[] dtDx, float[] drhoDx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_reducing_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_reducing_lj_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float *"), Native.type("rm_helmholtz_pure_critical_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_lj_pair_f32 *"), Native.type("size_t"), Native.type("float *"), Native.type("float *"), Native.type("rm_helmholtz_reducing_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, pure, x.length, pairs, pairs.length, dtDx, drhoDx, result, detail});
-            return (ReducingF32) Native.read(ReducingF32.class, result);
-        }
+        return Native.result(ReducingF32.class, "rm_helmholtz_reducing_lj_f32",
+            "float *;rm_helmholtz_pure_critical_f32 *;size_t;rm_helmholtz_lj_pair_f32 *;size_t;float *;float *;rm_helmholtz_reducing_f32 *;rm_helmholtz_error_detail *", 7, x, pure, x.length, pairs, pairs.length, dtDx, drhoDx);
     }
     /** mixture alpha.
      * @param x x input or derivative output; molar SI units
@@ -1881,12 +1673,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static MixtureValues mixtureAlpha(double[] x, Component[] components, Reducing reducing, double delta, double tau, double[] idealDx, double[] residualDx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_mixture_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_mixture_alpha", new java.lang.foreign.MemoryLayout[]{Native.type("double *"), Native.type("rm_helmholtz_component *"), Native.type("size_t"), Native.type("rm_helmholtz_reducing *"), Native.type("double"), Native.type("double"), Native.type("double *"), Native.type("double *"), Native.type("rm_helmholtz_mixture_values *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, components, x.length, reducing, delta, tau, idealDx, residualDx, result, detail});
-            return (MixtureValues) Native.read(MixtureValues.class, result);
-        }
+        return Native.result(MixtureValues.class, "rm_helmholtz_mixture_alpha",
+            "double *;rm_helmholtz_component *;size_t;rm_helmholtz_reducing *;double;double;double *;double *;rm_helmholtz_mixture_values *;rm_helmholtz_error_detail *", 8, x, components, x.length, reducing, delta, tau, idealDx, residualDx);
     }
     /** mixture alpha.
      * @param x x input or derivative output; molar SI units
@@ -1900,12 +1688,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static MixtureValuesF32 mixtureAlpha(float[] x, ComponentF32[] components, ReducingF32 reducing, float delta, float tau, float[] idealDx, float[] residualDx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_mixture_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_mixture_alpha_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float *"), Native.type("rm_helmholtz_component_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_reducing_f32 *"), Native.type("float"), Native.type("float"), Native.type("float *"), Native.type("float *"), Native.type("rm_helmholtz_mixture_values_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, components, x.length, reducing, delta, tau, idealDx, residualDx, result, detail});
-            return (MixtureValuesF32) Native.read(MixtureValuesF32.class, result);
-        }
+        return Native.result(MixtureValuesF32.class, "rm_helmholtz_mixture_alpha_f32",
+            "float *;rm_helmholtz_component_f32 *;size_t;rm_helmholtz_reducing_f32 *;float;float;float *;float *;rm_helmholtz_mixture_values_f32 *;rm_helmholtz_error_detail *", 8, x, components, x.length, reducing, delta, tau, idealDx, residualDx);
     }
     /** departure.
      * @param x x input or derivative output; molar SI units
@@ -1917,12 +1701,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static Derivs departure(double[] x, DeparturePair[] pairs, double delta, double tau, double[] dx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_departure", new java.lang.foreign.MemoryLayout[]{Native.type("double *"), Native.type("size_t"), Native.type("rm_helmholtz_departure_pair *"), Native.type("size_t"), Native.type("double"), Native.type("double"), Native.type("double *"), Native.type("rm_helmholtz_derivs *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, x.length, pairs, pairs.length, delta, tau, dx, result, detail});
-            return (Derivs) Native.read(Derivs.class, result);
-        }
+        return Native.result(Derivs.class, "rm_helmholtz_departure",
+            "double *;size_t;rm_helmholtz_departure_pair *;size_t;double;double;double *;rm_helmholtz_derivs *;rm_helmholtz_error_detail *", 7, x, x.length, pairs, pairs.length, delta, tau, dx);
     }
     /** departure.
      * @param x x input or derivative output; molar SI units
@@ -1934,12 +1714,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static DerivsF32 departure(float[] x, DeparturePairF32[] pairs, float delta, float tau, float[] dx) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_derivs_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_departure_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float *"), Native.type("size_t"), Native.type("rm_helmholtz_departure_pair_f32 *"), Native.type("size_t"), Native.type("float"), Native.type("float"), Native.type("float *"), Native.type("rm_helmholtz_derivs_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, x.length, pairs, pairs.length, delta, tau, dx, result, detail});
-            return (DerivsF32) Native.read(DerivsF32.class, result);
-        }
+        return Native.result(DerivsF32.class, "rm_helmholtz_departure_f32",
+            "float *;size_t;rm_helmholtz_departure_pair_f32 *;size_t;float;float;float *;rm_helmholtz_derivs_f32 *;rm_helmholtz_error_detail *", 7, x, x.length, pairs, pairs.length, delta, tau, dx);
     }
     /** mixture alpha departure.
      * @param x x input or derivative output; molar SI units
@@ -1954,12 +1730,8 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static MixtureValues mixtureAlphaDeparture(double[] x, Component[] components, Reducing reducing, double delta, double tau, double[] idealDx, double[] residualDx, DeparturePair[] pairs) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_mixture_values"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_mixture_alpha_departure", new java.lang.foreign.MemoryLayout[]{Native.type("double *"), Native.type("rm_helmholtz_component *"), Native.type("size_t"), Native.type("rm_helmholtz_reducing *"), Native.type("double"), Native.type("double"), Native.type("double *"), Native.type("double *"), Native.type("rm_helmholtz_mixture_values *"), Native.type("rm_helmholtz_departure_pair *"), Native.type("size_t"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, components, x.length, reducing, delta, tau, idealDx, residualDx, result, pairs, pairs.length, detail});
-            return (MixtureValues) Native.read(MixtureValues.class, result);
-        }
+        return Native.result(MixtureValues.class, "rm_helmholtz_mixture_alpha_departure",
+            "double *;rm_helmholtz_component *;size_t;rm_helmholtz_reducing *;double;double;double *;double *;rm_helmholtz_mixture_values *;rm_helmholtz_departure_pair *;size_t;rm_helmholtz_error_detail *", 8, x, components, x.length, reducing, delta, tau, idealDx, residualDx, pairs, pairs.length);
     }
     /** mixture alpha departure.
      * @param x x input or derivative output; molar SI units
@@ -1974,11 +1746,7 @@ public final class Helmholtz {
      * @throws HelmholtzException if the model or inputs are rejected
      */
     public static MixtureValuesF32 mixtureAlphaDeparture(float[] x, ComponentF32[] components, ReducingF32 reducing, float delta, float tau, float[] idealDx, float[] residualDx, DeparturePairF32[] pairs) {
-        try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_mixture_values_f32"));
-            var detail = arena.allocate(Native.DETAIL);
-            Native.call(arena, "rm_helmholtz_mixture_alpha_departure_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float *"), Native.type("rm_helmholtz_component_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_reducing_f32 *"), Native.type("float"), Native.type("float"), Native.type("float *"), Native.type("float *"), Native.type("rm_helmholtz_mixture_values_f32 *"), Native.type("rm_helmholtz_departure_pair_f32 *"), Native.type("size_t"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{x, components, x.length, reducing, delta, tau, idealDx, residualDx, result, pairs, pairs.length, detail});
-            return (MixtureValuesF32) Native.read(MixtureValuesF32.class, result);
-        }
+        return Native.result(MixtureValuesF32.class, "rm_helmholtz_mixture_alpha_departure_f32",
+            "float *;rm_helmholtz_component_f32 *;size_t;rm_helmholtz_reducing_f32 *;float;float;float *;float *;rm_helmholtz_mixture_values_f32 *;rm_helmholtz_departure_pair_f32 *;size_t;rm_helmholtz_error_detail *", 8, x, components, x.length, reducing, delta, tau, idealDx, residualDx, pairs, pairs.length);
     }
 }
