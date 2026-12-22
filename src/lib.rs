@@ -74,6 +74,8 @@ pub mod saturation;
 pub mod saturation_p;
 pub mod state;
 pub mod virial;
+pub mod water_conductivity;
+pub mod water_viscosity;
 
 pub use error::Error;
 pub use float::Float;
@@ -81,6 +83,10 @@ pub use fluid::{
     AncillaryTerm, Derivs, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, Phase,
     PlanckEinstein, PowerTerm, Residual,
 };
+pub use water_conductivity::{
+    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced,
+};
+pub use water_viscosity::{water_viscosity, water_viscosity_enhanced};
 
 pub use ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density};
 pub use density::density_pt;
