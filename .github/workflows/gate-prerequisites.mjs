@@ -323,7 +323,7 @@ test('Given a tool that the gate needs, when the setup is read, then it installs
   const setup = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
   const image = new Set('c++ cc g++ gcc cargo rustup node perl prove podchecker python3 go'.split(' '));
   const installed = {
-    java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless',
+    java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless', jar: 'openjdk-25-jdk-headless',
     R: 'r-base', Rscript: 'r-base', gnat: 'gnat', gprbuild: 'gprbuild', gprls: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'spark',
     'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt', goimports: 'goimports', 'golangci-lint': 'golangci-lint',
     mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==', mkoctfile: 'liboctave-dev',
@@ -340,4 +340,34 @@ test('Given a tool that the gate needs, when the setup is read, then it installs
     '--manifest-path python/pyo3/Cargo.toml', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu']) {
     assert.ok(setup.includes(item), `the setup does not install ${item}`);
   }
+});
+
+
+test('Given Maven workflow, when inspected, then only v tags publish after universal jar replay', () => {
+  const workflow = readFileSync('.github/workflows/maven.yml', 'utf8');
+  assert.match(workflow, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/m);
+  const publish = workflow.split(/^  publish:$/m)[1];
+  assert.ok(publish);
+  assert.match(publish, /^    needs: replay$/m);
+  assert.match(publish, /^    if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)$/m);
+  assert.match(publish, /^    environment: maven-central$/m);
+  assert.match(publish, /GITHUB_REF_NAME.*== 'v' \+ version/);
+  assert.match(publish, /error.code != 404/);
+  assert.match(publish, /already on Maven Central; nothing to publish/);
+  assert.match(publish, /if: steps.exists.outputs.found == 'false'/);
+  assert.match(publish, /ERROR: Maven Central publishing requires secret/);
+  assert.match(publish, /mvn -B -s "\$settings" -f java\/pom.xml -Pcentral deploy/);
+  assert.doesNotMatch(workflow.split(/^  publish:$/m)[0], /secrets\.|-Pcentral| deploy/);
+  const c = readFileSync('.github/workflows/c-release.yml', 'utf8');
+  const targets = text => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(match => match.slice(1));
+  assert.deepEqual(targets(workflow), targets(c));
+  assert.match(workflow, /matrix: &platforms/);
+  assert.match(workflow, /matrix: \*platforms/);
+  assert.match(workflow, /bash java\/ci.sh replay/);
+  assert.match(workflow, /path: java\/src\/main\/resources\/native/);
+  for (const line of workflow.match(/uses: .*/g)) {
+    assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # /);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+  assert.equal(workflowCheck(workflow).status, 0);
 });

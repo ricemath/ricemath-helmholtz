@@ -17,7 +17,7 @@
   </developers>
   <scm>
     <connection>scm:git:https://github.com/ricemath/ricemath-helmholtz.git</connection>
-    <developerConnection>scm:git:ssh://git@github.com/ricemath/ricemath-helmholtz.git</developerConnection>
+    <developerConnection>scm:git:https://github.com/ricemath/ricemath-helmholtz.git</developerConnection>
     <url>https://github.com/ricemath/ricemath-helmholtz</url>
   </scm>
   <properties>
