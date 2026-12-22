@@ -229,6 +229,10 @@ final class Native {
             if (code != 0) throw new HelmholtzException(code, detail);
             for (int i = 0; i < values.length; i++) {
                 // C writes derivative slices; copy them back only after a successful call.
+                boolean writable = name.contains("reducing_") ? i == 5 || i == 6
+                    : name.contains("mixture_") ? i == 6 || i == 7
+                    : name.contains("departure") && i == 6;
+                if (!writable) continue;
                 if (values[i] instanceof double[] a) for (int k = 0; k < a.length; k++)
                     a[k] = ((MemorySegment) nativeArgs[i]).getAtIndex(ValueLayout.JAVA_DOUBLE, k);
                 if (values[i] instanceof float[] a) for (int k = 0; k < a.length; k++)
