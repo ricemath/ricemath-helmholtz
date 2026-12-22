@@ -74,6 +74,7 @@ pub mod saturation;
 pub mod saturation_p;
 pub mod state;
 pub mod virial;
+pub mod water_melting;
 
 pub use error::Error;
 pub use float::Float;
@@ -91,6 +92,7 @@ pub use saturation::{Saturation, saturation_t};
 pub use saturation_p::{SaturationP, saturation_p};
 pub use state::{State, state};
 pub use virial::{boyle_temperature, virial_b, virial_c};
+pub use water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

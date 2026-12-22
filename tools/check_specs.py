@@ -22,6 +22,7 @@ MODULES = [
     "density",
     "saturation",
     "saturation_p",
+    "water_melting",
     "ancillary",
     "virial",
     "flash",
