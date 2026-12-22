@@ -27,3 +27,4 @@ TREND or of any GPL or LGPL library while writing this repository, did not read 
 copied no fluid data. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+| https://iapws.org/documents/release/MeltSub.download | 2026-12-22 | 706b17a9c646979aa77c589db145a6a707e7b19527aefbdb70dc230898cfc839 | docs/sources/iapws-r14-08-melting.pdf |
