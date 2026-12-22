@@ -248,7 +248,7 @@ final class Native {
             MethodHandle handle = HANDLES.computeIfAbsent("rm_helmholtz_error_kind",
                 key -> LINKER.downcallHandle(Library.LOOKUP.find(key).orElseThrow(),
                     FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)));
-            return HelmholtzException.Kind.fromCode((Integer) handle.invokeExact(code));
+            return HelmholtzException.Kind.fromCode((int) handle.invokeExact(code));
         } catch (RuntimeException | Error e) { throw e; }
         catch (Throwable e) { throw new IllegalStateException(e); }
     }
