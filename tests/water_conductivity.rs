@@ -91,7 +91,7 @@ fn critical_inputs_and_limits() {
         cv: 3000.0,
         viscosity: 0.00004,
         drho_dp: 0.001,
-        drho_dp_ref: 0.000001,
+        drho_dp_ref: 0.000_001,
     };
     assert!(
         water_conductivity_enhanced(647.35, 322.0, &valid).unwrap()

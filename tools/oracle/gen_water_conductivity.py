@@ -11,9 +11,12 @@ import argparse
 import math
 import pathlib
 import sys
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gen_water_viscosity import header, length

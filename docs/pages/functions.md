@@ -972,3 +972,26 @@ Use compatible units for arithmetic; the methods do not track units.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Ordinary-water transport (Rust)
+
+These functions use mass SI units, unlike the molar EOS functions above. Attribution:
+International Association for the Properties of Water and Steam, R12-08 (2008), R15-11 (2011).
+
+| Function | Inputs | Result |
+|---|---|---|
+| `water_viscosity(t, rho)` | Temperature K, mass density kg/m³ | Viscosity Pa s, without enhancement |
+| `water_conductivity(t, rho)` | Temperature K, mass density kg/m³ | Conductivity W/(m K), without enhancement |
+| `water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref)` | Above, plus (∂rho/∂p)T in kg/(m³ Pa) at the state and at 970.644 K at the same density | Viscosity Pa s with enhancement |
+| `water_conductivity_enhanced(t, rho, &critical)` | Above, plus `WaterConductivityCritical`: cp, cv in J/(kg K), enhanced viscosity in Pa s, both density-pressure derivatives | Conductivity W/(m K) with enhancement |
+
+```rust
+let mu = ricemath_helmholtz::water_viscosity(298.15_f64, 998.0)?;
+let lambda = ricemath_helmholtz::water_conductivity(298.15_f64, 998.0)?;
+# Ok::<(), ricemath_helmholtz::Error>(())
+```
+
+All inputs must be finite, t > 0, rho >= 0, derivatives >= 0, cp >= cv > 0 and viscosity > 0.
+Invalid inputs return `InvalidInput`; nonpositive or nonfinite results return `NoValue`.
+The pressure-dependent physical ranges are in the module docs (release section 2.4).
+The caller supplies stable water EOS properties and checks pressure and phase validity.

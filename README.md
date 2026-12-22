@@ -4,7 +4,8 @@
 
 This library helps you work out how a liquid or gas behaves.
 You supply a model, which is a set of numbers and rules for one substance.
-The library includes no data for real substances.
+The EOS engine includes no data for real substances. The Rust water transport functions use
+the IAPWS viscosity and conductivity correlations, with density and EOS properties from the caller.
 Engineers and scientists can use it to plan or check heating and cooling equipment.
 For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.
 You can also find when a liquid will boil.
@@ -2505,3 +2506,21 @@ Licence: MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Ordinary-water transport (Rust)
+
+Supply temperature in K and **mass density in kg/m³** (the EOS API uses mol/m³).
+The plain calls omit critical enhancement:
+
+```rust
+let mu = ricemath_helmholtz::water_viscosity(298.15_f64, 998.0)?; // Pa s
+let lambda = ricemath_helmholtz::water_conductivity(298.15_f64, 998.0)?; // W/(m K)
+# Ok::<(), ricemath_helmholtz::Error>(())
+```
+
+For enhancement, call `water_viscosity_enhanced` with density-pressure derivatives at the state
+and at 970.644 K at the same density. Call `water_conductivity_enhanced` with
+`WaterConductivityCritical` (mass-specific cp and cv, enhanced viscosity and those derivatives).
+See the module docs for units, physical ranges, errors and examples. These implement the
+International Association for the Properties of Water and Steam releases R12-08 and R15-11;
+no water EOS or pressure/phase validation is included.

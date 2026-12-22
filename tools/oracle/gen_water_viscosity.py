@@ -11,9 +11,12 @@ import argparse
 import math
 import pathlib
 import sys
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 # R12-08 table 2, sparse (i,j,coefficient), read: direct.
