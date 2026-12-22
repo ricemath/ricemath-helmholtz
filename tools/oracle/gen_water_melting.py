@@ -23,7 +23,11 @@ MELT = {
         "251.165",
         "273.16",
         "pi",
-        (("0.119539337e7", "3"), ("0.808183159e5", "25.75"), ("0.333826860e4", "103.75")),
+        (
+            ("0.119539337e7", "3"),
+            ("0.808183159e5", "25.75"),
+            ("0.333826860e4", "103.75"),
+        ),
     ),
     "III": ("251.165", "208.566e6", "251.165", "256.164", "pi", (("-0.299948", "60"),)),
     "V": ("256.164", "350.1e6", "256.164", "273.31", "pi", (("-1.18721", "8"),)),
@@ -37,10 +41,19 @@ MELT = {
         (("1.73683", "-1"), ("-0.0544606", "5"), ("0.806106e-7", "22")),
     ),
 }
-SUBL = (("-0.212144006e2", "0.333333333e-2"), ("0.273203819e2", "0.120666667e1"), ("-0.610598130e1", "0.170333333e1"))
+SUBL = (
+    ("-0.212144006e2", "0.333333333e-2"),
+    ("0.273203819e2", "0.120666667e1"),
+    ("-0.610598130e1", "0.170333333e1"),
+)
 # Table 3: ice, T/K, p/MPa
-TABLE3 = (("Ih", 260.0, 138.268), ("III", 254.0, 268.685), ("V", 265.0, 479.640),
-          ("VI", 320.0, 1356.76), ("VII", 550.0, 6308.71))
+TABLE3 = (
+    ("Ih", 260.0, 138.268),
+    ("III", 254.0, 268.685),
+    ("V", 265.0, 479.640),
+    ("VI", 320.0, 1356.76),
+    ("VII", 550.0, 6308.71),
+)
 TABLE3_SUBL = (230.0, 8.94735e-6)
 POINTS = 6
 
@@ -62,7 +75,9 @@ def sublimation(t: float) -> tuple:
     theta = mp.mpf(t) / mp.mpf("273.16")
     parts = [(mp.mpf(a), mp.mpf(b)) for a, b in SUBL]
     s = sum(a * theta**b for a, b in parts) / theta
-    return mp.exp(s) * mp.mpf("611.657"), 1 + sum(abs(a) * theta**b for a, b in parts) / theta
+    return mp.exp(s) * mp.mpf("611.657"), 1 + sum(
+        abs(a) * theta**b for a, b in parts
+    ) / theta
 
 
 def tolerance(amp: object, eps: float) -> float:
@@ -86,18 +101,42 @@ def main() -> None:
         for k in range(POINTS):
             t = float(lo) + (float(hi) - float(lo)) * k / (POINTS - 1)
             value, amp = melting(ice, t)
-            rows.append(["melting_pressure", ice, f"{t:.17g}", "-", mp.nstr(value, 25),
-                         f"{tolerance(amp, EPS64):.3g}", f"{tolerance(amp, EPS32):.3g}"])
-        for t, error in ((float(lo) - 1.0, "InvalidInput:t"), (float(hi) + 1.0, "InvalidInput:t"),
-                         (float("nan"), "InvalidInput:t"), (float("inf"), "InvalidInput:t")):
+            rows.append(
+                [
+                    "melting_pressure",
+                    ice,
+                    f"{t:.17g}",
+                    "-",
+                    mp.nstr(value, 25),
+                    f"{tolerance(amp, EPS64):.3g}",
+                    f"{tolerance(amp, EPS32):.3g}",
+                ]
+            )
+        for t, error in (
+            (float(lo) - 1.0, "InvalidInput:t"),
+            (float(hi) + 1.0, "InvalidInput:t"),
+            (float("nan"), "InvalidInput:t"),
+            (float("inf"), "InvalidInput:t"),
+        ):
             rows.append(["melting_pressure", ice, f"{t:.17g}", error, "-", "-", "-"])
     for k in range(POINTS + 4):
         t = 50.0 + (273.16 - 50.0) * k / (POINTS + 3)
         value, amp = sublimation(t)
-        rows.append(["sublimation_pressure", "-", f"{t:.17g}", "-", mp.nstr(value, 25),
-                     f"{tolerance(amp, EPS64):.3g}", f"{tolerance(amp, EPS32):.3g}"])
+        rows.append(
+            [
+                "sublimation_pressure",
+                "-",
+                f"{t:.17g}",
+                "-",
+                mp.nstr(value, 25),
+                f"{tolerance(amp, EPS64):.3g}",
+                f"{tolerance(amp, EPS32):.3g}",
+            ]
+        )
     for t in (49.0, 274.0, float("nan"), float("-inf")):
-        rows.append(["sublimation_pressure", "-", f"{t:.17g}", "InvalidInput:t", "-", "-", "-"])
+        rows.append(
+            ["sublimation_pressure", "-", f"{t:.17g}", "InvalidInput:t", "-", "-", "-"]
+        )
     header = (
         f"# generator: gen_water_melting.py 1.0; date {args.date}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}\n"
