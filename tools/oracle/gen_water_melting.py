@@ -81,7 +81,7 @@ def sublimation(t: float) -> tuple:
 
 
 def tolerance(amp: object, eps: float) -> float:
-    """A relative bound: 32 eps times the amplification."""
+    """Return a relative bound: 32 eps times the amplification."""
     return float(32 * eps * (1 + amp))
 
 
@@ -133,10 +133,10 @@ def main() -> None:
                 f"{tolerance(amp, EPS32):.3g}",
             ]
         )
-    for t in (49.0, 274.0, float("nan"), float("-inf")):
-        rows.append(
-            ["sublimation_pressure", "-", f"{t:.17g}", "InvalidInput:t", "-", "-", "-"]
-        )
+    rows.extend(
+        ["sublimation_pressure", "-", f"{t:.17g}", "InvalidInput:t", "-", "-", "-"]
+        for t in (49.0, 274.0, float("nan"), float("-inf"))
+    )
     header = (
         f"# generator: gen_water_melting.py 1.0; date {args.date}; "
         f"python {sys.version.split()[0]}; mpmath {mp.__version__}\n"
