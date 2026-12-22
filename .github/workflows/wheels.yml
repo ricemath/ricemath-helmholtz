@@ -1,6 +1,6 @@
-# Wheels of the Python package pyrmathhelmholtz: the pyo3 module (abi3) and the ctypes layer with the
-# C library of capi/ inside. Built with maturin-action. This workflow builds the wheels and publishes
-# them on a `py-v*` tag, to PyPI by trusted publishing (no token, no secret). Other pushes build only.
+# Builds the pyrmathhelmholtz wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
 
 on:
@@ -11,69 +11,103 @@ on:
 permissions:
   contents: read
 
+env:
+  LIB_CAPI_PACKAGE: ricemath-helmholtz-capi
+  LIB_WASM_PACKAGE: ricemath-helmholtz-wasm
+  LIB_PYTHON_PACKAGE: pyrmathhelmholtz
+  LIB_REPLAY_EXAMPLE: fixture_results
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: ${{ matrix.os }} ${{ matrix.arch }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, arch: x86_64, manylinux: "2_28" }
-          - { os: ubuntu-24.04-arm, arch: aarch64, manylinux: "2_28" }
-          - { os: macos-15-intel, arch: x86_64, manylinux: "" }
-          - { os: macos-15, arch: arm64, manylinux: "" }
-          - { os: windows-2022, arch: AMD64, manylinux: "" }
-    env:
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-    defaults:
-      run:
-        shell: bash
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          RICEMATH_HELMHOLTZ_RESULTS=/w/fixture_results.tsv RICEMATH_HELMHOLTZ_REQUIRE_PYO3=1 \
+            "$py/python" -m pytest -q -p no:cacheprovider /w/python/tests/test_replay.py /w/python/tests/test_pyo3_wheel.py
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
         with:
           python-version: "3.12"
-      # macOS and Windows: build the C library on the runner and copy it into pyrmathhelmholtz/_lib/.
-      - name: C library for the ctypes layer
-        if: runner.os != 'Linux'
-        run: |
-          cargo build --release --locked -p ricemath-helmholtz-capi
-          mkdir -p python/pyrmathhelmholtz/_lib
-          case "$RUNNER_OS" in
-            macOS) cp target/release/libricemath_helmholtz_capi.dylib python/pyrmathhelmholtz/_lib/ ;;
-            Windows) cp target/release/ricemath_helmholtz_capi.dll python/pyrmathhelmholtz/_lib/ ;;
-          esac
-      - name: Build the wheel with maturin
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
         with:
-          working-directory: python
-          manylinux: ${{ matrix.manylinux || 'auto' }}
-          args: --release --locked --out ../wheelhouse
-          # Linux: build the C library inside the manylinux container, so it has the same glibc.
-          before-script-linux: |
-            (
-              cd ..
-              cargo build --release --locked -p ricemath-helmholtz-capi
-              mkdir -p python/pyrmathhelmholtz/_lib
-              cp target/release/libricemath_helmholtz_capi.so python/pyrmathhelmholtz/_lib/
-              chmod a+rwx python/pyrmathhelmholtz/_lib
-            )
-      # Replay test from the installed wheel, outside the checkout, with RICEMATH_HELMHOLTZ_LIB unset.
-      - name: Install the wheel and replay the fixtures through the pyo3 module
+          toolchain: stable
+      - name: Build the wheel
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          rm -rf python/pyrmathhelmholtz/_lib
-          python -m pip install pytest
-          python -m pip install --no-deps --no-index wheelhouse/*.whl
-          cargo run --locked --quiet -p ricemath-helmholtz-wasm --example fixture_results > fixture_results.tsv
-          mkdir -p wheel-run
-          cd wheel-run
+          python -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
           RICEMATH_HELMHOLTZ_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" RICEMATH_HELMHOLTZ_REQUIRE_PYO3=1 \
             python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" \
             "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
 
   publish:

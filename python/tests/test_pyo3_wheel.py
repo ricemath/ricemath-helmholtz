@@ -17,11 +17,15 @@ from test_replay import native_module
 PYTHON = Path(__file__).resolve().parents[1]
 ROOT = PYTHON.parent
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    "linux-x86_64",
+    "linux-aarch64",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
 }
 
 
@@ -97,19 +101,19 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when it is read, then maturin-action builds every platform.
+    """Given wheels.yml, when it is read, then the template matrix builds every platform with maturin.
 
     Publish happens only in job publish.
     """
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text()
-    assert "PyO3/maturin-action@" in text
+    assert "maturin" in text
     assert "cibuildwheel" not in text
     assert "secrets" not in text
     build_part, publish_part = text.split("\n  publish:\n", 1)
     publish = r"pypi-publish|maturin publish|command: publish|upload-pypi|twine"
     assert not re.search(publish, build_part, re.IGNORECASE)
     assert re.search("pypa/gh-action-pypi-publish@", publish_part)
-    matrix = set(re.findall(r"\{ os: ([\w.-]+), arch: (\w+)", text))
+    matrix = set(re.findall(r"\{ name: ([\w-]+),", text))
     assert matrix == PLATFORMS
     uses = re.findall(r"uses: ([\w./-]+)@(\S+)", text)
     assert uses
