@@ -75,8 +75,8 @@ pub mod saturation;
 pub mod saturation_p;
 pub mod state;
 pub mod virial;
-pub mod water_melting;
 pub mod water_conductivity;
+pub mod water_melting;
 pub mod water_viscosity;
 
 pub use error::Error;
