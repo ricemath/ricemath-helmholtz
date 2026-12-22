@@ -33,6 +33,7 @@ final class Native {
     // Lookup and handles keep the shared library open, never a call's native memory.
     private static final class Library {
         static final SymbolLookup LOOKUP = load();
+        @SuppressWarnings("restricted") // Paths are loaded into the library lifetime arena.
         private static SymbolLookup load() {
             String file = System.mapLibraryName("ricemath_helmholtz_capi");
             List<String> failures = new ArrayList<>();
@@ -194,6 +195,7 @@ final class Native {
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
+    @SuppressWarnings("restricted") // Signatures come from the C header; all pointer storage is call-scoped.
     static void call(Arena arena, String name, MemoryLayout[] layouts, Object[] values) {
         try {
             // Shared n arrays must match before C is allowed to read them.
@@ -239,6 +241,7 @@ final class Native {
 
     static String version() { return string("rm_helmholtz_version"); }
     static String kindName(int code) { return string("rm_helmholtz_error_kind_name", code); }
+    @SuppressWarnings("restricted") // The C contract returns static, terminated strings.
     private static String string(String name, Object... args) {
         try {
             MemoryLayout[] layouts = args.length == 0 ? new MemoryLayout[0] : new MemoryLayout[]{ValueLayout.JAVA_INT};
