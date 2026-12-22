@@ -1,6 +1,6 @@
 # ricemath-helmholtz
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -965,6 +965,129 @@ Use compatible units for arithmetic; the methods do not track units.
 **It fails when:** Never; it returns a Boolean without an error.
 
 **Method:** Uses the type's finite-value check.
+
+## Ordinary-water transport (Rust)
+
+These functions use mass SI units, unlike the molar EOS functions above. Attribution:
+International Association for the Properties of Water and Steam, R12-08 (2008), R15-11 (2011).
+
+| Function | Inputs | Result |
+|---|---|---|
+| `water_viscosity(t, rho)` | Temperature K, mass density kg/m³ | Viscosity Pa s, without enhancement |
+| `water_conductivity(t, rho)` | Temperature K, mass density kg/m³ | Conductivity W/(m K), without enhancement |
+| `water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref)` | Above, plus (∂rho/∂p)T in kg/(m³ Pa) at the state and at 970.644 K at the same density | Viscosity Pa s with enhancement |
+| `water_conductivity_enhanced(t, rho, &critical)` | Above, plus `WaterConductivityCritical`: cp, cv in J/(kg K), enhanced viscosity in Pa s, both density-pressure derivatives | Conductivity W/(m K) with enhancement |
+
+```rust
+let mu = ricemath_helmholtz::water_viscosity(298.15_f64, 998.0)?;
+let lambda = ricemath_helmholtz::water_conductivity(298.15_f64, 998.0)?;
+# Ok::<(), ricemath_helmholtz::Error>(())
+```
+
+All inputs must be finite, t > 0, rho >= 0, derivatives >= 0, cp >= cv > 0 and viscosity > 0.
+Invalid inputs return `InvalidInput`; nonpositive or nonfinite results return `NoValue`.
+The pressure-dependent physical ranges are in the module docs (release section 2.4).
+The caller supplies stable water EOS properties and checks pressure and phase validity.
+
+### water_viscosity
+
+**In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R12-08 base correlation.
+
+### water_conductivity
+
+**In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R15-11 base correlation.
+
+### water_viscosity_enhanced
+
+**In plain words:** Finds how strongly ordinary water resists flow, including the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; drho_dp and drho_dp_ref in kg/(m³ Pa) >= 0, at t and 970.644 K at the same density. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R12-08 scientific critical enhancement.
+
+### water_conductivity_enhanced
+
+**In plain words:** Finds how well ordinary water conducts heat, including the extra effect near its critical point.
+
+**Languages:** Rust.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; critical holds cp >= cv > 0 in J/(kg K), viscosity > 0 in Pa s, and both density-pressure derivatives >= 0 in kg/(m³ Pa). All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Method:** IAPWS R15-11 scientific critical enhancement.
+
+## Ice melting and sublimation (Rust)
+
+### melting_pressure
+
+**In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+**Languages:** Rust.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
+
+**Result:** Melting pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### melting_range
+
+**In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+**Languages:** Rust.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII.
+
+**Result:** Lowest and highest temperature in K.
+
+**It fails when:** It does not fail.
+
+**Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### sublimation_pressure
+
+**In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given temperature.
+
+**Languages:** Rust.
+
+**Inputs:** t in K, finite, from 50 K to 273.16 K.
+
+**Result:** Sublimation pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Method:** IAPWS R14-08(2011) Eq. 6.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

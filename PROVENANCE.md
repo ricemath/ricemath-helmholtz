@@ -28,3 +28,20 @@ copied no fluid data. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
 | https://iapws.org/documents/release/MeltSub.download | 2026-12-22 | 706b17a9c646979aa77c589db145a6a707e7b19527aefbdb70dc230898cfc839 | docs/sources/iapws-r14-08-melting.pdf |
+| https://iapws.org/documents/release/viscosity.download | 2026-12-22 | 6e89cafb61618f38aeca88a5740181948db7300d2b4beafbb4228bb164657bef | docs/sources/iapws-r12-08-viscosity.pdf |
+| https://iapws.org/documents/release/ThCond.download | 2026-12-22 | 08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78 | docs/sources/iapws-r15-11-conductivity.pdf |
+
+## Ordinary-water transport releases (permission checked directly, 2026-12-22)
+
+Attribution: International Association for the Properties of Water and Steam (IAPWS).
+Both cover pages permit publication in whole or in part in all countries with attribution.
+Only mathematical formulas and numerical coefficients are used; no library code is used.
+
+| Title | Address | Read date | SHA256 | Terms | Used |
+|---|---|---|---|---|---|
+| Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance (R12-08) | https://iapws.org/documents/release/viscosity.download | 2026-12-22 | 6e89cafb61618f38aeca88a5740181948db7300d2b4beafbb4228bb164657bef | publication permitted with IAPWS attribution, cover page | equations (1)-(8), (10)-(12), (14)-(21a), tables 1-5; read: direct |
+| Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance (R15-11) | https://iapws.org/documents/release/ThCond.download | 2026-12-22 | 08e0e6114fa2a4d66dd642b3c127acea541c5b09d73abc4a8c5260c2bbeb2f78 | publication permitted with IAPWS attribution, cover page | equations (1)-(24), tables 1-5; read: direct |
+
+The PDFs were supplied as task inputs and are excluded from the Cargo package by its explicit include list.
+The earlier statement about no downloaded sources describes the release 0.1 seed; these two releases are
+now readable sources for ordinary-water transport only, not a water equation-of-state coefficient set.

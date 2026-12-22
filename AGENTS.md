@@ -130,3 +130,9 @@ No error state is stored; each call in progress uses its own detail struct.
 1. An Ada row edits only `ada/` and the files its text names. Only the first Ada row edits `tools/gate.sh`.
 2. The build folder is `target/ada` (set by the gate through `RICEMATH_ADA_OBJ`). The build leaves no file under `ada/`.
 3. A lint exception is a `pragma Warnings (Off, "<text>", Reason => "<why>")` around one item, or a `SPARK_Mode => Off` with a one-line reason. Never switch a check off for a whole file or in the project file.
+
+## Java binding (java/)
+Java rows use the standard JDK 22 FFM API, no JNI or third-party dependencies.
+They edit java/ and the gate, prerequisite setup and user pages named by their packet.
+Compile with --release 22 and -Xlint:all -Werror; run main-based tests with native access enabled.
+Each native call owns a confined Arena; only the shared library lookup has global lifetime.

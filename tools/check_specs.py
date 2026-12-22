@@ -28,6 +28,8 @@ MODULES = [
     "flash",
     "batch",
     "critical",
+    "water_viscosity",
+    "water_conductivity",
 ]
 KEYS = [
     "name",
