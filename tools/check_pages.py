@@ -140,8 +140,8 @@ def check(root: Path) -> list[str]:
                           if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
                           or (label == "In plain words" and not plain(body)))
     paths = {root / p for p in
-             ("java/README.md", "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-              "cobol/README.md")}
+             ("java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
+              "go/README.md", "r/README.md", "cobol/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
