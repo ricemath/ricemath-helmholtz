@@ -1045,6 +1045,50 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **Method:** IAPWS R15-11 scientific critical enhancement.
 
+## Ice melting and sublimation (Rust)
+
+### melting_pressure
+
+**In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+**Languages:** Rust.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
+
+**Result:** Melting pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### melting_range
+
+**In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+**Languages:** Rust.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII.
+
+**Result:** Lowest and highest temperature in K.
+
+**It fails when:** It does not fail.
+
+**Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### sublimation_pressure
+
+**In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given temperature.
+
+**Languages:** Rust.
+
+**Inputs:** t in K, finite, from 50 K to 273.16 K.
+
+**Result:** Sublimation pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Method:** IAPWS R14-08(2011) Eq. 6.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

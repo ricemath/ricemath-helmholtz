@@ -2523,6 +2523,72 @@ no water EOS or pressure/phase validation is included.
 
 - **Method:** IAPWS R15-11 scientific critical enhancement.
 
+## Ice melting and sublimation (Rust)
+
+- [`melting_pressure`](#melting_pressure)
+- [`melting_range`](#melting_range)
+- [`sublimation_pressure`](#sublimation_pressure)
+
+### `melting_pressure`
+
+- **Call:** `melting_pressure` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+- **In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+**Languages:** Rust.
+
+- **Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
+
+- **Result:** Melting pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+- **Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### `melting_range`
+
+- **Call:** `melting_range` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** It does not fail.
+
+- **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+**Languages:** Rust.
+
+- **Inputs:** ice, one of Ih, III, V, VI, VII.
+
+- **Result:** Lowest and highest temperature in K.
+
+**It fails when:** It does not fail.
+
+- **Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### `sublimation_pressure`
+
+- **Call:** `sublimation_pressure` (full signature and units in the module docs).
+
+- **Example:** See the executable example in this function's Rust API documentation.
+
+- **Errors:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+- **In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given temperature.
+
+**Languages:** Rust.
+
+- **Inputs:** t in K, finite, from 50 K to 273.16 K.
+
+- **Result:** Sublimation pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+- **Method:** IAPWS R14-08(2011) Eq. 6.
+
 ## Errors
 
 The non-exhaustive [Error](https://github.com/ricemath/ricemath-helmholtz/blob/main/src/error.rs) enum has these variants:
