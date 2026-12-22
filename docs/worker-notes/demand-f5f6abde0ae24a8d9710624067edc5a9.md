@@ -14,3 +14,4 @@ Java replay matched all 12,056 fixture rows bit for bit, and C smoke passed 235 
 C microcontroller static library and C documentation examples passed. WebAssembly built successfully and its type checks passed; waiting for replay and wheel stages.
 WebAssembly replay matched all 12,056 fixture rows bit for bit; Node documentation tests passed. Go lint reports zero issues, and Go race tests are running.
 Go race-test stage is still running without new output or failures. Continue waiting for the declared gate; no additional edits are justified.
+Go tests, race checks and one-iteration benchmarks passed. The gate moved to Go cross builds; the Python test still awaits its prepared wheel environment.
