@@ -7,3 +7,4 @@ Direct Python test collection needs the C shared library, which is not built yet
 The gate passed C, JavaScript, Python and shell lint and started Rust tests. A direct retry now finds the C library but still needs the generated target/python replay stream; wait for the gate to prepare the complete test environment.
 - 2026-12-22T23:50:03Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-f5f6abde0ae24a8d9710624067edc5a9.md, python/tests/test_pyo3_wheel.py.
 Workspace Rust tests and 71 core doctests passed; validation-report checks are running. The only implementation change remains the shortened test docstring.
+Validation report matches committed measurements byte for byte. SIMD Clippy passed and SIMD tests are progressing; waiting for the remaining gate stages.
