@@ -1863,7 +1863,7 @@ public final class Helmholtz {
             var result = arena.allocate(Native.type("rm_helmholtz_melting_range"));
             var detail = arena.allocate(Native.DETAIL);
             Native.call(arena, "rm_helmholtz_melting_range", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("rm_helmholtz_melting_range *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, result, detail});
-            return Native.read(MeltingRange.class, result);
+            return (MeltingRange) Native.read(MeltingRange.class, result);
         }
     }
     /** sublimation pressure.
@@ -1963,7 +1963,7 @@ public final class Helmholtz {
             var result = arena.allocate(Native.type("rm_helmholtz_melting_range_f32"));
             var detail = arena.allocate(Native.DETAIL);
             Native.call(arena, "rm_helmholtz_melting_range_f32", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("rm_helmholtz_melting_range_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, result, detail});
-            return Native.read(MeltingRangeF32.class, result);
+            return (MeltingRangeF32) Native.read(MeltingRangeF32.class, result);
         }
     }
     /** sublimation pressure.

@@ -62,6 +62,17 @@ macro_rules! replay {
                     checked += 1;
                 }
             }
+            assert!(checked > 10);
+        }
+    };
+}
+macro_rules! replay_melting {
+    ($test:ident, $t:ty, $melt:ident, $range:ident, $range_type:ident, $sub:ident, $single:expr) => {
+        #[test]
+        fn $test() {
+            let single = $single;
+            let n = |s: &str| s.parse::<$t>().unwrap();
+            let mut checked = 0;
             for line in include_str!("../../tests/data/water_melting.tsv")
                 .lines()
                 .filter(|s| !s.starts_with('#'))
@@ -109,7 +120,7 @@ macro_rules! replay {
                 }
                 checked += 1;
             }
-            assert!(checked > 80);
+            assert!(checked > 40);
         }
     };
 }
@@ -135,6 +146,25 @@ replay!(
     rm_helmholtz_water_conductivity_f32,
     rm_helmholtz_water_conductivity_enhanced_f32,
     RmHelmholtzWaterConductivityCritical,
+    rm_helmholtz_melting_pressure_f32,
+    rm_helmholtz_melting_range_f32,
+    RmHelmholtzMeltingRange,
+    rm_helmholtz_sublimation_pressure_f32,
+    true
+);
+
+replay_melting!(
+    melting_f64,
+    f64,
+    rm_helmholtz_melting_pressure,
+    rm_helmholtz_melting_range,
+    RmHelmholtzMeltingRange,
+    rm_helmholtz_sublimation_pressure,
+    false
+);
+replay_melting!(
+    melting_f32,
+    f32,
     rm_helmholtz_melting_pressure_f32,
     rm_helmholtz_melting_range_f32,
     RmHelmholtzMeltingRange,
