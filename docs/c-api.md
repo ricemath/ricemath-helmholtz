@@ -2476,6 +2476,73 @@ It compares every result bit and the error status.
 The largest difference found is zero.
 All measurements use made-up coefficients. They show no accuracy for a real fluid.
 
+## Ordinary water
+
+Call `rm_helmholtz_water_viscosity(t, rho, out, detail)` for viscosity in Pa s or
+`rm_helmholtz_water_conductivity(t, rho, out, detail)` for conductivity in W/(m K).
+Temperature is K, finite and > 0; density is **kg/m³**, finite and >= 0.
+These calls omit enhancement. Then call
+`rm_helmholtz_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out, detail)` or
+`rm_helmholtz_water_conductivity_enhanced(t, rho, critical, out, detail)`.
+The critical struct has cp, cv in J/(kg K), viscosity in Pa s, and drho_dp,
+drho_dp_ref in kg/(m³ Pa); cp >= cv > 0, viscosity > 0, derivatives >= 0.
+The reference derivative is at 970.644 K and the same density.
+Pressure-dependent validity and stable phase checks belong to the caller.
+
+`rm_helmholtz_melting_pressure(ice, t, out, detail)` returns Pa.
+`rm_helmholtz_melting_range(ice, out, detail)` writes a
+`rm_helmholtz_melting_range_values` with inclusive lo and hi bounds in K.
+Ice codes 0–4 mean Ih, III, V, VI, VII. Melting t must lie in those bounds.
+`rm_helmholtz_sublimation_pressure(t, out, detail)` returns Pa for 50–273.16 K.
+All seven calls have an `_f32` twin using float inputs and results.
+A required null pointer gives kind 4; invalid inputs give kind 1; a nonfinite
+result gives kind 2. The detail identifies the C argument and core field.
+Outputs are unchanged on failure; detail may be null. No callback is needed.
+
+## Water example
+
+Run this example from the repository root. The enhancement inputs are illustrative
+caller data, not a water EOS calculation. Base calls come before enhanced calls.
+
+```c
+/* Ordinary water uses mass SI units and caller-supplied critical inputs. */
+#include "ricemath_helmholtz.h"
+#include <stdio.h>
+
+int main(void) {
+    double out = 0;
+    rm_helmholtz_melting_range_values range = {0};
+    const rm_helmholtz_water_conductivity_critical critical = {4200, 4000, .001, 0, 0};
+    if (rm_helmholtz_water_viscosity(298.15, 998, &out, NULL) != 0) { return 1; }
+    (void)printf("viscosity = %.12g Pa s\n", out);
+    if (rm_helmholtz_water_viscosity_enhanced(298.15, 998, 0, 0, &out, NULL) != 0) { return 1; }
+    (void)printf("enhanced viscosity = %.12g Pa s\n", out);
+    if (rm_helmholtz_water_conductivity(298.15, 998, &out, NULL) != 0) { return 1; }
+    (void)printf("conductivity = %.12g W/(m K)\n", out);
+    if (rm_helmholtz_water_conductivity_enhanced(298.15, 998, &critical, &out, NULL) != 0) { return 1; }
+    (void)printf("enhanced conductivity = %.12g W/(m K)\n", out);
+    if (rm_helmholtz_melting_pressure(0, 260, &out, NULL) != 0) { return 1; }
+    (void)printf("melting pressure = %.12g Pa\n", out);
+    if (rm_helmholtz_melting_range(0, &range, NULL) != 0) { return 1; }
+    (void)printf("melting range = %.12g to %.12g K\n", range.lo, range.hi);
+    if (rm_helmholtz_sublimation_pressure(230, &out, NULL) != 0) { return 1; }
+    (void)printf("sublimation pressure = %.12g Pa\n", out);
+    return 0;
+}
+```
+
+Output (checked by the gate):
+
+```text
+viscosity = 0.00088973510015 Pa s
+enhanced viscosity = 0.00088973510015 Pa s
+conductivity = 0.607712867588 W/(m K)
+enhanced conductivity = 0.607712867588 W/(m K)
+melting pressure = 138268113.002 Pa
+melting range = 251.165 to 273.16 K
+sublimation pressure = 8.94735274019 Pa
+```
+
 ## Release notes
 
 ### 0.1.1 (C, 2026-12-08)

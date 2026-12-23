@@ -61,6 +61,33 @@ reduced energy = 0.0
 INVALID_INPUT: delta
 ```
 
+## Ordinary water
+
+Call `Helmholtz.waterViscosity(t, rho)` for viscosity in Pa s and
+`Helmholtz.waterConductivity(t, rho)` for conductivity in W/(m K).
+Temperature is in K and must be finite and positive. Density is **kg/m³**,
+finite and nonnegative. These calls omit critical enhancement.
+
+For enhancement, call `waterViscosityEnhanced(t, rho, drhoDp, drhoDpRef)` or
+`waterConductivityEnhanced(t, rho, critical)`. `WaterConductivityCritical`
+holds `cp`, `cv` in J/(kg K), `viscosity` in Pa s, `drhoDp`, and `drhoDpRef`
+in kg/(m³ Pa). Supply stable water EOS values; cp >= cv > 0, viscosity > 0,
+and derivatives >= 0. The reference derivative is at 970.644 K and the same density.
+Pressure limits and phase stability are caller checks; no water EOS is supplied.
+
+Call `meltingPressure(ice, t)` for melting pressure in Pa,
+`meltingRange(ice)` for a `MeltingRangeValues(lo, hi)` in K, and
+`sublimationPressure(t)` for ice Ih sublimation pressure in Pa (50–273.16 K).
+Ice codes are 0 Ih, 1 III, 2 V, 3 VI, and 4 VII. Melting temperatures must
+lie within the returned inclusive range.
+
+All calls also accept float inputs; use `WaterConductivityCriticalF32` for
+float enhancement. For a float range use `meltingRange(ice, 0f)`; the second
+argument selects float precision and its value is ignored.
+Invalid inputs throw `HelmholtzException` with kind `INVALID_INPUT` and the
+argument position and field. A nonfinite result gives `NO_VALUE`.
+See the [water reference tests](src/test/java/WaterTest.java) for both precisions.
+
 ## Errors and memory
 
 A rejected calculation throws the unchecked `HelmholtzException`.
@@ -780,6 +807,45 @@ The function descriptions above give the units and results.
 - `DerivsF32 departure(float[] x, DeparturePairF32[] pairs, float delta, float tau, float[] dx)`
 - `MixtureValues mixtureAlphaDeparture(double[] x, Component[] components, Reducing reducing, double delta, double tau, double[] idealDx, double[] residualDx, DeparturePair[] pairs)`
 - `MixtureValuesF32 mixtureAlphaDeparture(float[] x, ComponentF32[] components, ReducingF32 reducing, float delta, float tau, float[] idealDx, float[] residualDx, DeparturePairF32[] pairs)`
+
+## Water example
+
+Run this example from the repository root. The enhancement inputs are illustrative
+caller data, not a water EOS calculation. Base calls come before enhanced calls.
+
+```java
+import com.ricemath.helmholtz.Helmholtz;
+import java.util.Locale;
+
+/** Ordinary-water calls in mass SI units. */
+public final class WaterExample {
+    private WaterExample() { }
+    /** Print results. @param args unused */
+    public static void main(String[] args) {
+        System.out.printf(Locale.ROOT, "viscosity = %.12g Pa s%n", Helmholtz.waterViscosity(298.15, 998.0));
+        System.out.printf(Locale.ROOT, "enhanced viscosity = %.12g Pa s%n", Helmholtz.waterViscosityEnhanced(298.15, 998.0, 0.0, 0.0));
+        System.out.printf(Locale.ROOT, "conductivity = %.12g W/(m K)%n", Helmholtz.waterConductivity(298.15, 998.0));
+        var critical = new Helmholtz.WaterConductivityCritical(4200, 4000, .001, 0, 0);
+        System.out.printf(Locale.ROOT, "enhanced conductivity = %.12g W/(m K)%n", Helmholtz.waterConductivityEnhanced(298.15, 998.0, critical));
+        System.out.printf(Locale.ROOT, "melting pressure = %.12g Pa%n", Helmholtz.meltingPressure(0, 260.0));
+        var range = Helmholtz.meltingRange(0);
+        System.out.printf(Locale.ROOT, "melting range = %.12g to %.12g K%n", range.lo(), range.hi());
+        System.out.printf(Locale.ROOT, "sublimation pressure = %.12g Pa%n", Helmholtz.sublimationPressure(230.0));
+    }
+}
+```
+
+Output (checked by the gate):
+
+```text
+viscosity = 0.000889735100150 Pa s
+enhanced viscosity = 0.000889735100150 Pa s
+conductivity = 0.607712867588 W/(m K)
+enhanced conductivity = 0.607712867588 W/(m K)
+melting pressure = 138268113.002 Pa
+melting range = 251.165000000 to 273.160000000 K
+sublimation pressure = 8.94735274019 Pa
+```
 
 ## Release notes
 

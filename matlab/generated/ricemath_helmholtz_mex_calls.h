@@ -309,6 +309,26 @@ static rm_helmholtz_reducing_f32 read_rm_helmholtz_reducing_f32(const mxArray *i
     out.rho_r = (float)scalar_arg(struct_field(input, "rho_r"));
     return out;
 }
+static rm_helmholtz_water_conductivity_critical read_rm_helmholtz_water_conductivity_critical(const mxArray *input)
+{
+    rm_helmholtz_water_conductivity_critical out;
+    out.cp = scalar_arg(struct_field(input, "cp"));
+    out.cv = scalar_arg(struct_field(input, "cv"));
+    out.viscosity = scalar_arg(struct_field(input, "viscosity"));
+    out.drho_dp = scalar_arg(struct_field(input, "drho_dp"));
+    out.drho_dp_ref = scalar_arg(struct_field(input, "drho_dp_ref"));
+    return out;
+}
+static rm_helmholtz_water_conductivity_critical_f32 read_rm_helmholtz_water_conductivity_critical_f32(const mxArray *input)
+{
+    rm_helmholtz_water_conductivity_critical_f32 out;
+    out.cp = (float)scalar_arg(struct_field(input, "cp"));
+    out.cv = (float)scalar_arg(struct_field(input, "cv"));
+    out.viscosity = (float)scalar_arg(struct_field(input, "viscosity"));
+    out.drho_dp = (float)scalar_arg(struct_field(input, "drho_dp"));
+    out.drho_dp_ref = (float)scalar_arg(struct_field(input, "drho_dp_ref"));
+    return out;
+}
 static mxArray *result_rm_helmholtz_critical_point_values(const rm_helmholtz_critical_point_values *value)
 {
     mxArray *result = mxCreateNumericMatrix(4, 1, mxDOUBLE_CLASS, mxREAL);
@@ -362,6 +382,20 @@ static mxArray *result_rm_helmholtz_flash_values_f32(const rm_helmholtz_flash_va
 {
     mxArray *result = mxCreateNumericMatrix(15, 1, mxSINGLE_CLASS, mxREAL);
     const float all[] = {(float)value->phase, (float)value->rho, (float)value->state.p, (float)value->state.z, (float)value->state.u, (float)value->state.h, (float)value->state.s, (float)value->state.a, (float)value->state.g, (float)value->state.cv, (float)value->state.cp, (float)value->state.w, (float)value->state.dp_drho, (float)value->state.dp_dt, (float)value->state.ln_phi};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_melting_range_values(const rm_helmholtz_melting_range_values *value)
+{
+    mxArray *result = mxCreateNumericMatrix(2, 1, mxDOUBLE_CLASS, mxREAL);
+    const double all[] = {(double)value->lo, (double)value->hi};
+    memcpy(mxGetData(result), all, sizeof(all));
+    return result;
+}
+static mxArray *result_rm_helmholtz_melting_range_values_f32(const rm_helmholtz_melting_range_values_f32 *value)
+{
+    mxArray *result = mxCreateNumericMatrix(2, 1, mxSINGLE_CLASS, mxREAL);
+    const float all[] = {(float)value->lo, (float)value->hi};
     memcpy(mxGetData(result), all, sizeof(all));
     return result;
 }
@@ -1281,6 +1315,44 @@ static mxArray *call_joule_thomson_zero_density_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_melting_pressure(const mxArray *prhs[])
+{
+    double out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const int32_t s1 = i32_arg(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_melting_pressure(s1, s2, &out, &detail), &detail);
+    return mxCreateDoubleScalar(out);
+}
+
+static mxArray *call_melting_pressure_f32(const mxArray *prhs[])
+{
+    float out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const int32_t s1 = i32_arg(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_melting_pressure_f32(s1, s2, &out, &detail), &detail);
+    return single_scalar(out);
+}
+
+static mxArray *call_melting_range(const mxArray *prhs[])
+{
+    rm_helmholtz_melting_range_values out;
+    rm_helmholtz_error_detail detail = {0};
+    const int32_t s1 = i32_arg(prhs[1]);
+    check_code(rm_helmholtz_melting_range(s1, &out, &detail), &detail);
+    return result_rm_helmholtz_melting_range_values(&out);
+}
+
+static mxArray *call_melting_range_f32(const mxArray *prhs[])
+{
+    rm_helmholtz_melting_range_values_f32 out;
+    rm_helmholtz_error_detail detail = {0};
+    const int32_t s1 = i32_arg(prhs[1]);
+    check_code(rm_helmholtz_melting_range_f32(s1, &out, &detail), &detail);
+    return result_rm_helmholtz_melting_range_values_f32(&out);
+}
+
 static mxArray *call_mixture_alpha(const mxArray *prhs[])
 {
     rm_helmholtz_error_detail detail = {0};
@@ -2135,6 +2207,24 @@ static mxArray *call_state_f32(const mxArray *prhs[])
     return result_rm_helmholtz_state_values_f32(&out);
 }
 
+static mxArray *call_sublimation_pressure(const mxArray *prhs[])
+{
+    double out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const double s1 = scalar_arg(prhs[1]);
+    check_code(rm_helmholtz_sublimation_pressure(s1, &out, &detail), &detail);
+    return mxCreateDoubleScalar(out);
+}
+
+static mxArray *call_sublimation_pressure_f32(const mxArray *prhs[])
+{
+    float out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const float s1 = (float)scalar_arg(prhs[1]);
+    check_code(rm_helmholtz_sublimation_pressure_f32(s1, &out, &detail), &detail);
+    return single_scalar(out);
+}
+
 static mxArray *call_surface_tension(const mxArray *prhs[])
 {
     double out = 0;
@@ -2292,5 +2382,91 @@ static mxArray *call_virial_c_f32(const mxArray *prhs[])
     rm_helmholtz_fluid_f32 s1 = read_rm_helmholtz_fluid_f32(prhs[1]);
     const float s2 = (float)scalar_arg(prhs[2]);
     check_code(rm_helmholtz_virial_c_f32(&s1, s2, &out, &detail), &detail);
+    return single_scalar(out);
+}
+
+static mxArray *call_water_conductivity(const mxArray *prhs[])
+{
+    double out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const double s1 = scalar_arg(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_water_conductivity(s1, s2, &out, &detail), &detail);
+    return mxCreateDoubleScalar(out);
+}
+
+static mxArray *call_water_conductivity_enhanced(const mxArray *prhs[])
+{
+    double out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const double s1 = scalar_arg(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    rm_helmholtz_water_conductivity_critical s3 = read_rm_helmholtz_water_conductivity_critical(prhs[3]);
+    check_code(rm_helmholtz_water_conductivity_enhanced(s1, s2, &s3, &out, &detail), &detail);
+    return mxCreateDoubleScalar(out);
+}
+
+static mxArray *call_water_conductivity_enhanced_f32(const mxArray *prhs[])
+{
+    float out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const float s1 = (float)scalar_arg(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    rm_helmholtz_water_conductivity_critical_f32 s3 = read_rm_helmholtz_water_conductivity_critical_f32(prhs[3]);
+    check_code(rm_helmholtz_water_conductivity_enhanced_f32(s1, s2, &s3, &out, &detail), &detail);
+    return single_scalar(out);
+}
+
+static mxArray *call_water_conductivity_f32(const mxArray *prhs[])
+{
+    float out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const float s1 = (float)scalar_arg(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_water_conductivity_f32(s1, s2, &out, &detail), &detail);
+    return single_scalar(out);
+}
+
+static mxArray *call_water_viscosity(const mxArray *prhs[])
+{
+    double out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const double s1 = scalar_arg(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_water_viscosity(s1, s2, &out, &detail), &detail);
+    return mxCreateDoubleScalar(out);
+}
+
+static mxArray *call_water_viscosity_enhanced(const mxArray *prhs[])
+{
+    double out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const double s1 = scalar_arg(prhs[1]);
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    const double s4 = scalar_arg(prhs[4]);
+    check_code(rm_helmholtz_water_viscosity_enhanced(s1, s2, s3, s4, &out, &detail), &detail);
+    return mxCreateDoubleScalar(out);
+}
+
+static mxArray *call_water_viscosity_enhanced_f32(const mxArray *prhs[])
+{
+    float out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const float s1 = (float)scalar_arg(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    const float s3 = (float)scalar_arg(prhs[3]);
+    const float s4 = (float)scalar_arg(prhs[4]);
+    check_code(rm_helmholtz_water_viscosity_enhanced_f32(s1, s2, s3, s4, &out, &detail), &detail);
+    return single_scalar(out);
+}
+
+static mxArray *call_water_viscosity_f32(const mxArray *prhs[])
+{
+    float out = 0;
+    rm_helmholtz_error_detail detail = {0};
+    const float s1 = (float)scalar_arg(prhs[1]);
+    const float s2 = (float)scalar_arg(prhs[2]);
+    check_code(rm_helmholtz_water_viscosity_f32(s1, s2, &out, &detail), &detail);
     return single_scalar(out);
 }

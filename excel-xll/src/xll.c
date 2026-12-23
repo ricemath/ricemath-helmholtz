@@ -300,6 +300,38 @@ static int read_departure_pairs(XLOPER12 *input, PairTerms storage[28], rm_helmh
         rm_helmholtz_reducing red = {t_r, rho_r}; double idx[8] = {0}; double rdx[8] = {0}; rm_helmholtz_mixture_values out = {0}; \
         int32_t code = rm_helmholtz_##name(x, comps, nx, &red, delta, tau, idx, rdx, &out, pairs, np, NULL); \
         return pack_mixture_values(code, out, idx, rdx, nx); }
+#define WATER1_TYPE "QB$"
+#define MAKE_WATER1(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a) { double out = 0; int32_t code = rm_helmholtz_##name(a, &out, NULL); return pack_scalar(code, out); }
+#define WATER2_TYPE "QBB$"
+#define MAKE_WATER2(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b) { double out = 0; int32_t code = rm_helmholtz_##name(a, b, &out, NULL); return pack_scalar(code, out); }
+#define WATER4_TYPE "QBBBB$"
+#define MAKE_WATER4(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d) { double out = 0; int32_t code = rm_helmholtz_##name(a, b, c, d, &out, NULL); return pack_scalar(code, out); }
+#define WATER_CRITICAL_TYPE "QBBQ$"
+#define MAKE_WATER_CRITICAL(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double t, double rho, XLOPER12 *input); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double t, double rho, XLOPER12 *input) { \
+        double values[5]; size_t count = 0; if (!read_flat(input, values, 1, 5, &count) || count != 5) { return error_result(xlerrValue); } \
+        rm_helmholtz_water_conductivity_critical critical = {values[0], values[1], values[2], values[3], values[4]}; \
+        double out = 0; int32_t code = rm_helmholtz_##name(t, rho, &critical, &out, NULL); return pack_scalar(code, out); }
+#define WATER_MELT_TYPE "QBB$"
+#define MAKE_WATER_MELT(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double ice, double t); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double ice, double t) { \
+        uint32_t form = 0; if (!integer(ice, &form) || form > 4) { return error_result(xlerrNum); } \
+        double out = 0; int32_t code = rm_helmholtz_##name((int32_t)form, t, &out, NULL); return pack_scalar(code, out); }
+#define WATER_RANGE_TYPE "QB$"
+#define MAKE_WATER_RANGE(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double ice); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double ice) { \
+        uint32_t form = 0; if (!integer(ice, &form) || form > 4) { return error_result(xlerrNum); } \
+        rm_helmholtz_melting_range_values out = {0}; int32_t code = rm_helmholtz_##name((int32_t)form, &out, NULL); \
+        const double values[] = {out.lo, out.hi}; return numbers(code, values, 2); }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF

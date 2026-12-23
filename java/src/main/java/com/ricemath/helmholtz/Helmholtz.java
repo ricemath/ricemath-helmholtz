@@ -477,7 +477,38 @@ public final class Helmholtz {
      * @param residual residual value; molar SI units for dimensional properties
      */
     public record MixtureValuesF32(DerivsF32 ideal, DerivsF32 residual) { }
+    /** Water input or result.
+     * @param cp J/(kg K)
+     * @param cv J/(kg K)
+     * @param viscosity Pa s
+     * @param drhoDp kg/(m3 Pa)
+     * @param drhoDpRef kg/(m3 Pa), at 970.644 K
+     */
+    public record WaterConductivityCritical(double cp, double cv, double viscosity, double drhoDp, double drhoDpRef) { }
+    /** Water input or result.
+     * @param lo K, lower bound
+     * @param hi K, upper bound
+     */
+    public record MeltingRangeValues(double lo, double hi) { }
+    /** Water input or result.
+     * @param cp J/(kg K)
+     * @param cv J/(kg K)
+     * @param viscosity Pa s
+     * @param drhoDp kg/(m3 Pa)
+     * @param drhoDpRef kg/(m3 Pa), at 970.644 K
+     */
+    public record WaterConductivityCriticalF32(float cp, float cv, float viscosity, float drhoDp, float drhoDpRef) { }
+    /** Water input or result.
+     * @param lo K, lower bound
+     * @param hi K, upper bound
+     */
+    public record MeltingRangeValuesF32(float lo, float hi) { }
     static {
+        Native.define(WaterConductivityCritical.class, "double cp;double cv;double viscosity;double drho_dp;double drho_dp_ref");
+        Native.define(MeltingRangeValues.class, "double lo;double hi");
+        Native.define(WaterConductivityCriticalF32.class, "float cp;float cv;float viscosity;float drho_dp;float drho_dp_ref");
+        Native.define(MeltingRangeValuesF32.class, "float lo;float hi");
+
         Native.define(IdealPower.class, "double n;double t");
         Native.define(IdealPowerF32.class, "float n;float t");
         Native.define(PlanckEinstein.class, "double v;double theta");
@@ -1748,5 +1779,204 @@ public final class Helmholtz {
     public static MixtureValuesF32 mixtureAlphaDeparture(float[] x, ComponentF32[] components, ReducingF32 reducing, float delta, float tau, float[] idealDx, float[] residualDx, DeparturePairF32[] pairs) {
         return Native.result(MixtureValuesF32.class, "rm_helmholtz_mixture_alpha_departure_f32",
             "float *;rm_helmholtz_component_f32 *;size_t;rm_helmholtz_reducing_f32 *;float;float;float *;float *;rm_helmholtz_mixture_values_f32 *;rm_helmholtz_departure_pair_f32 *;size_t;rm_helmholtz_error_detail *", 8, x, components, x.length, reducing, delta, tau, idealDx, residualDx, pairs, pairs.length);
+    }
+    /** water viscosity.
+     * @param t K, finite and positive
+     * @param rho kg/m3, finite and nonnegative
+     * @return Pa s
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static double waterViscosity(double t, double rho) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("double"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_viscosity", new java.lang.foreign.MemoryLayout[]{Native.type("double"), Native.type("double"), Native.type("double *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /** water viscosity enhanced.
+     * @param t K
+     * @param rho kg/m3
+     * @param drhoDp kg/(m3 Pa), finite and nonnegative
+     * @param drhoDpRef kg/(m3 Pa) at 970.644 K
+     * @return Pa s
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static double waterViscosityEnhanced(double t, double rho, double drhoDp, double drhoDpRef) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("double"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_viscosity_enhanced", new java.lang.foreign.MemoryLayout[]{Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double"), Native.type("double *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, drhoDp, drhoDpRef, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /** water conductivity.
+     * @param t K, finite and positive
+     * @param rho kg/m3, finite and nonnegative
+     * @return W/(m K)
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static double waterConductivity(double t, double rho) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("double"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_conductivity", new java.lang.foreign.MemoryLayout[]{Native.type("double"), Native.type("double"), Native.type("double *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /** water conductivity enhanced.
+     * @param t K
+     * @param rho kg/m3
+     * @param critical EOS inputs; cp >= cv > 0, viscosity > 0, derivatives >= 0
+     * @return W/(m K)
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static double waterConductivityEnhanced(double t, double rho, WaterConductivityCritical critical) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("double"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_conductivity_enhanced", new java.lang.foreign.MemoryLayout[]{Native.type("double"), Native.type("double"), Native.type("rm_helmholtz_water_conductivity_critical *"), Native.type("double *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, critical, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /** melting pressure.
+     * @param ice 0 Ih, 1 III, 2 V, 3 VI, 4 VII
+     * @param t K, inside the ice melting range
+     * @return Pa
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static double meltingPressure(int ice, double t) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("double"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_melting_pressure", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("double"), Native.type("double *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, t, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /** melting range.
+     * @param ice 0 Ih, 1 III, 2 V, 3 VI, 4 VII
+     * @return K bounds
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static MeltingRangeValues meltingRange(int ice) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("rm_helmholtz_melting_range_values"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_melting_range", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("rm_helmholtz_melting_range *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, result, detail});
+            return (MeltingRangeValues) Native.read(MeltingRangeValues.class, result);
+        }
+    }
+    /** sublimation pressure.
+     * @param t K, 50 to 273.16 inclusive
+     * @return Pa
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static double sublimationPressure(double t) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("double"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_sublimation_pressure", new java.lang.foreign.MemoryLayout[]{Native.type("double"), Native.type("double *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    /** water viscosity.
+     * @param t K, finite and positive
+     * @param rho kg/m3, finite and nonnegative
+     * @return Pa s
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static float waterViscosity(float t, float rho) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("float"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_viscosity_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float"), Native.type("float"), Native.type("float *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /** water viscosity enhanced.
+     * @param t K
+     * @param rho kg/m3
+     * @param drhoDp kg/(m3 Pa), finite and nonnegative
+     * @param drhoDpRef kg/(m3 Pa) at 970.644 K
+     * @return Pa s
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static float waterViscosityEnhanced(float t, float rho, float drhoDp, float drhoDpRef) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("float"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_viscosity_enhanced_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float"), Native.type("float *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, drhoDp, drhoDpRef, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /** water conductivity.
+     * @param t K, finite and positive
+     * @param rho kg/m3, finite and nonnegative
+     * @return W/(m K)
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static float waterConductivity(float t, float rho) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("float"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_conductivity_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float"), Native.type("float"), Native.type("float *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /** water conductivity enhanced.
+     * @param t K
+     * @param rho kg/m3
+     * @param critical EOS inputs; cp >= cv > 0, viscosity > 0, derivatives >= 0
+     * @return W/(m K)
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static float waterConductivityEnhanced(float t, float rho, WaterConductivityCriticalF32 critical) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("float"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_water_conductivity_enhanced_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float"), Native.type("float"), Native.type("rm_helmholtz_water_conductivity_critical_f32 *"), Native.type("float *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, rho, critical, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /** melting pressure.
+     * @param ice 0 Ih, 1 III, 2 V, 3 VI, 4 VII
+     * @param t K, inside the ice melting range
+     * @return Pa
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static float meltingPressure(int ice, float t) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("float"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_melting_pressure_f32", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("float"), Native.type("float *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, t, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+    /** melting range.
+     * @param ice 0 Ih, 1 III, 2 V, 3 VI, 4 VII
+     * @param precision single precision selector; value ignored
+     * @return K bounds
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static MeltingRangeValuesF32 meltingRange(int ice, float precision) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("rm_helmholtz_melting_range_values_f32"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_melting_range_f32", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("rm_helmholtz_melting_range_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, result, detail});
+            return (MeltingRangeValuesF32) Native.read(MeltingRangeValuesF32.class, result);
+        }
+    }
+    /** sublimation pressure.
+     * @param t K, 50 to 273.16 inclusive
+     * @return Pa
+     * @throws HelmholtzException if inputs are rejected or no finite value exists
+     */
+    public static float sublimationPressure(float t) {
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var result = arena.allocate(Native.type("float"));
+            var detail = arena.allocate(Native.DETAIL);
+            Native.call(arena, "rm_helmholtz_sublimation_pressure_f32", new java.lang.foreign.MemoryLayout[]{Native.type("float"), Native.type("float *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{t, result, detail});
+            return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
+        }
     }
 }

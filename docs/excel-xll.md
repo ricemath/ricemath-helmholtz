@@ -111,6 +111,26 @@ PH/PS give `t, rho, quality` (quality is NaN for a single phase). Quality flashe
 give `t, p, rho_l, rho_v, rho, u, h, s`. Flash TRHO gives selector then state,
 or selector, quality then the quality-flash row. Spinodal returns `rho_v, rho_l`.
 
+Water functions use K and **kg/m³**. Transport requires finite t > 0 and rho >= 0.
+Enhanced conductivity takes a five-cell range: cp, cv in J/(kg K), viscosity in
+Pa s, and drho_dp, drho_dp_ref in kg/(m³ Pa); cp >= cv > 0, viscosity > 0,
+derivatives >= 0. The reference derivative is at 970.644 K and the same density.
+Ice codes 0–4 mean Ih, III, V, VI, VII. Melting temperatures must lie in the
+inclusive `HELMHOLTZ.MELTING_RANGE(ice)` bounds. Sublimation accepts 50–273.16 K.
+Invalid numeric inputs return #NUM!; malformed ranges return #VALUE!.
+Excel cells use double precision, so no separate float functions are exposed.
+Pressure limits and phase stability are caller checks.
+
+| Function | Inputs | Result units |
+|---|---|---|
+| `HELMHOLTZ.WATER_VISCOSITY` | t, rho | Pa s |
+| `HELMHOLTZ.WATER_VISCOSITY_ENHANCED` | t, rho, drho_dp, drho_dp_ref | Pa s |
+| `HELMHOLTZ.WATER_CONDUCTIVITY` | t, rho | W/(m K) |
+| `HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED` | t, rho, critical | W/(m K) |
+| `HELMHOLTZ.MELTING_PRESSURE` | ice, t | Pa |
+| `HELMHOLTZ.MELTING_RANGE` | ice | K |
+| `HELMHOLTZ.SUBLIMATION_PRESSURE` | t | Pa |
+
 ## Errors
 
 Invalid numerical inputs and a core `no_value` result give `#NUM!`.
@@ -209,4 +229,26 @@ HELMHOLTZ.ANCILLARY_PRESSURE = 204.210372429
 HELMHOLTZ.ALPHA0 (a) = -0.135288302274
 HELMHOLTZ.POWER_TERMS (a) = 0.0436732026855
 HELMHOLTZ.ANCILLARY_PRESSURE (invalid t_crit) = #NUM!
+```
+
+## Water examples
+
+Enter `=HELMHOLTZ.WATER_VISCOSITY(298.15,998)` and
+`=HELMHOLTZ.WATER_CONDUCTIVITY(298.15,998)` first.
+For enhancement enter `=HELMHOLTZ.WATER_VISCOSITY_ENHANCED(298.15,998,0,0)`
+and `=HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED(298.15,998,A1:A5)` with
+A1:A5 holding 4200, 4000, 0.001, 0, 0 (illustrative caller inputs).
+Use `=HELMHOLTZ.MELTING_PRESSURE(0,260)`, `=HELMHOLTZ.MELTING_RANGE(0)`,
+and `=HELMHOLTZ.SUBLIMATION_PRESSURE(230)` for the phase boundaries.
+The range spills lower and upper bounds. The XLL harness checks these results:
+
+```text
+viscosity = 0.00088973510015
+enhanced viscosity = 0.00088973510015
+conductivity = 0.607712867588
+enhanced conductivity = 0.607712867588
+melting pressure = 138268113.002
+sublimation pressure = 8.94735274019
+melting lower = 251.165
+melting upper = 273.16
 ```

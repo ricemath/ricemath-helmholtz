@@ -30,6 +30,12 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
+#define WATER2_EXPECT "QBB$"
+#define WATER4_EXPECT "QBBBB$"
+#define WATER_CRITICAL_EXPECT "QBBQ$"
+#define WATER_MELT_EXPECT "QBB$"
+#define WATER_RANGE_EXPECT "QB$"
+#define WATER1_EXPECT "QB$"
 #define ANC_EXPECT "QQBBB$"
 #define SURF_EXPECT "QQBB$"
 #define AT_EXPECT "QQBBBB$"
@@ -157,7 +163,7 @@ static unsigned check_exports(void) {
         ++exports;
         if (!found) { fprintf(stderr, "Missing UDF row: rm_helmholtz_%s\n", name); ++missing; }
     }
-    (void)fclose(file); return missing + (exports != 40 ? 1U : 0U);
+    (void)fclose(file); return missing + (exports != 47 ? 1U : 0U);
 }
 /* Given the native stream, every f64 UDF result must preserve bits and errors. */
 #include <stdlib.h>
@@ -383,6 +389,141 @@ static unsigned check_document(HMODULE dll) {
     }
     return errors;
 }
+/* Given independent generated water rows, worksheet calls preserve their bounds. */
+#include <math.h>
+#include <stdlib.h>
+
+typedef XLOPER12 *(WINAPI *WaterOne)(double);
+typedef XLOPER12 *(WINAPI *WaterTwo)(double, double);
+typedef XLOPER12 *(WINAPI *WaterFour)(double, double, double, double);
+typedef XLOPER12 *(WINAPI *WaterCritical)(double, double, XLOPER12 *);
+
+static void water_close(const XLOPER12 *value, double expected, double rel) {
+    check(value != NULL && value->xltype == xltypeNum);
+    if (value != NULL && value->xltype == xltypeNum) {
+        check(fabs(value->val.num - expected) <= rel * fabs(expected));
+    }
+}
+static size_t water_fields(char *line, char **fields, size_t limit) {
+    size_t count = 0;
+    for (char *token = strtok(line, "\t\r\n"); token != NULL && count < limit;
+         token = strtok(NULL, "\t\r\n")) { fields[count++] = token; }
+    return count;
+}
+static void water_transport_check(const XLOPER12 *result, char **fields, int conductivity) {
+    size_t col = conductivity ? 8U : 5U; double rel = strtod(fields[col + 2], NULL);
+    water_close(result, strtod(fields[col], NULL), rel);
+    water_close(result, strtod(fields[col + 1], NULL), rel);
+}
+static void water_transport_row(char **fields, int conductivity, WaterTwo base,
+    WaterFour enhanced_mu, WaterCritical enhanced_lambda) {
+    double t = strtod(fields[1], NULL); double rho = strtod(fields[2], NULL);
+    if (strstr(fields[0], "enhanced") == NULL) {
+        water_transport_check(base(t, rho), fields, conductivity); return;
+    }
+    if (!conductivity) {
+        water_transport_check(enhanced_mu(t, rho, strtod(fields[3], NULL), strtod(fields[4], NULL)), fields, conductivity); return;
+    }
+    double values[5]; XLOPER12 cells[5];
+    for (size_t i = 0; i < 5; ++i) { values[i] = strtod(fields[i + 3], NULL); }
+    XLOPER12 input = replay_range(values, 5, 1, cells);
+    const XLOPER12 result = *enhanced_lambda(t, rho, &input);
+    water_transport_check(&result, fields, conductivity);
+}
+static void water_transport(HMODULE dll, int conductivity) {
+    WaterTwo base; WaterFour enhanced_mu; WaterCritical enhanced_lambda;
+    LOAD_PROC(base, dll, conductivity ? "xll_water_conductivity" : "xll_water_viscosity");
+    LOAD_PROC(enhanced_mu, dll, "xll_water_viscosity_enhanced");
+    LOAD_PROC(enhanced_lambda, dll, "xll_water_conductivity_enhanced");
+    check(base != NULL && enhanced_mu != NULL && enhanced_lambda != NULL);
+    if (base == NULL || enhanced_mu == NULL || enhanced_lambda == NULL) { return; }
+    FILE *file = fopen(conductivity ? "tests/data/water_conductivity.tsv" : "tests/data/water_viscosity.tsv", "r");
+    check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; unsigned rows = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+        char *fields[12]; size_t count = water_fields(line, fields, 12);
+        check(count == (conductivity ? 12U : 9U)); if (count != (conductivity ? 12U : 9U)) { continue; }
+        water_transport_row(fields, conductivity, base, enhanced_mu, enhanced_lambda); ++rows;
+    }
+    (void)fclose(file); check(rows > 10);
+    error(base(0, 0), xlerrNum); error(enhanced_mu(0, 0, 0, 0), xlerrNum);
+    const double values[5] = {0, 1, 1, 0, 0}; XLOPER12 cells[5];
+    XLOPER12 input = replay_range(values, 5, 1, cells);
+    error(enhanced_lambda(1, 0, &input), xlerrNum);
+}
+static int water_ice(const char *name) {
+    const char *forms[] = {"Ih", "III", "V", "VI", "VII"};
+    for (int i = 0; i < 5; ++i) { if (strcmp(name, forms[i]) == 0) { return i; } }
+    return 0;
+}
+static void water_melting_row(char **fields, WaterTwo melt, WaterOne range, WaterOne sub) {
+    int ice = water_ice(fields[1]);
+        double t = strtod(fields[2], NULL); XLOPER12 *result;
+        if (strcmp(fields[0], "melting_range") == 0) {
+            result = range(ice); check(result != NULL && result->xltype == xltypeMulti);
+            if (result == NULL || result->xltype != xltypeMulti) { return; }
+            result = &result->val.array.lparray[t == 0 ? 0 : 1];
+        } else if (strcmp(fields[0], "melting_pressure") == 0) { result = melt(ice, t); }
+        else { result = sub(t); }
+        if (strcmp(fields[3], "-") != 0) { error(result, xlerrNum); }
+        else { double rel = strcmp(fields[0], "melting_range") == 0 ? 1e-6 : strtod(fields[5], NULL); water_close(result, strtod(fields[4], NULL), rel); }
+}
+static void water_melting(HMODULE dll) {
+    WaterTwo melt; WaterOne range; WaterOne sub;
+    LOAD_PROC(melt, dll, "xll_melting_pressure"); LOAD_PROC(range, dll, "xll_melting_range");
+    LOAD_PROC(sub, dll, "xll_sublimation_pressure");
+    check(melt != NULL && range != NULL && sub != NULL);
+    if (melt == NULL || range == NULL || sub == NULL) { return; }
+    FILE *file = fopen("tests/data/water_melting.tsv", "r"); check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; unsigned rows = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+        char *fields[7]; if (water_fields(line, fields, 7) != 7) { check(0); continue; }
+        water_melting_row(fields, melt, range, sub);
+        ++rows;
+    }
+    (void)fclose(file); check(rows > 70); error(range(-1), xlerrNum); error(melt(.5, 260), xlerrNum);
+}
+static void water_tests(HMODULE dll) {
+    unsigned before = failures;
+    water_transport(dll, 0); if (failures != before) { fprintf(stderr, "Water viscosity: %u failures\n", failures - before); }
+    before = failures;
+    water_transport(dll, 1); if (failures != before) { fprintf(stderr, "Water conductivity: %u failures\n", failures - before); }
+    before = failures;
+    water_melting(dll); if (failures != before) { fprintf(stderr, "Water melting: %u failures\n", failures - before); }
+}
+
+static void water_shown(const char *label, double value) {
+    char expected[160]; (void)snprintf(expected, sizeof expected, "%s = %.12g", label, value);
+    FILE *file = fopen("docs/excel-xll.md", "r"); check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; int found = 0;
+    while (fgets(line, sizeof line, file) != NULL) { if (strstr(line, expected) != NULL) { found = 1; } }
+    (void)fclose(file); if (!found) { fprintf(stderr, "Missing water example: %s\n", expected); } check(found);
+}
+static void water_examples(HMODULE dll) {
+    WaterTwo mu; WaterFour mue; WaterTwo lambda; WaterCritical lambdae;
+    WaterTwo melt; WaterOne range; WaterOne sub;
+    LOAD_PROC(mu, dll, "xll_water_viscosity"); LOAD_PROC(mue, dll, "xll_water_viscosity_enhanced");
+    LOAD_PROC(lambda, dll, "xll_water_conductivity"); LOAD_PROC(lambdae, dll, "xll_water_conductivity_enhanced");
+    LOAD_PROC(melt, dll, "xll_melting_pressure"); LOAD_PROC(range, dll, "xll_melting_range"); LOAD_PROC(sub, dll, "xll_sublimation_pressure");
+    check(mu != NULL && mue != NULL && lambda != NULL && lambdae != NULL && melt != NULL && range != NULL && sub != NULL);
+    if (mu == NULL || mue == NULL || lambda == NULL || lambdae == NULL || melt == NULL || range == NULL || sub == NULL) { return; }
+    water_shown("viscosity", mu(298.15, 998)->val.num);
+    water_shown("enhanced viscosity", mue(298.15, 998, 0, 0)->val.num);
+    water_shown("conductivity", lambda(298.15, 998)->val.num);
+    const double values[5] = {4200, 4000, .001, 0, 0}; XLOPER12 cells[5];
+    XLOPER12 input = replay_range(values, 5, 1, cells);
+    water_shown("enhanced conductivity", lambdae(298.15, 998, &input)->val.num);
+    water_shown("melting pressure", melt(0, 260)->val.num);
+    const XLOPER12 *bounds = range(0); check(bounds->xltype == xltypeMulti);
+    if (bounds->xltype == xltypeMulti) {
+        water_shown("melting lower", bounds->val.array.lparray[0].val.num);
+        water_shown("melting upper", bounds->val.array.lparray[1].val.num);
+    }
+    water_shown("sublimation pressure", sub(230)->val.num);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];
@@ -401,6 +542,8 @@ int main(int argc, char **argv) {
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
     test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll); test_mixture(dll);
     failures += check_exports();
+    water_tests(dll);
+    water_examples(dll);
     failures += check_document(dll);
     if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }
     check(frees > 1); check(close() == 1);

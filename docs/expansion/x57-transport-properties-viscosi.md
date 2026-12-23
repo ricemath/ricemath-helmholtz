@@ -30,8 +30,20 @@ also uses explicitly synthetic caller inputs, without claiming these are water E
 
 Left out: water EOS coefficients and automatic EOS evaluation (caller input by design),
 industrial conductivity's approximate reference derivative (scientific derivative supplied
-by caller), transport for other fluids, melting and sublimation (no source supplied for those).
+by caller), transport for other fluids. Melting and sublimation are now implemented by the separate
+`water_melting` Rust module (IAPWS R14-08(2011)).
 Pressure-dependent physical validity and phase stability remain caller checks.
 
-Later language rows can port the signatures above. No C, wasm or other language bindings
-are added here. Existing surface tension calls in those languages are unchanged.
+## Language coverage
+
+C and Java expose both precisions of all seven water calls: `water_viscosity`,
+`water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`,
+`melting_pressure`, `melting_range`, and `sublimation_pressure`.
+MATLAB/Octave wrappers are generated from the C header for both precisions.
+The Excel XLL exposes all seven in worksheet double precision.
+Reference replay, invalid inputs and measured documentation examples cover these interfaces.
+
+Continuation: Python ctypes and pyo3, Perl, native Go, WebAssembly/JavaScript,
+and the Office.js Excel add-in still need these calls, reference replays, invalid-input
+checks, function lists and measured examples. No unsupported-language exception was added
+for them.

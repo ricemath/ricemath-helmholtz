@@ -21,6 +21,11 @@ use ricemath_helmholtz::{
     virial_b, virial_c,
 };
 use ricemath_helmholtz::{
+    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced,
+    water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure},
+    water_viscosity, water_viscosity_enhanced,
+};
+use ricemath_helmholtz::{
     ancillary::{
         ancillary_liquid_density_dt, ancillary_pressure, ancillary_pressure_dt,
         ancillary_vapor_density_dt, surface_tension, surface_tension_dt,
@@ -40,6 +45,7 @@ use ricemath_helmholtz::{
         departure, mixture_alpha, mixture_alpha_departure, reducing_gerg, reducing_lj,
     },
 };
+
 // Core functions return errors and do not panic; the final Rust firmware artifact holds the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -638,7 +644,7 @@ fn check_fields<T>(result: &Result<T, Error>, k: usize) -> Result<(), Fault> {
 }
 macro_rules! extra_export {
     ($name:ident; $t:ty; $out:ty; $core:ident; $convert:expr; $($arg:ident: $ty:ty => $field:literal),*) => {
-        #[doc = concat!("Evaluates `", stringify!($core), "` through the core, in molar SI units.
+        #[doc = concat!("Evaluates `", stringify!($core), "` through the core; units follow the corresponding core function.
 # Safety
 Input pointers must be aligned, initialized and readable for their declared lengths.
 Output must be writable and disjoint. Detail is null or writable, disjoint and exclusive to this call.")]
@@ -665,6 +671,38 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         extra_export!(@nulls $k + 1; $($rest: $rty),*);
     };
     (@is_null $arg:ident) => { IsNull::null($arg) };
+    (@call water_viscosity; $t:ty; $inputs:ident; $temp:ident,$rho:ident) => {
+        water_viscosity($temp,$rho).map_err(|e| fault_of(&e,$inputs))
+    };
+    (@call water_viscosity_enhanced; $t:ty; $inputs:ident; $temp:ident,$rho:ident,$d:ident,$r:ident) => {
+        water_viscosity_enhanced($temp,$rho,$d,$r).map_err(|e| fault_of(&e,$inputs))
+    };
+    (@call water_conductivity; $t:ty; $inputs:ident; $temp:ident,$rho:ident) => {
+        water_conductivity($temp,$rho).map_err(|e| fault_of(&e,$inputs))
+    };
+    (@call water_conductivity_enhanced; $t:ty; $inputs:ident; $temp:ident,$rho:ident,$critical:ident) => {{
+        let c = &*$critical;
+        let critical = WaterConductivityCritical { cp: c.cp, cv: c.cv, viscosity: c.viscosity,
+            drho_dp: c.drho_dp, drho_dp_ref: c.drho_dp_ref };
+        water_conductivity_enhanced($temp,$rho,&critical).map_err(|e| {
+            match &e {
+                Error::InvalidInput { name: "t", .. } => fault_of(&e,&[]).at(0),
+                Error::InvalidInput { name: "rho", .. } => fault_of(&e,&[]).at(1),
+                Error::InvalidInput { .. } => fault_of(&e,&[]).at(2),
+                _ => fault_of(&e,&[]),
+            }
+        })
+    }};
+    (@call melting_pressure; $t:ty; $inputs:ident; $ice:ident,$temp:ident) => {
+        melting_pressure(ice_of($ice)?,$temp).map_err(|e| fault_of(&e,$inputs))
+    };
+    (@call melting_range; $t:ty; $inputs:ident; $ice:ident) => {{
+        let (lo, hi) = melting_range::<$t>(ice_of($ice)?);
+        Ok::<_, Fault>(RmHelmholtzMeltingRangeValues { lo, hi })
+    }};
+    (@call sublimation_pressure; $t:ty; $inputs:ident; $temp:ident) => {
+        sublimation_pressure($temp).map_err(|e| fault_of(&e,$inputs))
+    };
     (@call spinodal_densities; $t:ty; $inputs:ident; $fluid:ident, $temp:ident) => {{
         let mut buf = RmHelmholtzTerms::new();
         let fluid = build_fluid(&*$fluid, &mut buf).map_err(|f| f.at(0))?;
@@ -754,6 +792,72 @@ impl IsNull for usize {
         false
     }
 }
+macro_rules! water_export {
+    ($name:ident; $t:ty; $out:ty; $core:ident; $convert:expr; $($arg:ident: $ty:ty => $field:literal),*) => {
+        #[doc = concat!("Evaluates `", stringify!($core), "` through the core; units follow the corresponding core function.
+# Safety
+Input pointers must be aligned, initialized and readable for their declared lengths.
+Output must be writable and disjoint. Detail is null or writable, disjoint and exclusive to this call.")]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $out, detail: *mut RmHelmholtzErrorDetail) -> i32 {
+            let inputs = &[$($field,)* "out"];
+            let result = run(|| {
+                extra_export!(@nulls 0; $($arg: $ty),*);
+                if out.is_null() { return Err(Fault::new(4,"out","the pointer is null").at(inputs.len()-1)); }
+                let value = extra_export!(@call $core; $t; inputs; $($arg),*)?;
+                let value: $out = ($convert)(value)?;
+                // SAFETY: out is writable, aligned and disjoint by the caller contract.
+                unsafe { out.write(value); }
+                Ok(())
+            });
+            // SAFETY: detail is null or writable, disjoint and exclusive by the caller contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+// Water transport uses mass SI units, unlike the molar EOS functions.
+c_struct!(RmHelmholtzWaterConductivityCritical {
+    cp: T,
+    cv: T,
+    viscosity: T,
+    drho_dp: T,
+    drho_dp_ref: T
+});
+c_struct!(RmHelmholtzMeltingRangeValues { lo: T, hi: T });
+fn ice_of(ice: i32) -> Result<IceForm, Fault> {
+    match ice {
+        0 => Ok(IceForm::Ih),
+        1 => Ok(IceForm::III),
+        2 => Ok(IceForm::V),
+        3 => Ok(IceForm::VI),
+        4 => Ok(IceForm::VII),
+        _ => Err(Fault::new(
+            1,
+            "ice",
+            "must be 0 (Ih), 1 (III), 2 (V), 3 (VI), or 4 (VII)",
+        )
+        .at(0)),
+    }
+}
+impl IsNull for i32 {
+    fn null(self) -> bool {
+        false
+    }
+}
+water_export!(rm_helmholtz_water_viscosity; f64; f64; water_viscosity; Ok; t: f64 => "t", rho: f64 => "rho");
+water_export!(rm_helmholtz_water_viscosity_enhanced; f64; f64; water_viscosity_enhanced; Ok; t: f64 => "t", rho: f64 => "rho", drho_dp: f64 => "drho_dp", drho_dp_ref: f64 => "drho_dp_ref");
+water_export!(rm_helmholtz_water_conductivity; f64; f64; water_conductivity; Ok; t: f64 => "t", rho: f64 => "rho");
+extra_export!(rm_helmholtz_water_conductivity_enhanced; f64; f64; water_conductivity_enhanced; Ok; t: f64 => "t", rho: f64 => "rho", critical: *const RmHelmholtzWaterConductivityCritical<f64> => "critical");
+water_export!(rm_helmholtz_melting_pressure; f64; f64; melting_pressure; Ok; ice: i32 => "ice", t: f64 => "t");
+water_export!(rm_helmholtz_melting_range; f64; RmHelmholtzMeltingRangeValues<f64>; melting_range; Ok; ice: i32 => "ice");
+water_export!(rm_helmholtz_sublimation_pressure; f64; f64; sublimation_pressure; Ok; t: f64 => "t");
+water_export!(rm_helmholtz_water_viscosity_f32; f32; f32; water_viscosity; Ok; t: f32 => "t", rho: f32 => "rho");
+water_export!(rm_helmholtz_water_viscosity_enhanced_f32; f32; f32; water_viscosity_enhanced; Ok; t: f32 => "t", rho: f32 => "rho", drho_dp: f32 => "drho_dp", drho_dp_ref: f32 => "drho_dp_ref");
+water_export!(rm_helmholtz_water_conductivity_f32; f32; f32; water_conductivity; Ok; t: f32 => "t", rho: f32 => "rho");
+extra_export!(rm_helmholtz_water_conductivity_enhanced_f32; f32; f32; water_conductivity_enhanced; Ok; t: f32 => "t", rho: f32 => "rho", critical: *const RmHelmholtzWaterConductivityCritical<f32> => "critical");
+water_export!(rm_helmholtz_melting_pressure_f32; f32; f32; melting_pressure; Ok; ice: i32 => "ice", t: f32 => "t");
+water_export!(rm_helmholtz_melting_range_f32; f32; RmHelmholtzMeltingRangeValues<f32>; melting_range; Ok; ice: i32 => "ice");
+water_export!(rm_helmholtz_sublimation_pressure_f32; f32; f32; sublimation_pressure; Ok; t: f32 => "t");
 extra_export!(rm_helmholtz_surface_tension; f64; f64; surface_tension; Ok; terms: *const RmHelmholtzAncillaryTerm<f64> => "terms", terms_len: usize => "terms_len", t_crit: f64 => "t_crit", t: f64 => "t");
 extra_export!(rm_helmholtz_surface_tension_dt; f64; f64; surface_tension_dt; Ok; terms: *const RmHelmholtzAncillaryTerm<f64> => "terms", terms_len: usize => "terms_len", t_crit: f64 => "t_crit", t: f64 => "t");
 extra_export!(rm_helmholtz_ancillary_pressure_dt; f64; f64; ancillary_pressure_dt; Ok; terms: *const RmHelmholtzAncillaryTerm<f64> => "terms", terms_len: usize => "terms_len", t_crit: f64 => "t_crit", p_crit: f64 => "p_crit", t: f64 => "t");

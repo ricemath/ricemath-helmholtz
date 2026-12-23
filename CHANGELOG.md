@@ -1,5 +1,7 @@
 # Release notes
 
+- Add ordinary-water transport and phase-boundary APIs for C, Java, MATLAB/Octave, and the Excel XLL.
+
 ## Unreleased
 
 - Rust: ordinary-water viscosity and thermal conductivity (IAPWS), with optional critical enhancement from caller EOS inputs.
