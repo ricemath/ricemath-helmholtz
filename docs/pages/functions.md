@@ -167,6 +167,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Checks whether your ideal-gas model has valid numbers. Use this before you use a new set of coefficients.
 
+**More detail:** The result says whether the ideal-gas coefficients can be evaluated under the stated rules. This is [data validation](https://en.wikipedia.org/wiki/Data_validation): it checks each number and each required positive scale. Passing the check does not establish a physical range or guarantee finite results at every temperature.
+
+**How it fits:** Use this for an isolated ideal part before [`alpha0`](#alpha0), or use [`Fluid::check`](#fluidcheck) to check the complete model.
+
 **Inputs:** `self`: ideal coefficients without units, with the shared ideal input rules.
 
 **Result:** `Ok(())` if every field passes.
@@ -178,6 +182,10 @@ The sections below also describe errors from called functions.
 ### Residual::check
 
 **In plain words:** Checks whether your model for molecular interactions has valid numbers. Use this to catch bad coefficients before a calculation.
+
+**More detail:** The result says whether all three stored residual term lists satisfy their mathematical rules. The [data validation](https://en.wikipedia.org/wiki/Data_validation) visits power, Gaussian and non-analytic terms in that order. Accepted coefficients can still have undefined derivatives at a later evaluation point.
+
+**How it fits:** Use this before [`alphar`](#alphar) when working with residual terms alone; [`Fluid::check`](#fluidcheck) also checks the ideal part and physical constants.
 
 **Inputs:** `self`: residual coefficients without units, with the shared residual input rules.
 
@@ -191,6 +199,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Checks all of the data that you supply for a substance. Use this when you load a new model.
 
+**More detail:** The result confirms that the constants and both energy parts satisfy the input rules. This [data validation](https://en.wikipedia.org/wiki/Data_validation) stops at the first bad field, so its name tells you what to correct. It does not compare the model with measurements or establish its physical accuracy.
+
+**How it fits:** Call this when loading caller data, then use [`state`](#state) or a solver such as [`density_pt`](#density_pt). The separate [`Ideal::check`](#idealcheck) and [`Residual::check`](#residualcheck) methods check smaller pieces.
+
 **Inputs:** `self`: the fluid constants and coefficients under the shared input rules.
 
 **Result:** `Ok(())` if the model passes the mathematical checks.
@@ -202,6 +214,10 @@ The sections below also describe errors from called functions.
 ### Derivs::zero
 
 **In plain words:** Makes an empty set of energy contributions. Use it as a starting point when you add model terms.
+
+**More detail:** The result is a neutral starting value for an energy sum. Zero is the [additive identity](https://en.wikipedia.org/wiki/Additive_identity), so adding this set changes none of the six fields. It represents no contribution, rather than a complete fluid state.
+
+**How it fits:** Start a sum here and add contributions with [`Derivs::plus`](#derivsplus), then use [`Derivs::to_array`](#derivsto_array) if an ordered output is needed.
 
 **Inputs:** None; choose `f32` or `f64` as the number type.
 
@@ -215,6 +231,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Combines two contributions to energy and its rates of change. Use it when both contributions describe the same conditions.
 
+**More detail:** The result combines matching energy values and matching derivatives. It uses ordinary [addition](https://en.wikipedia.org/wiki/Addition) on each field without rescaling or changing the variables. Both sets must therefore describe the same reduced conditions, and an overflowing sum is not caught here.
+
+**How it fits:** Combine [`alpha0`](#alpha0) and [`alphar`](#alphar), or add [`sinh_cosh_terms`](#sinh_cosh_terms) to an ideal part, with this method.
+
 **Inputs:** `self`, `other`: derivative sets without units; any stored values are accepted.
 
 **Result:** A `Derivs` with corresponding fields added.
@@ -226,6 +246,10 @@ The sections below also describe errors from called functions.
 ### Derivs::to_array
 
 **In plain words:** Puts the six energy values into a fixed list. Use it to pass them to code that reads values in order.
+
+**More detail:** The result exposes the stored energy and slopes in a fixed order. This [array](https://en.wikipedia.org/wiki/Array_(data_structure)) conversion copies values without evaluating the model or changing precision. Field positions carry meaning, so keep the documented order when passing results to other code.
+
+**How it fits:** Use this after [`alpha0`](#alpha0), [`alphar`](#alphar) or [`Derivs::plus`](#derivsplus) when an output routine expects an ordered list.
 
 **Inputs:** `self`: a derivative set without units; any stored values are accepted.
 
@@ -241,6 +265,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the ideal-gas part of a substance model and how it changes. Use it when you need to combine energy contributions yourself.
 
+**More detail:** The result separates the ideal energy value from its density and temperature slopes. The method adds logarithms, powers and molecular energy contributions called [Planck-Einstein terms](https://en.wikipedia.org/wiki/Einstein_solid). It uses decaying exponentials and small-difference functions to avoid losing digits. Density must be positive because its logarithm appears in the ideal energy.
+
+**How it fits:** Add [`alphar`](#alphar) for molecular interactions, or call [`state`](#state) to obtain physical properties directly. Add [`sinh_cosh_terms`](#sinh_cosh_terms) separately if your ideal model includes them.
+
 **Inputs:** `ideal`: coefficients with the shared ideal rules; `delta`: finite reduced density > 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
 **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
@@ -252,6 +280,10 @@ The sections below also describe errors from called functions.
 ### alphar
 
 **In plain words:** Finds the energy change caused by interactions between molecules. Use it with the ideal-gas part to build the full model.
+
+**More detail:** The result contains the interaction energy and the slopes needed for pressure and other properties. The method uses [addition](https://en.wikipedia.org/wiki/Addition) in a fixed order: power plus Gaussian, then non-analytic. Expanded derivatives allow zero density without dividing by it. A non-analytic term can still be undefined at its critical factor's zero.
+
+**How it fits:** Pair this with [`alpha0`](#alpha0) to form the full energy. [`state`](#state) uses both parts, while [`virial_b`](#virial_b) uses the residual slope at zero density.
 
 **Inputs:** `res`: coefficients with the shared residual rules; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
@@ -265,6 +297,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the contribution of power terms to energy and its rates of change. Use it when your model needs this term kind on its own.
 
+**More detail:** The result isolates contributions built from powers of density and inverse temperature. The method uses the [product rule](https://en.wikipedia.org/wiki/Product_rule) to differentiate each power and any density damping factor. Expanded expressions preserve the zero-density limits without division by density. Terms are added in the caller's list order.
+
+**How it fits:** Use [`alphar`](#alphar) to include the other stored residual kinds, or combine this result with [`gauss_terms`](#gauss_terms) yourself.
+
 **Inputs:** `terms`: a list with no units; finite `n, t`, integer `1 <= d <= 64`, integer `0 <= l <= 64`, and finite positive `gamma` if `l > 0`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
 **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
@@ -276,6 +312,10 @@ The sections below also describe errors from called functions.
 ### gauss_terms
 
 **In plain words:** Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**More detail:** The result isolates contributions concentrated near chosen density and temperature centers. Each [Gaussian function](https://en.wikipedia.org/wiki/Gaussian_function) multiplies a power by a bell-shaped exponential, and expanded derivatives give its slopes. Zero density is accepted, but very small bell tails can underflow in the chosen number type.
+
+**How it fits:** Use [`alphar`](#alphar) for the complete stored residual model, or compare with [`gerg_terms`](#gerg_terms) when selecting the bell shape required by caller data.
 
 **Inputs:** `terms`: a list with no units; finite fields, integer `1 <= d <= 64`, and `eta, beta >= 0`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
@@ -289,6 +329,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the contribution of critical-region terms to energy and its rates of change. Use it when your model needs this term kind on its own.
 
+**More detail:** The result isolates contributions designed to describe sharp changes near a critical point. The method applies the [chain rule](https://en.wikipedia.org/wiki/Chain_rule) to a critical factor and its decaying envelope. The derivatives remain usable at zero density, but a zero critical factor gives `NoValue`. Very small tails can underflow, especially in `f32`.
+
+**How it fits:** Use [`alphar`](#alphar) to include these alongside [`power_terms`](#power_terms) and [`gauss_terms`](#gauss_terms).
+
 **Inputs:** `terms`: a list with no units; finite fields, `a >= 1`, `b > 0`, `0 < beta <= 1/2`, and positive `big_a, big_b, big_c, big_d`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
 **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
@@ -300,6 +344,10 @@ The sections below also describe errors from called functions.
 ### double_exp_terms
 
 **In plain words:** Finds the contribution of density- and temperature-damped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**More detail:** The result isolates terms damped as either density or inverse temperature grows. The [product rule](https://en.wikipedia.org/wiki/Product_rule) combines independently evaluated density and temperature factors into each derivative. Expanded density factors support zero density; a non-finite final field gives `NoValue`.
+
+**How it fits:** Use [`power_terms`](#power_terms) when damping depends only on density. Add this contribution with [`Derivs::plus`](#derivsplus) when a caller model needs terms beyond those stored by [`alphar`](#alphar).
 
 **Inputs:** `terms`: a list with no units; finite `n, t`, integers `d, ld` from 1 to 64, positive integer `lt` up to the `u32` limit, and finite positive `gd, gt`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
@@ -313,6 +361,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the contribution of one special kind of bell-shaped term to energy and its rates of change. Use it when your model has terms of this kind.
 
+**More detail:** The result isolates the exponential-Gaussian contribution used by this mixture model. The method applies the [product rule](https://en.wikipedia.org/wiki/Product_rule) to powers and a density envelope containing both square and linear offsets. It expands density derivatives so that zero density is allowed. Finite input coefficients do not guarantee finite output at every reduced condition.
+
+**How it fits:** [`departure`](#departure) uses this term kind for pair interactions. Use [`gauss_terms`](#gauss_terms) for the different bell form in the ordinary residual model.
+
 **Inputs:** `terms`: a list with no units; finite `n, t, epsilon, gamma`, integer `d` from 1 to 64, and finite `eta, beta` >= 0; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
 
 **Result:** A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
@@ -324,6 +376,10 @@ The sections below also describe errors from called functions.
 ### reducing_gerg
 
 **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
+
+**More detail:** The result sets the scales used to turn a mixture's temperature and density into numbers without units. This [mixing rule](https://en.wikipedia.org/wiki/Mixing_rules) adds pure-component contributions and pair contributions, using reciprocal density as the volume scale. It also differentiates those sums with respect to composition. The implementation was written from recall, so these rules do not establish agreement with the unread paper.
+
+**How it fits:** Pass the scales to [`mixture_alpha`](#mixture_alpha) or [`mixture_alpha_departure`](#mixture_alpha_departure). [`reducing_lj`](#reducing_lj) is an alternative that requires its own pair parameters.
 
 **Inputs:** `x`: mole fractions >= 0 that sum to 1; `pure`: critical temperature (K) and molar density (mol/m^3) of each component; `pairs`: four positive parameters for each pair; `dt_dx`, `drho_dx`: output lists with one entry per component.
 
@@ -337,6 +393,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
+**More detail:** The result gives mixture scales and their composition slopes. This [mixing rule](https://en.wikipedia.org/wiki/Mixing_rules) starts with mole-fraction averages of temperature and reciprocal density, then adds a product correction for each pair. Pair corrections can have either sign, but the resulting scales must be positive and finite. The implementation was written from recall and was not checked against the papers.
+
+**How it fits:** Pass the result to [`mixture_alpha`](#mixture_alpha). Choose [`reducing_gerg`](#reducing_gerg) only when your model supplies that method's different pair parameters.
+
 **Inputs:** `x`: mole fractions >= 0 that sum to 1; `pure`: critical temperature (K) and molar density (mol/m^3) of each component; `pairs`: `zeta_t` (K) and `zeta_v` (m^3/mol) for each pair; `dt_dx`, `drho_dx`: output lists with one entry per component.
 
 **Result:** A `Reducing` with `t_r` (K) and `rho_r` (mol/m^3); the lists receive their rates of change with each mole fraction.
@@ -348,6 +408,10 @@ The sections below also describe errors from called functions.
 ### mixture_alpha
 
 **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
+
+**More detail:** The result keeps ideal and residual mixture energy separate, with slopes in reduced variables and composition. The method forms a [weighted sum](https://en.wikipedia.org/wiki/Weighted_sum) of component energies and adds the ideal mixing contribution. A component with zero mole fraction contributes no energy, but its ideal composition slope is negative infinity. Composition slopes here hold the supplied reducing values fixed.
+
+**How it fits:** Get scales from [`reducing_gerg`](#reducing_gerg) or [`reducing_lj`](#reducing_lj) first. Use [`mixture_alpha_departure`](#mixture_alpha_departure) when pair departure terms are also required.
 
 **Inputs:** `x`: mole fractions; `components`: critical values and equation parts of each component; `reducing`: from a reducing function; `delta`, `tau`: finite positive reduced density and inverse temperature; `ideal_dx`, `residual_dx`: output lists with one entry per component.
 
@@ -361,6 +425,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
 
+**More detail:** The result is the extra mixture energy beyond the component contributions, together with its slopes. The method forms a [weighted sum](https://en.wikipedia.org/wiki/Weighted_sum) of pair energies, weighting each by both mole fractions and the pair factor. It also writes composition slopes into the caller's output list. This implementation was written from recall and was not checked against the paper.
+
+**How it fits:** Use [`mixture_alpha`](#mixture_alpha) for the component contributions, or [`mixture_alpha_departure`](#mixture_alpha_departure) to combine both stages.
+
 **Inputs:** `x`: mole fractions >= 0 that sum to 1; `pairs`: for each pair, a finite factor `f` without units and its lists of terms; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units; `dx`: output list with one entry per component.
 
 **Result:** A `Derivs` with the departure energy and its five partial derivatives, without units; `dx` receives the rates of change with each mole fraction.
@@ -373,6 +441,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
 
+**More detail:** The result contains mixture energy with pair interactions included in its residual part. The method uses [addition](https://en.wikipedia.org/wiki/Addition) to combine the component model and the departure model, including their composition slopes. It inherits both stages' input rules and does not supply mixture coefficients.
+
+**How it fits:** This joins [`mixture_alpha`](#mixture_alpha) and [`departure`](#departure) in one call. Supply scales from [`reducing_gerg`](#reducing_gerg) or [`reducing_lj`](#reducing_lj) first.
+
 **Inputs:** The inputs of `mixture_alpha`, and `pairs` as for `departure`.
 
 **Result:** A `MixtureAlpha` with ideal and residual parts, without units; the lists receive the rates of change with each mole fraction.
@@ -384,6 +456,10 @@ The sections below also describe errors from called functions.
 ### sinh_cosh_terms
 
 **In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.
+
+**More detail:** The result adds temperature-dependent ideal energy without adding density derivatives. The method rewrites [hyperbolic functions](https://en.wikipedia.org/wiki/Hyperbolic_functions) using decaying exponentials, so it need not form a large positive exponential. Small-difference forms preserve digits near zero. A non-finite value or derivative still gives `NoValue`.
+
+**How it fits:** Add this to [`alpha0`](#alpha0) with [`Derivs::plus`](#derivsplus) when the caller's ideal model specifies these extra terms.
 
 **Inputs:** `sinh`, `cosh`: lists of coefficients without units, each with finite `v` and finite positive `theta`; `tau`: finite reduced inverse temperature > 0, without units.
 
@@ -399,6 +475,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds pressure and other properties when you know temperature and density. For example, use it to check the pressure of gas in a closed tank.
 
+**More detail:** The result gives properties of one uniform state at the supplied temperature and density. The method uses [thermodynamic relations](https://en.wikipedia.org/wiki/Thermodynamic_potential) to turn ideal and residual energy slopes into pressure, energies and response values. A small-change logarithm preserves digits in the fugacity calculation near ideal-gas behavior. This call rejects mechanical instability but does not compare alternative phase states or enforce `rho_max`.
+
+**How it fits:** Use [`density_pt`](#density_pt) first when density is unknown, or [`flash_pt`](#flash_pt) for a stable state with a phase label. Use [`state_derived`](#state_derived) for additional response properties.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite molar density > 0 mol/m³ (no `rho_max` check here).
 
 **Result:** A `State`: `p` in Pa; `z` without units; `u, h, a, g` in J/mol; `s, cv, cp` in J/(mol K); `w` in m/s; `dp_drho` in Pa m³/mol; `dp_dt` in Pa/K; `ln_phi` without units.
@@ -410,6 +490,10 @@ The sections below also describe errors from called functions.
 ### state_derived
 
 **In plain words:** Finds how a substance responds to changes in temperature and pressure. Use it to study expansion, compression or cooling during a pressure drop.
+
+**More detail:** The result measures how the state responds to compression, heating and a pressure drop. The method applies [thermodynamic relations](https://en.wikipedia.org/wiki/Thermodynamic_potential) to a checked state, combining its pressure slopes, heat capacities and sound speed. Dividing by a small response denominator can amplify numerical error. A non-finite response gives `NoValue`.
+
+**How it fits:** This calls [`state`](#state) first. Use [`StateDerived::to_array`](#statederivedto_array) to export the response values in a fixed order.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite molar density > 0 mol/m³ (no `rho_max` check here).
 
@@ -423,6 +507,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Puts a set of state properties into a fixed list. Use it to pass results to code that reads values in order.
 
+**More detail:** The result is an ordered copy of all stored state fields. The [array](https://en.wikipedia.org/wiki/Array_(data_structure)) conversion preserves each value and its unit without recalculating properties. It also copies invalid values if the stored state was constructed directly.
+
+**How it fits:** Use this after [`state`](#state) or [`flash_pt`](#flash_pt) when output code expects positional fields; [`StateDerived::to_array`](#statederivedto_array) exports the separate response set.
+
 **Inputs:** `self`: any stored `State`; no value checks.
 
 **Result:** Thirteen values in `p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi` order; units are those of `state`.
@@ -434,6 +522,10 @@ The sections below also describe errors from called functions.
 ### StateDerived::to_array
 
 **In plain words:** Puts the six response properties into a fixed list. Use it when your output code needs a fixed field order.
+
+**More detail:** The result is an ordered copy of the six stored response properties. This [array](https://en.wikipedia.org/wiki/Array_(data_structure)) conversion preserves the documented field order and performs no arithmetic. It does not recheck whether stored values are finite.
+
+**How it fits:** Obtain the response set from [`state_derived`](#state_derived). Use [`State::to_array`](#stateto_array) for the basic state properties instead.
 
 **Inputs:** `self`: any stored `StateDerived`; no value checks.
 
@@ -447,6 +539,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds how much substance fits in a unit of space at a known pressure and temperature. Choose a liquid, vapor or stable state.
 
+**More detail:** The result is a density whose model pressure matches the requested pressure. [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) uses pressure error divided by its density slope to improve each branch estimate. The search stays within the density limit and accepts only mechanically stable roots. For the stable choice, it compares Gibbs energy between the available roots and favors vapor on a tie.
+
+**How it fits:** Pass the density to [`state`](#state) for properties, or call [`flash_pt`](#flash_pt) to perform both steps. Use [`saturation_t`](#saturation_t) to obtain both coexisting densities rather than select one branch.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `t`: finite temperature > 0 K. `phase`: `Liquid`, `Vapor` or `Stable`, without units.
 
 **Result:** Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
@@ -459,6 +555,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the density limits of the region where a uniform fluid loses mechanical stability. Use it to study liquid and vapor separation.
 
+**More detail:** The result marks where the pressure stops rising with density on a uniform-state curve. The method scans for sign changes of the pressure slope and uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) to refine them. It returns the least and greatest roots found in its finite scan range. The scan cannot promise to detect every possible root of an arbitrary caller model.
+
+**How it fits:** [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) uses these limits to start a coexistence search. [`critical_point`](#critical_point) finds where the two usual limits meet.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
 
 **Result:** Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
@@ -470,6 +570,10 @@ The sections below also describe errors from called functions.
 ### flash_pt
 
 **In plain words:** Finds the stable state when you know pressure and temperature. Use it when you need properties and a liquid or vapor label together.
+
+**More detail:** The result combines a stable density, its properties and a phase label. The [Gibbs-energy](https://en.wikipedia.org/wiki/Gibbs_free_energy) comparison is performed by the density solver before state properties are evaluated. The phase label uses the supplied critical constants. A state on the saturation line selects vapor rather than assigning a liquid-vapor fraction.
+
+**How it fits:** This joins [`density_pt`](#density_pt) and [`state`](#state). Use [`flash_ph`](#flash_ph), [`flash_ps`](#flash_ps) or a quality flash when two-phase amounts are required.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `t`: finite temperature > 0 K.
 
@@ -485,6 +589,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
 
+**More detail:** The result locates a nearby state where the first two density slopes of pressure vanish. [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) adjusts density and inverse temperature, using differences between nearby evaluations for the needed higher slopes. These finite differences limit relative accuracy to about machine epsilon raised to 0.8, with `f32` about 1e-3 or better. A start near the intended solution matters, and non-analytic terms can make the solve fail.
+
+**How it fits:** Compare this with the model's supplied critical constants before using [`saturation_t`](#saturation_t). [`spinodal_densities`](#spinodal_densities) follows the stability limits below the critical point.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t0`: start temperature > 0 K; `rho0`: start density in mol/m³, above 0 and at most `rho_max`.
 
 **Result:** The critical temperature in K, density in mol/m³, pressure in Pa and the step count.
@@ -496,6 +604,10 @@ The sections below also describe errors from called functions.
 ### saturation_t_from_ancillary
 
 **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+**More detail:** The result is a phase-balance solution, even though fitted curves provide its starting values. The method evaluates liquid and vapor density fits before applying [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) to coexistence. The fits need to provide useful starts; their own accuracy is not the final solver's accuracy. Close to the critical point, a small density separation makes solving more sensitive to rounding.
+
+**How it fits:** This connects [`ancillary_liquid_density`](#ancillary_liquid_density) and [`ancillary_vapor_density`](#ancillary_vapor_density) to [`saturation_t`](#saturation_t). Use [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) when no fits are available.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `liquid`, `vapor`: fit terms; `t`: temperature in K below the critical temperature.
 
@@ -509,6 +621,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
 
+**More detail:** The result finds coexisting phases without caller density estimates. The method uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) in pressure between stability limits to match the phases' Gibbs energies, then refines the densities. It needs a usable pressure interval and distinct liquid and vapor branches. A failed scan or branch solve can prevent a result.
+
+**How it fits:** This starts with [`spinodal_densities`](#spinodal_densities) and finishes with [`saturation_t`](#saturation_t). Use [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) when suitable fitted starts are already available.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: temperature in K, above 0 and below the critical temperature.
 
 **Result:** Saturation pressure in Pa, both densities in mol/m³ and the step count.
@@ -520,6 +636,10 @@ The sections below also describe errors from called functions.
 ### saturation_t
 
 **In plain words:** Finds the pressure at which a liquid boils at a given temperature. It also tells you the liquid and vapor densities at that point.
+
+**More detail:** The result gives two densities at the same temperature, pressure and Gibbs energy. [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method), in the implemented Akasaka form, changes both densities together to remove the two mismatches. The solver rejects a collapse to one density rather than reporting it as coexistence. Near the critical point the starts must be close, and rounding has a larger effect on the density gap.
+
+**How it fits:** Get starts from [`ancillary_liquid_density`](#ancillary_liquid_density) and [`ancillary_vapor_density`](#ancillary_vapor_density), or use [`saturation_t_from_spinodal`](#saturation_t_from_spinodal). Follow with [`vaporization`](#vaporization) when heat and pressure-slope results are needed.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
@@ -533,6 +653,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
 
+**More detail:** The result gives the temperature and two densities that coexist at the chosen pressure. [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) removes pressure and Gibbs-energy mismatches by changing all three unknowns. The method solves the small linear step equations with Cramer's rule, then halves steps that leave valid conditions. The phases must remain distinct, and close starts matter near the critical point.
+
+**How it fits:** Use [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) to obtain fitted starts automatically. Use [`saturation_t`](#saturation_t) instead when temperature is the known input.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 **Result:** A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
@@ -544,6 +668,10 @@ The sections below also describe errors from called functions.
 ### vaporization
 
 **In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
+
+**More detail:** The result gives the energy and entropy changes between saturated liquid and vapor. The method subtracts endpoint properties and uses the [Clausius-Clapeyron relation](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation) in its general form: enthalpy change divided by temperature and molar-volume change gives the pressure slope. Small endpoint differences near the critical point make the result sensitive to rounding. A failed endpoint state prevents the complete result.
+
+**How it fits:** This combines [`saturation_t`](#saturation_t) with [`state`](#state) at each endpoint. Use [`saturation_slopes`](#saturation_slopes) to follow further properties along the boiling curve.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
@@ -557,6 +685,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
 
+**More detail:** The result follows each phase as boiling temperature changes, rather than holding its density fixed. The [chain rule](https://en.wikipedia.org/wiki/Chain_rule) combines the saturation pressure slope with pressure and energy derivatives to obtain density and enthalpy slopes. Small pressure-density slopes near the critical point can magnify numerical error. A non-finite slope gives `NoValue`.
+
+**How it fits:** This builds on [`vaporization`](#vaporization) and endpoint [`state`](#state) values. Use [`state_derived`](#state_derived) for responses of a single uniform state instead.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `liquid0`, `vapor0`: finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence.
 
 **Result:** A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
@@ -568,6 +700,10 @@ The sections below also describe errors from called functions.
 ### flash_ph
 
 **In plain words:** Finds temperature and density from pressure and enthalpy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**More detail:** The result finds conditions that match the specified pressure and enthalpy. Inside the coexistence interval, the [lever rule](https://en.wikipedia.org/wiki/Lever_rule) sets the vapor mole fraction from the endpoint enthalpies. Outside that interval, bisection changes temperature until a stable single-phase state matches the target. The temperature bracket must contain an acceptable solution.
+
+**How it fits:** Use [`flash_pt`](#flash_pt) when temperature is known, or [`flash_ps`](#flash_ps) when entropy is known instead of enthalpy. [`flash_pq`](#flash_pq) accepts the vapor fraction directly.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `h`: finite molar enthalpy in J/mol, either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
 
@@ -581,6 +717,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
 
+**More detail:** The result finds conditions that match the specified pressure and entropy. Inside the coexistence interval, the [lever rule](https://en.wikipedia.org/wiki/Lever_rule) sets the vapor mole fraction from endpoint entropies. Outside that interval, bisection changes temperature until a stable single-phase state matches the target. A target outside the supplied temperature bracket has no acceptable result.
+
+**How it fits:** Use [`flash_ph`](#flash_ph) for an enthalpy target, or [`flash_pq`](#flash_pq) when the vapor fraction is already known.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `s`: finite molar entropy in J/(mol K), either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
 
 **Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
@@ -592,6 +732,10 @@ The sections below also describe errors from called functions.
 ### flash_tq
 
 **In plain words:** Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use it for a specified liquid and vapor share.
+
+**More detail:** The result describes coexisting phases with the requested vapor mole fraction. The [lever rule](https://en.wikipedia.org/wiki/Lever_rule) combines endpoint energies and molar volumes with that fraction. Bulk density is the reciprocal of the combined molar volume, rather than an arithmetic average of densities. Fractions at either endpoint select the corresponding saturated phase.
+
+**How it fits:** This uses [`saturation_t`](#saturation_t) and endpoint [`state`](#state) values. Use [`flash_pq`](#flash_pq) when pressure is known instead of temperature.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1, without units; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
@@ -605,6 +749,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
 
+**More detail:** The result describes coexisting phases at the requested pressure and vapor mole fraction. The [lever rule](https://en.wikipedia.org/wiki/Lever_rule) combines endpoint energies and molar volumes after finding the boiling temperature. Bulk density comes from the combined volume, so directly averaging the two densities would give a different answer. The supplied starts must permit the underlying saturation solve to converge.
+
+**How it fits:** This builds on [`saturation_p`](#saturation_p). Use [`flash_tq`](#flash_tq) when temperature is the known input, or [`flash_ph`](#flash_ph) to infer the vapor fraction from enthalpy.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1, without units; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
 
 **Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
@@ -616,6 +764,10 @@ The sections below also describe errors from called functions.
 ### flash_trho
 
 **In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
+
+**More detail:** The result distinguishes a uniform state from a liquid-vapor split at the supplied bulk density. Below the critical temperature, the [lever rule](https://en.wikipedia.org/wiki/Lever_rule) finds the vapor fraction from bulk and endpoint molar volumes when density lies between the saturated endpoints. Outside that interval, or at higher temperature, the method evaluates a uniform state. A coexistence calculation can fail before a split is decided.
+
+**How it fits:** This uses [`saturation_t`](#saturation_t) to find the endpoints and [`state`](#state) for uniform properties. [`flash_tq`](#flash_tq) accepts the phase amount directly instead of inferring it from volume.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite bulk molar density > 0 mol/m³; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature.
 
@@ -631,6 +783,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Estimates boiling pressure from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
 
+**More detail:** The result is a fitted boiling pressure, with accuracy set by the caller's coefficients. The [exponential function](https://en.wikipedia.org/wiki/Exponential_function) turns a scaled sum of powers of the distance below the critical temperature into a pressure ratio. Multiplying by critical pressure restores physical units. The mathematical domain alone does not establish a fit's physical range.
+
+**How it fits:** Use this for an estimate, or combine it with density fits through [`saturation_p_from_ancillary`](#saturation_p_from_ancillary). [`ancillary_pressure_dt`](#ancillary_pressure_dt) gives the fit's temperature slope.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical pressure > 0 Pa; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
 **Result:** Pressure in Pa. This is a fitted estimate, not a phase-balance solve.
@@ -642,6 +798,10 @@ The sections below also describe errors from called functions.
 ### ancillary_liquid_density
 
 **In plain words:** Estimates boiling liquid density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
+
+**More detail:** The result is a fitted saturated-liquid density. The method uses [addition](https://en.wikipedia.org/wiki/Addition) to form one plus a sum of powers of the distance below the critical temperature, then scales by critical density. Fit accuracy depends on the supplied coefficients. The result is not checked by matching liquid and vapor Gibbs energies.
+
+**How it fits:** Use it with [`ancillary_vapor_density`](#ancillary_vapor_density) to start [`saturation_t_from_ancillary`](#saturation_t_from_ancillary). [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) gives the fitted slope.
 
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
@@ -655,6 +815,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Estimates boiling vapor density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
 
+**More detail:** The result is a fitted saturated-vapor density. The [exponential function](https://en.wikipedia.org/wiki/Exponential_function) converts a scaled power sum into a density ratio, which is multiplied by critical density. This can describe a large density change with a short coefficient list. Accuracy and physical range depend on that list, rather than a phase-balance calculation.
+
+**How it fits:** Pair this with [`ancillary_liquid_density`](#ancillary_liquid_density) for starting densities. [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) refines them into a coexistence solution.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
 **Result:** Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
@@ -666,6 +830,10 @@ The sections below also describe errors from called functions.
 ### ancillary_pressure_dt
 
 **In plain words:** Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope of your fit.
+
+**More detail:** The result is the temperature slope of the fitted pressure, rather than the pressure itself. The [chain rule](https://en.wikipedia.org/wiki/Chain_rule) differentiates the power sum, temperature scale and outer exponential. At the critical endpoint, a power below one can make the slope non-finite even when the fitted value is finite.
+
+**How it fits:** Use [`ancillary_pressure`](#ancillary_pressure) for the fitted value. Use [`vaporization`](#vaporization) for a pressure slope derived from phase balance instead of a fit.
 
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical value > 0 Pa; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
@@ -679,6 +847,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds how a fitted boiling liquid density changes with temperature. Use it when you need the slope of your fit.
 
+**More detail:** The result is the temperature slope of the liquid-density fit. The [chain rule](https://en.wikipedia.org/wiki/Chain_rule) differentiates each power and changes from reduced temperature distance to physical temperature. A power below one can make the slope non-finite at the critical temperature. The slope describes the caller's fit, including its physical limitations.
+
+**How it fits:** Use [`ancillary_liquid_density`](#ancillary_liquid_density) for the value. Use [`saturation_slopes`](#saturation_slopes) for the slope of a solved coexistence curve.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical value > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
 **Result:** Temperature slope in mol/(m³ K).
@@ -690,6 +862,10 @@ The sections below also describe errors from called functions.
 ### ancillary_vapor_density_dt
 
 **In plain words:** Finds how a fitted boiling vapor density changes with temperature. Use it when you need the slope of your fit.
+
+**More detail:** The result is the temperature slope of the vapor-density fit. The [chain rule](https://en.wikipedia.org/wiki/Chain_rule) carries the derivative through the power sum and exponential. A power below one can make the critical-endpoint slope non-finite. A finite fitted density therefore does not guarantee a finite slope.
+
+**How it fits:** Use [`ancillary_vapor_density`](#ancillary_vapor_density) for the value, or [`saturation_slopes`](#saturation_slopes) for a slope obtained from phase balance.
 
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical value > 0 mol/m³; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
@@ -703,6 +879,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Estimates the force along a liquid surface from your fitted data. Use it when you need the surface tension at a given temperature.
 
+**More detail:** The result estimates the force per length along a liquid surface. The method uses [addition](https://en.wikipedia.org/wiki/Addition) to sum powers of the distance below the critical temperature. Each supplied coefficient contributes in list order, and all powers vanish at the critical endpoint. Fit accuracy depends on caller data.
+
+**How it fits:** Use [`surface_tension_dt`](#surface_tension_dt) for its temperature slope, or [`surface_tension_batch`](#surface_tension_batch) for many temperatures.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; Here `n` is in N/m; `t_crit`: finite critical temperature > 0 K; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
 **Result:** Surface tension in N/m; zero at the critical temperature.
@@ -714,6 +894,10 @@ The sections below also describe errors from called functions.
 ### ancillary_liquid_density_batch
 
 **In plain words:** Finds the liquid density for many temperatures in one call. Use it when you have a list of temperatures for one fitted set.
+
+**More detail:** The result list holds the same density or error as separate calls at each temperature. This [scalar](https://en.wikipedia.org/wiki/Scalar_processor) evaluation is the default; a bad temperature affects its own output entry. A length mismatch is checked before any output is written. The optional `simd` feature can select a processor-specific kernel while preserving scalar results.
+
+**How it fits:** Use [`ancillary_liquid_density`](#ancillary_liquid_density) for one temperature. [`batch_kernel`](#batch_kernel) identifies the selected implementation for a performance measurement.
 
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `rho_crit`: finite critical density > 0 mol/m^3; `t`: a slice of temperatures in K; `out`: a slice of results with the same length as `t`.
 
@@ -727,6 +911,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the surface tension for many temperatures in one call. Use it when you have a list of temperatures for one fitted set.
 
+**More detail:** The result list holds the same surface tension or error as separate calls at each temperature. The default [scalar](https://en.wikipedia.org/wiki/Scalar_processor) method evaluates entries in bounded chunks. A length mismatch leaves the entire output unchanged, while individual input errors remain local to their entries. The optional `simd` feature can select a processor-specific kernel while preserving scalar results.
+
+**How it fits:** Use [`surface_tension`](#surface_tension) for one temperature and [`batch_kernel`](#batch_kernel) to identify the selected implementation.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `t`: a slice of temperatures in K; `out`: a slice of results with the same length as `t`.
 
 **Result:** Each element of `out` is the value or the error of `surface_tension` for that temperature, with the same bits. The batch functions are in the Rust library only.
@@ -738,6 +926,10 @@ The sections below also describe errors from called functions.
 ### batch_kernel
 
 **In plain words:** Tells you which kernel the batch functions use. Use it to log the kernel in a benchmark.
+
+**More detail:** The result names the implementation selected for batch work. The default is scalar evaluation, while the optional [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) feature can select `avx2` on supported x86_64 hardware or `neon` on ARM64. Selection also depends on the build features, so the name describes this build and processor. The call does not run a timing measurement.
+
+**How it fits:** Record this with measurements of [`ancillary_liquid_density_batch`](#ancillary_liquid_density_batch) or [`surface_tension_batch`](#surface_tension_batch).
 
 **Inputs:** none.
 
@@ -751,6 +943,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds how surface tension changes as temperature rises. Use it to find the slope of your surface-tension fit.
 
+**More detail:** The result is the slope of the surface-tension fit as temperature changes. The [chain rule](https://en.wikipedia.org/wiki/Chain_rule) differentiates each power of reduced temperature distance and applies its temperature scale. Powers below one can give a non-finite slope at the critical endpoint even though surface tension itself is zero there.
+
+**How it fits:** Use [`surface_tension`](#surface_tension) for the fitted force per length. [`ancillary_pressure_dt`](#ancillary_pressure_dt) applies similar differentiation to a different fitted property.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; Here `n` is in N/m; `t_crit`: finite critical temperature > 0 K; `t`: finite temperature with `0 < t <= t_crit`, in K.
 
 **Result:** Surface-tension slope in N/(m K).
@@ -763,6 +959,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
 
+**More detail:** The result inverts the caller's pressure fit within a temperature interval. [Bisection](https://en.wikipedia.org/wiki/Bisection_method) repeatedly halves the interval using the logarithm of fitted pressure divided by target pressure. Comparing logarithms avoids forming a raw pressure difference over a wide pressure range. The bracket and fit must support the target; a successful inversion does not establish phase balance.
+
+**How it fits:** Use [`ancillary_pressure`](#ancillary_pressure) to evaluate the forward fit. [`saturation_p_from_ancillary`](#saturation_p_from_ancillary) uses this estimate to start a full solve.
+
 **Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical pressure > 0 Pa; `t_min`: finite lower bracket temperature with `0 < t_min < t_crit`, in K; `p`: finite target pressure with `0 < p < p_crit`, in Pa. The pressure fit must increase across the interval.
 
 **Result:** Estimated temperature in K within `[t_min, t_crit]`.
@@ -774,6 +974,10 @@ The sections below also describe errors from called functions.
 ### saturation_p_from_ancillary
 
 **In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
+
+**More detail:** The result is a solved boiling state at the requested pressure. The method first uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) to invert the pressure fit, then evaluates both density fits at that estimate. Those three estimates start the full saturation solver. Poor starts or a target outside the fitted bracket can prevent convergence.
+
+**How it fits:** This joins [`ancillary_temperature`](#ancillary_temperature), the density fits and [`saturation_p`](#saturation_p). Use [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) when temperature is known instead.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `pressure`, `liquid`, `vapor`: ancillary term lists for pressure, liquid density and vapor density under the shared rules; `t_min`: finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K; `p`: finite target pressure with `0 < p < fluid.p_crit`, in Pa. The pressure fit must increase and cover the target; density fits must give ordered positive starts.
 
@@ -789,6 +993,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the first correction to ideal-gas behavior as density rises. Use it for a gas at low density.
 
+**More detail:** The result is the coefficient of the first density correction to ideal-gas pressure. The [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion) obtains it from the first residual density derivative at zero density, divided by reference density. The method evaluates that limit directly rather than extrapolating from small positive densities. This coefficient alone does not describe a dense fluid.
+
+**How it fits:** Use [`virial_c`](#virial_c) for the next correction, [`virial_b_dt`](#virial_b_dt) for temperature dependence, or [`state`](#state) for properties at a finite density.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
 
 **Result:** Second virial coefficient in m³/mol; either sign is allowed.
@@ -800,6 +1008,10 @@ The sections below also describe errors from called functions.
 ### virial_c
 
 **In plain words:** Finds the next correction to ideal-gas behavior at low density. Use it when the first correction alone is not enough.
+
+**More detail:** The result is the coefficient of the squared-density correction to ideal-gas pressure. The [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion) obtains it from the second residual density derivative at zero density and the squared reference density. Zero-density evaluation avoids a numerical extrapolation. Keeping this extra coefficient still does not guarantee accuracy at high density.
+
+**How it fits:** Combine it with [`virial_b`](#virial_b) for a longer low-density expansion. Use [`state`](#state) when the full model at a specified density is needed.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
 
@@ -813,6 +1025,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds how the first low-density gas correction changes with temperature. Use it to study temperature effects in a dilute gas.
 
+**More detail:** The result measures how the first gas-density correction changes with physical temperature. The [chain rule](https://en.wikipedia.org/wiki/Chain_rule) converts a mixed residual derivative in reduced inverse temperature into this temperature slope. Evaluating at zero density avoids subtracting nearby computed virial coefficients. The result remains a low-density property.
+
+**How it fits:** This differentiates [`virial_b`](#virial_b) and supplies the temperature term used by [`joule_thomson_zero_density`](#joule_thomson_zero_density).
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
 
 **Result:** Temperature derivative of the second virial coefficient in m³/(mol K).
@@ -824,6 +1040,10 @@ The sections below also describe errors from called functions.
 ### joule_thomson_zero_density
 
 **In plain words:** Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use it for the limit as gas density approaches zero.
+
+**More detail:** The result gives the limiting temperature response to a pressure change at fixed enthalpy. The [Joule-Thomson relation](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect) combines temperature times the slope of the second virial coefficient minus that coefficient, divided by ideal-gas heat capacity. It describes the zero-density limit rather than a finite-density state. The ideal energy model supplies the heat capacity in the denominator.
+
+**How it fits:** This uses [`virial_b`](#virial_b) and [`virial_b_dt`](#virial_b_dt). Use [`state_derived`](#state_derived) for the response at a specified finite density.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K.
 
@@ -837,6 +1057,10 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds a temperature where the first low-density correction to ideal-gas behavior is zero. Use it to locate a Boyle temperature within your chosen limits.
 
+**More detail:** The result locates one zero of the second virial coefficient in the supplied temperature interval. [Bisection](https://en.wikipedia.org/wiki/Bisection_method) keeps the half interval that brackets a zero, stopping at a zero or adjacent stored temperatures. The implementation returns the last midpoint after its step limit. Multiple roots can lie inside a bracket, and agreeing endpoint signs can hide them.
+
+**How it fits:** Use [`virial_b`](#virial_b) to inspect the correction directly. [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density) finds a different zero related to cooling during a pressure drop.
+
 **Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
 
 **Result:** A root temperature in K within the bracket; the interval can contain more than one root.
@@ -848,6 +1072,10 @@ The sections below also describe errors from called functions.
 ### joule_thomson_inversion_zero_density
 
 **In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
+
+**More detail:** The result locates a zero of temperature times the second virial coefficient's slope minus the coefficient. [Bisection](https://en.wikipedia.org/wiki/Bisection_method) refines a temperature bracket with opposite endpoint signs or accepts an endpoint zero. It stops at a zero or adjacent stored temperatures, with a fixed step limit. This inversion condition differs from setting the virial coefficient itself to zero.
+
+**How it fits:** Use [`joule_thomson_zero_density`](#joule_thomson_zero_density) to evaluate the limiting response. Use [`boyle_temperature`](#boyle_temperature) to locate a zero of the second virial coefficient instead.
 
 **Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
 
@@ -868,6 +1096,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Converts a 64-bit number to the number type used by your calculation. Use it to share constants between 32-bit and 64-bit code.
 
+**More detail:** The result expresses a constant in the calculation's chosen precision. The [rounding](https://en.wikipedia.org/wiki/Rounding) step is needed only when converting to `f32`; ties go to the value with an even last stored bit. A value outside the smaller type's finite range can become infinite.
+
+**How it fits:** Use [`Float::from_u32`](#floatfrom_u32) for counts and [`Float::to_f64`](#floatto_f64) to widen an output for reporting.
+
 **Inputs:** `v`: any `f64` value, with any unit.
 
 **Result:** The nearest value in the chosen type, with the same unit; very large values can become infinite.
@@ -879,6 +1111,10 @@ Use compatible units for arithmetic; the methods do not track units.
 ### Float::to_f64
 
 **In plain words:** Converts a number to 64-bit form. Use it when an output routine needs a 64-bit number.
+
+**More detail:** The result places the stored number in the wider supported type. This [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) preserves every finite `f32` value exactly and leaves `f64` values unchanged. It cannot recover digits already lost in an earlier calculation.
+
+**How it fits:** Use [`Float::from_f64`](#floatfrom_f64) to convert constants in the opposite direction. [`Float::is_finite`](#floatis_finite) can check a value before reporting it.
 
 **Inputs:** `self`: any `f32` or `f64` value, with any unit.
 
@@ -892,6 +1128,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Converts a non-negative whole number to the type used by your calculation. Use it for counts or integer exponents.
 
+**More detail:** The result converts a count or non-negative integer exponent into the chosen floating type. The method converts through `f64`, then applies [rounding](https://en.wikipedia.org/wiki/Rounding) if `f32` cannot represent the integer exactly. Large counts can lose integer precision in `f32` while remaining finite.
+
+**How it fits:** Use [`Float::from_f64`](#floatfrom_f64) for non-integer constants. [`Float::powi`](#floatpowi) accepts the integer exponent directly without this conversion.
+
 **Inputs:** `k`: an integer from 0 to 4294967295, without units.
 
 **Result:** A floating-point number without units; exact for all `k < 2^24` in both supported types.
@@ -903,6 +1143,10 @@ Use compatible units for arithmetic; the methods do not track units.
 ### Float::abs
 
 **In plain words:** Finds the size of a number without its sign. Use it to compare an error with an allowed size.
+
+**More detail:** The result keeps a number's magnitude and removes its sign. The [absolute-value](https://en.wikipedia.org/wiki/Absolute_value) operation clears the sign bit without changing finite precision. NaN remains NaN, so a magnitude test alone does not replace a finite-value check.
+
+**How it fits:** Solvers use this to compare step sizes; use [`Float::is_finite`](#floatis_finite) to reject invalid numeric values first. [`Float::sqrt`](#floatsqrt) is another non-negative-result operation with a different domain.
 
 **Inputs:** `self`: any stored number, with any unit.
 
@@ -916,6 +1160,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Finds a number whose square is the input. Use it when a calculation needs a square root.
 
+**More detail:** The result is the non-negative real square root when the input has one. The method delegates [square-root](https://en.wikipedia.org/wiki/Square_root) evaluation to the matching `libm` routine. Negative inputs produce NaN rather than a typed library error.
+
+**How it fits:** [`state`](#state) uses this to turn squared sound speed into speed. Use [`Float::is_finite`](#floatis_finite) when checking a directly computed result.
+
 **Inputs:** `self`: a non-negative value for a real result; the method accepts any stored number.
 
 **Result:** Square root; the result unit is the square root of the input unit.
@@ -927,6 +1175,10 @@ Use compatible units for arithmetic; the methods do not track units.
 ### Float::exp
 
 **In plain words:** Raises the constant e to the power you give. Use it to convert a natural logarithm back to a value.
+
+**More detail:** The result is the natural exponential of the input. The [exponential function](https://en.wikipedia.org/wiki/Exponential_function) is evaluated by the matching `libm` routine. Large positive inputs can overflow and large negative inputs can underflow. For an exponential minus one near zero, a dedicated operation preserves more digits.
+
+**How it fits:** Use [`Float::ln`](#floatln) for the inverse operation and [`Float::exp_m1`](#floatexp_m1) for a small difference from one. [`alpha0`](#alpha0) uses stable exponential forms internally.
 
 **Inputs:** `self`: any stored number, without units.
 
@@ -940,6 +1192,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Finds how far an exponential is above one. Use it for small inputs where direct subtraction loses useful digits.
 
+**More detail:** The result is the exponential minus one without first rounding a value close to one. The `libm` method avoids [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation), the loss of useful digits when nearby values are subtracted. This helps for small inputs but does not remove overflow limits at large positive inputs.
+
+**How it fits:** Use [`Float::exp`](#floatexp) when the full exponential is needed. [`alpha0`](#alpha0) and [`sinh_cosh_terms`](#sinh_cosh_terms) use this small-difference form.
+
 **Inputs:** `self`: any stored number, without units.
 
 **Result:** The exponential minus one, without units.
@@ -951,6 +1207,10 @@ Use compatible units for arithmetic; the methods do not track units.
 ### Float::ln
 
 **In plain words:** Finds a natural logarithm. Use it when your model expresses ratios on a logarithmic scale.
+
+**More detail:** The result gives the power of e that would reproduce a positive input. The [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) is evaluated by the matching `libm` routine. Zero gives negative infinity and a negative input gives NaN. Inputs close to one often need a small-change form to preserve digits already present in the change.
+
+**How it fits:** Use [`Float::exp`](#floatexp) for the inverse operation. Use [`Float::ln_1p`](#floatln_1p) when your input is naturally expressed as one plus a small change.
 
 **Inputs:** `self`: a positive number without units for a finite real result; accepts any stored number.
 
@@ -964,6 +1224,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Finds the natural logarithm of one plus a number. Use it for small changes from one to preserve useful digits.
 
+**More detail:** The result evaluates the logarithm of one plus the input without rounding that sum first. This `libm` form reduces [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation) when the input is close to zero. Its finite real domain stops above minus one, where the logarithm's argument would reach zero.
+
+**How it fits:** Use [`Float::ln`](#floatln) for a general positive value. [`state`](#state) uses this small-change form for the fugacity coefficient near ideal-gas behavior.
+
 **Inputs:** `self`: a number > -1 without units for a finite real result; accepts any stored number.
 
 **Result:** Natural logarithm of one plus the input, without units.
@@ -975,6 +1239,10 @@ Use compatible units for arithmetic; the methods do not track units.
 ### Float::powf
 
 **In plain words:** Raises a number to a real power. Use it for a model term with a non-integer exponent.
+
+**More detail:** The result raises a base to a general real exponent. The method delegates [exponentiation](https://en.wikipedia.org/wiki/Exponentiation) to the matching `libm` routine. A negative base needs an appropriate integer exponent for a real result, and a mathematically large result can overflow.
+
+**How it fits:** Use [`Float::powi`](#floatpowi) for a non-negative integer exponent. The residual evaluators such as [`power_terms`](#power_terms) use real powers for temperature dependence.
 
 **Inputs:** `self`: base, without units for general real powers; `y`: real exponent without units; any stored values are accepted. Negative bases need a suitable integer exponent for a real result.
 
@@ -988,6 +1256,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Raises a number to a non-negative whole-number power. Use it for integer powers in model terms.
 
+**More detail:** The result raises the stored base to a non-negative integer power. This [exponentiation](https://en.wikipedia.org/wiki/Exponentiation) method starts with one and performs one multiplication per exponent count in a fixed order. Runtime therefore grows with the exponent, and a finite base can still overflow or underflow. The empty product for exponent zero is one.
+
+**How it fits:** Use [`Float::powf`](#floatpowf) for a general real exponent. [`power_terms`](#power_terms) uses bounded integer density powers.
+
 **Inputs:** `self`: any stored base; `k`: exponent from 0 to 4294967295, without units.
 
 **Result:** The integer power; input units are raised to `k`; exponent zero gives one even for zero base.
@@ -1000,6 +1272,10 @@ Use compatible units for arithmetic; the methods do not track units.
 
 **In plain words:** Multiplies two numbers and adds a third with one rounding step. Use it when this rounding rule is required by your calculation.
 
+**More detail:** The result is a product plus an addend with only one final rounding step. The [fused multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation) method can preserve a small remainder that separate multiplication and addition would round differently. It delegates to `libm` and still follows floating-point rules for invalid values and overflow.
+
+**How it fits:** Use [`Float::is_finite`](#floatis_finite) to check the numeric result. [`Derivs::plus`](#derivsplus) uses ordinary field addition instead of this fused operation.
+
 **Inputs:** `self`, `a`: any stored factors; `b`: any stored addend, with units compatible with their product.
 
 **Result:** Product plus `b`, in the unit of `b`.
@@ -1011,6 +1287,10 @@ Use compatible units for arithmetic; the methods do not track units.
 ### Float::is_finite
 
 **In plain words:** Checks whether a number is finite. Use it to detect overflow or an invalid numeric result.
+
+**More detail:** The result distinguishes usable finite stored values from infinities and NaN. This [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) classification tests the stored representation without changing its value. A finite value can still be physically invalid, such as a negative temperature.
+
+**How it fits:** [`Fluid::check`](#fluidcheck) combines finite checks with physical-constant domain rules. Use [`Float::abs`](#floatabs) when a valid number's magnitude is needed.
 
 **Inputs:** `self`: any stored number, with any unit.
 
@@ -1047,6 +1327,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
 
+**More detail:** The result measures resistance to flow using mass density rather than molar density. The IAPWS base method multiplies a dilute-gas factor by a density correction for [viscosity](https://en.wikipedia.org/wiki/Viscosity). It leaves out the extra near-critical contribution. Positive mathematical inputs alone do not establish the pressure-dependent physical validity range.
+
+**How it fits:** Use [`water_viscosity_enhanced`](#water_viscosity_enhanced) when stable water-model derivatives are available. [`water_conductivity`](#water_conductivity) gives the separate heat-transport property.
+
 **Languages:** Rust.
 
 **Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
@@ -1060,6 +1344,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 ### water_conductivity
 
 **In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+**More detail:** The result measures heat transport using mass density rather than molar density. The IAPWS base method multiplies a dilute-gas factor by a density correction for [thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity). It leaves out the extra near-critical contribution. The caller must check the pressure-dependent physical range separately from the mathematical input checks.
+
+**How it fits:** Use [`water_conductivity_enhanced`](#water_conductivity_enhanced) when the required water-model properties are available. [`water_viscosity`](#water_viscosity) gives resistance to flow instead.
 
 **Languages:** Rust.
 
@@ -1075,6 +1363,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **In plain words:** Finds how strongly ordinary water resists flow, including the extra effect near its critical point.
 
+**More detail:** The result includes the near-critical increase in resistance to flow. The IAPWS method uses density-pressure response relative to a reference state to estimate a [correlation length](https://en.wikipedia.org/wiki/Correlation_length), the distance over which density fluctuations are related. That length sets a multiplier on the base viscosity. Caller-supplied derivatives must come from a stable ordinary-water model and use the stated mass units.
+
+**How it fits:** This extends [`water_viscosity`](#water_viscosity). Its enhanced viscosity can supply the viscosity input of [`water_conductivity_enhanced`](#water_conductivity_enhanced).
+
 **Languages:** Rust.
 
 **Inputs:** t in K > 0; rho in kg/m³ >= 0; drho_dp and drho_dp_ref in kg/(m³ Pa) >= 0, at t and 970.644 K at the same density. All finite. The caller checks pressure and phase against the physical range in the module docs.
@@ -1088,6 +1380,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 ### water_conductivity_enhanced
 
 **In plain words:** Finds how well ordinary water conducts heat, including the extra effect near its critical point.
+
+**More detail:** The result includes extra heat transport from density fluctuations near the critical point. The IAPWS method adds a [critical enhancement](https://en.wikipedia.org/wiki/Critical_phenomena) to the base conductivity, using the supplied heat capacities, viscosity and density response. The density response sets a correlation length that controls this contribution. The caller must supply stable water properties in mass units and check the physical range.
+
+**How it fits:** This extends [`water_conductivity`](#water_conductivity). Obtain its viscosity input from [`water_viscosity_enhanced`](#water_viscosity_enhanced) when applying the full enhanced model.
 
 **Languages:** Rust.
 
@@ -1105,6 +1401,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
 
+**More detail:** The result gives the pressure on the melting curve of the selected ice form. The IAPWS [melting](https://en.wikipedia.org/wiki/Melting) method uses a separate scaled-temperature equation for each supported form. Its stated uncertainty is 2 % for Ih, 3 % for III, V and VI, and 7 % for VII. Only temperatures inside that form's accepted range are evaluated.
+
+**How it fits:** Call [`melting_range`](#melting_range) to obtain the permitted temperatures first. [`sublimation_pressure`](#sublimation_pressure) gives the ice-to-vapor boundary instead.
+
 **Languages:** Rust.
 
 **Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
@@ -1119,6 +1419,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
 
+**More detail:** The result gives both included temperature endpoints for one ice melting equation. The method is a fixed [interval](https://en.wikipedia.org/wiki/Interval_(mathematics)) lookup selected by ice form, with no iterative solve. For ice VII, the upper limit is the highest temperature with measurements rather than the physical end of its melting curve.
+
+**How it fits:** Use these limits before [`melting_pressure`](#melting_pressure). [`sublimation_pressure`](#sublimation_pressure) has its own fixed temperature interval.
+
 **Languages:** Rust.
 
 **Inputs:** ice, one of Ih, III, V, VI, VII.
@@ -1132,6 +1436,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 ### sublimation_pressure
 
 **In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given temperature.
+
+**More detail:** The result gives the pressure where ice Ih and vapor coexist. The IAPWS [sublimation](https://en.wikipedia.org/wiki/Sublimation_(phase_transition)) method evaluates a sum of scaled-temperature powers and exponentiates it to recover pressure. Both temperature endpoints are included. It describes the ice-vapor boundary, not liquid-water boiling.
+
+**How it fits:** Use [`melting_pressure`](#melting_pressure) for an ice-liquid boundary or [`saturation_t`](#saturation_t) for liquid-vapor balance with a caller fluid model.
 
 **Languages:** Rust.
 
