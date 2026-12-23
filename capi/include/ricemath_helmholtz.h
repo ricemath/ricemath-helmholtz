@@ -83,6 +83,10 @@ typedef struct rm_helmholtz_spinodal { double rho_v; double rho_l; } rm_helmholt
 typedef struct rm_helmholtz_spinodal_f32 { float rho_v; float rho_l; } rm_helmholtz_spinodal_f32;
 typedef struct rm_helmholtz_critical_point_values { double t; double rho; double p; uint32_t iterations; } rm_helmholtz_critical_point_values;
 typedef struct rm_helmholtz_critical_point_values_f32 { float t; float rho; float p; uint32_t iterations; } rm_helmholtz_critical_point_values_f32;
+typedef struct rm_helmholtz_water_conductivity_critical { double cp; double cv; double viscosity; double drho_dp; double drho_dp_ref; } rm_helmholtz_water_conductivity_critical;
+typedef struct rm_helmholtz_water_conductivity_critical_f32 { float cp; float cv; float viscosity; float drho_dp; float drho_dp_ref; } rm_helmholtz_water_conductivity_critical_f32;
+typedef struct rm_helmholtz_melting_range { double lo; double hi; } rm_helmholtz_melting_range;
+typedef struct rm_helmholtz_melting_range_f32 { float lo; float hi; } rm_helmholtz_melting_range_f32;
 typedef struct rm_helmholtz_gerg_term { double n; uint32_t d; double t; double eta; double epsilon; double beta; double gamma; } rm_helmholtz_gerg_term;
 typedef struct rm_helmholtz_gerg_term_f32 { float n; uint32_t d; float t; float eta; float epsilon; float beta; float gamma; } rm_helmholtz_gerg_term_f32;
 typedef struct rm_helmholtz_pure_critical { double t_c; double rho_c; } rm_helmholtz_pure_critical;
@@ -142,6 +146,20 @@ int32_t rm_helmholtz_virial_b_f32(const rm_helmholtz_fluid_f32 * fluid, float t,
 int32_t rm_helmholtz_virial_c_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_boyle_temperature_f32(const rm_helmholtz_fluid_f32 * fluid, float t_lo, float t_hi, float * out, rm_helmholtz_error_detail * detail);
 /* Evaluates: extra_export. */
+int32_t rm_helmholtz_water_viscosity(double t, double rho, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_enhanced(double t, double rho, double drho_dp, double drho_dp_ref, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity(double t, double rho, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_enhanced(double t, double rho, const rm_helmholtz_water_conductivity_critical * critical, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_melting_pressure(int32_t ice, double t, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_melting_range(int32_t ice, rm_helmholtz_melting_range * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_sublimation_pressure(double t, double * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_f32(float t, float rho, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_enhanced_f32(float t, float rho, float drho_dp, float drho_dp_ref, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_f32(float t, float rho, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_enhanced_f32(float t, float rho, const rm_helmholtz_water_conductivity_critical_f32 * critical, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_melting_pressure_f32(int32_t ice, float t, float * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_melting_range_f32(int32_t ice, rm_helmholtz_melting_range_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_sublimation_pressure_f32(float t, float * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_surface_tension(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double t, double * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_surface_tension_dt(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double t, double * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_ancillary_pressure_dt(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, double t, double * out, rm_helmholtz_error_detail * detail);
