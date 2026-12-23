@@ -1,7 +1,8 @@
 //! Each public function of `src/` is in the table of `docs/uncertainty-scope.md`, with "in scope"
 //! or "not in scope" and a reason. The page is made by `tools/oracle/gen_uncertainty_scope.py`.
 
-mod plain_api;
+#[path = "plain_api/sigs.rs"]
+mod sigs;
 
 use std::collections::BTreeSet;
 
@@ -13,7 +14,7 @@ fn table_rows() -> Vec<Vec<String>> {
     page()
         .lines()
         .skip_while(|l| *l != "## Functions")
-        .skip(3)
+        .skip(4)
         .take_while(|l| l.starts_with('|'))
         .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_owned()).collect())
         .collect()
@@ -24,7 +25,7 @@ fn every_public_function_is_in_the_table() {
     let rows = table_rows();
     let listed: BTreeSet<String> = rows.iter().map(|r| r[0].trim_matches('`').to_owned()).collect();
     let mut missing = Vec::new();
-    for sig in plain_api::signatures() {
+    for sig in sigs::signatures() {
         let name = sig.split("::").nth(1).and_then(|s| s.split('#').next()).unwrap_or("").to_owned();
         if !listed.contains(&name) {
             missing.push(name);

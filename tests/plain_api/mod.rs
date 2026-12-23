@@ -1,6 +1,8 @@
 //! Shared code of `plain_api_unchanged.rs` and `plain_api_write.rs`: it reads the public signatures
 //! from `src/` and the C header, and calculates the result bits of the public scalar functions.
 
+#[path = "sigs.rs"]
+mod sigs;
 use ricemath_helmholtz::water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure};
 use ricemath_helmholtz::{
     AncillaryTerm, WaterConductivityCritical, ancillary_liquid_density, ancillary_pressure,
@@ -9,76 +11,16 @@ use ricemath_helmholtz::{
 };
 use std::fmt::Write as _;
 use std::fs;
-use std::path::{Path, PathBuf};
+pub(crate) use sigs::signatures;
 
 /// Path of the pinned data.
 pub(crate) const DATA: &str = "tests/data/plain_api.txt";
 
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(read) = fs::read_dir(dir) else { return };
-    let mut entries: Vec<PathBuf> = read.filter_map(|e| e.ok().map(|e| e.path())).collect();
-    entries.sort();
-    for p in entries {
-        if p.is_dir() {
-            rust_files(&p, out);
-        } else if p.extension().is_some_and(|e| e == "rs") {
-            out.push(p);
-        }
-    }
-}
 
 fn collapse(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// One line per `pub fn` of `src/`, read from the source text. Module doc lines are not read.
-pub(crate) fn signatures() -> Vec<String> {
-    let mut files = Vec::new();
-    rust_files(Path::new("src"), &mut files);
-    let mut out = Vec::new();
-    for file in files {
-        let text = fs::read_to_string(&file).unwrap_or_default();
-        let name = file.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
-        let mut seen: Vec<(String, usize)> = Vec::new();
-        let mut lines = text.lines();
-        let mut in_tests = false;
-        while let Some(line) = lines.next() {
-            let t = line.trim_start();
-            if t.starts_with("mod tests") {
-                in_tests = true;
-            }
-            if in_tests || !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
-                continue;
-            }
-            let mut sig = String::from(t);
-            while !sig.contains('{') && !sig.ends_with(';') {
-                match lines.next() {
-                    Some(l) => {
-                        sig.push(' ');
-                        sig.push_str(l.trim());
-                    }
-                    None => break,
-                }
-            }
-            let cut = sig.find('{').unwrap_or(sig.len());
-            let sig = collapse(&sig[..cut]).replace("( ", "(").replace(", )", ")").replace(",)", ")");
-            let after = sig.split("fn ").nth(1).unwrap_or("");
-            let fname: String = after.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
-            let n = match seen.iter_mut().find(|(k, _)| *k == fname) {
-                Some((_, c)) => {
-                    *c += 1;
-                    *c
-                }
-                None => {
-                    seen.push((fname.clone(), 0));
-                    0
-                }
-            };
-            out.push(format!("sig {name}::{fname}#{n} {sig}"));
-        }
-    }
-    out
-}
 
 /// One line per function of the C header, with the declaration on one line.
 pub(crate) fn capi() -> Vec<String> {
