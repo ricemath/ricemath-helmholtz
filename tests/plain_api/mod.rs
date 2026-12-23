@@ -3,6 +3,7 @@
 
 #[path = "sigs.rs"]
 mod sigs;
+use core::fmt::Write as _;
 use ricemath_helmholtz::water_melting::{
     IceForm, melting_pressure, melting_range, sublimation_pressure,
 };
@@ -12,7 +13,6 @@ use ricemath_helmholtz::{
     water_viscosity_enhanced,
 };
 pub(crate) use sigs::signatures;
-use std::fmt::Write as _;
 use std::fs;
 
 /// Path of the pinned data.

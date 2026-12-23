@@ -62,15 +62,12 @@ pub(crate) fn signatures() -> Vec<String> {
                 .chars()
                 .take_while(|c| c.is_alphanumeric() || *c == '_')
                 .collect();
-            let n = match seen.iter_mut().find(|(k, _)| *k == fname) {
-                Some((_, c)) => {
-                    *c += 1;
-                    *c
-                }
-                None => {
-                    seen.push((fname.clone(), 0));
-                    0
-                }
+            let n = if let Some((_, c)) = seen.iter_mut().find(|(k, _)| *k == fname) {
+                *c += 1;
+                *c
+            } else {
+                seen.push((fname.clone(), 0));
+                0
             };
             out.push(format!("sig {name}::{fname}#{n} {sig}"));
         }
