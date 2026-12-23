@@ -1604,6 +1604,10 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Combines the standard deviations of several inputs into the standard deviation of one result.
 
+**More detail:** It uses the first-order [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). Without a table the inputs are independent. A spread of zero marks an exact input.
+
+**How it fits:** It checks the table with [`check_correlation`](#check_correlation) before it sums.
+
 **Languages:** Rust.
 
 **Inputs:** gradient, the partial derivatives of the result with respect to each input; std_dev, one per input; corr, an optional correlation table (no table means independent inputs).
