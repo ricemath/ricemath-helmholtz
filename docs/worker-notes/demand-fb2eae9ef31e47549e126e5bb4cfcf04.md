@@ -33,3 +33,4 @@ PyO3 module and parity tests pass (5 and 6 tests). Perl syntax, documentation an
 Perl passes all 39483 checks, and R tests pass. MATLAB generated-file, style, lint and C checks pass; its Octave runtime tests are running.
 - 2026-12-23T06:07:18Z launcher: no commit for 60 s; 1513 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-fb2eae9ef31e47549e126e5bb4cfcf04.md, tests/docs_functions.rs.
 MATLAB runtime tests pass and the gate has reached Excel. A final first-use audit moved pressure, surface-tension and ideal-gas hover definitions to their earliest prose occurrences; no function facts or links changed.
+All 46 Excel custom-function tests and the add-in build pass. XLL cross compilation and static checks pass; its Windows harness is running under Wine.
