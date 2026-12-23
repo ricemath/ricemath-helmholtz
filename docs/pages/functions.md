@@ -8,6 +8,9 @@ This library works out how one liquid or gas behaves.
 You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as pressure and boiling conditions.
 The library includes no data for real substances.
 
+Reading links open Wikipedia articles for background; they are not sources for the implemented formulas.
+The [Words to know](#words-to-know) list defines the page vocabulary.
+
 **What you can do with it:**
 
 - Find the pressure of gas in a closed tank from its temperature and density with [`state`](#state).
@@ -20,9 +23,9 @@ The library includes no data for real substances.
 
 **Who uses it:**
 
-- Process engineers size heaters and coolers, so they need energy and phase results.
+- Process engineers size heaters and coolers, so they need <abbr title="Energy: the capacity to transfer heat or do work.">energy</abbr> and <abbr title="Phase: a form of matter, such as liquid or vapor.">phase</abbr> results.
 - Refrigeration designers pick working fluids, so they need boiling pressures at set temperatures.
-- Thermodynamics students test a model against a textbook, so they need derivatives and clear error kinds.
+- <abbr title="Thermodynamics: the study of heat, work and the properties of matter.">Thermodynamics</abbr> students test a model against a textbook, so they need <abbr title="Derivative: the rate at which a value changes as an input changes.">derivatives</abbr> and clear error kinds.
 - Software developers embed these calculations in tools, so they need one small library with no dependency except `libm`.
 
 **Main topics:**
@@ -36,7 +39,7 @@ The library includes no data for real substances.
 - [Surface tension](https://en.wikipedia.org/wiki/Surface_tension): the force per length at a liquid surface, found from fitted terms.
 
 **Worked example:**
-Take a model with no residual terms, so it acts as an <abbr title="Ideal gas: a model gas with no interactions between molecules.">ideal gas</abbr>, and set `r` to 8.314462618 J/(mol K).
+Take a model with no <abbr title="Residual term: an energy contribution from interactions between molecules.">residual terms</abbr>, so it acts as an <abbr title="Ideal gas: a model gas with no interactions between molecules.">ideal gas</abbr>, and set `r` to 8.314462618 J/(mol K).
 Call `state` with `t` = 300 K and `rho` = 1000 mol/m³.
 The pressure `p` is `rho * r * t`, which is 2 494 338.7854 Pa, or about 2.494 MPa, and `z` is 1.
 A test in `tests/docs_overview.rs` runs this call and checks both values.
@@ -50,35 +53,36 @@ Words such as <abbr title="Density: the amount of substance per unit of space, i
 
 ## Words to know
 
-- **Fluid:** a liquid or a gas made of one substance here.
-- **Model:** numbers and rules that describe a substance.
-- **Coefficient:** a number that sets part of a model.
-- **Term:** one contribution to a sum in a model.
+- **[Fluid](https://en.wikipedia.org/wiki/Fluid):** a liquid or a gas made of one substance here.
+- **[Model](https://en.wikipedia.org/wiki/Mathematical_model):** numbers and rules that describe a substance.
+- **[Coefficient](https://en.wikipedia.org/wiki/Coefficient):** a number that sets part of a model.
+- **[Term](https://en.wikipedia.org/wiki/Summation):** one contribution to a sum in a model.
+- **[Thermodynamics](https://en.wikipedia.org/wiki/Thermodynamics):** the study of heat, work and the properties of matter.
 - **[Equation of state](https://en.wikipedia.org/wiki/Equation_of_state):** a model that links temperature, pressure and density.
 - **[Mole (mol)](https://en.wikipedia.org/wiki/Mole_(unit)):** a unit that counts a fixed large number of molecules.
 - **[Molar](https://en.wikipedia.org/wiki/Amount_of_substance):** measured per mole, rather than per kilogram.
 - **[Density](https://en.wikipedia.org/wiki/Density):** the amount of substance per unit of space, in mol/m³ here.
 - **[Temperature](https://en.wikipedia.org/wiki/Temperature):** how hot a substance is, in kelvin (K) here.
 - **[Pressure](https://en.wikipedia.org/wiki/Pressure):** force per unit of area, in pascals (Pa) here.
-- **Energy:** the capacity to transfer heat or do work, in joules (J).
+- **[Energy](https://en.wikipedia.org/wiki/Energy):** the capacity to transfer heat or do work, in joules (J).
 - **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** stored energy plus the energy associated with pressure and volume, in J/mol here.
 - **[Entropy](https://en.wikipedia.org/wiki/Entropy):** a measure of how energy is spread, in J/(mol K) here.
 - **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** heat needed for a unit rise in temperature, in J/(mol K) here.
 - **[Helmholtz energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy):** energy available to do work at fixed temperature and volume.
 - **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** energy available to do work at fixed temperature and pressure.
 - **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a model gas with no interactions between molecules.
-- **Residual:** the part of a model that adds the effects of molecular interactions.
-- **Reduced:** divided by a reference value so that the result has no unit.
+- **[Residual](https://en.wikipedia.org/wiki/Helmholtz_free_energy):** the part of a model that adds the effects of molecular interactions.
+- **[Reduced](https://en.wikipedia.org/wiki/Reduced_properties):** divided by a reference value so that the result has no unit.
 - **[Derivative or slope](https://en.wikipedia.org/wiki/Derivative):** the rate at which one value changes as an input changes.
 - **[Partial derivative](https://en.wikipedia.org/wiki/Partial_derivative):** a derivative with other inputs held fixed.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a form of matter, such as liquid or vapor.
-- **Saturation or coexistence:** conditions where liquid and vapor can remain together in balance.
+- **[Saturation or coexistence](https://en.wikipedia.org/wiki/Phase_equilibrium):** conditions where liquid and vapor can remain together in balance.
 - **[Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)):** the temperature and pressure where the liquid and vapor become indistinguishable.
-- **Supercritical:** above both the model's critical temperature and pressure in the phase labels here.
-- **Stable:** the available state with the lowest Gibbs energy; mechanical stability alone means pressure rises with density.
-- **Flash:** a calculation that finds the state and, where supported, the liquid and vapor amounts.
-- **Quality:** the fraction of moles in the vapor phase, from zero for liquid to one for vapor.
-- **Ancillary fit:** a short model fitted to data, often used to start a more detailed calculation.
+- **[Supercritical](https://en.wikipedia.org/wiki/Supercritical_fluid):** above both the model's critical temperature and pressure in the phase labels here.
+- **[Stable](https://en.wikipedia.org/wiki/Thermodynamic_equilibrium):** the available state with the lowest Gibbs energy; mechanical stability alone means pressure rises with density.
+- **[Flash](https://en.wikipedia.org/wiki/Flash_evaporation):** a calculation that finds the state and, where supported, the liquid and vapor amounts.
+- **[Quality](https://en.wikipedia.org/wiki/Vapor_quality):** the fraction of moles in the vapor phase, from zero for liquid to one for vapor.
+- **[Ancillary fit](https://en.wikipedia.org/wiki/Curve_fitting):** a short model fitted to data, often used to start a more detailed calculation.
 - **[Virial coefficient](https://en.wikipedia.org/wiki/Virial_expansion):** a correction to ideal-gas behavior at low density.
 - **[Boyle temperature](https://en.wikipedia.org/wiki/Boyle_temperature):** a temperature where the first low-density correction is zero.
 - **[Joule-Thomson coefficient](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect):** the temperature response to a pressure change at fixed enthalpy.
@@ -87,18 +91,62 @@ Words such as <abbr title="Density: the amount of substance per unit of space, i
 - **[Fugacity coefficient](https://en.wikipedia.org/wiki/Fugacity):** a measure of departure from ideal-gas behavior used in phase balance.
 - **[Surface tension](https://en.wikipedia.org/wiki/Surface_tension):** force per length at a liquid surface, in newtons per metre (N/m).
 - **[Spinodal](https://en.wikipedia.org/wiki/Spinodal):** a density where a uniform state's pressure slope reaches zero.
-- **Gaussian:** a bell-shaped contribution to a model.
-- **Non-analytic:** a contribution designed for the sharp behavior near a critical point.
-- **Planck-Einstein term:** a model contribution that describes molecular energy modes.
+- **[Gaussian](https://en.wikipedia.org/wiki/Gaussian_function):** a bell-shaped contribution to a model.
+- **[Non-analytic](https://en.wikipedia.org/wiki/Analytic_function):** a contribution designed for the sharp behavior near a critical point.
+- **[Planck-Einstein term](https://en.wikipedia.org/wiki/Einstein_solid):** a model contribution that describes molecular energy modes.
 - **[Hyperbolic sine and cosine](https://en.wikipedia.org/wiki/Hyperbolic_functions):** two mathematical functions used in some ideal-gas models.
 - **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the inverse of raising a fixed base to a power; natural logarithms use the base e.
 - **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** the function that raises e to a power.
-- **Finite:** neither infinite nor NaN, which means “not a number.”
+- **[Finite](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** neither infinite nor NaN, which means “not a number.”
 - **[Floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number stored with limited precision; Rust uses `f32` for 32 bits and `f64` for 64 bits.
-- **Bracket:** two limits that contain a solution with opposite signs of the error at the limits, or a solution at a limit.
-- **Converge:** approach a solution closely enough to meet the solver's stop rule.
+- **[Bracket](https://en.wikipedia.org/wiki/Root-finding_algorithms):** two limits that contain a solution with opposite signs of the error at the limits, or a solution at a limit.
+- **[Converge](https://en.wikipedia.org/wiki/Rate_of_convergence):** approach a solution closely enough to meet the solver's stop rule.
 - **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** improve an estimate with the local slope of the error.
 - **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** repeatedly halve a bracket to locate a solution.
+
+- **[Data validation](https://en.wikipedia.org/wiki/Data_validation):** checks that inputs meet stated rules before calculation.
+- **[Array](https://en.wikipedia.org/wiki/Array_(data_structure)):** a fixed ordered list whose positions identify its values.
+- **[Additive identity](https://en.wikipedia.org/wiki/Additive_identity):** zero, which leaves a value unchanged when added.
+- **[Mole fraction](https://en.wikipedia.org/wiki/Mole_fraction):** a component's share of all moles in a mixture; also called its composition here.
+- **[Mixing rule](https://en.wikipedia.org/wiki/Mixing_rules):** a rule for combining pure-component values and pair corrections into mixture values.
+- **[Weighted sum](https://en.wikipedia.org/wiki/Weighted_sum):** a sum in which each contribution is multiplied by its assigned share or factor.
+- **[Departure term](https://en.wikipedia.org/wiki/Excess_property):** the extra mixture-energy contribution from interactions between component pairs in these models.
+- **[Product rule](https://en.wikipedia.org/wiki/Product_rule):** the rule for finding a derivative of multiplied factors.
+- **[Chain rule](https://en.wikipedia.org/wiki/Chain_rule):** the rule for finding a derivative when one function's result is another function's input.
+- **[Finite difference](https://en.wikipedia.org/wiki/Finite_difference):** a slope estimate from values at nearby input points.
+- **[Cramer's rule](https://en.wikipedia.org/wiki/Cramer%27s_rule):** a way to solve a small set of linear equations using ratios of determinants, signed scale factors computed from the equations' coefficients.
+- **[Machine epsilon](https://en.wikipedia.org/wiki/Machine_epsilon):** the gap from one to the next larger stored floating-point number, used here as the precision scale.
+- **[Rounding](https://en.wikipedia.org/wiki/Rounding):** replacing a number by a nearby value that the chosen number type can store.
+- **[Cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation):** loss of useful relative precision when nearby approximate values are subtracted.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a result too large in magnitude for the number type's finite range.
+- **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow):** a result so small that the stored value loses relative precision or becomes zero.
+- **[Exponentiation](https://en.wikipedia.org/wiki/Exponentiation):** raising a base to a power; the exponent specifies that power.
+- **[Fused multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation):** a multiplication and addition performed with one final rounding step.
+- **[Compressibility factor](https://en.wikipedia.org/wiki/Compressibility_factor):** pressure divided by ideal-gas pressure at the same temperature and molar density; stored as `z`.
+- **[Internal energy](https://en.wikipedia.org/wiki/Internal_energy):** energy stored within a substance; stored per mole as `u` here.
+- **[Speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound):** the speed of a small pressure disturbance; stored as `w` here.
+- **[Isothermal](https://en.wikipedia.org/wiki/Isothermal_process):** at fixed temperature.
+- **[Isentropic](https://en.wikipedia.org/wiki/Isentropic_process):** at fixed entropy.
+- **[Isobaric](https://en.wikipedia.org/wiki/Isobaric_process):** at fixed pressure.
+- **[Isochoric](https://en.wikipedia.org/wiki/Isochoric_process):** at fixed volume or, for a fixed amount, fixed density.
+- **[Lever rule](https://en.wikipedia.org/wiki/Lever_rule):** the rule that recovers a phase fraction or a bulk property by weighting the two phase endpoints.
+- **[Clausius-Clapeyron relation](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation):** in its general form, the boiling-pressure slope equals the molar enthalpy change divided by temperature times the molar-volume change.
+- **[Molar volume](https://en.wikipedia.org/wiki/Molar_volume):** volume per mole, the reciprocal of molar density.
+- **[Correlation](https://en.wikipedia.org/wiki/Curve_fitting):** an empirical formula fitted to data, as in the water transport formulas here.
+- **[Viscosity](https://en.wikipedia.org/wiki/Viscosity):** resistance to flow, measured in pascal seconds (Pa s).
+- **[Thermal conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity):** heat flow per area for a unit temperature gradient, measured in W/(m K).
+- **[Correlation length](https://en.wikipedia.org/wiki/Correlation_length):** the distance over which local density fluctuations, small departures from the average density, remain related.
+- **[Critical enhancement](https://en.wikipedia.org/wiki/Critical_phenomena):** the extra transport contribution from fluctuations near the critical point.
+- **[Melting](https://en.wikipedia.org/wiki/Melting):** a change from solid to liquid.
+- **[Sublimation](https://en.wikipedia.org/wiki/Sublimation_(phase_transition)):** a direct change from solid to vapor.
+- **[Ice form](https://en.wikipedia.org/wiki/Ice):** a crystal structure of solid water; Ih, III, V, VI and VII label different structures.
+- **[Interval](https://en.wikipedia.org/wiki/Interval_(mathematics)):** the values between two endpoints, including the endpoints when stated.
+- **[Scalar](https://en.wikipedia.org/wiki/Scalar_processor):** evaluating one number at a time in the batch implementation.
+- **[Kernel](https://en.wikipedia.org/wiki/Computing_kernel):** the calculation routine selected to process a batch.
+- **[SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data):** processing several numbers with one processor instruction; AVX2 and NEON name supported instruction sets.
+- **[Benchmark](https://en.wikipedia.org/wiki/Benchmark_(computing)):** a repeatable measurement of a program's performance.
+- **[Boolean](https://en.wikipedia.org/wiki/Boolean_data_type):** a result with the two possible values `true` and `false`.
+- **[SI units](https://en.wikipedia.org/wiki/International_System_of_Units):** the shared measurement system used here; K is kelvin, Pa is pascal, J is joule, W is watt, N is newton, m is metre, kg is kilogram and s is second.
 
 ## How the parts fit together
 

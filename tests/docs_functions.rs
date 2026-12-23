@@ -64,7 +64,11 @@ fn cover_every_public_function_and_explain_methods() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
     assert!(sections(PAGE).len() >= 77);
     let faults = detail_faults(PAGE);
     assert!(faults.is_empty(), "{}", faults.join("\n"));
@@ -81,7 +85,10 @@ fn missing_reordered_and_empty_explanations_are_rejected() {
     for broken in [
         good.replace("**More detail:**", "**Missing:**"),
         good.replace("**How it fits:**", "**Missing:**"),
-        good.replace("Two sentences. A [method](https://en.wikipedia.org/wiki/Addition).", ""),
+        good.replace(
+            "Two sentences. A [method](https://en.wikipedia.org/wiki/Addition).",
+            "",
+        ),
         good.replace("**More detail:**", "**How it fits:**")
             .replace("**How it fits:** Use", "**More detail:** Use"),
     ] {
@@ -101,16 +108,27 @@ fn anchor(heading: &str) -> String {
 #[test]
 fn navigate_between_related_functions_and_resolve_anchors() {
     // Given related-call paragraphs, when following a link, then it names a different existing function.
-    let functions: BTreeSet<String> = sections(PAGE).iter().map(|(name, _)| anchor(name)).collect();
-    let headings: BTreeSet<String> = PAGE.lines()
+    let functions: BTreeSet<String> = sections(PAGE)
+        .iter()
+        .map(|(name, _)| anchor(name))
+        .collect();
+    let headings: BTreeSet<String> = PAGE
+        .lines()
         .filter(|line| line.starts_with('#'))
         .map(|line| anchor(line.trim_start_matches('#').trim()))
         .collect();
     for (name, body) in sections(PAGE) {
         let links: Vec<&str> = paragraph(body, "How it fits")
-            .split("](#").skip(1)
-            .map(|rest| rest.split(')').next().unwrap()).collect();
-        assert!(links.iter().any(|link| functions.contains(*link) && **link != anchor(name)), "{name}");
+            .split("](#")
+            .skip(1)
+            .map(|rest| rest.split(')').next().unwrap())
+            .collect();
+        assert!(
+            links
+                .iter()
+                .any(|link| functions.contains(*link) && **link != anchor(name)),
+            "{name}"
+        );
     }
     for link in PAGE.split("](#").skip(1) {
         let target = link.split(')').next().unwrap();
@@ -121,12 +139,29 @@ fn navigate_between_related_functions_and_resolve_anchors() {
 #[test]
 fn complete_the_page_vocabulary() {
     // Given numerical and physical terms, when first introduced, then a linked glossary explains them.
-    let glossary = PAGE.split("## Words to know\n").nth(1).unwrap()
-        .split("\n## ").next().unwrap();
+    let glossary = PAGE
+        .split("## Words to know\n")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
     for term in [
-        "Chain rule", "Product rule", "Rounding", "Cancellation", "Overflow", "Underflow",
-        "Viscosity", "Thermal conductivity", "Sublimation", "Melting", "Mole fraction",
-        "Lever rule", "Clausius-Clapeyron relation", "Fused multiply-add", "Correlation",
+        "Chain rule",
+        "Product rule",
+        "Rounding",
+        "Cancellation",
+        "Overflow",
+        "Underflow",
+        "Viscosity",
+        "Thermal conductivity",
+        "Sublimation",
+        "Melting",
+        "Mole fraction",
+        "Lever rule",
+        "Clausius-Clapeyron relation",
+        "Fused multiply-add",
+        "Correlation",
     ] {
         assert!(glossary.contains(&format!("[{term}]")), "missing {term}");
     }
@@ -189,7 +224,12 @@ print(f'{len(urls)} English article links returned HTTP 200 with redirects')
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     print!("{}", String::from_utf8_lossy(&output.stdout));
 }
