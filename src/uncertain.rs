@@ -211,11 +211,12 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
-                write!(f, "std_dev is negative, infinite or NaN")
-            }
             Self::BadStdDev { input } => {
-                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+                if input.is_empty() {
+                    write!(f, "std_dev is negative, infinite or NaN")
+                } else {
+                    write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+                }
             }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(u) => u.fmt(f),
@@ -266,12 +267,13 @@ pub struct Propagated<T, const N: usize> {
 pub fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        let d = at(r, i, i);
+        if d.is_nan() || (d - 1.0).abs() > 0.0 {
             return bad("has a diagonal other than 1");
         }
         for j in 0..i {
-            let (a, b) = (r[i][j], r[j][i]);
-            if a != b || !(a.abs() <= 1.0) {
+            let (a, b) = (at(r, i, j), at(r, j, i));
+            if a.is_nan() || (a - b).abs() > 0.0 || a.abs() > 1.0 {
                 return bad("is not symmetric or has an entry outside -1 to 1");
             }
         }
@@ -280,23 +282,34 @@ pub fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), Uncert
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
-            let mut s = r[i][j];
+            let mut s = at(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
-            if i == j {
+            let pivot = at(&l, j, j);
+            let cell = if i == j {
                 if s < -1e-12 {
                     return bad("is not positive semidefinite");
                 }
-                l[i][i] = libm::sqrt(if s > 0.0 { s } else { 0.0 });
-            } else if l[j][j] > 1e-9 {
-                l[i][j] = s / l[j][j];
+                libm::sqrt(s.max(0.0))
+            } else if pivot > 1e-9 {
+                s / pivot
             } else if s.abs() > 1e-9 {
                 return bad("is not positive semidefinite");
+            } else {
+                0.0
+            };
+            if let Some(c) = l.get_mut(i).and_then(|row| row.get_mut(j)) {
+                *c = cell;
             }
         }
     }
     Ok(())
+}
+
+/// Entry `(i, j)` of a square table, 0 when outside.
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(0.0)
 }
 
 /// The output standard deviation: the square root of the sum over i and j of
