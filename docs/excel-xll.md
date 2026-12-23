@@ -230,3 +230,26 @@ HELMHOLTZ.ALPHA0 (a) = -0.135288302274
 HELMHOLTZ.POWER_TERMS (a) = 0.0436732026855
 HELMHOLTZ.ANCILLARY_PRESSURE (invalid t_crit) = #NUM!
 ```
+
+## Water examples
+
+Enter `=HELMHOLTZ.WATER_VISCOSITY(298.15,998)` and
+`=HELMHOLTZ.WATER_CONDUCTIVITY(298.15,998)` first.
+For enhancement enter `=HELMHOLTZ.WATER_VISCOSITY_ENHANCED(298.15,998,0,0)`
+and `=HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED(298.15,998,A1:A5)` with
+A1:A5 holding 4200, 4000, 0.001, 0, 0 (illustrative caller inputs).
+Use `=HELMHOLTZ.MELTING_PRESSURE(0,260)`, `=HELMHOLTZ.MELTING_RANGE(0)`,
+and `=HELMHOLTZ.SUBLIMATION_PRESSURE(230)` for the phase boundaries.
+The range spills lower and upper bounds. The XLL harness checks these results:
+
+```text
+viscosity = 0.00088973510015
+enhanced viscosity = 0.00088973510015
+conductivity = 0.607712867588
+enhanced conductivity = 0.607712867588
+melting pressure = 138268113.002
+sublimation pressure = 8.94735274019
+melting lower = 251.165
+melting upper = 273.16
+```
+
