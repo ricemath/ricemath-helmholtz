@@ -410,22 +410,25 @@ static size_t water_fields(char *line, char **fields, size_t limit) {
          token = strtok(NULL, "\t\r\n")) { fields[count++] = token; }
     return count;
 }
+static void water_transport_check(const XLOPER12 *result, char **fields, int conductivity) {
+    size_t col = conductivity ? 8U : 5U; double rel = strtod(fields[col + 2], NULL);
+    water_close(result, strtod(fields[col], NULL), rel);
+    water_close(result, strtod(fields[col + 1], NULL), rel);
+}
 static void water_transport_row(char **fields, int conductivity, WaterTwo base,
     WaterFour enhanced_mu, WaterCritical enhanced_lambda) {
-        double t = strtod(fields[1], NULL); double rho = strtod(fields[2], NULL);
-        XLOPER12 *result;
-        double values[5] = {0}; XLOPER12 cells[5];
-        XLOPER12 input = {0};
-        if (strstr(fields[0], "enhanced") == NULL) { result = base(t, rho); }
-        else if (!conductivity) { result = enhanced_mu(t, rho, strtod(fields[3], NULL), strtod(fields[4], NULL)); }
-        else {
-            for (size_t i = 0; i < 5; ++i) { values[i] = strtod(fields[i + 3], NULL); }
-            input = replay_range(values, 5, 1, cells);
-            result = enhanced_lambda(t, rho, &input);
-        }
-        size_t col = conductivity ? 8U : 5U; double rel = strtod(fields[col + 2], NULL);
-        water_close(result, strtod(fields[col], NULL), rel);
-        water_close(result, strtod(fields[col + 1], NULL), rel);
+    double t = strtod(fields[1], NULL); double rho = strtod(fields[2], NULL);
+    if (strstr(fields[0], "enhanced") == NULL) {
+        water_transport_check(base(t, rho), fields, conductivity); return;
+    }
+    if (!conductivity) {
+        water_transport_check(enhanced_mu(t, rho, strtod(fields[3], NULL), strtod(fields[4], NULL)), fields, conductivity); return;
+    }
+    double values[5]; XLOPER12 cells[5];
+    for (size_t i = 0; i < 5; ++i) { values[i] = strtod(fields[i + 3], NULL); }
+    XLOPER12 input = replay_range(values, 5, 1, cells);
+    const XLOPER12 result = *enhanced_lambda(t, rho, &input);
+    water_transport_check(&result, fields, conductivity);
 }
 static void water_transport(HMODULE dll, int conductivity) {
     WaterTwo base; WaterFour enhanced_mu; WaterCritical enhanced_lambda;
