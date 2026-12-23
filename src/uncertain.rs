@@ -349,18 +349,17 @@ pub fn propagate<const N: usize>(
         check_correlation(r)?;
     }
     let mut var = 0.0_f64;
-    for i in 0..N {
-        let gi = gradient[i] * std_dev[i];
-        for j in 0..N {
+    for (i, (gi, ui)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+        for (j, (gj, uj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
             let rij = match corr {
-                Some(r) => r[i][j],
+                Some(r) => at(r, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += gi * gradient[j] * std_dev[j] * rij;
+            var += gi * ui * gj * uj * rij;
         }
     }
-    Ok(libm::sqrt(if var > 0.0 { var } else { 0.0 }))
+    Ok(libm::sqrt(var.max(0.0)))
 }
 
 #[cfg(test)]
