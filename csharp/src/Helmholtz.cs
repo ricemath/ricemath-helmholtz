@@ -34,6 +34,13 @@ public static partial class Helmholtz
         return OperatingSystem.IsMacOS() ? "libricemath_helmholtz_capi.dylib" : "libricemath_helmholtz_capi.so";
     }
 
+    private static string PortableRuntimeIdentifier()
+    {
+        var system = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        var architecture = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return system + "-" + architecture;
+    }
+
     private static void CheckLength(int found, int expected, string name)
     {
         if (found != expected)
@@ -70,10 +77,10 @@ public static partial class Helmholtz
             return handle;
         }
 
-        var rid = RuntimeInformation.RuntimeIdentifier;
         foreach (var candidate in new[]
         {
-            Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", file),
+            Path.Combine(AppContext.BaseDirectory, "runtimes", PortableRuntimeIdentifier(), "native", file),
+            Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", file),
             Path.Combine(AppContext.BaseDirectory, file),
         })
         {
