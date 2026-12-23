@@ -723,7 +723,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
 
-**More detail:** The result gives the energy and entropy changes between saturated liquid and vapor. The method subtracts endpoint properties and uses the [Clausius-Clapeyron relation](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation) in its general form: enthalpy change divided by temperature and molar-volume change gives the pressure slope. Small endpoint differences near the critical point make the result sensitive to rounding. A failed endpoint state prevents the complete result.
+**More detail:** The result gives the energy and entropy changes between saturated liquid and vapor. The method subtracts endpoint properties and uses the [Clausius-Clapeyron relation](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation) in its general form. Dividing the enthalpy change by temperature times the molar-volume change gives the pressure slope. Small endpoint differences near the critical point make the result sensitive to rounding. A failed endpoint state prevents the complete result.
 
 **How it fits:** This combines [`saturation_t`](#saturation_t) with [`state`](#state) at each endpoint. Use [`saturation_slopes`](#saturation_slopes) to follow further properties along the boiling curve.
 
@@ -819,7 +819,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
 
-**More detail:** The result distinguishes a uniform state from a liquid-vapor split at the supplied bulk density. Below the critical temperature, the [lever rule](https://en.wikipedia.org/wiki/Lever_rule) finds the vapor fraction from bulk and endpoint molar volumes when density lies between the saturated endpoints. Outside that interval, or at higher temperature, the method evaluates a uniform state. A coexistence calculation can fail before a split is decided.
+**More detail:** The result distinguishes a uniform state from a liquid-vapor split at the supplied bulk density. Below the critical temperature, density between the saturated endpoints indicates a split. The [lever rule](https://en.wikipedia.org/wiki/Lever_rule) finds its vapor fraction from bulk and endpoint molar volumes. Outside that interval, or at higher temperature, the method evaluates a uniform state. A coexistence calculation can fail before a split is decided.
 
 **How it fits:** This uses [`saturation_t`](#saturation_t) to find the endpoints and [`state`](#state) for uniform properties. [`flash_tq`](#flash_tq) accepts the phase amount directly instead of inferring it from volume.
 
