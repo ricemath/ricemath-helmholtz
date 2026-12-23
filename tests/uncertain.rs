@@ -233,7 +233,10 @@ fn f32_forms() {
     ];
     let r64 =
         ancillary_pressure_u(&wide, 250.0, 2.0e6, Measured::new(200.0, 0.5).unwrap()).unwrap();
-    assert_eq!(r.std_dev, r64.std_dev as f32);
+    assert_eq!(
+        r.std_dev,
+        <f32 as ricemath_helmholtz::Float>::from_f64(r64.std_dev)
+    );
 }
 
 // Fixed-seed Monte Carlo through the plain function for 5 functions (one input t, so there
@@ -245,9 +248,9 @@ fn monte_carlo_agrees() {
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
-        ((state >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(state >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     };
-    let n = 40000;
+    let n: i32 = 40000;
     let normals: Vec<f64> = (0..n)
         .map(|_| {
             let (a, b) = (uniform(), uniform());
@@ -265,8 +268,8 @@ fn monte_carlo_agrees() {
             .iter()
             .map(|z| plain(&TERMS, TC, XC, t0 + sd * z).unwrap())
             .collect();
-        let mean = xs.iter().sum::<f64>() / n as f64;
-        let var = xs.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (n as f64 - 1.0);
+        let mean = xs.iter().sum::<f64>() / f64::from(n);
+        let var = xs.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (f64::from(n) - 1.0);
         let r = unc(&TERMS, TC, XC, Measured::new(t0, sd).unwrap()).unwrap();
         let ratio = r.std_dev / libm::sqrt(var);
         assert!((0.97..1.03).contains(&ratio), "{name}: {ratio}");

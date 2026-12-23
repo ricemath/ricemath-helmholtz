@@ -445,12 +445,12 @@ fn slope<T: Float>(kind: Kind, terms: &[AncillaryTerm<T>], t_crit: T, x_crit: T,
     let (mut s, mut s1, mut s2) = (0.0_f64, 0.0_f64, 0.0_f64);
     for term in terms {
         let (n, e) = (term.n.to_f64(), term.t.to_f64());
-        if n == 0.0 {
+        if n.abs() <= 0.0 {
             continue;
         }
         s += n * libm::pow(theta, e);
         s1 += n * e * libm::pow(theta, e - 1.0);
-        if e != 1.0 {
+        if (e - 1.0).abs() > 0.0 {
             s2 += n * e * (e - 1.0) * libm::pow(theta, e - 2.0);
         }
     }
@@ -471,10 +471,6 @@ fn slope<T: Float>(kind: Kind, terms: &[AncillaryTerm<T>], t_crit: T, x_crit: T,
 
 /// The shared routine of the uncertain forms. `strict` is the `_propagate` rule: a slope that
 /// is infinite gives `Unavailable` also for an exact `t`. Gives the result and the slope.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one shared routine for the three forms of eight functions"
-)]
 fn run<T: Float>(
     kind: Kind,
     terms: &[AncillaryTerm<T>],
@@ -486,7 +482,7 @@ fn run<T: Float>(
     strict: bool,
 ) -> Result<(Uncertain<T>, f64), UncertainError> {
     let u = std_dev.to_f64();
-    if !(u >= 0.0 && u <= f64::MAX) {
+    if !(0.0..=f64::MAX).contains(&u) {
         return Err(UncertainError::BadStdDev { input: "t" });
     }
     // checks the correlation table
