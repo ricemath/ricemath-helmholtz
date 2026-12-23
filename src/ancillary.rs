@@ -527,6 +527,7 @@ fn run<T: Float>(
 
 /// Gives the pressure in Pa with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_pressure`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -556,7 +557,7 @@ fn run<T: Float>(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_pressure`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_pressure_u(
     terms: &[AncillaryTerm<f64>],
@@ -580,6 +581,7 @@ pub fn ancillary_pressure_u(
 /// Gives the pressure in Pa with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_pressure`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -609,7 +611,7 @@ pub fn ancillary_pressure_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_pressure`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_pressure_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -632,6 +634,7 @@ pub fn ancillary_pressure_u_f32(
 
 /// Gives the pressure in Pa with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -658,7 +661,7 @@ pub fn ancillary_pressure_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_pressure`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_pressure_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -686,6 +689,7 @@ pub fn ancillary_pressure_propagate(
 
 /// Gives the temperature slope of the pressure in Pa/K with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_pressure_dt`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -715,7 +719,7 @@ pub fn ancillary_pressure_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_pressure_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_pressure_dt_u(
     terms: &[AncillaryTerm<f64>],
@@ -739,6 +743,7 @@ pub fn ancillary_pressure_dt_u(
 /// Gives the temperature slope of the pressure in Pa/K with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_pressure_dt`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -768,7 +773,7 @@ pub fn ancillary_pressure_dt_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_pressure_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_pressure_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -791,6 +796,7 @@ pub fn ancillary_pressure_dt_u_f32(
 
 /// Gives the temperature slope of the pressure in Pa/K with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -817,7 +823,7 @@ pub fn ancillary_pressure_dt_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_pressure_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_pressure_dt_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -845,6 +851,7 @@ pub fn ancillary_pressure_dt_propagate(
 
 /// Gives the saturated liquid density in mol/m^3 with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_liquid_density`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -874,7 +881,7 @@ pub fn ancillary_pressure_dt_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_liquid_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_liquid_density_u(
     terms: &[AncillaryTerm<f64>],
@@ -898,6 +905,7 @@ pub fn ancillary_liquid_density_u(
 /// Gives the saturated liquid density in mol/m^3 with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_liquid_density`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -927,7 +935,7 @@ pub fn ancillary_liquid_density_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_liquid_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_liquid_density_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -950,6 +958,7 @@ pub fn ancillary_liquid_density_u_f32(
 
 /// Gives the saturated liquid density in mol/m^3 with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -976,7 +985,7 @@ pub fn ancillary_liquid_density_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_liquid_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_liquid_density_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -1004,6 +1013,7 @@ pub fn ancillary_liquid_density_propagate(
 
 /// Gives the temperature slope of the liquid density in mol/(m^3 K) with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_liquid_density_dt`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1033,7 +1043,7 @@ pub fn ancillary_liquid_density_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_liquid_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_liquid_density_dt_u(
     terms: &[AncillaryTerm<f64>],
@@ -1057,6 +1067,7 @@ pub fn ancillary_liquid_density_dt_u(
 /// Gives the temperature slope of the liquid density in mol/(m^3 K) with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_liquid_density_dt`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1086,7 +1097,7 @@ pub fn ancillary_liquid_density_dt_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_liquid_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_liquid_density_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -1109,6 +1120,7 @@ pub fn ancillary_liquid_density_dt_u_f32(
 
 /// Gives the temperature slope of the liquid density in mol/(m^3 K) with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1135,7 +1147,7 @@ pub fn ancillary_liquid_density_dt_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_liquid_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_liquid_density_dt_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -1163,6 +1175,7 @@ pub fn ancillary_liquid_density_dt_propagate(
 
 /// Gives the saturated vapor density in mol/m^3 with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_vapor_density`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1192,7 +1205,7 @@ pub fn ancillary_liquid_density_dt_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_vapor_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_vapor_density_u(
     terms: &[AncillaryTerm<f64>],
@@ -1216,6 +1229,7 @@ pub fn ancillary_vapor_density_u(
 /// Gives the saturated vapor density in mol/m^3 with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_vapor_density`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1245,7 +1259,7 @@ pub fn ancillary_vapor_density_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_vapor_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_vapor_density_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -1268,6 +1282,7 @@ pub fn ancillary_vapor_density_u_f32(
 
 /// Gives the saturated vapor density in mol/m^3 with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1294,7 +1309,7 @@ pub fn ancillary_vapor_density_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_vapor_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_vapor_density_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -1322,6 +1337,7 @@ pub fn ancillary_vapor_density_propagate(
 
 /// Gives the temperature slope of the vapor density in mol/(m^3 K) with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_vapor_density_dt`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1351,7 +1367,7 @@ pub fn ancillary_vapor_density_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_vapor_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_vapor_density_dt_u(
     terms: &[AncillaryTerm<f64>],
@@ -1375,6 +1391,7 @@ pub fn ancillary_vapor_density_dt_u(
 /// Gives the temperature slope of the vapor density in mol/(m^3 K) with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`ancillary_vapor_density_dt`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1404,7 +1421,7 @@ pub fn ancillary_vapor_density_dt_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_vapor_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_vapor_density_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -1427,6 +1444,7 @@ pub fn ancillary_vapor_density_dt_u_f32(
 
 /// Gives the temperature slope of the vapor density in mol/(m^3 K) with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1453,7 +1471,7 @@ pub fn ancillary_vapor_density_dt_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`ancillary_vapor_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn ancillary_vapor_density_dt_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -1481,6 +1499,7 @@ pub fn ancillary_vapor_density_dt_propagate(
 
 /// Gives the surface tension with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`surface_tension`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1510,7 +1529,7 @@ pub fn ancillary_vapor_density_dt_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`surface_tension`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn surface_tension_u(
     terms: &[AncillaryTerm<f64>],
@@ -1533,6 +1552,7 @@ pub fn surface_tension_u(
 /// Gives the surface tension with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`surface_tension`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1562,7 +1582,7 @@ pub fn surface_tension_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`surface_tension`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn surface_tension_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -1584,6 +1604,7 @@ pub fn surface_tension_u_f32(
 
 /// Gives the surface tension with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1610,7 +1631,7 @@ pub fn surface_tension_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`surface_tension`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn surface_tension_propagate(
     terms: &[AncillaryTerm<f64>],
@@ -1637,6 +1658,7 @@ pub fn surface_tension_propagate(
 
 /// Gives the temperature slope of the surface tension with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`surface_tension_dt`].
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1666,7 +1688,7 @@ pub fn surface_tension_propagate(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`surface_tension_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn surface_tension_dt_u(
     terms: &[AncillaryTerm<f64>],
@@ -1689,6 +1711,7 @@ pub fn surface_tension_dt_u(
 /// Gives the temperature slope of the surface tension with its standard deviation, from a measured temperature `t`. The value has
 /// the bits of [`surface_tension_dt`].
 /// It calculates in `f64` and rounds once at the end.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1718,7 +1741,7 @@ pub fn surface_tension_dt_u(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`surface_tension_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn surface_tension_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
@@ -1740,6 +1763,7 @@ pub fn surface_tension_dt_u_f32(
 
 /// Gives the temperature slope of the surface tension with its standard deviation and the full gradient, from arrays of
 /// value and standard deviation of `t` and an optional 1 by 1 correlation table.
+/// Use it when the temperature has an uncertainty.
 ///
 /// # Errors
 ///
@@ -1766,7 +1790,7 @@ pub fn surface_tension_dt_u_f32(
 ///
 /// # How it fits
 ///
-/// The slope is exact (sums of powers of `theta`). Background reading: [propagation of
+/// It takes its value from [`surface_tension_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn surface_tension_dt_propagate(
     terms: &[AncillaryTerm<f64>],
