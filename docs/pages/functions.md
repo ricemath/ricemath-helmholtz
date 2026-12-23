@@ -4,13 +4,49 @@
 
 ## In plain words
 
-This library helps you work out how a liquid or gas behaves.
-You supply a model, which is a set of numbers and rules for one substance.
+This library works out how one liquid or gas behaves.
+You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as pressure and boiling conditions.
 The library includes no data for real substances.
-Engineers and scientists can use it to plan or check heating and cooling equipment.
-For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.
-You can also find when a liquid will boil.
+
+**What you can do with it:**
+
+- Find the pressure of gas in a closed tank from its temperature and density with [`state`](#state).
+- Find the density at a known pressure and temperature with [`density_pt`](#density_pt).
+- Find the boiling pressure at a given temperature with [`saturation_t`](#saturation_t).
+- Find the boiling temperature at a given pressure with [`saturation_p`](#saturation_p).
+- Find the liquid and vapor amounts after a heater adds energy with [`flash_ph`](#flash_ph).
+- Estimate the surface tension of a liquid with [`surface_tension`](#surface_tension).
+- Check the inputs of a model before you use it with [`Fluid::check`](#fluidcheck).
+
+**Who uses it:**
+
+- Process engineers size heaters and coolers, so they need energy and phase results.
+- Refrigeration designers pick working fluids, so they need boiling pressures at set temperatures.
+- Thermodynamics students test a model against a textbook, so they need derivatives and clear error kinds.
+- Software developers embed these calculations in tools, so they need one small library with no dependency except `libm`.
+
+**Main topics:**
+
+- [Equation of state](https://en.wikipedia.org/wiki/Equation_of_state): a rule that links temperature, pressure and density.
+- [Helmholtz free energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy): one energy function from which the other properties follow by slopes.
+- [Phase transition](https://en.wikipedia.org/wiki/Phase_transition): the change between liquid and vapor, which the boiling functions find.
+- [Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)): the end of the boiling line, found by `critical_point`.
+- [Virial expansion](https://en.wikipedia.org/wiki/Virial_expansion): the first corrections to ideal-gas behavior, used by the low-density functions.
+- [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method): the solver step that most root searches use.
+- [Surface tension](https://en.wikipedia.org/wiki/Surface_tension): the force per length at a liquid surface, found from fitted terms.
+
+**Worked example:**
+Take a model with no residual terms, so it acts as an <abbr title="Ideal gas: a model gas with no interactions between molecules.">ideal gas</abbr>, and set `r` to 8.314462618 J/(mol K).
+Call `state` with `t` = 300 K and `rho` = 1000 mol/m³.
+The pressure `p` is `rho * r * t`, which is 2 494 338.7854 Pa, or about 2.494 MPa, and `z` is 1.
+A test in `tests/docs_overview.rs` runs this call and checks both values.
+
 Use a model whose range covers your conditions.
+Words such as <abbr title="Density: the amount of substance per unit of space, in mol/m³ here.">density</abbr>, <abbr title="Pressure: force per unit of area, in pascals (Pa) here.">pressure</abbr> and <abbr title="Flash: a calculation that finds the state and, where supported, the liquid and vapor amounts.">flash</abbr> are explained in the next section.
+
+![Pressure against density at fixed temperature: a wave below the critical temperature, a flat point at it. Illustration, not to scale.](../images/pressure-density.svg)
+
+*Pressure against density: illustration, not to scale.*
 
 ## Words to know
 
@@ -18,51 +54,69 @@ Use a model whose range covers your conditions.
 - **Model:** numbers and rules that describe a substance.
 - **Coefficient:** a number that sets part of a model.
 - **Term:** one contribution to a sum in a model.
-- **Equation of state:** a model that links temperature, pressure and density.
-- **Mole (mol):** a unit that counts a fixed large number of molecules.
-- **Molar:** measured per mole, rather than per kilogram.
-- **Density:** the amount of substance per unit of space, in mol/m³ here.
-- **Temperature:** how hot a substance is, in kelvin (K) here.
-- **Pressure:** force per unit of area, in pascals (Pa) here.
+- **[Equation of state](https://en.wikipedia.org/wiki/Equation_of_state):** a model that links temperature, pressure and density.
+- **[Mole (mol)](https://en.wikipedia.org/wiki/Mole_(unit)):** a unit that counts a fixed large number of molecules.
+- **[Molar](https://en.wikipedia.org/wiki/Amount_of_substance):** measured per mole, rather than per kilogram.
+- **[Density](https://en.wikipedia.org/wiki/Density):** the amount of substance per unit of space, in mol/m³ here.
+- **[Temperature](https://en.wikipedia.org/wiki/Temperature):** how hot a substance is, in kelvin (K) here.
+- **[Pressure](https://en.wikipedia.org/wiki/Pressure):** force per unit of area, in pascals (Pa) here.
 - **Energy:** the capacity to transfer heat or do work, in joules (J).
-- **Enthalpy:** stored energy plus the energy associated with pressure and volume, in J/mol here.
-- **Entropy:** a measure of how energy is spread, in J/(mol K) here.
-- **Heat capacity:** heat needed for a unit rise in temperature, in J/(mol K) here.
-- **Helmholtz energy:** energy available to do work at fixed temperature and volume.
-- **Gibbs energy:** energy available to do work at fixed temperature and pressure.
-- **Ideal gas:** a model gas with no interactions between molecules.
+- **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** stored energy plus the energy associated with pressure and volume, in J/mol here.
+- **[Entropy](https://en.wikipedia.org/wiki/Entropy):** a measure of how energy is spread, in J/(mol K) here.
+- **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** heat needed for a unit rise in temperature, in J/(mol K) here.
+- **[Helmholtz energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy):** energy available to do work at fixed temperature and volume.
+- **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** energy available to do work at fixed temperature and pressure.
+- **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a model gas with no interactions between molecules.
 - **Residual:** the part of a model that adds the effects of molecular interactions.
 - **Reduced:** divided by a reference value so that the result has no unit.
-- **Derivative or slope:** the rate at which one value changes as an input changes.
-- **Partial derivative:** a derivative with other inputs held fixed.
-- **Phase:** a form of matter, such as liquid or vapor.
+- **[Derivative or slope](https://en.wikipedia.org/wiki/Derivative):** the rate at which one value changes as an input changes.
+- **[Partial derivative](https://en.wikipedia.org/wiki/Partial_derivative):** a derivative with other inputs held fixed.
+- **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a form of matter, such as liquid or vapor.
 - **Saturation or coexistence:** conditions where liquid and vapor can remain together in balance.
-- **Critical point:** the temperature and pressure where the liquid and vapor become indistinguishable.
+- **[Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)):** the temperature and pressure where the liquid and vapor become indistinguishable.
 - **Supercritical:** above both the model's critical temperature and pressure in the phase labels here.
 - **Stable:** the available state with the lowest Gibbs energy; mechanical stability alone means pressure rises with density.
 - **Flash:** a calculation that finds the state and, where supported, the liquid and vapor amounts.
 - **Quality:** the fraction of moles in the vapor phase, from zero for liquid to one for vapor.
 - **Ancillary fit:** a short model fitted to data, often used to start a more detailed calculation.
-- **Virial coefficient:** a correction to ideal-gas behavior at low density.
-- **Boyle temperature:** a temperature where the first low-density correction is zero.
-- **Joule-Thomson coefficient:** the temperature response to a pressure change at fixed enthalpy.
-- **Compressibility:** how much density changes with pressure.
-- **Thermal expansion:** how much volume changes with temperature.
-- **Fugacity coefficient:** a measure of departure from ideal-gas behavior used in phase balance.
-- **Surface tension:** force per length at a liquid surface, in newtons per metre (N/m).
-- **Spinodal:** a density where a uniform state's pressure slope reaches zero.
+- **[Virial coefficient](https://en.wikipedia.org/wiki/Virial_expansion):** a correction to ideal-gas behavior at low density.
+- **[Boyle temperature](https://en.wikipedia.org/wiki/Boyle_temperature):** a temperature where the first low-density correction is zero.
+- **[Joule-Thomson coefficient](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect):** the temperature response to a pressure change at fixed enthalpy.
+- **[Compressibility](https://en.wikipedia.org/wiki/Compressibility):** how much density changes with pressure.
+- **[Thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion):** how much volume changes with temperature.
+- **[Fugacity coefficient](https://en.wikipedia.org/wiki/Fugacity):** a measure of departure from ideal-gas behavior used in phase balance.
+- **[Surface tension](https://en.wikipedia.org/wiki/Surface_tension):** force per length at a liquid surface, in newtons per metre (N/m).
+- **[Spinodal](https://en.wikipedia.org/wiki/Spinodal):** a density where a uniform state's pressure slope reaches zero.
 - **Gaussian:** a bell-shaped contribution to a model.
 - **Non-analytic:** a contribution designed for the sharp behavior near a critical point.
 - **Planck-Einstein term:** a model contribution that describes molecular energy modes.
-- **Hyperbolic sine and cosine:** two mathematical functions used in some ideal-gas models.
-- **Logarithm:** the inverse of raising a fixed base to a power; natural logarithms use the base e.
-- **Exponential:** the function that raises e to a power.
+- **[Hyperbolic sine and cosine](https://en.wikipedia.org/wiki/Hyperbolic_functions):** two mathematical functions used in some ideal-gas models.
+- **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the inverse of raising a fixed base to a power; natural logarithms use the base e.
+- **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** the function that raises e to a power.
 - **Finite:** neither infinite nor NaN, which means “not a number.”
-- **Floating-point number:** a number stored with limited precision; Rust uses `f32` for 32 bits and `f64` for 64 bits.
+- **[Floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number stored with limited precision; Rust uses `f32` for 32 bits and `f64` for 64 bits.
 - **Bracket:** two limits that contain a solution with opposite signs of the error at the limits, or a solution at a limit.
 - **Converge:** approach a solution closely enough to meet the solver's stop rule.
-- **Newton method:** improve an estimate with the local slope of the error.
-- **Bisection:** repeatedly halve a bracket to locate a solution.
+- **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** improve an estimate with the local slope of the error.
+- **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** repeatedly halve a bracket to locate a solution.
+
+## How the parts fit together
+
+The picture shows the usual order.
+The bullets say the same in words.
+
+![Four boxes from left to right: check the fluid, find the state, find phase balance, run a flash. Illustration, not to scale.](../images/call-order.svg)
+
+*Usual call order: illustration, not to scale.*
+
+- **Fluid and derivative sets** ([`Fluid::check`](#fluidcheck), [`Ideal::check`](#idealcheck), [`Residual::check`](#residualcheck), [`Derivs::zero`](#derivszero)): start here. A checked fluid feeds every group below.
+- **Energy models** ([`alpha0`](#alpha0), [`alphar`](#alphar), [`power_terms`](#power_terms)): the ideal part and the residual part each give a `Derivs`, and `state` adds them. Mixtures use [`mixture_alpha`](#mixture_alpha) in the same way.
+- **Properties at known conditions** ([`state`](#state), [`state_derived`](#state_derived), [`density_pt`](#density_pt), [`flash_pt`](#flash_pt)): call `state` when you know temperature and density. Call `density_pt` first when you know pressure and temperature, then pass its density to `state`. `flash_pt` does both and also names the phase.
+- **Boiling and phase balance** ([`critical_point`](#critical_point), [`saturation_t`](#saturation_t), [`saturation_p`](#saturation_p), [`flash_ph`](#flash_ph), [`flash_tq`](#flash_tq)): get start densities from [`spinodal_densities`](#spinodal_densities) or from an ancillary fit. Pass them to `saturation_t` for a known temperature, or to `saturation_p` for a known pressure. The flash functions use these results.
+- **Fitted boiling and surface properties** ([`ancillary_pressure`](#ancillary_pressure), [`ancillary_liquid_density`](#ancillary_liquid_density), [`surface_tension`](#surface_tension)): these cheap fits can stand alone, or they can give start values to the group above. The batch functions repeat one fit over many temperatures.
+- **Gas behavior at low density** ([`virial_b`](#virial_b), [`boyle_temperature`](#boyle_temperature), [`joule_thomson_zero_density`](#joule_thomson_zero_density)): these need only a checked fluid and a temperature.
+- **Number operations** ([`Float::sqrt`](#floatsqrt) and its relatives): the other groups use these on `f32` or `f64`.
+- **Alternatives:** use `saturation_t` or `saturation_p` for an exact boiling point, and use an ancillary fit when a rough value is enough.
 
 ## Shared input rules
 
