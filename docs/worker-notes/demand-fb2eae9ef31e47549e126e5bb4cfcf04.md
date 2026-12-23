@@ -17,3 +17,4 @@ The gate has passed shared page checks, lint, the workspace tests and doctests; 
 The gate is exercising SIMD and cross-target paths; the final focused and HTTPS checks are queued behind its cargo build lock.
 Final content is written: all 77 detail paragraphs and navigation paragraphs, linked glossary definitions, and the Rust acceptance checks. No implementation or language-page files changed.
 The focused suites pass (11 active tests); the explicit HTTPS replay passed for 100 article links in 1.34 seconds before the last glossary additions. The gate continues through feature tests.
+SIMD tests pass on x86_64 and ARM64 under emulation. The gate is now testing no_std support; the final documentation content is frozen for validation.
