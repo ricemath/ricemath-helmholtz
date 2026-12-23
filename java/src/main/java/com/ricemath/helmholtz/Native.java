@@ -45,17 +45,18 @@ final class Native {
                 catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e.toString()); }
             }
             String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
-            os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
-            String arch = System.getProperty("os.arch");
+            os = os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.startsWith("windows") ? "windows" : os.contains("linux") ? "linux"
+                : os.replaceAll("[^a-z0-9]", "");
+            String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
             arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
-            for (String resource : new String[]{"/com/ricemath/helmholtz/native/" + os + "-" + arch + "/" + file,
+            String platform = os + "-" + arch;
+            for (String resource : new String[]{"/native/" + platform + "/" + file,
+                                                "/com/ricemath/helmholtz/native/" + platform + "/" + file,
                                                 "/com/ricemath/helmholtz/native/" + file}) {
                 try (var input = Native.class.getResourceAsStream(resource)) {
                     if (input == null) continue;
-                    Path extracted = Files.createTempFile("ricemath-helmholtz-", "-" + file);
-                    extracted.toFile().deleteOnExit();
-                    Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                    return SymbolLookup.libraryLookup(extracted, Arena.global());
+                    return extract(input, file);
                 } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) {
                     failures.add(e.toString());
                 }
@@ -66,9 +67,44 @@ final class Native {
                 try { return SymbolLookup.libraryLookup(Path.of(directory, file), Arena.global()); }
                 catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e.toString()); }
             }
-            throw new UnsatisfiedLinkError("Cannot load " + file
+            throw new UnsatisfiedLinkError("Cannot load platform " + platform + ": " + file
                 + "; set -Dricemath.helmholtz.lib=/path/" + file
                 + " or RICEMATH_HELMHOLTZ_LIB. " + String.join("; ", failures));
+        }
+
+        @SuppressWarnings("restricted") // The shared arena closes before the extracted file is deleted.
+        private static SymbolLookup extract(java.io.InputStream input, String file) throws IOException {
+            var permissions = java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
+                java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+            Path directory = java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix")
+                ? Files.createTempDirectory("ricemath-helmholtz-", permissions)
+                : Files.createTempDirectory("ricemath-helmholtz-");
+            Path extracted = directory.resolve(file);
+            Arena arena = Arena.ofShared();
+            boolean loaded = false;
+            try {
+                Files.copy(input, extracted);
+                SymbolLookup lookup = SymbolLookup.libraryLookup(extracted, arena);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    arena.close();
+                    try {
+                        Files.deleteIfExists(extracted);
+                        Files.deleteIfExists(directory);
+                    } catch (IOException e) {
+                        // Last resort for a file held briefly by another process on Windows.
+                        directory.toFile().deleteOnExit();
+                        extracted.toFile().deleteOnExit();
+                    }
+                }, "ricemath-helmholtz-cleanup"));
+                loaded = true;
+                return lookup;
+            } finally {
+                if (!loaded) {
+                    arena.close();
+                    Files.deleteIfExists(extracted);
+                    Files.deleteIfExists(directory);
+                }
+            }
         }
     }
 

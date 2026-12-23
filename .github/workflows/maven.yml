@@ -1,0 +1,196 @@
+name: Maven Central
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_helmholtz_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_helmholtz_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_helmholtz_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_helmholtz_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_helmholtz_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build native library on its real platform
+        run: |
+          cargo fetch --locked --target '${{ matrix.target }}'
+          cargo build --offline --locked --release -j 2 --target '${{ matrix.target }}' -p ricemath-helmholtz-capi
+          mkdir -p 'staged/native/${{ matrix.platform }}'
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'staged/native/${{ matrix.platform }}/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.platform }}
+          path: staged/native/
+          if-no-files-found: error
+
+  jar:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash java/ci.sh setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Check versions and the complete native set
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import tomllib
+          import xml.etree.ElementTree as ET
+          version = tomllib.loads(pathlib.Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml').getroot()
+          assert pom.findtext('{*}version') == version
+          root = pathlib.Path('java/src/main/resources/native')
+          expected = {'linux-x86_64', 'linux-aarch64', 'macos-x86_64', 'macos-aarch64', 'windows-x86_64'}
+          assert {p.name for p in root.iterdir()} == expected
+          assert all(len(list(p.iterdir())) == 1 for p in root.iterdir())
+          PY
+      - name: Build binary, source and javadoc jars without publishing
+        run: |
+          mkdir -p java/src/main/resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/META-INF/
+          mvn -B -f java/pom.xml package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-jars
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - run: bash java/ci.sh setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-jars
+          path: java/target
+      - name: Replay the universal jar without a library override
+        run: |
+          cargo fetch --locked
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+          bash java/ci.sh replay "java/target/ricemath-helmholtz-${version}.jar"
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: maven-central
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash java/ci.sh setup
+      - name: Check tag and skip an already published version
+        id: exists
+        run: |
+          python3 - <<'PY'
+          import os
+          import tomllib
+          import urllib.error
+          import urllib.request
+          version = tomllib.load(open('Cargo.toml', 'rb'))['package']['version']
+          assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'Tag must match Cargo.toml'
+          url = f'https://repo.maven.apache.org/maven2/com/ricemath/ricemath-helmholtz/{version}/ricemath-helmholtz-{version}.pom'
+          try:
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  found = True
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              found = False
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'found={str(found).lower()}\n')
+          if found:
+              print(f'Version {version} is already on Maven Central; nothing to publish.')
+          PY
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.exists.outputs.found == 'false'
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Sign and publish to Maven Central
+        if: steps.exists.outputs.found == 'false'
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          for variable in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_KEY MAVEN_GPG_PASSPHRASE; do
+            if [ -z "${!variable}" ]; then
+              echo "ERROR: Maven Central publishing requires secret $variable in environment maven-central" >&2
+              exit 1
+            fi
+          done
+          settings="$RUNNER_TEMP/helmholtz-maven-settings.xml"
+          umask 077
+          cat > "$settings" <<'XML'
+          <settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>
+          XML
+          mkdir -p java/src/main/resources/META-INF
+          cp LICENSE-MIT LICENSE-APACHE NOTICE java/src/main/resources/META-INF/
+          mvn -B -s "$settings" -f java/pom.xml -Pcentral deploy

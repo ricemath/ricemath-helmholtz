@@ -52,7 +52,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in R Rscript c++ cargo java javac javadoc cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
+for tool in R Rscript c++ cargo java javac javadoc jar cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -410,6 +410,17 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/re
 java --enable-native-access=ALL-UNNAMED -cp target/java LoaderTest "$PWD/target/release/libricemath_helmholtz_capi.so"
 java --enable-native-access=ALL-UNNAMED -cp target/java DocumentationTest "$PWD/target/release/libricemath_helmholtz_capi.so"
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/helmholtz/*.java
+
+step "Java: Maven metadata and bundled jar replay without library overrides"
+java -cp target/java PackagingTest
+java_arch=$(uname -m)
+case "$java_arch" in amd64) java_arch=x86_64 ;; arm64) java_arch=aarch64 ;; esac
+mkdir -p "target/java-native/native/linux-$java_arch" target/java-jar-tests
+cp target/release/libricemath_helmholtz_capi.so "target/java-native/native/linux-$java_arch/"
+jar --create --file target/ricemath-helmholtz.jar -C target/java com -C target/java-native native
+javac --release 22 -Xlint:all -Werror -cp target/ricemath-helmholtz.jar -d target/java-jar-tests java/src/test/java/*.java
+java --enable-native-access=ALL-UNNAMED -cp target/java-jar-tests JarTest target/ricemath-helmholtz.jar target/java/fixture_results.tsv
+
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/capi/smoke

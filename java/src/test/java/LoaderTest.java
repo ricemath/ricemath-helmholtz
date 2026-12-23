@@ -6,6 +6,39 @@ public final class LoaderTest {
     private LoaderTest() { }
     /** Check loader behavior. @param args shared library path or probe mode @throws Exception on failure */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("bundled")) {
+            if (Helmholtz.version().isBlank()) throw new AssertionError("Blank version");
+            if (!Helmholtz.class.getProtectionDomain().getCodeSource().getLocation().getPath().endsWith(".jar"))
+                throw new AssertionError("Binding was not loaded from the jar");
+            try (var files = java.nio.file.Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+                var directories = files.toList();
+                if (directories.size() != 1) throw new AssertionError("Expected one private extraction directory");
+                Path directory = directories.getFirst();
+                if (java.nio.file.FileSystems.getDefault().supportedFileAttributeViews().contains("posix")
+                    && !java.nio.file.Files.getPosixFilePermissions(directory).equals(
+                        java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")))
+                    throw new AssertionError("Extraction directory is not private");
+                if (!java.nio.file.Files.isRegularFile(directory.resolve(System.mapLibraryName("ricemath_helmholtz_capi"))))
+                    throw new AssertionError("Jar native library was not extracted");
+            }
+            System.out.println("private bundled library loaded");
+            return;
+        }
+        if (args[0].equals("unsupported")) {
+            // Initialize the JDK linker before simulating an unavailable jar platform.
+            Class.forName("com.ricemath.helmholtz.Helmholtz");
+            System.setProperty("os.name", "FreeBSD");
+            System.setProperty("os.arch", "unsupported");
+            try {
+                Helmholtz.version();
+                throw new AssertionError("Unsupported platform loaded a library");
+            } catch (UnsatisfiedLinkError e) {
+                if (!e.getMessage().contains("freebsd-unsupported")
+                    || !e.getMessage().contains("ricemath.helmholtz.lib")) throw e;
+                System.out.println("unsupported platform explained");
+            }
+            return;
+        }
         if (args[0].equals("probe")) {
             try {
                 if (Helmholtz.version().isBlank()) throw new AssertionError("Blank version");
