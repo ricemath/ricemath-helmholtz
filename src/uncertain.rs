@@ -33,6 +33,21 @@ impl<T: Float> Measured<T> {
     /// # Errors
     ///
     /// `BadStdDev` when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Usage
+    ///
+    /// Use it for each measured input of a `_u` call.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::uncertain::Measured;
+    /// assert!(Measured::new(1.0_f64, -1.0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`] makes an input with no uncertainty.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev >= T::ZERO && std_dev <= T::MAX {
             Ok(Self { value, std_dev })
@@ -42,6 +57,22 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::uncertain::Measured;
+    /// let t = Measured::exact(300.0_f64);
+    /// assert_eq!(t.std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`] makes an input with a standard deviation.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -51,12 +82,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Use it to read the value back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`] reads the standard deviation.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Use it to read the standard deviation back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_helmholtz::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0_f64, 0.1).unwrap().std_dev(), 0.1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`] reads the value.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -187,13 +248,21 @@ pub struct Propagated<T, const N: usize> {
 ///
 /// `BadCorrelation` with the reason.
 ///
-/// # Example
+/// # Usage
+///
+/// Use it before you pass a correlation table to a `_propagate` form.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_helmholtz::uncertain::check_correlation;
 /// assert!(check_correlation(&[[1.0, 0.5], [0.5, 1.0]]).is_ok());
 /// assert!(check_correlation(&[[1.0, 2.0], [2.0, 1.0]]).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`propagate`] uses the table.
 pub fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
@@ -238,13 +307,21 @@ pub fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), Uncert
 /// `BadStdDev` for a standard deviation that is negative, infinite or NaN; `BadCorrelation`
 /// for an invalid matrix.
 ///
-/// # Example
+/// # Usage
+///
+/// Use it to combine a gradient and standard deviations into one result.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_helmholtz::uncertain::propagate;
 /// let s = propagate(&[3.0, 4.0], &[1.0, 1.0], None).unwrap();
 /// assert!((s - 5.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`check_correlation`] checks the table alone.
 pub fn propagate<const N: usize>(
     gradient: &[f64; N],
     std_dev: &[f64; N],
