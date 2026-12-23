@@ -10,7 +10,10 @@ fn sources(dir: &Path) -> Vec<(String, String)> {
         if path.is_dir() {
             found.extend(sources(&path));
         } else if path.extension().is_some_and(|ext| ext == "rs") {
-            found.push((path.display().to_string(), fs::read_to_string(path).unwrap()));
+            found.push((
+                path.display().to_string(),
+                fs::read_to_string(path).unwrap(),
+            ));
         }
     }
     found
@@ -49,7 +52,10 @@ fn explain_every_public_function_at_entry() {
             let first = doc.split("\n\n").next().unwrap();
             let first = first.split_whitespace().collect::<Vec<_>>().join(" ");
             assert!(first.contains("Use "), "{path}: {signature}: {first}");
-            assert!(first.split_whitespace().count() >= 12, "{path}: {signature}");
+            assert!(
+                first.split_whitespace().count() >= 12,
+                "{path}: {signature}"
+            );
             count += 1;
         }
     }
@@ -63,7 +69,10 @@ fn connect_related_rustdoc_entries() {
         for (signature, doc) in public_docs(&source) {
             let fits = doc.split("# How it fits\n\n").nth(1).unwrap_or("");
             let fits = fits.split("\n\n").next().unwrap();
-            assert!(fits.contains("[`"), "{path}: {signature}: no intra-doc link");
+            assert!(
+                fits.contains("[`"),
+                "{path}: {signature}: no intra-doc link"
+            );
             assert!(
                 fits.contains("](https://en.wikipedia.org/wiki/"),
                 "{path}: {signature}: no method reading link"
