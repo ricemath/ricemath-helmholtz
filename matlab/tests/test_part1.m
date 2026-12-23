@@ -109,11 +109,11 @@ end
 %!     if single_mode, suffix = '_f32'; end
 %!     for file_idx = 1:numel(names)
 %!         source = fullfile(root, 'tests', 'data', [names{file_idx}, '.tsv']);
-%!         lines = strsplit(fileread(source), '\n');
+%!         lines = strsplit(fileread(source), "\n");
 %!         for row = 1:numel(lines)
 %!             line = strtrim(lines{row});
 %!             if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8), continue; end
-%!             a = strsplit(line, '\t');
+%!             a = strsplit(line, "\t");
 %!             fn = ['ricemath.helmholtz.', a{1}, suffix];
 %!             if file_idx < 3
 %!                 vals = cellfun(@str2double, a(2:end));
