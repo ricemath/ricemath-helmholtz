@@ -108,7 +108,8 @@ end
 %!     suffix = '';
 %!     if single_mode, suffix = '_f32'; end
 %!     for file_idx = 1:numel(names)
-%!         lines = strsplit(fileread(fullfile(root, 'tests', 'data', [names{file_idx}, '.tsv'])), '\n');
+%!         source = fullfile(root, 'tests', 'data', [names{file_idx}, '.tsv']);
+%!         lines = strsplit(fileread(source), '\n');
 %!         for row = 1:numel(lines)
 %!             line = strtrim(lines{row});
 %!             if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8), continue; end
@@ -153,7 +154,11 @@ end
 %!                     args = {t};
 %!                     if strcmp(a{1}, 'melting_pressure'), args = {ice, t}; end
 %!                     [got, err] = feval(fn, args{:});
-%!                     if bad, assert(err.kind, 'invalid_input'); checked = checked + 1; continue; end
+%!                     if bad
+%!                         assert(err.kind, 'invalid_input');
+%!                         checked = checked + 1;
+%!                         continue;
+%!                     end
 %!                 end
 %!                 assert(abs(double(got) - str2double(a{5})) <= rel * abs(str2double(a{5})));
 %!             end
