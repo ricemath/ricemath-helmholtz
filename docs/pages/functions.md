@@ -5,7 +5,7 @@
 ## In plain words
 
 This library works out how one liquid or gas behaves.
-You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as pressure and boiling conditions.
+You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as <abbr title="Pressure: force per unit of area, measured in pascals (Pa).">pressure</abbr> and boiling conditions.
 The library includes no data for real substances.
 
 **What you can do with it:**
@@ -15,7 +15,7 @@ The library includes no data for real substances.
 - Find the boiling pressure at a given temperature with [`saturation_t`](#saturation_t).
 - Find the boiling temperature at a given pressure with [`saturation_p`](#saturation_p).
 - Find the liquid and vapor amounts after a heater adds <abbr title="Energy: the capacity to transfer heat or do work.">energy</abbr> with [`flash_ph`](#flash_ph).
-- Estimate the surface tension of a liquid with [`surface_tension`](#surface_tension).
+- Estimate the <abbr title="Surface tension: force per length along a liquid surface.">surface tension</abbr> of a liquid with [`surface_tension`](#surface_tension).
 - Check the inputs of a model before you use it with [`Fluid::check`](#fluidcheck).
 
 **Who uses it:**
@@ -31,7 +31,7 @@ The library includes no data for real substances.
 - [Helmholtz free energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy): one energy function from which the other properties follow by slopes.
 - [Phase transition](https://en.wikipedia.org/wiki/Phase_transition): the change between liquid and vapor, which the boiling functions find.
 - [Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)): the end of the boiling line, found by `critical_point`.
-- [Virial expansion](https://en.wikipedia.org/wiki/Virial_expansion): the first corrections to ideal-gas behavior, used by the low-density functions.
+- [Virial expansion](https://en.wikipedia.org/wiki/Virial_expansion): the first corrections to <abbr title="Ideal gas: a model gas with no interactions between molecules.">ideal-gas</abbr> behavior, used by the low-density functions.
 - [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method): the solver step that most root searches use.
 - [Surface tension](https://en.wikipedia.org/wiki/Surface_tension): the force per length at a liquid surface, found from fitted terms.
 
