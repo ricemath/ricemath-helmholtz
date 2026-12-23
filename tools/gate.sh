@@ -444,7 +444,7 @@ assert meta["version"].text == version, "package version differs from Cargo.toml
 assert meta["license"].text == "MIT OR Apache-2.0"
 assert meta["readme"].text == "README.md" and "README.md" in names
 assert meta["repository"].get("url"), "no repository url"
-assert meta["projectUrl"].text == "https://ricemath.com"
+assert meta["projectUrl"].text.rstrip("/") == "https://ricemath.com"
 assert "dependencies" not in meta or not [d for g in meta["dependencies"] for d in g], "package has a dependency"
 assert f"runtimes/{rid}/native/libricemath_helmholtz_capi.so" in names, "no native library in the package"
 PY
