@@ -46,5 +46,4 @@ Reference replay, invalid inputs and measured documentation examples cover these
 Continuation: Python ctypes and pyo3, Perl, native Go, WebAssembly/JavaScript,
 and the Office.js Excel add-in still need these calls, reference replays, invalid-input
 checks, function lists and measured examples. No unsupported-language exception was added
-for them. Ada is mentioned as a native port in the packet prose but has no authorized
-`ada/` path or named implementation step in this packet.
+for them.
