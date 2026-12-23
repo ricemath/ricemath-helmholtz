@@ -136,7 +136,7 @@ end
 %!                 assert(abs(got - str2double(a{ocol+1})) <= rel * abs(str2double(a{ocol+1})));
 %!                 args{1} = cast(0, class(vals));
 %!                 [ignored, err] = feval(fn, args{:});
-%!                 assert(err.kind, 'invalid_input');
+%!                 assert(err.kind_name, 'invalid_input');
 %!             else
 %!                 forms = {'Ih', 'III', 'V', 'VI', 'VII'};
 %!                 ice = find(strcmp(forms, a{2})) - 1;
@@ -155,7 +155,7 @@ end
 %!                     if strcmp(a{1}, 'melting_pressure'), args = {ice, t}; end
 %!                     [got, err] = feval(fn, args{:});
 %!                     if bad
-%!                         assert(err.kind, 'invalid_input');
+%!                         assert(err.kind_name, 'invalid_input');
 %!                         checked = checked + 1;
 %!                         continue;
 %!                     end
