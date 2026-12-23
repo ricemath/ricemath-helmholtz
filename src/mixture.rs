@@ -183,6 +183,9 @@ fn reduce<T: Float, P>(
     }
 }
 
+/// Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before
+/// you work out the energy of a mixture.
+///
 /// GERG-2008 reducing functions `T_r(x)`, `rho_r(x)` and their composition derivatives.
 ///
 /// `Y_r = sum_i x_i^2 Y_i + sum_{i<j} 2 x_i x_j beta gamma (x_i + x_j) / (beta^2 x_i + x_j)
@@ -191,6 +194,13 @@ fn reduce<T: Float, P>(
 ///
 /// Citation: O. Kunz and W. Wagner, GERG-2008, J. Chem. Eng. Data (2012). Written from
 /// recall; the paper was not read and no locator is given.
+///
+/// # How it fits
+///
+/// Pass the scales to [`crate::mixture::mixture_alpha`] or
+/// [`crate::mixture::mixture_alpha_departure`]. [`crate::mixture::reducing_lj`] is an alternative
+/// that requires its own pair parameters. Background reading: [mixing
+/// rule](https://en.wikipedia.org/wiki/Combining_rules).
 ///
 /// # Usage
 ///
@@ -253,6 +263,9 @@ pub fn reducing_gerg<T: Float>(
     )
 }
 
+/// Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it
+/// when your pair parameters are of this kind.
+///
 /// Lemmon-Jacobsen (LJ) reducing functions `T_r(x)`, `rho_r(x)` and their composition
 /// derivatives.
 ///
@@ -262,6 +275,12 @@ pub fn reducing_gerg<T: Float>(
 /// Citation: E. W. Lemmon and R. T. Jacobsen, mixture models of 1999 and 2004. Written from
 /// recall; the papers were not read and no locator is given. The LJ parameters differ from
 /// the Kunz-Wagner (GERG) `beta`, `gamma` and cannot be converted by renaming.
+///
+/// # How it fits
+///
+/// Pass the result to [`crate::mixture::mixture_alpha`]. Choose [`crate::mixture::reducing_gerg`]
+/// only when your model supplies that method's different pair parameters. Background reading:
+/// [mixing rule](https://en.wikipedia.org/wiki/Combining_rules).
 ///
 /// # Usage
 ///
@@ -305,6 +324,9 @@ pub fn reducing_lj<T: Float>(
     })
 }
 
+/// Finds the reduced energy of a mixture and its rates of change, without a departure term. Use
+/// it when you have an equation for each component.
+///
 /// The mixture Helmholtz energy without departure function, with derivatives.
 ///
 /// `alpha = sum x_i (alpha0_i(delta_i, tau_i) + ln x_i) + sum x_i alphar_i(delta, tau)`, with
@@ -319,6 +341,12 @@ pub fn reducing_lj<T: Float>(
 ///
 /// Citation: O. Kunz and W. Wagner, GERG-2008, J. Chem. Eng. Data (2012). Written from
 /// recall; the paper was not read and no locator is given.
+///
+/// # How it fits
+///
+/// Get scales from [`crate::mixture::reducing_gerg`] or [`crate::mixture::reducing_lj`] first.
+/// Use [`crate::mixture::mixture_alpha_departure`] when pair departure terms are also required.
+/// Background reading: [weighted sum](https://en.wikipedia.org/wiki/Weighted_sum).
 ///
 /// # Usage
 ///
@@ -460,11 +488,20 @@ fn add_departure<T: Float>(
     sum.finite()
 }
 
+/// Finds the extra energy that comes from the way pairs of components interact in a mixture. Use
+/// it when your mixture model has departure terms.
+///
 /// The departure function `sum_{i<j} x_i x_j F_ij alphar_ij(delta, tau)` with derivatives.
 ///
 /// Returns the value and the `delta` and `tau` derivatives at constant `x`; `dx[i]` receives
 /// `sum_{j != i} x_j F_ij alphar_ij`, the composition derivative at constant `delta` and `tau`.
 /// Citation: Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032, from recall, not read.
+///
+/// # How it fits
+///
+/// Use [`crate::mixture::mixture_alpha`] for the component contributions, or
+/// [`crate::mixture::mixture_alpha_departure`] to combine both stages. Background reading:
+/// [weighted sum](https://en.wikipedia.org/wiki/Weighted_sum).
 ///
 /// # Usage
 ///
@@ -515,11 +552,20 @@ fn check_slopes<T: Float>(values: &[T]) -> Result<(), Error> {
     }
 }
 
+/// Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it
+/// when your mixture model has departure terms.
+///
 /// The mixture Helmholtz energy of [`mixture_alpha`] plus the departure function.
 ///
 /// `residual` and `residual_dx` gain the [`departure`] results; the ideal outputs, and all
 /// outputs when every `f = 0`, are those of [`mixture_alpha`].
 /// Citation: Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032, from recall, not read.
+///
+/// # How it fits
+///
+/// This joins [`crate::mixture::mixture_alpha`] and [`crate::mixture::departure`] in one call.
+/// Supply scales from [`crate::mixture::reducing_gerg`] or [`crate::mixture::reducing_lj`] first.
+/// Background reading: [addition](https://en.wikipedia.org/wiki/Addition).
 ///
 /// # Usage
 ///

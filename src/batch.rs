@@ -47,10 +47,18 @@ impl fmt::Display for BatchError {
     }
 }
 
+/// Tells you which kernel the batch functions use. Use it to log the kernel in a benchmark.
+///
 /// The name of the kernel in use: `"avx2"`, `"neon"` or `"scalar"`.
 ///
 /// `"avx2"` needs the features `simd` and `std` and an `x86_64` processor with AVX2.
 /// `"neon"` needs the feature `simd` and an ARM64 processor.
+///
+/// # How it fits
+///
+/// Record this with measurements of [`crate::batch::ancillary_liquid_density_batch`] or
+/// [`crate::batch::surface_tension_batch`]. Background reading:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 /// # Usage
 ///
@@ -87,7 +95,16 @@ fn check_len(expected: usize, got: usize) -> Result<(), BatchError> {
     }
 }
 
+/// Finds the liquid density for many temperatures in one call. Use it when you have a list of
+/// temperatures for one fitted set.
+///
 /// [`crate::ancillary_liquid_density`] for many temperatures.
+///
+/// # How it fits
+///
+/// Use [`crate::ancillary::ancillary_liquid_density`] for one temperature.
+/// [`crate::batch::batch_kernel`] identifies the selected implementation for a performance
+/// measurement. Background reading: [scalar](https://en.wikipedia.org/wiki/Scalar_processor).
 ///
 /// # Usage
 ///
@@ -129,7 +146,16 @@ pub fn ancillary_liquid_density_batch<T: Float>(
     Ok(())
 }
 
+/// Finds the surface tension for many temperatures in one call. Use it when you have a list of
+/// temperatures for one fitted set.
+///
 /// [`crate::ancillary::surface_tension`] for many temperatures.
+///
+/// # How it fits
+///
+/// Use [`crate::ancillary::surface_tension`] for one temperature and
+/// [`crate::batch::batch_kernel`] to identify the selected implementation. Background reading:
+/// [scalar](https://en.wikipedia.org/wiki/Scalar_processor).
 ///
 /// # Usage
 ///

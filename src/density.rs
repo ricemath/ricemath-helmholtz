@@ -83,12 +83,23 @@ fn branch<T: Float>(fluid: &Fluid<'_, T>, p: T, rt: T, tau: T, rho0: T) -> Optio
     None
 }
 
+/// Finds how much substance fits in a unit of space at a known pressure and temperature. Choose a
+/// liquid, vapor or stable state. Use it when pressure and temperature are known and you need one
+/// phase density.
+///
 /// The density solving `p = rho R t (1 + delta alphar_d)` for the requested phase.
 ///
 /// Input rules, checked in order: [`Fluid::check`], then finite, positive `p` and `t`.
 /// Newton iteration selects mechanically stable roots in `(0, rho_max]`. If one branch
 /// fails, the other is used. [`Phase::Stable`] selects the least Gibbs energy, with the
 /// vapor root on a tie. The method and stop rules are in the module doc.
+///
+/// # How it fits
+///
+/// Pass the density to [`crate::state::state`] for properties, or call [`crate::flash::flash_pt`]
+/// to perform both steps. Use [`crate::saturation::saturation_t`] to obtain both coexisting
+/// densities rather than select one branch. Background reading: [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # Usage
 ///
@@ -216,10 +227,19 @@ fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Erro
     Err(NO_SPINODAL)
 }
 
+/// Finds the density limits of the region where a uniform fluid loses mechanical stability. Use
+/// it to study liquid and vapor separation.
+///
 /// The least and greatest spinodal densities, in mol/m^3, at temperature `t` in K.
 ///
 /// Scans 512 logarithmic intervals from each end of `[rho_max 2^-40, rho_max]`,
 /// then bisects each first sign change to `4 eps rho`. Cost: at most 1426 residual evaluations.
+///
+/// # How it fits
+///
+/// [`crate::critical::saturation_t_from_spinodal`] uses these limits to start a coexistence
+/// search. [`crate::critical::critical_point`] finds where the two usual limits meet. Background
+/// reading: [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 /// Use at a subcritical temperature to bound the unstable density interval.

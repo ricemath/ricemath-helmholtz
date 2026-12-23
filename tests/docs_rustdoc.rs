@@ -47,6 +47,7 @@ fn explain_every_public_function_at_entry() {
     for (path, source) in sources(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src")) {
         for (signature, doc) in public_docs(&source) {
             let first = doc.split("\n\n").next().unwrap();
+            let first = first.split_whitespace().collect::<Vec<_>>().join(" ");
             assert!(first.contains("Use "), "{path}: {signature}: {first}");
             assert!(first.split_whitespace().count() >= 12, "{path}: {signature}");
             count += 1;

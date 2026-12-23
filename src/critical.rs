@@ -43,11 +43,21 @@ fn critical_pair<T: Float>(fluid: &Fluid<'_, T>, d: T, tau: T, h: T) -> Result<[
     Ok([s(d)?, slope])
 }
 
+/// Finds the critical point, where liquid and vapor become the same. Use it to find or check the
+/// critical values of your model.
+///
 /// The critical point, where `dp/drho = d2p/drho2 = 0`, from a start `(t0, rho0)`.
 ///
 /// Newton iteration on `(delta, tau)` for the stiffness `1 + 2 delta a_d + delta^2 a_dd`
 /// and its density slope. The third derivative and the Jacobian are finite differences,
 /// so the accuracy is about `eps^0.8` relative (`f32`: about 1e-3 or better).
+///
+/// # How it fits
+///
+/// Compare this with the model's supplied critical constants before using
+/// [`crate::saturation::saturation_t`]. [`crate::density::spinodal_densities`] follows the
+/// stability limits below the critical point. Background reading: [Newton's
+/// method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # Usage
 ///
@@ -148,7 +158,17 @@ pub fn critical_point<T: Float>(
     Err(NO_CRITICAL)
 }
 
+/// Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves.
+/// Use it when you have density fits.
+///
 /// [`crate::saturation_t`] with start densities from two caller ancillary fits.
+///
+/// # How it fits
+///
+/// This connects [`crate::ancillary::ancillary_liquid_density`] and
+/// [`crate::ancillary::ancillary_vapor_density`] to [`crate::saturation::saturation_t`]. Use
+/// [`crate::critical::saturation_t_from_spinodal`] when no fits are available. Background
+/// reading: [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # Usage
 ///
@@ -212,10 +232,20 @@ fn branch_root<T: Float>(
     Ok((rho, d * r.a_d + r.a + d.ln()))
 }
 
+/// Finds the liquid and vapor that coexist at a temperature without any start from you. Use it
+/// when you have no fitted curves.
+///
 /// Saturation at `t` with no caller start: the Maxwell construction between the spinodals.
 ///
 /// Finds the two spinodals, bisects the pressure between them until the two stable
 /// branches have nearly equal Gibbs energy, then polishes with [`crate::saturation_t`].
+///
+/// # How it fits
+///
+/// This starts with [`crate::density::spinodal_densities`] and finishes with
+/// [`crate::saturation::saturation_t`]. Use [`crate::critical::saturation_t_from_ancillary`] when
+/// suitable fitted starts are already available. Background reading:
+/// [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 ///

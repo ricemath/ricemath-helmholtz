@@ -82,10 +82,9 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`virial_c`](crate::virial::virial_c) for the next correction,
-/// [`virial_b_dt`](crate::virial::virial_b_dt) for temperature dependence, or
-/// [`state`](crate::state::state) for properties at a finite density. Background reading: [virial
-/// expansion](https://en.wikipedia.org/wiki/Virial_expansion).
+/// Use [`crate::virial::virial_c`] for the next correction, [`crate::virial::virial_b_dt`] for
+/// temperature dependence, or [`crate::state::state`] for properties at a finite density.
+/// Background reading: [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion).
 ///
 /// # Usage
 ///
@@ -139,9 +138,9 @@ pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Combine it with [`virial_b`](crate::virial::virial_b) for a longer low-density expansion. Use
-/// [`state`](crate::state::state) when the full model at a specified density is needed.
-/// Background reading: [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion).
+/// Combine it with [`crate::virial::virial_b`] for a longer low-density expansion. Use
+/// [`crate::state::state`] when the full model at a specified density is needed. Background
+/// reading: [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion).
 ///
 /// # Usage
 ///
@@ -196,9 +195,9 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`virial_b`](crate::virial::virial_b) to inspect the correction directly.
-/// [`joule_thomson_inversion_zero_density`](crate::virial::joule_thomson_inversion_zero_density)
-/// finds a different zero related to cooling during a pressure drop. Background reading:
+/// Use [`crate::virial::virial_b`] to inspect the correction directly.
+/// [`crate::virial::joule_thomson_inversion_zero_density`] finds a different zero related to
+/// cooling during a pressure drop. Background reading:
 /// [Bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
@@ -299,9 +298,9 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
 ///
 /// # How it fits
 ///
-/// This differentiates [`virial_b`](crate::virial::virial_b) and supplies the temperature term
-/// used by [`joule_thomson_zero_density`](crate::virial::joule_thomson_zero_density). Background
-/// reading: [chain rule](https://en.wikipedia.org/wiki/Chain_rule).
+/// This differentiates [`crate::virial::virial_b`] and supplies the temperature term used by
+/// [`crate::virial::joule_thomson_zero_density`]. Background reading: [chain
+/// rule](https://en.wikipedia.org/wiki/Chain_rule).
 ///
 /// # Usage
 ///
@@ -357,11 +356,9 @@ pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// This uses [`virial_b`](crate::virial::virial_b) and
-/// [`virial_b_dt`](crate::virial::virial_b_dt). Use
-/// [`state_derived`](crate::state::state_derived) for the response at a specified finite density.
-/// Background reading: [Joule-Thomson
-/// relation](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect).
+/// This uses [`crate::virial::virial_b`] and [`crate::virial::virial_b_dt`]. Use
+/// [`crate::state::state_derived`] for the response at a specified finite density. Background
+/// reading: [Joule-Thomson relation](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect).
 ///
 /// # Usage
 ///
@@ -420,10 +417,9 @@ pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Resul
 ///
 /// # How it fits
 ///
-/// Use [`joule_thomson_zero_density`](crate::virial::joule_thomson_zero_density) to evaluate the
-/// limiting response. Use [`boyle_temperature`](crate::virial::boyle_temperature) to locate a
-/// zero of the second virial coefficient instead. Background reading:
-/// [Bisection](https://en.wikipedia.org/wiki/Bisection_method).
+/// Use [`crate::virial::joule_thomson_zero_density`] to evaluate the limiting response. Use
+/// [`crate::virial::boyle_temperature`] to locate a zero of the second virial coefficient
+/// instead. Background reading: [Bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 ///

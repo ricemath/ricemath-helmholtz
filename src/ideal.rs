@@ -25,10 +25,20 @@ use crate::error::{Error, check_finite, check_positive};
 use crate::float::Float;
 use crate::fluid::{Derivs, Ideal, PlanckEinstein};
 
+/// Finds the ideal-gas part of a substance model and how it changes. Use it when you need to
+/// combine energy contributions yourself.
+///
 /// The ideal-gas part `alpha0` and its derivatives at `(delta, tau)`.
 ///
 /// Input rules (checked in this order): [`Ideal::check`]; `delta` and `tau` finite and
 /// greater than 0. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Add [`crate::residual::alphar`] for molecular interactions, or call [`crate::state::state`] to
+/// obtain physical properties directly. Add [`crate::ideal::sinh_cosh_terms`] separately if your
+/// ideal model includes them. Background reading: [Planck-Einstein
+/// terms](https://en.wikipedia.org/wiki/Einstein_solid).
 ///
 /// # Usage
 ///
@@ -93,7 +103,17 @@ pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs
     .finite()
 }
 
+/// Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual
+/// ideal-gas part when your model calls for these terms. Use it when the caller model specifies
+/// these extra ideal terms.
+///
 /// Generalized ideal terms `sum v ln(sinh(theta tau)) - sum v ln(cosh(theta tau))`.
+///
+/// # How it fits
+///
+/// Add this to [`crate::ideal::alpha0`] with [`crate::fluid::Derivs::plus`] when the caller's
+/// ideal model specifies these extra terms. Background reading: [hyperbolic
+/// functions](https://en.wikipedia.org/wiki/Hyperbolic_functions).
 ///
 /// # Usage
 ///

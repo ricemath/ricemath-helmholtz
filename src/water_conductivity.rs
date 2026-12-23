@@ -82,10 +82,9 @@ pub struct WaterConductivityCritical<T> {
 ///
 /// # How it fits
 ///
-/// Use [`water_conductivity_enhanced`](crate::water_conductivity::water_conductivity_enhanced)
-/// when the required water-model properties are available.
-/// [`water_viscosity`](crate::water_viscosity::water_viscosity) gives resistance to flow instead.
-/// Background reading: [thermal
+/// Use [`crate::water_conductivity::water_conductivity_enhanced`] when the required water-model
+/// properties are available. [`crate::water_viscosity::water_viscosity`] gives resistance to flow
+/// instead. Background reading: [thermal
 /// conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity).
 ///
 /// # Usage
@@ -139,10 +138,9 @@ pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// This extends [`water_conductivity`](crate::water_conductivity::water_conductivity). Obtain its
-/// viscosity input from
-/// [`water_viscosity_enhanced`](crate::water_viscosity::water_viscosity_enhanced) when applying
-/// the full enhanced model. Background reading: [critical
+/// This extends [`crate::water_conductivity::water_conductivity`]. Obtain its viscosity input
+/// from [`crate::water_viscosity::water_viscosity_enhanced`] when applying the full enhanced
+/// model. Background reading: [critical
 /// enhancement](https://en.wikipedia.org/wiki/Critical_phenomena).
 ///
 /// # Usage

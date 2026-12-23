@@ -47,9 +47,8 @@ const H: [(u32, u32, f64); 21] = [
 ///
 /// # How it fits
 ///
-/// Use [`water_viscosity_enhanced`](crate::water_viscosity::water_viscosity_enhanced) when stable
-/// water-model derivatives are available.
-/// [`water_conductivity`](crate::water_conductivity::water_conductivity) gives the separate
+/// Use [`crate::water_viscosity::water_viscosity_enhanced`] when stable water-model derivatives
+/// are available. [`crate::water_conductivity::water_conductivity`] gives the separate
 /// heat-transport property. Background reading:
 /// [viscosity](https://en.wikipedia.org/wiki/Viscosity).
 ///
@@ -97,10 +96,9 @@ pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// This extends [`water_viscosity`](crate::water_viscosity::water_viscosity). Its enhanced
-/// viscosity can supply the viscosity input of
-/// [`water_conductivity_enhanced`](crate::water_conductivity::water_conductivity_enhanced).
-/// Background reading: [correlation length](https://en.wikipedia.org/wiki/Correlation_length).
+/// This extends [`crate::water_viscosity::water_viscosity`]. Its enhanced viscosity can supply
+/// the viscosity input of [`crate::water_conductivity::water_conductivity_enhanced`]. Background
+/// reading: [correlation length](https://en.wikipedia.org/wiki/Correlation_length).
 ///
 /// # Usage
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.

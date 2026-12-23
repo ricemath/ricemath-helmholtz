@@ -45,10 +45,9 @@ const P_TRIPLE: f64 = 611.657;
 ///
 /// # How it fits
 ///
-/// Use these limits before [`melting_pressure`](crate::water_melting::melting_pressure).
-/// [`sublimation_pressure`](crate::water_melting::sublimation_pressure) has its own fixed
-/// temperature interval. Background reading:
-/// [interval](https://en.wikipedia.org/wiki/Interval_(mathematics)).
+/// Use these limits before [`crate::water_melting::melting_pressure`].
+/// [`crate::water_melting::sublimation_pressure`] has its own fixed temperature interval.
+/// Background reading: [interval](https://en.wikipedia.org/wiki/Interval_(mathematics)).
 ///
 /// # Usage
 ///
@@ -86,10 +85,9 @@ pub fn melting_range<T: Float>(ice: IceForm) -> (T, T) {
 ///
 /// # How it fits
 ///
-/// Call [`melting_range`](crate::water_melting::melting_range) to obtain the permitted
-/// temperatures first. [`sublimation_pressure`](crate::water_melting::sublimation_pressure) gives
-/// the ice-to-vapor boundary instead. Background reading:
-/// [melting](https://en.wikipedia.org/wiki/Melting).
+/// Call [`crate::water_melting::melting_range`] to obtain the permitted temperatures first.
+/// [`crate::water_melting::sublimation_pressure`] gives the ice-to-vapor boundary instead.
+/// Background reading: [melting](https://en.wikipedia.org/wiki/Melting).
 ///
 /// # Usage
 ///
@@ -176,9 +174,9 @@ pub fn melting_pressure<T: Float>(ice: IceForm, t: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`melting_pressure`](crate::water_melting::melting_pressure) for an ice-liquid boundary or
-/// [`saturation_t`](crate::saturation::saturation_t) for liquid-vapor balance with a caller fluid
-/// model. Background reading:
+/// Use [`crate::water_melting::melting_pressure`] for an ice-liquid boundary or
+/// [`crate::saturation::saturation_t`] for liquid-vapor balance with a caller fluid model.
+/// Background reading:
 /// [sublimation](https://en.wikipedia.org/wiki/Sublimation_(phase_transition)).
 ///
 /// # Usage

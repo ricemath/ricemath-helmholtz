@@ -77,6 +77,9 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
     }
 }
 
+/// Estimates boiling pressure from your fitted coefficients. Use it for a quick estimate or a
+/// starting value for a saturation solver.
+///
 /// The vapor pressure from the ancillary equation.
 ///
 /// `ln(p / p_crit) = (t_crit / t) * sum n theta^t` with
@@ -85,6 +88,13 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// Input rules (checked in this order): each term, `n` finite and `t` finite and greater
 /// than 0; `t_crit` finite and greater than 0; `p_crit` finite and greater than 0; `t`
 /// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Use this for an estimate, or combine it with density fits through
+/// [`crate::saturation_p::saturation_p_from_ancillary`].
+/// [`crate::ancillary::ancillary_pressure_dt`] gives the fit's temperature slope. Background
+/// reading: [exponential function](https://en.wikipedia.org/wiki/Exponential_function).
 ///
 /// # Usage
 ///
@@ -124,6 +134,9 @@ pub fn ancillary_pressure<T: Float>(
     finite_value(p_crit * (t_crit / t * s).exp())
 }
 
+/// Estimates boiling liquid density from your fitted coefficients. Use it for a quick estimate or
+/// a starting value for a saturation solver.
+///
 /// The saturated liquid density from the ancillary equation.
 ///
 /// `rho_l / rho_crit = 1 + sum n theta^t` with `theta = (t_crit - t) / t_crit`.
@@ -131,6 +144,13 @@ pub fn ancillary_pressure<T: Float>(
 /// Input rules (checked in this order): each term, `n` finite and `t` finite and greater
 /// than 0; `t_crit` finite and greater than 0; `rho_crit` finite and greater than 0; `t`
 /// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Use it with [`crate::ancillary::ancillary_vapor_density`] to start
+/// [`crate::critical::saturation_t_from_ancillary`].
+/// [`crate::ancillary::ancillary_liquid_density_dt`] gives the fitted slope. Background reading:
+/// [addition](https://en.wikipedia.org/wiki/Addition).
 ///
 /// # Usage
 ///
@@ -169,6 +189,9 @@ pub fn ancillary_liquid_density<T: Float>(
     finite_value(rho_crit * (T::ONE + s))
 }
 
+/// Estimates boiling vapor density from your fitted coefficients. Use it for a quick estimate or
+/// a starting value for a saturation solver.
+///
 /// The saturated vapor density from the ancillary equation.
 ///
 /// `ln(rho_v / rho_crit) = sum n theta^t` with `theta = (t_crit - t) / t_crit`, so
@@ -177,6 +200,13 @@ pub fn ancillary_liquid_density<T: Float>(
 /// Input rules (checked in this order): each term, `n` finite and `t` finite and greater
 /// than 0; `t_crit` finite and greater than 0; `rho_crit` finite and greater than 0; `t`
 /// finite, greater than 0 and at most `t_crit`. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Pair this with [`crate::ancillary::ancillary_liquid_density`] for starting densities.
+/// [`crate::critical::saturation_t_from_ancillary`] refines them into a coexistence solution.
+/// Background reading: [exponential
+/// function](https://en.wikipedia.org/wiki/Exponential_function).
 ///
 /// # Usage
 ///
@@ -216,7 +246,16 @@ pub fn ancillary_vapor_density<T: Float>(
     finite_value(rho_crit * s.exp())
 }
 
+/// Estimates the force along a liquid surface from your fitted data. Use it when you need the
+/// surface tension at a given temperature.
+///
 /// Surface tension in N/m from a caller-supplied sum of powers.
+/// # How it fits
+///
+/// Use [`crate::ancillary::surface_tension_dt`] for its temperature slope, or
+/// [`crate::batch::surface_tension_batch`] for many temperatures. Background reading:
+/// [addition](https://en.wikipedia.org/wiki/Addition).
+///
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
@@ -232,7 +271,16 @@ pub fn ancillary_vapor_density<T: Float>(
 pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
     finite_value(sum_of_powers(terms, t_crit, T::ONE, "t_crit", t, false)?)
 }
+/// Finds how surface tension changes as temperature rises. Use it to find the slope of your
+/// surface-tension fit.
+///
 /// Temperature slope of surface tension in N/(m K).
+/// # How it fits
+///
+/// Use [`crate::ancillary::surface_tension`] for the fitted force per length.
+/// [`crate::ancillary::ancillary_pressure_dt`] applies similar differentiation to a different
+/// fitted property. Background reading: [chain rule](https://en.wikipedia.org/wiki/Chain_rule).
+///
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
@@ -253,7 +301,16 @@ pub fn surface_tension_dt<T: Float>(
     let s1 = sum_of_powers(terms, t_crit, T::ONE, "t_crit", t, true)?;
     finite_value(-s1 / t_crit)
 }
+/// Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope
+/// of your fit.
+///
 /// Temperature slope of the ancillary pressure in Pa/K.
+/// # How it fits
+///
+/// Use [`crate::ancillary::ancillary_pressure`] for the fitted value. Use
+/// [`crate::saturation::vaporization`] for a pressure slope derived from phase balance instead of
+/// a fit. Background reading: [chain rule](https://en.wikipedia.org/wiki/Chain_rule).
+///
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
@@ -277,7 +334,16 @@ pub fn ancillary_pressure_dt<T: Float>(
     let s1 = sum_of_powers(terms, t_crit, p_crit, "p_crit", t, true)?;
     finite_value(p * (t_crit / t) * (-s1 / t_crit - s / t))
 }
+/// Finds how a fitted boiling liquid density changes with temperature. Use it when you need the
+/// slope of your fit.
+///
 /// Temperature slope of ancillary liquid density in mol/(m^3 K).
+/// # How it fits
+///
+/// Use [`crate::ancillary::ancillary_liquid_density`] for the value. Use
+/// [`crate::saturation::saturation_slopes`] for the slope of a solved coexistence curve.
+/// Background reading: [chain rule](https://en.wikipedia.org/wiki/Chain_rule).
+///
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors
@@ -299,7 +365,16 @@ pub fn ancillary_liquid_density_dt<T: Float>(
     let s1 = sum_of_powers(terms, t_crit, rho_crit, "rho_crit", t, true)?;
     finite_value(-rho_crit * s1 / t_crit)
 }
+/// Finds how a fitted boiling vapor density changes with temperature. Use it when you need the
+/// slope of your fit.
+///
 /// Temperature slope of ancillary vapor density in mol/(m^3 K).
+/// # How it fits
+///
+/// Use [`crate::ancillary::ancillary_vapor_density`] for the value, or
+/// [`crate::saturation::saturation_slopes`] for a slope obtained from phase balance. Background
+/// reading: [chain rule](https://en.wikipedia.org/wiki/Chain_rule).
+///
 /// # Usage
 /// Inputs follow module order; see `spec/ancillary_slopes.yaml` for formulas.
 /// # Errors

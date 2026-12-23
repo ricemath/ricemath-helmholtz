@@ -28,7 +28,16 @@ std::thread_local! {
     static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
 }
 
+/// Selects whether batch calls use the scalar kernel on this thread. Use it to compare scalar and
+/// vector results in tests.
+///
 /// Test hook: force the scalar kernel on the calling thread, or end the force.
+///
+/// # How it fits
+///
+/// Use [`crate::batch::batch_kernel`] to check the selected kernel before calling
+/// [`crate::batch::surface_tension_batch`]. Background reading:
+/// [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 /// # Usage
 ///

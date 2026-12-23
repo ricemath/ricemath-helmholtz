@@ -30,7 +30,16 @@ pub struct Derivs<T> {
 }
 
 impl<T: Float> Derivs<T> {
+    /// Makes an empty set of energy contributions. Use it as a starting point when you add model
+    /// terms.
+    ///
     /// All six values 0.
+    ///
+    /// # How it fits
+    ///
+    /// Start a sum here and add contributions with [`crate::fluid::Derivs::plus`], then use
+    /// [`crate::fluid::Derivs::to_array`] if an ordered output is needed. Background reading:
+    /// [additive identity](https://en.wikipedia.org/wiki/Additive_identity).
     ///
     /// # Usage
     ///
@@ -61,7 +70,16 @@ impl<T: Float> Derivs<T> {
         }
     }
 
+    /// Combines two contributions to energy and its rates of change. Use it when both
+    /// contributions describe the same conditions.
+    ///
     /// The sum, field by field (`self + other`).
+    ///
+    /// # How it fits
+    ///
+    /// Combine [`crate::ideal::alpha0`] and [`crate::residual::alphar`], or add
+    /// [`crate::ideal::sinh_cosh_terms`] to an ideal part, with this method. Background reading:
+    /// [addition](https://en.wikipedia.org/wiki/Addition).
     ///
     /// # Usage
     ///
@@ -93,8 +111,17 @@ impl<T: Float> Derivs<T> {
         }
     }
 
+    /// Puts the six energy values into a fixed list. Use it to pass them to code that reads
+    /// values in order.
+    ///
     /// The fields in the order of the fixture output codes: 0 `a`, 1 `a_d`, 2 `a_t`, 3 `a_dd`,
     /// 4 `a_dt`, 5 `a_tt`.
+    ///
+    /// # How it fits
+    ///
+    /// Use this after [`crate::ideal::alpha0`], [`crate::residual::alphar`] or
+    /// [`crate::fluid::Derivs::plus`] when an output routine expects an ordered list. Background
+    /// reading: [array](https://en.wikipedia.org/wiki/Array_(data_structure)).
     ///
     /// # Usage
     ///
@@ -166,7 +193,16 @@ pub struct Ideal<'a, T> {
 }
 
 impl<T: Float> Ideal<'_, T> {
+    /// Checks whether your ideal-gas model has valid numbers. Use this before you use a new set
+    /// of coefficients.
+    ///
     /// Checks the input rules: every value finite, every `theta > 0`.
+    ///
+    /// # How it fits
+    ///
+    /// Use this for an isolated ideal part before [`crate::ideal::alpha0`], or use
+    /// [`crate::fluid::Fluid::check`] to check the complete model. Background reading: [data
+    /// validation](https://en.wikipedia.org/wiki/Data_validation).
     ///
     /// # Usage
     ///
@@ -339,7 +375,16 @@ pub(crate) fn check_nonanalytic_terms<T: Float>(terms: &[NonAnalyticTerm<T>]) ->
 }
 
 impl<T: Float> Residual<'_, T> {
+    /// Checks whether your model for molecular interactions has valid numbers. Use this to catch
+    /// bad coefficients before a calculation.
+    ///
     /// Checks the input rules of every term (the field docs of the term types).
+    ///
+    /// # How it fits
+    ///
+    /// Use this before [`crate::residual::alphar`] when working with residual terms alone;
+    /// [`crate::fluid::Fluid::check`] also checks the ideal part and physical constants.
+    /// Background reading: [data validation](https://en.wikipedia.org/wiki/Data_validation).
     ///
     /// # Usage
     ///
@@ -401,8 +446,18 @@ pub struct Fluid<'a, T> {
 }
 
 impl<T: Float> Fluid<'_, T> {
+    /// Checks all of the data that you supply for a substance. Use this when you load a new
+    /// model.
+    ///
     /// Checks the input rules: the eight values finite and greater than 0, `rho_max >
     /// rho_crit`, then [`Ideal::check`] and [`Residual::check`].
+    ///
+    /// # How it fits
+    ///
+    /// Call this when loading caller data, then use [`crate::state::state`] or a solver such as
+    /// [`crate::density::density_pt`]. The separate [`crate::fluid::Ideal::check`] and
+    /// [`crate::fluid::Residual::check`] methods check smaller pieces. Background reading: [data
+    /// validation](https://en.wikipedia.org/wiki/Data_validation).
     ///
     /// # Usage
     ///
