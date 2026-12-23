@@ -1015,7 +1015,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturation pressure in Pa when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_pressure`](#ancillary_pressure) is the plain call, with no change.
 
@@ -1033,7 +1033,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturation pressure in Pa when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_pressure`](#ancillary_pressure) is the plain call, with no change.
 
@@ -1051,7 +1051,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturation pressure in Pa and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_pressure`](#ancillary_pressure) is the plain call, with no change.
 
@@ -1069,7 +1069,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the saturation pressure in Pa/K when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_pressure_dt`](#ancillary_pressure_dt) is the plain call, with no change.
 
@@ -1087,7 +1087,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the saturation pressure in Pa/K when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_pressure_dt`](#ancillary_pressure_dt) is the plain call, with no change.
 
@@ -1105,7 +1105,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the saturation pressure in Pa/K and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_pressure_dt`](#ancillary_pressure_dt) is the plain call, with no change.
 
@@ -1123,7 +1123,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturated liquid density in mol/m^3 when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_liquid_density`](#ancillary_liquid_density) is the plain call, with no change.
 
@@ -1141,7 +1141,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturated liquid density in mol/m^3 when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_liquid_density`](#ancillary_liquid_density) is the plain call, with no change.
 
@@ -1159,7 +1159,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturated liquid density in mol/m^3 and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_liquid_density`](#ancillary_liquid_density) is the plain call, with no change.
 
@@ -1177,7 +1177,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the liquid density in mol/(m^3 K) when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) is the plain call, with no change.
 
@@ -1195,7 +1195,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the liquid density in mol/(m^3 K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) is the plain call, with no change.
 
@@ -1213,7 +1213,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the liquid density in mol/(m^3 K) and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) is the plain call, with no change.
 
@@ -1231,7 +1231,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturated vapor density in mol/m^3 when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_vapor_density`](#ancillary_vapor_density) is the plain call, with no change.
 
@@ -1249,7 +1249,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturated vapor density in mol/m^3 when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_vapor_density`](#ancillary_vapor_density) is the plain call, with no change.
 
@@ -1267,7 +1267,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the saturated vapor density in mol/m^3 and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_vapor_density`](#ancillary_vapor_density) is the plain call, with no change.
 
@@ -1285,7 +1285,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the vapor density in mol/(m^3 K) when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) is the plain call, with no change.
 
@@ -1303,7 +1303,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the vapor density in mol/(m^3 K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) is the plain call, with no change.
 
@@ -1321,7 +1321,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the vapor density in mol/(m^3 K) and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) is the plain call, with no change.
 
@@ -1339,7 +1339,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the surface tension in N/m when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`surface_tension`](#surface_tension) is the plain call, with no change.
 
@@ -1357,7 +1357,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the surface tension in N/m when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`surface_tension`](#surface_tension) is the plain call, with no change.
 
@@ -1375,7 +1375,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the surface tension in N/m and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`surface_tension`](#surface_tension) is the plain call, with no change.
 
@@ -1393,7 +1393,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the surface tension in N/(m K) when the temperature is a measured number with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`surface_tension_dt`](#surface_tension_dt) is the plain call, with no change.
 
@@ -1411,7 +1411,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the surface tension in N/(m K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`surface_tension_dt`](#surface_tension_dt) is the plain call, with no change.
 
@@ -1429,7 +1429,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the slope of the surface tension in N/(m K) and its full gradient from arrays of value and standard deviation of the temperature.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): it is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
 
 **How it fits:** [`surface_tension_dt`](#surface_tension_dt) is the plain call, with no change.
 
