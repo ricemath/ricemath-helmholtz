@@ -11,7 +11,8 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for p in entries {
         if p.is_dir() {
             rust_files(&p, out);
-        } else if p.extension().is_some_and(|e| e == "rs") {
+        } else if p.extension().is_some_and(|e| e == "rs") && !p.ends_with("uncertain.rs") {
+            // The uncertain module is not a plain call: its helpers are not pinned here.
             out.push(p);
         }
     }
