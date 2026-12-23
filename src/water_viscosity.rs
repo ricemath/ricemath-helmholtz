@@ -8,7 +8,7 @@
 //! up to 1173.15 K at p <= 300 `MPa`, 873.15 K at 350 `MPa`, 433.15 K at
 //! 500 `MPa` and 373.15 K at 1000 `MPa`, above the melting line (273.16 K
 //! below triple-point pressure). Pressure and phase validity are caller checks.
-use crate::dual::{Alt, Dual, Inp, check_inputs, driver, finish, sd_of};
+use crate::dual::{Alt, Dual, check_inputs, driver, finish, inputs, name_of, sd_of};
 use crate::error::{check_non_negative, check_positive};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use crate::{Error, Float};
@@ -263,33 +263,13 @@ fn y_closed<const N: usize>(xi: Dual<N>) -> Dual<N> {
         - ((one - a * a * 1.5) * psi - (a * a - 1.0).abs().powf(1.5) * l) / (a * a * a)
 }
 
-fn visc_inputs<T: Float, const N: usize>(
-    names: [&'static str; N],
-    x: [T; N],
-    u: [T; N],
-) -> [Inp; N] {
-    let mut k = 0;
-    names.map(|name| {
-        let i = k;
-        k += 1;
-        Inp {
-            name,
-            x: x[i].to_f64(),
-            u: u[i].to_f64(),
-            lo: 0.0,
-            hi: f64::INFINITY,
-            open_lo: name == "t",
-        }
-    })
-}
-
 fn water_viscosity_core<T: Float>(
     x: [T; 2],
     u: [T; 2],
     corr: Option<&[[f64; 2]; 2]>,
     strict: bool,
 ) -> Result<(Uncertain<T>, [f64; 2]), UncertainError> {
-    let inp = visc_inputs(["t", "rho"], x, u);
+    let inp = inputs(["t", "rho"], x, u, &["t"]);
     check_inputs(&inp, corr)?;
     let value = water_viscosity(x[0], x[1])?;
     let mu = mu_dual(Dual::var(0, inp[0].x), Dual::var(1, inp[1].x));
@@ -303,7 +283,7 @@ fn water_viscosity_enhanced_core<T: Float>(
     strict: bool,
 ) -> Result<(Uncertain<T>, [f64; 4]), UncertainError> {
     let names = ["t", "rho", "drho_dp", "drho_dp_ref"];
-    let inp = visc_inputs(names, x, u);
+    let inp = inputs(names, x, u, &["t"]);
     check_inputs(&inp, corr)?;
     let value = water_viscosity_enhanced(x[0], x[1], x[2], x[3])?;
     let sd = inp.map(|i| i.u);
@@ -328,13 +308,13 @@ fn water_viscosity_enhanced_core<T: Float>(
         alt = Some(Alt {
             gradient: other.d,
             step,
-            input: names[driver(&xi.d, &sd)],
+            input: name_of(&names, driver(&xi.d, &sd)),
         });
     }
     let mut warn = None;
     let sd_chi = sd_of(&chi.d, &sd, corr);
     if sd_chi > 0.0 && libm::fabs(chi.v) <= 2.0 * sd_chi {
-        warn = Some(names[driver(&chi.d, &sd)]);
+        warn = Some(name_of(&names, driver(&chi.d, &sd)));
     }
     finish(value, near.d, &inp, corr, strict, alt, warn)
 }
@@ -466,7 +446,7 @@ pub fn water_viscosity_propagate(
     Ok(Propagated { output, gradient })
 }
 
-/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (t, rho, drho_dp, drho_dp_ref). The value has
+/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (`t`, `rho`, `drho_dp`, `drho_dp_ref`). The value has
 /// the bits of [`water_viscosity_enhanced`].
 /// Use it when the inputs have an uncertainty.
 ///
@@ -520,7 +500,7 @@ pub fn water_viscosity_enhanced_u(
     .map(|(r, _)| r)
 }
 
-/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (t, rho, drho_dp, drho_dp_ref). The value has
+/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (`t`, `rho`, `drho_dp`, `drho_dp_ref`). The value has
 /// the bits of [`water_viscosity_enhanced`].
 /// It calculates in `f64` and rounds once at the end.
 /// Use it when the inputs have an uncertainty.
@@ -576,7 +556,7 @@ pub fn water_viscosity_enhanced_u_f32(
 }
 
 /// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation and the full gradient, from arrays of
-/// value and standard deviation of t, rho, drho_dp, drho_dp_ref and an optional 4 by 4 correlation table.
+/// value and standard deviation of `t`, `rho`, `drho_dp`, `drho_dp_ref` and an optional 4 by 4 correlation table.
 /// Use it when the inputs have an uncertainty.
 ///
 /// # Errors

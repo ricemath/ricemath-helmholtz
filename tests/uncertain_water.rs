@@ -1,5 +1,5 @@
 //! Uncertain forms of the melting, sublimation, viscosity and conductivity functions.
-//! The oracle values are tests/data/uncertain_reference.tsv (replayed by tests/uncertain.rs);
+//! The oracle values are `tests/data/uncertain_reference.tsv` (replayed by `tests/uncertain.rs`);
 //! these tests check the bits, the gradient against a central difference, the warnings, the
 //! corners (S1, S2, S3) and a fixed-seed Monte Carlo run with linked inputs.
 
@@ -288,7 +288,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
 
     fn normal(&mut self) -> f64 {

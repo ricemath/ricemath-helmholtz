@@ -7,7 +7,7 @@
 //! 1000 `MPa` (273.16 K minimum below triple-point pressure). The caller checks
 //! phase and pressure. The base call omits enhancement; the enhanced call
 //! takes the EOS properties and viscosity from the caller.
-use crate::dual::{Alt, Dual, Inp, check_inputs, driver, finish, sd_of};
+use crate::dual::{Alt, Dual, check_inputs, driver, finish, inputs, name_of, sd_of};
 use crate::error::{check_non_negative, check_positive, check_rule};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use crate::water_viscosity::{chi_xi, correlation_length, transport_result};
@@ -306,31 +306,11 @@ fn water_conductivity_core<T: Float>(
     corr: Option<&[[f64; 2]; 2]>,
     strict: bool,
 ) -> Result<(Uncertain<T>, [f64; 2]), UncertainError> {
-    let inp = cond_inputs(["t", "rho"], x, u);
+    let inp = inputs(["t", "rho"], x, u, &["t"]);
     check_inputs(&inp, corr)?;
     let value = water_conductivity(x[0], x[1])?;
     let l = lambda_dual(Dual::var(0, inp[0].x), Dual::var(1, inp[1].x));
     finish(value, l.d, &inp, corr, strict, None, None)
-}
-
-fn cond_inputs<T: Float, const N: usize>(
-    names: [&'static str; N],
-    x: [T; N],
-    u: [T; N],
-) -> [Inp; N] {
-    let mut k = 0;
-    names.map(|name| {
-        let i = k;
-        k += 1;
-        Inp {
-            name,
-            x: x[i].to_f64(),
-            u: u[i].to_f64(),
-            lo: 0.0,
-            hi: f64::INFINITY,
-            open_lo: matches!(name, "t" | "cp" | "cv" | "viscosity"),
-        }
-    })
 }
 
 /// The enhancement is set to 0 below this `y` (S3).
@@ -351,7 +331,7 @@ fn water_conductivity_enhanced_core<T: Float>(
         "drho_dp",
         "drho_dp_ref",
     ];
-    let inp = cond_inputs(names, x, u);
+    let inp = inputs(names, x, u, &["t", "cp", "cv", "viscosity"]);
     check_inputs(&inp, corr)?;
     let critical = WaterConductivityCritical {
         cp: x[2],
@@ -362,7 +342,7 @@ fn water_conductivity_enhanced_core<T: Float>(
     };
     let value = water_conductivity_enhanced(x[0], x[1], &critical)?;
     let sd = inp.map(|i| i.u);
-    let v = |i: usize| Dual::<7>::var(i, inp[i].x);
+    let v = |i: usize| Dual::<7>::var(i, inp.get(i).map_or(f64::NAN, |p| p.x));
     let (t, rho, cp, cv, visc) = (v(0), v(1), v(2), v(3), v(4));
     let (chi, xi) = chi_xi(t, rho, v(5), v(6));
     let y = xi / 0.40;
@@ -370,7 +350,7 @@ fn water_conductivity_enhanced_core<T: Float>(
     let mut warn = None;
     let sd_chi = sd_of(&chi.d, &sd, corr);
     if sd_chi > 0.0 && libm::fabs(chi.v) <= 2.0 * sd_chi {
-        warn = Some(names[driver(&chi.d, &sd)]);
+        warn = Some(name_of(&names, driver(&chi.d, &sd)));
     }
     let on_base = y.v < Y_SEAM || rho.v == 0.0;
     if y.v <= 0.0 || rho.v == 0.0 {
@@ -384,7 +364,7 @@ fn water_conductivity_enhanced_core<T: Float>(
         alt = Some(Alt {
             gradient: if on_base { full.d } else { base.d },
             step,
-            input: names[driver(&y.d, &sd)],
+            input: name_of(&names, driver(&y.d, &sd)),
         });
     }
     let near = if on_base { base.d } else { full.d };
@@ -518,7 +498,7 @@ pub fn water_conductivity_propagate(
     Ok(Propagated { output, gradient })
 }
 
-/// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation, from measured inputs (t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref). The value has
+/// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation, from measured inputs (`t`, `rho`, `cp`, `cv`, `viscosity`, `drho_dp`, `drho_dp_ref`). The value has
 /// the bits of [`water_conductivity_enhanced`].
 /// Use it when the inputs have an uncertainty.
 ///
@@ -586,7 +566,7 @@ pub fn water_conductivity_enhanced_u(
     .map(|(r, _)| r)
 }
 
-/// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation, from measured inputs (t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref). The value has
+/// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation, from measured inputs (`t`, `rho`, `cp`, `cv`, `viscosity`, `drho_dp`, `drho_dp_ref`). The value has
 /// the bits of [`water_conductivity_enhanced`].
 /// It calculates in `f64` and rounds once at the end.
 /// Use it when the inputs have an uncertainty.
@@ -656,7 +636,7 @@ pub fn water_conductivity_enhanced_u_f32(
 }
 
 /// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation and the full gradient, from arrays of
-/// value and standard deviation of t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref and an optional 7 by 7 correlation table.
+/// value and standard deviation of `t`, `rho`, `cp`, `cv`, `viscosity`, `drho_dp`, `drho_dp_ref` and an optional 7 by 7 correlation table.
 /// Use it when the inputs have an uncertainty.
 ///
 /// # Errors
