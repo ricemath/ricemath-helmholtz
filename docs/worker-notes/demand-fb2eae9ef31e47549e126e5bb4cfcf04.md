@@ -14,3 +14,4 @@ Clippy passes. All original function fields are being compared against the pre-r
 The dependency commit uses an earlier page format; the comparison did not establish preservation. I am locating the actual pre-run base before reporting that evidence.
 The pre-detail commits contain only partial earlier inventories, so I will use the existing shared-language checker for synchronization evidence rather than claim a full baseline comparison.
 The gate has passed shared page checks, lint, the workspace tests and doctests; final prose polish splits two long method sentences while preserving their facts.
+The gate is exercising SIMD and cross-target paths; the final focused and HTTPS checks are queued behind its cargo build lock.
