@@ -85,8 +85,10 @@ IN_SCOPE_LIMITS = {
     "water_conductivity": ("t > 0 K finite; rho >= 0 kg/m3 finite", "none: one formula"),
     "water_viscosity_enhanced": ("t > 0; rho >= 0; drho_dp >= 0; drho_dp_ref >= 0", "S1, S2"),
     "water_conductivity_enhanced": (
-        "t > 0; rho >= 0; cp > 0; cv > 0 and cv <= cp; viscosity > 0; "
-        "drho_dp >= 0; drho_dp_ref >= 0",
+        (
+            "t > 0; rho >= 0; cp > 0; cv > 0 and cv <= cp; viscosity > 0; "
+            "drho_dp >= 0; drho_dp_ref >= 0"
+        ),
         "S2, S3, S4",
     ),
     "melting_pressure": ("t finite and inside melting_range of the ice form", "M1 to M4"),
@@ -173,13 +175,13 @@ def p_vii(t: mpf) -> mpf:
 
 
 def y_series(xi: mpf) -> mpf:
-    """Series form of y(xi)."""
+    """Return the series form of y(xi)."""
     a, b = xi / mpf("1.9"), xi / mpf("1.1")
     return a * b**5 / 5 * (1 - a + a * a - mpf(765) / 504 * b * b)
 
 
 def y_closed(xi: mpf) -> mpf:
-    """Closed form of y(xi)."""
+    """Return the closed form of y(xi)."""
     a, b = xi / mpf("1.9"), xi / mpf("1.1")
     psi = atan(b)
     s = b / sqrt(1 + b * b)
@@ -291,9 +293,18 @@ def main() -> None:
     out = [
         "# Uncertainty scope of the public functions",
         "",
-        "This page lists every public function of `src/`. A function is *in scope* when it takes real numbers",
-        "(`f64` or `f32`) and returns a number or a small record of numbers. The others have a reason.",
-        "It is made by `tools/oracle/gen_uncertainty_scope.py` (mpmath, 50 digits). Do not edit it by hand.",
+        (
+            "This page lists every public function of `src/`. A function is *in "
+            "scope* when it takes real numbers"
+        ),
+        (
+            "(`f64` or `f32`) and returns a number or a small record of numbers. "
+            "The others have a reason."
+        ),
+        (
+            "It is made by `tools/oracle/gen_uncertainty_scope.py` (mpmath, 50 "
+            "digits). Do not edit it by hand."
+        ),
         "",
         "## Functions",
         "",
@@ -308,9 +319,18 @@ def main() -> None:
             out.append(f"| `{n}` | not in scope | {NOT_IN[n]} | - |")
     out += [
         "",
-        "A seam is a place where the formula, a table row, a clamp or a regime changes. Rule: the result is a",
-        "*corner* when the step of the value is at most 1 % of the std_dev that the caller can expect, else a *jump*.",
-        "Typical std_dev used here: 1 % of the value, so the step limit is 1e-4 of the value (relative).",
+        (
+            "A seam is a place where the formula, a table row, a clamp or a regime "
+            "changes. Rule: the result is a"
+        ),
+        (
+            "*corner* when the step of the value is at most 1 % of the std_dev "
+            "that the caller can expect, else a *jump*."
+        ),
+        (
+            "Typical std_dev used here: 1 % of the value, so the step limit is "
+            "1e-4 of the value (relative)."
+        ),
         "",
         "## Seams",
         "",
@@ -322,8 +342,14 @@ def main() -> None:
         out.append(f"| {sid} | `{fn}` | {desc} | {fmt(step)} | {slopes} | {result} |")
     out += [
         "",
-        f"Step limit: {fmt(limit)} (relative). Seam rows M1 to M4 compare the two curves at the shared limit.",
-        "Functions with a fluid record are not read here; their seams (phase, regime, solver clamps) are a",
+        (
+            f"Step limit: {fmt(limit)} (relative). Seam rows M1 to M4 compare the "
+            f"two curves at the shared limit."
+        ),
+        (
+            "Functions with a fluid record are not read here; their seams (phase, "
+            "regime, solver clamps) are a"
+        ),
         "later row, because they depend on the fluid data of the caller.",
     ]
     OUT.write_text("\n".join(out) + "\n")
