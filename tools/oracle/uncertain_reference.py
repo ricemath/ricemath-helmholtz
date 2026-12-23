@@ -11,6 +11,7 @@ docs/uncertainty-scope.md).
 
 import pathlib
 from collections.abc import Callable
+from typing import Any
 
 import mpmath as mp
 
@@ -77,7 +78,7 @@ def ancillary_rows() -> list[str]:
     return rows
 
 
-def _melting(ice: str) -> Callable[[mp.mpf], mp.mpf]:
+def _melting(ice: str) -> Callable[[Any], Any]:
     """Melting and sublimation pressure of IAPWS R14-08(2011), Eq. (1) to (6)."""
     tt, pt = mp.mpf("273.16"), mp.mpf("611.657")
     if ice == "Ih":
