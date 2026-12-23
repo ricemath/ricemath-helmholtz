@@ -256,8 +256,10 @@ func ApplySeams(p Propagated, stdDev []float64, corr [][]float64, seams ...Seam)
 			}
 		}
 		if !(s.Step >= 0) || s.Step > cornerFraction*best {
-			out.Output = Uncertain{Value: math.NaN(), StdDev: math.NaN(),
-				Err: &UnavailableError{Reason: "jump at " + s.Input}}
+			out.Output = Uncertain{
+				Value: math.NaN(), StdDev: math.NaN(),
+				Err: &UnavailableError{Reason: "jump at " + s.Input},
+			}
 			return out, nil
 		}
 		total := best + s.Step
