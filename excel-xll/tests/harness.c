@@ -30,6 +30,12 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
+#define WATER2_EXPECT "QBB$"
+#define WATER4_EXPECT "QBBBB$"
+#define WATER_CRITICAL_EXPECT "QBBQ$"
+#define WATER_MELT_EXPECT "QBB$"
+#define WATER_RANGE_EXPECT "QB$"
+#define WATER1_EXPECT "QB$"
 #define ANC_EXPECT "QQBBB$"
 #define SURF_EXPECT "QQBB$"
 #define AT_EXPECT "QQBBBB$"
@@ -157,7 +163,7 @@ static unsigned check_exports(void) {
         ++exports;
         if (!found) { fprintf(stderr, "Missing UDF row: rm_helmholtz_%s\n", name); ++missing; }
     }
-    (void)fclose(file); return missing + (exports != 40 ? 1U : 0U);
+    (void)fclose(file); return missing + (exports != 47 ? 1U : 0U);
 }
 /* Given the native stream, every f64 UDF result must preserve bits and errors. */
 #include <stdlib.h>

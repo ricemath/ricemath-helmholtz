@@ -1101,6 +1101,29 @@ Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ri
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 
+## Ordinary water
+
+Call `ricemath.helmholtz.water_viscosity(t, rho)` for Pa s or
+`ricemath.helmholtz.water_conductivity(t, rho)` for W/(m K). Inputs are K and
+**kg/m³**, finite with t > 0 and rho >= 0. These calls omit critical enhancement.
+Then use `water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref)` or
+`water_conductivity_enhanced(t, rho, critical)`. The critical struct has cp, cv
+in J/(kg K), viscosity in Pa s, drho_dp and drho_dp_ref in kg/(m³ Pa).
+Require cp >= cv > 0, viscosity > 0, derivatives >= 0. Reference derivatives are
+at 970.644 K and the same density. EOS inputs, pressure limits and phase stability
+are caller responsibilities.
+
+`melting_pressure(ice, t)` returns Pa, `melting_range(ice)` returns the lower and
+upper K bounds, and `sublimation_pressure(t)` returns Pa for 50–273.16 K.
+Ice codes 0–4 mean Ih, III, V, VI, VII; melting temperatures must be within the
+returned inclusive range. Append `_f32` and use single inputs for float calls:
+`water_viscosity_f32`, `water_viscosity_enhanced_f32`, `water_conductivity_f32`,
+`water_conductivity_enhanced_f32`, `melting_pressure_f32`, `melting_range_f32`,
+and `sublimation_pressure_f32`.
+Invalid inputs raise `ricemath:helmholtz:invalid_input`; nonfinite results raise
+`ricemath:helmholtz:no_value`. Request two outputs to receive the error record.
+
+
 ## Technical notes
 
 The folder `matlab/` calls the C library of the [C API page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) through one MEX gateway. The maths stays in the Rust core: every result has the bits of the Rust result, and every error has the same status, kind and detail fields. The functions are in the package `ricemath.helmholtz`, in `matlab/generated/+ricemath/+helmholtz/`. There is no File Exchange upload and no package server.

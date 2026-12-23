@@ -685,9 +685,12 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
         let critical = WaterConductivityCritical { cp: c.cp, cv: c.cv, viscosity: c.viscosity,
             drho_dp: c.drho_dp, drho_dp_ref: c.drho_dp_ref };
         water_conductivity_enhanced($temp,$rho,&critical).map_err(|e| {
-            let position = match &e { Error::InvalidInput { name: "t", .. } => 0,
-                Error::InvalidInput { name: "rho", .. } => 1, _ => 2 };
-            fault_of(&e,&[]).at(position)
+            match &e {
+                Error::InvalidInput { name: "t", .. } => fault_of(&e,&[]).at(0),
+                Error::InvalidInput { name: "rho", .. } => fault_of(&e,&[]).at(1),
+                Error::InvalidInput { .. } => fault_of(&e,&[]).at(2),
+                _ => fault_of(&e,&[]),
+            }
         })
     }};
     (@call melting_pressure; $t:ty; $inputs:ident; $ice:ident,$temp:ident) => {
