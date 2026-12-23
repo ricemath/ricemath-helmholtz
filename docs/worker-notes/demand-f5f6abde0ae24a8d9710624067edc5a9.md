@@ -21,3 +21,5 @@ Python package tests passed (270 passed, 5 skipped). The installed abi3 wheel pa
 PyO3 formatting, build, Clippy and all 11 module/parity tests passed. Perl syntax, lint and formatting checks passed; Perl runtime tests are in progress.
 Perl passed 39,483 tests and R tests passed. MATLAB generated-file checks and lint passed; Octave runtime tests are running.
 MATLAB runtime checks completed and all 46 Excel tests passed, including bit-equal replay. XLL Windows static-library build is running; final base comparison will verify scope and unchanged executable Python.
+Base comparison passed: executable Python AST is unchanged; both baselines are byte-identical and already omit the target. Only the test docstring and required notes differ. XLL compile/lint passed; Wine harness is running.
+Finished: nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN. Installed-wheel tests passed 17/17; XLL replay had zero differences. No API, arithmetic, fixture or baseline changes; one E501 docstring finding cleared.
