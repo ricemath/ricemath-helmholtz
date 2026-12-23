@@ -29,3 +29,4 @@ Go cross builds passed. Ada strict compilation, formatting and static checks pas
 Ada proves all 29 checks and passes all 14 AUnit tests; standalone Go also passes. Python binding tests are now running in the project gate.
 Python ctypes tests pass: 270 passed and 5 skipped in 47.69 seconds; the mixed Python/Rust wheel build also passed. The gate continues with wheel replay and remaining bindings.
 Python wheel replay passes all 17 tests; standalone PyO3 build and clippy pass. Its integration tests are running before the remaining R, Perl and spreadsheet checks.
+PyO3 module and parity tests pass (5 and 6 tests). Perl syntax, documentation and lint checks pass; its replay and distribution tests are running.
