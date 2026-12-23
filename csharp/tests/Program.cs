@@ -23,6 +23,11 @@ public static class Program
                 return 1;
             }
 
+            if (args.Length > 1)
+            {
+                Environment.SetEnvironmentVariable("RICEMATH_HELMHOLTZ_LIB", args[1]);
+            }
+
             var tsv = args.Length > 0 ? args[0] : throw new InvalidOperationException("usage: Tests <fixture_results.tsv>");
             Coverage();
             Console.WriteLine("coverage: ok");
