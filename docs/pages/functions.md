@@ -4,13 +4,49 @@
 
 ## In plain words
 
-This library helps you work out how a liquid or gas behaves.
-You supply a model, which is a set of numbers and rules for one substance.
+This library works out how one liquid or gas behaves.
+You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as pressure and boiling conditions.
 The library includes no data for real substances.
-Engineers and scientists can use it to plan or check heating and cooling equipment.
-For example, you can find the pressure in a closed tank when you know its temperature and how much gas it holds per unit of space.
-You can also find when a liquid will boil.
+
+**What you can do with it:**
+
+- Find the pressure of gas in a closed tank from its temperature and density with [`state`](#state).
+- Find the density at a known pressure and temperature with [`density_pt`](#density_pt).
+- Find the boiling pressure at a given temperature with [`saturation_t`](#saturation_t).
+- Find the boiling temperature at a given pressure with [`saturation_p`](#saturation_p).
+- Find the liquid and vapor amounts after a heater adds energy with [`flash_ph`](#flash_ph).
+- Estimate the surface tension of a liquid with [`surface_tension`](#surface_tension).
+- Check the inputs of a model before you use it with [`Fluid::check`](#fluidcheck).
+
+**Who uses it:**
+
+- Process engineers size heaters and coolers, so they need energy and phase results.
+- Refrigeration designers pick working fluids, so they need boiling pressures at set temperatures.
+- Thermodynamics students test a model against a textbook, so they need derivatives and clear error kinds.
+- Software developers embed these calculations in tools, so they need one small library with no dependency except `libm`.
+
+**Main topics:**
+
+- [Equation of state](https://en.wikipedia.org/wiki/Equation_of_state): a rule that links temperature, pressure and density.
+- [Helmholtz free energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy): one energy function from which the other properties follow by slopes.
+- [Phase transition](https://en.wikipedia.org/wiki/Phase_transition): the change between liquid and vapor, which the boiling functions find.
+- [Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)): the end of the boiling line, found by `critical_point`.
+- [Virial expansion](https://en.wikipedia.org/wiki/Virial_expansion): the first corrections to ideal-gas behavior, used by the low-density functions.
+- [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method): the solver step that most root searches use.
+- [Surface tension](https://en.wikipedia.org/wiki/Surface_tension): the force per length at a liquid surface, found from fitted terms.
+
+**Worked example:**
+Take a model with no residual terms, so it acts as an <abbr title="Ideal gas: a model gas with no interactions between molecules.">ideal gas</abbr>, and set `r` to 8.314462618 J/(mol K).
+Call `state` with `t` = 300 K and `rho` = 1000 mol/m³.
+The pressure `p` is `rho * r * t`, which is 2 494 338.7854 Pa, or about 2.494 MPa, and `z` is 1.
+A test in `tests/docs_overview.rs` runs this call and checks both values.
+
 Use a model whose range covers your conditions.
+Words such as <abbr title="Density: the amount of substance per unit of space, in mol/m³ here.">density</abbr>, <abbr title="Pressure: force per unit of area, in pascals (Pa) here.">pressure</abbr> and <abbr title="Flash: a calculation that finds the state and, where supported, the liquid and vapor amounts.">flash</abbr> are explained in the next section.
+
+![Pressure against density at fixed temperature: a wave below the critical temperature, a flat point at it. Illustration, not to scale.](../images/pressure-density.svg)
+
+*Pressure against density: illustration, not to scale.*
 
 ## Words to know
 
@@ -63,6 +99,24 @@ Use a model whose range covers your conditions.
 - **Converge:** approach a solution closely enough to meet the solver's stop rule.
 - **Newton method:** improve an estimate with the local slope of the error.
 - **Bisection:** repeatedly halve a bracket to locate a solution.
+
+## How the parts fit together
+
+The picture shows the usual order.
+The bullets say the same in words.
+
+![Four boxes from left to right: check the fluid, find the state, find phase balance, run a flash. Illustration, not to scale.](../images/call-order.svg)
+
+*Usual call order: illustration, not to scale.*
+
+- **Fluid and derivative sets** ([`Fluid::check`](#fluidcheck), [`Ideal::check`](#idealcheck), [`Residual::check`](#residualcheck), [`Derivs::zero`](#derivszero)): start here. A checked fluid feeds every group below.
+- **Energy models** ([`alpha0`](#alpha0), [`alphar`](#alphar), [`power_terms`](#power_terms)): the ideal part and the residual part each give a `Derivs`, and `state` adds them. Mixtures use [`mixture_alpha`](#mixture_alpha) in the same way.
+- **Properties at known conditions** ([`state`](#state), [`state_derived`](#state_derived), [`density_pt`](#density_pt), [`flash_pt`](#flash_pt)): call `state` when you know temperature and density. Call `density_pt` first when you know pressure and temperature, then pass its density to `state`. `flash_pt` does both and also names the phase.
+- **Boiling and phase balance** ([`critical_point`](#critical_point), [`saturation_t`](#saturation_t), [`saturation_p`](#saturation_p), [`flash_ph`](#flash_ph), [`flash_tq`](#flash_tq)): get start densities from [`spinodal_densities`](#spinodal_densities) or from an ancillary fit. Pass them to `saturation_t` for a known temperature, or to `saturation_p` for a known pressure. The flash functions use these results.
+- **Fitted boiling and surface properties** ([`ancillary_pressure`](#ancillary_pressure), [`ancillary_liquid_density`](#ancillary_liquid_density), [`surface_tension`](#surface_tension)): these cheap fits can stand alone, or they can give start values to the group above. The batch functions repeat one fit over many temperatures.
+- **Gas behavior at low density** ([`virial_b`](#virial_b), [`boyle_temperature`](#boyle_temperature), [`joule_thomson_zero_density`](#joule_thomson_zero_density)): these need only a checked fluid and a temperature.
+- **Number operations** ([`Float::sqrt`](#floatsqrt) and its relatives): the other groups use these on `f32` or `f64`.
+- **Alternatives:** use `saturation_t` or `saturation_p` for an exact boiling point, and use an ancillary fit when a rough value is enough.
 
 ## Shared input rules
 
