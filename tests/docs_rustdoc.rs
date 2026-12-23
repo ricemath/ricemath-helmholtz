@@ -80,3 +80,16 @@ fn connect_related_rustdoc_entries() {
         }
     }
 }
+
+#[test]
+fn distinguish_public_entries_from_helpers_and_attributes() {
+    // Given nested helpers and attributes, when scanned, then only caller-visible entries count.
+    let source = "/// Public entry.\n///\n/// More detail.\n#[must_use]\npub fn visible() {}\n\n\
+/// Internal helper.\npub(crate) fn internal() {}\n\n\
+/// Ordinary helper.\nfn private() {}\n\n\
+/// Next entry.\npub fn next() {}\n";
+    let docs = public_docs(source);
+    assert_eq!(docs.len(), 2);
+    assert!(docs[0].1.starts_with("Public entry.\n\nMore detail."));
+    assert_eq!(docs[1].1, "Next entry.\n");
+}
