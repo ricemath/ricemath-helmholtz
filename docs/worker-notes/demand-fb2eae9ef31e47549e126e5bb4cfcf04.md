@@ -30,3 +30,4 @@ Ada proves all 29 checks and passes all 14 AUnit tests; standalone Go also passe
 Python ctypes tests pass: 270 passed and 5 skipped in 47.69 seconds; the mixed Python/Rust wheel build also passed. The gate continues with wheel replay and remaining bindings.
 Python wheel replay passes all 17 tests; standalone PyO3 build and clippy pass. Its integration tests are running before the remaining R, Perl and spreadsheet checks.
 PyO3 module and parity tests pass (5 and 6 tests). Perl syntax, documentation and lint checks pass; its replay and distribution tests are running.
+Perl passes all 39483 checks, and R tests pass. MATLAB generated-file, style, lint and C checks pass; its Octave runtime tests are running.
