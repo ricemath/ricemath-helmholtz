@@ -47,14 +47,21 @@ fn melting_and_sublimation_bits_gradient_and_exact() {
         let h = 1e-4;
         let fd = (melting_pressure(ice, t + h).unwrap() - melting_pressure(ice, t - h).unwrap())
             / (2.0 * h);
-        assert!(rel(p.gradient[0], fd) < 1e-6, "{ice:?} {} {fd}", p.gradient[0]);
+        assert!(
+            rel(p.gradient[0], fd) < 1e-6,
+            "{ice:?} {} {fd}",
+            p.gradient[0]
+        );
         assert!(rel(r.std_dev, fd.abs() * 0.01) < 1e-6);
     }
     let r = sublimation_pressure_u(m(230.0, 0.1)).unwrap();
-    assert_eq!(r.value.to_bits(), sublimation_pressure(230.0_f64).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        sublimation_pressure(230.0_f64).unwrap().to_bits()
+    );
     let p = sublimation_pressure_propagate([230.0], [0.1], None).unwrap();
-    let fd = (sublimation_pressure(230.001).unwrap() - sublimation_pressure(229.999).unwrap())
-        / 0.002;
+    let fd =
+        (sublimation_pressure(230.001).unwrap() - sublimation_pressure(229.999).unwrap()) / 0.002;
     assert!(rel(p.gradient[0], fd) < 1e-6);
     assert_eq!(sublimation_pressure_u(m(230.0, 0.0)).unwrap().std_dev, 0.0);
 }
@@ -63,15 +70,24 @@ fn melting_and_sublimation_bits_gradient_and_exact() {
 fn viscosity_and_conductivity_bits_gradient_and_exact() {
     let (t, rho) = (400.0, 900.0);
     let r = water_viscosity_u(m(t, 0.5), m(rho, 2.0)).unwrap();
-    assert_eq!(r.value.to_bits(), water_viscosity(t, rho).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        water_viscosity(t, rho).unwrap().to_bits()
+    );
     let p = water_viscosity_propagate([t, rho], [0.5, 2.0], None).unwrap();
     let f = |a: f64, b: f64| water_viscosity(a, b).unwrap();
     assert!(rel(p.gradient[0], (f(t + 1e-4, rho) - f(t - 1e-4, rho)) / 2e-4) < 1e-6);
     assert!(rel(p.gradient[1], (f(t, rho + 1e-4) - f(t, rho - 1e-4)) / 2e-4) < 1e-6);
-    assert_eq!(water_viscosity_u(m(t, 0.0), m(rho, 0.0)).unwrap().std_dev, 0.0);
+    assert_eq!(
+        water_viscosity_u(m(t, 0.0), m(rho, 0.0)).unwrap().std_dev,
+        0.0
+    );
 
     let r = water_conductivity_u(m(t, 0.5), m(rho, 2.0)).unwrap();
-    assert_eq!(r.value.to_bits(), water_conductivity(t, rho).unwrap().to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        water_conductivity(t, rho).unwrap().to_bits()
+    );
     let p = water_conductivity_propagate([t, rho], [0.5, 2.0], None).unwrap();
     let f = |a: f64, b: f64| water_conductivity(a, b).unwrap();
     assert!(rel(p.gradient[0], (f(t + 1e-4, rho) - f(t - 1e-4, rho)) / 2e-4) < 1e-6);
@@ -81,7 +97,10 @@ fn viscosity_and_conductivity_bits_gradient_and_exact() {
         Measured::new(900.0_f32, 2.0).unwrap(),
     )
     .unwrap();
-    assert_eq!(r32.value.to_bits(), water_conductivity(400.0_f32, 900.0).unwrap().to_bits());
+    assert_eq!(
+        r32.value.to_bits(),
+        water_conductivity(400.0_f32, 900.0).unwrap().to_bits()
+    );
 }
 
 /// A state with a measurable enhancement: chi = 0.146.
@@ -115,8 +134,12 @@ fn enhanced_bits_gradient_and_exact() {
         .unwrap();
     let plain = water_viscosity_enhanced(x[0], x[1], x[5], x[6]).unwrap();
     assert_eq!(r.value.to_bits(), plain.to_bits());
-    let p = water_viscosity_enhanced_propagate([x[0], x[1], x[5], x[6]], [u[0], u[1], u[5], u[6]], None)
-        .unwrap();
+    let p = water_viscosity_enhanced_propagate(
+        [x[0], x[1], x[5], x[6]],
+        [u[0], u[1], u[5], u[6]],
+        None,
+    )
+    .unwrap();
     let base = [x[0], x[1], x[5], x[6]];
     for i in 0..4 {
         let h = base[i] * 1e-4;
@@ -126,10 +149,14 @@ fn enhanced_bits_gradient_and_exact() {
         let fd = (water_viscosity_enhanced(a[0], a[1], a[2], a[3]).unwrap()
             - water_viscosity_enhanced(b[0], b[1], b[2], b[3]).unwrap())
             / (2.0 * h);
-        assert!(rel(p.gradient[i], fd) < 1e-5, "viscosity input {i}: {} {fd}", p.gradient[i]);
+        assert!(
+            rel(p.gradient[i], fd) < 1e-5,
+            "viscosity input {i}: {} {fd}",
+            p.gradient[i]
+        );
     }
-    let zero = water_viscosity_enhanced_u(m(x[0], 0.0), m(x[1], 0.0), m(x[5], 0.0), m(x[6], 0.0))
-        .unwrap();
+    let zero =
+        water_viscosity_enhanced_u(m(x[0], 0.0), m(x[1], 0.0), m(x[5], 0.0), m(x[6], 0.0)).unwrap();
     assert_eq!(zero.std_dev, 0.0);
 
     let c = crit_u(x, u);
@@ -145,10 +172,14 @@ fn enhanced_bits_gradient_and_exact() {
         let fd = (water_conductivity_enhanced(a[0], a[1], &crit(a)).unwrap()
             - water_conductivity_enhanced(b[0], b[1], &crit(b)).unwrap())
             / (2.0 * h);
-        assert!(rel(p.gradient[i], fd) < 1e-5, "conductivity input {i}: {} {fd}", p.gradient[i]);
+        assert!(
+            rel(p.gradient[i], fd) < 1e-5,
+            "conductivity input {i}: {} {fd}",
+            p.gradient[i]
+        );
     }
-    let zero = water_conductivity_enhanced_u(m(x[0], 0.0), m(x[1], 0.0), &crit_u(x, [0.0; 7]))
-        .unwrap();
+    let zero =
+        water_conductivity_enhanced_u(m(x[0], 0.0), m(x[1], 0.0), &crit_u(x, [0.0; 7])).unwrap();
     assert_eq!(zero.std_dev, 0.0);
 }
 
@@ -163,7 +194,12 @@ fn near_limit_warnings_name_the_input() {
     assert_eq!(r.warning.unwrap().input, "rho");
     let r = water_conductivity_u(m(400.0, 0.5), m(1.0, 2.0)).unwrap();
     assert_eq!(r.warning.unwrap().input, "rho");
-    assert!(water_viscosity_u(m(400.0, 0.5), m(900.0, 2.0)).unwrap().warning.is_none());
+    assert!(
+        water_viscosity_u(m(400.0, 0.5), m(900.0, 2.0))
+            .unwrap()
+            .warning
+            .is_none()
+    );
     // a nominal value outside the range is an error, as in the plain call
     assert!(matches!(
         melting_pressure_u(IceForm::Ih, m(200.0, 0.5)),
@@ -203,8 +239,8 @@ fn viscosity_corner_s1_gives_warning_and_not_less_std_dev() {
     let r = water_viscosity_enhanced_u(m(t, 0.0), m(rho, 0.0), m(dp, u_dp), m(0.0, 0.0)).unwrap();
     let w = r.warning.expect("corner S1 gives near_limit");
     assert_eq!(w.input, "drho_dp");
-    let p = water_viscosity_enhanced_propagate([t, rho, dp, 0.0], [0.0, 0.0, u_dp, 0.0], None)
-        .unwrap();
+    let p =
+        water_viscosity_enhanced_propagate([t, rho, dp, 0.0], [0.0, 0.0, u_dp, 0.0], None).unwrap();
     // the std_dev is at least the gradient result, and equal to u + s with s about 0
     assert!(rel(r.std_dev, p.gradient[2].abs() * u_dp) < 1e-9);
 }
@@ -238,7 +274,8 @@ fn clamp_corner_s2_gives_warning() {
     let (t, rho) = (400.0, 900.0);
     let rf = 1.0e-7;
     let dp = rf * 970.644 / t;
-    let r = water_viscosity_enhanced_u(m(t, 0.0), m(rho, 0.0), m(dp, dp * 1e-3), m(rf, 0.0)).unwrap();
+    let r =
+        water_viscosity_enhanced_u(m(t, 0.0), m(rho, 0.0), m(dp, dp * 1e-3), m(rf, 0.0)).unwrap();
     assert!(r.warning.is_some());
     assert!(r.std_dev.is_finite());
 }

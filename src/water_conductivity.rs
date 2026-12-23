@@ -342,7 +342,15 @@ fn water_conductivity_enhanced_core<T: Float>(
     corr: Option<&[[f64; 7]; 7]>,
     strict: bool,
 ) -> Result<(Uncertain<T>, [f64; 7]), UncertainError> {
-    let names = ["t", "rho", "cp", "cv", "viscosity", "drho_dp", "drho_dp_ref"];
+    let names = [
+        "t",
+        "rho",
+        "cp",
+        "cv",
+        "viscosity",
+        "drho_dp",
+        "drho_dp_ref",
+    ];
     let inp = cond_inputs(names, x, u);
     check_inputs(&inp, corr)?;
     let critical = WaterConductivityCritical {
@@ -414,8 +422,17 @@ fn water_conductivity_enhanced_core<T: Float>(
 ///
 /// It takes its value from [`water_conductivity`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_conductivity_u(t: Measured<f64>, rho: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    water_conductivity_core([t.value(), rho.value()], [t.std_dev(), rho.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_conductivity_u(
+    t: Measured<f64>,
+    rho: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    water_conductivity_core(
+        [t.value(), rho.value()],
+        [t.std_dev(), rho.std_dev()],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the thermal conductivity in W/(m K) with its standard deviation, from measured inputs (t, rho). The value has
@@ -451,8 +468,17 @@ pub fn water_conductivity_u(t: Measured<f64>, rho: Measured<f64>) -> Result<Unce
 ///
 /// It takes its value from [`water_conductivity`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_conductivity_u_f32(t: Measured<f32>, rho: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    water_conductivity_core([t.value(), rho.value()], [t.std_dev(), rho.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_conductivity_u_f32(
+    t: Measured<f32>,
+    rho: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    water_conductivity_core(
+        [t.value(), rho.value()],
+        [t.std_dev(), rho.std_dev()],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the thermal conductivity in W/(m K) with its standard deviation and the full gradient, from arrays of
@@ -483,7 +509,11 @@ pub fn water_conductivity_u_f32(t: Measured<f32>, rho: Measured<f32>) -> Result<
 ///
 /// It takes its value from [`water_conductivity`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_conductivity_propagate(x: [f64; 2], std_dev: [f64; 2], corr: Option<&[[f64; 2]; 2]>) -> Result<Propagated<f64, 2>, UncertainError> {
+pub fn water_conductivity_propagate(
+    x: [f64; 2],
+    std_dev: [f64; 2],
+    corr: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
     let (output, gradient) = water_conductivity_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }
@@ -526,8 +556,34 @@ pub fn water_conductivity_propagate(x: [f64; 2], std_dev: [f64; 2], corr: Option
 ///
 /// It takes its value from [`water_conductivity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_conductivity_enhanced_u(t: Measured<f64>, rho: Measured<f64>, critical: &WaterConductivityCriticalU<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    water_conductivity_enhanced_core([t.value(), rho.value(), critical.cp.value(), critical.cv.value(), critical.viscosity.value(), critical.drho_dp.value(), critical.drho_dp_ref.value()], [t.std_dev(), rho.std_dev(), critical.cp.std_dev(), critical.cv.std_dev(), critical.viscosity.std_dev(), critical.drho_dp.std_dev(), critical.drho_dp_ref.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_conductivity_enhanced_u(
+    t: Measured<f64>,
+    rho: Measured<f64>,
+    critical: &WaterConductivityCriticalU<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    water_conductivity_enhanced_core(
+        [
+            t.value(),
+            rho.value(),
+            critical.cp.value(),
+            critical.cv.value(),
+            critical.viscosity.value(),
+            critical.drho_dp.value(),
+            critical.drho_dp_ref.value(),
+        ],
+        [
+            t.std_dev(),
+            rho.std_dev(),
+            critical.cp.std_dev(),
+            critical.cv.std_dev(),
+            critical.viscosity.std_dev(),
+            critical.drho_dp.std_dev(),
+            critical.drho_dp_ref.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation, from measured inputs (t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref). The value has
@@ -569,8 +625,34 @@ pub fn water_conductivity_enhanced_u(t: Measured<f64>, rho: Measured<f64>, criti
 ///
 /// It takes its value from [`water_conductivity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_conductivity_enhanced_u_f32(t: Measured<f32>, rho: Measured<f32>, critical: &WaterConductivityCriticalU<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    water_conductivity_enhanced_core([t.value(), rho.value(), critical.cp.value(), critical.cv.value(), critical.viscosity.value(), critical.drho_dp.value(), critical.drho_dp_ref.value()], [t.std_dev(), rho.std_dev(), critical.cp.std_dev(), critical.cv.std_dev(), critical.viscosity.std_dev(), critical.drho_dp.std_dev(), critical.drho_dp_ref.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_conductivity_enhanced_u_f32(
+    t: Measured<f32>,
+    rho: Measured<f32>,
+    critical: &WaterConductivityCriticalU<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    water_conductivity_enhanced_core(
+        [
+            t.value(),
+            rho.value(),
+            critical.cp.value(),
+            critical.cv.value(),
+            critical.viscosity.value(),
+            critical.drho_dp.value(),
+            critical.drho_dp_ref.value(),
+        ],
+        [
+            t.std_dev(),
+            rho.std_dev(),
+            critical.cp.std_dev(),
+            critical.cv.std_dev(),
+            critical.viscosity.std_dev(),
+            critical.drho_dp.std_dev(),
+            critical.drho_dp_ref.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the thermal conductivity with critical enhancement in W/(m K) with its standard deviation and the full gradient, from arrays of
@@ -601,7 +683,11 @@ pub fn water_conductivity_enhanced_u_f32(t: Measured<f32>, rho: Measured<f32>, c
 ///
 /// It takes its value from [`water_conductivity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_conductivity_enhanced_propagate(x: [f64; 7], std_dev: [f64; 7], corr: Option<&[[f64; 7]; 7]>) -> Result<Propagated<f64, 7>, UncertainError> {
+pub fn water_conductivity_enhanced_propagate(
+    x: [f64; 7],
+    std_dev: [f64; 7],
+    corr: Option<&[[f64; 7]; 7]>,
+) -> Result<Propagated<f64, 7>, UncertainError> {
     let (output, gradient) = water_conductivity_enhanced_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }

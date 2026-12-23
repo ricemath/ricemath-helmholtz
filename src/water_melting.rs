@@ -353,7 +353,10 @@ fn sublimation_pressure_core<T: Float>(
 ///
 /// It takes its value from [`melting_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn melting_pressure_u(ice: IceForm, t: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn melting_pressure_u(
+    ice: IceForm,
+    t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     melting_pressure_core(ice, [t.value()], [t.std_dev()], None, false).map(|(r, _)| r)
 }
 
@@ -389,7 +392,10 @@ pub fn melting_pressure_u(ice: IceForm, t: Measured<f64>) -> Result<Uncertain<f6
 ///
 /// It takes its value from [`melting_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn melting_pressure_u_f32(ice: IceForm, t: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn melting_pressure_u_f32(
+    ice: IceForm,
+    t: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     melting_pressure_core(ice, [t.value()], [t.std_dev()], None, false).map(|(r, _)| r)
 }
 
@@ -422,7 +428,12 @@ pub fn melting_pressure_u_f32(ice: IceForm, t: Measured<f32>) -> Result<Uncertai
 ///
 /// It takes its value from [`melting_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn melting_pressure_propagate(ice: IceForm, x: [f64; 1], std_dev: [f64; 1], corr: Option<&[[f64; 1]; 1]>) -> Result<Propagated<f64, 1>, UncertainError> {
+pub fn melting_pressure_propagate(
+    ice: IceForm,
+    x: [f64; 1],
+    std_dev: [f64; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
     let (output, gradient) = melting_pressure_core(ice, x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }
@@ -526,7 +537,11 @@ pub fn sublimation_pressure_u_f32(t: Measured<f32>) -> Result<Uncertain<f32>, Un
 ///
 /// It takes its value from [`sublimation_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn sublimation_pressure_propagate(x: [f64; 1], std_dev: [f64; 1], corr: Option<&[[f64; 1]; 1]>) -> Result<Propagated<f64, 1>, UncertainError> {
+pub fn sublimation_pressure_propagate(
+    x: [f64; 1],
+    std_dev: [f64; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
     let (output, gradient) = sublimation_pressure_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }

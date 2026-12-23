@@ -323,7 +323,8 @@ fn water_viscosity_enhanced_core<T: Float>(
     let sd_xi = sd_of(&xi.d, &sd, corr);
     if sd_xi > 0.0 && (xi.v - XI_SEAM).abs() <= 2.0 * sd_xi {
         let seam = Dual::<4>::konst(XI_SEAM);
-        let step = mu0.v * libm::fabs(libm::exp(0.068 * y_series(seam).v) - libm::exp(0.068 * y_closed(seam).v));
+        let step = mu0.v
+            * libm::fabs(libm::exp(0.068 * y_series(seam).v) - libm::exp(0.068 * y_closed(seam).v));
         alt = Some(Alt {
             gradient: other.d,
             step,
@@ -369,8 +370,17 @@ fn water_viscosity_enhanced_core<T: Float>(
 ///
 /// It takes its value from [`water_viscosity`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_viscosity_u(t: Measured<f64>, rho: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    water_viscosity_core([t.value(), rho.value()], [t.std_dev(), rho.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_viscosity_u(
+    t: Measured<f64>,
+    rho: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    water_viscosity_core(
+        [t.value(), rho.value()],
+        [t.std_dev(), rho.std_dev()],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the dynamic viscosity in Pa s with its standard deviation, from measured inputs (t, rho). The value has
@@ -406,8 +416,17 @@ pub fn water_viscosity_u(t: Measured<f64>, rho: Measured<f64>) -> Result<Uncerta
 ///
 /// It takes its value from [`water_viscosity`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_viscosity_u_f32(t: Measured<f32>, rho: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    water_viscosity_core([t.value(), rho.value()], [t.std_dev(), rho.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_viscosity_u_f32(
+    t: Measured<f32>,
+    rho: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    water_viscosity_core(
+        [t.value(), rho.value()],
+        [t.std_dev(), rho.std_dev()],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the dynamic viscosity in Pa s with its standard deviation and the full gradient, from arrays of
@@ -438,7 +457,11 @@ pub fn water_viscosity_u_f32(t: Measured<f32>, rho: Measured<f32>) -> Result<Unc
 ///
 /// It takes its value from [`water_viscosity`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_viscosity_propagate(x: [f64; 2], std_dev: [f64; 2], corr: Option<&[[f64; 2]; 2]>) -> Result<Propagated<f64, 2>, UncertainError> {
+pub fn water_viscosity_propagate(
+    x: [f64; 2],
+    std_dev: [f64; 2],
+    corr: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
     let (output, gradient) = water_viscosity_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }
@@ -477,8 +500,24 @@ pub fn water_viscosity_propagate(x: [f64; 2], std_dev: [f64; 2], corr: Option<&[
 ///
 /// It takes its value from [`water_viscosity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_viscosity_enhanced_u(t: Measured<f64>, rho: Measured<f64>, drho_dp: Measured<f64>, drho_dp_ref: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    water_viscosity_enhanced_core([t.value(), rho.value(), drho_dp.value(), drho_dp_ref.value()], [t.std_dev(), rho.std_dev(), drho_dp.std_dev(), drho_dp_ref.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_viscosity_enhanced_u(
+    t: Measured<f64>,
+    rho: Measured<f64>,
+    drho_dp: Measured<f64>,
+    drho_dp_ref: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    water_viscosity_enhanced_core(
+        [t.value(), rho.value(), drho_dp.value(), drho_dp_ref.value()],
+        [
+            t.std_dev(),
+            rho.std_dev(),
+            drho_dp.std_dev(),
+            drho_dp_ref.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (t, rho, drho_dp, drho_dp_ref). The value has
@@ -516,8 +555,24 @@ pub fn water_viscosity_enhanced_u(t: Measured<f64>, rho: Measured<f64>, drho_dp:
 ///
 /// It takes its value from [`water_viscosity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_viscosity_enhanced_u_f32(t: Measured<f32>, rho: Measured<f32>, drho_dp: Measured<f32>, drho_dp_ref: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    water_viscosity_enhanced_core([t.value(), rho.value(), drho_dp.value(), drho_dp_ref.value()], [t.std_dev(), rho.std_dev(), drho_dp.std_dev(), drho_dp_ref.std_dev()], None, false).map(|(r, _)| r)
+pub fn water_viscosity_enhanced_u_f32(
+    t: Measured<f32>,
+    rho: Measured<f32>,
+    drho_dp: Measured<f32>,
+    drho_dp_ref: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    water_viscosity_enhanced_core(
+        [t.value(), rho.value(), drho_dp.value(), drho_dp_ref.value()],
+        [
+            t.std_dev(),
+            rho.std_dev(),
+            drho_dp.std_dev(),
+            drho_dp_ref.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
 }
 
 /// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation and the full gradient, from arrays of
@@ -548,7 +603,11 @@ pub fn water_viscosity_enhanced_u_f32(t: Measured<f32>, rho: Measured<f32>, drho
 ///
 /// It takes its value from [`water_viscosity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
-pub fn water_viscosity_enhanced_propagate(x: [f64; 4], std_dev: [f64; 4], corr: Option<&[[f64; 4]; 4]>) -> Result<Propagated<f64, 4>, UncertainError> {
+pub fn water_viscosity_enhanced_propagate(
+    x: [f64; 4],
+    std_dev: [f64; 4],
+    corr: Option<&[[f64; 4]; 4]>,
+) -> Result<Propagated<f64, 4>, UncertainError> {
     let (output, gradient) = water_viscosity_enhanced_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }
