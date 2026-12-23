@@ -24,10 +24,18 @@ fn time(mut f: impl FnMut() -> f64) -> f64 {
 }
 
 fn main() {
-    let terms = [AncillaryTerm { n: -7.0_f64, t: 1.0 }, AncillaryTerm { n: 1.5, t: 1.5 }];
+    let terms = [
+        AncillaryTerm {
+            n: -7.0_f64,
+            t: 1.0,
+        },
+        AncillaryTerm { n: 1.5, t: 1.5 },
+    ];
     let viscosity = time(|| water_viscosity(black_box(450.0_f64), black_box(800.0)).unwrap_or(0.0));
-    let conductivity = time(|| water_conductivity(black_box(450.0_f64), black_box(800.0)).unwrap_or(0.0));
-    let pressure = time(|| ancillary_pressure(&terms, 250.0, 2.0e6, black_box(200.0_f64)).unwrap_or(0.0));
+    let conductivity =
+        time(|| water_conductivity(black_box(450.0_f64), black_box(800.0)).unwrap_or(0.0));
+    let pressure =
+        time(|| ancillary_pressure(&terms, 250.0, 2.0e6, black_box(200.0_f64)).unwrap_or(0.0));
     println!("| function | ns per call |");
     println!("|---|---|");
     println!("| water_viscosity | {viscosity:.2} |");

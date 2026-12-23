@@ -3,24 +3,24 @@
 
 #[path = "sigs.rs"]
 mod sigs;
-use ricemath_helmholtz::water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure};
+use ricemath_helmholtz::water_melting::{
+    IceForm, melting_pressure, melting_range, sublimation_pressure,
+};
 use ricemath_helmholtz::{
     AncillaryTerm, WaterConductivityCritical, ancillary_liquid_density, ancillary_pressure,
     ancillary_vapor_density, water_conductivity, water_conductivity_enhanced, water_viscosity,
     water_viscosity_enhanced,
 };
+pub(crate) use sigs::signatures;
 use std::fmt::Write as _;
 use std::fs;
-pub(crate) use sigs::signatures;
 
 /// Path of the pinned data.
 pub(crate) const DATA: &str = "tests/data/plain_api.txt";
 
-
 fn collapse(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
-
 
 /// One line per function of the C header, with the declaration on one line.
 pub(crate) fn capi() -> Vec<String> {
@@ -53,8 +53,16 @@ macro_rules! results_for {
         };
         let tr: [(F, F); 3] = [(300.0, 1000.0), (450.0, 800.0), (600.0, 400.0)];
         for (t, rho) in tr {
-            push("water_viscosity", format!("t={t} rho={rho}"), bits(water_viscosity(t, rho)));
-            push("water_conductivity", format!("t={t} rho={rho}"), bits(water_conductivity(t, rho)));
+            push(
+                "water_viscosity",
+                format!("t={t} rho={rho}"),
+                bits(water_viscosity(t, rho)),
+            );
+            push(
+                "water_conductivity",
+                format!("t={t} rho={rho}"),
+                bits(water_conductivity(t, rho)),
+            );
             push(
                 "water_viscosity_enhanced",
                 format!("t={t} rho={rho} d=1e-6 r=1e-6"),
@@ -81,22 +89,55 @@ macro_rules! results_for {
         ];
         for (ice, ts) in ices {
             for t in ts {
-                push("melting_pressure", format!("{ice:?} t={t}"), bits(melting_pressure(ice, t)));
+                push(
+                    "melting_pressure",
+                    format!("{ice:?} t={t}"),
+                    bits(melting_pressure(ice, t)),
+                );
             }
         }
-        for ice in [IceForm::Ih, IceForm::III, IceForm::V, IceForm::VI, IceForm::VII] {
+        for ice in [
+            IceForm::Ih,
+            IceForm::III,
+            IceForm::V,
+            IceForm::VI,
+            IceForm::VII,
+        ] {
             let (lo, hi) = melting_range::<F>(ice);
-            push("melting_range", format!("{ice:?}"), format!("{:#x},{:#x}", lo.to_bits(), hi.to_bits()));
+            push(
+                "melting_range",
+                format!("{ice:?}"),
+                format!("{:#x},{:#x}", lo.to_bits(), hi.to_bits()),
+            );
         }
         for t in [200.0, 250.0, 270.0] {
-            push("sublimation_pressure", format!("t={t}"), bits(sublimation_pressure::<F>(t)));
+            push(
+                "sublimation_pressure",
+                format!("t={t}"),
+                bits(sublimation_pressure::<F>(t)),
+            );
         }
-        let terms: [AncillaryTerm<F>; 2] = [AncillaryTerm { n: -7.0, t: 1.0 }, AncillaryTerm { n: 1.5, t: 1.5 }];
+        let terms: [AncillaryTerm<F>; 2] = [
+            AncillaryTerm { n: -7.0, t: 1.0 },
+            AncillaryTerm { n: 1.5, t: 1.5 },
+        ];
         for t in [180.0, 200.0, 220.0] {
             let p = format!("tc=250 yc=2e6 t={t}");
-            push("ancillary_pressure", p.clone(), bits(ancillary_pressure(&terms, 250.0, 2.0e6, t)));
-            push("ancillary_liquid_density", p.clone(), bits(ancillary_liquid_density(&terms, 250.0, 300.0, t)));
-            push("ancillary_vapor_density", p, bits(ancillary_vapor_density(&terms, 250.0, 300.0, t)));
+            push(
+                "ancillary_pressure",
+                p.clone(),
+                bits(ancillary_pressure(&terms, 250.0, 2.0e6, t)),
+            );
+            push(
+                "ancillary_liquid_density",
+                p.clone(),
+                bits(ancillary_liquid_density(&terms, 250.0, 300.0, t)),
+            );
+            push(
+                "ancillary_vapor_density",
+                p,
+                bits(ancillary_vapor_density(&terms, 250.0, 300.0, t)),
+            );
         }
     }};
 }

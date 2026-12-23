@@ -28,7 +28,9 @@ pub(crate) fn signatures() -> Vec<String> {
     let mut out = Vec::new();
     for file in files {
         let text = fs::read_to_string(&file).unwrap_or_default();
-        let name = file.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
+        let name = file
+            .to_string_lossy()
+            .replace(std::path::MAIN_SEPARATOR, "/");
         let mut seen: Vec<(String, usize)> = Vec::new();
         let mut lines = text.lines();
         let mut in_tests = false;
@@ -51,9 +53,15 @@ pub(crate) fn signatures() -> Vec<String> {
                 }
             }
             let cut = sig.find('{').unwrap_or(sig.len());
-            let sig = collapse(&sig[..cut]).replace("( ", "(").replace(", )", ")").replace(",)", ")");
+            let sig = collapse(&sig[..cut])
+                .replace("( ", "(")
+                .replace(", )", ")")
+                .replace(",)", ")");
             let after = sig.split("fn ").nth(1).unwrap_or("");
-            let fname: String = after.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            let fname: String = after
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
             let n = match seen.iter_mut().find(|(k, _)| *k == fname) {
                 Some((_, c)) => {
                     *c += 1;

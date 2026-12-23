@@ -14,7 +14,11 @@ const HEADER: &str = concat!(
 /// The text of the data file.
 fn data_text() -> String {
     let mut s = String::from(HEADER);
-    for l in plain_api::signatures().into_iter().chain(plain_api::capi()).chain(plain_api::results()) {
+    for l in plain_api::signatures()
+        .into_iter()
+        .chain(plain_api::capi())
+        .chain(plain_api::results())
+    {
         s.push_str(&l);
         s.push('\n');
     }

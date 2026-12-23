@@ -14,7 +14,9 @@ fn key(line: &str) -> String {
     let name = it.next().unwrap_or("");
     if kind == "res" {
         // The key is everything before the result bits (the last word).
-        line.rsplit_once(' ').map_or(line, |(head, _)| head).to_owned()
+        line.rsplit_once(' ')
+            .map_or(line, |(head, _)| head)
+            .to_owned()
     } else {
         format!("{kind} {name}")
     }
@@ -29,7 +31,10 @@ fn check(kind: &str, now: Vec<String>) {
         match now.get(&key(line)) {
             None => bad.push(format!("MISSING {}", key(line))),
             Some(l) if l != line => {
-                bad.push(format!("CHANGED {}\n  pinned: {line}\n  now:    {l}", key(line)));
+                bad.push(format!(
+                    "CHANGED {}\n  pinned: {line}\n  now:    {l}",
+                    key(line)
+                ));
             }
             Some(_) => {}
         }
@@ -56,7 +61,10 @@ fn result_bits_are_unchanged() {
 fn data_has_all_three_kinds() {
     let pinned = std::fs::read_to_string(plain_api::DATA).expect("data file");
     for kind in ["sig ", "capi ", "res "] {
-        assert!(pinned.lines().filter(|l| l.starts_with(kind)).count() >= 20, "{kind}");
+        assert!(
+            pinned.lines().filter(|l| l.starts_with(kind)).count() >= 20,
+            "{kind}"
+        );
     }
     assert!(pinned.contains(" f32 ") && pinned.contains(" f64 "));
 }

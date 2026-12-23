@@ -16,22 +16,38 @@ fn table_rows() -> Vec<Vec<String>> {
         .skip_while(|l| *l != "## Functions")
         .skip(4)
         .take_while(|l| l.starts_with('|'))
-        .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_owned()).collect())
+        .map(|l| {
+            l.trim_matches('|')
+                .split('|')
+                .map(|c| c.trim().to_owned())
+                .collect()
+        })
         .collect()
 }
 
 #[test]
 fn every_public_function_is_in_the_table() {
     let rows = table_rows();
-    let listed: BTreeSet<String> = rows.iter().map(|r| r[0].trim_matches('`').to_owned()).collect();
+    let listed: BTreeSet<String> = rows
+        .iter()
+        .map(|r| r[0].trim_matches('`').to_owned())
+        .collect();
     let mut missing = Vec::new();
     for sig in sigs::signatures() {
-        let name = sig.split("::").nth(1).and_then(|s| s.split('#').next()).unwrap_or("").to_owned();
+        let name = sig
+            .split("::")
+            .nth(1)
+            .and_then(|s| s.split('#').next())
+            .unwrap_or("")
+            .to_owned();
         if !listed.contains(&name) {
             missing.push(name);
         }
     }
-    assert!(missing.is_empty(), "functions missing from docs/uncertainty-scope.md: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "functions missing from docs/uncertainty-scope.md: {missing:?}"
+    );
 }
 
 #[test]
@@ -58,6 +74,9 @@ fn seam_rows_have_a_result() {
         .collect();
     assert!(seams.len() >= 8);
     for l in seams {
-        assert!(l.trim_end().ends_with("| corner |") || l.trim_end().ends_with("| jump |"), "{l}");
+        assert!(
+            l.trim_end().ends_with("| corner |") || l.trim_end().ends_with("| jump |"),
+            "{l}"
+        );
     }
 }
