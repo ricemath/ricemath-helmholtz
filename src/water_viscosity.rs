@@ -36,11 +36,22 @@ const H: [(u32, u32, f64); 21] = [
     (5, 6, -0.000_593_264),
 ];
 
+/// Finds how strongly ordinary water resists flow, without the extra effect near its critical
+/// point. Use it for the base water flow-resistance calculation.
+///
 /// Shear viscosity of ordinary water in Pa·s, without critical enhancement.
 ///
 /// Inputs: `t` in K, finite and > 0; `rho` in kg/m³, finite and >= 0.
 /// See the module's physical validity limits; rho = 0 gives the dilute-gas limit.
 /// IAPWS R12-08 equations (1)-(12), tables 1-2, read: direct.
+///
+/// # How it fits
+///
+/// Use [`water_viscosity_enhanced`](crate::water_viscosity::water_viscosity_enhanced) when stable
+/// water-model derivatives are available.
+/// [`water_conductivity`](crate::water_conductivity::water_conductivity) gives the separate
+/// heat-transport property. Background reading:
+/// [viscosity](https://en.wikipedia.org/wiki/Viscosity).
 ///
 /// # Usage
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
@@ -73,6 +84,9 @@ pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error> {
     transport_result(T::from_f64(1e-4) * tr.sqrt() / gas * (r * sum).exp())
 }
 
+/// Finds how strongly ordinary water resists flow, including the extra effect near its critical
+/// point. Use it near the critical point when the required water-model inputs are available.
+///
 /// Shear viscosity in Pa·s including the IAPWS critical enhancement.
 ///
 /// `t` (K) and `rho` (kg/m³) have the base call's domain and physical validity.
@@ -80,6 +94,13 @@ pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error> {
 /// kg·m⁻³·Pa⁻¹, respectively at `t` and at 970.644 K at the same density.
 /// Use an EOS for stable ordinary water; no EOS coefficients are supplied here.
 /// IAPWS R12-08 equations (14)-(21a), table 3, read: direct.
+///
+/// # How it fits
+///
+/// This extends [`water_viscosity`](crate::water_viscosity::water_viscosity). Its enhanced
+/// viscosity can supply the viscosity input of
+/// [`water_conductivity_enhanced`](crate::water_conductivity::water_conductivity_enhanced).
+/// Background reading: [correlation length](https://en.wikipedia.org/wiki/Correlation_length).
 ///
 /// # Usage
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.

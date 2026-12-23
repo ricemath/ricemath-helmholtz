@@ -71,11 +71,22 @@ pub struct WaterConductivityCritical<T> {
     pub drho_dp_ref: T,
 }
 
+/// Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+/// Use it for the base water heat-transport calculation.
+///
 /// Thermal conductivity of ordinary water in W/(m K), without critical enhancement.
 ///
 /// `t` is finite and > 0 in K; `rho` is finite and >= 0 in kg/m³.
 /// See the module's physical range. Zero density gives the dilute-gas limit.
 /// IAPWS R15-11 equations (1)-(17), tables 1-2, read: direct.
+///
+/// # How it fits
+///
+/// Use [`water_conductivity_enhanced`](crate::water_conductivity::water_conductivity_enhanced)
+/// when the required water-model properties are available.
+/// [`water_viscosity`](crate::water_viscosity::water_viscosity) gives resistance to flow instead.
+/// Background reading: [thermal
+/// conductivity](https://en.wikipedia.org/wiki/Thermal_conductivity).
 ///
 /// # Usage
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
@@ -116,12 +127,23 @@ pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error> {
     transport_result(T::from_f64(0.001) * tr.sqrt() / gas * (r * sum).exp())
 }
 
+/// Finds how well ordinary water conducts heat, including the extra effect near its critical
+/// point. Use it near the critical point when the required water-model inputs are available.
+///
 /// Thermal conductivity in W/(m K), including critical enhancement.
 ///
 /// `t` (K) and `rho` (kg/m³) have the base call's domain and physical range.
 /// `critical` supplies mass-specific EOS properties (see its field units).
 /// Validation order is t, rho, cp, cv, viscosity, `drho_dp`, `drho_dp_ref`.
 /// IAPWS R15-11 equations (18)-(24), table 3, read: direct.
+///
+/// # How it fits
+///
+/// This extends [`water_conductivity`](crate::water_conductivity::water_conductivity). Obtain its
+/// viscosity input from
+/// [`water_viscosity_enhanced`](crate::water_viscosity::water_viscosity_enhanced) when applying
+/// the full enhanced model. Background reading: [critical
+/// enhancement](https://en.wikipedia.org/wiki/Critical_phenomena).
 ///
 /// # Usage
 /// Supply temperature and mass density, then EOS inputs for the enhanced call.
