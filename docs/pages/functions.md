@@ -2378,7 +2378,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Makes the record of the five measured numbers for [`water_conductivity_enhanced_u`](#water_conductivity_enhanced_u).
 
-**More detail:** Each field is a measured number: a value and a standard deviation. The ranges are checked by the call that uses the record.
+**More detail:** Each field is a measured number: a value and a [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation). The ranges are checked by the call that uses the record.
 
 **How it fits:** It is the uncertain counterpart of the plain record that [`water_conductivity_enhanced`](#water_conductivity_enhanced) takes.
 
