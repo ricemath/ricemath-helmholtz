@@ -186,3 +186,12 @@ end
 %! for idx = 1:numel(values)
 %!     assert(!isempty(strfind(text, sprintf('%s = %.12g', names{idx}, values(idx)))));
 %! end
+
+%!test
+%! % Given an unknown ice code, both range precisions report the invalid argument.
+%! for suffix = {'', '_f32'}
+%!     [value, err] = feval(['ricemath.helmholtz.melting_range', suffix{1}], -1);
+%!     assert(isempty(value));
+%!     assert(err.kind_name, 'invalid_input');
+%!     assert(err.field, 'ice');
+%! end
