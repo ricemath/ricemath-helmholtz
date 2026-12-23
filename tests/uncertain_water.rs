@@ -325,3 +325,43 @@ fn monte_carlo_with_linked_inputs() {
     let ind = water_viscosity_propagate([t0, rho0], [ut, urho], None).unwrap();
     assert!(rel(ind.output.std_dev, uv.output.std_dev) > 0.01);
 }
+
+/// Given the rows `wat` of `tests/data/uncertain_reference.tsv` (mpmath, 50 digits), when they
+/// are replayed, then the derivative and the std_dev agree to a relative 1e-9.
+#[test]
+fn melting_reference_rows_replay() {
+    let text = include_str!("data/uncertain_reference.tsv");
+    let mut rows = 0;
+    for line in text.lines().filter(|l| l.starts_with("wat\t")) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let num = |i: usize| f[i].parse::<f64>().unwrap();
+        let (t, u, g, want) = (num(2), num(3), num(4), num(5));
+        let (run, prop) = if f[1] == "sublimation_pressure" {
+            (
+                sublimation_pressure_u(m(t, u)),
+                sublimation_pressure_propagate([t], [u], None),
+            )
+        } else {
+            let ice = match f[1].trim_start_matches("melting_pressure_") {
+                "Ih" => IceForm::Ih,
+                "III" => IceForm::III,
+                "V" => IceForm::V,
+                "VI" => IceForm::VI,
+                _ => IceForm::VII,
+            };
+            (
+                melting_pressure_u(ice, m(t, u)),
+                melting_pressure_propagate(ice, [t], [u], None),
+            )
+        };
+        let (run, prop) = (run.unwrap(), prop.unwrap());
+        assert!(rel(run.std_dev, want) < 1e-9, "{line}: {}", run.std_dev);
+        assert!(
+            rel(prop.gradient[0], g) < 1e-9,
+            "{line}: {}",
+            prop.gradient[0]
+        );
+        rows += 1;
+    }
+    assert_eq!(rows, 36);
+}
