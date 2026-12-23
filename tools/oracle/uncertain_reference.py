@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reference for the propagation sum of src/uncertain.rs (mpmath, 50 digits).
 
 For test functions f(x, y, z) it computes the exact partial derivatives g with mpmath and
@@ -9,6 +8,7 @@ Columns: name, g1 g2 g3, u1 u2 u3, r12 r13 r23, std_dev.
 The derivatives of the fluid functions need a fluid record and are not in scope (see
 docs/uncertainty-scope.md).
 """
+
 import pathlib
 
 import mpmath as mp
@@ -37,18 +37,27 @@ def main():
     rows = []
     for name, f in FUNCS.items():
         for p in POINTS:
-            g = [mp.diff(f, p, tuple(1 if k == i else 0 for k in range(3))) for i in range(3)]
+            g = [
+                mp.diff(f, p, tuple(1 if k == i else 0 for k in range(3)))
+                for i in range(3)
+            ]
             for u in STDS:
                 for c in CORRS:
                     r = [[1, c[0], c[1]], [c[0], 1, c[2]], [c[1], c[2], 1]]
-                    if mp.det(mp.matrix(r)) < 0 or c == (1, 1, 1) and False:
+                    if mp.det(mp.matrix(r)) < 0:
                         continue
-                    var = sum(g[i] * g[j] * u[i] * u[j] * r[i][j] for i in range(3) for j in range(3))
+                    var = sum(
+                        g[i] * g[j] * u[i] * u[j] * r[i][j]
+                        for i in range(3)
+                        for j in range(3)
+                    )
                     s = mp.sqrt(max(var, 0))
                     vals = g + list(u) + list(c) + [s]
                     rows.append("\t".join([name] + [mp.nstr(v, 30) for v in vals]))
     root = pathlib.Path(__file__).resolve().parents[2]
-    (root / "tests" / "data" / "uncertain_reference.tsv").write_text("\n".join(rows) + "\n")
+    (root / "tests" / "data" / "uncertain_reference.tsv").write_text(
+        "\n".join(rows) + "\n"
+    )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-//! Replays tests/data/uncertain_reference.tsv (mpmath, 50 digits) through `propagate`.
+//! Replays `tests/data/uncertain_reference.tsv` (mpmath, 50 digits) through `propagate`.
 use ricemath_helmholtz::uncertain::propagate;
 
 #[test]
