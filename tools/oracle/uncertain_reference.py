@@ -33,8 +33,8 @@ STDS = [
 CORRS = [(0, 0, 0), (mp.mpf("0.5"), mp.mpf("-0.25"), mp.mpf("0.75")), (1, 1, 1)]
 
 
+@mp.workdps(PRECISION + 5)
 def main():
-    mp.mp.prec = int(PRECISION * 3.33) + 10
     rows = []
     for name, f in FUNCS.items():
         for p in POINTS:
