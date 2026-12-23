@@ -1011,6 +1011,438 @@ The sections below also describe errors from called functions.
 
 **Method:** Differentiates the power sum with respect to temperature.
 
+### ancillary_pressure_u
+
+**In plain words:** Finds the saturation pressure in Pa when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_pressure`](#ancillary_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_pressure`](#ancillary_pressure).
+
+**Result:** The value in Pa with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_pressure_u_f32
+
+**In plain words:** Finds the saturation pressure in Pa when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_pressure`](#ancillary_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_pressure`](#ancillary_pressure).
+
+**Result:** The value in Pa with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_pressure_propagate
+
+**In plain words:** Finds the saturation pressure in Pa and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_pressure`](#ancillary_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`ancillary_pressure`](#ancillary_pressure).
+
+**Result:** The value in Pa with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_pressure_dt_u
+
+**In plain words:** Finds the slope of the saturation pressure in Pa/K when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_pressure_dt`](#ancillary_pressure_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_pressure_dt`](#ancillary_pressure_dt).
+
+**Result:** The value in Pa/K with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_pressure_dt_u_f32
+
+**In plain words:** Finds the slope of the saturation pressure in Pa/K when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_pressure_dt`](#ancillary_pressure_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_pressure_dt`](#ancillary_pressure_dt).
+
+**Result:** The value in Pa/K with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_pressure_dt_propagate
+
+**In plain words:** Finds the slope of the saturation pressure in Pa/K and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_pressure_dt`](#ancillary_pressure_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`ancillary_pressure_dt`](#ancillary_pressure_dt).
+
+**Result:** The value in Pa/K with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_liquid_density_u
+
+**In plain words:** Finds the saturated liquid density in mol/m^3 when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_liquid_density`](#ancillary_liquid_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_liquid_density`](#ancillary_liquid_density).
+
+**Result:** The value in mol/m^3 with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_liquid_density_u_f32
+
+**In plain words:** Finds the saturated liquid density in mol/m^3 when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_liquid_density`](#ancillary_liquid_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_liquid_density`](#ancillary_liquid_density).
+
+**Result:** The value in mol/m^3 with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_liquid_density_propagate
+
+**In plain words:** Finds the saturated liquid density in mol/m^3 and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_liquid_density`](#ancillary_liquid_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`ancillary_liquid_density`](#ancillary_liquid_density).
+
+**Result:** The value in mol/m^3 with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_liquid_density_dt_u
+
+**In plain words:** Finds the slope of the liquid density in mol/(m^3 K) when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt).
+
+**Result:** The value in mol/(m^3 K) with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_liquid_density_dt_u_f32
+
+**In plain words:** Finds the slope of the liquid density in mol/(m^3 K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt).
+
+**Result:** The value in mol/(m^3 K) with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_liquid_density_dt_propagate
+
+**In plain words:** Finds the slope of the liquid density in mol/(m^3 K) and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt).
+
+**Result:** The value in mol/(m^3 K) with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_vapor_density_u
+
+**In plain words:** Finds the saturated vapor density in mol/m^3 when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_vapor_density`](#ancillary_vapor_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_vapor_density`](#ancillary_vapor_density).
+
+**Result:** The value in mol/m^3 with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_vapor_density_u_f32
+
+**In plain words:** Finds the saturated vapor density in mol/m^3 when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_vapor_density`](#ancillary_vapor_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_vapor_density`](#ancillary_vapor_density).
+
+**Result:** The value in mol/m^3 with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_vapor_density_propagate
+
+**In plain words:** Finds the saturated vapor density in mol/m^3 and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_vapor_density`](#ancillary_vapor_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`ancillary_vapor_density`](#ancillary_vapor_density).
+
+**Result:** The value in mol/m^3 with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_vapor_density_dt_u
+
+**In plain words:** Finds the slope of the vapor density in mol/(m^3 K) when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt).
+
+**Result:** The value in mol/(m^3 K) with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_vapor_density_dt_u_f32
+
+**In plain words:** Finds the slope of the vapor density in mol/(m^3 K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt).
+
+**Result:** The value in mol/(m^3 K) with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### ancillary_vapor_density_dt_propagate
+
+**In plain words:** Finds the slope of the vapor density in mol/(m^3 K) and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt).
+
+**Result:** The value in mol/(m^3 K) with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### surface_tension_u
+
+**In plain words:** Finds the surface tension in N/m when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`surface_tension`](#surface_tension) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`surface_tension`](#surface_tension).
+
+**Result:** The value in N/m with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### surface_tension_u_f32
+
+**In plain words:** Finds the surface tension in N/m when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`surface_tension`](#surface_tension) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`surface_tension`](#surface_tension).
+
+**Result:** The value in N/m with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### surface_tension_propagate
+
+**In plain words:** Finds the surface tension in N/m and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`surface_tension`](#surface_tension) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`surface_tension`](#surface_tension).
+
+**Result:** The value in N/m with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### surface_tension_dt_u
+
+**In plain words:** Finds the slope of the surface tension in N/(m K) when the temperature is a measured number with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`surface_tension_dt`](#surface_tension_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`surface_tension_dt`](#surface_tension_dt).
+
+**Result:** The value in N/(m K) with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### surface_tension_dt_u_f32
+
+**In plain words:** Finds the slope of the surface tension in N/(m K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`surface_tension_dt`](#surface_tension_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature (value and standard deviation in K); the terms and the critical constants are the plain arguments of [`surface_tension_dt`](#surface_tension_dt).
+
+**Result:** The value in N/(m K) with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
+### surface_tension_dt_propagate
+
+**In plain words:** Finds the slope of the surface tension in N/(m K) and its full gradient from arrays of value and standard deviation of the temperature.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation is the slope with respect to the temperature, from the exact derivative of the fit, times the standard deviation of the temperature. With the temperature plus or minus 2 standard deviations outside `0 < t <= t_crit` the result comes with the warning `near_limit` that names `t`. There is no corner and no jump inside the range. At `t = t_crit` the slope can be infinite (a term with a small exponent): an exact temperature gives standard deviation 0 in the `_u` form, and a temperature with a standard deviation gives an unavailable result with the reason.
+
+**How it fits:** [`surface_tension_dt`](#surface_tension_dt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: array of one temperature value in K; `std_dev`: array of one standard deviation in K; `corr`: none or a 1 by 1 table with 1 on the diagonal. The terms and the critical constants are the plain arguments of [`surface_tension_dt`](#surface_tension_dt).
+
+**Result:** The value in N/(m K) with its standard deviation and an optional warning and the gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
+
+**Method:** Exact derivative of the power sums, then the propagation sum.
+
 ### ancillary_temperature
 
 **In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
