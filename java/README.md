@@ -61,6 +61,33 @@ reduced energy = 0.0
 INVALID_INPUT: delta
 ```
 
+## Ordinary water
+
+Call `Helmholtz.waterViscosity(t, rho)` for viscosity in Pa s and
+`Helmholtz.waterConductivity(t, rho)` for conductivity in W/(m K).
+Temperature is in K and must be finite and positive. Density is **kg/m³**,
+finite and nonnegative. These calls omit critical enhancement.
+
+For enhancement, call `waterViscosityEnhanced(t, rho, drhoDp, drhoDpRef)` or
+`waterConductivityEnhanced(t, rho, critical)`. `WaterConductivityCritical`
+holds `cp`, `cv` in J/(kg K), `viscosity` in Pa s, `drhoDp`, and `drhoDpRef`
+in kg/(m³ Pa). Supply stable water EOS values; cp >= cv > 0, viscosity > 0,
+and derivatives >= 0. The reference derivative is at 970.644 K and the same density.
+Pressure limits and phase stability are caller checks; no water EOS is supplied.
+
+Call `meltingPressure(ice, t)` for melting pressure in Pa,
+`meltingRange(ice)` for a `MeltingRange(lo, hi)` in K, and
+`sublimationPressure(t)` for ice Ih sublimation pressure in Pa (50–273.16 K).
+Ice codes are 0 Ih, 1 III, 2 V, 3 VI, and 4 VII. Melting temperatures must
+lie within the returned inclusive range.
+
+All calls also accept float inputs; use `WaterConductivityCriticalF32` for
+float enhancement. For a float range use `meltingRange(ice, 0f)`; the second
+argument selects float precision and its value is ignored.
+Invalid inputs throw `HelmholtzException` with kind `INVALID_INPUT` and the
+argument position and field. A nonfinite result gives `NO_VALUE`.
+See the [water reference tests](src/test/java/WaterTest.java) for both precisions.
+
 ## Errors and memory
 
 A rejected calculation throws the unchecked `HelmholtzException`.
