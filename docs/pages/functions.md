@@ -2050,6 +2050,347 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **Method:** The square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j].
 
+### melting_pressure_u
+
+**In plain words:** Finds the melting pressure in Pa when the inputs are measured numbers with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The pressure follows the equation of the chosen ice form (Ih, III, V, VI or VII). The curves of two ice forms meet at the corners 251.165 K, 256.164 K, 273.31 K and 355 K, but the caller picks the form, so no corner lies inside one call. With `t` plus or minus 2 standard deviations outside the range of the form, the result has the `near_limit` warning that names `t`.
+
+**How it fits:** [`melting_pressure`](#melting_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K; `ice` is the plain ice form.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### melting_pressure_u_f32
+
+**In plain words:** Finds the melting pressure in Pa when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The pressure follows the equation of the chosen ice form (Ih, III, V, VI or VII). The curves of two ice forms meet at the corners 251.165 K, 256.164 K, 273.31 K and 355 K, but the caller picks the form, so no corner lies inside one call. With `t` plus or minus 2 standard deviations outside the range of the form, the result has the `near_limit` warning that names `t`.
+
+**How it fits:** [`melting_pressure`](#melting_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K; `ice` is the plain ice form.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### melting_pressure_propagate
+
+**In plain words:** Finds the melting pressure in Pa and its full gradient from arrays of value and standard deviation of ice, t.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The pressure follows the equation of the chosen ice form (Ih, III, V, VI or VII). The curves of two ice forms meet at the corners 251.165 K, 256.164 K, 273.31 K and 355 K, but the caller picks the form, so no corner lies inside one call. With `t` plus or minus 2 standard deviations outside the range of the form, the result has the `near_limit` warning that names `t`.
+
+**How it fits:** [`melting_pressure`](#melting_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `x`: array of the values of ice, t; `std_dev`: array of the standard deviations; `corr`: none or a table with 1 on the diagonal, symmetric and positive semidefinite.
+
+**Result:** The value with its standard deviation and an optional warning, and the full gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### sublimation_pressure_u
+
+**In plain words:** Finds the sublimation pressure in Pa when the inputs are measured numbers with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` plus or minus 2 standard deviations outside 50 K to 273.16 K, the result has the `near_limit` warning that names `t`.
+
+**How it fits:** [`sublimation_pressure`](#sublimation_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### sublimation_pressure_u_f32
+
+**In plain words:** Finds the sublimation pressure in Pa when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` plus or minus 2 standard deviations outside 50 K to 273.16 K, the result has the `near_limit` warning that names `t`.
+
+**How it fits:** [`sublimation_pressure`](#sublimation_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### sublimation_pressure_propagate
+
+**In plain words:** Finds the sublimation pressure in Pa and its full gradient from arrays of value and standard deviation of t.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` plus or minus 2 standard deviations outside 50 K to 273.16 K, the result has the `near_limit` warning that names `t`.
+
+**How it fits:** [`sublimation_pressure`](#sublimation_pressure) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `x`: array of the values of t; `std_dev`: array of the standard deviations; `corr`: none or a table with 1 on the diagonal, symmetric and positive semidefinite.
+
+**Result:** The value with its standard deviation and an optional warning, and the full gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_viscosity_u
+
+**In plain words:** Finds the dynamic viscosity in Pa s when the inputs are measured numbers with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+
+**How it fits:** [`water_viscosity`](#water_viscosity) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K; `rho`: a measured mass density in kg/m3.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_viscosity_u_f32
+
+**In plain words:** Finds the dynamic viscosity in Pa s when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+
+**How it fits:** [`water_viscosity`](#water_viscosity) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K; `rho`: a measured mass density in kg/m3.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_viscosity_propagate
+
+**In plain words:** Finds the dynamic viscosity in Pa s and its full gradient from arrays of value and standard deviation of t, rho.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+
+**How it fits:** [`water_viscosity`](#water_viscosity) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `x`: array of the values of t, rho; `std_dev`: array of the standard deviations; `corr`: none or a table with 1 on the diagonal, symmetric and positive semidefinite.
+
+**Result:** The value with its standard deviation and an optional warning, and the full gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_viscosity_enhanced_u
+
+**In plain words:** Finds the dynamic viscosity with the critical enhancement in Pa s when the inputs are measured numbers with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. Two corners give the `near_limit` warning when the nominal point is within 2 standard deviations: the clamp of the susceptibility difference at 0 (the slope is 0 on both sides) and the change of the formula of the enhancement integral at a correlation length of 0.3817016416 nm (the step is about 1e-17 of the value). At a corner the result uses the full gradient of the side with the larger standard deviation plus the step.
+
+**How it fits:** [`water_viscosity_enhanced`](#water_viscosity_enhanced) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`, `rho`, `drho_dp` and `drho_dp_ref`: measured numbers.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_viscosity_enhanced_u_f32
+
+**In plain words:** Finds the dynamic viscosity with the critical enhancement in Pa s when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. Two corners give the `near_limit` warning when the nominal point is within 2 standard deviations: the clamp of the susceptibility difference at 0 (the slope is 0 on both sides) and the change of the formula of the enhancement integral at a correlation length of 0.3817016416 nm (the step is about 1e-17 of the value). At a corner the result uses the full gradient of the side with the larger standard deviation plus the step.
+
+**How it fits:** [`water_viscosity_enhanced`](#water_viscosity_enhanced) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`, `rho`, `drho_dp` and `drho_dp_ref`: measured numbers.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_viscosity_enhanced_propagate
+
+**In plain words:** Finds the dynamic viscosity with the critical enhancement in Pa s and its full gradient from arrays of value and standard deviation of t, rho, drho_dp, drho_dp_ref.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. Two corners give the `near_limit` warning when the nominal point is within 2 standard deviations: the clamp of the susceptibility difference at 0 (the slope is 0 on both sides) and the change of the formula of the enhancement integral at a correlation length of 0.3817016416 nm (the step is about 1e-17 of the value). At a corner the result uses the full gradient of the side with the larger standard deviation plus the step.
+
+**How it fits:** [`water_viscosity_enhanced`](#water_viscosity_enhanced) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `x`: array of the values of t, rho, drho_dp, drho_dp_ref; `std_dev`: array of the standard deviations; `corr`: none or a table with 1 on the diagonal, symmetric and positive semidefinite.
+
+**Result:** The value with its standard deviation and an optional warning, and the full gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_conductivity_u
+
+**In plain words:** Finds the thermal conductivity in W/(m K) when the inputs are measured numbers with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+
+**How it fits:** [`water_conductivity`](#water_conductivity) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K; `rho`: a measured mass density in kg/m3.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_conductivity_u_f32
+
+**In plain words:** Finds the thermal conductivity in W/(m K) when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+
+**How it fits:** [`water_conductivity`](#water_conductivity) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`: a measured temperature in K; `rho`: a measured mass density in kg/m3.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_conductivity_propagate
+
+**In plain words:** Finds the thermal conductivity in W/(m K) and its full gradient from arrays of value and standard deviation of t, rho.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+
+**How it fits:** [`water_conductivity`](#water_conductivity) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `x`: array of the values of t, rho; `std_dev`: array of the standard deviations; `corr`: none or a table with 1 on the diagonal, symmetric and positive semidefinite.
+
+**Result:** The value with its standard deviation and an optional warning, and the full gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_conductivity_enhanced_u
+
+**In plain words:** Finds the thermal conductivity with the critical enhancement in W/(m K) when the inputs are measured numbers with a standard deviation.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The enhancement is set to 0 below `y = 1.2e-7`, which is a seam: the step is about 1.8e-10 of the value. When the step is at most 1 percent of the standard deviation it is a corner and the result has the `near_limit` warning with the standard deviation increased by the step; when it is larger it is a jump and the call returns `Unavailable`, because the function has one output. The clamp at `chi = 0` and `rho = 0` are corners with slope 0.
+
+**How it fits:** [`water_conductivity_enhanced`](#water_conductivity_enhanced) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`, `rho` and the five measured numbers of a `WaterConductivityCriticalU`.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_conductivity_enhanced_u_f32
+
+**In plain words:** Finds the thermal conductivity with the critical enhancement in W/(m K) when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The enhancement is set to 0 below `y = 1.2e-7`, which is a seam: the step is about 1.8e-10 of the value. When the step is at most 1 percent of the standard deviation it is a corner and the result has the `near_limit` warning with the standard deviation increased by the step; when it is larger it is a jump and the call returns `Unavailable`, because the function has one output. The clamp at `chi = 0` and `rho = 0` are corners with slope 0.
+
+**How it fits:** [`water_conductivity_enhanced`](#water_conductivity_enhanced) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `t`, `rho` and the five measured numbers of a `WaterConductivityCriticalU`.
+
+**Result:** The value with its standard deviation and an optional warning.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### water_conductivity_enhanced_propagate
+
+**In plain words:** Finds the thermal conductivity with the critical enhancement in W/(m K) and its full gradient from arrays of value and standard deviation of t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The enhancement is set to 0 below `y = 1.2e-7`, which is a seam: the step is about 1.8e-10 of the value. When the step is at most 1 percent of the standard deviation it is a corner and the result has the `near_limit` warning with the standard deviation increased by the step; when it is larger it is a jump and the call returns `Unavailable`, because the function has one output. The clamp at `chi = 0` and `rho = 0` are corners with slope 0.
+
+**How it fits:** [`water_conductivity_enhanced`](#water_conductivity_enhanced) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** `x`: array of the values of t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref; `std_dev`: array of the standard deviations; `corr`: none or a table with 1 on the diagonal, symmetric and positive semidefinite.
+
+**Result:** The value with its standard deviation and an optional warning, and the full gradient.
+
+**It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or a slope cannot be used (`Unavailable`).
+
+**Method:** Exact derivative by the chain rule, then the propagation sum.
+
+### WaterConductivityCriticalU::new_u
+
+**In plain words:** Makes the record of the five measured numbers for [`water_conductivity_enhanced_u`](#water_conductivity_enhanced_u).
+
+**More detail:** Each field is a measured number: a value and a standard deviation. The ranges are checked by the call that uses the record.
+
+**How it fits:** It is the uncertain counterpart of the plain record that [`water_conductivity_enhanced`](#water_conductivity_enhanced) takes.
+
+**Languages:** Rust.
+
+**Inputs:** `cp`, `cv`, `viscosity`, `drho_dp` and `drho_dp_ref`, each a measured number.
+
+**Result:** The record.
+
+**It fails when:** It does not fail.
+
+**Method:** Stores the five numbers.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
