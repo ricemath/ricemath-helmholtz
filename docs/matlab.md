@@ -1103,6 +1103,10 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ## Ordinary water
 
+Functions: `water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`,
+`water_conductivity_enhanced`, `melting_pressure`, `melting_range`, `sublimation_pressure`.
+
+
 Call `ricemath.helmholtz.water_viscosity(t, rho)` for Pa s or
 `ricemath.helmholtz.water_conductivity(t, rho)` for W/(m K). Inputs are K and
 **kg/m³**, finite with t > 0 and rho >= 0. These calls omit critical enhancement.

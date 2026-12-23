@@ -171,3 +171,81 @@ replay_melting!(
     rm_helmholtz_sublimation_pressure_f32,
     true
 );
+
+macro_rules! invalid {
+    ($name:ident, $t:ty, $mu:ident, $mue:ident, $lambda:ident, $lambdae:ident,
+        $c:ident, $melt:ident, $range:ident, $r:ident, $sub:ident) => {
+        #[test]
+        fn $name() {
+            let mut out: $t = -1.0;
+            let critical = $c {
+                cp: 0.0,
+                cv: 1.0,
+                viscosity: 1.0,
+                drho_dp: 0.0,
+                drho_dp_ref: 0.0,
+            };
+            let mut range = $r { lo: -1.0, hi: -1.0 };
+            // SAFETY: output storage is valid and disjoint; null detail is allowed.
+            unsafe {
+                assert_eq!($mu(0.0, 0.0, &mut out, ptr::null_mut()), 257);
+                assert_eq!($mue(1.0, 0.0, -1.0, 0.0, &mut out, ptr::null_mut()), 769);
+                assert_eq!($lambda(1.0, -1.0, &mut out, ptr::null_mut()), 513);
+                assert_eq!(
+                    $lambdae(1.0, 0.0, &critical, &mut out, ptr::null_mut()),
+                    769
+                );
+                assert_eq!(
+                    $lambdae(1.0, 0.0, ptr::null(), &mut out, ptr::null_mut()),
+                    772
+                );
+                assert_eq!($melt(-1, 260.0, &mut out, ptr::null_mut()), 257);
+                assert_eq!($range(-1, &mut range, ptr::null_mut()), 257);
+                assert_eq!($sub(0.0, &mut out, ptr::null_mut()), 257);
+                assert_eq!($mu(1.0, 0.0, ptr::null_mut(), ptr::null_mut()), 772);
+                assert_eq!($range(0, ptr::null_mut(), ptr::null_mut()), 516);
+            }
+            assert_eq!(out, -1.0);
+            assert_eq!((range.lo, range.hi), (-1.0, -1.0));
+            let mut detail = core::mem::MaybeUninit::<RmHelmholtzErrorDetail>::uninit();
+            // SAFETY: detail is writable and receives a fully initialized record on error.
+            unsafe {
+                assert_eq!(
+                    $lambdae(1.0, 0.0, &critical, &mut out, detail.as_mut_ptr()),
+                    769
+                );
+                let detail = detail.assume_init();
+                assert_eq!(detail.code, 769);
+                assert_eq!(detail.field[0], 99);
+                assert_eq!(detail.field[1], 112);
+                assert_eq!(detail.field[2], 0);
+            }
+        }
+    };
+}
+invalid!(
+    invalid_f64,
+    f64,
+    rm_helmholtz_water_viscosity,
+    rm_helmholtz_water_viscosity_enhanced,
+    rm_helmholtz_water_conductivity,
+    rm_helmholtz_water_conductivity_enhanced,
+    RmHelmholtzWaterConductivityCritical,
+    rm_helmholtz_melting_pressure,
+    rm_helmholtz_melting_range,
+    RmHelmholtzMeltingRangeValues,
+    rm_helmholtz_sublimation_pressure
+);
+invalid!(
+    invalid_f32,
+    f32,
+    rm_helmholtz_water_viscosity_f32,
+    rm_helmholtz_water_viscosity_enhanced_f32,
+    rm_helmholtz_water_conductivity_f32,
+    rm_helmholtz_water_conductivity_enhanced_f32,
+    RmHelmholtzWaterConductivityCritical,
+    rm_helmholtz_melting_pressure_f32,
+    rm_helmholtz_melting_range_f32,
+    RmHelmholtzMeltingRangeValues,
+    rm_helmholtz_sublimation_pressure_f32
+);
