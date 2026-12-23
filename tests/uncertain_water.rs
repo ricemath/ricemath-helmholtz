@@ -327,7 +327,7 @@ fn monte_carlo_with_linked_inputs() {
 }
 
 /// Given the rows `wat` of `tests/data/uncertain_reference.tsv` (mpmath, 50 digits), when they
-/// are replayed, then the derivative and the std_dev agree to a relative 1e-9.
+/// are replayed, then the derivative and the `std_dev` agree to a relative 1e-9.
 #[test]
 fn melting_reference_rows_replay() {
     let text = include_str!("data/uncertain_reference.tsv");

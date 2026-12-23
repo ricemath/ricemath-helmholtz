@@ -10,6 +10,7 @@ docs/uncertainty-scope.md).
 """
 
 import pathlib
+from collections.abc import Callable
 
 import mpmath as mp
 
@@ -76,24 +77,25 @@ def ancillary_rows() -> list[str]:
     return rows
 
 
-def _melting(ice: str):
+def _melting(ice: str) -> Callable[[mp.mpf], mp.mpf]:
     """Melting and sublimation pressure of IAPWS R14-08(2011), Eq. (1) to (6)."""
     tt, pt = mp.mpf("273.16"), mp.mpf("611.657")
     if ice == "Ih":
         a = [mp.mpf("1195393.37"), mp.mpf("80818.3159"), mp.mpf("3338.26860")]
         b = [mp.mpf(3), mp.mpf("25.75"), mp.mpf("103.75")]
-        return lambda t: pt * (1 + sum(x * (1 - (t / tt) ** y) for x, y in zip(a, b)))
+        return lambda t: pt * (1 + sum(x * (1 - (t / tt) ** y) for x, y in zip(a, b, strict=True)))
     if ice == "III":
-        return lambda t: mp.mpf("208.566e6") * (
-            1 - mp.mpf("0.299948") * (1 - (t / mp.mpf("251.165")) ** 60)
+        return lambda t: (
+            mp.mpf("208.566e6") * (1 - mp.mpf("0.299948") * (1 - (t / mp.mpf("251.165")) ** 60))
         )
     if ice == "V":
-        return lambda t: mp.mpf("350.1e6") * (
-            1 - mp.mpf("1.18721") * (1 - (t / mp.mpf("256.164")) ** 8)
+        return lambda t: (
+            mp.mpf("350.1e6") * (1 - mp.mpf("1.18721") * (1 - (t / mp.mpf("256.164")) ** 8))
         )
     if ice == "VI":
-        return lambda t: mp.mpf("632.4e6") * (
-            1 - mp.mpf("1.07476") * (1 - (t / mp.mpf("273.31")) ** mp.mpf("4.6"))
+        return lambda t: (
+            mp.mpf("632.4e6")
+            * (1 - mp.mpf("1.07476") * (1 - (t / mp.mpf("273.31")) ** mp.mpf("4.6")))
         )
     if ice == "VII":
 
@@ -108,7 +110,9 @@ def _melting(ice: str):
         return f
     a = [mp.mpf("-21.2144006"), mp.mpf("27.3203819"), mp.mpf("-6.1059813")]
     b = [mp.mpf("0.00333333333"), mp.mpf("1.20666667"), mp.mpf("1.70333333")]
-    return lambda t: pt * mp.exp(sum(x * (t / tt) ** y for x, y in zip(a, b)) / (t / tt))
+    return lambda t: (
+        pt * mp.exp(sum(x * (t / tt) ** y for x, y in zip(a, b, strict=True)) / (t / tt))
+    )
 
 
 MELTING_POINTS = {
