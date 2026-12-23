@@ -99,6 +99,9 @@ The [Words to know](#words-to-know) list defines the page vocabulary.
 - **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** the function that raises e to a power.
 - **[Finite](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** neither infinite nor NaN, which means “not a number.”
 - **[Floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number stored with limited precision; Rust uses `f32` for 32 bits and `f64` for 64 bits.
+- **[Root](https://en.wikipedia.org/wiki/Zero_of_a_function):** an input value that makes an equation's error zero.
+- **[Branch](https://en.wikipedia.org/wiki/Inverse_function):** one family of solutions, such as the liquid-density or vapor-density choices here.
+- **[Iteration](https://en.wikipedia.org/wiki/Iterative_method):** one repeated step that updates an estimate of a solution.
 - **[Bracket](https://en.wikipedia.org/wiki/Root-finding_algorithms):** two limits that contain a solution with opposite signs of the error at the limits, or a solution at a limit.
 - **[Converge](https://en.wikipedia.org/wiki/Rate_of_convergence):** approach a solution closely enough to meet the solver's stop rule.
 - **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** improve an estimate with the local slope of the error.
@@ -463,7 +466,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
 
-**More detail:** The result keeps ideal and residual mixture energy separate, with slopes in reduced variables and composition. The method forms a [weighted sum](https://en.wikipedia.org/wiki/Weighted_sum) of component energies and adds the ideal mixing contribution. A component with zero mole fraction contributes no energy, but its ideal composition slope is negative infinity. Composition slopes here hold the supplied reducing values fixed.
+**More detail:** The result keeps ideal and residual mixture energy separate, with slopes in reduced variables and composition. The method forms a [weighted sum](https://en.wikipedia.org/wiki/Weighted_sum) of component energies. Each mole fraction also multiplies its own logarithm to account for ideal mixing. A component with zero mole fraction contributes no energy, but its ideal composition slope is negative infinity. Composition slopes here hold the supplied reducing values fixed.
 
 **How it fits:** Get scales from [`reducing_gerg`](#reducing_gerg) or [`reducing_lj`](#reducing_lj) first. Use [`mixture_alpha_departure`](#mixture_alpha_departure) when pair departure terms are also required.
 

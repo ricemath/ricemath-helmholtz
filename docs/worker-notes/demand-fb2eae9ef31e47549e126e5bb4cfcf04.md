@@ -15,3 +15,5 @@ The dependency commit uses an earlier page format; the comparison did not establ
 The pre-detail commits contain only partial earlier inventories, so I will use the existing shared-language checker for synchronization evidence rather than claim a full baseline comparison.
 The gate has passed shared page checks, lint, the workspace tests and doctests; final prose polish splits two long method sentences while preserving their facts.
 The gate is exercising SIMD and cross-target paths; the final focused and HTTPS checks are queued behind its cargo build lock.
+Final content is written: all 77 detail paragraphs and navigation paragraphs, linked glossary definitions, and the Rust acceptance checks. No implementation or language-page files changed.
+The focused suites pass (11 active tests); the explicit HTTPS replay passed for 100 article links in 1.34 seconds before the last glossary additions. The gate continues through feature tests.
