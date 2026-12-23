@@ -413,7 +413,8 @@ javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/ma
 
 step "C#: strict build, format, header coverage and fixture replay"
 mkdir -p target/csharp
-dotnet build csharp/tests/Tests.csproj --no-restore -c Release -warnaserror -o target/csharp/out -p:BaseIntermediateOutputPath="$PWD/target/csharp/obj/" 2>&1 | tail -5 || fail "dotnet build failed"
+dotnet restore csharp/tests/Tests.csproj
+dotnet build csharp/tests/Tests.csproj --no-restore -c Release -warnaserror -o target/csharp/out
 dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/csharp/fixture_results.tsv
 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" dotnet target/csharp/out/Tests.dll target/csharp/fixture_results.tsv
