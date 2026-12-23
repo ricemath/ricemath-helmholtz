@@ -7,3 +7,5 @@ The base has 77 public function sections and no More detail or How it fits parag
 - 2026-12-23T05:47:08Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-fb2eae9ef31e47549e126e5bb4cfcf04.md, tests/docs_functions.rs.
 The new Rust acceptance checks failed on the base as expected; I added method and related-call paragraphs to all 77 sections without changing their existing fields.
 Added linked definitions for numerical methods, mixture terms, transport properties and units; focused tests now check every section and anchor.
+The focused check found that extra introductory lines broke the overview brevity rule; moved the reading-link note into the glossary without weakening the test.
+The live HTTPS test checked every unique article and found two 404 destinations; corrected the mixing-rule and compute-kernel reading links and will replay the test.

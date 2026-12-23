@@ -8,9 +8,6 @@ This library works out how one liquid or gas behaves.
 You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as pressure and boiling conditions.
 The library includes no data for real substances.
 
-Reading links open Wikipedia articles for background; they are not sources for the implemented formulas.
-The [Words to know](#words-to-know) list defines the page vocabulary.
-
 **What you can do with it:**
 
 - Find the pressure of gas in a closed tank from its temperature and density with [`state`](#state).
@@ -52,6 +49,9 @@ Words such as <abbr title="Density: the amount of substance per unit of space, i
 *Pressure against density: illustration, not to scale.*
 
 ## Words to know
+
+Reading links open Wikipedia articles for background; they are not sources for the implemented formulas.
+The [Words to know](#words-to-know) list defines the page vocabulary.
 
 - **[Fluid](https://en.wikipedia.org/wiki/Fluid):** a liquid or a gas made of one substance here.
 - **[Model](https://en.wikipedia.org/wiki/Mathematical_model):** numbers and rules that describe a substance.
@@ -108,7 +108,7 @@ Words such as <abbr title="Density: the amount of substance per unit of space, i
 - **[Array](https://en.wikipedia.org/wiki/Array_(data_structure)):** a fixed ordered list whose positions identify its values.
 - **[Additive identity](https://en.wikipedia.org/wiki/Additive_identity):** zero, which leaves a value unchanged when added.
 - **[Mole fraction](https://en.wikipedia.org/wiki/Mole_fraction):** a component's share of all moles in a mixture; also called its composition here.
-- **[Mixing rule](https://en.wikipedia.org/wiki/Mixing_rules):** a rule for combining pure-component values and pair corrections into mixture values.
+- **[Mixing rule](https://en.wikipedia.org/wiki/Combining_rules):** a rule for combining pure-component values and pair corrections into mixture values.
 - **[Weighted sum](https://en.wikipedia.org/wiki/Weighted_sum):** a sum in which each contribution is multiplied by its assigned share or factor.
 - **[Departure term](https://en.wikipedia.org/wiki/Excess_property):** the extra mixture-energy contribution from interactions between component pairs in these models.
 - **[Product rule](https://en.wikipedia.org/wiki/Product_rule):** the rule for finding a derivative of multiplied factors.
@@ -142,7 +142,7 @@ Words such as <abbr title="Density: the amount of substance per unit of space, i
 - **[Ice form](https://en.wikipedia.org/wiki/Ice):** a crystal structure of solid water; Ih, III, V, VI and VII label different structures.
 - **[Interval](https://en.wikipedia.org/wiki/Interval_(mathematics)):** the values between two endpoints, including the endpoints when stated.
 - **[Scalar](https://en.wikipedia.org/wiki/Scalar_processor):** evaluating one number at a time in the batch implementation.
-- **[Kernel](https://en.wikipedia.org/wiki/Computing_kernel):** the calculation routine selected to process a batch.
+- **[Kernel](https://en.wikipedia.org/wiki/Compute_kernel):** the calculation routine selected to process a batch.
 - **[SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data):** processing several numbers with one processor instruction; AVX2 and NEON name supported instruction sets.
 - **[Benchmark](https://en.wikipedia.org/wiki/Benchmark_(computing)):** a repeatable measurement of a program's performance.
 - **[Boolean](https://en.wikipedia.org/wiki/Boolean_data_type):** a result with the two possible values `true` and `false`.
@@ -425,7 +425,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
 
-**More detail:** The result sets the scales used to turn a mixture's temperature and density into numbers without units. This [mixing rule](https://en.wikipedia.org/wiki/Mixing_rules) adds pure-component contributions and pair contributions, using reciprocal density as the volume scale. It also differentiates those sums with respect to composition. The implementation was written from recall, so these rules do not establish agreement with the unread paper.
+**More detail:** The result sets the scales used to turn a mixture's temperature and density into numbers without units. This [mixing rule](https://en.wikipedia.org/wiki/Combining_rules) adds pure-component contributions and pair contributions, using reciprocal density as the volume scale. It also differentiates those sums with respect to composition. The implementation was written from recall, so these rules do not establish agreement with the unread paper.
 
 **How it fits:** Pass the scales to [`mixture_alpha`](#mixture_alpha) or [`mixture_alpha_departure`](#mixture_alpha_departure). [`reducing_lj`](#reducing_lj) is an alternative that requires its own pair parameters.
 
@@ -441,7 +441,7 @@ The sections below also describe errors from called functions.
 
 **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
-**More detail:** The result gives mixture scales and their composition slopes. This [mixing rule](https://en.wikipedia.org/wiki/Mixing_rules) starts with mole-fraction averages of temperature and reciprocal density, then adds a product correction for each pair. Pair corrections can have either sign, but the resulting scales must be positive and finite. The implementation was written from recall and was not checked against the papers.
+**More detail:** The result gives mixture scales and their composition slopes. This [mixing rule](https://en.wikipedia.org/wiki/Combining_rules) starts with mole-fraction averages of temperature and reciprocal density, then adds a product correction for each pair. Pair corrections can have either sign, but the resulting scales must be positive and finite. The implementation was written from recall and was not checked against the papers.
 
 **How it fits:** Pass the result to [`mixture_alpha`](#mixture_alpha). Choose [`reducing_gerg`](#reducing_gerg) only when your model supplies that method's different pair parameters.
 
