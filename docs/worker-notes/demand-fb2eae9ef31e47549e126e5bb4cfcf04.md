@@ -2,3 +2,4 @@ I will inspect the function page, implementation contracts, and existing documen
 I will preserve protected facts and plain-words text while adding any missing explanations and links.
 I will validate the scoped changes with Rust documentation tests, the page checker, and the project gate.
 The base has 77 public function sections and no More detail or How it fits paragraphs; existing checks preserve shared language prose.
+- 2026-12-23T05:45:07Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-fb2eae9ef31e47549e126e5bb4cfcf04.md, tests/docs_functions.rs.
