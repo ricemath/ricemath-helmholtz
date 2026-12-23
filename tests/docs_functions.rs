@@ -81,7 +81,7 @@ fn missing_reordered_and_empty_explanations_are_rejected() {
 **More detail:** Two sentences. A [method](https://en.wikipedia.org/wiki/Addition).\n\n\
 **How it fits:** Use [other](#other).\n\n**Inputs:** None.\n\n**Result:** Zero.\n\n\
 **It fails when:** Never.\n\n**Method:** A sum.\n";
-    assert!(detail_faults(good).is_empty());
+    assert_eq!(detail_faults(good), Vec::<String>::new());
     for broken in [
         good.replace("**More detail:**", "**Missing:**"),
         good.replace("**How it fits:**", "**Missing:**"),
@@ -92,7 +92,7 @@ fn missing_reordered_and_empty_explanations_are_rejected() {
         good.replace("**More detail:**", "**How it fits:**")
             .replace("**How it fits:** Use", "**More detail:** Use"),
     ] {
-        assert!(!detail_faults(&broken).is_empty());
+        assert_ne!(detail_faults(&broken), Vec::<String>::new());
     }
 }
 
@@ -188,7 +188,7 @@ fn reading_links_are_english_articles_without_citation_markup() {
 #[ignore = "Requires HTTPS access; run explicitly to check article responses with redirects"]
 fn verify_function_reading_links_over_https() {
     // Given the page links, when fetched with redirects, then each returns an English article with HTTP 200.
-    let script = r#"
+    let script = r"
 import concurrent.futures
 import re
 import urllib.request
@@ -220,7 +220,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
     errors = [error for error in pool.map(check, sorted(urls)) if error]
 assert not errors, '\n'.join(errors)
 print(f'{len(urls)} English article links returned HTTP 200 with redirects')
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
