@@ -98,3 +98,67 @@ end
 %! [status, difference] = system([command, ' --check']);
 %! assert(status, 1);
 %! assert(~isempty(strfind(difference, 'stale.m')));
+
+%!test
+%! % Given independent water rows, both precisions preserve reference bounds and errors.
+%! root = fileparts(fileparts(fileparts(which('test_part1'))));
+%! names = {'water_viscosity', 'water_conductivity', 'water_melting'};
+%! checked = 0;
+%! for single_mode = [false, true]
+%!     suffix = '';
+%!     if single_mode, suffix = '_f32'; end
+%!     for file_idx = 1:numel(names)
+%!         lines = strsplit(fileread(fullfile(root, 'tests', 'data', [names{file_idx}, '.tsv'])), '\n');
+%!         for row = 1:numel(lines)
+%!             line = strtrim(lines{row});
+%!             if isempty(line) || line(1) == '#' || strncmp(line, 'function', 8), continue; end
+%!             a = strsplit(line, '\t');
+%!             fn = ['ricemath.helmholtz.', a{1}, suffix];
+%!             if file_idx < 3
+%!                 vals = cellfun(@str2double, a(2:end));
+%!                 if single_mode, vals = single(vals); end
+%!                 args = {vals(1), vals(2)};
+%!                 if !isempty(strfind(a{1}, 'enhanced'))
+%!                     if file_idx == 1
+%!                         args = [args, {vals(3), vals(4)}];
+%!                     else
+%!                         c = struct('cp', vals(3), 'cv', vals(4), 'viscosity', vals(5), ...
+%!                                    'drho_dp', vals(6), 'drho_dp_ref', vals(7));
+%!                         args = [args, {c}];
+%!                     end
+%!                 end
+%!                 got = double(feval(fn, args{:}));
+%!                 ocol = 6;
+%!                 if file_idx == 2, ocol = 9; end
+%!                 rel = str2double(a{ocol + 2 + single_mode});
+%!                 assert(abs(got - str2double(a{ocol})) <= rel * abs(str2double(a{ocol})));
+%!                 assert(abs(got - str2double(a{ocol+1})) <= rel * abs(str2double(a{ocol+1})));
+%!                 args{1} = cast(0, class(vals));
+%!                 [ignored, err] = feval(fn, args{:});
+%!                 assert(err.kind, 'invalid_input');
+%!             else
+%!                 forms = {'Ih', 'III', 'V', 'VI', 'VII'};
+%!                 ice = find(strcmp(forms, a{2})) - 1;
+%!                 if isempty(ice), ice = 0; end
+%!                 t = str2double(a{3});
+%!                 if single_mode, t = single(t); end
+%!                 bad = !strcmp(a{4}, '-');
+%!                 rel = str2double(a{6 + single_mode});
+%!                 if !bad && single_mode && (str2double(a{5}) < 1e-30 || rel > .05), continue; end
+%!                 if strcmp(a{1}, 'melting_range')
+%!                     got = feval(fn, ice);
+%!                     if isstruct(got), got = [got.lo, got.hi]; end
+%!                     got = double(got(str2double(a{3}) + 1)); rel = 1e-6;
+%!                 else
+%!                     args = {t};
+%!                     if strcmp(a{1}, 'melting_pressure'), args = {ice, t}; end
+%!                     [got, err] = feval(fn, args{:});
+%!                     if bad, assert(err.kind, 'invalid_input'); checked = checked + 1; continue; end
+%!                 end
+%!                 assert(abs(double(got) - str2double(a{5})) <= rel * abs(str2double(a{5})));
+%!             end
+%!             checked = checked + 1;
+%!         end
+%!     end
+%! end
+%! assert(checked > 200);
