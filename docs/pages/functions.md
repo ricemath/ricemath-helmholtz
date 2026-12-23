@@ -1514,6 +1514,10 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Makes a measured number from a value and its standard deviation.
 
+**More detail:** The standard deviation is the usual [measure of spread](https://en.wikipedia.org/wiki/Standard_deviation) of a value. It must be zero or larger and finite. The value itself is not checked here.
+
+**How it fits:** Use [`Measured::exact`](#measuredexact) for a value with no spread, and read the parts back with [`Measured::value`](#measuredvalue).
+
 **Languages:** Rust.
 
 **Inputs:** value, any number of the type; std_dev, zero or larger and finite, in the unit of the value.
@@ -1527,6 +1531,10 @@ These helpers are for callers who want to carry a standard deviation with a numb
 ### Measured::exact
 
 **In plain words:** Makes a measured number with no uncertainty.
+
+**More detail:** A spread of zero marks an input as known [exactly](https://en.wikipedia.org/wiki/Standard_deviation). A result that uses only such inputs also has a spread of zero.
+
+**How it fits:** It is the short form of [`Measured::new`](#measurednew) with a spread of zero.
 
 **Languages:** Rust.
 
@@ -1542,6 +1550,10 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Reads the value of a measured number.
 
+**More detail:** The value is the [best estimate](https://en.wikipedia.org/wiki/Expected_value) of the quantity. It is the number a plain call would take. It is stored without change.
+
+**How it fits:** The spread comes from [`Measured::std_dev`](#measuredstd_dev).
+
 **Languages:** Rust.
 
 **Inputs:** `self`, a measured number.
@@ -1556,6 +1568,10 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Reads the standard deviation of a measured number.
 
+**More detail:** The [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) has the unit of the value. For a temperature it is a difference. It is stored without change.
+
+**How it fits:** The best estimate comes from [`Measured::value`](#measuredvalue).
+
 **Languages:** Rust.
 
 **Inputs:** `self`, a measured number.
@@ -1569,6 +1585,10 @@ These helpers are for callers who want to carry a standard deviation with a numb
 ### check_correlation
 
 **In plain words:** Checks that a table of correlations between inputs is valid.
+
+**More detail:** A valid table is a [correlation matrix](https://en.wikipedia.org/wiki/Correlation#Correlation_matrices). It is symmetric, has 1 on the diagonal and is positive semidefinite. The check uses a small tolerance for rounding.
+
+**How it fits:** [`propagate`](#propagate) runs this check on any table it receives.
 
 **Languages:** Rust.
 
