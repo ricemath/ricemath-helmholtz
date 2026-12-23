@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img">
+<title>Usual call order of the library</title>
+<desc>Four boxes in a row: first check the fluid model, then find the state at a known temperature and density, then find phase balance, then use the results for derived properties and flashes. Arrows point from left to right.</desc>
+<rect width="640" height="300" fill="#ffffff" stroke="#444444" stroke-width="2"/>
+<g font-family="sans-serif" font-size="14" fill="#111111" text-anchor="middle">
+<rect x="15" y="90" width="130" height="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="80" y="125">1. Check the</text><text x="80" y="145">fluid model</text><text x="80" y="170">Fluid::check</text>
+<rect x="175" y="90" width="130" height="100" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+<text x="240" y="125">2. State at</text><text x="240" y="145">known T, density</text><text x="240" y="170">state</text>
+<rect x="335" y="90" width="130" height="100" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+<text x="400" y="125">3. Boiling and</text><text x="400" y="145">phase balance</text><text x="400" y="170">saturation_t</text>
+<rect x="495" y="90" width="130" height="100" fill="#fce7f3" stroke="#9d174d" stroke-width="2"/>
+<text x="560" y="125">4. Flash for</text><text x="560" y="145">known p, h, s, q</text><text x="560" y="170">flash_pt</text>
+<text x="320" y="40" font-size="16">Usual call order (illustration, not to scale)</text>
+<text x="320" y="260">Each arrow means: the result of the left step feeds the right step.</text>
+</g>
+<g stroke="#111111" stroke-width="3" fill="#111111">
+<path d="M145 140 H170 M163 133 L172 140 L163 147"/>
+<path d="M305 140 H330 M323 133 L332 140 L323 147"/>
+<path d="M465 140 H490 M483 133 L492 140 L483 147"/>
+</g>
+</svg>
