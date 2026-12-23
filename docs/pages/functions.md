@@ -10,17 +10,17 @@ The library includes no data for real substances.
 
 **What you can do with it:**
 
-- Find the pressure of gas in a closed tank from its temperature and density with [`state`](#state).
+- Find the <abbr title="Pressure: force per unit of area, measured in pascals (Pa).">pressure</abbr> of gas in a closed tank from its <abbr title="Temperature: how hot a substance is, measured in kelvin (K).">temperature</abbr> and <abbr title="Density: amount of substance per unit of space, measured in mol/m³ here.">density</abbr> with [`state`](#state).
 - Find the density at a known pressure and temperature with [`density_pt`](#density_pt).
 - Find the boiling pressure at a given temperature with [`saturation_t`](#saturation_t).
 - Find the boiling temperature at a given pressure with [`saturation_p`](#saturation_p).
-- Find the liquid and vapor amounts after a heater adds energy with [`flash_ph`](#flash_ph).
+- Find the liquid and vapor amounts after a heater adds <abbr title="Energy: the capacity to transfer heat or do work.">energy</abbr> with [`flash_ph`](#flash_ph).
 - Estimate the surface tension of a liquid with [`surface_tension`](#surface_tension).
 - Check the inputs of a model before you use it with [`Fluid::check`](#fluidcheck).
 
 **Who uses it:**
 
-- Process engineers size heaters and coolers, so they need <abbr title="Energy: the capacity to transfer heat or do work.">energy</abbr> and <abbr title="Phase: a form of matter, such as liquid or vapor.">phase</abbr> results.
+- Process engineers size heaters and coolers, so they need energy and <abbr title="Phase: a form of matter, such as liquid or vapor.">phase</abbr> results.
 - Refrigeration designers pick working fluids, so they need boiling pressures at set temperatures.
 - <abbr title="Thermodynamics: the study of heat, work and the properties of matter.">Thermodynamics</abbr> students test a model against a textbook, so they need <abbr title="Derivative: the rate at which a value changes as an input changes.">derivatives</abbr> and clear error kinds.
 - Software developers embed these calculations in tools, so they need one small library with no dependency except `libm`.
@@ -67,12 +67,12 @@ The [Words to know](#words-to-know) list defines the page vocabulary.
 - **[Energy](https://en.wikipedia.org/wiki/Energy):** the capacity to transfer heat or do work, in joules (J).
 - **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** stored energy plus the energy associated with pressure and volume, in J/mol here.
 - **[Entropy](https://en.wikipedia.org/wiki/Entropy):** a measure of how energy is spread, in J/(mol K) here.
-- **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** heat needed for a unit rise in temperature, in J/(mol K) here.
+- **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** heat needed for a unit rise in temperature, in J/(mol K) here; `cv` holds volume fixed and `cp` holds pressure fixed.
 - **[Helmholtz energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy):** energy available to do work at fixed temperature and volume.
 - **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** energy available to do work at fixed temperature and pressure.
 - **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a model gas with no interactions between molecules.
 - **[Residual](https://en.wikipedia.org/wiki/Helmholtz_free_energy):** the part of a model that adds the effects of molecular interactions.
-- **[Reduced](https://en.wikipedia.org/wiki/Reduced_properties):** divided by a reference value so that the result has no unit.
+- **[Reduced](https://en.wikipedia.org/wiki/Reduced_properties):** scaled with a reference value so that the result has no unit; density is divided by reference density, while reduced inverse temperature is reference temperature divided by temperature.
 - **[Derivative or slope](https://en.wikipedia.org/wiki/Derivative):** the rate at which one value changes as an input changes.
 - **[Partial derivative](https://en.wikipedia.org/wiki/Partial_derivative):** a derivative with other inputs held fixed.
 - **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a form of matter, such as liquid or vapor.
@@ -104,6 +104,9 @@ The [Words to know](#words-to-know) list defines the page vocabulary.
 - **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** improve an estimate with the local slope of the error.
 - **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** repeatedly halve a bracket to locate a solution.
 
+- **[GERG-2008](https://en.wikipedia.org/wiki/Equation_of_state):** the name of a mixture equation-of-state model; the reducing and pair-term functions here implement recalled forms, not a verified copy of its paper.
+- **[Lemmon-Jacobsen](https://en.wikipedia.org/wiki/Equation_of_state):** a different mixture model for combining component scales, abbreviated LJ here.
+- **[Accuracy and precision](https://en.wikipedia.org/wiki/Accuracy_and_precision):** accuracy is closeness to the intended value; numerical precision is the number of useful stored digits.
 - **[Data validation](https://en.wikipedia.org/wiki/Data_validation):** checks that inputs meet stated rules before calculation.
 - **[Array](https://en.wikipedia.org/wiki/Array_(data_structure)):** a fixed ordered list whose positions identify its values.
 - **[Additive identity](https://en.wikipedia.org/wiki/Additive_identity):** zero, which leaves a value unchanged when added.
