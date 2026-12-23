@@ -34,3 +34,4 @@ Perl passes all 39483 checks, and R tests pass. MATLAB generated-file, style, li
 - 2026-12-23T06:07:18Z launcher: no commit for 60 s; 1513 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-fb2eae9ef31e47549e126e5bb4cfcf04.md, tests/docs_functions.rs.
 MATLAB runtime tests pass and the gate has reached Excel. A final first-use audit moved pressure, surface-tension and ideal-gas hover definitions to their earliest prose occurrences; no function facts or links changed.
 All 46 Excel custom-function tests and the add-in build pass. XLL cross compilation and static checks pass; its Windows harness is running under Wine.
+Complete: tools/gate.sh ended with GATE GREEN. All 77 function sections are covered, the focused documentation suites pass, all 102 unique Wikipedia links returned HTTP 200, and the diff contains only the page, Rust acceptance tests and required worker notes.
