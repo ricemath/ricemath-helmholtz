@@ -2,7 +2,9 @@
 //!
 //! Run: `cargo bench --bench plain_calls`. It prints the time per call of three functions.
 
+use core::fmt::Write as _;
 use core::hint::black_box;
+use std::io::Write as _;
 use std::time::Instant;
 
 use ricemath_helmholtz::{AncillaryTerm, ancillary_pressure, water_conductivity, water_viscosity};
@@ -36,9 +38,11 @@ fn main() {
         time(|| water_conductivity(black_box(450.0_f64), black_box(800.0)).unwrap_or(0.0));
     let pressure =
         time(|| ancillary_pressure(&terms, 250.0, 2.0e6, black_box(200.0_f64)).unwrap_or(0.0));
-    println!("| function | ns per call |");
-    println!("|---|---|");
-    println!("| water_viscosity | {viscosity:.2} |");
-    println!("| water_conductivity | {conductivity:.2} |");
-    println!("| ancillary_pressure | {pressure:.2} |");
+    let mut out = String::new();
+    let _ = writeln!(out, "| function | ns per call |");
+    let _ = writeln!(out, "|---|---|");
+    let _ = writeln!(out, "| water_viscosity | {viscosity:.2} |");
+    let _ = writeln!(out, "| water_conductivity | {conductivity:.2} |");
+    let _ = writeln!(out, "| ancillary_pressure | {pressure:.2} |");
+    let _ = std::io::stdout().write_all(out.as_bytes());
 }
