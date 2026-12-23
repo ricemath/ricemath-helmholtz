@@ -1,6 +1,6 @@
 # Release notes
 
-- Add ordinary-water transport and phase-boundary C and Java APIs, with generated MATLAB wrappers and XLL registrations.
+- Add ordinary-water transport and phase-boundary APIs for C, Java, MATLAB/Octave, and the Excel XLL.
 
 ## Unreleased
 
