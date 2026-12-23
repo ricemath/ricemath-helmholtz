@@ -34,7 +34,8 @@ CORRS = [(0, 0, 0), (mp.mpf("0.5"), mp.mpf("-0.25"), mp.mpf("0.75")), (1, 1, 1)]
 
 
 @mp.workdps(PRECISION + 5)
-def main():
+def main() -> None:
+    """Write the reference table."""
     rows = []
     for name, f in FUNCS.items():
         for p in POINTS:
