@@ -76,16 +76,16 @@ Typical std_dev used here: 1 % of the value, so the step limit is 1e-4 of the va
 
 ## Seams
 
-| id | function | seam | relative step | slope left \| slope right | result |
+| id | function | seam | relative step | slope left ; slope right | result |
 |---|---|---|---|---|---|
-| M1 | `melting_pressure` | ice curve change Ih / III at t = 251.165 K (each curve at its own limit) | 2.71392e-6 | -7.37266e+6 Pa/K | 1.49445e+7 Pa/K | corner |
-| M2 | `melting_pressure` | ice curve change III / V at t = 256.164 K (each curve at its own limit) | 4.48609e-8 | 4.78037e+7 Pa/K | 1.29805e+7 Pa/K | corner |
-| M3 | `melting_pressure` | ice curve change V / VI at t = 273.31 K (each curve at its own limit) | 1.03197e-6 | 2.04293e+7 Pa/K | 1.14395e+7 Pa/K | corner |
-| M4 | `melting_pressure` | ice curve change VI / VII at t = 355.0 K (each curve at its own limit) | 1.01857e-6 | 2.9327e+7 Pa/K | 1.25415e+7 Pa/K | corner |
-| S1 | `water_viscosity_enhanced` | formula change of y(xi) at xi = 0.3817016416 nm (series below, closed form above); value factor exp(0.068 y) | 1.02263e-17 | 0.000124402 per nm | 0.000127424 per nm | corner |
-| S2 | `water_viscosity_enhanced, water_conductivity_enhanced` | clamp chi <= 0 gives xi = 0 (no enhancement); xi grows as chi^0.508 above 0, so the factor exp(0.068 y) has y ~ xi^5 and the slope at chi = 0 is 0 on both sides | 0.0 | 0 | 0 (the factor and the slope are continuous) | corner |
-| S3 | `water_conductivity_enhanced` | enhancement set to 0 for y < 1.2e-7 (example t = 450 K, rho = 800 kg/m3, cp = 4200, cv = 4000, mu = 1e-3 Pa s; base 0.6 W/(m K) assumed) | 1.78023e-10 | 0 | 0.000890115 W/(m K) per unit y | corner |
-| S4 | `water_conductivity_enhanced` | rho = 0 returns the base value (xi = 0); same limit as S2 for rho -> 0 because r -> 0 scales the enhancement to 0 | 0.0 | 0 | 0 | corner |
+| M1 | `melting_pressure` | ice curve change Ih / III at t = 251.165 K (each curve at its own limit) | 2.71392e-6 | -7.37266e+6 Pa/K ; 1.49445e+7 Pa/K | corner |
+| M2 | `melting_pressure` | ice curve change III / V at t = 256.164 K (each curve at its own limit) | 4.48609e-8 | 4.78037e+7 Pa/K ; 1.29805e+7 Pa/K | corner |
+| M3 | `melting_pressure` | ice curve change V / VI at t = 273.31 K (each curve at its own limit) | 1.03197e-6 | 2.04293e+7 Pa/K ; 1.14395e+7 Pa/K | corner |
+| M4 | `melting_pressure` | ice curve change VI / VII at t = 355.0 K (each curve at its own limit) | 1.01857e-6 | 2.9327e+7 Pa/K ; 1.25415e+7 Pa/K | corner |
+| S1 | `water_viscosity_enhanced` | formula change of y(xi) at xi = 0.3817016416 nm (series below, closed form above); value factor exp(0.068 y) | 1.02263e-17 | 0.000124402 per nm ; 0.000127424 per nm | corner |
+| S2 | `water_viscosity_enhanced, water_conductivity_enhanced` | clamp chi <= 0 gives xi = 0 (no enhancement); xi grows as chi^0.508 above 0, so the factor exp(0.068 y) has y ~ xi^5 and the slope at chi = 0 is 0 on both sides | 0.0 | 0 ; 0 (the factor and the slope are continuous) | corner |
+| S3 | `water_conductivity_enhanced` | enhancement set to 0 for y < 1.2e-7 (example t = 450 K, rho = 800 kg/m3, cp = 4200, cv = 4000, mu = 1e-3 Pa s; base 0.6 W/(m K) assumed) | 1.78023e-10 | 0 ; 0.000890115 W/(m K) per unit y | corner |
+| S4 | `water_conductivity_enhanced` | rho = 0 returns the base value (xi = 0); same limit as S2 for rho -> 0 because r -> 0 scales the enhancement to 0 | 0.0 | 0 ; 0 | corner |
 
 Step limit: 0.0001 (relative). Seam rows M1 to M4 compare the two curves at the shared limit.
 Functions with a fluid record are not read here; their seams (phase, regime, solver clamps) are a

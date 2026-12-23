@@ -146,16 +146,16 @@ def seams():
         step = abs(rv - lv) / lv
         sl, sr = diff(left, t0), diff(right, t0)
         rows.append((sid, "melting_pressure", f"ice curve change {name} at t = {t0} K (each curve at its own limit)",
-                     step, f"{fmt(sl)} Pa/K | {fmt(sr)} Pa/K", step <= limit))
+                     step, f"{fmt(sl)} Pa/K ; {fmt(sr)} Pa/K", step <= limit))
     xi0 = mpf("0.3817016416")
     fy = lambda xi: exp(mpf("0.068") * y_series(xi))
     fc = lambda xi: exp(mpf("0.068") * y_closed(xi))
     step = abs(fc(xi0) - fy(xi0)) / fy(xi0)
     rows.append(("S1", "water_viscosity_enhanced", "formula change of y(xi) at xi = 0.3817016416 nm (series below, closed form above); value factor exp(0.068 y)",
-                 step, f"{fmt(diff(fy, xi0))} per nm | {fmt(diff(fc, xi0))} per nm", step <= limit))
+                 step, f"{fmt(diff(fy, xi0))} per nm ; {fmt(diff(fc, xi0))} per nm", step <= limit))
     rows.append(("S2", "water_viscosity_enhanced, water_conductivity_enhanced",
                  "clamp chi <= 0 gives xi = 0 (no enhancement); xi grows as chi^0.508 above 0, so the factor exp(0.068 y) has y ~ xi^5 and the slope at chi = 0 is 0 on both sides",
-                 mpf(0), "0 | 0 (the factor and the slope are continuous)", True))
+                 mpf(0), "0 ; 0 (the factor and the slope are continuous)", True))
     # S3: conductivity switch at y < 1.2e-7 (enhancement set to zero).
     y0 = mpf("1.2e-7")
     r = mpf(800) / 322
@@ -170,9 +170,9 @@ def seams():
     step = enh(y0) / lam
     rows.append(("S3", "water_conductivity_enhanced",
                  f"enhancement set to 0 for y < 1.2e-7 (example t = 450 K, rho = 800 kg/m3, cp = 4200, cv = 4000, mu = 1e-3 Pa s; base 0.6 W/(m K) assumed)",
-                 step, f"0 | {fmt(diff(enh, y0))} W/(m K) per unit y", step <= limit))
+                 step, f"0 ; {fmt(diff(enh, y0))} W/(m K) per unit y", step <= limit))
     rows.append(("S4", "water_conductivity_enhanced", "rho = 0 returns the base value (xi = 0); same limit as S2 for rho -> 0 because r -> 0 scales the enhancement to 0",
-                 mpf(0), "0 | 0", True))
+                 mpf(0), "0 ; 0", True))
     return rows, limit
 
 
@@ -197,7 +197,7 @@ def main():
     out += ["", "A seam is a place where the formula, a table row, a clamp or a regime changes. Rule: the result is a",
             "*corner* when the step of the value is at most 1 % of the std_dev that the caller can expect, else a *jump*.",
             "Typical std_dev used here: 1 % of the value, so the step limit is 1e-4 of the value (relative).", "",
-            "## Seams", "", "| id | function | seam | relative step | slope left \\| slope right | result |", "|---|---|---|---|---|---|"]
+            "## Seams", "", "| id | function | seam | relative step | slope left ; slope right | result |", "|---|---|---|---|---|---|"]
     for sid, fn, desc, step, slopes, corner in rows:
         out.append(f"| {sid} | `{fn}` | {desc} | {fmt(step)} | {slopes} | {'corner' if corner else 'jump'} |")
     out += ["", f"Step limit: {fmt(limit)} (relative). Seam rows M1 to M4 compare the two curves at the shared limit.",
