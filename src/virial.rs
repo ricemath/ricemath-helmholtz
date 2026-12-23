@@ -71,11 +71,20 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
     }
 }
 
+/// Finds the first correction to ideal-gas behavior as density rises. Use it for a gas at low
+/// density.
+///
 /// The second virial coefficient `B = alphar_delta(0, tau) / rho_red`, in m^3/mol.
 ///
 /// `tau = t_red / t`. Input rules (checked in this order): [`Fluid::check`]; `t` finite and
 /// greater than 0. The value is the limit of [`alphar`] at `delta = 0`. The method is in
 /// the module doc.
+///
+/// # How it fits
+///
+/// Use [`crate::virial::virial_c`] for the next correction, [`crate::virial::virial_b_dt`] for
+/// temperature dependence, or [`crate::state::state`] for properties at a finite density.
+/// Background reading: [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion).
 ///
 /// # Usage
 ///
@@ -118,11 +127,20 @@ pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(coefficients(fluid, t)?.0)
 }
 
+/// Finds the next correction to ideal-gas behavior at low density. Use it when the first
+/// correction alone is not enough.
+///
 /// The third virial coefficient `C = alphar_delta_delta(0, tau) / rho_red^2`, in m^6/mol^2.
 ///
 /// `tau = t_red / t`. Input rules (checked in this order): [`Fluid::check`]; `t` finite and
 /// greater than 0. The value is the second derivative limit of [`alphar`] at `delta = 0`.
 /// The method is in the module doc.
+///
+/// # How it fits
+///
+/// Combine it with [`crate::virial::virial_b`] for a longer low-density expansion. Use
+/// [`crate::state::state`] when the full model at a specified density is needed. Background
+/// reading: [virial expansion](https://en.wikipedia.org/wiki/Virial_expansion).
 ///
 /// # Usage
 ///
@@ -165,12 +183,22 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(coefficients(fluid, t)?.1)
 }
 
+/// Finds a temperature where the first low-density correction to ideal-gas behavior is zero. Use
+/// it to locate a Boyle temperature within your chosen limits.
+///
 /// The Boyle temperature in `(t_lo, t_hi]`: the root of [`virial_b`] by bisection, in K.
 ///
 /// Input rules (checked in this order): [`Fluid::check`]; `t_lo` finite and greater than 0;
 /// `t_hi` finite and greater than `t_lo`. Up to 200 steps, `m = lo + (1/2) (hi - lo)`. A
 /// zero of `B` at an end or at `m` returns that temperature. The same sign at both ends is
 /// [`Error::NoValue`]. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Use [`crate::virial::virial_b`] to inspect the correction directly.
+/// [`crate::virial::joule_thomson_inversion_zero_density`] finds a different zero related to
+/// cooling during a pressure drop. Background reading:
+/// [Bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 ///
@@ -260,10 +288,19 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
     Ok(mid)
 }
 
+/// Finds how the first low-density gas correction changes with temperature. Use it to study
+/// temperature effects in a dilute gas.
+///
 /// Temperature derivative of the second virial coefficient, in m^3/(mol K).
 ///
 /// Input rules match [`virial_b`]. The method uses the mixed derivative of `alphar` at
 /// zero density. See the module doc.
+///
+/// # How it fits
+///
+/// This differentiates [`crate::virial::virial_b`] and supplies the temperature term used by
+/// [`crate::virial::joule_thomson_zero_density`]. Background reading: [chain
+/// rule](https://en.wikipedia.org/wiki/Chain_rule).
 ///
 /// # Usage
 ///
@@ -309,10 +346,19 @@ pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(-(tau / t) * r.a_dt / fluid.rho_red)
 }
 
+/// Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use
+/// it for the limit as gas density approaches zero.
+///
 /// Zero-density Joule-Thomson coefficient, in K/Pa.
 ///
 /// Input rules match [`virial_b`]. The ideal isobaric heat capacity is
 /// `R (1 - tau^2 alpha0_tt)`. See the module doc.
+///
+/// # How it fits
+///
+/// This uses [`crate::virial::virial_b`] and [`crate::virial::virial_b_dt`]. Use
+/// [`crate::state::state_derived`] for the response at a specified finite density. Background
+/// reading: [Joule-Thomson relation](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect).
 ///
 /// # Usage
 ///
@@ -361,10 +407,19 @@ pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Resul
     finite_value((t * db - b) / cp0)
 }
 
+/// Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use
+/// it to locate this change within a temperature interval.
+///
 /// Temperature where the zero-density Joule-Thomson coefficient is zero, by bisection.
 ///
 /// Input rules and stopping method match [`boyle_temperature`]. A bracket without a sign
 /// change returns [`Error::NoValue`].
+///
+/// # How it fits
+///
+/// Use [`crate::virial::joule_thomson_zero_density`] to evaluate the limiting response. Use
+/// [`crate::virial::boyle_temperature`] to locate a zero of the second virial coefficient
+/// instead. Background reading: [Bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 ///

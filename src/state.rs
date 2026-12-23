@@ -112,7 +112,16 @@ pub struct StateDerived<T> {
 }
 
 impl<T: Float> StateDerived<T> {
+    /// Puts the six response properties into a fixed list. Use it when your output code needs a
+    /// fixed field order.
+    ///
     /// The six fields in fixture order.
+    ///
+    /// # How it fits
+    ///
+    /// Obtain the response set from [`crate::state::state_derived`]. Use
+    /// [`crate::state::State::to_array`] for the basic state properties instead. Background
+    /// reading: [array](https://en.wikipedia.org/wiki/Array_(data_structure)).
     ///
     /// # Usage
     ///
@@ -150,7 +159,16 @@ impl<T: Float> StateDerived<T> {
     }
 }
 
+/// Finds how a substance responds to changes in temperature and pressure. Use it to study
+/// expansion, compression or cooling during a pressure drop.
+///
 /// Evaluate derived state properties from the checked state at `(t, rho)`.
+///
+/// # How it fits
+///
+/// This calls [`crate::state::state`] first. Use [`crate::state::StateDerived::to_array`] to
+/// export the response values in a fixed order. Background reading: [thermodynamic
+/// relations](https://en.wikipedia.org/wiki/Thermodynamic_potential).
 ///
 /// # Usage
 ///
@@ -214,8 +232,18 @@ pub fn state_derived<T: Float>(
 }
 
 impl<T: Float> State<T> {
+    /// Puts a set of state properties into a fixed list. Use it to pass results to code that
+    /// reads values in order.
+    ///
     /// The thirteen fields in fixture order: `p, z, u, h, s, a, g, cv, cp, w,
     /// dp_drho, dp_dt, ln_phi`. Values are copied without checks or arithmetic.
+    ///
+    /// # How it fits
+    ///
+    /// Use this after [`crate::state::state`] or [`crate::flash::flash_pt`] when output code
+    /// expects positional fields; [`crate::state::StateDerived::to_array`] exports the separate
+    /// response set. Background reading:
+    /// [array](https://en.wikipedia.org/wiki/Array_(data_structure)).
     ///
     /// # Usage
     ///
@@ -266,11 +294,22 @@ impl<T: Float> State<T> {
     }
 }
 
+/// Finds pressure and other properties when you know temperature and density. For example, use it
+/// to check the pressure of gas in a closed tank. Use it for properties of a uniform phase at
+/// specified temperature and density.
+///
 /// Evaluate the state at temperature `t` (K) and molar density `rho` (mol/m^3).
 ///
 /// Uses the Helmholtz relations in the module doc, including `p = rho R T z` and
 /// `ln_phi = alphar + x1 - ln_1p(x1)`. Checks [`Fluid::check`] first, then finite,
 /// positive `t` and `rho`, in that order.
+///
+/// # How it fits
+///
+/// Use [`crate::density::density_pt`] first when density is unknown, or
+/// [`crate::flash::flash_pt`] for a stable state with a phase label. Use
+/// [`crate::state::state_derived`] for additional response properties. Background reading:
+/// [thermodynamic relations](https://en.wikipedia.org/wiki/Thermodynamic_potential).
 ///
 /// # Usage
 ///

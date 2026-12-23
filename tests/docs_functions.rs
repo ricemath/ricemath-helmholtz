@@ -194,6 +194,7 @@ import re
 import urllib.request
 from pathlib import Path
 text = Path('docs/pages/functions.md').read_text()
+text += '\n'.join(path.read_text() for path in Path('src').rglob('*.rs'))
 # Balance parentheses because existing Markdown destinations contain article disambiguators.
 urls = set()
 for tail in text.split('](https://en.wikipedia.org/wiki/')[1:]:

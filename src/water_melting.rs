@@ -38,7 +38,16 @@ const T_TRIPLE: f64 = 273.16;
 /// Triple point pressure of the reducing state of Eq. (1) and (6), Pa.
 const P_TRIPLE: f64 = 611.657;
 
+/// Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+/// Use it to check a temperature before calculating melting pressure.
+///
 /// The temperature range (K) of the melting curve of `ice`, ends included.
+///
+/// # How it fits
+///
+/// Use these limits before [`crate::water_melting::melting_pressure`].
+/// [`crate::water_melting::sublimation_pressure`] has its own fixed temperature interval.
+/// Background reading: [interval](https://en.wikipedia.org/wiki/Interval_(mathematics)).
 ///
 /// # Usage
 ///
@@ -69,7 +78,16 @@ pub fn melting_range<T: Float>(ice: IceForm) -> (T, T) {
     (T::from_f64(lo), T::from_f64(hi))
 }
 
+/// Finds the pressure at which ordinary water ice melts at a given temperature. Use it to find
+/// the ice-liquid boundary for a selected ice form.
+///
 /// Melting pressure (Pa) of `ice` at temperature `t` (K).
+///
+/// # How it fits
+///
+/// Call [`crate::water_melting::melting_range`] to obtain the permitted temperatures first.
+/// [`crate::water_melting::sublimation_pressure`] gives the ice-to-vapor boundary instead.
+/// Background reading: [melting](https://en.wikipedia.org/wiki/Melting).
 ///
 /// # Usage
 ///
@@ -149,7 +167,17 @@ pub fn melting_pressure<T: Float>(ice: IceForm, t: T) -> Result<T, Error> {
     }
 }
 
+/// Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given
+/// temperature. Use it to find the ice-vapor boundary within the stated temperature range.
+///
 /// Sublimation pressure (Pa) of ice Ih at temperature `t` (K), 50 K to 273.16 K.
+///
+/// # How it fits
+///
+/// Use [`crate::water_melting::melting_pressure`] for an ice-liquid boundary or
+/// [`crate::saturation::saturation_t`] for liquid-vapor balance with a caller fluid model.
+/// Background reading:
+/// [sublimation](https://en.wikipedia.org/wiki/Sublimation_(phase_transition)).
 ///
 /// # Usage
 ///

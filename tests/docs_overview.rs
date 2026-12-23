@@ -31,16 +31,10 @@ fn plain_words_has_tasks_and_users() {
     let page = read("docs/pages/functions.md");
     let top = head(&page);
     let plain = top.split("## In plain words\n\n").nth(1).unwrap();
-    assert!(
-        plain
-            .split("**What you can do with it:**")
-            .next()
-            .unwrap()
-            .lines()
-            .filter(|l| !l.is_empty())
-            .count()
-            <= 3
-    );
+    let opening = plain.split("**What you can do with it:**").next().unwrap();
+    let opening = opening.split_whitespace().collect::<Vec<_>>().join(" ");
+    let sentences = opening.matches(". ").count() + usize::from(opening.trim_end().ends_with('.'));
+    assert!(sentences <= 2, "{sentences} opening sentences");
     let tasks = plain.split("**What you can do with it:**").nth(1).unwrap();
     let (tasks, rest) = tasks.split_once("**Who uses it:**").unwrap();
     let n = tasks.lines().filter(|l| l.starts_with("- ")).count();

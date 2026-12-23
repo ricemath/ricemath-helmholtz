@@ -151,11 +151,19 @@ fn halve_step<T: Float>(x: [T; 3], s: [T; 3], tc: T) -> Result<([T; 3], T), Erro
     })
 }
 
+/// Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
+///
 /// Solve `p_l = p_v = p` and `K_l = K_v` by Newton's method (module doc).
 ///
 /// Checks [`Fluid::check`], then finite positive `p < p_crit`, finite positive
 /// `t0 < t_crit`, finite positive `rho_l0`, and finite `0 < rho_v0 < rho_l0`,
 /// in that order. Units are molar SI.
+///
+/// # How it fits
+///
+/// Use [`crate::saturation_p::saturation_p_from_ancillary`] to obtain fitted starts
+/// automatically. Use [`crate::saturation::saturation_t`] instead when temperature is the known
+/// input. Background reading: [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # Usage
 ///
@@ -235,7 +243,16 @@ pub fn saturation_p<T: Float>(
     })
 }
 
+/// Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature
+/// for a more detailed solve.
+///
 /// Invert an increasing ancillary pressure fit by bisection on its log pressure ratio.
+///
+/// # How it fits
+///
+/// Use [`crate::ancillary::ancillary_pressure`] to evaluate the forward fit.
+/// [`crate::saturation_p::saturation_p_from_ancillary`] uses this estimate to start a full solve.
+/// Background reading: [Bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 ///
@@ -300,7 +317,17 @@ pub fn ancillary_temperature<T: Float>(
     })
 }
 
+/// Finds a boiling state at a known pressure with fitted curves to supply the starting values.
+/// Use it when you do not have starting densities.
+///
 /// Solve saturation at pressure using three caller ancillary fits for starts.
+///
+/// # How it fits
+///
+/// This joins [`crate::saturation_p::ancillary_temperature`], the density fits and
+/// [`crate::saturation_p::saturation_p`]. Use [`crate::critical::saturation_t_from_ancillary`]
+/// when temperature is known instead. Background reading:
+/// [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
 ///

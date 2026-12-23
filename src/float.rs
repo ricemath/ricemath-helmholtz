@@ -45,45 +45,185 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
+    /// Converts a 64-bit number to the number type used by your calculation. Use it to share
+    /// constants between 32-bit and 64-bit code.
+    ///
     /// The value nearest to `v`.
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::from_u32`] for counts and [`crate::Float::to_f64`] to widen an output
+    /// for reporting. Background reading: [rounding](https://en.wikipedia.org/wiki/Rounding).
+    ///
     #[must_use]
     fn from_f64(v: f64) -> Self;
+    /// Converts a number to 64-bit form. Use it when an output routine needs a 64-bit number.
+    ///
     /// The value as `f64` (exact).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::from_f64`] to convert constants in the opposite direction.
+    /// [`crate::Float::is_finite`] can check a value before reporting it. Background reading:
+    /// [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    ///
     #[must_use]
     fn to_f64(self) -> f64;
+    /// Finds the size of a number without its sign. Use it to compare an error with an allowed
+    /// size.
+    ///
     /// The absolute value.
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Solvers use this to compare step sizes; use [`crate::Float::is_finite`] to reject invalid
+    /// numeric values first. [`crate::Float::sqrt`] is another non-negative-result operation with
+    /// a different domain. Background reading:
+    /// [absolute-value](https://en.wikipedia.org/wiki/Absolute_value).
+    ///
     #[must_use]
     fn abs(self) -> Self;
+    /// Finds a number whose square is the input. Use it when a calculation needs a square root.
+    ///
     /// The square root (libm).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// [`crate::state::state`] uses this to turn squared sound speed into speed. Use
+    /// [`crate::Float::is_finite`] when checking a directly computed result. Background reading:
+    /// [square-root](https://en.wikipedia.org/wiki/Square_root).
+    ///
     #[must_use]
     fn sqrt(self) -> Self;
+    /// Raises the constant e to the power you give. Use it to convert a natural logarithm back to
+    /// a value.
+    ///
     /// `e` raised to the power `self` (libm).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::ln`] for the inverse operation and [`crate::Float::exp_m1`] for a
+    /// small difference from one. [`crate::ideal::alpha0`] uses stable exponential forms
+    /// internally. Background reading: [exponential
+    /// function](https://en.wikipedia.org/wiki/Exponential_function).
+    ///
     #[must_use]
     fn exp(self) -> Self;
+    /// Finds how far an exponential is above one. Use it for small inputs where direct
+    /// subtraction loses useful digits.
+    ///
     /// `e^self - 1`, exact also for small `self` (libm).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::exp`] when the full exponential is needed. [`crate::ideal::alpha0`]
+    /// and [`crate::ideal::sinh_cosh_terms`] use this small-difference form. Background reading:
+    /// [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation).
+    ///
     #[must_use]
     fn exp_m1(self) -> Self;
+    /// Finds a natural logarithm. Use it when your model expresses ratios on a logarithmic scale.
+    ///
     /// The natural logarithm (libm).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::exp`] for the inverse operation. Use [`crate::Float::ln_1p`] when your
+    /// input is naturally expressed as one plus a small change. Background reading: [natural
+    /// logarithm](https://en.wikipedia.org/wiki/Natural_logarithm).
+    ///
     #[must_use]
     fn ln(self) -> Self;
+    /// Finds the natural logarithm of one plus a number. Use it for small changes from one to
+    /// preserve useful digits.
+    ///
     /// `ln(1 + self)`, exact also for small `self` (libm).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::ln`] for a general positive value. [`crate::state::state`] uses this
+    /// small-change form for the fugacity coefficient near ideal-gas behavior. Background
+    /// reading: [cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation).
+    ///
     #[must_use]
     fn ln_1p(self) -> Self;
+    /// Raises a number to a real power. Use it for a model term with a non-integer exponent.
+    ///
     /// `self` raised to the real power `y` (libm `pow`; `pow(0, 0) = 1`, `pow(0, y > 0) = 0`).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::powi`] for a non-negative integer exponent. The residual evaluators
+    /// such as [`crate::residual::power_terms`] use real powers for temperature dependence.
+    /// Background reading: [exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
+    ///
     #[must_use]
     fn powf(self, y: Self) -> Self;
+    /// Multiplies two numbers and adds a third with one rounding step. Use it when this rounding
+    /// rule is required by your calculation.
+    ///
     /// `self * a + b` with one rounding (libm `fma`).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::is_finite`] to check the numeric result.
+    /// [`crate::fluid::Derivs::plus`] uses ordinary field addition instead of this fused
+    /// operation. Background reading: [fused
+    /// multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation).
+    ///
     #[must_use]
     fn mul_add(self, a: Self, b: Self) -> Self;
+    /// Checks whether a number is finite. Use it to detect overflow or an invalid numeric result.
+    ///
     /// True when the value is neither infinite nor NaN.
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// [`crate::fluid::Fluid::check`] combines finite checks with physical-constant domain rules.
+    /// Use [`crate::Float::abs`] when a valid number's magnitude is needed. Background reading:
+    /// [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    ///
     #[must_use]
     fn is_finite(self) -> bool;
+    /// Converts a non-negative whole number to the type used by your calculation. Use it for
+    /// counts or integer exponents.
+    ///
     /// The value of an integer as this type (exact for `k < 2^24`).
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::from_f64`] for non-integer constants. [`crate::Float::powi`] accepts
+    /// the integer exponent directly without this conversion. Background reading:
+    /// [rounding](https://en.wikipedia.org/wiki/Rounding).
+    ///
     #[must_use]
     fn from_u32(k: u32) -> Self;
 
+    /// Raises a number to a non-negative whole-number power. Use it for integer powers in model
+    /// terms.
+    ///
     /// `self` raised to the integer power `k` by `k` multiplications in order:
     /// `r = 1; repeat k times: r = r * self`. `powi(x, 0) = 1`, also for `x = 0`.
+    ///
+    ///
+    /// # How it fits
+    ///
+    /// Use [`crate::Float::powf`] for a general real exponent. [`crate::residual::power_terms`]
+    /// uses bounded integer density powers. Background reading:
+    /// [exponentiation](https://en.wikipedia.org/wiki/Exponentiation).
+    ///
     #[must_use]
     fn powi(self, k: u32) -> Self {
         let mut r = Self::ONE;

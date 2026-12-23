@@ -212,10 +212,19 @@ fn nonanalytic_one<T: Float>(
     })
 }
 
+/// Finds the contribution of power terms to energy and its rates of change. Use it when your
+/// model needs this term kind on its own.
+///
 /// The sum of the power (polynomial and exponential) terms and its derivatives.
 ///
 /// Input rules (in this order): the term rules of [`PowerTerm`]; `delta` finite and at least 0;
 /// `tau` finite and greater than 0. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Use [`crate::residual::alphar`] to include the other stored residual kinds, or combine this
+/// result with [`crate::residual::gauss_terms`] yourself. Background reading: [product
+/// rule](https://en.wikipedia.org/wiki/Product_rule).
 ///
 /// # Usage
 ///
@@ -257,10 +266,19 @@ pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result
         .finite()
 }
 
+/// Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when
+/// your model needs this term kind on its own.
+///
 /// The sum of the Gaussian bell-shaped terms and its derivatives.
 ///
 /// Input rules (in this order): the term rules of [`GaussTerm`]; `delta` finite and at least
 /// 0; `tau` finite and greater than 0. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Use [`crate::residual::alphar`] for the complete stored residual model, or compare with
+/// [`crate::gerg::gerg_terms`] when selecting the bell shape required by caller data. Background
+/// reading: [Gaussian function](https://en.wikipedia.org/wiki/Gaussian_function).
 ///
 /// # Usage
 ///
@@ -300,10 +318,19 @@ pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result
         .finite()
 }
 
+/// Finds the contribution of critical-region terms to energy and its rates of change. Use it when
+/// your model needs this term kind on its own.
+///
 /// The sum of the non-analytic terms and its derivatives.
 ///
 /// Input rules (in this order): the term rules of [`NonAnalyticTerm`]; `delta` finite and at
 /// least 0; `tau` finite and greater than 0. The method is in the module doc.
+///
+/// # How it fits
+///
+/// Use [`crate::residual::alphar`] to include these alongside [`crate::residual::power_terms`]
+/// and [`crate::residual::gauss_terms`]. Background reading: [chain
+/// rule](https://en.wikipedia.org/wiki/Chain_rule).
 ///
 /// # Usage
 ///
@@ -349,10 +376,19 @@ pub fn nonanalytic_terms<T: Float>(
     sum.finite()
 }
 
+/// Finds the energy change caused by interactions between molecules. Use it with the ideal-gas
+/// part to build the full model.
+///
 /// The residual part `alphar` and its derivatives: `(power + gauss) + nonanalytic`.
 ///
 /// Input rules (in this order): [`Residual::check`]; `delta` finite and at least 0; `tau`
 /// finite and greater than 0.
+///
+/// # How it fits
+///
+/// Pair this with [`crate::ideal::alpha0`] to form the full energy. [`crate::state::state`] uses
+/// both parts, while [`crate::virial::virial_b`] uses the residual slope at zero density.
+/// Background reading: [addition](https://en.wikipedia.org/wiki/Addition).
 ///
 /// # Usage
 ///
@@ -410,12 +446,22 @@ pub struct DoubleExpTerm<T> {
     pub gt: T,
 }
 
+/// Finds the contribution of density- and temperature-damped terms to energy and its rates of
+/// change. Use it when your model needs this term kind on its own.
+///
 /// Sum double-exponential terms and their six plain partial derivatives in slice order.
 ///
 /// The density factor uses the expanded power-term method with temperature power zero.
 /// For `g = tau^t exp(-gt tau^lt)`, let `u = t/tau - gt lt tau^(lt-1)`;
 /// then `g_t = g u` and `g_tt = g (u^2 - t/tau^2 - gt lt (lt-1) tau^(lt-2))`.
 /// Multiply the independent factors to obtain each derivative, including at `delta = 0`.
+///
+/// # How it fits
+///
+/// Use [`crate::residual::power_terms`] when damping depends only on density. Add this
+/// contribution with [`crate::fluid::Derivs::plus`] when a caller model needs terms beyond those
+/// stored by [`crate::residual::alphar`]. Background reading: [product
+/// rule](https://en.wikipedia.org/wiki/Product_rule).
 ///
 /// # Usage
 ///

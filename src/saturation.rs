@@ -93,11 +93,22 @@ pub struct Vaporization<T> {
     pub dp_dt: T,
 }
 
+/// Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how
+/// boiling pressure changes with temperature. Use it to size the heat input for boiling or follow
+/// the boiling-pressure curve.
+///
 /// Computes vaporization properties at saturation, using the saturation solver first.
 ///
 /// Input checks and errors follow [`saturation_t`]. Any non-finite property is `NoValue`.
 /// Uses `dh = h_v - h_l`, `ds = s_v - s_l`, and
 /// `dp_dt = dh / (t (1/rho_v - 1/rho_l))`.
+///
+/// # How it fits
+///
+/// This combines [`crate::saturation::saturation_t`] with [`crate::state::state`] at each
+/// endpoint. Use [`crate::saturation::saturation_slopes`] to follow further properties along the
+/// boiling curve. Background reading: [Clausius-Clapeyron
+/// relation](https://en.wikipedia.org/wiki/Clausius%E2%80%93Clapeyron_relation).
 ///
 /// # Usage
 ///
@@ -181,6 +192,9 @@ fn branch_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, d: T) -> Result<(
     Ok((drho, dh, c_sat))
 }
 
+/// Finds how liquid and vapor properties change as the boiling temperature changes. Use it to
+/// follow a substance along its boiling curve.
+///
 /// Computes the slopes of the saturated densities, enthalpies and entropies along the
 /// saturation line.
 ///
@@ -188,6 +202,12 @@ fn branch_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, d: T) -> Result<(
 /// `D = dp_sat/dT` and the state at each saturated density, `drho/dT = (D - dp_dt) / dp_drho`,
 /// `dh/dT = cv + dp_dt/rho + (dp_drho/rho - t dp_dt/rho^2) drho/dT` and
 /// `c_sat = cv - t dp_dt/rho^2 drho/dT`. A non-finite output is `NoValue`.
+///
+/// # How it fits
+///
+/// This builds on [`crate::saturation::vaporization`] and endpoint [`crate::state::state`]
+/// values. Use [`crate::state::state_derived`] for responses of a single uniform state instead.
+/// Background reading: [chain rule](https://en.wikipedia.org/wiki/Chain_rule).
 ///
 /// # Usage
 ///
@@ -295,6 +315,10 @@ fn equilibrium<T: Float>(
     })
 }
 
+/// Finds the pressure at which a liquid boils at a given temperature. It also tells you the
+/// liquid and vapor densities at that point. Use it when temperature is known and both coexisting
+/// phases are needed.
+///
 /// Finds equal pressure and Gibbs energy by Newton iteration on reduced densities.
 ///
 /// Uses `J = delta (1 + delta alphar_d)` and
@@ -302,6 +326,14 @@ fn equilibrium<T: Float>(
 /// Input checks, in order: [`Fluid::check`]; finite `0 < t < t_crit`;
 /// finite `rho_l0 > 0`; finite `0 < rho_v0 < rho_l0`.
 /// Caller starts must be close enough to reach distinct phases.
+///
+/// # How it fits
+///
+/// Get starts from [`crate::ancillary::ancillary_liquid_density`] and
+/// [`crate::ancillary::ancillary_vapor_density`], or use
+/// [`crate::critical::saturation_t_from_spinodal`]. Follow with
+/// [`crate::saturation::vaporization`] when heat and pressure-slope results are needed.
+/// Background reading: [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method).
 ///
 /// # Usage
 ///

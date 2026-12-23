@@ -83,11 +83,21 @@ pub struct PtFlash<T> {
     pub state: State<T>,
 }
 
+/// Finds the stable state when you know pressure and temperature. Use it when you need properties
+/// and a liquid or vapor label together.
+///
 /// The `(p, T)` flash of a pure fluid, `p` in Pa and `t` in K.
 ///
 /// The formula: `rho = density_pt(fluid, p, t, Phase::Stable)`, then
 /// `state(fluid, t, rho)`, then the label of [`FlashPhase`]. Input rules, checked in order:
 /// [`Fluid::check`], then finite, positive `p` and `t`. No two-phase state is formed.
+///
+/// # How it fits
+///
+/// This joins [`crate::density::density_pt`] and [`crate::state::state`]. Use
+/// [`crate::flash::flash_ph`], [`crate::flash::flash_ps`] or a quality flash when two-phase
+/// amounts are required. Background reading:
+/// [Gibbs-energy](https://en.wikipedia.org/wiki/Gibbs_free_energy).
 ///
 /// # Usage
 ///
@@ -274,7 +284,17 @@ fn flash_px<T: Float>(
         reason: "flash temperature iteration exhausted",
     })
 }
+/// Finds temperature and density from pressure and enthalpy. It can also find how much vapor is
+/// present when liquid and vapor coexist. Use it when pressure and enthalpy determine the final
+/// state.
+///
 /// Flash at pressure `p` and molar enthalpy `h`; checks the fluid, finite positive `p`, finite `h`, and finite `0 < t_lo < t_hi`.
+///
+/// # How it fits
+///
+/// Use [`crate::flash::flash_pt`] when temperature is known, or [`crate::flash::flash_ps`] when
+/// entropy is known instead of enthalpy. [`crate::flash::flash_pq`] accepts the vapor fraction
+/// directly. Background reading: [lever rule](https://en.wikipedia.org/wiki/Lever_rule).
 ///
 /// # Usage
 ///
@@ -321,7 +341,17 @@ pub fn flash_ph<T: Float>(
 ) -> Result<PxFlash<T>, Error> {
     flash_px(fluid, p, h, t_lo, t_hi, false)
 }
+/// Finds temperature and density from pressure and entropy. It can also find how much vapor is
+/// present when liquid and vapor coexist. Use it when pressure and entropy determine the final
+/// state.
+///
 /// Flash at pressure `p` and molar entropy `s`; checks the fluid, finite positive `p`, finite `s`, and finite `0 < t_lo < t_hi`.
+///
+/// # How it fits
+///
+/// Use [`crate::flash::flash_ph`] for an enthalpy target, or [`crate::flash::flash_pq`] when the
+/// vapor fraction is already known. Background reading: [lever
+/// rule](https://en.wikipedia.org/wiki/Lever_rule).
 ///
 /// # Usage
 ///
@@ -420,7 +450,16 @@ fn quality_state<T: Float>(
     })
 }
 
+/// Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use
+/// it for a specified liquid and vapor share.
+///
 /// Two-phase state from temperature and vapor mole fraction.
+///
+/// # How it fits
+///
+/// This uses [`crate::saturation::saturation_t`] and endpoint [`crate::state::state`] values. Use
+/// [`crate::flash::flash_pq`] when pressure is known instead of temperature. Background reading:
+/// [lever rule](https://en.wikipedia.org/wiki/Lever_rule).
 ///
 /// # Usage
 /// Supply liquid and vapor density starts for the saturation solver.
@@ -451,7 +490,16 @@ pub fn flash_tq<T: Float>(
     quality_state(fluid, t, sat.p, quality, sat.rho_l, sat.rho_v)
 }
 
+/// Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it
+/// when the mixture pressure is fixed.
+///
 /// Two-phase state from pressure and vapor mole fraction.
+///
+/// # How it fits
+///
+/// This builds on [`crate::saturation_p::saturation_p`]. Use [`crate::flash::flash_tq`] when
+/// temperature is the known input, or [`crate::flash::flash_ph`] to infer the vapor fraction from
+/// enthalpy. Background reading: [lever rule](https://en.wikipedia.org/wiki/Lever_rule).
 ///
 /// # Usage
 /// Supply temperature and density starts for the saturation solver.
@@ -499,7 +547,18 @@ pub enum DensityFlash<T> {
     },
 }
 
+/// Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It
+/// returns mixture properties when a split occurs. Use it for equilibrium properties when
+/// temperature and total volume are known.
+///
 /// Flash from temperature and bulk molar density, splitting states inside the dome.
+///
+/// # How it fits
+///
+/// This uses [`crate::saturation::saturation_t`] to find the endpoints and
+/// [`crate::state::state`] for uniform properties. [`crate::flash::flash_tq`] accepts the phase
+/// amount directly instead of inferring it from volume. Background reading: [lever
+/// rule](https://en.wikipedia.org/wiki/Lever_rule).
 ///
 /// # Usage
 /// Supply liquid and vapor density starts for saturation. Endpoints are single states.

@@ -61,6 +61,9 @@ fn gerg_one<T: Float>(term: &GergTerm<T>, delta: T, tau: T) -> Derivs<T> {
     }
 }
 
+/// Finds the contribution of one special kind of bell-shaped term to energy and its rates of
+/// change. Use it when your model has terms of this kind.
+///
 /// Sum GERG-2008 exponential-Gaussian terms: `alphar` and its `delta` and `tau` derivatives
 /// up to second order, in slice order.
 ///
@@ -69,6 +72,12 @@ fn gerg_one<T: Float>(term: &GergTerm<T>, delta: T, tau: T) -> Derivs<T> {
 ///
 /// Citation: O. Kunz and W. Wagner, J. Chem. Eng. Data 57 (2012) 3032 (GERG-2008). The form
 /// is written from recall; the paper was not read and no locator is given.
+///
+/// # How it fits
+///
+/// [`crate::mixture::departure`] uses this term kind for pair interactions. Use
+/// [`crate::residual::gauss_terms`] for the different bell form in the ordinary residual model.
+/// Background reading: [product rule](https://en.wikipedia.org/wiki/Product_rule).
 ///
 /// # Usage
 ///
