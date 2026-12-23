@@ -57,7 +57,7 @@ fn detail_faults(page: &str) -> Vec<String> {
 }
 
 #[test]
-fn cover_every_public_function_and_explain_methods() {
+fn cover_every_public_function_and_keep_language_pages_synchronized() {
     // Given the public inventory, when the page is checked, then every function has the required fields.
     let output = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])

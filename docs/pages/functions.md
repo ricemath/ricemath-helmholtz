@@ -60,7 +60,7 @@ The [Words to know](#words-to-know) list defines the page vocabulary.
 - **[Thermodynamics](https://en.wikipedia.org/wiki/Thermodynamics):** the study of heat, work and the properties of matter.
 - **[Equation of state](https://en.wikipedia.org/wiki/Equation_of_state):** a model that links temperature, pressure and density.
 - **[Mole (mol)](https://en.wikipedia.org/wiki/Mole_(unit)):** a unit that counts a fixed large number of molecules.
-- **[Molar](https://en.wikipedia.org/wiki/Amount_of_substance):** measured per mole, rather than per kilogram.
+- **[Molar](https://en.wikipedia.org/wiki/Amount_of_substance):** measured in relation to moles rather than kilograms; energies are per mole, while molar density is moles per volume.
 - **[Density](https://en.wikipedia.org/wiki/Density):** the amount of substance per unit of space, in mol/m³ here.
 - **[Temperature](https://en.wikipedia.org/wiki/Temperature):** how hot a substance is, in kelvin (K) here.
 - **[Pressure](https://en.wikipedia.org/wiki/Pressure):** force per unit of area, in pascals (Pa) here.
@@ -123,6 +123,9 @@ The [Words to know](#words-to-know) list defines the page vocabulary.
 - **[Cancellation](https://en.wikipedia.org/wiki/Catastrophic_cancellation):** loss of useful relative precision when nearby approximate values are subtracted.
 - **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a result too large in magnitude for the number type's finite range.
 - **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow):** a result so small that the stored value loses relative precision or becomes zero.
+- **[Reciprocal](https://en.wikipedia.org/wiki/Multiplicative_inverse):** one divided by a value; the reciprocal of density is molar volume here.
+- **[Damping](https://en.wikipedia.org/wiki/Exponential_decay):** a factor that makes a contribution fade as an input moves away from its main region.
+- **[Envelope](https://en.wikipedia.org/wiki/Envelope_(mathematics)):** a factor that controls the outer shape and size of a model contribution.
 - **[Exponentiation](https://en.wikipedia.org/wiki/Exponentiation):** raising a base to a power; the exponent specifies that power.
 - **[Fused multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation):** a multiplication and addition performed with one final rounding step.
 - **[Compressibility factor](https://en.wikipedia.org/wiki/Compressibility_factor):** pressure divided by ideal-gas pressure at the same temperature and molar density; stored as `z`.
