@@ -54,6 +54,7 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
+pub mod uncertain;
 macro_rules! codes {
     ($($name:ident = $value:expr => $doc:literal);*) => { $(#[doc = $doc] pub const $name: i32 = $value;)* };
 }
