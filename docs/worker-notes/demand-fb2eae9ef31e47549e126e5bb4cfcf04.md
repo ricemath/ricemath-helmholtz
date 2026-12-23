@@ -11,4 +11,4 @@ The focused check found that extra introductory lines broke the overview brevity
 The live HTTPS test checked every unique article and found two 404 destinations; corrected the mixing-rule and compute-kernel reading links and will replay the test.
 Both focused suites pass; the first gate run stopped on three new-test style lints, which are corrected without lint exceptions.
 Clippy passes. All original function fields are being compared against the pre-run commit; added first-use hovers and clarified reduced variables and heat-capacity vocabulary.
-The corrected comparison parser confirms all 385 original function paragraphs, including every plain-words paragraph, are byte-for-byte unchanged against the dependency head.
+The dependency commit uses an earlier page format; the comparison did not establish preservation. I am locating the actual pre-run base before reporting that evidence.
