@@ -220,7 +220,7 @@ pub struct WaterConductivityCriticalU<T: Float> {
 
 impl<T: Float> WaterConductivityCriticalU<T> {
     /// Gives the five measured numbers for [`water_conductivity_enhanced_u`], in the order of the
-    /// fields of [`WaterConductivityCritical`].
+    /// fields of [`WaterConductivityCritical`]. Use it to pass the state of the critical enhancement.
     ///
     /// # Usage
     ///
