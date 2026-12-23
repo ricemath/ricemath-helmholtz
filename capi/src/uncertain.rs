@@ -27,7 +27,7 @@ pub const RM_HELMHOLTZ_UNAVAILABLE: i32 = 9;
 
 /// Note kind 1: a limit or a nearby seam is within the range of the uncertainty.
 pub const RM_HELMHOLTZ_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind 2: the output is not available; value and std_dev are NaN.
+/// Note kind 2: the output is not available; value and `std_dev` are NaN.
 pub const RM_HELMHOLTZ_NOTE_UNAVAILABLE: i32 = 2;
 
 /// C layout of `rm_measured_out` and `rm_measured_out_f32`: value, standard deviation, note.
@@ -208,7 +208,7 @@ macro_rules! scalar_exports {
 }
 
 scalar_exports!(rm_helmholtz_water_viscosity_propagate, rm_helmholtz_water_viscosity_propagate_f32; 2;
-    ["t", "rho"]; |[t, rho]| water_viscosity::water_viscosity(t, rho);
+    ["t", "rho"]; |[t, rho]| water_viscosity(t, rho);
     water_viscosity::water_viscosity_propagate);
 scalar_exports!(rm_helmholtz_water_viscosity_enhanced_propagate, rm_helmholtz_water_viscosity_enhanced_propagate_f32; 4;
     ["t", "rho", "drho_dp", "drho_dp_ref"];
