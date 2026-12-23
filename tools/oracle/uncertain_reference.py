@@ -76,10 +76,69 @@ def ancillary_rows() -> list[str]:
     return rows
 
 
+def _melting(ice: str):
+    """Melting and sublimation pressure of IAPWS R14-08(2011), Eq. (1) to (6)."""
+    tt, pt = mp.mpf("273.16"), mp.mpf("611.657")
+    if ice == "Ih":
+        a = [mp.mpf("1195393.37"), mp.mpf("80818.3159"), mp.mpf("3338.26860")]
+        b = [mp.mpf(3), mp.mpf("25.75"), mp.mpf("103.75")]
+        return lambda t: pt * (1 + sum(x * (1 - (t / tt) ** y) for x, y in zip(a, b)))
+    if ice == "III":
+        return lambda t: mp.mpf("208.566e6") * (
+            1 - mp.mpf("0.299948") * (1 - (t / mp.mpf("251.165")) ** 60)
+        )
+    if ice == "V":
+        return lambda t: mp.mpf("350.1e6") * (
+            1 - mp.mpf("1.18721") * (1 - (t / mp.mpf("256.164")) ** 8)
+        )
+    if ice == "VI":
+        return lambda t: mp.mpf("632.4e6") * (
+            1 - mp.mpf("1.07476") * (1 - (t / mp.mpf("273.31")) ** mp.mpf("4.6"))
+        )
+    if ice == "VII":
+
+        def f(t: mp.mpf) -> mp.mpf:
+            th = t / 355
+            return mp.mpf("2216e6") * mp.exp(
+                mp.mpf("1.73683") * (1 - 1 / th)
+                - mp.mpf("0.0544606") * (1 - th**5)
+                + mp.mpf("8.06106e-8") * (1 - th**22)
+            )
+
+        return f
+    a = [mp.mpf("-21.2144006"), mp.mpf("27.3203819"), mp.mpf("-6.1059813")]
+    b = [mp.mpf("0.00333333333"), mp.mpf("1.20666667"), mp.mpf("1.70333333")]
+    return lambda t: pt * mp.exp(sum(x * (t / tt) ** y for x, y in zip(a, b)) / (t / tt))
+
+
+MELTING_POINTS = {
+    "Ih": ["255", "260", "270"],
+    "III": ["252", "254", "256"],
+    "V": ["258", "265", "273"],
+    "VI": ["280", "300", "350"],
+    "VII": ["360", "400", "700"],
+    "sublimation": ["60", "150", "230"],
+}
+
+
+def water_rows() -> list[str]:
+    """Rows `wat`, name, t, std_dev, derivative, std_dev of the result (one input t)."""
+    rows = []
+    for ice, ts in MELTING_POINTS.items():
+        f = _melting(ice)
+        name = "sublimation_pressure" if ice == "sublimation" else "melting_pressure_" + ice
+        for t in map(mp.mpf, ts):
+            g = mp.diff(f, t)
+            for u in ANCILLARY_U:
+                vals = [t, u, g, abs(g) * u]
+                rows.append("\t".join(["wat", name] + [str(mp.nstr(v, 30)) for v in vals]))
+    return rows
+
+
 @mp.workdps(PRECISION + 5)
 def main() -> None:
     """Write the reference table."""
-    rows = ancillary_rows()
+    rows = ancillary_rows() + water_rows()
     for name, f in FUNCS.items():
         for p in POINTS:
             g = [mp.diff(f, p, tuple(1 if k == i else 0 for k in range(3))) for i in range(3)]
