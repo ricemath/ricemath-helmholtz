@@ -27,8 +27,8 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
-    /// A measured number. The value is not checked here: the function that receives it
-    /// checks the range, as the plain call does.
+    /// Gives a measured number. The value is not checked here: the function that receives it
+    /// checks the range, as the plain call does. Use it for each real input of a `_u` call.
     ///
     /// # Errors
     ///
@@ -48,6 +48,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::exact`] makes an input with no uncertainty.
+    ///
+    /// # How it fits
+    ///
+    /// Pass the result to a `_u` call, or read it back with [`Measured::value`]. Background
+    /// reading: [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev >= T::ZERO && std_dev <= T::MAX {
             Ok(Self { value, std_dev })
@@ -56,7 +61,8 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// An exact number (standard deviation 0).
+    /// Gives an exact measured number with standard deviation 0. Use it for an input that has
+    /// no uncertainty.
     ///
     /// # Usage
     ///
@@ -73,6 +79,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::new`] makes an input with a standard deviation.
+    ///
+    /// # How it fits
+    ///
+    /// It is [`Measured::new`] with a spread of zero. Background reading: [standard
+    /// deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -81,7 +92,8 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// The value.
+    /// Gives the value of a measured number, the same bits that went in. Use it to read the
+    /// value back.
     ///
     /// # Usage
     ///
@@ -97,6 +109,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::std_dev`] reads the standard deviation.
+    ///
+    /// # How it fits
+    ///
+    /// Pair it with [`Measured::std_dev`]. Background reading: [expected
+    /// value](https://en.wikipedia.org/wiki/Expected_value).
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -118,6 +135,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::value`] reads the value.
+    ///
+    /// # How it fits
+    ///
+    /// Pair it with [`Measured::value`]. Background reading: [standard
+    /// deviation](https://en.wikipedia.org/wiki/Standard_deviation).
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
@@ -264,6 +286,11 @@ pub struct Propagated<T, const N: usize> {
 /// # See also
 ///
 /// [`propagate`] uses the table.
+///
+/// # How it fits
+///
+/// [`propagate`] runs this check on any table it gets. Background reading: [correlation
+/// matrix](https://en.wikipedia.org/wiki/Correlation#Correlation_matrices).
 pub fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
@@ -335,6 +362,11 @@ fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
 /// # See also
 ///
 /// [`check_correlation`] checks the table alone.
+///
+/// # How it fits
+///
+/// It calls [`check_correlation`] before it sums. Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 pub fn propagate<const N: usize>(
     gradient: &[f64; N],
     std_dev: &[f64; N],
