@@ -18,3 +18,4 @@ Go tests, race checks and one-iteration benchmarks passed. The gate moved to Go 
 Go cross builds passed. Ada strict compilation, formatting, lint and all 29 SPARK proof checks passed; the gate is running Ada runtime tests.
 All 14 Ada tests passed. Python Ruff and formatting checks passed; the gate has prepared its replay stream and is running Python package tests.
 Python package tests passed (270 passed, 5 skipped). The installed abi3 wheel passed all 17 replay and wheel tests, including the edited file; PyO3 crate checks are next.
+PyO3 formatting, build, Clippy and all 11 module/parity tests passed. Perl syntax, lint and formatting checks passed; Perl runtime tests are in progress.
