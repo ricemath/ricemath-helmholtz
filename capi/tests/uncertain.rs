@@ -208,7 +208,7 @@ fn correlated_and_exact_inputs() {
     assert_eq!(c, 0);
     assert_eq!(
         ind.value.to_bits(),
-        water_viscosity(400.0, 900.0).unwrap().to_bits()
+        water_viscosity(400.0_f64, 900.0).unwrap().to_bits()
     );
     let var = (g[0] * 0.5).powi(2) + (g[1] * 2.0).powi(2);
     assert!(rel(ind.std_dev, var.sqrt()) < 1e-12);
