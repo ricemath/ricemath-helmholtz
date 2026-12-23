@@ -5,7 +5,8 @@ use ricemath_helmholtz::uncertain::propagate;
 fn propagate_matches_mpmath() {
     let text = include_str!("data/uncertain_reference.tsv");
     let mut rows = 0;
-    for line in text.lines() {
+    // The rows `anc` are replayed by tests/uncertain.rs.
+    for line in text.lines().filter(|l| !l.starts_with("anc\t")) {
         let v: Vec<f64> = line
             .split('\t')
             .skip(1)
