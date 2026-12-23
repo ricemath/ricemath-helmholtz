@@ -695,7 +695,7 @@ Output must be writable and disjoint. Detail is null or writable, disjoint and e
     };
     (@call melting_range; $t:ty; $inputs:ident; $ice:ident) => {{
         let (lo, hi) = melting_range::<$t>(ice_of($ice)?);
-        Ok::<_, Fault>(RmHelmholtzMeltingRange { lo, hi })
+        Ok::<_, Fault>(RmHelmholtzMeltingRangeValues { lo, hi })
     }};
     (@call sublimation_pressure; $t:ty; $inputs:ident; $temp:ident) => {
         sublimation_pressure($temp).map_err(|e| fault_of(&e,$inputs))
@@ -820,7 +820,7 @@ c_struct!(RmHelmholtzWaterConductivityCritical {
     drho_dp: T,
     drho_dp_ref: T
 });
-c_struct!(RmHelmholtzMeltingRange { lo: T, hi: T });
+c_struct!(RmHelmholtzMeltingRangeValues { lo: T, hi: T });
 fn ice_of(ice: i32) -> Result<IceForm, Fault> {
     match ice {
         0 => Ok(IceForm::Ih),
@@ -846,14 +846,14 @@ water_export!(rm_helmholtz_water_viscosity_enhanced; f64; f64; water_viscosity_e
 water_export!(rm_helmholtz_water_conductivity; f64; f64; water_conductivity; Ok; t: f64 => "t", rho: f64 => "rho");
 extra_export!(rm_helmholtz_water_conductivity_enhanced; f64; f64; water_conductivity_enhanced; Ok; t: f64 => "t", rho: f64 => "rho", critical: *const RmHelmholtzWaterConductivityCritical<f64> => "critical");
 water_export!(rm_helmholtz_melting_pressure; f64; f64; melting_pressure; Ok; ice: i32 => "ice", t: f64 => "t");
-water_export!(rm_helmholtz_melting_range; f64; RmHelmholtzMeltingRange<f64>; melting_range; Ok; ice: i32 => "ice");
+water_export!(rm_helmholtz_melting_range; f64; RmHelmholtzMeltingRangeValues<f64>; melting_range; Ok; ice: i32 => "ice");
 water_export!(rm_helmholtz_sublimation_pressure; f64; f64; sublimation_pressure; Ok; t: f64 => "t");
 water_export!(rm_helmholtz_water_viscosity_f32; f32; f32; water_viscosity; Ok; t: f32 => "t", rho: f32 => "rho");
 water_export!(rm_helmholtz_water_viscosity_enhanced_f32; f32; f32; water_viscosity_enhanced; Ok; t: f32 => "t", rho: f32 => "rho", drho_dp: f32 => "drho_dp", drho_dp_ref: f32 => "drho_dp_ref");
 water_export!(rm_helmholtz_water_conductivity_f32; f32; f32; water_conductivity; Ok; t: f32 => "t", rho: f32 => "rho");
 extra_export!(rm_helmholtz_water_conductivity_enhanced_f32; f32; f32; water_conductivity_enhanced; Ok; t: f32 => "t", rho: f32 => "rho", critical: *const RmHelmholtzWaterConductivityCritical<f32> => "critical");
 water_export!(rm_helmholtz_melting_pressure_f32; f32; f32; melting_pressure; Ok; ice: i32 => "ice", t: f32 => "t");
-water_export!(rm_helmholtz_melting_range_f32; f32; RmHelmholtzMeltingRange<f32>; melting_range; Ok; ice: i32 => "ice");
+water_export!(rm_helmholtz_melting_range_f32; f32; RmHelmholtzMeltingRangeValues<f32>; melting_range; Ok; ice: i32 => "ice");
 water_export!(rm_helmholtz_sublimation_pressure_f32; f32; f32; sublimation_pressure; Ok; t: f32 => "t");
 extra_export!(rm_helmholtz_surface_tension; f64; f64; surface_tension; Ok; terms: *const RmHelmholtzAncillaryTerm<f64> => "terms", terms_len: usize => "terms_len", t_crit: f64 => "t_crit", t: f64 => "t");
 extra_export!(rm_helmholtz_surface_tension_dt; f64; f64; surface_tension_dt; Ok; terms: *const RmHelmholtzAncillaryTerm<f64> => "terms", terms_len: usize => "terms_len", t_crit: f64 => "t_crit", t: f64 => "t");

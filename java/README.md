@@ -76,7 +76,7 @@ and derivatives >= 0. The reference derivative is at 970.644 K and the same dens
 Pressure limits and phase stability are caller checks; no water EOS is supplied.
 
 Call `meltingPressure(ice, t)` for melting pressure in Pa,
-`meltingRange(ice)` for a `MeltingRange(lo, hi)` in K, and
+`meltingRange(ice)` for a `MeltingRangeValues(lo, hi)` in K, and
 `sublimationPressure(t)` for ice Ih sublimation pressure in Pa (50–273.16 K).
 Ice codes are 0 Ih, 1 III, 2 V, 3 VI, and 4 VII. Melting temperatures must
 lie within the returned inclusive range.

@@ -489,7 +489,7 @@ public final class Helmholtz {
      * @param lo K, lower bound
      * @param hi K, upper bound
      */
-    public record MeltingRange(double lo, double hi) { }
+    public record MeltingRangeValues(double lo, double hi) { }
     /** Water input or result.
      * @param cp J/(kg K)
      * @param cv J/(kg K)
@@ -502,12 +502,12 @@ public final class Helmholtz {
      * @param lo K, lower bound
      * @param hi K, upper bound
      */
-    public record MeltingRangeF32(float lo, float hi) { }
+    public record MeltingRangeValuesF32(float lo, float hi) { }
     static {
         Native.define(WaterConductivityCritical.class, "double cp;double cv;double viscosity;double drho_dp;double drho_dp_ref");
-        Native.define(MeltingRange.class, "double lo;double hi");
+        Native.define(MeltingRangeValues.class, "double lo;double hi");
         Native.define(WaterConductivityCriticalF32.class, "float cp;float cv;float viscosity;float drho_dp;float drho_dp_ref");
-        Native.define(MeltingRangeF32.class, "float lo;float hi");
+        Native.define(MeltingRangeValuesF32.class, "float lo;float hi");
 
         Native.define(IdealPower.class, "double n;double t");
         Native.define(IdealPowerF32.class, "float n;float t");
@@ -1858,12 +1858,12 @@ public final class Helmholtz {
      * @return K bounds
      * @throws HelmholtzException if inputs are rejected or no finite value exists
      */
-    public static MeltingRange meltingRange(int ice) {
+    public static MeltingRangeValues meltingRange(int ice) {
         try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_melting_range"));
+            var result = arena.allocate(Native.type("rm_helmholtz_melting_range_values"));
             var detail = arena.allocate(Native.DETAIL);
             Native.call(arena, "rm_helmholtz_melting_range", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("rm_helmholtz_melting_range *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, result, detail});
-            return (MeltingRange) Native.read(MeltingRange.class, result);
+            return (MeltingRangeValues) Native.read(MeltingRangeValues.class, result);
         }
     }
     /** sublimation pressure.
@@ -1958,12 +1958,12 @@ public final class Helmholtz {
      * @return K bounds
      * @throws HelmholtzException if inputs are rejected or no finite value exists
      */
-    public static MeltingRangeF32 meltingRange(int ice, float precision) {
+    public static MeltingRangeValuesF32 meltingRange(int ice, float precision) {
         try (var arena = java.lang.foreign.Arena.ofConfined()) {
-            var result = arena.allocate(Native.type("rm_helmholtz_melting_range_f32"));
+            var result = arena.allocate(Native.type("rm_helmholtz_melting_range_values_f32"));
             var detail = arena.allocate(Native.DETAIL);
             Native.call(arena, "rm_helmholtz_melting_range_f32", new java.lang.foreign.MemoryLayout[]{Native.type("int32_t"), Native.type("rm_helmholtz_melting_range_f32 *"), Native.type("rm_helmholtz_error_detail *")}, new Object[]{ice, result, detail});
-            return (MeltingRangeF32) Native.read(MeltingRangeF32.class, result);
+            return (MeltingRangeValuesF32) Native.read(MeltingRangeValuesF32.class, result);
         }
     }
     /** sublimation pressure.

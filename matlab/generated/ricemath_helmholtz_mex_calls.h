@@ -385,14 +385,14 @@ static mxArray *result_rm_helmholtz_flash_values_f32(const rm_helmholtz_flash_va
     memcpy(mxGetData(result), all, sizeof(all));
     return result;
 }
-static mxArray *result_rm_helmholtz_melting_range(const rm_helmholtz_melting_range *value)
+static mxArray *result_rm_helmholtz_melting_range_values(const rm_helmholtz_melting_range_values *value)
 {
     mxArray *result = mxCreateNumericMatrix(2, 1, mxDOUBLE_CLASS, mxREAL);
     const double all[] = {(double)value->lo, (double)value->hi};
     memcpy(mxGetData(result), all, sizeof(all));
     return result;
 }
-static mxArray *result_rm_helmholtz_melting_range_f32(const rm_helmholtz_melting_range_f32 *value)
+static mxArray *result_rm_helmholtz_melting_range_values_f32(const rm_helmholtz_melting_range_values_f32 *value)
 {
     mxArray *result = mxCreateNumericMatrix(2, 1, mxSINGLE_CLASS, mxREAL);
     const float all[] = {(float)value->lo, (float)value->hi};
@@ -1337,20 +1337,20 @@ static mxArray *call_melting_pressure_f32(const mxArray *prhs[])
 
 static mxArray *call_melting_range(const mxArray *prhs[])
 {
-    rm_helmholtz_melting_range out;
+    rm_helmholtz_melting_range_values out;
     rm_helmholtz_error_detail detail = {0};
     const int32_t s1 = i32_arg(prhs[1]);
     check_code(rm_helmholtz_melting_range(s1, &out, &detail), &detail);
-    return result_rm_helmholtz_melting_range(&out);
+    return result_rm_helmholtz_melting_range_values(&out);
 }
 
 static mxArray *call_melting_range_f32(const mxArray *prhs[])
 {
-    rm_helmholtz_melting_range_f32 out;
+    rm_helmholtz_melting_range_values_f32 out;
     rm_helmholtz_error_detail detail = {0};
     const int32_t s1 = i32_arg(prhs[1]);
     check_code(rm_helmholtz_melting_range_f32(s1, &out, &detail), &detail);
-    return result_rm_helmholtz_melting_range_f32(&out);
+    return result_rm_helmholtz_melting_range_values_f32(&out);
 }
 
 static mxArray *call_mixture_alpha(const mxArray *prhs[])

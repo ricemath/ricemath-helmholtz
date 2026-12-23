@@ -19,6 +19,7 @@ public final class WaterTest {
         return out.toString();
     }
     private static Object number(String text, boolean single) {
+        text = text.equals("nan") ? "NaN" : text.equals("inf") ? "Infinity" : text.equals("-inf") ? "-Infinity" : text;
         if (single) return Float.valueOf(text);
         return Double.valueOf(text);
     }

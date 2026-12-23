@@ -134,7 +134,7 @@ replay!(
     RmHelmholtzWaterConductivityCritical,
     rm_helmholtz_melting_pressure,
     rm_helmholtz_melting_range,
-    RmHelmholtzMeltingRange,
+    RmHelmholtzMeltingRangeValues,
     rm_helmholtz_sublimation_pressure,
     false
 );
@@ -148,7 +148,7 @@ replay!(
     RmHelmholtzWaterConductivityCritical,
     rm_helmholtz_melting_pressure_f32,
     rm_helmholtz_melting_range_f32,
-    RmHelmholtzMeltingRange,
+    RmHelmholtzMeltingRangeValues,
     rm_helmholtz_sublimation_pressure_f32,
     true
 );
@@ -158,7 +158,7 @@ replay_melting!(
     f64,
     rm_helmholtz_melting_pressure,
     rm_helmholtz_melting_range,
-    RmHelmholtzMeltingRange,
+    RmHelmholtzMeltingRangeValues,
     rm_helmholtz_sublimation_pressure,
     false
 );
@@ -167,7 +167,7 @@ replay_melting!(
     f32,
     rm_helmholtz_melting_pressure_f32,
     rm_helmholtz_melting_range_f32,
-    RmHelmholtzMeltingRange,
+    RmHelmholtzMeltingRangeValues,
     rm_helmholtz_sublimation_pressure_f32,
     true
 );
