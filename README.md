@@ -2416,6 +2416,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
+Not in this language: Measured::new, Measured::exact, Measured::value, Measured::std_dev, check_correlation, propagate
 
 The batch functions are in the Rust library only.
 

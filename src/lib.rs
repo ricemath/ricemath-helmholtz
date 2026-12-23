@@ -74,6 +74,7 @@ pub mod residual;
 pub mod saturation;
 pub mod saturation_p;
 pub mod state;
+pub mod uncertain;
 pub mod virial;
 pub mod water_conductivity;
 pub mod water_melting;
