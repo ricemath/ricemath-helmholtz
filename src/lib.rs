@@ -50,6 +50,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
+mod dual;
 mod float;
 #[cfg(feature = "simd")]
 #[cfg_attr(
