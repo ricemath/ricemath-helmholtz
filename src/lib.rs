@@ -49,6 +49,7 @@
 #![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
+mod dual;
 mod error;
 mod float;
 #[cfg(feature = "simd")]
