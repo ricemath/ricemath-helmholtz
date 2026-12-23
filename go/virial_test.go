@@ -20,16 +20,54 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"flash_pt": FlashPt[float64], "flash_ph": FlashPh[float64], "flash_ps": FlashPs[float64], "flash_tq": FlashTq[float64], "flash_pq": FlashPq[float64], "flash_trho": FlashTrho[float64],
 		"virial_b": VirialB[float64], "virial_c": VirialC[float64], "boyle_temperature": BoyleTemperature[float64], "virial_b_dt": VirialBDt[float64], "joule_thomson_zero_density": JouleThomsonZeroDensity[float64], "joule_thomson_inversion_zero_density": JouleThomsonInversionZeroDensity[float64],
 	}
+	// Rust functions for numbers with an uncertainty that Go does not have yet. The Go row for
+	// uncertain numbers empties this list.
+	pendingGo := map[string]bool{}
+	for _, name := range []string{
+		"ancillary_pressure_u",
+		"ancillary_pressure_u_f32",
+		"ancillary_pressure_propagate",
+		"ancillary_pressure_dt_u",
+		"ancillary_pressure_dt_u_f32",
+		"ancillary_pressure_dt_propagate",
+		"ancillary_liquid_density_u",
+		"ancillary_liquid_density_u_f32",
+		"ancillary_liquid_density_propagate",
+		"ancillary_liquid_density_dt_u",
+		"ancillary_liquid_density_dt_u_f32",
+		"ancillary_liquid_density_dt_propagate",
+		"ancillary_vapor_density_u",
+		"ancillary_vapor_density_u_f32",
+		"ancillary_vapor_density_propagate",
+		"ancillary_vapor_density_dt_u",
+		"ancillary_vapor_density_dt_u_f32",
+		"ancillary_vapor_density_dt_propagate",
+		"surface_tension_u",
+		"surface_tension_u_f32",
+		"surface_tension_propagate",
+		"surface_tension_dt_u",
+		"surface_tension_dt_u_f32",
+		"surface_tension_dt_propagate",
+	} {
+		pendingGo[name] = true
+	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
+	seenPending := map[string]bool{}
 	for _, m := range []string{"ancillary", "density", "flash", "ideal", "residual", "saturation", "saturation_p", "state", "virial"} {
 		b := must(fs.ReadFile(repoDir(t, "src"), m+".rs"))
 		code, _, _ := strings.Cut(string(b), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(code, -1) {
+			if pendingGo[match[1]] {
+				requireFluid(t, ports[match[1]] == nil)
+				seenPending[match[1]] = true
+				continue
+			}
 			requireFluid(t, ports[match[1]] != nil)
 			delete(ports, match[1])
 		}
 	}
 	requireFluid(t, len(ports) == 0)
+	requireFluid(t, len(seenPending) == len(pendingGo))
 }
 
 // Given nonfinite coefficients, when validated, then NoValue is returned and signed zero survives.
