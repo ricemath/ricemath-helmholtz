@@ -142,26 +142,33 @@ fn reference_replay_water() {
             .iter()
             .position(|s| f[1].ends_with(&format!("_{s}")));
         // SAFETY: valid local arrays and outputs; null table and detail are allowed.
-        let code = unsafe {
-            match ice {
-                Some(k) => rm_helmholtz_melting_pressure_propagate(
-                    i32::try_from(k).unwrap(),
-                    t.as_ptr(),
-                    u.as_ptr(),
-                    ptr::null(),
-                    &raw mut out,
-                    &raw mut grad,
-                    ptr::null_mut(),
-                ),
-                None => rm_helmholtz_sublimation_pressure_propagate(
-                    t.as_ptr(),
-                    u.as_ptr(),
-                    ptr::null(),
-                    &raw mut out,
-                    &raw mut grad,
-                    ptr::null_mut(),
-                ),
+        let code = match ice {
+            Some(k) => {
+                let k = i32::try_from(k).unwrap();
+                // SAFETY: as above.
+                unsafe {
+                    rm_helmholtz_melting_pressure_propagate(
+                        k,
+                        t.as_ptr(),
+                        u.as_ptr(),
+                        ptr::null(),
+                        &raw mut out,
+                        &raw mut grad,
+                        ptr::null_mut(),
+                    )
+                }
             }
+            // SAFETY: as above.
+            None => unsafe {
+                rm_helmholtz_sublimation_pressure_propagate(
+                    t.as_ptr(),
+                    u.as_ptr(),
+                    ptr::null(),
+                    &raw mut out,
+                    &raw mut grad,
+                    ptr::null_mut(),
+                )
+            },
         };
         assert_eq!(code, 0, "{line}");
         assert!(rel(out.std_dev, want) < 1e-9, "{line}");
@@ -302,7 +309,13 @@ fn atomic_errors() {
     let r = [2.0];
     let (code, _) = run(t.as_ptr(), ok.as_ptr(), r.as_ptr(), &raw mut out);
     assert_eq!(code, RM_HELMHOLTZ_BAD_CORRELATION);
-    // A jump with no available output: slope is infinite at t = t_crit.
+}
+
+// Scenario: Atomic propagation errors (a jump leaves no available output).
+#[test]
+fn unavailable_output_is_an_error() {
+    let mut out = SENTINEL;
+    // The slope is infinite at t = t_crit.
     let terms = [Term { n: 1.0, t: 0.5 }];
     let (tc, u) = ([TC], [0.1]);
     // SAFETY: valid local arrays and outputs.
