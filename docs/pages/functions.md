@@ -1506,6 +1506,94 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 **It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
 
 **Method:** IAPWS R14-08(2011) Eq. 6.
+## Numbers with an uncertainty (Rust)
+
+These helpers are for callers who want to carry a standard deviation with a number. The plain calls above do not need them. The functions that use them (`_u` forms) are listed here when they exist.
+
+### Measured::new
+
+**In plain words:** Makes a measured number from a value and its standard deviation.
+
+**Languages:** Rust.
+
+**Inputs:** value, any number of the type; std_dev, zero or larger and finite, in the unit of the value.
+
+**Result:** A measured number.
+
+**It fails when:** A std_dev that is negative, infinite or NaN returns `BadStdDev`. The value is not checked here; the function that receives it checks its range.
+
+**Method:** Checks std_dev and stores both numbers.
+
+### Measured::exact
+
+**In plain words:** Makes a measured number with no uncertainty.
+
+**Languages:** Rust.
+
+**Inputs:** value, any number of the type.
+
+**Result:** A measured number with std_dev 0.
+
+**It fails when:** It does not fail.
+
+**Method:** Stores the value and std_dev 0.
+
+### Measured::value
+
+**In plain words:** Reads the value of a measured number.
+
+**Languages:** Rust.
+
+**Inputs:** `self`, a measured number.
+
+**Result:** The value.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns the stored value.
+
+### Measured::std_dev
+
+**In plain words:** Reads the standard deviation of a measured number.
+
+**Languages:** Rust.
+
+**Inputs:** `self`, a measured number.
+
+**Result:** The standard deviation, in the unit of the value.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns the stored standard deviation.
+
+### check_correlation
+
+**In plain words:** Checks that a table of correlations between inputs is valid.
+
+**Languages:** Rust.
+
+**Inputs:** r, a square table with 1 on the diagonal, equal entries across the diagonal, and no entry outside -1 to 1.
+
+**Result:** `Ok(())` when the table is valid.
+
+**It fails when:** A table that is not symmetric, has a diagonal other than 1, or is not positive semidefinite returns `BadCorrelation`.
+
+**Method:** Checks the entries, then runs a Cholesky factorisation with a small tolerance.
+
+### propagate
+
+**In plain words:** Combines the standard deviations of several inputs into the standard deviation of one result.
+
+**Languages:** Rust.
+
+**Inputs:** gradient, the partial derivatives of the result with respect to each input; std_dev, one per input; corr, an optional correlation table (no table means independent inputs).
+
+**Result:** The standard deviation of the result, in its unit.
+
+**It fails when:** A std_dev that is negative, infinite or NaN returns `BadStdDev`; an invalid table returns `BadCorrelation`.
+
+**Method:** The square root of the sum over i and j of g[i] g[j] u[i] u[j] r[i][j].
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
