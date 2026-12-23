@@ -42,7 +42,7 @@ T_CRIT = mp.mpf("250")
 X_CRIT = mp.mpf("2000000")
 
 
-def _s(t: mp.mpf) -> mp.mpf:
+def _s(t):
     theta = (T_CRIT - t) / T_CRIT
     return sum(n * theta**e for n, e in TERMS)
 
