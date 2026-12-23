@@ -43,7 +43,11 @@ public static class Example
 The program prints:
 
 ```text
-TODO
+viscosity = 0.00088973510015 Pa s
+conductivity = 0.607712867588 W/(m K)
+melting pressure = 138268113.002 Pa
+melting range = 251.165 to 273.16 K
+error kind = InvalidInput, field = t
 ```
 
 ## Errors
@@ -61,7 +65,7 @@ catch (HelmholtzException error)
 }
 ```
 
-The example above prints the kind `InvalidInput` and the name of the input that the library rejected (see the last line of the output of the first example).
+The example above prints the kind `InvalidInput` and the name of the input that the library rejected (`field = t` in the first example).
 
 ## Calling conventions
 
@@ -72,6 +76,11 @@ The example above prints the kind `InvalidInput` and the name of the input that 
 - The functions `rm_helmholtz_error_kind` and `rm_helmholtz_error_kind_name` have no method. They turn a status code into an error kind, and the exception class does this for you. You never see a status code.
 
 ## Functions
+
+Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, batch_kernel, gerg_terms, surface_tension_batch
+
+These Rust helpers have no C# method because the C library has no function for them: Rust number-type helpers, record helpers that C# gives you with the record type, and calculations that the C library does not export.
+
 
 All values are in SI units (kelvin, pascal, kg/m3, J/kg) unless a description says that they are reduced and have no units.
 

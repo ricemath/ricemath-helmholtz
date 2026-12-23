@@ -105,7 +105,7 @@ public static class Program
         public object Scalar(Type type)
         {
             var v = Next();
-            return type == typeof(int) ? (int)v : type == typeof(uint) ? (uint)v : type == typeof(float) ? (float)v : v;
+            return type == typeof(int) ? (object)(int)v : type == typeof(uint) ? (object)(uint)v : type == typeof(float) ? (object)(float)v : (object)v;
         }
 
         public Array Terms(Type array, int count)
