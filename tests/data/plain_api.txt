@@ -1,0 +1,259 @@
+# Pinned plain API of ricemath-helmholtz: signatures, C functions, result bits.
+# Written by: cargo test --test plain_api_write -- --ignored
+# Read by tests/plain_api_unchanged.rs, which never writes it.
+# sig <file>::<name>#<n> <signature> | capi <name> <declaration> | res <function> <type> <point> <bits>
+sig src/ancillary.rs::ancillary_pressure#0 pub fn ancillary_pressure<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::ancillary_liquid_density#0 pub fn ancillary_liquid_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::ancillary_vapor_density#0 pub fn ancillary_vapor_density<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::surface_tension#0 pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::surface_tension_dt#0 pub fn surface_tension_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::ancillary_pressure_dt#0 pub fn ancillary_pressure_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::ancillary_liquid_density_dt#0 pub fn ancillary_liquid_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+sig src/ancillary.rs::ancillary_vapor_density_dt#0 pub fn ancillary_vapor_density_dt<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: T) -> Result<T, Error>
+sig src/batch.rs::batch_kernel#0 pub fn batch_kernel() -> &'static str
+sig src/batch.rs::ancillary_liquid_density_batch#0 pub fn ancillary_liquid_density_batch<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, rho_crit: T, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig src/batch.rs::surface_tension_batch#0 pub fn surface_tension_batch<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+sig src/critical.rs::critical_point#0 pub fn critical_point<T: Float>(fluid: &Fluid<'_, T>, t0: T, rho0: T) -> Result<CriticalPoint<T>, Error>
+sig src/critical.rs::saturation_t_from_ancillary#0 pub fn saturation_t_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t: T) -> Result<Saturation<T>, Error>
+sig src/critical.rs::saturation_t_from_spinodal#0 pub fn saturation_t_from_spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<Saturation<T>, Error>
+sig src/density.rs::density_pt#0 pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error>
+sig src/density.rs::spinodal_densities#0 pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error>
+sig src/flash.rs::flash_pt#0 pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>, Error>
+sig src/flash.rs::flash_ph#0 pub fn flash_ph<T: Float>(fluid: &Fluid<'_, T>, p: T, h: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+sig src/flash.rs::flash_ps#0 pub fn flash_ps<T: Float>(fluid: &Fluid<'_, T>, p: T, s: T, t_lo: T, t_hi: T) -> Result<PxFlash<T>, Error>
+sig src/flash.rs::flash_tq#0 pub fn flash_tq<T: Float>(fluid: &Fluid<'_, T>, t: T, quality: T, rho_l0: T, vapor_start: T) -> Result<QualityFlash<T>, Error>
+sig src/flash.rs::flash_pq#0 pub fn flash_pq<T: Float>(fluid: &Fluid<'_, T>, p: T, quality: T, t0: T, rho_l0: T, vapor_start: T) -> Result<QualityFlash<T>, Error>
+sig src/flash.rs::flash_trho#0 pub fn flash_trho<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, rho_l0: T, vapor_start: T) -> Result<DensityFlash<T>, Error>
+sig src/fluid.rs::zero#0 pub fn zero() -> Self
+sig src/fluid.rs::plus#0 pub fn plus(self, other: Self) -> Self
+sig src/fluid.rs::to_array#0 pub fn to_array(self) -> [T; 6]
+sig src/fluid.rs::check#0 pub fn check(&self) -> Result<(), Error>
+sig src/fluid.rs::check#1 pub fn check(&self) -> Result<(), Error>
+sig src/fluid.rs::check#2 pub fn check(&self) -> Result<(), Error>
+sig src/gerg.rs::gerg_terms#0 pub fn gerg_terms<T: Float>(terms: &[GergTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/ideal.rs::alpha0#0 pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/ideal.rs::sinh_cosh_terms#0 pub fn sinh_cosh_terms<T: Float>(sinh: &[PlanckEinstein<T>], cosh: &[PlanckEinstein<T>], tau: T) -> Result<Derivs<T>, Error>
+sig src/mixture.rs::reducing_gerg#0 pub fn reducing_gerg<T: Float>(x: &[T], pure: &[PureCritical<T>], pairs: &[GergPair<T>], dt_dx: &mut [T], drho_dx: &mut [T]) -> Result<Reducing<T>, Error>
+sig src/mixture.rs::reducing_lj#0 pub fn reducing_lj<T: Float>(x: &[T], pure: &[PureCritical<T>], pairs: &[LjPair<T>], dt_dx: &mut [T], drho_dx: &mut [T]) -> Result<Reducing<T>, Error>
+sig src/mixture.rs::mixture_alpha#0 pub fn mixture_alpha<T: Float>(x: &[T], components: &[Component<'_, T>], reducing: Reducing<T>, delta: T, tau: T, ideal_dx: &mut [T], residual_dx: &mut [T]) -> Result<MixtureAlpha<T>, Error>
+sig src/mixture.rs::departure#0 pub fn departure<T: Float>(x: &[T], pairs: &[DeparturePair<'_, T>], delta: T, tau: T, dx: &mut [T]) -> Result<Derivs<T>, Error>
+sig src/mixture.rs::mixture_alpha_departure#0 pub fn mixture_alpha_departure<T: Float>(x: &[T], components: &[Component<'_, T>], reducing: Reducing<T>, pairs: &[DeparturePair<'_, T>], delta: T, tau: T, ideal_dx: &mut [T], residual_dx: &mut [T]) -> Result<MixtureAlpha<T>, Error>
+sig src/residual.rs::power_terms#0 pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/residual.rs::gauss_terms#0 pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/residual.rs::nonanalytic_terms#0 pub fn nonanalytic_terms<T: Float>(terms: &[NonAnalyticTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/residual.rs::alphar#0 pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/residual.rs::double_exp_terms#0 pub fn double_exp_terms<T: Float>(terms: &[DoubleExpTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error>
+sig src/saturation.rs::vaporization#0 pub fn vaporization<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, vapor_start: T) -> Result<Vaporization<T>, Error>
+sig src/saturation.rs::saturation_slopes#0 pub fn saturation_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, liquid0: T, vapor0: T) -> Result<SaturationSlopes<T>, Error>
+sig src/saturation.rs::saturation_t#0 pub fn saturation_t<T: Float>(fluid: &Fluid<'_, T>, t: T, rho_l0: T, vapor_start: T) -> Result<Saturation<T>, Error>
+sig src/saturation_p.rs::saturation_p#0 pub fn saturation_p<T: Float>(fluid: &Fluid<'_, T>, p: T, t0: T, rho_l0: T, vapor_start: T) -> Result<SaturationP<T>, Error>
+sig src/saturation_p.rs::ancillary_temperature#0 pub fn ancillary_temperature<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, p_crit: T, t_min: T, p: T) -> Result<T, Error>
+sig src/saturation_p.rs::saturation_p_from_ancillary#0 pub fn saturation_p_from_ancillary<T: Float>(fluid: &Fluid<'_, T>, pressure: &[AncillaryTerm<T>], liquid: &[AncillaryTerm<T>], vapor: &[AncillaryTerm<T>], t_min: T, p: T) -> Result<SaturationP<T>, Error>
+sig src/simd/mod.rs::force_scalar_kernel#0 pub fn force_scalar_kernel(force: bool)
+sig src/state.rs::to_array#0 pub fn to_array(self) -> [T; 6]
+sig src/state.rs::state_derived#0 pub fn state_derived<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<StateDerived<T>, Error>
+sig src/state.rs::to_array#1 pub fn to_array(self) -> [T; 13]
+sig src/state.rs::state#0 pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error>
+sig src/virial.rs::virial_b#0 pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+sig src/virial.rs::virial_c#0 pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+sig src/virial.rs::boyle_temperature#0 pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+sig src/virial.rs::virial_b_dt#0 pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+sig src/virial.rs::joule_thomson_zero_density#0 pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error>
+sig src/virial.rs::joule_thomson_inversion_zero_density#0 pub fn joule_thomson_inversion_zero_density<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error>
+sig src/water_conductivity.rs::water_conductivity#0 pub fn water_conductivity<T: Float>(t: T, rho: T) -> Result<T, Error>
+sig src/water_conductivity.rs::water_conductivity_enhanced#0 pub fn water_conductivity_enhanced<T: Float>(t: T, rho: T, critical: &WaterConductivityCritical<T>) -> Result<T, Error>
+sig src/water_melting.rs::melting_range#0 pub fn melting_range<T: Float>(ice: IceForm) -> (T, T)
+sig src/water_melting.rs::melting_pressure#0 pub fn melting_pressure<T: Float>(ice: IceForm, t: T) -> Result<T, Error>
+sig src/water_melting.rs::sublimation_pressure#0 pub fn sublimation_pressure<T: Float>(t: T) -> Result<T, Error>
+sig src/water_viscosity.rs::water_viscosity#0 pub fn water_viscosity<T: Float>(t: T, rho: T) -> Result<T, Error>
+sig src/water_viscosity.rs::water_viscosity_enhanced#0 pub fn water_viscosity_enhanced<T: Float>(t: T, rho: T, drho_dp: T, drho_dp_ref: T) -> Result<T, Error>
+capi J/ * Units: K, mol/m^3, Pa, J/mol, J/(mol K), kg/mol, m/s. Arrays: <= RM_HELMHOLTZ_MAX_TERMS;
+capi rm_helmholtz_alpha0 int32_t rm_helmholtz_alpha0(const rm_helmholtz_ideal * ideal, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_alpha0_f32 int32_t rm_helmholtz_alpha0_f32(const rm_helmholtz_ideal_f32 * ideal, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_alphar int32_t rm_helmholtz_alphar(const rm_helmholtz_residual * residual, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_alphar_f32 int32_t rm_helmholtz_alphar_f32(const rm_helmholtz_residual_f32 * residual, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_power_terms int32_t rm_helmholtz_power_terms(const rm_helmholtz_power_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_power_terms_f32 int32_t rm_helmholtz_power_terms_f32(const rm_helmholtz_power_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_gauss_terms int32_t rm_helmholtz_gauss_terms(const rm_helmholtz_gauss_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_gauss_terms_f32 int32_t rm_helmholtz_gauss_terms_f32(const rm_helmholtz_gauss_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_nonanalytic_terms int32_t rm_helmholtz_nonanalytic_terms(const rm_helmholtz_nonanalytic_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_nonanalytic_terms_f32 int32_t rm_helmholtz_nonanalytic_terms_f32(const rm_helmholtz_nonanalytic_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_error_kind int32_t rm_helmholtz_error_kind(int32_t code);
+capi rm_helmholtz_error_kind_name const char * rm_helmholtz_error_kind_name(int32_t code);
+capi rm_helmholtz_version const char * rm_helmholtz_version(void);
+capi rm_helmholtz_ancillary_pressure int32_t rm_helmholtz_ancillary_pressure(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_liquid_density int32_t rm_helmholtz_ancillary_liquid_density(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_vapor_density int32_t rm_helmholtz_ancillary_vapor_density(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_state int32_t rm_helmholtz_state(const rm_helmholtz_fluid * fluid, double t, double rho, rm_helmholtz_state_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_density_pt int32_t rm_helmholtz_density_pt(const rm_helmholtz_fluid * fluid, double p, double t, int32_t phase, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_pt int32_t rm_helmholtz_flash_pt(const rm_helmholtz_fluid * fluid, double p, double t, rm_helmholtz_flash_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_t int32_t rm_helmholtz_saturation_t(const rm_helmholtz_fluid * fluid, double t, double rho_l0, double vapor_start, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_p int32_t rm_helmholtz_saturation_p(const rm_helmholtz_fluid * fluid, double p, double t0, double rho_l0, double vapor_start, rm_helmholtz_saturation_p_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_virial_b int32_t rm_helmholtz_virial_b(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_virial_c int32_t rm_helmholtz_virial_c(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_boyle_temperature int32_t rm_helmholtz_boyle_temperature(const rm_helmholtz_fluid * fluid, double t_lo, double t_hi, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_pressure_f32 int32_t rm_helmholtz_ancillary_pressure_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float p_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_liquid_density_f32 int32_t rm_helmholtz_ancillary_liquid_density_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_vapor_density_f32 int32_t rm_helmholtz_ancillary_vapor_density_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_state_f32 int32_t rm_helmholtz_state_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho, rm_helmholtz_state_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_density_pt_f32 int32_t rm_helmholtz_density_pt_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float t, int32_t phase, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_pt_f32 int32_t rm_helmholtz_flash_pt_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float t, rm_helmholtz_flash_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_t_f32 int32_t rm_helmholtz_saturation_t_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho_l0, float vapor_start, rm_helmholtz_saturation_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_p_f32 int32_t rm_helmholtz_saturation_p_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float t0, float rho_l0, float vapor_start, rm_helmholtz_saturation_p_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_virial_b_f32 int32_t rm_helmholtz_virial_b_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_virial_c_f32 int32_t rm_helmholtz_virial_c_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_boyle_temperature_f32 int32_t rm_helmholtz_boyle_temperature_f32(const rm_helmholtz_fluid_f32 * fluid, float t_lo, float t_hi, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_viscosity int32_t rm_helmholtz_water_viscosity(double t, double rho, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_viscosity_enhanced int32_t rm_helmholtz_water_viscosity_enhanced(double t, double rho, double drho_dp, double drho_dp_ref, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_conductivity int32_t rm_helmholtz_water_conductivity(double t, double rho, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_conductivity_enhanced int32_t rm_helmholtz_water_conductivity_enhanced(double t, double rho, const rm_helmholtz_water_conductivity_critical * critical, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_melting_pressure int32_t rm_helmholtz_melting_pressure(int32_t ice, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_melting_range int32_t rm_helmholtz_melting_range(int32_t ice, rm_helmholtz_melting_range_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_sublimation_pressure int32_t rm_helmholtz_sublimation_pressure(double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_viscosity_f32 int32_t rm_helmholtz_water_viscosity_f32(float t, float rho, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_viscosity_enhanced_f32 int32_t rm_helmholtz_water_viscosity_enhanced_f32(float t, float rho, float drho_dp, float drho_dp_ref, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_conductivity_f32 int32_t rm_helmholtz_water_conductivity_f32(float t, float rho, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_water_conductivity_enhanced_f32 int32_t rm_helmholtz_water_conductivity_enhanced_f32(float t, float rho, const rm_helmholtz_water_conductivity_critical_f32 * critical, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_melting_pressure_f32 int32_t rm_helmholtz_melting_pressure_f32(int32_t ice, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_melting_range_f32 int32_t rm_helmholtz_melting_range_f32(int32_t ice, rm_helmholtz_melting_range_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_sublimation_pressure_f32 int32_t rm_helmholtz_sublimation_pressure_f32(float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_surface_tension int32_t rm_helmholtz_surface_tension(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_surface_tension_dt int32_t rm_helmholtz_surface_tension_dt(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_pressure_dt int32_t rm_helmholtz_ancillary_pressure_dt(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_liquid_density_dt int32_t rm_helmholtz_ancillary_liquid_density_dt(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_vapor_density_dt int32_t rm_helmholtz_ancillary_vapor_density_dt(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_temperature int32_t rm_helmholtz_ancillary_temperature(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, double t_min, double p, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_sinh_cosh_terms int32_t rm_helmholtz_sinh_cosh_terms(const rm_helmholtz_planck_einstein * sinh, size_t sinh_len, const rm_helmholtz_planck_einstein * cosh, size_t cosh_len, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_double_exp_terms int32_t rm_helmholtz_double_exp_terms(const rm_helmholtz_double_exp_term * terms, size_t terms_len, double delta, double tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_spinodal_densities int32_t rm_helmholtz_spinodal_densities(const rm_helmholtz_fluid * fluid, double t, rm_helmholtz_spinodal * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_p_from_ancillary int32_t rm_helmholtz_saturation_p_from_ancillary(const rm_helmholtz_fluid * fluid, const rm_helmholtz_ancillary_term * pressure, size_t pressure_len, const rm_helmholtz_ancillary_term * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term * vapor, size_t vapor_len, double t_min, double p, rm_helmholtz_saturation_p_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_surface_tension_f32 int32_t rm_helmholtz_surface_tension_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_surface_tension_dt_f32 int32_t rm_helmholtz_surface_tension_dt_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_pressure_dt_f32 int32_t rm_helmholtz_ancillary_pressure_dt_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float p_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_liquid_density_dt_f32 int32_t rm_helmholtz_ancillary_liquid_density_dt_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_vapor_density_dt_f32 int32_t rm_helmholtz_ancillary_vapor_density_dt_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_ancillary_temperature_f32 int32_t rm_helmholtz_ancillary_temperature_f32(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float p_crit, float t_min, float p, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_sinh_cosh_terms_f32 int32_t rm_helmholtz_sinh_cosh_terms_f32(const rm_helmholtz_planck_einstein_f32 * sinh, size_t sinh_len, const rm_helmholtz_planck_einstein_f32 * cosh, size_t cosh_len, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_double_exp_terms_f32 int32_t rm_helmholtz_double_exp_terms_f32(const rm_helmholtz_double_exp_term_f32 * terms, size_t terms_len, float delta, float tau, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_spinodal_densities_f32 int32_t rm_helmholtz_spinodal_densities_f32(const rm_helmholtz_fluid_f32 * fluid, float t, rm_helmholtz_spinodal_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_p_from_ancillary_f32 int32_t rm_helmholtz_saturation_p_from_ancillary_f32(const rm_helmholtz_fluid_f32 * fluid, const rm_helmholtz_ancillary_term_f32 * pressure, size_t pressure_len, const rm_helmholtz_ancillary_term_f32 * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term_f32 * vapor, size_t vapor_len, float t_min, float p, rm_helmholtz_saturation_p_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_critical_point int32_t rm_helmholtz_critical_point(const rm_helmholtz_fluid * fluid, double t0, double rho0, rm_helmholtz_critical_point_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_t_from_ancillary int32_t rm_helmholtz_saturation_t_from_ancillary(const rm_helmholtz_fluid * fluid, const rm_helmholtz_ancillary_term * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term * vapor, size_t vapor_len, double t, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_t_from_spinodal int32_t rm_helmholtz_saturation_t_from_spinodal(const rm_helmholtz_fluid * fluid, double t, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_critical_point_f32 int32_t rm_helmholtz_critical_point_f32(const rm_helmholtz_fluid_f32 * fluid, float t0, float rho0, rm_helmholtz_critical_point_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_t_from_ancillary_f32 int32_t rm_helmholtz_saturation_t_from_ancillary_f32(const rm_helmholtz_fluid_f32 * fluid, const rm_helmholtz_ancillary_term_f32 * liquid, size_t liquid_len, const rm_helmholtz_ancillary_term_f32 * vapor, size_t vapor_len, float t, rm_helmholtz_saturation_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_t_from_spinodal_f32 int32_t rm_helmholtz_saturation_t_from_spinodal_f32(const rm_helmholtz_fluid_f32 * fluid, float t, rm_helmholtz_saturation_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_state_derived int32_t rm_helmholtz_state_derived(const rm_helmholtz_fluid * fluid, double t, double rho, rm_helmholtz_state_derived_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_vaporization int32_t rm_helmholtz_vaporization(const rm_helmholtz_fluid * fluid, double t, double rho_l0, double rho_v0, rm_helmholtz_vaporization_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_slopes int32_t rm_helmholtz_saturation_slopes(const rm_helmholtz_fluid * fluid, double t, double liquid0, double vapor0, rm_helmholtz_saturation_slopes_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_ph int32_t rm_helmholtz_flash_ph(const rm_helmholtz_fluid * fluid, double p, double h, double t_lo, double t_hi, rm_helmholtz_px_flash * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_ps int32_t rm_helmholtz_flash_ps(const rm_helmholtz_fluid * fluid, double p, double s, double t_lo, double t_hi, rm_helmholtz_px_flash * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_tq int32_t rm_helmholtz_flash_tq(const rm_helmholtz_fluid * fluid, double t, double quality, double rho_l0, double vapor_start, rm_helmholtz_quality_flash * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_pq int32_t rm_helmholtz_flash_pq(const rm_helmholtz_fluid * fluid, double p, double quality, double t0, double rho_l0, double vapor_start, rm_helmholtz_quality_flash * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_trho int32_t rm_helmholtz_flash_trho(const rm_helmholtz_fluid * fluid, double t, double rho, double rho_l0, double vapor_start, rm_helmholtz_density_flash * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_virial_b_dt int32_t rm_helmholtz_virial_b_dt(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_joule_thomson_zero_density int32_t rm_helmholtz_joule_thomson_zero_density(const rm_helmholtz_fluid * fluid, double t, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_joule_thomson_inversion_zero_density int32_t rm_helmholtz_joule_thomson_inversion_zero_density(const rm_helmholtz_fluid * fluid, double t_lo, double t_hi, double * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_state_derived_f32 int32_t rm_helmholtz_state_derived_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho, rm_helmholtz_state_derived_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_vaporization_f32 int32_t rm_helmholtz_vaporization_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho_l0, float rho_v0, rm_helmholtz_vaporization_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_saturation_slopes_f32 int32_t rm_helmholtz_saturation_slopes_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float liquid0, float vapor0, rm_helmholtz_saturation_slopes_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_ph_f32 int32_t rm_helmholtz_flash_ph_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float h, float t_lo, float t_hi, rm_helmholtz_px_flash_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_ps_f32 int32_t rm_helmholtz_flash_ps_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float s, float t_lo, float t_hi, rm_helmholtz_px_flash_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_tq_f32 int32_t rm_helmholtz_flash_tq_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float quality, float rho_l0, float vapor_start, rm_helmholtz_quality_flash_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_pq_f32 int32_t rm_helmholtz_flash_pq_f32(const rm_helmholtz_fluid_f32 * fluid, float p, float quality, float t0, float rho_l0, float vapor_start, rm_helmholtz_quality_flash_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_flash_trho_f32 int32_t rm_helmholtz_flash_trho_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float rho, float rho_l0, float vapor_start, rm_helmholtz_density_flash_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_virial_b_dt_f32 int32_t rm_helmholtz_virial_b_dt_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_joule_thomson_zero_density_f32 int32_t rm_helmholtz_joule_thomson_zero_density_f32(const rm_helmholtz_fluid_f32 * fluid, float t, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_joule_thomson_inversion_zero_density_f32 int32_t rm_helmholtz_joule_thomson_inversion_zero_density_f32(const rm_helmholtz_fluid_f32 * fluid, float t_lo, float t_hi, float * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_reducing_gerg int32_t rm_helmholtz_reducing_gerg(const double * x, const rm_helmholtz_pure_critical * pure, size_t n, const rm_helmholtz_gerg_pair * pairs, size_t pairs_len, double * dt_dx, double * drho_dx, rm_helmholtz_reducing * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_reducing_gerg_f32 int32_t rm_helmholtz_reducing_gerg_f32(const float * x, const rm_helmholtz_pure_critical_f32 * pure, size_t n, const rm_helmholtz_gerg_pair_f32 * pairs, size_t pairs_len, float * dt_dx, float * drho_dx, rm_helmholtz_reducing_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_reducing_lj int32_t rm_helmholtz_reducing_lj(const double * x, const rm_helmholtz_pure_critical * pure, size_t n, const rm_helmholtz_lj_pair * pairs, size_t pairs_len, double * dt_dx, double * drho_dx, rm_helmholtz_reducing * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_reducing_lj_f32 int32_t rm_helmholtz_reducing_lj_f32(const float * x, const rm_helmholtz_pure_critical_f32 * pure, size_t n, const rm_helmholtz_lj_pair_f32 * pairs, size_t pairs_len, float * dt_dx, float * drho_dx, rm_helmholtz_reducing_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_mixture_alpha int32_t rm_helmholtz_mixture_alpha(const double * x, const rm_helmholtz_component * components, size_t n, const rm_helmholtz_reducing * reducing, double delta, double tau, double * ideal_dx, double * residual_dx, rm_helmholtz_mixture_values * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_mixture_alpha_f32 int32_t rm_helmholtz_mixture_alpha_f32(const float * x, const rm_helmholtz_component_f32 * components, size_t n, const rm_helmholtz_reducing_f32 * reducing, float delta, float tau, float * ideal_dx, float * residual_dx, rm_helmholtz_mixture_values_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_departure int32_t rm_helmholtz_departure(const double * x, size_t n, const rm_helmholtz_departure_pair * pairs, size_t pairs_len, double delta, double tau, double * dx, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_departure_f32 int32_t rm_helmholtz_departure_f32(const float * x, size_t n, const rm_helmholtz_departure_pair_f32 * pairs, size_t pairs_len, float delta, float tau, float * dx, rm_helmholtz_derivs_f32 * out, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_mixture_alpha_departure int32_t rm_helmholtz_mixture_alpha_departure(const double * x, const rm_helmholtz_component * components, size_t n, const rm_helmholtz_reducing * reducing, double delta, double tau, double * ideal_dx, double * residual_dx, rm_helmholtz_mixture_values * out, const rm_helmholtz_departure_pair * pairs, size_t pairs_len, rm_helmholtz_error_detail * detail);
+capi rm_helmholtz_mixture_alpha_departure_f32 int32_t rm_helmholtz_mixture_alpha_departure_f32(const float * x, const rm_helmholtz_component_f32 * components, size_t n, const rm_helmholtz_reducing_f32 * reducing, float delta, float tau, float * ideal_dx, float * residual_dx, rm_helmholtz_mixture_values_f32 * out, const rm_helmholtz_departure_pair_f32 * pairs, size_t pairs_len, rm_helmholtz_error_detail * detail);
+res water_viscosity f64 t=300 rho=1000 0x3f4bf495d802e9e7
+res water_conductivity f64 t=300 rho=1000 0x3fe3a41feb50472f
+res water_viscosity_enhanced f64 t=300 rho=1000 d=1e-6 r=1e-6 0x3f4bf495d802e9e7
+res water_conductivity_enhanced f64 t=300 rho=1000 cp=4200 cv=4000 mu=1e-3 d=1e-6 r=1e-6 0x3fe3a41feb50472f
+res water_viscosity f64 t=450 rho=800 0x3f20125a3af4115c
+res water_conductivity f64 t=450 rho=800 0x3fe2c6e4b1389f74
+res water_viscosity_enhanced f64 t=450 rho=800 d=1e-6 r=1e-6 0x3f20125a3af4115c
+res water_conductivity_enhanced f64 t=450 rho=800 cp=4200 cv=4000 mu=1e-3 d=1e-6 r=1e-6 0x3fe2c6e4b1389f74
+res water_viscosity f64 t=600 rho=400 0x3f07055856a6583e
+res water_conductivity f64 t=600 rho=400 0x3fd59bd56d2e2c18
+res water_viscosity_enhanced f64 t=600 rho=400 d=1e-6 r=1e-6 0x3f07055856a6583e
+res water_conductivity_enhanced f64 t=600 rho=400 cp=4200 cv=4000 mu=1e-3 d=1e-6 r=1e-6 0x3fd59bd56d2e2c18
+res melting_pressure f64 Ih t=255 0x41a563435342238f
+res melting_pressure f64 Ih t=265 0x419603c8a0597f2c
+res melting_pressure f64 Ih t=272 0x416cde755fcbb62b
+res melting_pressure f64 III t=252 0x41aa819d498bf1dc
+res melting_pressure f64 III t=254 0x41b003cd66a23451
+res melting_pressure f64 III t=256 0x41b468b53f990ac0
+res melting_pressure f64 V t=258 0x41b65301c68bde04
+res melting_pressure f64 V t=265 0x41bc96bab460f8f9
+res melting_pressure f64 V t=272 0x41c2100936494b45
+res melting_pressure f64 VI t=275 0x41c36df9f164642a
+res melting_pressure f64 VI t=300 0x41cdafb6619058f3
+res melting_pressure f64 VI t=350 0x41dee404b473fb97
+res melting_range f64 Ih 0x406f6547ae147ae1,0x4071128f5c28f5c3
+res melting_range f64 III 0x406f6547ae147ae1,0x4070029fbe76c8b4
+res melting_range f64 V 0x4070029fbe76c8b4,0x407114f5c28f5c29
+res melting_range f64 VI 0x407114f5c28f5c29,0x4076300000000000
+res melting_range f64 VII 0x4076300000000000,0x4086580000000000
+res sublimation_pressure f64 t=200 0x3fc4d0355cea33f8
+res sublimation_pressure f64 t=250 0x405300cf93c70a8c
+res sublimation_pressure f64 t=270 0x407d60fd7356bcb3
+res ancillary_pressure f64 tc=250 yc=2e6 t=180 0x4105d98e7aa67c7d
+res ancillary_liquid_density f64 tc=250 yc=2e6 t=180 0xc06baa775521bacd
+res ancillary_vapor_density f64 tc=250 yc=2e6 t=180 0x404a631e6ec3c8c6
+res ancillary_pressure f64 tc=250 yc=2e6 t=200 0x411915f794a57dff
+res ancillary_liquid_density f64 tc=250 yc=2e6 t=200 0xc053f00cb87a8665
+res ancillary_vapor_density f64 tc=250 yc=2e6 t=200 0x405526776e36d3b5
+res ancillary_pressure f64 tc=250 yc=2e6 t=220 0x4129391eaa62779c
+res ancillary_liquid_density f64 tc=250 yc=2e6 t=220 0x4050ad318a688023
+res ancillary_vapor_density f64 tc=250 yc=2e6 t=220 0x40613b11829ee86e
+res water_viscosity f32 t=300 rho=1000 0x3a5fa48a
+res water_conductivity f32 t=300 rho=1000 0x3f1d20b8
+res water_viscosity_enhanced f32 t=300 rho=1000 d=1e-6 r=1e-6 0x3a5fa48a
+res water_conductivity_enhanced f32 t=300 rho=1000 cp=4200 cv=4000 mu=1e-3 d=1e-6 r=1e-6 0x3f1d20b8
+res water_viscosity f32 t=450 rho=800 0x390092ce
+res water_conductivity f32 t=450 rho=800 0x3f163727
+res water_viscosity_enhanced f32 t=450 rho=800 d=1e-6 r=1e-6 0x390092ce
+res water_conductivity_enhanced f32 t=450 rho=800 cp=4200 cv=4000 mu=1e-3 d=1e-6 r=1e-6 0x3f163727
+res water_viscosity f32 t=600 rho=400 0x38382ac0
+res water_conductivity f32 t=600 rho=400 0x3eacdead
+res water_viscosity_enhanced f32 t=600 rho=400 d=1e-6 r=1e-6 0x38382ac0
+res water_conductivity_enhanced f32 t=600 rho=400 cp=4200 cv=4000 mu=1e-3 d=1e-6 r=1e-6 0x3eacdead
+res melting_pressure f32 Ih t=255 0x4d2b1a1b
+res melting_pressure f32 Ih t=265 0x4cb01e44
+res melting_pressure f32 Ih t=272 0x4b66f3af
+res melting_pressure f32 III t=252 0x4d540ceb
+res melting_pressure f32 III t=254 0x4d801e77
+res melting_pressure f32 III t=256 0x4da345a3
+res melting_pressure f32 V t=258 0x4db29806
+res melting_pressure f32 V t=265 0x4de4b5db
+res melting_pressure f32 V t=272 0x4e10804c
+res melting_pressure f32 VI t=275 0x4e1b6fd3
+res melting_pressure f32 VI t=300 0x4e6d7db4
+res melting_pressure f32 VI t=350 0x4ef72023
+res melting_range f32 Ih 0x437b2a3d,0x4388947b
+res melting_range f32 III 0x437b2a3d,0x438014fe
+res melting_range f32 V 0x438014fe,0x4388a7ae
+res melting_range f32 VI 0x4388a7ae,0x43b18000
+res melting_range f32 VII 0x43b18000,0x4432c000
+res sublimation_pressure f32 t=200 0x3e26818e
+res sublimation_pressure f32 t=250 0x4298066a
+res sublimation_pressure f32 t=270 0x43eb07e0
+res ancillary_pressure f32 tc=250 yc=2e6 t=180 0x482ecc73
+res ancillary_liquid_density f32 tc=250 yc=2e6 t=180 0xc35d53bc
+res ancillary_vapor_density f32 tc=250 yc=2e6 t=180 0x425318f2
+res ancillary_pressure f32 tc=250 yc=2e6 t=200 0x48c8afbd
+res ancillary_liquid_density f32 tc=250 yc=2e6 t=200 0xc29f8064
+res ancillary_vapor_density f32 tc=250 yc=2e6 t=200 0x42a933bb
+res ancillary_pressure f32 tc=250 yc=2e6 t=220 0x4949c8f6
+res ancillary_liquid_density f32 tc=250 yc=2e6 t=220 0x4285698e
+res ancillary_vapor_density f32 tc=250 yc=2e6 t=220 0x4309d88c
