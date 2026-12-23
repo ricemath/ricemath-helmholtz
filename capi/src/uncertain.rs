@@ -170,7 +170,7 @@ unsafe fn drive<T: Float, const N: usize>(
 }
 
 macro_rules! docs {
-    ($name:literal) => {
+    ($name:expr) => {
         concat!(
             "Propagates the uncertainty of `",
             $name,
