@@ -17,3 +17,4 @@ Go race-test stage is still running without new output or failures. Continue wai
 Go tests, race checks and one-iteration benchmarks passed. The gate moved to Go cross builds; the Python test still awaits its prepared wheel environment.
 Go cross builds passed. Ada strict compilation, formatting, lint and all 29 SPARK proof checks passed; the gate is running Ada runtime tests.
 All 14 Ada tests passed. Python Ruff and formatting checks passed; the gate has prepared its replay stream and is running Python package tests.
+Python package tests passed (270 passed, 5 skipped). The installed abi3 wheel passed all 17 replay and wheel tests, including the edited file; PyO3 crate checks are next.
