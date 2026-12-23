@@ -808,6 +808,45 @@ The function descriptions above give the units and results.
 - `MixtureValues mixtureAlphaDeparture(double[] x, Component[] components, Reducing reducing, double delta, double tau, double[] idealDx, double[] residualDx, DeparturePair[] pairs)`
 - `MixtureValuesF32 mixtureAlphaDeparture(float[] x, ComponentF32[] components, ReducingF32 reducing, float delta, float tau, float[] idealDx, float[] residualDx, DeparturePairF32[] pairs)`
 
+## Water example
+
+Run this example from the repository root. The enhancement inputs are illustrative
+caller data, not a water EOS calculation. Base calls come before enhanced calls.
+
+```java
+import com.ricemath.helmholtz.Helmholtz;
+import java.util.Locale;
+
+/** Ordinary-water calls in mass SI units. */
+public final class WaterExample {
+    private WaterExample() { }
+    /** Print results. @param args unused */
+    public static void main(String[] args) {
+        System.out.printf(Locale.ROOT, "viscosity = %.12g Pa s%n", Helmholtz.waterViscosity(298.15, 998.0));
+        System.out.printf(Locale.ROOT, "enhanced viscosity = %.12g Pa s%n", Helmholtz.waterViscosityEnhanced(298.15, 998.0, 0.0, 0.0));
+        System.out.printf(Locale.ROOT, "conductivity = %.12g W/(m K)%n", Helmholtz.waterConductivity(298.15, 998.0));
+        var critical = new Helmholtz.WaterConductivityCritical(4200, 4000, .001, 0, 0);
+        System.out.printf(Locale.ROOT, "enhanced conductivity = %.12g W/(m K)%n", Helmholtz.waterConductivityEnhanced(298.15, 998.0, critical));
+        System.out.printf(Locale.ROOT, "melting pressure = %.12g Pa%n", Helmholtz.meltingPressure(0, 260.0));
+        var range = Helmholtz.meltingRange(0);
+        System.out.printf(Locale.ROOT, "melting range = %.12g to %.12g K%n", range.lo(), range.hi());
+        System.out.printf(Locale.ROOT, "sublimation pressure = %.12g Pa%n", Helmholtz.sublimationPressure(230.0));
+    }
+}
+```
+
+Output (checked by the gate):
+
+```text
+viscosity = 0.000889735100150 Pa s
+enhanced viscosity = 0.000889735100150 Pa s
+conductivity = 0.607712867588 W/(m K)
+enhanced conductivity = 0.607712867588 W/(m K)
+melting pressure = 138268113.002 Pa
+melting range = 251.165000000 to 273.160000000 K
+sublimation pressure = 8.94735274019 Pa
+```
+
 ## Release notes
 
 Version 0.1.2: Java 22 FFM support for both float precisions, pure-fluid calculations and mixture calculations.

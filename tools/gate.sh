@@ -380,12 +380,27 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-helmholtz-capi
 mkdir -p target/capi
 
+step "Water: C and Java documented examples"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/examples/water.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/water-example
+python3 - <<'PYDOC'
+from pathlib import Path
+import subprocess
+output = subprocess.check_output(["target/water-example"], text=True)
+assert "```text\n" + output + "```" in Path("docs/c-api.md").read_text()
+PYDOC
+
 step "Java: strict compilation, header coverage and fixture replay"
 mkdir -p target/java target/java-doc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/helmholtz/*.java java/src/test/java/*.java
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java WaterTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java WaterExample > target/java/water-example.txt
+python3 - <<'PYDOC'
+from pathlib import Path
+output = Path("target/java/water-example.txt").read_text()
+assert "```text\n" + output + "```" in Path("java/README.md").read_text()
+PYDOC
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java ReplayTest target/java/fixture_results.tsv
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/mixture_reference.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/java/mixture-reference
 cc -std=c99 -Wall -Wextra -Werror -pedantic -DF32 -I capi/include java/src/test/c/mixture_reference.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/java/mixture-reference-f32
