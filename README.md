@@ -2417,6 +2417,7 @@ let s_terms = [AncillaryTerm { n: 0.05_f64, t: 1.2 }];
 
 Not in this language: Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
 Not in this language: Measured::new, Measured::exact, Measured::value, Measured::std_dev, check_correlation, propagate
+Not in this language: ancillary_pressure_u, ancillary_pressure_u_f32, ancillary_pressure_propagate, ancillary_pressure_dt_u, ancillary_pressure_dt_u_f32, ancillary_pressure_dt_propagate, ancillary_liquid_density_u, ancillary_liquid_density_u_f32, ancillary_liquid_density_propagate, ancillary_liquid_density_dt_u, ancillary_liquid_density_dt_u_f32, ancillary_liquid_density_dt_propagate, ancillary_vapor_density_u, ancillary_vapor_density_u_f32, ancillary_vapor_density_propagate, ancillary_vapor_density_dt_u, ancillary_vapor_density_dt_u_f32, ancillary_vapor_density_dt_propagate, surface_tension_u, surface_tension_u_f32, surface_tension_propagate, surface_tension_dt_u, surface_tension_dt_u_f32, surface_tension_dt_propagate
 
 The batch functions are in the Rust library only.
 
