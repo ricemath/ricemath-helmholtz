@@ -398,7 +398,7 @@ typedef XLOPER12 *(WINAPI *WaterTwo)(double, double);
 typedef XLOPER12 *(WINAPI *WaterFour)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *WaterCritical)(double, double, XLOPER12 *);
 
-static void water_close(XLOPER12 *value, double expected, double rel) {
+static void water_close(const XLOPER12 *value, double expected, double rel) {
     check(value != NULL && value->xltype == xltypeNum);
     if (value != NULL && value->xltype == xltypeNum) {
         check(fabs(value->val.num - expected) <= rel * fabs(expected));
@@ -414,12 +414,13 @@ static void water_transport_row(char **fields, int conductivity, WaterTwo base,
     WaterFour enhanced_mu, WaterCritical enhanced_lambda) {
         double t = strtod(fields[1], NULL); double rho = strtod(fields[2], NULL);
         XLOPER12 *result;
+        double values[5] = {0}; XLOPER12 cells[5];
+        XLOPER12 input = {0};
         if (strstr(fields[0], "enhanced") == NULL) { result = base(t, rho); }
         else if (!conductivity) { result = enhanced_mu(t, rho, strtod(fields[3], NULL), strtod(fields[4], NULL)); }
         else {
-            double values[5]; XLOPER12 cells[5];
             for (size_t i = 0; i < 5; ++i) { values[i] = strtod(fields[i + 3], NULL); }
-            XLOPER12 input = replay_range(values, 5, 1, cells);
+            input = replay_range(values, 5, 1, cells);
             result = enhanced_lambda(t, rho, &input);
         }
         size_t col = conductivity ? 8U : 5U; double rel = strtod(fields[col + 2], NULL);
@@ -444,7 +445,7 @@ static void water_transport(HMODULE dll, int conductivity) {
     }
     (void)fclose(file); check(rows > 10);
     error(base(0, 0), xlerrNum); error(enhanced_mu(0, 0, 0, 0), xlerrNum);
-    double values[5] = {0, 1, 1, 0, 0}; XLOPER12 cells[5];
+    const double values[5] = {0, 1, 1, 0, 0}; XLOPER12 cells[5];
     XLOPER12 input = replay_range(values, 5, 1, cells);
     error(enhanced_lambda(1, 0, &input), xlerrNum);
 }
@@ -507,7 +508,7 @@ static void water_examples(HMODULE dll) {
     XLOPER12 input = replay_range(values, 5, 1, cells);
     water_shown("enhanced conductivity", lambdae(298.15, 998, &input)->val.num);
     water_shown("melting pressure", melt(0, 260)->val.num);
-    XLOPER12 *bounds = range(0); check(bounds->xltype == xltypeMulti);
+    const XLOPER12 *bounds = range(0); check(bounds->xltype == xltypeMulti);
     if (bounds->xltype == xltypeMulti) {
         water_shown("melting lower", bounds->val.array.lparray[0].val.num);
         water_shown("melting upper", bounds->val.array.lparray[1].val.num);
