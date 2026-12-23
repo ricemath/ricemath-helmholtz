@@ -26,3 +26,4 @@ Java packaging and bundled-library tests pass, as does the C smoke test. Adjuste
 C static/shared examples and WebAssembly replay pass, including 12056 equal-bit rows; the gate has reached Go validation.
 Go lint, race tests and benchmark smoke checks pass; cross-platform Go builds are running. Final documentation and HTTP checks have been replayed after the last reading-link correction.
 Go cross builds passed. Ada strict compilation, formatting and static checks passed, and its SPARK proof stage is running; no further documentation edits are planned.
+Ada proves all 29 checks and passes all 14 AUnit tests; standalone Go also passes. Python binding tests are now running in the project gate.
