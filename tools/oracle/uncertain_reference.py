@@ -13,7 +13,7 @@ import pathlib
 
 import mpmath as mp
 
-mp.mp.dps = 50
+PRECISION = 50
 
 FUNCS = {
     "product": lambda x, y, z: x * y * z,
@@ -34,6 +34,7 @@ CORRS = [(0, 0, 0), (mp.mpf("0.5"), mp.mpf("-0.25"), mp.mpf("0.75")), (1, 1, 1)]
 
 
 def main():
+    mp.mp.prec = int(PRECISION * 3.33) + 10
     rows = []
     for name, f in FUNCS.items():
         for p in POINTS:
@@ -53,7 +54,7 @@ def main():
                     )
                     s = mp.sqrt(max(var, 0))
                     vals = g + list(u) + list(c) + [s]
-                    rows.append("\t".join([name] + [mp.nstr(v, 30) for v in vals]))
+                    rows.append("\t".join([name] + [str(mp.nstr(mp.mpf(v), 30)) for v in vals]))
     root = pathlib.Path(__file__).resolve().parents[2]
     (root / "tests" / "data" / "uncertain_reference.tsv").write_text(
         "\n".join(rows) + "\n"
