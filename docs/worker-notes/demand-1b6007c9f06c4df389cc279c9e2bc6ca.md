@@ -1,1 +1,2 @@
 Plan: extend csproj for pack with runtimes/<rid>/native, add package-tests project, nuget.yml, gate step, README install. win-arm64 not built by c-release/release-ci -> named in README.
+- 2026-12-23T19:57:33Z launcher: no commit for 68 s; 129 s elapsed. Files changed so far: csharp/package-tests/PackageTests.csproj, csharp/package-tests/nuget.config, csharp/src/Helmholtz.cs, csharp/src/RiceMath.Helmholtz.csproj, docs/worker-notes/demand-1b6007c9f06c4df389cc279c9e2bc6ca.md, tools/gate.sh.
