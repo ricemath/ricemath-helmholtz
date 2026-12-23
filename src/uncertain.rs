@@ -119,7 +119,8 @@ impl<T: Float> Measured<T> {
         self.value
     }
 
-    /// The standard deviation.
+    /// Gives the standard deviation of a measured number, in the unit of its value. Use it to
+    /// read the spread back.
     ///
     /// # Usage
     ///
@@ -265,7 +266,8 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 
-/// Checks a correlation matrix: symmetric, diagonal 1, positive semidefinite.
+/// Checks a correlation matrix: symmetric, diagonal 1, positive semidefinite. Use it to test a
+/// table before a `_propagate` call.
 ///
 /// # Errors
 ///
@@ -340,7 +342,8 @@ fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
 }
 
 /// The output standard deviation: the square root of the sum over i and j of
-/// g[i] g[j] u[i] u[j] r[i][j]. `corr` is the identity when `None`.
+/// g[i] g[j] u[i] u[j] r[i][j]. `corr` is the identity when `None`. Use it to combine a
+/// gradient with standard deviations.
 ///
 /// # Errors
 ///
