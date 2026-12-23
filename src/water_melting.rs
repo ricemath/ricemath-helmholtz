@@ -15,8 +15,10 @@
 //! pub fn sublimation_pressure<T: Float>(t: T) -> Result<T, Error>
 //! ```
 
+use crate::dual::{Dual, Inp, check_inputs, finish};
 use crate::error::{Error, check_rule};
 use crate::float::Float;
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 
 /// The solid phase of ordinary water on a melting curve.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -225,4 +227,306 @@ pub fn sublimation_pressure<T: Float>(t: T) -> Result<T, Error> {
             reason: "sublimation pressure is not finite",
         })
     }
+}
+
+// ---- Uncertain forms: `_u`, `_u_f32` and `_propagate` ------------------------------------
+// The slope is the exact derivative of Eq. (1) to (6) with respect to `t`. The ice form is chosen
+// by the caller, so the changes between two curves (M1 to M4) are never inside one call; the
+// ends of the range are domain limits and give the `near_limit` warning.
+
+/// The pressure and its derivative with respect to `t` for an ice form, in `f64`.
+fn melting_dual(ice: IceForm, t: Dual<1>) -> Dual<1> {
+    let one = Dual::konst(1.0);
+    match ice {
+        IceForm::Ih => {
+            let theta = t / T_TRIPLE;
+            let mut pi = one;
+            for (a, b) in [
+                (1.195_393_37e6, 3.0),
+                (8.081_831_59e4, 25.75),
+                (3.338_268_60e3, 103.75),
+            ] {
+                pi = pi + (one - theta.powf(b)) * a;
+            }
+            pi * P_TRIPLE
+        }
+        IceForm::III => {
+            let theta = t / 251.165;
+            (one - (one - theta.powf(60.0)) * 0.299_948) * 208.566e6
+        }
+        IceForm::V => {
+            let theta = t / 256.164;
+            (one - (one - theta.powf(8.0)) * 1.187_21) * 350.1e6
+        }
+        IceForm::VI => {
+            let theta = t / 273.31;
+            (one - (one - theta.powf(4.6)) * 1.074_76) * 632.4e6
+        }
+        IceForm::VII => {
+            let theta = t / 355.0;
+            let ln_pi = (one - one / theta) * 1.736_83 - (one - theta.powf(5.0)) * 5.446_06e-2
+                + (one - theta.powf(22.0)) * 8.061_06e-8;
+            ln_pi.exp() * 2216e6
+        }
+    }
+}
+
+fn melting_pressure_core<T: Float>(
+    ice: IceForm,
+    x: [T; 1],
+    u: [T; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+    strict: bool,
+) -> Result<(Uncertain<T>, [f64; 1]), UncertainError> {
+    let (lo, hi) = melting_range::<f64>(ice);
+    let inp = [Inp {
+        name: "t",
+        x: x[0].to_f64(),
+        u: u[0].to_f64(),
+        lo,
+        hi,
+        open_lo: false,
+    }];
+    check_inputs(&inp, corr)?;
+    let value = melting_pressure(ice, x[0])?;
+    let p = melting_dual(ice, Dual::var(0, inp[0].x));
+    finish(value, p.d, &inp, corr, strict, None, None)
+}
+
+fn sublimation_pressure_core<T: Float>(
+    x: [T; 1],
+    u: [T; 1],
+    corr: Option<&[[f64; 1]; 1]>,
+    strict: bool,
+) -> Result<(Uncertain<T>, [f64; 1]), UncertainError> {
+    let inp = [Inp {
+        name: "t",
+        x: x[0].to_f64(),
+        u: u[0].to_f64(),
+        lo: 50.0,
+        hi: T_TRIPLE,
+        open_lo: false,
+    }];
+    check_inputs(&inp, corr)?;
+    let value = sublimation_pressure(x[0])?;
+    let theta = Dual::<1>::var(0, inp[0].x) / T_TRIPLE;
+    let mut sum = Dual::konst(0.0);
+    for (a, b) in [
+        (-21.214_400_6, 3.333_333_33e-3),
+        (27.320_381_9, 1.206_666_67),
+        (-6.105_981_30, 1.703_333_33),
+    ] {
+        sum = sum + theta.powf(b) * a;
+    }
+    let p = (sum / theta).exp() * P_TRIPLE;
+    finish(value, p.d, &inp, corr, strict, None, None)
+}
+
+/// Gives the melting pressure in Pa with its standard deviation, from measured inputs (t). The value has
+/// the bits of [`melting_pressure`].
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for a measured `t`; the ice form stays plain. A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves the melting range of the ice form. The curves of two ice forms meet at a corner (M1 to M4), but the caller picks the form, so no corner lies inside one call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_melting::{IceForm, melting_pressure, melting_pressure_u};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(260.0_f64, 0.5).unwrap();
+/// let r = melting_pressure_u(IceForm::Ih, t).unwrap();
+/// assert_eq!(r.value.to_bits(), melting_pressure(IceForm::Ih, 260.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`melting_pressure`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`melting_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn melting_pressure_u(ice: IceForm, t: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    melting_pressure_core(ice, [t.value()], [t.std_dev()], None, false).map(|(r, _)| r)
+}
+
+/// Gives the melting pressure in Pa with its standard deviation, from measured inputs (t). The value has
+/// the bits of [`melting_pressure`].
+/// It calculates in `f64` and rounds once at the end.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for a measured `t`; the ice form stays plain. A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves the melting range of the ice form. The curves of two ice forms meet at a corner (M1 to M4), but the caller picks the form, so no corner lies inside one call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_melting::{IceForm, melting_pressure, melting_pressure_u_f32};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(260.0_f32, 0.5).unwrap();
+/// let r = melting_pressure_u_f32(IceForm::Ih, t).unwrap();
+/// assert_eq!(r.value.to_bits(), melting_pressure(IceForm::Ih, 260.0_f32).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`melting_pressure`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`melting_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn melting_pressure_u_f32(ice: IceForm, t: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    melting_pressure_core(ice, [t.value()], [t.std_dev()], None, false).map(|(r, _)| r)
+}
+
+/// Gives the melting pressure in Pa with its standard deviation and the full gradient, from arrays of
+/// value and standard deviation of t and an optional 1 by 1 correlation table.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, `Plain` for the plain input errors, and `Unavailable` when a slope is not finite, also for an exact input.
+///
+/// # Usage
+///
+/// Use it for a measured `t`; the ice form stays plain. A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves the melting range of the ice form. The curves of two ice forms meet at a corner (M1 to M4), but the caller picks the form, so no corner lies inside one call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_melting::melting_pressure_propagate;
+/// use ricemath_helmholtz::water_melting::IceForm;
+/// let r = melting_pressure_propagate(IceForm::Ih, [260.0], [0.5], None).unwrap();
+/// assert!(r.output.std_dev > 0.0 && r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`melting_pressure`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`melting_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn melting_pressure_propagate(ice: IceForm, x: [f64; 1], std_dev: [f64; 1], corr: Option<&[[f64; 1]; 1]>) -> Result<Propagated<f64, 1>, UncertainError> {
+    let (output, gradient) = melting_pressure_core(ice, x, std_dev, corr, true)?;
+    Ok(Propagated { output, gradient })
+}
+
+/// Gives the sublimation pressure in Pa with its standard deviation, from measured inputs (t). The value has
+/// the bits of [`sublimation_pressure`].
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for a measured `t`. A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves 50 K to 273.16 K.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_melting::{sublimation_pressure, sublimation_pressure_u};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(230.0_f64, 0.5).unwrap();
+/// let r = sublimation_pressure_u(t).unwrap();
+/// assert_eq!(r.value.to_bits(), sublimation_pressure(230.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`sublimation_pressure`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`sublimation_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn sublimation_pressure_u(t: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    sublimation_pressure_core([t.value()], [t.std_dev()], None, false).map(|(r, _)| r)
+}
+
+/// Gives the sublimation pressure in Pa with its standard deviation, from measured inputs (t). The value has
+/// the bits of [`sublimation_pressure`].
+/// It calculates in `f64` and rounds once at the end.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for a measured `t`. A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves 50 K to 273.16 K.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_melting::{sublimation_pressure, sublimation_pressure_u_f32};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(230.0_f32, 0.5).unwrap();
+/// let r = sublimation_pressure_u_f32(t).unwrap();
+/// assert_eq!(r.value.to_bits(), sublimation_pressure(230.0_f32).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`sublimation_pressure`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`sublimation_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn sublimation_pressure_u_f32(t: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    sublimation_pressure_core([t.value()], [t.std_dev()], None, false).map(|(r, _)| r)
+}
+
+/// Gives the sublimation pressure in Pa with its standard deviation and the full gradient, from arrays of
+/// value and standard deviation of t and an optional 1 by 1 correlation table.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, `Plain` for the plain input errors, and `Unavailable` when a slope is not finite, also for an exact input.
+///
+/// # Usage
+///
+/// Use it for a measured `t`. A warning `near_limit` names `t` when `t` plus or minus 2 standard deviations leaves 50 K to 273.16 K.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_melting::sublimation_pressure_propagate;
+/// let r = sublimation_pressure_propagate([230.0], [0.5], None).unwrap();
+/// assert!(r.output.std_dev > 0.0 && r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`sublimation_pressure`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`sublimation_pressure`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn sublimation_pressure_propagate(x: [f64; 1], std_dev: [f64; 1], corr: Option<&[[f64; 1]; 1]>) -> Result<Propagated<f64, 1>, UncertainError> {
+    let (output, gradient) = sublimation_pressure_core(x, std_dev, corr, true)?;
+    Ok(Propagated { output, gradient })
 }
