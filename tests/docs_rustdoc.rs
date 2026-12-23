@@ -35,7 +35,7 @@ fn public_docs(source: &str) -> Vec<(String, String)> {
             doc.push_str(comment.strip_prefix(' ').unwrap_or(comment));
             doc.push('\n');
         } else if text.starts_with("pub fn ") || (float_trait && text.starts_with("fn ")) {
-            entries.push((text.to_string(), std::mem::take(&mut doc)));
+            entries.push((text.to_string(), core::mem::take(&mut doc)));
         } else if !text.is_empty() && !text.starts_with("#[") && !text.starts_with("//") {
             doc.clear();
         }

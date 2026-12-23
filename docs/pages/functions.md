@@ -5,8 +5,7 @@
 ## In plain words
 
 This library works out how one liquid or gas behaves.
-You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as <abbr title="Pressure: force per unit of area, measured in pascals (Pa).">pressure</abbr> and boiling conditions.
-The library includes no data for real substances.
+You give it a <abbr title="Model: numbers and rules that describe a substance.">model</abbr> of the substance, and it gives back numbers such as <abbr title="Pressure: force per unit of area, measured in pascals (Pa).">pressure</abbr> and boiling conditions; the library includes no data for real substances.
 
 **What you can do with it:**
 
