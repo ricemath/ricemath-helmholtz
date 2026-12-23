@@ -21,3 +21,4 @@ SIMD tests pass on x86_64 and ARM64 under emulation. The gate is now testing no_
 - 2026-12-23T05:55:43Z launcher: no commit for 60 s; 817 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-fb2eae9ef31e47549e126e5bb4cfcf04.md, tests/docs_functions.rs.
 Final focused validation passes: 11 active documentation tests and all 103 English article links, with the HTTP test completing in 1.23 seconds. Waiting for the remaining project gate stages.
 The gate passed no_std tests, strict Rust documentation, the microcontroller build, and Java water/header checks; it is continuing through the language bindings.
+Java packaging and bundled-library tests pass, as does the C smoke test. Adjusted the envelope reading aid to the Gaussian article used for the model factor, avoiding the unrelated tangent-curve meaning.

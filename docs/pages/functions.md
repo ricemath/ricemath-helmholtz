@@ -128,7 +128,7 @@ The [Words to know](#words-to-know) list defines the page vocabulary.
 - **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow):** a result so small that the stored value loses relative precision or becomes zero.
 - **[Reciprocal](https://en.wikipedia.org/wiki/Multiplicative_inverse):** one divided by a value; the reciprocal of density is molar volume here.
 - **[Damping](https://en.wikipedia.org/wiki/Exponential_decay):** a factor that makes a contribution fade as an input moves away from its main region.
-- **[Envelope](https://en.wikipedia.org/wiki/Envelope_(mathematics)):** a factor that controls the outer shape and size of a model contribution.
+- **[Envelope](https://en.wikipedia.org/wiki/Gaussian_function):** a factor that controls the outer shape and size of a model contribution.
 - **[Exponentiation](https://en.wikipedia.org/wiki/Exponentiation):** raising a base to a power; the exponent specifies that power.
 - **[Fused multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation):** a multiplication and addition performed with one final rounding step.
 - **[Compressibility factor](https://en.wikipedia.org/wiki/Compressibility_factor):** pressure divided by ideal-gas pressure at the same temperature and molar density; stored as `z`.
