@@ -87,7 +87,10 @@ fn uncertain_fault(e: UncertainError, names: &[&str]) -> Fault {
                 "std_dev",
                 "std_dev is negative, infinite or NaN",
             );
-            names.iter().position(|n| *n == input).map_or(f, |k| f.at(k))
+            names
+                .iter()
+                .position(|n| *n == input)
+                .map_or(f, |k| f.at(k))
         }
         UncertainError::BadCorrelation { reason } => {
             Fault::new(RM_HELMHOLTZ_BAD_CORRELATION, "correlation", reason)
@@ -103,7 +106,11 @@ unsafe fn drive<T: Float, const N: usize>(
     names: &[&str],
     io: Io<T>,
     plain: impl FnOnce([T; N]) -> Result<T, Error>,
-    wide: impl FnOnce([f64; N], [f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>,
+    wide: impl FnOnce(
+        [f64; N],
+        [f64; N],
+        Option<&[[f64; N]; N]>,
+    ) -> Result<Propagated<f64, N>, UncertainError>,
 ) -> Result<(), Fault> {
     if io.value.is_null() {
         return Err(null_fault("value"));
@@ -231,16 +238,31 @@ macro_rules! melting_export {
         #[doc = docs!(stringify!($name))]
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            ice: i32, value: *const $t, std_dev: *const $t, correlation: *const $t,
-            out: *mut RmMeasuredOut<$t>, out_grad: *mut $t, detail: *mut RmHelmholtzErrorDetail,
+            ice: i32,
+            value: *const $t,
+            std_dev: *const $t,
+            correlation: *const $t,
+            out: *mut RmMeasuredOut<$t>,
+            out_grad: *mut $t,
+            detail: *mut RmHelmholtzErrorDetail,
         ) -> i32 {
-            let io = Io { value, std_dev, correlation, out, out_grad };
+            let io = Io {
+                value,
+                std_dev,
+                correlation,
+                out,
+                out_grad,
+            };
             let result = run(|| {
                 let form = ice_of(ice)?;
                 // SAFETY: the contract of the export is the contract of `drive`.
                 unsafe {
-                    drive::<$t, 1>(&["t"], io, |[t]| water_melting::melting_pressure(form, t),
-                        |x, s, c| water_melting::melting_pressure_propagate(form, x, s, c))
+                    drive::<$t, 1>(
+                        &["t"],
+                        io,
+                        |[t]| water_melting::melting_pressure(form, t),
+                        |x, s, c| water_melting::melting_pressure_propagate(form, x, s, c),
+                    )
                 }
             });
             // SAFETY: `detail` follows the contract of the export.

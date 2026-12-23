@@ -174,7 +174,13 @@ fn reference_replay_water() {
         assert!(rel(out.std_dev, want) < 1e-9, "{line}");
         assert!(rel(grad, g) < 1e-9, "{line}");
         if let Some(k) = ice {
-            let form = [IceForm::Ih, IceForm::III, IceForm::V, IceForm::VI, IceForm::VII][k];
+            let form = [
+                IceForm::Ih,
+                IceForm::III,
+                IceForm::V,
+                IceForm::VI,
+                IceForm::VII,
+            ][k];
             assert_eq!(
                 out.value.to_bits(),
                 melting_pressure(form, t[0]).unwrap().to_bits()
