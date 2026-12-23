@@ -409,6 +409,7 @@ int main(int argc, char **argv) {
     test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll); test_mixture(dll);
     failures += check_exports();
     water_tests(dll);
+    water_examples(dll);
     failures += check_document(dll);
     if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }
     check(frees > 1); check(close() == 1);

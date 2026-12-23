@@ -162,3 +162,22 @@ end
 %!     end
 %! end
 %! assert(checked > 200);
+
+%!test
+%! % Given the documented water calls, their measured output remains on the page.
+%! root = fileparts(fileparts(fileparts(which('test_part1'))));
+%! text = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! c = struct('cp', 4200, 'cv', 4000, 'viscosity', .001, 'drho_dp', 0, 'drho_dp_ref', 0);
+%! names = {'viscosity', 'enhanced viscosity', 'conductivity', 'enhanced conductivity', ...
+%!          'melting pressure', 'sublimation pressure', 'melting lower', 'melting upper'};
+%! r = ricemath.helmholtz.melting_range(0);
+%! if isstruct(r), r = [r.lo, r.hi]; end
+%! values = [ricemath.helmholtz.water_viscosity(298.15, 998), ...
+%!           ricemath.helmholtz.water_viscosity_enhanced(298.15, 998, 0, 0), ...
+%!           ricemath.helmholtz.water_conductivity(298.15, 998), ...
+%!           ricemath.helmholtz.water_conductivity_enhanced(298.15, 998, c), ...
+%!           ricemath.helmholtz.melting_pressure(0, 260), ...
+%!           ricemath.helmholtz.sublimation_pressure(230), r(1), r(2)];
+%! for idx = 1:numel(values)
+%!     assert(!isempty(strfind(text, sprintf('%s = %.12g', names{idx}, values(idx)))));
+%! end

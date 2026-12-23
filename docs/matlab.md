@@ -1090,6 +1090,33 @@ The error `invalid_input` means an argument breaks its limits: the message names
 
 The result is the Rust result, bit for bit. The replay test runs every row of the Rust test data through the MEX gateway and compares the bits, the codes and the detail fields. The largest difference is none: all bits are equal. How well a model fits a real substance depends on your coefficients: check the model range yourself.
 
+### Water call examples
+
+```matlab
+mu = ricemath.helmholtz.water_viscosity(298.15, 998);
+lambda = ricemath.helmholtz.water_conductivity(298.15, 998);
+mu_enhanced = ricemath.helmholtz.water_viscosity_enhanced(298.15, 998, 0, 0);
+critical = struct('cp', 4200, 'cv', 4000, 'viscosity', .001, ...
+                  'drho_dp', 0, 'drho_dp_ref', 0);
+lambda_enhanced = ricemath.helmholtz.water_conductivity_enhanced(298.15, 998, critical);
+p_melt = ricemath.helmholtz.melting_pressure(0, 260);
+range = ricemath.helmholtz.melting_range(0);
+p_sub = ricemath.helmholtz.sublimation_pressure(230);
+```
+
+The critical inputs are illustrative caller data. The tests check these results:
+
+```text
+viscosity = 0.00088973510015
+enhanced viscosity = 0.00088973510015
+conductivity = 0.607712867588
+enhanced conductivity = 0.607712867588
+melting pressure = 138268113.002
+sublimation pressure = 8.94735274019
+melting lower = 251.165
+melting upper = 273.16
+```
+
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-helmholtz/blob/main/CHANGELOG.md).

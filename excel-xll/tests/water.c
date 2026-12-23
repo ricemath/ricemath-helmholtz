@@ -81,3 +81,33 @@ static void water_melting(HMODULE dll) {
 static void water_tests(HMODULE dll) {
     water_transport(dll, 0); water_transport(dll, 1); water_melting(dll);
 }
+
+static void water_shown(const char *label, double value) {
+    char expected[160]; (void)snprintf(expected, sizeof expected, "%s = %.12g", label, value);
+    FILE *file = fopen("docs/excel-xll.md", "r"); check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; int found = 0;
+    while (fgets(line, sizeof line, file) != NULL) { if (strstr(line, expected) != NULL) { found = 1; } }
+    (void)fclose(file); check(found);
+}
+static void water_examples(HMODULE dll) {
+    WaterTwo mu; WaterFour mue; WaterTwo lambda; WaterCritical lambdae;
+    WaterTwo melt; WaterOne range; WaterOne sub;
+    LOAD_PROC(mu, dll, "xll_water_viscosity"); LOAD_PROC(mue, dll, "xll_water_viscosity_enhanced");
+    LOAD_PROC(lambda, dll, "xll_water_conductivity"); LOAD_PROC(lambdae, dll, "xll_water_conductivity_enhanced");
+    LOAD_PROC(melt, dll, "xll_melting_pressure"); LOAD_PROC(range, dll, "xll_melting_range"); LOAD_PROC(sub, dll, "xll_sublimation_pressure");
+    check(mu != NULL && mue != NULL && lambda != NULL && lambdae != NULL && melt != NULL && range != NULL && sub != NULL);
+    if (mu == NULL || mue == NULL || lambda == NULL || lambdae == NULL || melt == NULL || range == NULL || sub == NULL) { return; }
+    water_shown("viscosity", mu(298.15, 998)->val.num);
+    water_shown("enhanced viscosity", mue(298.15, 998, 0, 0)->val.num);
+    water_shown("conductivity", lambda(298.15, 998)->val.num);
+    const double values[5] = {4200, 4000, .001, 0, 0}; XLOPER12 cells[5];
+    XLOPER12 input = replay_range(values, 5, 1, cells);
+    water_shown("enhanced conductivity", lambdae(298.15, 998, &input)->val.num);
+    water_shown("melting pressure", melt(0, 260)->val.num);
+    XLOPER12 *bounds = range(0); check(bounds->xltype == xltypeMulti);
+    if (bounds->xltype == xltypeMulti) {
+        water_shown("melting lower", bounds->val.array.lparray[0].val.num);
+        water_shown("melting upper", bounds->val.array.lparray[1].val.num);
+    }
+    water_shown("sublimation pressure", sub(230)->val.num);
+}
