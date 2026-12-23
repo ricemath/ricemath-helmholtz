@@ -10,7 +10,7 @@ internal unsafe struct RawIdealPower
 }
 
 /// <summary>Values of the C struct rm_helmholtz_ideal_power.</summary>
-public readonly partial record struct IdealPower(double N, double T)
+public readonly unsafe partial record struct IdealPower(double N, double T)
 {
     internal RawIdealPower ToRaw(Pins pins) => new RawIdealPower
     {
@@ -42,7 +42,7 @@ internal unsafe struct RawIdealPowerF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_ideal_power_f32.</summary>
-public readonly partial record struct IdealPowerF32(float N, float T)
+public readonly unsafe partial record struct IdealPowerF32(float N, float T)
 {
     internal RawIdealPowerF32 ToRaw(Pins pins) => new RawIdealPowerF32
     {
@@ -74,7 +74,7 @@ internal unsafe struct RawPlanckEinstein
 }
 
 /// <summary>Values of the C struct rm_helmholtz_planck_einstein.</summary>
-public readonly partial record struct PlanckEinstein(double V, double Theta)
+public readonly unsafe partial record struct PlanckEinstein(double V, double Theta)
 {
     internal RawPlanckEinstein ToRaw(Pins pins) => new RawPlanckEinstein
     {
@@ -106,7 +106,7 @@ internal unsafe struct RawPlanckEinsteinF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_planck_einstein_f32.</summary>
-public readonly partial record struct PlanckEinsteinF32(float V, float Theta)
+public readonly unsafe partial record struct PlanckEinsteinF32(float V, float Theta)
 {
     internal RawPlanckEinsteinF32 ToRaw(Pins pins) => new RawPlanckEinsteinF32
     {
@@ -141,7 +141,7 @@ internal unsafe struct RawPowerTerm
 }
 
 /// <summary>Values of the C struct rm_helmholtz_power_term.</summary>
-public readonly partial record struct PowerTerm(double N, uint D, double T, uint L, double Gamma)
+public readonly unsafe partial record struct PowerTerm(double N, uint D, double T, uint L, double Gamma)
 {
     internal RawPowerTerm ToRaw(Pins pins) => new RawPowerTerm
     {
@@ -179,7 +179,7 @@ internal unsafe struct RawPowerTermF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_power_term_f32.</summary>
-public readonly partial record struct PowerTermF32(float N, uint D, float T, uint L, float Gamma)
+public readonly unsafe partial record struct PowerTermF32(float N, uint D, float T, uint L, float Gamma)
 {
     internal RawPowerTermF32 ToRaw(Pins pins) => new RawPowerTermF32
     {
@@ -219,7 +219,7 @@ internal unsafe struct RawGaussTerm
 }
 
 /// <summary>Values of the C struct rm_helmholtz_gauss_term.</summary>
-public readonly partial record struct GaussTerm(double N, uint D, double T, double Eta, double Beta, double Gamma, double Epsilon)
+public readonly unsafe partial record struct GaussTerm(double N, uint D, double T, double Eta, double Beta, double Gamma, double Epsilon)
 {
     internal RawGaussTerm ToRaw(Pins pins) => new RawGaussTerm
     {
@@ -261,7 +261,7 @@ internal unsafe struct RawGaussTermF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_gauss_term_f32.</summary>
-public readonly partial record struct GaussTermF32(float N, uint D, float T, float Eta, float Beta, float Gamma, float Epsilon)
+public readonly unsafe partial record struct GaussTermF32(float N, uint D, float T, float Eta, float Beta, float Gamma, float Epsilon)
 {
     internal RawGaussTermF32 ToRaw(Pins pins) => new RawGaussTermF32
     {
@@ -304,7 +304,7 @@ internal unsafe struct RawNonanalyticTerm
 }
 
 /// <summary>Values of the C struct rm_helmholtz_nonanalytic_term.</summary>
-public readonly partial record struct NonanalyticTerm(double N, double A, double B, double Beta, double BigA, double BigB, double BigC, double BigD)
+public readonly unsafe partial record struct NonanalyticTerm(double N, double A, double B, double Beta, double BigA, double BigB, double BigC, double BigD)
 {
     internal RawNonanalyticTerm ToRaw(Pins pins) => new RawNonanalyticTerm
     {
@@ -348,7 +348,7 @@ internal unsafe struct RawNonanalyticTermF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_nonanalytic_term_f32.</summary>
-public readonly partial record struct NonanalyticTermF32(float N, float A, float B, float Beta, float BigA, float BigB, float BigC, float BigD)
+public readonly unsafe partial record struct NonanalyticTermF32(float N, float A, float B, float Beta, float BigA, float BigB, float BigC, float BigD)
 {
     internal RawNonanalyticTermF32 ToRaw(Pins pins) => new RawNonanalyticTermF32
     {
@@ -391,7 +391,7 @@ internal unsafe struct RawIdeal
 }
 
 /// <summary>Values of the C struct rm_helmholtz_ideal.</summary>
-public readonly partial record struct Ideal(double A1, double A2, double C, IdealPower[] Power, PlanckEinstein[] Planck)
+public readonly unsafe partial record struct Ideal(double A1, double A2, double C, IdealPower[] Power, PlanckEinstein[] Planck)
 {
     internal RawIdeal ToRaw(Pins pins) => new RawIdeal
     {
@@ -431,7 +431,7 @@ internal unsafe struct RawIdealF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_ideal_f32.</summary>
-public readonly partial record struct IdealF32(float A1, float A2, float C, IdealPowerF32[] Power, PlanckEinsteinF32[] Planck)
+public readonly unsafe partial record struct IdealF32(float A1, float A2, float C, IdealPowerF32[] Power, PlanckEinsteinF32[] Planck)
 {
     internal RawIdealF32 ToRaw(Pins pins) => new RawIdealF32
     {
@@ -470,7 +470,7 @@ internal unsafe struct RawResidual
 }
 
 /// <summary>Values of the C struct rm_helmholtz_residual.</summary>
-public readonly partial record struct Residual(PowerTerm[] Power, GaussTerm[] Gauss, NonanalyticTerm[] Nonanalytic)
+public readonly unsafe partial record struct Residual(PowerTerm[] Power, GaussTerm[] Gauss, NonanalyticTerm[] Nonanalytic)
 {
     internal RawResidual ToRaw(Pins pins) => new RawResidual
     {
@@ -508,7 +508,7 @@ internal unsafe struct RawResidualF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_residual_f32.</summary>
-public readonly partial record struct ResidualF32(PowerTermF32[] Power, GaussTermF32[] Gauss, NonanalyticTermF32[] Nonanalytic)
+public readonly unsafe partial record struct ResidualF32(PowerTermF32[] Power, GaussTermF32[] Gauss, NonanalyticTermF32[] Nonanalytic)
 {
     internal RawResidualF32 ToRaw(Pins pins) => new RawResidualF32
     {
@@ -546,7 +546,7 @@ internal unsafe struct RawDerivs
 }
 
 /// <summary>Values of the C struct rm_helmholtz_derivs.</summary>
-public readonly partial record struct Derivs(double A, double AD, double AT, double ADd, double ADt, double ATt)
+public readonly unsafe partial record struct Derivs(double A, double AD, double AT, double ADd, double ADt, double ATt)
 {
     internal RawDerivs ToRaw(Pins pins) => new RawDerivs
     {
@@ -586,7 +586,7 @@ internal unsafe struct RawDerivsF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_derivs_f32.</summary>
-public readonly partial record struct DerivsF32(float A, float AD, float AT, float ADd, float ADt, float ATt)
+public readonly unsafe partial record struct DerivsF32(float A, float AD, float AT, float ADd, float ADt, float ATt)
 {
     internal RawDerivsF32 ToRaw(Pins pins) => new RawDerivsF32
     {
@@ -622,7 +622,7 @@ internal unsafe struct RawAncillaryTerm
 }
 
 /// <summary>Values of the C struct rm_helmholtz_ancillary_term.</summary>
-public readonly partial record struct AncillaryTerm(double N, double T)
+public readonly unsafe partial record struct AncillaryTerm(double N, double T)
 {
     internal RawAncillaryTerm ToRaw(Pins pins) => new RawAncillaryTerm
     {
@@ -654,7 +654,7 @@ internal unsafe struct RawAncillaryTermF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_ancillary_term_f32.</summary>
-public readonly partial record struct AncillaryTermF32(float N, float T)
+public readonly unsafe partial record struct AncillaryTermF32(float N, float T)
 {
     internal RawAncillaryTermF32 ToRaw(Pins pins) => new RawAncillaryTermF32
     {
@@ -694,7 +694,7 @@ internal unsafe struct RawFluid
 }
 
 /// <summary>Values of the C struct rm_helmholtz_fluid.</summary>
-public readonly partial record struct Fluid(double TRed, double RhoRed, double R, double MolarMass, double TCrit, double PCrit, double RhoCrit, double RhoMax, Ideal Ideal, Residual Residual)
+public readonly unsafe partial record struct Fluid(double TRed, double RhoRed, double R, double MolarMass, double TCrit, double PCrit, double RhoCrit, double RhoMax, Ideal Ideal, Residual Residual)
 {
     internal RawFluid ToRaw(Pins pins) => new RawFluid
     {
@@ -740,7 +740,7 @@ internal unsafe struct RawFluidF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_fluid_f32.</summary>
-public readonly partial record struct FluidF32(float TRed, float RhoRed, float R, float MolarMass, float TCrit, float PCrit, float RhoCrit, float RhoMax, IdealF32 Ideal, ResidualF32 Residual)
+public readonly unsafe partial record struct FluidF32(float TRed, float RhoRed, float R, float MolarMass, float TCrit, float PCrit, float RhoCrit, float RhoMax, IdealF32 Ideal, ResidualF32 Residual)
 {
     internal RawFluidF32 ToRaw(Pins pins) => new RawFluidF32
     {
@@ -789,7 +789,7 @@ internal unsafe struct RawStateValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_state_values.</summary>
-public readonly partial record struct StateValues(double P, double Z, double U, double H, double S, double A, double G, double Cv, double Cp, double W, double DpDrho, double DpDt, double LnPhi)
+public readonly unsafe partial record struct StateValues(double P, double Z, double U, double H, double S, double A, double G, double Cv, double Cp, double W, double DpDrho, double DpDt, double LnPhi)
 {
     internal RawStateValues ToRaw(Pins pins) => new RawStateValues
     {
@@ -843,7 +843,7 @@ internal unsafe struct RawStateValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_state_values_f32.</summary>
-public readonly partial record struct StateValuesF32(float P, float Z, float U, float H, float S, float A, float G, float Cv, float Cp, float W, float DpDrho, float DpDt, float LnPhi)
+public readonly unsafe partial record struct StateValuesF32(float P, float Z, float U, float H, float S, float A, float G, float Cv, float Cp, float W, float DpDrho, float DpDt, float LnPhi)
 {
     internal RawStateValuesF32 ToRaw(Pins pins) => new RawStateValuesF32
     {
@@ -888,7 +888,7 @@ internal unsafe struct RawSaturationValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_saturation_values.</summary>
-public readonly partial record struct SaturationValues(double P, double RhoL, double RhoV, uint Iterations)
+public readonly unsafe partial record struct SaturationValues(double P, double RhoL, double RhoV, uint Iterations)
 {
     internal RawSaturationValues ToRaw(Pins pins) => new RawSaturationValues
     {
@@ -924,7 +924,7 @@ internal unsafe struct RawSaturationValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_saturation_values_f32.</summary>
-public readonly partial record struct SaturationValuesF32(float P, float RhoL, float RhoV, uint Iterations)
+public readonly unsafe partial record struct SaturationValuesF32(float P, float RhoL, float RhoV, uint Iterations)
 {
     internal RawSaturationValuesF32 ToRaw(Pins pins) => new RawSaturationValuesF32
     {
@@ -960,7 +960,7 @@ internal unsafe struct RawSaturationPValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_saturation_p_values.</summary>
-public readonly partial record struct SaturationPValues(double T, double RhoL, double RhoV, uint Iterations)
+public readonly unsafe partial record struct SaturationPValues(double T, double RhoL, double RhoV, uint Iterations)
 {
     internal RawSaturationPValues ToRaw(Pins pins) => new RawSaturationPValues
     {
@@ -996,7 +996,7 @@ internal unsafe struct RawSaturationPValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_saturation_p_values_f32.</summary>
-public readonly partial record struct SaturationPValuesF32(float T, float RhoL, float RhoV, uint Iterations)
+public readonly unsafe partial record struct SaturationPValuesF32(float T, float RhoL, float RhoV, uint Iterations)
 {
     internal RawSaturationPValuesF32 ToRaw(Pins pins) => new RawSaturationPValuesF32
     {
@@ -1031,7 +1031,7 @@ internal unsafe struct RawFlashValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_flash_values.</summary>
-public readonly partial record struct FlashValues(int Phase, double Rho, StateValues State)
+public readonly unsafe partial record struct FlashValues(int Phase, double Rho, StateValues State)
 {
     internal RawFlashValues ToRaw(Pins pins) => new RawFlashValues
     {
@@ -1065,7 +1065,7 @@ internal unsafe struct RawFlashValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_flash_values_f32.</summary>
-public readonly partial record struct FlashValuesF32(int Phase, float Rho, StateValuesF32 State)
+public readonly unsafe partial record struct FlashValuesF32(int Phase, float Rho, StateValuesF32 State)
 {
     internal RawFlashValuesF32 ToRaw(Pins pins) => new RawFlashValuesF32
     {
@@ -1102,7 +1102,7 @@ internal unsafe struct RawStateDerivedValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_state_derived_values.</summary>
-public readonly partial record struct StateDerivedValues(double KappaT, double AlphaP, double MuJt, double KappaS, double Gamma, double KappaIsentropic)
+public readonly unsafe partial record struct StateDerivedValues(double KappaT, double AlphaP, double MuJt, double KappaS, double Gamma, double KappaIsentropic)
 {
     internal RawStateDerivedValues ToRaw(Pins pins) => new RawStateDerivedValues
     {
@@ -1142,7 +1142,7 @@ internal unsafe struct RawStateDerivedValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_state_derived_values_f32.</summary>
-public readonly partial record struct StateDerivedValuesF32(float KappaT, float AlphaP, float MuJt, float KappaS, float Gamma, float KappaIsentropic)
+public readonly unsafe partial record struct StateDerivedValuesF32(float KappaT, float AlphaP, float MuJt, float KappaS, float Gamma, float KappaIsentropic)
 {
     internal RawStateDerivedValuesF32 ToRaw(Pins pins) => new RawStateDerivedValuesF32
     {
@@ -1180,7 +1180,7 @@ internal unsafe struct RawVaporizationValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_vaporization_values.</summary>
-public readonly partial record struct VaporizationValues(SaturationValues Sat, double Dh, double Ds, double DpDt)
+public readonly unsafe partial record struct VaporizationValues(SaturationValues Sat, double Dh, double Ds, double DpDt)
 {
     internal RawVaporizationValues ToRaw(Pins pins) => new RawVaporizationValues
     {
@@ -1216,7 +1216,7 @@ internal unsafe struct RawVaporizationValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_vaporization_values_f32.</summary>
-public readonly partial record struct VaporizationValuesF32(SaturationValuesF32 Sat, float Dh, float Ds, float DpDt)
+public readonly unsafe partial record struct VaporizationValuesF32(SaturationValuesF32 Sat, float Dh, float Ds, float DpDt)
 {
     internal RawVaporizationValuesF32 ToRaw(Pins pins) => new RawVaporizationValuesF32
     {
@@ -1255,7 +1255,7 @@ internal unsafe struct RawSaturationSlopesValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_saturation_slopes_values.</summary>
-public readonly partial record struct SaturationSlopesValues(VaporizationValues Vap, double DrhoLDt, double DrhoVDt, double DhLDt, double DhVDt, double CSatL, double CSatV)
+public readonly unsafe partial record struct SaturationSlopesValues(VaporizationValues Vap, double DrhoLDt, double DrhoVDt, double DhLDt, double DhVDt, double CSatL, double CSatV)
 {
     internal RawSaturationSlopesValues ToRaw(Pins pins) => new RawSaturationSlopesValues
     {
@@ -1297,7 +1297,7 @@ internal unsafe struct RawSaturationSlopesValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_saturation_slopes_values_f32.</summary>
-public readonly partial record struct SaturationSlopesValuesF32(VaporizationValuesF32 Vap, float DrhoLDt, float DrhoVDt, float DhLDt, float DhVDt, float CSatL, float CSatV)
+public readonly unsafe partial record struct SaturationSlopesValuesF32(VaporizationValuesF32 Vap, float DrhoLDt, float DrhoVDt, float DhLDt, float DhVDt, float CSatL, float CSatV)
 {
     internal RawSaturationSlopesValuesF32 ToRaw(Pins pins) => new RawSaturationSlopesValuesF32
     {
@@ -1335,7 +1335,7 @@ internal unsafe struct RawPxFlash
 }
 
 /// <summary>Values of the C struct rm_helmholtz_px_flash.</summary>
-public readonly partial record struct PxFlash(double T, double Rho, double Quality)
+public readonly unsafe partial record struct PxFlash(double T, double Rho, double Quality)
 {
     internal RawPxFlash ToRaw(Pins pins) => new RawPxFlash
     {
@@ -1369,7 +1369,7 @@ internal unsafe struct RawPxFlashF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_px_flash_f32.</summary>
-public readonly partial record struct PxFlashF32(float T, float Rho, float Quality)
+public readonly unsafe partial record struct PxFlashF32(float T, float Rho, float Quality)
 {
     internal RawPxFlashF32 ToRaw(Pins pins) => new RawPxFlashF32
     {
@@ -1408,7 +1408,7 @@ internal unsafe struct RawQualityFlash
 }
 
 /// <summary>Values of the C struct rm_helmholtz_quality_flash.</summary>
-public readonly partial record struct QualityFlash(double T, double P, double RhoL, double RhoV, double Rho, double U, double H, double S)
+public readonly unsafe partial record struct QualityFlash(double T, double P, double RhoL, double RhoV, double Rho, double U, double H, double S)
 {
     internal RawQualityFlash ToRaw(Pins pins) => new RawQualityFlash
     {
@@ -1452,7 +1452,7 @@ internal unsafe struct RawQualityFlashF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_quality_flash_f32.</summary>
-public readonly partial record struct QualityFlashF32(float T, float P, float RhoL, float RhoV, float Rho, float U, float H, float S)
+public readonly unsafe partial record struct QualityFlashF32(float T, float P, float RhoL, float RhoV, float Rho, float U, float H, float S)
 {
     internal RawQualityFlashF32 ToRaw(Pins pins) => new RawQualityFlashF32
     {
@@ -1492,7 +1492,7 @@ internal unsafe struct RawDensityFlash
 }
 
 /// <summary>Values of the C struct rm_helmholtz_density_flash.</summary>
-public readonly partial record struct DensityFlash(int Phase, double Quality, StateValues State, QualityFlash Flash)
+public readonly unsafe partial record struct DensityFlash(int Phase, double Quality, StateValues State, QualityFlash Flash)
 {
     internal RawDensityFlash ToRaw(Pins pins) => new RawDensityFlash
     {
@@ -1528,7 +1528,7 @@ internal unsafe struct RawDensityFlashF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_density_flash_f32.</summary>
-public readonly partial record struct DensityFlashF32(int Phase, float Quality, StateValuesF32 State, QualityFlashF32 Flash)
+public readonly unsafe partial record struct DensityFlashF32(int Phase, float Quality, StateValuesF32 State, QualityFlashF32 Flash)
 {
     internal RawDensityFlashF32 ToRaw(Pins pins) => new RawDensityFlashF32
     {
@@ -1567,7 +1567,7 @@ internal unsafe struct RawDoubleExpTerm
 }
 
 /// <summary>Values of the C struct rm_helmholtz_double_exp_term.</summary>
-public readonly partial record struct DoubleExpTerm(double N, uint D, double T, uint Ld, double Gd, uint Lt, double Gt)
+public readonly unsafe partial record struct DoubleExpTerm(double N, uint D, double T, uint Ld, double Gd, uint Lt, double Gt)
 {
     internal RawDoubleExpTerm ToRaw(Pins pins) => new RawDoubleExpTerm
     {
@@ -1609,7 +1609,7 @@ internal unsafe struct RawDoubleExpTermF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_double_exp_term_f32.</summary>
-public readonly partial record struct DoubleExpTermF32(float N, uint D, float T, uint Ld, float Gd, uint Lt, float Gt)
+public readonly unsafe partial record struct DoubleExpTermF32(float N, uint D, float T, uint Ld, float Gd, uint Lt, float Gt)
 {
     internal RawDoubleExpTermF32 ToRaw(Pins pins) => new RawDoubleExpTermF32
     {
@@ -1646,7 +1646,7 @@ internal unsafe struct RawSpinodal
 }
 
 /// <summary>Values of the C struct rm_helmholtz_spinodal.</summary>
-public readonly partial record struct Spinodal(double RhoV, double RhoL)
+public readonly unsafe partial record struct Spinodal(double RhoV, double RhoL)
 {
     internal RawSpinodal ToRaw(Pins pins) => new RawSpinodal
     {
@@ -1678,7 +1678,7 @@ internal unsafe struct RawSpinodalF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_spinodal_f32.</summary>
-public readonly partial record struct SpinodalF32(float RhoV, float RhoL)
+public readonly unsafe partial record struct SpinodalF32(float RhoV, float RhoL)
 {
     internal RawSpinodalF32 ToRaw(Pins pins) => new RawSpinodalF32
     {
@@ -1712,7 +1712,7 @@ internal unsafe struct RawCriticalPointValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_critical_point_values.</summary>
-public readonly partial record struct CriticalPointValues(double T, double Rho, double P, uint Iterations)
+public readonly unsafe partial record struct CriticalPointValues(double T, double Rho, double P, uint Iterations)
 {
     internal RawCriticalPointValues ToRaw(Pins pins) => new RawCriticalPointValues
     {
@@ -1748,7 +1748,7 @@ internal unsafe struct RawCriticalPointValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_critical_point_values_f32.</summary>
-public readonly partial record struct CriticalPointValuesF32(float T, float Rho, float P, uint Iterations)
+public readonly unsafe partial record struct CriticalPointValuesF32(float T, float Rho, float P, uint Iterations)
 {
     internal RawCriticalPointValuesF32 ToRaw(Pins pins) => new RawCriticalPointValuesF32
     {
@@ -1785,7 +1785,7 @@ internal unsafe struct RawWaterConductivityCritical
 }
 
 /// <summary>Values of the C struct rm_helmholtz_water_conductivity_critical.</summary>
-public readonly partial record struct WaterConductivityCritical(double Cp, double Cv, double Viscosity, double DrhoDp, double DrhoDpRef)
+public readonly unsafe partial record struct WaterConductivityCritical(double Cp, double Cv, double Viscosity, double DrhoDp, double DrhoDpRef)
 {
     internal RawWaterConductivityCritical ToRaw(Pins pins) => new RawWaterConductivityCritical
     {
@@ -1823,7 +1823,7 @@ internal unsafe struct RawWaterConductivityCriticalF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_water_conductivity_critical_f32.</summary>
-public readonly partial record struct WaterConductivityCriticalF32(float Cp, float Cv, float Viscosity, float DrhoDp, float DrhoDpRef)
+public readonly unsafe partial record struct WaterConductivityCriticalF32(float Cp, float Cv, float Viscosity, float DrhoDp, float DrhoDpRef)
 {
     internal RawWaterConductivityCriticalF32 ToRaw(Pins pins) => new RawWaterConductivityCriticalF32
     {
@@ -1858,7 +1858,7 @@ internal unsafe struct RawMeltingRangeValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_melting_range_values.</summary>
-public readonly partial record struct MeltingRangeValues(double Lo, double Hi)
+public readonly unsafe partial record struct MeltingRangeValues(double Lo, double Hi)
 {
     internal RawMeltingRangeValues ToRaw(Pins pins) => new RawMeltingRangeValues
     {
@@ -1890,7 +1890,7 @@ internal unsafe struct RawMeltingRangeValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_melting_range_values_f32.</summary>
-public readonly partial record struct MeltingRangeValuesF32(float Lo, float Hi)
+public readonly unsafe partial record struct MeltingRangeValuesF32(float Lo, float Hi)
 {
     internal RawMeltingRangeValuesF32 ToRaw(Pins pins) => new RawMeltingRangeValuesF32
     {
@@ -1927,7 +1927,7 @@ internal unsafe struct RawGergTerm
 }
 
 /// <summary>Values of the C struct rm_helmholtz_gerg_term.</summary>
-public readonly partial record struct GergTerm(double N, uint D, double T, double Eta, double Epsilon, double Beta, double Gamma)
+public readonly unsafe partial record struct GergTerm(double N, uint D, double T, double Eta, double Epsilon, double Beta, double Gamma)
 {
     internal RawGergTerm ToRaw(Pins pins) => new RawGergTerm
     {
@@ -1969,7 +1969,7 @@ internal unsafe struct RawGergTermF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_gerg_term_f32.</summary>
-public readonly partial record struct GergTermF32(float N, uint D, float T, float Eta, float Epsilon, float Beta, float Gamma)
+public readonly unsafe partial record struct GergTermF32(float N, uint D, float T, float Eta, float Epsilon, float Beta, float Gamma)
 {
     internal RawGergTermF32 ToRaw(Pins pins) => new RawGergTermF32
     {
@@ -2006,7 +2006,7 @@ internal unsafe struct RawPureCritical
 }
 
 /// <summary>Values of the C struct rm_helmholtz_pure_critical.</summary>
-public readonly partial record struct PureCritical(double TC, double RhoC)
+public readonly unsafe partial record struct PureCritical(double TC, double RhoC)
 {
     internal RawPureCritical ToRaw(Pins pins) => new RawPureCritical
     {
@@ -2038,7 +2038,7 @@ internal unsafe struct RawPureCriticalF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_pure_critical_f32.</summary>
-public readonly partial record struct PureCriticalF32(float TC, float RhoC)
+public readonly unsafe partial record struct PureCriticalF32(float TC, float RhoC)
 {
     internal RawPureCriticalF32 ToRaw(Pins pins) => new RawPureCriticalF32
     {
@@ -2072,7 +2072,7 @@ internal unsafe struct RawGergPair
 }
 
 /// <summary>Values of the C struct rm_helmholtz_gerg_pair.</summary>
-public readonly partial record struct GergPair(double BetaT, double GammaT, double BetaV, double GammaV)
+public readonly unsafe partial record struct GergPair(double BetaT, double GammaT, double BetaV, double GammaV)
 {
     internal RawGergPair ToRaw(Pins pins) => new RawGergPair
     {
@@ -2108,7 +2108,7 @@ internal unsafe struct RawGergPairF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_gerg_pair_f32.</summary>
-public readonly partial record struct GergPairF32(float BetaT, float GammaT, float BetaV, float GammaV)
+public readonly unsafe partial record struct GergPairF32(float BetaT, float GammaT, float BetaV, float GammaV)
 {
     internal RawGergPairF32 ToRaw(Pins pins) => new RawGergPairF32
     {
@@ -2142,7 +2142,7 @@ internal unsafe struct RawLjPair
 }
 
 /// <summary>Values of the C struct rm_helmholtz_lj_pair.</summary>
-public readonly partial record struct LjPair(double ZetaT, double ZetaV)
+public readonly unsafe partial record struct LjPair(double ZetaT, double ZetaV)
 {
     internal RawLjPair ToRaw(Pins pins) => new RawLjPair
     {
@@ -2174,7 +2174,7 @@ internal unsafe struct RawLjPairF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_lj_pair_f32.</summary>
-public readonly partial record struct LjPairF32(float ZetaT, float ZetaV)
+public readonly unsafe partial record struct LjPairF32(float ZetaT, float ZetaV)
 {
     internal RawLjPairF32 ToRaw(Pins pins) => new RawLjPairF32
     {
@@ -2206,7 +2206,7 @@ internal unsafe struct RawReducing
 }
 
 /// <summary>Values of the C struct rm_helmholtz_reducing.</summary>
-public readonly partial record struct Reducing(double TR, double RhoR)
+public readonly unsafe partial record struct Reducing(double TR, double RhoR)
 {
     internal RawReducing ToRaw(Pins pins) => new RawReducing
     {
@@ -2238,7 +2238,7 @@ internal unsafe struct RawReducingF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_reducing_f32.</summary>
-public readonly partial record struct ReducingF32(float TR, float RhoR)
+public readonly unsafe partial record struct ReducingF32(float TR, float RhoR)
 {
     internal RawReducingF32 ToRaw(Pins pins) => new RawReducingF32
     {
@@ -2271,7 +2271,7 @@ internal unsafe struct RawComponent
 }
 
 /// <summary>Values of the C struct rm_helmholtz_component.</summary>
-public readonly partial record struct Component(PureCritical Critical, Ideal Ideal, Residual Residual)
+public readonly unsafe partial record struct Component(PureCritical Critical, Ideal Ideal, Residual Residual)
 {
     internal RawComponent ToRaw(Pins pins) => new RawComponent
     {
@@ -2303,7 +2303,7 @@ internal unsafe struct RawComponentF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_component_f32.</summary>
-public readonly partial record struct ComponentF32(PureCriticalF32 Critical, IdealF32 Ideal, ResidualF32 Residual)
+public readonly unsafe partial record struct ComponentF32(PureCriticalF32 Critical, IdealF32 Ideal, ResidualF32 Residual)
 {
     internal RawComponentF32 ToRaw(Pins pins) => new RawComponentF32
     {
@@ -2337,7 +2337,7 @@ internal unsafe struct RawDeparturePair
 }
 
 /// <summary>Values of the C struct rm_helmholtz_departure_pair.</summary>
-public readonly partial record struct DeparturePair(double F, PowerTerm[] Power, GergTerm[] Gerg)
+public readonly unsafe partial record struct DeparturePair(double F, PowerTerm[] Power, GergTerm[] Gerg)
 {
     internal RawDeparturePair ToRaw(Pins pins) => new RawDeparturePair
     {
@@ -2373,7 +2373,7 @@ internal unsafe struct RawDeparturePairF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_departure_pair_f32.</summary>
-public readonly partial record struct DeparturePairF32(float F, PowerTermF32[] Power, GergTermF32[] Gerg)
+public readonly unsafe partial record struct DeparturePairF32(float F, PowerTermF32[] Power, GergTermF32[] Gerg)
 {
     internal RawDeparturePairF32 ToRaw(Pins pins) => new RawDeparturePairF32
     {
@@ -2406,7 +2406,7 @@ internal unsafe struct RawMixtureValues
 }
 
 /// <summary>Values of the C struct rm_helmholtz_mixture_values.</summary>
-public readonly partial record struct MixtureValues(Derivs Ideal, Derivs Residual)
+public readonly unsafe partial record struct MixtureValues(Derivs Ideal, Derivs Residual)
 {
     internal RawMixtureValues ToRaw(Pins pins) => new RawMixtureValues
     {
@@ -2438,7 +2438,7 @@ internal unsafe struct RawMixtureValuesF32
 }
 
 /// <summary>Values of the C struct rm_helmholtz_mixture_values_f32.</summary>
-public readonly partial record struct MixtureValuesF32(DerivsF32 Ideal, DerivsF32 Residual)
+public readonly unsafe partial record struct MixtureValuesF32(DerivsF32 Ideal, DerivsF32 Residual)
 {
     internal RawMixtureValuesF32 ToRaw(Pins pins) => new RawMixtureValuesF32
     {

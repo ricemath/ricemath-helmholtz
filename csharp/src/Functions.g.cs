@@ -723,7 +723,7 @@ public static partial class Helmholtz
     }
 
     /// <summary>Calls rm_helmholtz_melting_range_f32.</summary>
-    public static unsafe MeltingRangeValuesF32 MeltingRange(int ice)
+    public static unsafe MeltingRangeValuesF32 MeltingRangeF32(int ice)
     {
         using var pins = new Pins();
         RawMeltingRangeValuesF32 result = default;
