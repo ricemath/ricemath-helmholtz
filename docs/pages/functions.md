@@ -54,51 +54,51 @@ Words such as <abbr title="Density: the amount of substance per unit of space, i
 - **Model:** numbers and rules that describe a substance.
 - **Coefficient:** a number that sets part of a model.
 - **Term:** one contribution to a sum in a model.
-- **Equation of state:** a model that links temperature, pressure and density.
-- **Mole (mol):** a unit that counts a fixed large number of molecules.
-- **Molar:** measured per mole, rather than per kilogram.
-- **Density:** the amount of substance per unit of space, in mol/m³ here.
-- **Temperature:** how hot a substance is, in kelvin (K) here.
-- **Pressure:** force per unit of area, in pascals (Pa) here.
+- **[Equation of state](https://en.wikipedia.org/wiki/Equation_of_state):** a model that links temperature, pressure and density.
+- **[Mole (mol)](https://en.wikipedia.org/wiki/Mole_(unit)):** a unit that counts a fixed large number of molecules.
+- **[Molar](https://en.wikipedia.org/wiki/Amount_of_substance):** measured per mole, rather than per kilogram.
+- **[Density](https://en.wikipedia.org/wiki/Density):** the amount of substance per unit of space, in mol/m³ here.
+- **[Temperature](https://en.wikipedia.org/wiki/Temperature):** how hot a substance is, in kelvin (K) here.
+- **[Pressure](https://en.wikipedia.org/wiki/Pressure):** force per unit of area, in pascals (Pa) here.
 - **Energy:** the capacity to transfer heat or do work, in joules (J).
-- **Enthalpy:** stored energy plus the energy associated with pressure and volume, in J/mol here.
-- **Entropy:** a measure of how energy is spread, in J/(mol K) here.
-- **Heat capacity:** heat needed for a unit rise in temperature, in J/(mol K) here.
-- **Helmholtz energy:** energy available to do work at fixed temperature and volume.
-- **Gibbs energy:** energy available to do work at fixed temperature and pressure.
-- **Ideal gas:** a model gas with no interactions between molecules.
+- **[Enthalpy](https://en.wikipedia.org/wiki/Enthalpy):** stored energy plus the energy associated with pressure and volume, in J/mol here.
+- **[Entropy](https://en.wikipedia.org/wiki/Entropy):** a measure of how energy is spread, in J/(mol K) here.
+- **[Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity):** heat needed for a unit rise in temperature, in J/(mol K) here.
+- **[Helmholtz energy](https://en.wikipedia.org/wiki/Helmholtz_free_energy):** energy available to do work at fixed temperature and volume.
+- **[Gibbs energy](https://en.wikipedia.org/wiki/Gibbs_free_energy):** energy available to do work at fixed temperature and pressure.
+- **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a model gas with no interactions between molecules.
 - **Residual:** the part of a model that adds the effects of molecular interactions.
 - **Reduced:** divided by a reference value so that the result has no unit.
-- **Derivative or slope:** the rate at which one value changes as an input changes.
-- **Partial derivative:** a derivative with other inputs held fixed.
-- **Phase:** a form of matter, such as liquid or vapor.
+- **[Derivative or slope](https://en.wikipedia.org/wiki/Derivative):** the rate at which one value changes as an input changes.
+- **[Partial derivative](https://en.wikipedia.org/wiki/Partial_derivative):** a derivative with other inputs held fixed.
+- **[Phase](https://en.wikipedia.org/wiki/Phase_(matter)):** a form of matter, such as liquid or vapor.
 - **Saturation or coexistence:** conditions where liquid and vapor can remain together in balance.
-- **Critical point:** the temperature and pressure where the liquid and vapor become indistinguishable.
+- **[Critical point](https://en.wikipedia.org/wiki/Critical_point_(thermodynamics)):** the temperature and pressure where the liquid and vapor become indistinguishable.
 - **Supercritical:** above both the model's critical temperature and pressure in the phase labels here.
 - **Stable:** the available state with the lowest Gibbs energy; mechanical stability alone means pressure rises with density.
 - **Flash:** a calculation that finds the state and, where supported, the liquid and vapor amounts.
 - **Quality:** the fraction of moles in the vapor phase, from zero for liquid to one for vapor.
 - **Ancillary fit:** a short model fitted to data, often used to start a more detailed calculation.
-- **Virial coefficient:** a correction to ideal-gas behavior at low density.
-- **Boyle temperature:** a temperature where the first low-density correction is zero.
-- **Joule-Thomson coefficient:** the temperature response to a pressure change at fixed enthalpy.
-- **Compressibility:** how much density changes with pressure.
-- **Thermal expansion:** how much volume changes with temperature.
-- **Fugacity coefficient:** a measure of departure from ideal-gas behavior used in phase balance.
-- **Surface tension:** force per length at a liquid surface, in newtons per metre (N/m).
-- **Spinodal:** a density where a uniform state's pressure slope reaches zero.
+- **[Virial coefficient](https://en.wikipedia.org/wiki/Virial_expansion):** a correction to ideal-gas behavior at low density.
+- **[Boyle temperature](https://en.wikipedia.org/wiki/Boyle_temperature):** a temperature where the first low-density correction is zero.
+- **[Joule-Thomson coefficient](https://en.wikipedia.org/wiki/Joule%E2%80%93Thomson_effect):** the temperature response to a pressure change at fixed enthalpy.
+- **[Compressibility](https://en.wikipedia.org/wiki/Compressibility):** how much density changes with pressure.
+- **[Thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion):** how much volume changes with temperature.
+- **[Fugacity coefficient](https://en.wikipedia.org/wiki/Fugacity):** a measure of departure from ideal-gas behavior used in phase balance.
+- **[Surface tension](https://en.wikipedia.org/wiki/Surface_tension):** force per length at a liquid surface, in newtons per metre (N/m).
+- **[Spinodal](https://en.wikipedia.org/wiki/Spinodal):** a density where a uniform state's pressure slope reaches zero.
 - **Gaussian:** a bell-shaped contribution to a model.
 - **Non-analytic:** a contribution designed for the sharp behavior near a critical point.
 - **Planck-Einstein term:** a model contribution that describes molecular energy modes.
-- **Hyperbolic sine and cosine:** two mathematical functions used in some ideal-gas models.
-- **Logarithm:** the inverse of raising a fixed base to a power; natural logarithms use the base e.
-- **Exponential:** the function that raises e to a power.
+- **[Hyperbolic sine and cosine](https://en.wikipedia.org/wiki/Hyperbolic_functions):** two mathematical functions used in some ideal-gas models.
+- **[Logarithm](https://en.wikipedia.org/wiki/Logarithm):** the inverse of raising a fixed base to a power; natural logarithms use the base e.
+- **[Exponential](https://en.wikipedia.org/wiki/Exponential_function):** the function that raises e to a power.
 - **Finite:** neither infinite nor NaN, which means “not a number.”
-- **Floating-point number:** a number stored with limited precision; Rust uses `f32` for 32 bits and `f64` for 64 bits.
+- **[Floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number stored with limited precision; Rust uses `f32` for 32 bits and `f64` for 64 bits.
 - **Bracket:** two limits that contain a solution with opposite signs of the error at the limits, or a solution at a limit.
 - **Converge:** approach a solution closely enough to meet the solver's stop rule.
-- **Newton method:** improve an estimate with the local slope of the error.
-- **Bisection:** repeatedly halve a bracket to locate a solution.
+- **[Newton method](https://en.wikipedia.org/wiki/Newton%27s_method):** improve an estimate with the local slope of the error.
+- **[Bisection](https://en.wikipedia.org/wiki/Bisection_method):** repeatedly halve a bracket to locate a solution.
 
 ## How the parts fit together
 
