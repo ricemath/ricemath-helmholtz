@@ -342,7 +342,7 @@ fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
 }
 
 /// The output standard deviation: the square root of the sum over i and j of
-/// g[i] g[j] u[i] u[j] r[i][j]. `corr` is the identity when `None`. Use it to combine a
+/// `g[i] g[j] u[i] u[j] r[i][j]`. `corr` is the identity when `None`. Use it to combine a
 /// gradient with standard deviations.
 ///
 /// # Errors
