@@ -18,7 +18,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
-        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
@@ -148,8 +148,8 @@ def check(root: Path) -> list[str]:
                           if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
                           or (label == "In plain words" and not plain(body)))
     paths = {root / p for p in
-             ("java/README.md", "README.md", "python/README.md", "wasm/js/README.md",
-              "go/README.md", "r/README.md", "cobol/README.md")}
+             ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
+              "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md")}
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):

@@ -136,3 +136,8 @@ Java rows use the standard JDK 22 FFM API, no JNI or third-party dependencies.
 They edit java/ and the gate, prerequisite setup and user pages named by their packet.
 Compile with --release 22 and -Xlint:all -Werror; run main-based tests with native access enabled.
 Each native call owns a confined Arena; only the shared library lookup has global lifetime.
+
+## C# binding (csharp/)
+C# rows edit csharp/ and the gate, prerequisite setup and user pages named by their packet.
+Target net10.0 with nullable on and warnings as errors; use `LibraryImport`, no third-party package.
+Build output goes under target/csharp; no obj/ or bin/ file is committed.
