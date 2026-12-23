@@ -14,14 +14,6 @@ use std::path::{Path, PathBuf};
 /// Path of the pinned data.
 pub(crate) const DATA: &str = "tests/data/plain_api.txt";
 
-/// Header of the data file.
-pub(crate) const HEADER: &str = concat!(
-    "# Pinned plain API of ricemath-helmholtz: signatures, C functions, result bits.\n",
-    "# Written by: cargo test --test plain_api_write -- --ignored\n",
-    "# Read by tests/plain_api_unchanged.rs, which never writes it.\n",
-    "# sig <file>::<name>#<n> <signature> | capi <name> <declaration> | res <function> <type> <point> <bits>\n",
-);
-
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(read) = fs::read_dir(dir) else { return };
     let mut entries: Vec<PathBuf> = read.filter_map(|e| e.ok().map(|e| e.path())).collect();
@@ -173,14 +165,4 @@ pub(crate) fn results() -> Vec<String> {
     results_for!(f64, "f64", out);
     results_for!(f32, "f32", out);
     out.lines().map(str::to_owned).collect()
-}
-
-/// The text of the data file.
-pub(crate) fn data_text() -> String {
-    let mut s = String::from(HEADER);
-    for l in signatures().into_iter().chain(capi()).chain(results()) {
-        s.push_str(&l);
-        s.push('\n');
-    }
-    s
 }
