@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-sudo apt-get install -y openjdk-25-jdk-headless gnat gprbuild r-base r-cran-testthat libaunit22-dev alire build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64 qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+sudo apt-get install -y dotnet-sdk-10.0 openjdk-25-jdk-headless gnat gprbuild r-base r-cran-testthat libaunit22-dev alire build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave perltidy wine wine64 qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross
 alr install gnatformat gnatcheck spark
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu
 sudo npm install --global typescript@5.9.3

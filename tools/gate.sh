@@ -52,7 +52,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in R Rscript c++ cargo java javac javadoc jar cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
+for tool in R Rscript c++ cargo dotnet java javac javadoc jar cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -410,6 +410,14 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/re
 java --enable-native-access=ALL-UNNAMED -cp target/java LoaderTest "$PWD/target/release/libricemath_helmholtz_capi.so"
 java --enable-native-access=ALL-UNNAMED -cp target/java DocumentationTest "$PWD/target/release/libricemath_helmholtz_capi.so"
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/helmholtz/*.java
+
+step "C#: strict build, format, header coverage and fixture replay"
+mkdir -p target/csharp
+dotnet restore csharp/tests/Tests.csproj
+dotnet build csharp/tests/Tests.csproj --no-restore -c Release -warnaserror -o target/csharp/out
+dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
+cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/csharp/fixture_results.tsv
+RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" dotnet target/csharp/out/Tests.dll target/csharp/fixture_results.tsv
 
 step "Java: Maven metadata and bundled jar replay without library overrides"
 java -cp target/java PackagingTest
