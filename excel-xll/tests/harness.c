@@ -486,7 +486,12 @@ static void water_melting(HMODULE dll) {
     (void)fclose(file); check(rows > 70); error(range(-1), xlerrNum); error(melt(.5, 260), xlerrNum);
 }
 static void water_tests(HMODULE dll) {
-    water_transport(dll, 0); water_transport(dll, 1); water_melting(dll);
+    unsigned before = failures;
+    water_transport(dll, 0); if (failures != before) { fprintf(stderr, "Water viscosity: %u failures\n", failures - before); }
+    before = failures;
+    water_transport(dll, 1); if (failures != before) { fprintf(stderr, "Water conductivity: %u failures\n", failures - before); }
+    before = failures;
+    water_melting(dll); if (failures != before) { fprintf(stderr, "Water melting: %u failures\n", failures - before); }
 }
 
 static void water_shown(const char *label, double value) {
@@ -494,7 +499,7 @@ static void water_shown(const char *label, double value) {
     FILE *file = fopen("docs/excel-xll.md", "r"); check(file != NULL); if (file == NULL) { return; }
     char line[2048]; int found = 0;
     while (fgets(line, sizeof line, file) != NULL) { if (strstr(line, expected) != NULL) { found = 1; } }
-    (void)fclose(file); check(found);
+    (void)fclose(file); if (!found) { fprintf(stderr, "Missing water example: %s\n", expected); } check(found);
 }
 static void water_examples(HMODULE dll) {
     WaterTwo mu; WaterFour mue; WaterTwo lambda; WaterCritical lambdae;
