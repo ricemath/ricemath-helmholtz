@@ -1961,12 +1961,34 @@ other package for it. If the object has a `covariance(other)` method, the packag
 correlation of the inputs to the C library.
 
 ```python
+import pyrmathhelmholtz as helm
+
+
+class Measured:  # your own class with nominal and std_dev
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __add__(self, other):
+        other = other if isinstance(other, Measured) else Measured(other, 0.0)
+        return Measured(self.nominal + other.nominal, self.std_dev + other.std_dev)
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        return Measured(self.nominal - getattr(other, "nominal", other), self.std_dev)
+
+    def __mul__(self, other):
+        return Measured(self.nominal * other, self.std_dev * abs(other))
+
+    __rmul__ = __mul__
+
+
 terms = [
     {"n": -4.0, "t": 1.5},
     {"n": 1.25, "t": 2.5},
     {"n": 0.75, "t": 1.75},
 ]  # synthetic terms, not a real fluid
-t = Measured(200.0, 0.5)  # your own class with nominal and std_dev
+t = Measured(200.0, 0.5)
 
 p = helm.ancillary_pressure(terms, 250.0, 2.0e6, 200.0)  # plain
 q = helm.ancillary_pressure(terms, 250.0, 2.0e6, t)  # uncertain
