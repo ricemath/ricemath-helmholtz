@@ -54,7 +54,13 @@ rm_alphar <- function(residual, delta, tau) {
   rm_derivs(rm_unwrap(.Call(C_sum, 1L, residual, rm_nums(delta, tau))))
 }
 
-rm_anc <- function(id, terms, ...) rm_unwrap(.Call(C_ancillary, id, rm_pairs(terms), rm_nums(...)))
+rm_anc <- function(id, terms, ...) {
+  # Plain fast path: no object and no list among the arguments, so the call is exactly as before.
+  for (x in list(...)) {
+    if (is.object(x) || is.list(x)) return(rm_anc_uncertain(id, terms, list(...), parent.frame(2L)))
+  }
+  rm_unwrap(.Call(C_ancillary, id, rm_pairs(terms), rm_nums(...)))
+}
 
 #' @export
 rm_ancillary_pressure <- function(terms, t_crit, p_crit, t) rm_anc(0L, terms, t_crit, p_crit, t)
