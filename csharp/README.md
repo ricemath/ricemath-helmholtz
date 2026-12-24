@@ -6,9 +6,15 @@ Helmholtz calculates the properties of liquids and gases from Helmholtz-energy m
 
 ## Install
 
-1. Get the native library `ricemath_helmholtz_capi` (`libricemath_helmholtz_capi.so` on Linux, `libricemath_helmholtz_capi.dylib` on macOS, `ricemath_helmholtz_capi.dll` on Windows).
-2. Add `RiceMath.Helmholtz.dll` to your project as a reference.
-3. Tell the assembly where the library is. Set the environment variable `RICEMATH_HELMHOLTZ_LIB` to the full path of the file. Without the variable, the assembly uses the library that comes with the package, then the system search path. If none works, the error message names the variable and the file name that it expected.
+```text
+dotnet add package RiceMath.Helmholtz
+```
+
+The package holds the C library for each platform in `runtimes/<rid>/native/`. You install no other library and set no variable. The package has no dependency.
+
+Platforms in the package: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built by the release workflows, so the package has no library for it. On `win-arm64`, build the C library yourself and set the environment variable `RICEMATH_HELMHOLTZ_LIB` to the full path of the file.
+
+The loader order is: the file named by `RICEMATH_HELMHOLTZ_LIB`, the library of the package, then the system search path. If none works, the error message names the variable and the file name (`libricemath_helmholtz_capi.so` on Linux, `libricemath_helmholtz_capi.dylib` on macOS, `ricemath_helmholtz_capi.dll` on Windows).
 
 ## Example
 
