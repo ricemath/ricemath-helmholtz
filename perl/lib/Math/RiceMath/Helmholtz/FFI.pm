@@ -137,6 +137,7 @@ sub throw_status {
     );
     $error{field} = 'std_dev' if $kind == 7 && !length $error{field};
     my $bit = 1;
+
     for my $field (qw(expected found index expected_value found_value)) {
         $error{$field} = $detail->$field if $detail->set & $bit;
         $bit *= 2;
@@ -160,23 +161,25 @@ sub measured_pair {
         );
     }
     my @keys = sort keys %{$arg};
-    croak "input $label takes a record with the keys value and std_dev" if "@keys" ne 'std_dev value';
+    croak "input $label takes a record with the keys value and std_dev"
+        if "@keys" ne 'std_dev value';
     my ( $value, $std_dev ) = @{$arg}{qw(value std_dev)};
     croak "input $label needs a number in value" if !looks_like_number($value);
-    if ( !looks_like_number($std_dev) || !( $std_dev >= 0 && $std_dev <= 1.7976931348623157e308 ) ) {
+    if ( !looks_like_number($std_dev) || !( $std_dev >= 0 && $std_dev <= 1.7976931348623157e308 ) )
+    {
         Math::RiceMath::Helmholtz::Error::InvalidInput->throw(
             kind_name => 'bad_std_dev',
             field     => 'std_dev',
             reason    => "std_dev of input $label is negative, infinite or NaN",
-            message   => "bad_std_dev (std_dev): std_dev of input $label is negative, infinite or NaN"
+            message => "bad_std_dev (std_dev): std_dev of input $label is negative, infinite or NaN"
         );
     }
     return ( $value, $std_dev );
 }
 
 sub measured_call {
-    my ( $row, $precision, @args ) = @_;
-    my ( $name, undef, @spec ) = @{$row};
+    my ( $row,  $precision, @args ) = @_;
+    my ( $name, undef,      @spec ) = @{$row};
     croak "$name expects " . scalar(@spec) . ' arguments' if @args != @spec;
     croak "$name takes no measured input" if $spec[-1] ne 't:real' || $spec[0] !~ /\Aterms:/xms;
     my ( @types, @values, @keep, $t );
@@ -184,7 +187,8 @@ sub measured_call {
         my ( $label, $type ) = split /:/xms, $spec;
         my $arg = shift @args;
         if ( $type eq 'ancillary[]' ) {
-            my $bytes = join q{}, map { ${ make_record( 'ancillary', $precision, $_, \@keep ) } } @{$arg};
+            my $bytes = join q{},
+                map { ${ make_record( 'ancillary', $precision, $_, \@keep ) } } @{$arg};
             $bytes = "\0" if !length $bytes;
             push @keep,   \$bytes;
             push @types,  'opaque',                  'size_t';
@@ -204,14 +208,20 @@ sub propagate {
     my ( $name, $precision, $types, $values, $t ) = @_;
     my $format = $precision eq 'float' ? 'f' : 'd';
     my $size   = length pack $format, 0;
-    my ( $value, $std_dev, $grad ) = ( pack( $format, $t->[0] ), pack( $format, $t->[1] ), "\0" x $size );
+    my ( $value, $std_dev, $grad )
+        = ( pack( $format, $t->[0] ), pack( $format, $t->[1] ), "\0" x $size );
     my $out    = $classes{"measured_out/$precision"}->new;
     my $detail = $classes{"detail/$precision"}->new;
     my $cname  = 'rm_helmholtz_' . $name . '_propagate' . ( $precision eq 'float' ? '_f32' : q{} );
     my $function = $functions{$cname}
         //= $ffi->function( $cname, [ @{$types}, ('opaque') x 6 ], 'sint32' );
-    my $status = $function->call( @{$values}, buffer_pointer( \$value ), buffer_pointer( \$std_dev ),
-        undef, pointer($out), buffer_pointer( \$grad ), pointer($detail) );
+    my $status = $function->call(
+        @{$values},
+        buffer_pointer( \$value ),
+        buffer_pointer( \$std_dev ),
+        undef, pointer($out), buffer_pointer( \$grad ),
+        pointer($detail)
+    );
     throw_status( $status, $detail ) if $status;
     return measured_result( $out, unpack $format, $grad );
 }
@@ -227,7 +237,8 @@ sub measured_result {
             message   => 'unavailable (t): a jump of the formula leaves no value for this output'
         );
     }
-    carp 'near_limit: t, the value plus or minus 2 standard deviations leaves the range of the input'
+    carp
+        'near_limit: t, the value plus or minus 2 standard deviations leaves the range of the input'
         if $kind == 1;
     return {
         value       => $out->value,
@@ -262,7 +273,7 @@ sub call {
         }
         else {
             return measured_call( $row, $precision, @original ) if ref $value;
-            push @types, $type eq 'real' ? $precision : $type;
+            push @types,  $type eq 'real' ? $precision : $type;
             push @values, $value;
         }
     }
@@ -273,7 +284,7 @@ sub call {
         //= $ffi->function( $cname, [ @types, 'opaque', 'opaque' ], 'sint32' );
     my $status = $function->call( @values, pointer($out), pointer($detail) );
     throw_status( $status, $detail ) if $status;
-    return $out->value if $result_kind eq 'scalar';
+    return $out->value               if $result_kind eq 'scalar';
     my %result;
     for my $field ( layout($result_kind) ) { my $key = $field->[0]; $result{$key} = $out->$key; }
     return \%result;

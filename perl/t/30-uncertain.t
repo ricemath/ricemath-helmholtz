@@ -1,6 +1,7 @@
 package main;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::Helmholtz ();
 
@@ -19,23 +20,27 @@ sub run {
 sub bits { my ($x) = @_; return unpack 'H*', pack 'd', $x; }
 
 # Given tests/data/uncertain_reference.tsv, when measured hashes reach the Perl names, then results agree.
-open my $fh, '<', 'tests/data/uncertain_reference.tsv' or die "reference: $!";
+sub slurp {
+    my ($path) = @_;
+    open my $handle, '<', $path or croak "$path: $!";
+    my $content = do { local $/ = undef; <$handle> };
+    close $handle or croak $!;
+    return $content;
+}
 my $rows = 0;
-while ( my $line = <$fh> ) {
-    chomp $line;
+for my $line ( split /\n/xms, slurp('tests/data/uncertain_reference.tsv') ) {
     my ( $kind, $name, $t, $u, $g, $want ) = split /\t/xms, $line;
     next if $kind ne 'anc';
     my $r = run( $name, { value => $t, std_dev => $u } );
     ok( abs( $r->{std_dev} - $want ) <= 1e-9 * abs $want, "$name std_dev $t $u" );
-    ok( abs( $r->{gradient}[0] - $g ) <= 1e-9 * abs $g, "$name gradient $t $u" );
+    ok( abs( $r->{gradient}[0] - $g ) <= 1e-9 * abs $g,   "$name gradient $t $u" );
     is( bits( $r->{value} ), bits( run( $name, $t ) ), "$name nominal bits" );
     $rows++;
 }
-close $fh or die $!;
 is( $rows, 48, 'all reference rows' );
 for my $name (@names) {
     my $exact = run( $name, { value => 200, std_dev => 0 } );
-    is( $exact->{std_dev}, 0, "$name all exact" );
+    is( $exact->{std_dev},       0,                         "$name all exact" );
     is( bits( $exact->{value} ), bits( run( $name, 200 ) ), "$name exact bits" );
     ok( !ref run( $name, 200 ), "$name plain return stays a number" );
 }
@@ -47,7 +52,8 @@ for my $bad ( -1, 9**9**9, -sin 9**9**9 ) {
 }
 my $uncertain = bless { value => 200, std_dev => 1 }, 'Math::RiceMath::Uncertain';
 like( dies { run( 'surface_tension', $uncertain ) }, qr/correlations/xms, 'Uncertain object' );
-like( dies { run( 'surface_tension', { value => 300, std_dev => 1 } ) }, qr/\bt\b/xms, 'out of range' );
+like( dies { run( 'surface_tension', { value => 300, std_dev => 1 } ) },
+    qr/\bt\b/xms, 'out of range' );
 
 # Given a nominal value near the limit, when Perl evaluates the call, then near_limit is warned.
 my @warn;
@@ -75,19 +81,18 @@ ok( $fine->{value} > 0, 'unaffected call' );
 # Given f32, when a record is passed, then the nominal bits match the plain call.
 my $single = Math::RiceMath::Helmholtz::ancillary_pressure_f32( \@terms, $tc, $xc,
     { value => 200, std_dev => 0.5 } );
-is( $single->{value},
-    Math::RiceMath::Helmholtz::ancillary_pressure_f32( \@terms, $tc, $xc, 200 ), 'f32 nominal' );
+is( $single->{value}, Math::RiceMath::Helmholtz::ancillary_pressure_f32( \@terms, $tc, $xc, 200 ),
+    'f32 nominal' );
 
 # Given docs/perl.md, then plain use comes first and the uncertainty section follows.
-open my $doc, '<', 'docs/perl.md' or die "docs: $!";
-my $text = do { local $/ = undef; <$doc> };
-close $doc or die $!;
+my $text = slurp('docs/perl.md');
 my $at = index $text, '## Measured inputs';
 ok( $at > 0, 'uncertainty section' );
 unlike( substr( $text, 0, $at ), qr/uncertain|std_dev/ixms, 'plain use first' );
 my $rest = substr $text, $at;
-like( $rest, qr/plain calls do not change/ixms, 'plain calls unchanged' );
-like( $rest, qr/independent/xms, 'independence' );
-like( $rest, qr/gradient/xms,    'gradient' );
+like( $rest, qr/plain\x20calls\x20do\x20not\x20change/ixms, 'plain calls unchanged' );
+like( $rest, qr/independent/xms,                            'independence' );
+like( $rest, qr/gradient/xms,                               'gradient' );
 
 done_testing;
+1;
