@@ -94,7 +94,7 @@ public final class ReplayTest {
         int k = Integer.parseInt(row[2]);
         boolean f32 = row[1].equals("24");
         Method method = Arrays.stream(Helmholtz.class.getMethods())
-            .filter(m -> m.getName().equals(NAMES[k]) && singlePrecision(m) == f32).findFirst().orElseThrow();
+            .filter(m -> m.getReturnType() != com.ricemath.helmholtz.Uncertain.class && m.getName().equals(NAMES[k]) && singlePrecision(m) == f32).findFirst().orElseThrow();
         Object[] args = inputs(k, method, new Cursor(row[4]));
         int code = Integer.parseInt(row[6]);
         try {
