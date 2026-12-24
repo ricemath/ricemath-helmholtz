@@ -90,7 +90,9 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     floating = ct.c_float if single else ct.c_double
     term = ctype("ancillary_term_f32" if single else "ancillary_term")
     out_type = _measured_out(floating)
-    native = getattr(LIB, "rm_helmholtz_" + name.removesuffix("_f32") + "_propagate" + ("_f32" if single else ""))
+    native = getattr(
+        LIB, "rm_helmholtz_" + name.removesuffix("_f32") + "_propagate" + ("_f32" if single else "")
+    )
     exact = len(names) - 1
     native.restype = ct.c_int32
     native.argtypes = [

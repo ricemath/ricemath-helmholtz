@@ -193,9 +193,7 @@ def surface_tension_dt(
     terms: Sequence[Mapping[str, object]], t_crit: float, t: float
 ) -> object: ...
 @overload
-def surface_tension_dt(
-    terms: Sequence[Mapping[str, object]], t_crit: float, t: _U
-) -> _U: ...
+def surface_tension_dt(terms: Sequence[Mapping[str, object]], t_crit: float, t: _U) -> _U: ...
 @overload
 def ancillary_pressure_dt(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float
@@ -241,17 +239,13 @@ def surface_tension_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, t: float
 ) -> object: ...
 @overload
-def surface_tension_f32(
-    terms: Sequence[Mapping[str, object]], t_crit: float, t: _U
-) -> _U: ...
+def surface_tension_f32(terms: Sequence[Mapping[str, object]], t_crit: float, t: _U) -> _U: ...
 @overload
 def surface_tension_dt_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, t: float
 ) -> object: ...
 @overload
-def surface_tension_dt_f32(
-    terms: Sequence[Mapping[str, object]], t_crit: float, t: _U
-) -> _U: ...
+def surface_tension_dt_f32(terms: Sequence[Mapping[str, object]], t_crit: float, t: _U) -> _U: ...
 @overload
 def ancillary_pressure_dt_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float
