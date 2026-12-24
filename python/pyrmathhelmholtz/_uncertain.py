@@ -73,7 +73,7 @@ def _correlation(items: Sequence[object], sigma: Sequence[float], floating: Any)
     for i in range(size):
         for j in range(size):
             cov = getattr(items[i], "covariance", None)
-            if i == j or cov is None or sigma[i] == 0.0 or sigma[j] == 0.0:
+            if i == j or cov is None or 0.0 in (sigma[i], sigma[j]):
                 table[i * size + j] = 1.0 if i == j else 0.0
             else:
                 table[i * size + j] = float(cov(items[j])) / (sigma[i] * sigma[j])
