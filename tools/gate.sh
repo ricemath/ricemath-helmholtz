@@ -594,6 +594,23 @@ gprbuild -q -p -j2 -P ada/tests/ricemath_helmholtz_tests.gpr
 "$RICEMATH_ADA_OBJ/tests/test_runner"
 [ "$ada_before" = "$(git status --porcelain --untracked-files=all -- ada)" ] \
   || fail "the Ada steps left a change under ada/"
+step "Fortran: build and run all tests of fortran/ against the C library (a missing tool is an error)"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+command -v fpm >/dev/null 2>&1 || fail "fpm is not installed (looked in \$HOME/.local/rlang/bin and PATH)"
+command -v gfortran >/dev/null 2>&1 || fail "gfortran is not installed"
+mkdir -p target/fortran
+cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/fortran/fixture_results.tsv
+(
+  cd fortran
+  LIBRARY_PATH="$OLDPWD/target/release" LD_LIBRARY_PATH="$OLDPWD/target/release" \
+    RICEMATH_FIXTURES="$OLDPWD/tests/data" RICEMATH_HELMHOLTZ_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
+    fpm test --profile release
+)
+
+step "COBOL: build and run all tests of cobol/ against the C library (a missing tool is an error)"
+command -v cobc >/dev/null 2>&1 || fail "cobc (GnuCOBOL 3 or later) is not installed"
+cobol/tests/run.sh target/release target/fortran/fixture_results.tsv
+
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
 tar -cf - go | tar -xf - -C "$tmp"

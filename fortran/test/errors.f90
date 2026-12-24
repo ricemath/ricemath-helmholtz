@@ -52,8 +52,9 @@ program errors
   end block
 
   ! Given a good call, when it succeeds, then the status is 0 and the kind name is ok.
-  status = rmh_state(fluid, 1.5_c_double, 0.5_c_double, state)
-  call check(status == 0, "a valid call succeeds"); print *, "status", status
+  ! (The made-up model has no ideal part, so the state call has no value; an ancillary call is used.)
+  status = rmh_ancillary_pressure(anc, 2.0_c_double, 1.0_c_double, 1.0_c_double, value)
+  call check(status == 0, 'a valid call succeeds')
   call check(rmh_error_kind_name(0_c_int32_t) == 'ok', 'kind name of 0 is ok')
   call check(len(rmh_version()) > 0, 'the version text is not empty')
 
