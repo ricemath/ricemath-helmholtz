@@ -66,7 +66,7 @@ def _real(value: object, label: str) -> float:
         raise TypeError(message) from None
 
 
-def _correlation(items: Sequence[object], sigma: Sequence[float], floating: Any) -> object:
+def _correlation(items: Sequence[object], sigma: Sequence[float], floating: object) -> object:
     """Build the n x n correlation table from a covariance function, else the identity."""
     size = len(items)
     table = (floating * (size * size))()
@@ -88,7 +88,7 @@ def _names(name: str) -> tuple[str, ...]:
     return ("terms", "t_crit", _EXACT_CRIT[base.removeprefix("ancillary_")], "t")
 
 
-def _measured_out(floating: Any) -> Any:
+def _measured_out(floating: object) -> type[ct.Structure]:
     """Return the frozen C layout rm_measured_out (or the f32 form): value, std_dev, note."""
     members = [("value", floating), ("std_dev", floating), ("note", ct.c_int32)]
     return type("measured_out", (ct.Structure,), {"_fields_": members})
@@ -121,7 +121,7 @@ def _check_uncertain(name: str, names: tuple[str, ...], bound: dict) -> bool:
     return bool(carried)
 
 
-def _report(out: Any, label: str) -> None:
+def _report(out: ct.Structure, label: str) -> None:
     """Raise for an unavailable output; warn for a near-limit note."""
     kind = out.note & 255
     text = LIB.rm_helmholtz_note_text(out.note)

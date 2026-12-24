@@ -100,12 +100,12 @@ def plain_of(name: str) -> Callable[..., float]:
     return getattr(_functions, name)
 
 
-def bits(x: Any) -> bytes:
+def bits(x: float) -> bytes:
     """Return the 8 bytes of a double."""
     return struct.pack("<d", x)
 
 
-def call(name: str, t: object) -> Any:
+def call(name: str, t: object) -> object:
     """Call a public function with the shared terms and constants."""
     return getattr(helm, name)(TERMS, TC, *EXACT[name], t)
 
