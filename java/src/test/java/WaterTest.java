@@ -24,7 +24,7 @@ public final class WaterTest {
         return Double.valueOf(text);
     }
     private static Method method(String name, boolean single) {
-        return Arrays.stream(Helmholtz.class.getMethods()).filter(m -> m.getName().equals(camel(name))
+        return Arrays.stream(Helmholtz.class.getMethods()).filter(m -> m.getReturnType() != com.ricemath.helmholtz.Uncertain.class && m.getName().equals(camel(name))
             && Arrays.stream(m.getParameterTypes()).anyMatch(t -> t == float.class) == single)
             .findFirst().orElseThrow();
     }
