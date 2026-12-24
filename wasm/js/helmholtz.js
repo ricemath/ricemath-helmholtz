@@ -81,6 +81,19 @@ const members = [
 /** Slots per record of the counted lists of the mixture functions.
  * @type {Readonly<{[name: string]: number}>}
  */
+/** Exported names that also take a measured temperature; only `t` carries a deviation. */
+const measured = new Set(['ancillary_pressure', 'ancillary_liquid_density', 'ancillary_vapor_density',
+  'surface_tension', 'surface_tension_dt', 'ancillary_pressure_dt', 'ancillary_liquid_density_dt',
+  'ancillary_vapor_density_dt']);
+/** @type {{[status: number]: string}} */
+const UNCERTAIN_STATUS = { 7: 'bad_std_dev', 8: 'bad_correlation', 9: 'unavailable' };
+/** A `{ value, stdDev }` record: a plain object with no other key. @param {any} x */
+const isRecord = (x) => typeof x === 'object' && x !== null && !Array.isArray(x) && !ArrayBuffer.isView(x) &&
+  Object.getPrototypeOf(x) === Object.prototype && Object.keys(x).length === 2 && 'value' in x && 'stdDev' in x;
+/** A RiceMath Uncertain object carries correlations that a plain record cannot. @param {any} x */
+const isUncertainObject = (x) => typeof x === 'object' && x !== null && !Array.isArray(x) &&
+  !ArrayBuffer.isView(x) && !isRecord(x) &&
+  (x.constructor?.name === 'Uncertain' || 'correlation' in x || 'correlations' in x || 'stdDev' in x);
 const widths = { x: 1, pure: 2, pairs: 4, ljPairs: 2 };
 
 /** Read the helmholtz.wasm file packaged next to this file: node:fs in Node, fetch in a browser.
@@ -151,6 +164,27 @@ export async function load(source) {
       const result = new DataView(memory.buffer);
       return Object.freeze(Array.from({ length }, (_, i) => result.getFloat64(pointer + i * 8, true)));
     };
+    /** Measured call: the deviation of `t`, then the plain list; gives value, deviation, flag, gradient.
+     * @param {string} name @param {number} stdDev @param {ArrayLike<number>} args
+     * @returns {ReadonlyArray<number>}
+     */
+    const callMeasured = (name, stdDev, args) => {
+      const k = functionNames.indexOf(name);
+      const input = [stdDev, ...Array.from(args)];
+      const address = invoke('args', input.length);
+      if (!address) return badCall('argument allocation rejected');
+      const view = new DataView(memory.buffer);
+      input.forEach((value, i) => view.setFloat64(address + i * 8, value, true));
+      const status = invoke(precision === 'call' ? 'call_u' : 'call_u_f32', k);
+      if (status !== STATUS.OK) {
+        const detail = invoke('error_ptr');
+        const code = UNCERTAIN_STATUS[status] ?? text(invoke('status_name', status));
+        throw new HelmholtzError(status, code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const pointer = invoke('result_ptr');
+      const result = new DataView(memory.buffer);
+      return Array.from({ length: invoke('result_len') }, (_, i) => result.getFloat64(pointer + i * 8, true));
+    };
     /** @type {{[name: string]: Function}} */
     const api = { call };
     for (const [member, name, arguments_, schema] of members) {
@@ -194,6 +228,46 @@ export async function load(source) {
         }
         return schema === null ? values[0] : record(schema);
       };
+      if (measured.has(name)) {
+        const plain = api[member];
+        const names = arguments_.split(' ');
+        const tAt = names.indexOf('t');
+        /** Plain numbers take the plain path at once; records are looked at only after a nonnumeric argument.
+         * @param {...any} args
+         */
+        api[member] = (...args) => {
+          let simple = true;
+          for (let i = 0; i < args.length; i++) if (names[i] !== 'terms' && typeof args[i] !== 'number') simple = false;
+          if (simple) return plain(...args);
+          if (args.length !== names.length) return badCall(`${member} expects ${names.length} arguments`);
+          let stdDev = 0;
+          const numbers = args.map((arg, i) => {
+            if (names[i] === 'terms' || typeof arg === 'number') return arg;
+            const label = names[i] ?? '';
+            if (isUncertainObject(arg)) {
+              throw new HelmholtzError(STATUS.BAD_CALL, 'correlation_lost', label,
+                'a RiceMath Uncertain object would lose its correlations; pass { value, stdDev } records');
+            }
+            if (!isRecord(arg)) return arg; // let the plain path name the error
+            const { value, stdDev: u } = arg;
+            if (typeof value !== 'number' || typeof u !== 'number' || !(u >= 0 && u <= Number.MAX_VALUE)) {
+              throw new HelmholtzError(7, 'bad_std_dev', 'std_dev', `stdDev of input ${label} is negative, infinite or NaN`);
+            }
+            if (i === tAt) stdDev = u;
+            else if (u > 0) {
+              throw new HelmholtzError(STATUS.BAD_CALL, 'bad_call', label, `input ${label} takes no deviation here; only t does`);
+            }
+            return value;
+          });
+          if (numbers.some((v, i) => names[i] !== 'terms' && typeof v !== 'number')) return plain(...numbers);
+          const flat = numbers.flatMap((v, i) => names[i] === 'terms' ? Array.from(v) : [v]);
+          const [value, sd, flag, g] = callMeasured(name, stdDev, flat);
+          const warnings = flag ? [{ kind: 'near_limit', input: 't' }] : [];
+          for (const w of warnings) console.warn(`near_limit: ${w.input}`);
+          return Object.freeze({ value, stdDev: sd, gradient: Object.freeze([g]),
+            warnings: Object.freeze(warnings), unavailable: Object.freeze({}) });
+        };
+      }
     }
     return Object.freeze(api);
   };

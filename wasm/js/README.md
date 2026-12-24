@@ -1579,6 +1579,43 @@ It compares every result bit, including NaN values, and the error status and fie
 The largest difference found is zero. The results have the same bits as the Rust results.
 All measurements use made-up coefficients. They show no accuracy for a real fluid.
 
+## Measured inputs
+
+Use this section when the temperature comes from a measurement with a known standard deviation.
+The plain calls do not change. Plain numbers give the same result, type and errors as before.
+Eight calls take a record `{ value, stdDev }` in place of the temperature `t`: `ancillaryPressure`,
+`ancillaryLiquidDensity`, `ancillaryVaporDensity`, their `Dt` forms, `surfaceTension` and `surfaceTensionDt`.
+The constants, such as `t_crit`, and the term list stay plain numbers.
+
+```js
+const terms = [-4.0, 1.5, 1.25, 2.5, 0.75, 1.75]; // synthetic terms, not a real fluid
+const plain = m.f64.ancillaryPressure(250, 2e6, 200, terms);                          // a number
+const measured = m.f64.ancillaryPressure(250, 2e6, { value: 200, stdDev: 0.5 }, terms);
+// measured.value equals plain (same bits); measured.stdDev is the deviation of the pressure
+// measured.gradient is [dp/dt]; measured.warnings lists near_limit entries
+```
+
+The call treats the inputs as independent and adds their variances: `stdDev² = gradient[0]² × 0.5²`.
+An input with `stdDev: 0` is exact. A negative, infinite or NaN `stdDev` throws a `HelmholtzError`
+with code `bad_std_dev`. An object with correlations, such as a RiceMath Uncertain object, throws with
+code `correlation_lost`, because a plain record cannot keep the correlations.
+
+Two results that share a cause are not independent. Use the gradient to add the correlation yourself.
+For two temperatures with correlation `rho`, the variance of the difference of the two pressures is
+`g1² s1² + g2² s2² - 2 rho g1 g2 s1 s2`:
+
+```js
+const a = m.f64.ancillaryPressure(250, 2e6, { value: 200, stdDev: 0.5 }, terms);
+const b = m.f64.ancillaryPressure(250, 2e6, { value: 210, stdDev: 0.5 }, terms);
+const rho = 0.8;
+const variance = (a.gradient[0] * 0.5) ** 2 + (b.gradient[0] * 0.5) ** 2
+  - 2 * rho * a.gradient[0] * b.gradient[0] * 0.5 * 0.5;
+```
+
+A two-deviation interval of `t` that leaves the range of the function still returns the result.
+The result holds `warnings: [{ kind: 'near_limit', input: 't' }]` and `console.warn` prints the same text.
+A slope that is infinite at `t = t_crit` with `stdDev > 0` throws `HelmholtzError` with code `unavailable`.
+
 ## Release notes
 
 ### 0.1.1 (JavaScript, 2026-12-12)
