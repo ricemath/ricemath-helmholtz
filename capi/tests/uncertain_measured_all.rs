@@ -257,11 +257,11 @@ fn melting_f32() {
 // Scenario: Measured seam outcomes (melting corner at t = 251.165 K, the Ih limit).
 #[test]
 fn melting_corner_returns_status_zero() {
-    for t in [251.165_f64, 251.0] {
+    for (ice, t) in [(0_i32, 251.165_f64), (1, 251.165), (0, 260.0)] {
         let mut out = SENT;
         // SAFETY: valid pointers.
         let c = unsafe {
-            rm_helmholtz_melting_pressure_u(0, m(t, 0.05), &raw mut out, ptr::null_mut())
+            rm_helmholtz_melting_pressure_u(ice, m(t, 0.05), &raw mut out, ptr::null_mut())
         };
         assert_eq!(c, 0, "t = {t}");
         assert!(out.value.is_finite() && out.std_dev > 0.0);

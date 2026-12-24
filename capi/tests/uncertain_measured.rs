@@ -29,22 +29,20 @@ fn measured_equals_propagate_f64() {
     let mut a = SENTINEL;
     let mut b = SENTINEL;
     // SAFETY: local arrays and outputs are valid; null detail and table are allowed.
-    let ca = unsafe { rm_helmholtz_water_viscosity_u(
-                m(v[0], s[0]),
-                m(v[1], s[1]),
-                &raw mut a,
-                ptr::null_mut(),
-            ) };
+    let ca = unsafe {
+        rm_helmholtz_water_viscosity_u(m(v[0], s[0]), m(v[1], s[1]), &raw mut a, ptr::null_mut())
+    };
     // SAFETY: local arrays and outputs are valid; null detail and table are allowed.
-    let cb = unsafe { rm_helmholtz_water_viscosity_propagate(
-                v.as_ptr(),
-                s.as_ptr(),
-                ptr::null(),
-                &raw mut b,
-                ptr::null_mut(),
-                ptr::null_mut(),
-            ),
-            ) };
+    let cb = unsafe {
+        rm_helmholtz_water_viscosity_propagate(
+            v.as_ptr(),
+            s.as_ptr(),
+            ptr::null(),
+            &raw mut b,
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!((ca, cb), (0, 0));
     assert_eq!(a.value.to_bits(), b.value.to_bits());
     assert_eq!(a.std_dev.to_bits(), b.std_dev.to_bits());
@@ -72,22 +70,25 @@ fn measured_equals_propagate_f32() {
     let mut a = SENTINEL32;
     let mut b = SENTINEL32;
     // SAFETY: local arrays and outputs are valid.
-    let ca = unsafe { rm_helmholtz_water_conductivity_f32_u(
-                m32(v[0], s[0]),
-                m32(v[1], s[1]),
-                &raw mut a,
-                ptr::null_mut(),
-            ) };
+    let ca = unsafe {
+        rm_helmholtz_water_conductivity_f32_u(
+            m32(v[0], s[0]),
+            m32(v[1], s[1]),
+            &raw mut a,
+            ptr::null_mut(),
+        )
+    };
     // SAFETY: local arrays and outputs are valid.
-    let cb = unsafe { rm_helmholtz_water_conductivity_propagate_f32(
-                v.as_ptr(),
-                s.as_ptr(),
-                ptr::null(),
-                &raw mut b,
-                ptr::null_mut(),
-                ptr::null_mut(),
-            ),
-            ) };
+    let cb = unsafe {
+        rm_helmholtz_water_conductivity_propagate_f32(
+            v.as_ptr(),
+            s.as_ptr(),
+            ptr::null(),
+            &raw mut b,
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!((ca, cb), (0, 0));
     assert_eq!(a, b);
 }
@@ -108,23 +109,26 @@ fn measured_conductivity_enhanced_composite() {
     let mut a = SENTINEL;
     let mut b = SENTINEL;
     // SAFETY: valid pointers.
-    let ca = unsafe { rm_helmholtz_water_conductivity_enhanced_u(
-                c(450.0, 0.5),
-                c(800.0, 4.0),
-                &raw const crit,
-                &raw mut a,
-                ptr::null_mut(),
-            ) };
+    let ca = unsafe {
+        rm_helmholtz_water_conductivity_enhanced_u(
+            c(450.0, 0.5),
+            c(800.0, 4.0),
+            &raw const crit,
+            &raw mut a,
+            ptr::null_mut(),
+        )
+    };
     // SAFETY: valid pointers.
-    let cb = unsafe { rm_helmholtz_water_conductivity_enhanced_propagate(
-                v.as_ptr(),
-                s.as_ptr(),
-                ptr::null(),
-                &raw mut b,
-                ptr::null_mut(),
-                ptr::null_mut(),
-            ),
-            ) };
+    let cb = unsafe {
+        rm_helmholtz_water_conductivity_enhanced_propagate(
+            v.as_ptr(),
+            s.as_ptr(),
+            ptr::null(),
+            &raw mut b,
+            ptr::null_mut(),
+            ptr::null_mut(),
+        )
+    };
     assert_eq!((ca, cb), (0, 0));
     assert_eq!(a, b);
     // A null `critical` is a null-pointer error and `out` stays unchanged.
