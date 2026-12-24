@@ -111,11 +111,14 @@ fn fortran_matches_the_reference() {
 fn fortran_exact_and_near_limit() {
     let Some(text) = output() else { return };
     let all = rows(&text);
-    for r in all.iter().filter(|r| r.u == 0.0) {
+    for r in all.iter().filter(|r| r.u.to_bits() == 0) {
         assert_eq!(r.f[2].parse::<f64>().unwrap().to_bits(), 0, "{}", r.name);
         assert_eq!(r.f[4..].join(" "), "note no note");
     }
-    let near: Vec<&Row> = all.iter().filter(|r| r.t == 249.5).collect();
+    let near: Vec<&Row> = all
+        .iter()
+        .filter(|r| r.t.to_bits() == 249.5_f64.to_bits())
+        .collect();
     assert_eq!(near.len(), 8);
     for r in near {
         assert!(r.f[4..].join(" ").contains("near_limit"), "{}", r.name);
@@ -140,7 +143,7 @@ fn fortran_errors_are_distinct() {
             r.name
         );
     }
-    for r in all.iter().filter(|r| r.t == 300.0) {
+    for r in all.iter().filter(|r| r.t.to_bits() == 300.0_f64.to_bits()) {
         assert_eq!(r.f, ["plain-error"], "{}", r.name);
     }
 }
