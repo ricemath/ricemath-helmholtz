@@ -3,3 +3,4 @@ Plan: Perl binds the C _u/_propagate API for the 8 ancillary functions (+f32) in
 Impl + test + docs section done, test passes; now running prove perl/t, check_pages, gate
 Committed; gate running in background; if green, finish
 - 2026-12-24T18:14:25Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-3d86569904fe4ac3bdbba95dbedcd34f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Helmholtz/FFI.pm, perl/t/30-uncertain.t.
+- 2026-12-24T18:15:26Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-3d86569904fe4ac3bdbba95dbedcd34f.md, perl/MANIFEST, perl/lib/Math/RiceMath/Helmholtz/FFI.pm, perl/t/30-uncertain.t.
