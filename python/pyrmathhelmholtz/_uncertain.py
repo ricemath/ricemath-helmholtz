@@ -66,7 +66,7 @@ def _real(value: object, label: str) -> float:
         raise TypeError(message) from None
 
 
-def _correlation(items: Sequence[object], sigma: Sequence[float], floating: object) -> object:
+def _correlation(items: Sequence[object], sigma: Sequence[float], floating: Any) -> object:
     """Build the n x n correlation table from a covariance function, else the identity."""
     size = len(items)
     table = (floating * (size * size))()
