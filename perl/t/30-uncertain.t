@@ -86,7 +86,7 @@ is( $single->{value}, Math::RiceMath::Helmholtz::ancillary_pressure_f32( \@terms
 
 # Given docs/perl.md, then plain use comes first and the uncertainty section follows.
 my $text = slurp('docs/perl.md');
-my $at = index $text, '## Measured inputs';
+my $at   = index $text, '## Measured inputs';
 ok( $at > 0, 'uncertainty section' );
 unlike( substr( $text, 0, $at ), qr/uncertain|std_dev/ixms, 'plain use first' );
 my $rest = substr $text, $at;
