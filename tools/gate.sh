@@ -389,6 +389,18 @@ output = subprocess.check_output(["target/water-example"], text=True)
 assert "```text\n" + output + "```" in Path("docs/c-api.md").read_text()
 PYDOC
 
+step "C uncertainty header: layouts, both include orders, C and C++ syntax, propagate call"
+for lang in "c -std=c99" "c++ -std=c++11"; do
+  echo '#include "ricemath_helmholtz_uncertain.h"
+#include "../tests/other_measured.h"' | cc -x $lang -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only -
+  echo '#include "../tests/other_measured.h"
+#include "ricemath_helmholtz_uncertain.h"' | cc -x $lang -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only -
+done
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-c
+target/uncertain-c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain_order.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-order-c
+target/uncertain-order-c
+
 step "Java: strict compilation, header coverage and fixture replay"
 mkdir -p target/java target/java-doc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/helmholtz/*.java java/src/test/java/*.java

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- C users can include the optional header `ricemath_helmholtz_uncertain.h` for `_propagate` calls (and `_propagate_f32`) of the twelve in-scope functions: value, standard deviation, optional correlation table, note and optional full gradient. The plain header does not change.
+
 - Rust: ordinary-water viscosity and thermal conductivity (IAPWS), with optional critical enhancement from caller EOS inputs.
 
 - Rust users can turn on the feature `simd`. On x86-64 processors with AVX2 the two batch functions then use AVX2, with the same bits as before.
