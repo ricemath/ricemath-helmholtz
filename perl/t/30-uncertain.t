@@ -56,7 +56,7 @@ my @warn;
     my $r = run( 'ancillary_pressure', { value => 249.9, std_dev => 0.2 } );
     ok( defined $r->{value} && defined $r->{std_dev}, 'full result' );
     is( scalar @warn, 1, 'one warning' );
-    like( $warn[0], qr/near_limit: t/xms, 'near_limit names t' );
+    like( $warn[0], qr/near_limit:\x20t/xms, 'near_limit names t' );
     @warn = ();
     run( 'ancillary_pressure', { value => 200, std_dev => 0.2 } );
     is( \@warn, [], 'no warning in range' );
