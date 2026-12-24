@@ -19,6 +19,8 @@ program uncertain
     call row(ts(i), us(i))
   end do
   call correlation_rows()
+  write (*, '(a,1x,a)') 'text-unavailable', rmh_note_text(RMH_NOTE_UNAVAILABLE)
+  write (*, '(a,1x,a)') 'text-none', 'x' // rmh_note_text(0) // 'x'
 
 contains
 
