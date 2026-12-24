@@ -371,3 +371,25 @@ test('Given Maven workflow, when inspected, then only v tags publish after unive
   }
   assert.equal(workflowCheck(workflow).status, 0);
 });
+
+test('Given NuGet workflow, when inspected, then only v tags publish after package replay', () => {
+  const workflow = readFileSync('.github/workflows/nuget.yml', 'utf8');
+  assert.match(workflow, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/m);
+  const publish = workflow.split(/^  publish:$/m)[1];
+  assert.ok(publish);
+  assert.match(publish, /^    needs: replay$/m);
+  assert.match(publish, /^    if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)$/m);
+  assert.match(publish, /^    environment: nuget$/m);
+  assert.match(publish, /already on NuGet; nothing to publish/);
+  assert.match(publish, /ERROR: NuGet publishing requires secret NUGET_API_KEY/);
+  assert.doesNotMatch(workflow.split(/^  publish:$/m)[0], /secrets\.|nuget push/);
+  const c = readFileSync('.github/workflows/c-release.yml', 'utf8');
+  const targets = text => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(match => match.slice(1));
+  assert.deepEqual(targets(workflow), targets(c));
+  assert.match(workflow, /PackageTests\.dll/);
+  for (const line of workflow.match(/uses: .*/g)) {
+    assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # /);
+    assert.doesNotMatch(line, /uses: ricemath\/|\.github\/workflows\//);
+  }
+  assert.equal(workflowCheck(workflow).status, 0);
+});
