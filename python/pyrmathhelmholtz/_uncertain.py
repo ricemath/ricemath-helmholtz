@@ -140,15 +140,19 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     term: Any = ctype("ancillary_term_f32" if single else "ancillary_term")
     out_type: Any = _measured_out(floating)
     native = getattr(LIB, f"rm_helmholtz_{name.removesuffix('_f32')}_propagate{'_f32' * single}")
-    _declare(native, ct.c_int32, [
-        ct.POINTER(term),
-        ct.c_size_t,
-        *([floating] * (len(names) - 2)),
-        *([ct.POINTER(floating)] * 3),
-        ct.POINTER(out_type),
-        ct.POINTER(floating),
-        ct.c_void_p,
-    ])
+    _declare(
+        native,
+        ct.c_int32,
+        [
+            ct.POINTER(term),
+            ct.c_size_t,
+            *([floating] * (len(names) - 2)),
+            *([ct.POINTER(floating)] * 3),
+            ct.POINTER(out_type),
+            ct.POINTER(floating),
+            ct.c_void_p,
+        ],
+    )
 
     def evaluate(bound: dict) -> object:
         item, terms = bound["t"], bound["terms"]
