@@ -2575,6 +2575,115 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholtz/blob/
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 
+## Numbers with an uncertainty
+
+The optional header `ricemath_helmholtz_uncertain.h` ships in the release archive next to the plain header. A
+program that only includes `ricemath_helmholtz.h` is unchanged and needs nothing new. Each input has the unit of
+the plain call (K, kg/m3 and the others of the plain reference). A std_dev has the unit of its value; for a
+temperature it is a temperature difference in K. A std_dev of 0 marks an exact input, and all-exact inputs give a
+zero std_dev.
+
+| Plain call | Measured call |
+| --- | --- |
+| `rm_helmholtz_water_viscosity(t, rho, &out, &detail)` | `rm_helmholtz_water_viscosity_u(t_m, rho_m, &out_m, &detail)` |
+| `double out` | `rm_measured_out out_m` (value, std_dev, note) |
+| inputs are `double` | inputs are `rm_measured` = `{value, std_dev}` |
+
+The value of a measured call has the bits of the plain call. The status is 0 when the output is valid. Check `note`
+after every status 0: a note of 0 is nothing to report, kind 1 `near_limit` is a warning (the value is valid), kind 2
+`unavailable` means the value and std_dev are NaN. A warning is not a failure. A negative, infinite or NaN std_dev
+returns status 7, and the output memory is unchanged on every error. The example calls both forms, handles each note
+kind and shows a bad std_dev:
+
+```c
+/* Measured calls: a plain call and the same call with uncertainty, and the handling of note. */
+#include <stdio.h>
+#include "ricemath_helmholtz_uncertain.h"
+
+/* Returns 0 when the output is valid (a warning is still valid), 1 when unavailable, -1 on error. */
+static int show(const char *label, int32_t code, const rm_measured_out *out) {
+    if (code != 0) {
+        printf("%s error status=%d\n", label, (int)code);
+        return -1;
+    }
+    if ((out->note & 255) == RM_HELMHOLTZ_NOTE_UNAVAILABLE) {
+        printf("%s unavailable: %s\n", label, rm_helmholtz_note_text(out->note));
+        return 1;
+    }
+    if (out->note != 0) {
+        printf("%s value=%.9g std_dev=%.3g warning: %s\n", label, out->value, out->std_dev,
+               rm_helmholtz_note_text(out->note));
+    } else {
+        printf("%s value=%.9g std_dev=%.3g\n", label, out->value, out->std_dev);
+    }
+    return 0;
+}
+
+int main(void) {
+    double plain = 0.0;
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail;
+    int32_t code = rm_helmholtz_water_viscosity(450.0, 800.0, &plain, &detail);
+    printf("plain viscosity=%.9g\n", plain);
+    if (code != 0) {
+        return 1;
+    }
+    rm_measured t = {450.0, 0.5};
+    rm_measured rho = {800.0, 4.0};
+    code = rm_helmholtz_water_viscosity_u(t, rho, &out, &detail);
+    if (show("measured viscosity", code, &out) < 0) {
+        return 1;
+    }
+    /* Exact inputs: std_dev is zero. */
+    rm_measured te = {450.0, 0.0};
+    rm_measured rhoe = {800.0, 0.0};
+    code = rm_helmholtz_water_viscosity_u(te, rhoe, &out, &detail);
+    if (show("exact viscosity", code, &out) < 0) {
+        return 1;
+    }
+    /* A temperature near the end of the range: the status is 0 and the note is a warning. */
+    rm_measured edge = {251.165, 0.5};
+    code = rm_helmholtz_melting_pressure_u(1, edge, &out, &detail);
+    if (show("melting near limit", code, &out) < 0) {
+        return 1;
+    }
+    /* A bad std_dev is an error: status 7 plus 256 times the input position, output unchanged. */
+    rm_measured bad = {450.0, -1.0};
+    code = rm_helmholtz_water_viscosity_u(bad, rho, &out, &detail);
+    show("bad std_dev", code, &out);
+    return (code & 255) == RM_HELMHOLTZ_BAD_STD_DEV ? 0 : 1;
+}
+```
+
+The output of the example:
+
+```text
+plain viscosity=0.000122617258
+measured viscosity value=0.000122617258 std_dev=1.23e-06
+exact viscosity value=0.000122617258 std_dev=0
+melting near limit value=208566000 std_dev=7.47e+06 warning: near_limit: the value plus or minus 2 standard deviations leaves the range of the input, or a seam is near
+bad std_dev error status=263
+```
+
+### Linked-input form
+
+The lower-level `_propagate` form takes arrays: `value` and `std_dev` with one entry per measured input in the
+documented order, then `correlation`, `out`, `out_grad` and `detail`. Passing a NULL correlation means the inputs are
+independent (the identity). A table is row-major n by n, symmetric, with a diagonal of 1 and positive semi-definite,
+else status 8. `out_grad` is NULL or the full gradient, row-major, output by input (n entries for one output): the
+derivative of the output with respect to each measured input, taken at the exact input value, and it needs no
+std_dev. A zero std_dev for an input is an exact input and adds nothing to the output std_dev. The output memory
+(`out` and `out_grad`) changes only when the call returns 0.
+
+```c
+double value[2] = {450.0, 800.0}, std_dev[2] = {0.5, 4.0};
+double correlation[4] = {1.0, 0.3, 0.3, 1.0};  /* row-major; pass NULL for identity */
+double grad[2];                                  /* d out / d t, d out / d rho */
+rm_measured_out out;
+rm_helmholtz_error_detail detail;
+int32_t code = rm_helmholtz_water_viscosity_propagate(value, std_dev, correlation, &out, grad, &detail);
+```
+
 ## Technical notes
 
 `capi/` is a thin, stateless layer over the Rust crate: it has no formulas of
