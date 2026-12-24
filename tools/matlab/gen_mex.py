@@ -284,9 +284,11 @@ def unpack(src: str, tag: str, term: str, fields: list, indent: str) -> list[str
     ]
 
 
-def thunk(name: str, plan: list[tuple]) -> str:
+def thunk(name: str, plan: list[tuple], logical: list | None = None) -> str:
     """Render the C function that marshals the MATLAB inputs of one supported function."""
     decl, body, call = [], [], []
+    if logical:
+        body += numeric_gate(name, logical)
     for pos, step in enumerate(plan, start=1):
         if step[0] == "array":
             _, _, struct, fields = step
@@ -310,6 +312,97 @@ def thunk(name: str, plan: list[tuple]) -> str:
     lines = [f"static mxArray *call_{name}(const mxArray *prhs[])", "{", *decl, *body]
     lines.append(f"    check_code(rm_helmholtz_{name}({', '.join(call)}, &detail), &detail);")
     return "\n".join([*lines, f"    return {result};", "}", ""])
+
+
+CRITICAL_FIELDS = ("cp", "cv", "viscosity", "drho_dp", "drho_dp_ref")
+
+
+def parse_measured(header: str) -> dict[str, list[tuple[str, str]]]:
+    """Return, for each double measured call, its logical arguments as (kind, name) pairs.
+
+    The kind is `measured` for an rm_measured input, `critical` for the measured record group and
+    `exact` for any other argument, in the order of the plain prototype.
+    """
+    found = {}
+    pattern = r"^int32_t rm_helmholtz_(\w+)_u\(([^;]*)\);$"
+    for name, args in re.findall(pattern, header, re.MULTILINE):
+        if name.endswith("_f32"):
+            continue
+        items = [item.strip() for item in args.split(",")]
+        logical = []
+        for item in items:
+            if item.startswith(("rm_measured_out", "rm_helmholtz_error_detail")):
+                break
+            if re.fullmatch(r"size_t \w+_len", item):
+                continue
+            last = item.rsplit(" ", 1)[-1]
+            if item.startswith("rm_measured "):
+                logical.append(("measured", last))
+            elif "_critical_u" in item:
+                logical.append(("critical", last))
+            else:
+                logical.append(("exact", last))
+        found[name] = logical
+    return found
+
+
+def exact_step(pos: int, step: tuple) -> tuple[list[str], list[str]]:
+    """C lines and call arguments of one exact input of a measured call."""
+    if step[0] == "array":
+        body = unpack(f"prhs[{pos}]", str(pos), step[2], step[3], "    ")
+        return body, [f"v_{pos}", f"n_{pos}"]
+    kind = step[2]
+    value = f"{'i32_arg' if kind == 'int32_t' else 'scalar_arg'}(prhs[{pos}])"
+    return [f"    const {kind} s{pos} = {value};"], [f"s{pos}"]
+
+
+def numeric_gate(name: str, logical: list[tuple[str, str]]) -> list[str]:
+    """C lines that leave the numeric path at once when a measured input is not a number."""
+    tests = []
+    for pos, (kind, _) in enumerate(logical, start=1):
+        if kind == "measured":
+            tests.append(f"!mxIsNumeric(prhs[{pos}])")
+        elif kind == "critical":
+            tests.append(f"critical_has_record(prhs[{pos}])")
+    return [f"    if ({' || '.join(tests)}) {{", f"        return call_{name}_u(prhs);", "    }"]
+
+
+def thunk_measured(name: str, logical: list[tuple[str, str]], plan: list[tuple]) -> str:
+    """Render the C function of a call whose inputs are plain numbers or measured scalar structs."""
+    body, exact, count, labels = [], [], 0, []
+    for pos, (kind, label) in enumerate(logical, start=1):
+        if kind == "exact":
+            lines, args = exact_step(pos, plan[pos - 1])
+            body += lines
+            exact += args
+        elif kind == "measured":
+            body.append(f"    measured_arg(prhs[{pos}], &value[{count}], &std_dev[{count}]);")
+            labels.append(label)
+            count += 1
+        else:
+            for field in CRITICAL_FIELDS:
+                src = f'struct_field(prhs[{pos}], "{field}")'
+                body.append(f"    measured_arg({src}, &value[{count}], &std_dev[{count}]);")
+                labels.append(field)
+                count += 1
+    names = ", ".join(f'"{label}"' for label in labels)
+    call = ", ".join([*exact, "value", "std_dev", "NULL", "&out", "grad", "&detail"])
+    lines = [
+        f"static mxArray *call_{name}_u(const mxArray *prhs[])",
+        "{",
+        "    rm_measured_out out = {0.0, 0.0, 0};",
+        "    rm_helmholtz_error_detail detail = {0};",
+        f"    double value[{count}] = {{0.0}};",
+        f"    double std_dev[{count}] = {{0.0}};",
+        f"    double grad[{count}] = {{0.0}};",
+        f"    static const char *const names[{count}] = {{{names}}};",
+        *body,
+        f"    const int32_t code = rm_helmholtz_{name}_propagate({call});",
+        f"    return measured_result(code, &out, grad, {count}, names, &detail);",
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def describe(plan: list[tuple]) -> str:
@@ -413,6 +506,8 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
         if n not in FIXED
     }
     supported = {name: plan for name, plan in sorted(plans.items()) if plan}
+    uheader = (ROOT / "capi/include/ricemath_helmholtz_uncertain.h").read_text()
+    measured = {n: m for n, m in parse_measured(uheader).items() if n in supported}
     calls.extend(struct_helpers(structs, supported))
     wrappers = {}
     for name in FIXED:
@@ -432,7 +527,9 @@ def render() -> tuple[dict[Path, str], list[str], list[str]]:
         text = f"C function rm_helmholtz_{name}.\n%   Input: {described}."
         wrappers[name] = (", ".join(args), text)
         table.append(f'{{"{name}", {len(args)}, FIXED_NONE, call_{name}}},')
-        calls.append(thunk_multi(name, plan) if multi else thunk(name, plan))
+        if name in measured:
+            calls.append(thunk_measured(name, measured[name], plan))
+        calls.append(thunk_multi(name, plan) if multi else thunk(name, plan, measured.get(name)))
     for name, (arg, text) in wrappers.items():
         files[DEST / f"+ricemath/+helmholtz/{name}.m"] = (
             f"function varargout = {name}({arg})\n"
