@@ -1,0 +1,1 @@
+Plan: Perl binds the C _u/_propagate API for the 8 ancillary functions (+f32) in perl/lib/.../FFI.pm; measured hashes -> value/std_dev/gradient; Rust-free Perl tests + docs/perl.md section. Why: perl has FFI to capi.
