@@ -103,8 +103,8 @@ ONE-ROW.
         DISPLAY " plain-error"
     ELSE
         IF RC NOT = 0
-            DISPLAY " error " RM-HELMHOLTZ-ERROR-DETAIL-FIELD
-                " " RM-HELMHOLTZ-ERROR-DETAIL-REASON
+            DISPLAY " error " FUNCTION TRIM(RM-HELMHOLTZ-ERROR-DETAIL-FIELD)
+                ": " FUNCTION TRIM(RM-HELMHOLTZ-ERROR-DETAIL-REASON)
         ELSE
             IF PLAIN-VALUE = RM-MEASURED-OUT-VALUE
                 MOVE "same-value" TO VALUE-CHECK
@@ -115,7 +115,13 @@ ONE-ROW.
             PERFORM SHOW-NOTE-TEXT
             DISPLAY " " VALUE-CHECK " " RM-MEASURED-OUT-VALUE " "
                 RM-MEASURED-OUT-STD-DEV " " GRAD " note "
-                NOTE-SHOWN(1:NOTE-LEN)
+                NOTE-SHOWN(1:NOTE-LEN) WITH NO ADVANCING
+            *> The note is kind + 256 * (input position + 1); position 1 is t.
+            IF RM-MEASURED-OUT-NOTE >= 256
+                DISPLAY " (input: t)"
+            ELSE
+                DISPLAY " "
+            END-IF
         END-IF
     END-IF.
 
