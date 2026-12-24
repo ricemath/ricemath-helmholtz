@@ -37,6 +37,32 @@ module ricemath_helmholtz
       loc_ancillary
   end interface
 
+  ! Same-name generics: a plain call and a measured call share one name.
+  interface rmh_ancillary_pressure
+    module procedure rmh_ancillary_pressure, rmh_ancillary_pressure_m
+  end interface
+  interface rmh_ancillary_pressure_dt
+    module procedure rmh_ancillary_pressure_dt, rmh_ancillary_pressure_dt_m
+  end interface
+  interface rmh_ancillary_liquid_density
+    module procedure rmh_ancillary_liquid_density, rmh_ancillary_liquid_density_m
+  end interface
+  interface rmh_ancillary_liquid_density_dt
+    module procedure rmh_ancillary_liquid_density_dt, rmh_ancillary_liquid_density_dt_m
+  end interface
+  interface rmh_ancillary_vapor_density
+    module procedure rmh_ancillary_vapor_density, rmh_ancillary_vapor_density_m
+  end interface
+  interface rmh_ancillary_vapor_density_dt
+    module procedure rmh_ancillary_vapor_density_dt, rmh_ancillary_vapor_density_dt_m
+  end interface
+  interface rmh_surface_tension
+    module procedure rmh_surface_tension, rmh_surface_tension_m
+  end interface
+  interface rmh_surface_tension_dt
+    module procedure rmh_surface_tension_dt, rmh_surface_tension_dt_m
+  end interface
+
 contains
 
   ! ---- pointers to term arrays (a null pointer for an empty array) ----
@@ -198,7 +224,7 @@ contains
     if (.not. c_associated(p)) return
     n = int(c_strlen(p))
     call c_f_pointer(p, chars, [n])
-    allocate (character(len=n) :: text)
+    text = repeat(' ', n)
     do i = 1, n
       text(i:i) = chars(i)
     end do
