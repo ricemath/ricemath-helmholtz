@@ -10,6 +10,7 @@ import ctypes as ct
 import math
 import warnings
 from collections.abc import Callable, Sequence
+from typing import Any
 
 from ._errors import InvalidInputError, NoValueError
 from ._functions import build
@@ -28,8 +29,15 @@ _BASES = (
     "surface_tension_dt",
 )
 NAMES = tuple(base + suffix for suffix in ("", "_f32") for base in _BASES)
-LIB.rm_helmholtz_note_text.restype = ct.c_char_p
-LIB.rm_helmholtz_note_text.argtypes = [ct.c_int32]
+
+
+def _declare(function: object, result: object, arguments: list) -> None:
+    """Set the ctypes signature of one exported C function."""
+    for field, value in (("restype", result), ("argtypes", arguments)):
+        setattr(function, field, value)
+
+
+_declare(LIB.rm_helmholtz_note_text, ct.c_char_p, [ct.c_int32])
 
 
 class NearLimitWarning(UserWarning):
@@ -39,9 +47,8 @@ class NearLimitWarning(UserWarning):
 class _Detail:
     """The detail fields of a Python-side failure, read as the C detail record is."""
 
-    set = 0
-
     def __init__(self, field: str, reason: str) -> None:
+        self.__dict__["set"] = 0
         self.field = field.encode()
         self.reason = reason.encode()
 
@@ -59,7 +66,7 @@ def _real(value: object, label: str) -> float:
         raise TypeError(message) from None
 
 
-def _correlation(items: Sequence[object], sigma: Sequence[float], floating: type) -> object:
+def _correlation(items: Sequence[object], sigma: Sequence[float], floating: Any) -> object:
     """Build the n x n correlation table from a covariance function, else the identity."""
     size = len(items)
     table = (floating * (size * size))()
@@ -81,7 +88,7 @@ def _names(name: str) -> tuple[str, ...]:
     return ("terms", "t_crit", _EXACT_CRIT[base.removeprefix("ancillary_")], "t")
 
 
-def _measured_out(floating: type) -> type:
+def _measured_out(floating: Any) -> Any:
     """Return the frozen C layout rm_measured_out (or the f32 form): value, std_dev, note."""
     members = [("value", floating), ("std_dev", floating), ("note", ct.c_int32)]
     return type("measured_out", (ct.Structure,), {"_fields_": members})
@@ -114,7 +121,7 @@ def _check_uncertain(name: str, names: tuple[str, ...], bound: dict) -> bool:
     return bool(carried)
 
 
-def _report(out: object, label: str) -> None:
+def _report(out: Any, label: str) -> None:
     """Raise for an unavailable output; warn for a near-limit note."""
     kind = out.note & 255
     text = LIB.rm_helmholtz_note_text(out.note)
@@ -129,12 +136,11 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     """Return `plain` with the uncertain overload; the plain-number path calls `plain` at once."""
     names = _names(name)
     single = name.endswith("_f32")
-    floating = ct.c_float if single else ct.c_double
+    floating: Any = ct.c_float if single else ct.c_double
     term = ctype("ancillary_term_f32" if single else "ancillary_term")
-    out_type = _measured_out(floating)
+    out_type: Any = _measured_out(floating)
     native = getattr(LIB, f"rm_helmholtz_{name.removesuffix('_f32')}_propagate{'_f32' * single}")
-    native.restype = ct.c_int32
-    native.argtypes = [
+    _declare(native, ct.c_int32, [
         ct.POINTER(term),
         ct.c_size_t,
         *([floating] * (len(names) - 2)),
@@ -142,7 +148,7 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
         ct.POINTER(out_type),
         ct.POINTER(floating),
         ct.c_void_p,
-    ]
+    ])
 
     def evaluate(bound: dict) -> object:
         item, terms = bound["t"], bound["terms"]
