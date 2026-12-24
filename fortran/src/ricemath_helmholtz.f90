@@ -627,6 +627,71 @@ contains
   end function
 
 
+  !> Water viscosity in Pa s from t in K and rho in kg/m3 (no critical enhancement).
+  function rmh_water_viscosity(t, rho, out) result(status)
+    real(c_double), intent(in) :: t, rho
+    real(c_double), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_viscosity(t, rho, out, c_null_ptr)
+  end function
+
+  !> Water viscosity in Pa s with the critical enhancement; drho_dp and drho_dp_ref in kg/m3/Pa.
+  function rmh_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out) result(status)
+    real(c_double), intent(in) :: t, rho, drho_dp, drho_dp_ref
+    real(c_double), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out, c_null_ptr)
+  end function
+
+  !> Water thermal conductivity in W/m/K from t in K and rho in kg/m3 (no critical enhancement).
+  function rmh_water_conductivity(t, rho, out) result(status)
+    real(c_double), intent(in) :: t, rho
+    real(c_double), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_conductivity(t, rho, out, c_null_ptr)
+  end function
+
+  !> Water thermal conductivity in W/m/K with the critical enhancement.
+  function rmh_water_conductivity_enhanced(t, rho, critical, out) result(status)
+    real(c_double), intent(in) :: t, rho
+    type(rmh_water_conductivity_critical), intent(in) :: critical
+    real(c_double), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_conductivity_enhanced(t, rho, critical, out, c_null_ptr)
+  end function
+
+  !> Melting pressure in Pa of an ice form (0 Ih, 1 III, 2 V, 3 VI, 4 VII) at t in K.
+  function rmh_melting_pressure(ice, t, out) result(status)
+    integer(c_int32_t), intent(in) :: ice
+    real(c_double), intent(in) :: t
+    real(c_double), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_melting_pressure(ice, t, out, c_null_ptr)
+  end function
+
+  !> Temperature range in K (lo, hi) of the melting curve of an ice form.
+  function rmh_melting_range(ice, out) result(status)
+    integer(c_int32_t), intent(in) :: ice
+    type(rmh_melting_range_values), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_melting_range(ice, out, c_null_ptr)
+  end function
+
+  !> Sublimation pressure in Pa of ice Ih at t in K.
+  function rmh_sublimation_pressure(t, out) result(status)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(out) :: out
+
+    integer(c_int32_t) :: status
+    status = c_sublimation_pressure(t, out, c_null_ptr)
+  end function
+
   ! ---- measured calls ----
   !> The text of a note code, for example "near_limit: t". Empty text for no note.
   function rmh_note_text(note) result(text)

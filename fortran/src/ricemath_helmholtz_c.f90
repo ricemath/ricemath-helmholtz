@@ -628,4 +628,71 @@ module ricemath_helmholtz_c
       integer(c_int32_t) :: r
     end function
   end interface
+  !> Water viscosity, conductivity and ice melting.
+  type, bind(c) :: rmh_water_conductivity_critical
+    real(c_double) :: cp = 0, cv = 0, viscosity = 0, drho_dp = 0, drho_dp_ref = 0
+  end type
+  type, bind(c) :: rmh_melting_range_values
+    real(c_double) :: lo = 0, hi = 0
+  end type
+  interface
+    function c_water_viscosity(t, rho, out, detail) bind(c, name="rm_helmholtz_water_viscosity") result(r)
+      import
+      real(c_double), value :: t, rho
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+    function c_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out, detail) bind(c, name="rm_helmholtz_water_viscosity_enhanced") result(r)
+      import
+      real(c_double), value :: t, rho, drho_dp, drho_dp_ref
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+    function c_water_conductivity(t, rho, out, detail) bind(c, name="rm_helmholtz_water_conductivity") result(r)
+      import
+      real(c_double), value :: t, rho
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+    function c_water_conductivity_enhanced(t, rho, critical, out, detail) bind(c, name="rm_helmholtz_water_conductivity_enhanced") result(r)
+      import
+      real(c_double), value :: t, rho
+      type(rmh_water_conductivity_critical), intent(in) :: critical
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+    function c_melting_pressure(ice, t, out, detail) bind(c, name="rm_helmholtz_melting_pressure") result(r)
+      import
+      integer(c_int32_t), value :: ice
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+    function c_melting_range(ice, out, detail) bind(c, name="rm_helmholtz_melting_range") result(r)
+      import
+      integer(c_int32_t), value :: ice
+      type(rmh_melting_range_values), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+    function c_sublimation_pressure(t, out, detail) bind(c, name="rm_helmholtz_sublimation_pressure") result(r)
+      import
+      real(c_double), value :: t
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+
+      integer(c_int32_t) :: r
+    end function
+  end interface
 end module ricemath_helmholtz_c
