@@ -389,6 +389,18 @@ output = subprocess.check_output(["target/water-example"], text=True)
 assert "```text\n" + output + "```" in Path("docs/c-api.md").read_text()
 PYDOC
 
+step "C uncertainty header: layouts, both include orders, C and C++ syntax, propagate call"
+for lang in "c -std=c99" "c++ -std=c++11"; do
+  echo '#include "ricemath_helmholtz_uncertain.h"
+#include "../tests/other_measured.h"' | cc -x $lang -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only -
+  echo '#include "../tests/other_measured.h"
+#include "ricemath_helmholtz_uncertain.h"' | cc -x $lang -Wall -Wextra -Werror -pedantic -Icapi/include -fsyntax-only -
+done
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-c
+target/uncertain-c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain_order.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-order-c
+target/uncertain-order-c
+
 step "Java: strict compilation, header coverage and fixture replay"
 mkdir -p target/java target/java-doc
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/helmholtz/*.java java/src/test/java/*.java
@@ -418,6 +430,39 @@ dotnet build csharp/tests/Tests.csproj --no-restore -c Release -warnaserror -o t
 dotnet format csharp/tests/Tests.csproj --verify-no-changes --no-restore
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/csharp/fixture_results.tsv
 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" dotnet target/csharp/out/Tests.dll target/csharp/fixture_results.tsv
+
+step "C#: NuGet package for this platform, metadata and replay from the local folder"
+cs_version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64 ;;
+  Linux-aarch64) cs_rid=linux-arm64 ;;
+  *) fail "the C# package step has no runtime identifier for this system" ;;
+esac
+rm -rf target/csharp/native target/csharp/pack target/csharp/packages target/csharp/package-out
+mkdir -p "target/csharp/native/$cs_rid/native" target/csharp/pack
+cp target/release/libricemath_helmholtz_capi.so "target/csharp/native/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.Helmholtz.csproj -c Release -warnaserror -o target/csharp/pack
+python3 - "$cs_version" "$cs_rid" <<'PY'
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+version, rid = sys.argv[1:3]
+package = zipfile.ZipFile(f"target/csharp/pack/RiceMath.Helmholtz.{version}.nupkg")
+names = package.namelist()
+nuspec = ET.fromstring(package.read("RiceMath.Helmholtz.nuspec"))
+meta = {child.tag.split("}")[1]: child for child in nuspec.find("{*}metadata")}
+assert meta["id"].text == "RiceMath.Helmholtz"
+assert meta["version"].text == version, "package version differs from Cargo.toml"
+assert meta["license"].text == "MIT OR Apache-2.0"
+assert meta["readme"].text == "README.md" and "README.md" in names
+assert meta["repository"].get("url"), "no repository url"
+assert meta["projectUrl"].text.rstrip("/") == "https://ricemath.com"
+assert "dependencies" not in meta or not [d for g in meta["dependencies"] for d in g], "package has a dependency"
+assert f"runtimes/{rid}/native/libricemath_helmholtz_capi.so" in names, "no native library in the package"
+PY
+dotnet restore csharp/package-tests/PackageTests.csproj -p:PackageUnderTest="$cs_version"
+dotnet build csharp/package-tests/PackageTests.csproj --no-restore -c Release -warnaserror -p:PackageUnderTest="$cs_version" -o target/csharp/package-out
+env -u RICEMATH_HELMHOLTZ_LIB dotnet target/csharp/package-out/PackageTests.dll target/csharp/fixture_results.tsv
 
 step "Java: Maven metadata and bundled jar replay without library overrides"
 java -cp target/java PackagingTest

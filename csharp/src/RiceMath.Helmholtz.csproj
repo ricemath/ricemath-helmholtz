@@ -10,7 +10,21 @@
     <RootNamespace>RiceMath.Helmholtz</RootNamespace>
     <Version>0.1.2</Version>
     <Description>C# binding of the RiceMath Helmholtz C library.</Description>
+    <PackageId>RiceMath.Helmholtz</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-helmholtz</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>helmholtz;thermodynamics;equation-of-state;fluid</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NativeRoot Condition="'$(NativeRoot)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeRoot>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
 
 </Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <StartupObject>Tests.Program</StartupObject>
+    <RootNamespace>Tests</RootNamespace>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp/packages</RestorePackagesPath>
+    <RestoreNoCache>true</RestoreNoCache>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Helmholtz" Version="$(PackageUnderTest)" />
+  </ItemGroup>
+
+</Project>

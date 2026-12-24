@@ -307,6 +307,13 @@ public static class Program
         var text = process.StandardError.ReadToEnd();
         process.WaitForExit();
         Check(process.ExitCode != 0, "loader should fail");
+        if (Directory.Exists(Path.Combine(AppContext.BaseDirectory, "runtimes")))
+        {
+            // The package brings its own library: a bad variable falls back to it and the call succeeds (exit code 1 comes from the test program itself).
+            Check(process.ExitCode == 1 && text.Length == 0, "bundled library not used: " + text);
+            return;
+        }
+
         Check(text.Contains("RICEMATH_HELMHOLTZ_LIB", StringComparison.Ordinal) && text.Contains(Helmholtz.ExpectedLibraryName(), StringComparison.Ordinal), "loader message: " + text);
     }
 
