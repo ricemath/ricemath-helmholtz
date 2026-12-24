@@ -80,7 +80,7 @@ public final class ReferenceReplayTest {
         float sm = Helmholtz.meltingPressure(0, 260.0f);
         double dv = Helmholtz.waterViscosity(300.0, 900.0);
         float sv = Helmholtz.waterViscosity(300.0f, 900.0f);
-        check(d > 0 && s > 0 && dm < 0 && sm < 0 && dv > 0 && sv > 0, "plain calls");
+        check(d > 0 && s > 0 && dm > 0 && sm > 0 && dv > 0 && sv > 0, "plain calls");
         check(Math.abs(s - d) <= 1e-5 * d, "float close to double");
         // Plain errors keep their kind and are not uncertainty errors.
         try {
