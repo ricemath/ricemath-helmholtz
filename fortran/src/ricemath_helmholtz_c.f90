@@ -43,6 +43,19 @@ module ricemath_helmholtz_c
     real(c_double) :: n, t
   end type
 
+
+  !> Measured number: a value and its standard deviation (layout of rm_measured).
+  type, bind(c) :: rmh_measured
+    real(c_double) :: value = 0, std_dev = 0
+  end type
+  !> Measured output: value, standard deviation and a note code (layout of rm_measured_out).
+  type, bind(c) :: rmh_measured_out
+    real(c_double) :: value = 0, std_dev = 0
+    integer(c_int32_t) :: note = 0
+  end type
+  integer(c_int32_t), parameter :: RMH_BAD_STD_DEV = 7, RMH_BAD_CORRELATION = 8, RMH_UNAVAILABLE = 9
+  integer(c_int32_t), parameter :: RMH_NOTE_NEAR_LIMIT = 1, RMH_NOTE_UNAVAILABLE = 2
+
   type, bind(c) :: rmh_c_ideal
     real(c_double) :: a1, a2, c
     type(c_ptr) :: power
@@ -491,6 +504,117 @@ module ricemath_helmholtz_c
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, rho, rho_l0, vapor_start
       type(rmh_density_flash), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+  end interface
+  interface
+    function c_note_text(note) bind(c, name="rm_helmholtz_note_text") result(r)
+      import
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: r
+    end function
+    function c_p_ancillary_pressure(terms, n, t_crit, y_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_ancillary_pressure_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit, y_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_ancillary_pressure_dt(terms, n, t_crit, y_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_ancillary_pressure_dt_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit, y_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_ancillary_liquid_density(terms, n, t_crit, y_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_ancillary_liquid_density_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit, y_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_ancillary_liquid_density_dt(terms, n, t_crit, y_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_ancillary_liquid_density_dt_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit, y_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_ancillary_vapor_density(terms, n, t_crit, y_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_ancillary_vapor_density_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit, y_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_ancillary_vapor_density_dt(terms, n, t_crit, y_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_ancillary_vapor_density_dt_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit, y_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_surface_tension(terms, n, t_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_surface_tension_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_p_surface_tension_dt(terms, n, t_crit, value, std_dev, correlation, out, out_grad, detail) &
+        bind(c, name="rm_helmholtz_surface_tension_dt_propagate") result(r)
+      import
+      type(c_ptr), value :: terms
+      integer(c_size_t), value :: n
+      real(c_double), value :: t_crit
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: correlation
+      type(rmh_measured_out), intent(out) :: out
+      real(c_double), intent(out) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
