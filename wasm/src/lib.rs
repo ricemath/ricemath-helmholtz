@@ -11,8 +11,8 @@ use ricemath_helmholtz::gerg::GergTerm;
 use ricemath_helmholtz::mixture::{
     self, Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing,
 };
-use ricemath_helmholtz::uncertain::UncertainError;
 use ricemath_helmholtz::saturation::{Saturation, SaturationSlopes, Vaporization};
+use ricemath_helmholtz::uncertain::UncertainError;
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm,
     Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, critical, density,
@@ -968,7 +968,7 @@ fn addr<P>(p: *const P) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
 fn run<T: Float>(function: u32) -> i32 {
-    run_with::<T>(function, call::<T>)
+    run_with(function, call::<T>)
 }
 /// Sets a detail record with a code, an input field and a reason.
 fn custom_detail(code: i32, field: &str, reason: &'static str) -> RmHelmholtzErrorDetail {
@@ -980,10 +980,7 @@ fn custom_detail(code: i32, field: &str, reason: &'static str) -> RmHelmholtzErr
     }
     d
 }
-fn run_with<T: Float>(
-    function: u32,
-    f: impl FnOnce(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>,
-) -> i32 {
+fn run_with(function: u32, f: impl FnOnce(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
     SLOT.with(|s| {
         let Ok(mut g) = s.try_borrow_mut() else {
             return RM_HELMHOLTZ_WASM_BAD_CALL;
@@ -1055,12 +1052,12 @@ pub extern "C" fn rm_helmholtz_wasm_call_f32(function: u32) -> i32 {
 /// plain list. Returns the status; the result is value, deviation, warning flag, gradient.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_helmholtz_wasm_call_u(function: u32) -> i32 {
-    run_with::<f64>(function, call_u::<f64>)
+    run_with(function, call_u::<f64>)
 }
 /// Measured form with each argument rounded to `f32`; returns the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_helmholtz_wasm_call_u_f32(function: u32) -> i32 {
-    run_with::<f32>(function, call_u::<f32>)
+    run_with(function, call_u::<f32>)
 }
 /// Address of the result list of the last call.
 #[unsafe(no_mangle)]
