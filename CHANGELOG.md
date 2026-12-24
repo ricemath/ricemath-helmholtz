@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Ada: the tolerances and stop rules now use the machine epsilon of each type (`Real'Model_Epsilon`), as Rust does. Results can change a little: for `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so a few last digits of solver results may differ.
+
 - Rust: ordinary-water viscosity and thermal conductivity (IAPWS), with optional critical enhancement from caller EOS inputs.
 
 - Rust users can turn on the feature `simd`. On x86-64 processors with AVX2 the two batch functions then use AVX2, with the same bits as before.

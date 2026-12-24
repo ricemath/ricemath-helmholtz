@@ -90,7 +90,7 @@ package body Ricemath_Helmholtz.Mixture is
 
    function Check_Fractions (X : Real_Array) return F.Check_Result is
       Sum       : Real := 0.0;
-      Floor     : constant Real := 64.0 * Real'Epsilon;
+      Floor     : constant Real := 64.0 * Real'Model_Epsilon;
       Tolerance : constant Real :=
         (if Floor > 1.0E-10 then Floor else 1.0E-10);
    begin

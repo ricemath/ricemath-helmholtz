@@ -4,7 +4,7 @@ with Fixture_Reader;
 
 package body Mixture_Replay is
 
-   Eps : constant Long_Float := 64.0 * Long_Float (Real'Epsilon);
+   Eps : constant Long_Float := 64.0 * Long_Float (Real'Model_Epsilon);
 
    --  The made-up data of the Rust tests (see go/mixture_test.go).
    Pure : constant M.Pure_Array (1 .. 3) :=

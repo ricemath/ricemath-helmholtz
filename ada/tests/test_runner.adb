@@ -323,10 +323,10 @@ procedure Test_Runner is
                   = "invalid input p_crit: must be finite and greater than 0",
          "error text");
       Assert (Dt.Ok and then Dt.Value < 0.0, "slope sign");
-      Replay64.Run ("values.tsv", Long_Float'Epsilon, Rows, Errors, Failed);
+      Replay64.Run ("values.tsv", Long_Float'Model_Epsilon, Rows, Errors, Failed);
       Assert (Rows = 33 and then Errors = 9 and then Failed = 0, "f64 replay");
       Replay32.Run
-        ("values_f32.tsv", Long_Float (Float'Epsilon), Rows, Errors, Failed);
+        ("values_f32.tsv", Long_Float (Float'Model_Epsilon), Rows, Errors, Failed);
       Assert (Rows = 33 and then Errors = 9 and then Failed = 0, "f32 replay");
    end Test_Ancillary;
 
@@ -402,13 +402,13 @@ procedure Test_Runner is
         (not Bad_Sat.Ok and then Bad_Sat.Failure.Kind = Invalid_Input,
          "t0 error");
       SR64.Run
-        ("values.tsv", "density_pt", Long_Float'Epsilon, Rows, Errors, Failed);
+        ("values.tsv", "density_pt", Long_Float'Model_Epsilon, Rows, Errors, Failed);
       Assert
         (Rows = 90 and then Errors = 6 and then Failed = 0, "density f64");
       SR64.Run
         ("values.tsv",
          "saturation_p",
-         Long_Float'Epsilon,
+         Long_Float'Model_Epsilon,
          Rows,
          Errors,
          Failed);
@@ -416,7 +416,7 @@ procedure Test_Runner is
       SR32.Run
         ("values_f32.tsv",
          "density_pt",
-         Long_Float (Float'Epsilon),
+         Long_Float (Float'Model_Epsilon),
          Rows,
          Errors,
          Failed);
@@ -425,7 +425,7 @@ procedure Test_Runner is
       SR32.Run
         ("values_f32.tsv",
          "saturation_p",
-         Long_Float (Float'Epsilon),
+         Long_Float (Float'Model_Epsilon),
          Rows,
          Errors,
          Failed);
@@ -528,13 +528,13 @@ procedure Test_Runner is
          and then Value (Hot.Failure.Name) = "t",
          "t at t_crit");
       SR64.Run_State
-        ("values.tsv", "state", Long_Float'Epsilon, Rows, Errors, Failed);
+        ("values.tsv", "state", Long_Float'Model_Epsilon, Rows, Errors, Failed);
       Assert
         (Rows = 940 and then Errors = 17 and then Failed = 0, "state f64");
       SR64.Run_State
         ("values.tsv",
          "saturation_t",
-         Long_Float'Epsilon,
+         Long_Float'Model_Epsilon,
          Rows,
          Errors,
          Failed);
@@ -542,7 +542,7 @@ procedure Test_Runner is
       SR32.Run_State
         ("values_f32.tsv",
          "state",
-         Long_Float (Float'Epsilon),
+         Long_Float (Float'Model_Epsilon),
          Rows,
          Errors,
          Failed);
@@ -551,7 +551,7 @@ procedure Test_Runner is
       SR32.Run_State
         ("values_f32.tsv",
          "saturation_t",
-         Long_Float (Float'Epsilon),
+         Long_Float (Float'Model_Epsilon),
          Rows,
          Errors,
          Failed);
@@ -584,23 +584,23 @@ procedure Test_Runner is
       Assert
         (Near.Ok and then abs (Near.Value.A - Ops64.Ln (1.0E-12)) < 1.0E-11,
          "small x");
-      IR64.Run ("values.tsv", False, Long_Float'Epsilon, Rows, Errors, Failed);
+      IR64.Run ("values.tsv", False, Long_Float'Model_Epsilon, Rows, Errors, Failed);
       Assert (Rows = 456 and then Failed = 0, "alpha0 f64 replay");
       IR32.Run
         ("values_f32.tsv",
          False,
-         Long_Float (Float'Epsilon),
+         Long_Float (Float'Model_Epsilon),
          Rows,
          Errors,
          Failed);
       Assert (Failed = 0, "alpha0 f32 replay");
       IR64.Run
-        ("sinh_cosh.tsv", True, Long_Float'Epsilon, Rows, Errors, Failed);
+        ("sinh_cosh.tsv", True, Long_Float'Model_Epsilon, Rows, Errors, Failed);
       Assert (Rows = 36 and then Errors = 6 and then Failed = 0, "sinh f64");
       IR32.Run
         ("sinh_cosh_f32.tsv",
          True,
-         Long_Float (Float'Epsilon),
+         Long_Float (Float'Model_Epsilon),
          Rows,
          Errors,
          Failed);
@@ -732,7 +732,7 @@ procedure Test_Runner is
                  when others => "flash_pt");
          begin
             FR64.Run
-              ("values.tsv", Name, Long_Float'Epsilon, Rows, Errors, Failed);
+              ("values.tsv", Name, Long_Float'Model_Epsilon, Rows, Errors, Failed);
             Assert (Failed = 0 and then Rows > 0, Name & " f64");
             if K = 4 then
                Assert (Rows = 212 and then Errors = 2, "flash_pt f64 rows");
@@ -740,7 +740,7 @@ procedure Test_Runner is
             FR32.Run
               ("values_f32.tsv",
                Name,
-               Long_Float (Float'Epsilon),
+               Long_Float (Float'Model_Epsilon),
                Rows,
                Errors,
                Failed);
