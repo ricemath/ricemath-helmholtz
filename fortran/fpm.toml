@@ -28,3 +28,8 @@ main = "errors.f90"
 name = "uncertain"
 source-dir = "test"
 main = "uncertain.f90"
+
+[[test]]
+name = "water"
+source-dir = "test"
+main = "water.f90"
