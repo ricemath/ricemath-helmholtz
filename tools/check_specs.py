@@ -162,6 +162,11 @@ class Specs:
         self.status(where, top, listed, tests)
 
 
+def plain_name(name: str) -> str:
+    """Give the plain function of an uncertain form (`_u`, `_u_f32`, `_propagate`)."""
+    return re.sub(r"(_u_f32|_u|_propagate)$", "", name)
+
+
 def main() -> int:
     """Check every spec; return the exit code."""
     state = Specs()
@@ -172,7 +177,7 @@ def main() -> int:
     errors += [
         f"src/{m}.rs: pub fn {n} is in no spec"
         for n, m in state.fns.items()
-        if n not in state.owner
+        if n not in state.owner and plain_name(n) not in state.owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"

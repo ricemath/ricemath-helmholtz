@@ -8,7 +8,9 @@
 //! up to 1173.15 K at p <= 300 `MPa`, 873.15 K at 350 `MPa`, 433.15 K at
 //! 500 `MPa` and 373.15 K at 1000 `MPa`, above the melting line (273.16 K
 //! below triple-point pressure). Pressure and phase validity are caller checks.
+use crate::dual::{Alt, Dual, check_inputs, driver, finish, inputs, name_of, sd_of};
 use crate::error::{check_non_negative, check_positive};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use crate::{Error, Float};
 
 // IAPWS R12-08, table 2, read: direct. Sparse polynomial coefficients.
@@ -194,4 +196,398 @@ pub(crate) fn transport_result<T: Float>(value: T) -> Result<T, Error> {
             reason: "nonpositive or nonfinite transport property",
         })
     }
+}
+
+// ---- Uncertain forms: `_u`, `_u_f32` and `_propagate` ------------------------------------
+// The slopes are exact (chain rule over the formulas above, in `f64`). Seams: the clamp
+// `chi <= 0` (S2, slope 0 on both sides, a corner) and the change of `y(xi)` at
+// `xi = 0.3817016416 nm` (S1, a corner). At S1 the full gradient of each side is built.
+
+/// The viscosity with the gradient, mirroring [`water_viscosity`].
+fn mu_dual<const N: usize>(t: Dual<N>, rho: Dual<N>) -> Dual<N> {
+    let one = Dual::konst(1.0);
+    let tr = t / 647.096;
+    let r = rho / 322.0;
+    let inv = one / tr;
+    let g3 = Dual::konst(0.636_656_4) - inv * 0.241_605;
+    let g2 = Dual::konst(2.20462) + inv * g3;
+    let gas = Dual::konst(1.67752) + inv * g2;
+    let mut sum = Dual::konst(0.0);
+    for &(i, j, h) in &H {
+        sum = sum + (inv - 1.0).powi(i) * (r - 1.0).powi(j) * h;
+    }
+    tr.sqrt() / gas * (r * sum).exp() * 1e-4
+}
+
+/// The susceptibility difference and the correlation length with their gradients.
+pub(crate) fn chi_xi<const N: usize>(
+    t: Dual<N>,
+    rho: Dual<N>,
+    dp: Dual<N>,
+    rf: Dual<N>,
+) -> (Dual<N>, Dual<N>) {
+    let chi = rho / 322.0 * (22.064e6 / 322.0) * (dp - rf * 970.644 / t);
+    let xi = if chi.v <= 0.0 {
+        Dual::konst(0.0)
+    } else {
+        (chi / 0.06).powf(0.630 / 1.239) * 0.13
+    };
+    (chi, xi)
+}
+
+/// The change of the formula of `y(xi)`, in nm.
+const XI_SEAM: f64 = 0.381_701_641_6;
+
+fn y_series<const N: usize>(xi: Dual<N>) -> Dual<N> {
+    let a = xi / 1.9;
+    let b = xi / 1.1;
+    a * b.powi(5) / 5.0 * (Dual::konst(1.0) - a + a * a - b * b * (765.0 / 504.0))
+}
+
+fn y_closed<const N: usize>(xi: Dual<N>) -> Dual<N> {
+    let one = Dual::konst(1.0);
+    let a = xi / 1.9;
+    let b = xi / 1.1;
+    let psi = b.atan();
+    let root = (b * b + 1.0).sqrt();
+    let s = b / root;
+    let cos = one / root;
+    let w = ((a - 1.0) / (a + 1.0)).abs().sqrt() * b / (root + 1.0);
+    let l = if a.v > 1.0 {
+        w.log1p() - (-w).log1p()
+    } else {
+        w.atan() * 2.0
+    };
+    (s * 3.0 - s * s * s * 4.0) / 12.0 - (s * cos * 2.0) / (a * 4.0)
+        + (one - a * a * 1.25) * s / (a * a)
+        - ((one - a * a * 1.5) * psi - (a * a - 1.0).abs().powf(1.5) * l) / (a * a * a)
+}
+
+fn water_viscosity_core<T: Float>(
+    x: [T; 2],
+    u: [T; 2],
+    corr: Option<&[[f64; 2]; 2]>,
+    strict: bool,
+) -> Result<(Uncertain<T>, [f64; 2]), UncertainError> {
+    let inp = inputs(["t", "rho"], x, u, &["t"]);
+    check_inputs(&inp, corr)?;
+    let value = water_viscosity(x[0], x[1])?;
+    let mu = mu_dual(Dual::var(0, inp[0].x), Dual::var(1, inp[1].x));
+    finish(value, mu.d, &inp, corr, strict, None, None)
+}
+
+fn water_viscosity_enhanced_core<T: Float>(
+    x: [T; 4],
+    u: [T; 4],
+    corr: Option<&[[f64; 4]; 4]>,
+    strict: bool,
+) -> Result<(Uncertain<T>, [f64; 4]), UncertainError> {
+    let names = ["t", "rho", "drho_dp", "drho_dp_ref"];
+    let inp = inputs(names, x, u, &["t"]);
+    check_inputs(&inp, corr)?;
+    let value = water_viscosity_enhanced(x[0], x[1], x[2], x[3])?;
+    let sd = inp.map(|i| i.u);
+    let t = Dual::<4>::var(0, inp[0].x);
+    let rho = Dual::<4>::var(1, inp[1].x);
+    let dp = Dual::<4>::var(2, inp[2].x);
+    let rf = Dual::<4>::var(3, inp[3].x);
+    let mu0 = mu_dual(t, rho);
+    let (chi, xi) = chi_xi(t, rho, dp, rf);
+    let with = |y: Dual<4>| mu0 * (y * 0.068).exp();
+    let (near, other) = if xi.v <= XI_SEAM {
+        (with(y_series(xi)), with(y_closed(xi)))
+    } else {
+        (with(y_closed(xi)), with(y_series(xi)))
+    };
+    let mut alt = None;
+    let sd_xi = sd_of(&xi.d, &sd, corr);
+    if sd_xi > 0.0 && (xi.v - XI_SEAM).abs() <= 2.0 * sd_xi {
+        let seam = Dual::<4>::konst(XI_SEAM);
+        let step = mu0.v
+            * libm::fabs(libm::exp(0.068 * y_series(seam).v) - libm::exp(0.068 * y_closed(seam).v));
+        alt = Some(Alt {
+            gradient: other.d,
+            step,
+            input: name_of(&names, driver(&xi.d, &sd)),
+        });
+    }
+    let mut warn = None;
+    let sd_chi = sd_of(&chi.d, &sd, corr);
+    if sd_chi > 0.0 && libm::fabs(chi.v) <= 2.0 * sd_chi {
+        warn = Some(name_of(&names, driver(&chi.d, &sd)));
+    }
+    finish(value, near.d, &inp, corr, strict, alt, warn)
+}
+/// Gives the dynamic viscosity in Pa s with its standard deviation, from measured inputs (t, rho). The value has
+/// the bits of [`water_viscosity`].
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for a measured `t` and `rho`. A warning `near_limit` names the input when its value plus or minus 2 standard deviations leaves `t > 0` or `rho >= 0`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_viscosity::{water_viscosity, water_viscosity_u};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(400.0_f64, 0.5).unwrap();
+/// let rho = Measured::new(900.0_f64, 2.0).unwrap();
+/// let r = water_viscosity_u(t, rho).unwrap();
+/// assert_eq!(r.value.to_bits(), water_viscosity(400.0_f64, 900.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`water_viscosity`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`water_viscosity`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn water_viscosity_u(
+    t: Measured<f64>,
+    rho: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    water_viscosity_core(
+        [t.value(), rho.value()],
+        [t.std_dev(), rho.std_dev()],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
+}
+
+/// Gives the dynamic viscosity in Pa s with its standard deviation, from measured inputs (t, rho). The value has
+/// the bits of [`water_viscosity`].
+/// It calculates in `f64` and rounds once at the end.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for a measured `t` and `rho`. A warning `near_limit` names the input when its value plus or minus 2 standard deviations leaves `t > 0` or `rho >= 0`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_viscosity::{water_viscosity, water_viscosity_u_f32};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(400.0_f32, 0.5).unwrap();
+/// let rho = Measured::new(900.0_f32, 2.0).unwrap();
+/// let r = water_viscosity_u_f32(t, rho).unwrap();
+/// assert_eq!(r.value.to_bits(), water_viscosity(400.0_f32, 900.0).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`water_viscosity`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`water_viscosity`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn water_viscosity_u_f32(
+    t: Measured<f32>,
+    rho: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    water_viscosity_core(
+        [t.value(), rho.value()],
+        [t.std_dev(), rho.std_dev()],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
+}
+
+/// Gives the dynamic viscosity in Pa s with its standard deviation and the full gradient, from arrays of
+/// value and standard deviation of t, rho and an optional 2 by 2 correlation table.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, `Plain` for the plain input errors, and `Unavailable` when a slope is not finite, also for an exact input.
+///
+/// # Usage
+///
+/// Use it for a measured `t` and `rho`. A warning `near_limit` names the input when its value plus or minus 2 standard deviations leaves `t > 0` or `rho >= 0`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_viscosity::water_viscosity_propagate;
+/// let r = water_viscosity_propagate([400.0, 900.0], [0.5, 2.0], None).unwrap();
+/// assert!(r.output.std_dev > 0.0 && r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`water_viscosity`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`water_viscosity`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn water_viscosity_propagate(
+    x: [f64; 2],
+    std_dev: [f64; 2],
+    corr: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    let (output, gradient) = water_viscosity_core(x, std_dev, corr, true)?;
+    Ok(Propagated { output, gradient })
+}
+
+/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (`t`, `rho`, `drho_dp`, `drho_dp_ref`). The value has
+/// the bits of [`water_viscosity_enhanced`].
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for measured `t`, `rho`, `drho_dp` and `drho_dp_ref`. The correlation length is clamped at `chi = 0` (slope 0 on both sides) and the formula of `y` changes at `xi = 0.3817016416 nm`; both are corners: the result has a `near_limit` warning when the nominal point is within 2 standard deviations of one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_viscosity::{water_viscosity_enhanced, water_viscosity_enhanced_u};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(400.0_f64, 0.5).unwrap();
+/// let rho = Measured::new(900.0_f64, 2.0).unwrap();
+/// let drho_dp = Measured::new(1.0e-6_f64, 1.0e-8).unwrap();
+/// let drho_dp_ref = Measured::new(1.0e-7_f64, 1.0e-9).unwrap();
+/// let r = water_viscosity_enhanced_u(t, rho, drho_dp, drho_dp_ref).unwrap();
+/// assert_eq!(r.value.to_bits(), water_viscosity_enhanced(400.0_f64, 900.0, 1.0e-6, 1.0e-7).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`water_viscosity_enhanced`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`water_viscosity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn water_viscosity_enhanced_u(
+    t: Measured<f64>,
+    rho: Measured<f64>,
+    drho_dp: Measured<f64>,
+    drho_dp_ref: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    water_viscosity_enhanced_core(
+        [t.value(), rho.value(), drho_dp.value(), drho_dp_ref.value()],
+        [
+            t.std_dev(),
+            rho.std_dev(),
+            drho_dp.std_dev(),
+            drho_dp_ref.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
+}
+
+/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation, from measured inputs (`t`, `rho`, `drho_dp`, `drho_dp_ref`). The value has
+/// the bits of [`water_viscosity_enhanced`].
+/// It calculates in `f64` and rounds once at the end.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`; `Plain` for the plain input errors; `Unavailable` when a slope is not finite for an input with a standard deviation above 0, or at a jump of the formula.
+///
+/// # Usage
+///
+/// Use it for measured `t`, `rho`, `drho_dp` and `drho_dp_ref`. The correlation length is clamped at `chi = 0` (slope 0 on both sides) and the formula of `y` changes at `xi = 0.3817016416 nm`; both are corners: the result has a `near_limit` warning when the nominal point is within 2 standard deviations of one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_viscosity::{water_viscosity_enhanced, water_viscosity_enhanced_u_f32};
+/// use ricemath_helmholtz::uncertain::Measured;
+/// let t = Measured::new(400.0_f32, 0.5).unwrap();
+/// let rho = Measured::new(900.0_f32, 2.0).unwrap();
+/// let drho_dp = Measured::new(1.0e-6_f32, 1.0e-8).unwrap();
+/// let drho_dp_ref = Measured::new(1.0e-7_f32, 1.0e-9).unwrap();
+/// let r = water_viscosity_enhanced_u_f32(t, rho, drho_dp, drho_dp_ref).unwrap();
+/// assert_eq!(r.value.to_bits(), water_viscosity_enhanced(400.0_f32, 900.0, 1.0e-6, 1.0e-7).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`water_viscosity_enhanced`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`water_viscosity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn water_viscosity_enhanced_u_f32(
+    t: Measured<f32>,
+    rho: Measured<f32>,
+    drho_dp: Measured<f32>,
+    drho_dp_ref: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    water_viscosity_enhanced_core(
+        [t.value(), rho.value(), drho_dp.value(), drho_dp_ref.value()],
+        [
+            t.std_dev(),
+            rho.std_dev(),
+            drho_dp.std_dev(),
+            drho_dp_ref.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|(r, _)| r)
+}
+
+/// Gives the dynamic viscosity with critical enhancement in Pa s with its standard deviation and the full gradient, from arrays of
+/// value and standard deviation of `t`, `rho`, `drho_dp`, `drho_dp_ref` and an optional 4 by 4 correlation table.
+/// Use it when the inputs have an uncertainty.
+///
+/// # Errors
+///
+/// `BadStdDev`, `BadCorrelation`, `Plain` for the plain input errors, and `Unavailable` when a slope is not finite, also for an exact input.
+///
+/// # Usage
+///
+/// Use it for measured `t`, `rho`, `drho_dp` and `drho_dp_ref`. The correlation length is clamped at `chi = 0` (slope 0 on both sides) and the formula of `y` changes at `xi = 0.3817016416 nm`; both are corners: the result has a `near_limit` warning when the nominal point is within 2 standard deviations of one.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_helmholtz::water_viscosity::water_viscosity_enhanced_propagate;
+/// let r = water_viscosity_enhanced_propagate([400.0, 900.0, 1.0e-6, 1.0e-7], [0.5, 2.0, 1.0e-8, 1.0e-9], None).unwrap();
+/// assert!(r.output.std_dev > 0.0 && r.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// [`water_viscosity_enhanced`] is the plain call.
+///
+/// # How it fits
+///
+/// It takes its value from [`water_viscosity_enhanced`]. The slopes are exact (chain rule). Background reading: [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+pub fn water_viscosity_enhanced_propagate(
+    x: [f64; 4],
+    std_dev: [f64; 4],
+    corr: Option<&[[f64; 4]; 4]>,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    let (output, gradient) = water_viscosity_enhanced_core(x, std_dev, corr, true)?;
+    Ok(Propagated { output, gradient })
 }

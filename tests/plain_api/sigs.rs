@@ -43,6 +43,19 @@ pub(crate) fn signatures() -> Vec<String> {
             if in_tests || !(t.starts_with("pub fn ") || t.starts_with("pub const fn ")) {
                 continue;
             }
+            // An uncertain form (`_u`, `_u_f32`, `_propagate`) is not a plain call.
+            let fn_name = t
+                .trim_start_matches("pub const fn ")
+                .trim_start_matches("pub fn ")
+                .split(['<', '('])
+                .next()
+                .unwrap_or("");
+            if ["_u", "_u_f32", "_propagate"]
+                .iter()
+                .any(|end| fn_name.ends_with(end))
+            {
+                continue;
+            }
             let mut sig = String::from(t);
             while !sig.contains('{') && !sig.ends_with(';') {
                 match lines.next() {
