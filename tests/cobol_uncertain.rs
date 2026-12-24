@@ -16,7 +16,13 @@ fn build_and_run() -> Option<String> {
     }
     Command::new("cobc").arg("--version").output().ok()?;
     let ok = Command::new(env!("CARGO"))
-        .args(["build", "--release", "-p", "ricemath-helmholtz-capi", "--offline"])
+        .args([
+            "build",
+            "--release",
+            "-p",
+            "ricemath-helmholtz-capi",
+            "--offline",
+        ])
         .current_dir(&root)
         .status()
         .ok()?
@@ -184,5 +190,9 @@ fn cobol_copybooks_are_current() {
     else {
         return;
     };
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
