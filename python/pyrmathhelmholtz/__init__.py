@@ -3,9 +3,10 @@
 import importlib
 from types import ModuleType
 
-from . import _errors, _functions, _mixture
+from . import _errors, _functions, _mixture, _uncertain
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._uncertain import NearLimitWarning as NearLimitWarning
 
 _ERROR_NAMES = (
     "HelmholtzError",
@@ -40,6 +41,8 @@ _SOURCES = {
 }
 globals().update({name: getattr(source, name) for name, source in _SOURCES.items()})
 globals().update({name: getattr(_errors, name) for name in _ERROR_NAMES})
+# The same-name uncertain call: a plain-number call goes straight to the function above.
+globals().update({name: _uncertain.wrap(name, globals()[name]) for name in _uncertain.NAMES})
 # Mixture and departure functions: the pyo3 module when it has the name, else the ctypes layer.
 for _name in _mixture.MIXTURE_FUNCTIONS:
     _source = _NATIVE if _NATIVE is not None and hasattr(_NATIVE, _name) else _mixture
