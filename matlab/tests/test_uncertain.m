@@ -134,7 +134,7 @@ end
 %! % Given a seam jump (step above 0.01 u), then the single output raises unavailable.
 %! caught = '';
 %! try
-%!     ricemath.helmholtz.melting_pressure(0, measured(251.165, 1e-7));
+%!     ricemath.helmholtz.melting_pressure(0, measured(251.165, 1e-12));
 %! catch err
 %!     caught = err.identifier;
 %! end
@@ -148,6 +148,6 @@ end
 %! assert(~isempty(quick) && ~isempty(unc) && quick(1) < unc(1));
 %! assert(isempty(strfind(lower(text(1:unc(1))), 'uncertain')));
 %! section = text(unc(1):end);
-%! for needle = {'independent', 'gradient', 'std_dev', 'handle', 'encoded as a double'}
+%! for needle = {'independent', 'gradient', 'std_dev', 'handle', 'encoded as a `double`'}
 %!     assert(~isempty(strfind(section, needle{1})), needle{1});
 %! end
