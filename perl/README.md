@@ -5,15 +5,16 @@ The Perl binding calls the RiceMath C library through FFI::Platypus.
 Fluid coefficients are caller inputs. No real-fluid data are included.
 Use Perl 5.20 or later.
 
-Download a native C archive for your system from
-[the releases page](https://github.com/ricemath/ricemath-helmholtz/releases).
-Extract the archive. Set `RICEMATH_HELMHOLTZ_LIB` to the full library path.
-Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
-Install the Perl distribution with this command after its CPAN release:
+Install the Perl distribution from CPAN with this command:
 
 ```sh
 cpanm Math::RiceMath::Helmholtz
 ```
+
+Download a native C archive for your system from
+[the releases page](https://github.com/ricemath/ricemath-helmholtz/releases).
+Extract the archive. Set `RICEMATH_HELMHOLTZ_LIB` to the full library path.
+Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
 
 Run this Perl example with the native library installed:
 
