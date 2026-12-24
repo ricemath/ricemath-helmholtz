@@ -3,7 +3,12 @@
 
 unc <- function(nominal, sens) structure(list(nom = nominal, sens = sens), class = "uncertain")
 nominal <- function(x) x$nom
-std_dev <- function(x) sqrt(sum(x$sens^2))
+std_dev <- function(x) if (is.null(x$sd)) sqrt(sum(x$sens^2)) else x$sd
+with_sd <- function(sd) {
+  x <- unc(200, c(a = 1))
+  x$sd <- sd
+  x
+}
 covariance <- function(x, y) {
   keys <- intersect(names(x$sens), names(y$sens))
   sum(x$sens[keys] * y$sens[keys])
@@ -26,6 +31,8 @@ Ops.uncertain <- function(e1, e2) {
     },
     stop("operator not needed"))
 }
+
+registerS3method("Ops", "uncertain", Ops.uncertain)
 
 terms <- cbind(n = c(-4, 1.25, 0.75), t = c(1.5, 2.5, 1.75))
 tc <- 250
@@ -86,11 +93,11 @@ test_that("R shared input correlation gives the combined derivative", {
 })
 
 test_that("R rejected inputs name the input", {
-  e <- tryCatch(cases$ancillary_pressure(unc(200, c(a = -1))), error = function(e) e)
+  e <- tryCatch(cases$ancillary_pressure(with_sd(-1)), error = function(e) e)
   expect_s3_class(e, "ricemath_error")
   expect_match(conditionMessage(e), "std_dev")
   for (bad in c(Inf, NaN)) {
-    e <- tryCatch(cases$ancillary_pressure(unc(200, c(a = bad))), error = function(e) e)
+    e <- tryCatch(cases$ancillary_pressure(with_sd(bad)), error = function(e) e)
     expect_s3_class(e, "ricemath_error")
     expect_match(conditionMessage(e), "std_dev")
   }
