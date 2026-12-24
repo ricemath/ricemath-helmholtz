@@ -1895,6 +1895,8 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **Languages:** Rust.
 
+**Also in Ada:** `Ricemath_Helmholtz.Water_Melting.Melting_Pressure (Ice, T)`, `T` in K, result in Pa. An out-of-range or non-finite `T` gives an invalid-input error named `t`. Example: `Melting_Pressure (Ih, 264.362)` for `Long_Float` gives `9.85286851558591E+07` Pa; `Melting_Pressure (Ih, 300.0)` gives the error.
+
 **Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
 
 **Result:** Melting pressure in Pa.
@@ -1912,6 +1914,8 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 **How it fits:** Use these limits before [`melting_pressure`](#melting_pressure). [`sublimation_pressure`](#sublimation_pressure) has its own fixed temperature interval.
 
 **Languages:** Rust.
+
+**Also in Ada:** `Melting_Range (Ice)` gives `(Lo, Hi)` in K. Example: `Melting_Range (Ih)` gives `251.165` and `273.16`.
 
 **Also in Go:** (`MeltingRange`, an `IceForm` value in, `MeltingLimits{Lo, Hi}` in K out; an ice value outside the five forms gives an invalid-input error). The other Go water functions are not offered: Go has no water module, and `MeltingRange` stands alone as the range check. Example: `MeltingRange[float64](IceIh)` gives `Lo=251.165 Hi=273.16`.
 
@@ -1932,6 +1936,8 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 **How it fits:** Use [`melting_pressure`](#melting_pressure) for an ice-liquid boundary or [`saturation_t`](#saturation_t) for liquid-vapor balance with a caller fluid model.
 
 **Languages:** Rust.
+
+**Also in Ada:** `Sublimation_Pressure (T)`, `T` in K from 50 to 273.16, result in Pa; another `T` gives an invalid-input error named `t`. Example: `Sublimation_Pressure (250.0)` for `Long_Float` gives `7.60126695102464E+01` Pa.
 
 **Inputs:** t in K, finite, from 50 K to 273.16 K.
 

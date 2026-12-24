@@ -23,6 +23,24 @@ end Plain;
 A call gives a `Result`: a value, or an error as a value. You write the literals as they are, with
 no qualified expression. The coefficients here are made up; they are not a real fluid.
 
+## Water melting and sublimation
+
+`Ricemath_Helmholtz.Water_Melting` (generic over the float type) has the three functions of
+IAPWS R14-08(2011). `Melting_Pressure (Ice, T)` and `Sublimation_Pressure (T)` take `T` in K and
+give a pressure in Pa as a `Result`; `Melting_Range (Ice)` gives the record `(Lo, Hi)` in K. A
+`T` outside the range, or not finite, gives an invalid-input error that names `t`.
+
+```ada
+package W is new Ricemath_Helmholtz.Water_Melting (Long_Float);
+--  W.Melting_Pressure (W.Ih, 264.362).Value = 9.85286851558591E+07
+--  W.Sublimation_Pressure (250.0).Value     = 7.60126695102464E+01
+--  W.Melting_Pressure (W.Ih, 300.0).Ok      = FALSE
+```
+
+Not yet in Ada: `double_exp_terms`, `spinodal_densities`, `water_viscosity`,
+`water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`. The uncertain
+forms of the three water functions are not in Ada yet.
+
 ## Optional uncertainty
 
 When a temperature has a standard deviation, give it as a `Measured` value. The same function
