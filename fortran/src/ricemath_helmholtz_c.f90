@@ -53,6 +53,15 @@ module ricemath_helmholtz_c
     real(c_double) :: value = 0, std_dev = 0
     integer(c_int32_t) :: note = 0
   end type
+  !> Error detail of the C library (layout of rm_helmholtz_error_detail).
+  type, bind(c) :: rmh_error_detail_c
+    integer(c_int32_t) :: code = 0
+    integer(c_int32_t) :: set = 0
+    integer(c_int64_t) :: expected = 0, found = 0, index = 0
+    real(c_double) :: expected_value = 0, found_value = 0
+    character(kind=c_char) :: field(32) = c_null_char
+    character(kind=c_char) :: reason(128) = c_null_char
+  end type
   integer(c_int32_t), parameter :: RMH_BAD_STD_DEV = 7, RMH_BAD_CORRELATION = 8, RMH_UNAVAILABLE = 9
   integer(c_int32_t), parameter :: RMH_NOTE_NEAR_LIMIT = 1, RMH_NOTE_UNAVAILABLE = 2
 

@@ -22,18 +22,19 @@ program uncertain
 
 contains
 
-  subroutine show(name, plain_status, plain, t, u, status, out, grad)
+  subroutine show(name, plain_status, plain, t, u, status, out, grad, msg)
     character(len=*), intent(in) :: name
     integer(c_int32_t), intent(in) :: plain_status, status
     real(c_double), intent(in) :: plain, t, u, grad
+    character(len=*), intent(in) :: msg
     type(rmh_measured_out), intent(in) :: out
     write (*, '(a,1x,es24.16e3,1x,es24.16e3,1x)', advance='no') name, t, u
     if (plain_status /= 0) then
       write (*, '(a)') 'plain-error'
     else if (status /= 0) then
-      write (*, '(a,1x,a,1x,i0)') 'error', rmh_error_kind_name(status), rmh_error_position(status)
+      write (*, '(a,1x,i0,1x,a)') 'error', rmh_error_position(status), msg
     else
-      write (*, '(4(es24.16e3,1x),a)') plain, out%value, out%std_dev, grad, 'note ' // rmh_note_text(out%note)
+      write (*, '(4(es24.16e3,1x),a)') plain, out%value, out%std_dev, grad, 'note ' // rmh_note_text_t(out%note)
     end if
   end subroutine
 
@@ -42,32 +43,33 @@ contains
     type(rmh_measured) :: m
     type(rmh_measured_out) :: out
     real(c_double) :: plain, g(1)
+    character(len=:), allocatable :: msg
     integer(c_int32_t) :: ps, st
     m = rmh_measured(t, u)
     ps = rmh_ancillary_pressure(terms, 250.0_c_double, 2.0e6_c_double, t, plain)
-    st = rmh_ancillary_pressure(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g)
-    call show('ancillary_pressure', ps, plain, t, u, st, out, g(1))
+    st = rmh_ancillary_pressure(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g, message=msg)
+    call show('ancillary_pressure', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_ancillary_pressure_dt(terms, 250.0_c_double, 2.0e6_c_double, t, plain)
-    st = rmh_ancillary_pressure_dt(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g)
-    call show('ancillary_pressure_dt', ps, plain, t, u, st, out, g(1))
+    st = rmh_ancillary_pressure_dt(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g, message=msg)
+    call show('ancillary_pressure_dt', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_ancillary_liquid_density(terms, 250.0_c_double, 2.0e6_c_double, t, plain)
-    st = rmh_ancillary_liquid_density(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g)
-    call show('ancillary_liquid_density', ps, plain, t, u, st, out, g(1))
+    st = rmh_ancillary_liquid_density(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g, message=msg)
+    call show('ancillary_liquid_density', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_ancillary_liquid_density_dt(terms, 250.0_c_double, 2.0e6_c_double, t, plain)
-    st = rmh_ancillary_liquid_density_dt(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g)
-    call show('ancillary_liquid_density_dt', ps, plain, t, u, st, out, g(1))
+    st = rmh_ancillary_liquid_density_dt(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g, message=msg)
+    call show('ancillary_liquid_density_dt', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_ancillary_vapor_density(terms, 250.0_c_double, 2.0e6_c_double, t, plain)
-    st = rmh_ancillary_vapor_density(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g)
-    call show('ancillary_vapor_density', ps, plain, t, u, st, out, g(1))
+    st = rmh_ancillary_vapor_density(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g, message=msg)
+    call show('ancillary_vapor_density', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_ancillary_vapor_density_dt(terms, 250.0_c_double, 2.0e6_c_double, t, plain)
-    st = rmh_ancillary_vapor_density_dt(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g)
-    call show('ancillary_vapor_density_dt', ps, plain, t, u, st, out, g(1))
+    st = rmh_ancillary_vapor_density_dt(terms, 250.0_c_double, 2.0e6_c_double, m, out, gradient=g, message=msg)
+    call show('ancillary_vapor_density_dt', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_surface_tension(terms, 250.0_c_double, t, plain)
-    st = rmh_surface_tension(terms, 250.0_c_double, m, out, gradient=g)
-    call show('surface_tension', ps, plain, t, u, st, out, g(1))
+    st = rmh_surface_tension(terms, 250.0_c_double, m, out, gradient=g, message=msg)
+    call show('surface_tension', ps, plain, t, u, st, out, g(1), msg)
     ps = rmh_surface_tension_dt(terms, 250.0_c_double, t, plain)
-    st = rmh_surface_tension_dt(terms, 250.0_c_double, m, out, gradient=g)
-    call show('surface_tension_dt', ps, plain, t, u, st, out, g(1))
+    st = rmh_surface_tension_dt(terms, 250.0_c_double, m, out, gradient=g, message=msg)
+    call show('surface_tension_dt', ps, plain, t, u, st, out, g(1), msg)
   end subroutine
 
   !> An explicit 1 x 1 identity table equals the omitted table; a table that is not 1 x 1 is rejected.
