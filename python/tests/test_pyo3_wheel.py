@@ -58,7 +58,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
         with patch.dict(sys.modules, {"pyrmathhelmholtz._native_pyo3": None}):
             fallback = importlib.reload(helm)
             assert all(
-                getattr(fallback, name)
+                getattr(getattr(fallback, name), "__wrapped__", getattr(fallback, name))
                 is getattr(_mixture if name in _mixture.MIXTURE_FUNCTIONS else _functions, name)
                 for name in helm.__all__
             )

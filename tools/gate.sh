@@ -71,6 +71,21 @@ for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
 
+step "no scratch, build or object file is tracked"
+# Scratch and build leftovers must not enter the repository. In a git checkout the file
+# list is git ls-files; in a copy without git it is the files on disk, without target/.
+SCRATCH_PATTERN='(^|/)[^/]*\.orig$|(^|/)[^/]*\.tmp$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/blib/|^perl/pm_to_blib|^perl/MYMETA\.|^python/build/|(^|/)obj/|\.(o|so|a|dll|exe|class|pyc)$'
+if [ -e .git ] && command -v git >/dev/null 2>&1; then
+  tracked_list=$(git ls-files)
+else
+  tracked_list=$(find . -type f -not -path './target/*' -not -path './.git/*' | sed 's|^\./||')
+fi
+scratch_hits=$(printf '%s\n' "$tracked_list" | grep -E "$SCRATCH_PATTERN" || true)
+if [ -n "$scratch_hits" ]; then
+  printf '%s\n' "$scratch_hits" >&2
+  fail "scratch, build or object files are tracked; git rm them and keep the pattern in .gitignore"
+fi
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
