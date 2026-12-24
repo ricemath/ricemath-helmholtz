@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import TypeAlias
+from typing import Protocol, TypeAlias, TypeVar, overload
 
 from ._errors import HelmholtzError as HelmholtzError
 from ._errors import InvalidInputError as InvalidInputError
@@ -10,8 +10,17 @@ from ._errors import PanicError as PanicError
 from ._errors import UnknownError as UnknownError
 from ._functions import Phase as Phase
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._uncertain import NearLimitWarning as NearLimitWarning
 
 __version__: str
+
+class _Measured(Protocol):
+    """An uncertain number: numeric nominal and std_dev, operators of the caller."""
+
+    nominal: float
+    std_dev: float
+
+_U = TypeVar("_U", bound=_Measured)
 __all__ = [
     "alpha0",
     "alpha0_f32",
@@ -119,45 +128,98 @@ def nonanalytic_terms(
 def nonanalytic_terms_f32(
     terms: Sequence[Mapping[str, object]], delta: float, tau: float
 ) -> object: ...
+@overload
 def ancillary_pressure(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_pressure(
+    terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_liquid_density(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_liquid_density(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_vapor_density(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_vapor_density(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
 def density_pt(fluid: Mapping[str, object], p: float, t: float, phase: int) -> object: ...
 def saturation_p(
     fluid: Mapping[str, object], p: float, t0: float, rho_l0: float, vapor_start: float
 ) -> object: ...
+@overload
 def ancillary_pressure_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_pressure_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_liquid_density_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_liquid_density_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_vapor_density_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_vapor_density_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
 def density_pt_f32(fluid: Mapping[str, object], p: float, t: float, phase: int) -> object: ...
 def saturation_p_f32(
     fluid: Mapping[str, object], p: float, t0: float, rho_l0: float, vapor_start: float
 ) -> object: ...
+@overload
 def surface_tension(terms: Sequence[Mapping[str, object]], t_crit: float, t: float) -> object: ...
+@overload
+def surface_tension(terms: Sequence[Mapping[str, object]], t_crit: float, t: _U) -> _U: ...
+@overload
 def surface_tension_dt(
     terms: Sequence[Mapping[str, object]], t_crit: float, t: float
 ) -> object: ...
+@overload
+def surface_tension_dt(
+    terms: Sequence[Mapping[str, object]], t_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_pressure_dt(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_pressure_dt(
+    terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_liquid_density_dt(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_liquid_density_dt(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_vapor_density_dt(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_vapor_density_dt(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
 def ancillary_temperature(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t_min: float, p: float
 ) -> object: ...
@@ -174,21 +236,46 @@ def saturation_p_from_ancillary(
     t_min: float,
     p: float,
 ) -> object: ...
+@overload
 def surface_tension_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, t: float
 ) -> object: ...
+@overload
+def surface_tension_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, t: _U
+) -> _U: ...
+@overload
 def surface_tension_dt_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, t: float
 ) -> object: ...
+@overload
+def surface_tension_dt_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_pressure_dt_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_pressure_dt_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_liquid_density_dt_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_liquid_density_dt_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
+@overload
 def ancillary_vapor_density_dt_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: float
 ) -> object: ...
+@overload
+def ancillary_vapor_density_dt_f32(
+    terms: Sequence[Mapping[str, object]], t_crit: float, rho_crit: float, t: _U
+) -> _U: ...
 def ancillary_temperature_f32(
     terms: Sequence[Mapping[str, object]], t_crit: float, p_crit: float, t_min: float, p: float
 ) -> object: ...
