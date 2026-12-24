@@ -34,7 +34,3 @@ main = "uncertain.f90"
 name = "water"
 source-dir = "test"
 main = "water.f90"
-[[test]]
-name = "dbg"
-source-dir = "test"
-main = "dbg.f90"

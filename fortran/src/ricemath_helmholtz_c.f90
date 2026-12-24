@@ -161,7 +161,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_ideal), intent(in) :: x
       real(c_double), value :: delta, tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -169,7 +169,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_residual), intent(in) :: x
       real(c_double), value :: delta, tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -178,7 +178,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: delta, tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -187,7 +187,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: delta, tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -197,7 +197,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: delta, tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -207,7 +207,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: delta, tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -217,7 +217,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: sinh, cosh
       integer(c_size_t), value :: ns, nc
       real(c_double), value :: tau
-      type(rmh_derivs), intent(out) :: out
+      type(rmh_derivs), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -228,7 +228,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: a, b, c
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -238,7 +238,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: a, b, c
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -248,7 +248,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: a, b, c
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -258,7 +258,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: a, b, c
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -268,7 +268,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: a, b, c
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -278,7 +278,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: a, b, c
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -288,7 +288,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: t_crit, t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -298,7 +298,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: t_crit, t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -308,7 +308,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: terms
       integer(c_size_t), value :: n
       real(c_double), value :: t_crit, p_crit, t_min, p
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -317,7 +317,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, rho
-      type(rmh_state_values), intent(out) :: out
+      type(rmh_state_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -325,7 +325,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, rho
-      type(rmh_state_derived_values), intent(out) :: out
+      type(rmh_state_derived_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -334,7 +334,7 @@ module ricemath_helmholtz_c
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: p, t
       integer(c_int32_t), value :: phase
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -342,7 +342,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: p, t
-      type(rmh_flash_values), intent(out) :: out
+      type(rmh_flash_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -350,7 +350,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, rho_l0, vapor_start
-      type(rmh_saturation_values), intent(out) :: out
+      type(rmh_saturation_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -358,7 +358,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: p, t0, rho_l0, vapor_start
-      type(rmh_saturation_p_values), intent(out) :: out
+      type(rmh_saturation_p_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -366,7 +366,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -374,7 +374,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -382,7 +382,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -390,7 +390,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -398,7 +398,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t_lo, t_hi
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -407,7 +407,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t_lo, t_hi
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -415,7 +415,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t
-      type(rmh_spinodal), intent(out) :: out
+      type(rmh_spinodal), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -423,7 +423,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t0, rho0
-      type(rmh_critical_point_values), intent(out) :: out
+      type(rmh_critical_point_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -432,7 +432,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t
-      type(rmh_saturation_values), intent(out) :: out
+      type(rmh_saturation_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -443,7 +443,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: liq, vap
       integer(c_size_t), value :: nl, nv
       real(c_double), value :: t
-      type(rmh_saturation_values), intent(out) :: out
+      type(rmh_saturation_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -454,7 +454,7 @@ module ricemath_helmholtz_c
       type(c_ptr), value :: pr, liq, vap
       integer(c_size_t), value :: np, nl, nv
       real(c_double), value :: t_min, p
-      type(rmh_saturation_p_values), intent(out) :: out
+      type(rmh_saturation_p_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -462,7 +462,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, rho_l0, rho_v0
-      type(rmh_vaporization_values), intent(out) :: out
+      type(rmh_vaporization_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -471,7 +471,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, liquid0, vapor0
-      type(rmh_saturation_slopes_values), intent(out) :: out
+      type(rmh_saturation_slopes_values), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -479,7 +479,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: p, h, t_lo, t_hi
-      type(rmh_px_flash), intent(out) :: out
+      type(rmh_px_flash), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -487,7 +487,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: p, s, t_lo, t_hi
-      type(rmh_px_flash), intent(out) :: out
+      type(rmh_px_flash), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -495,7 +495,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, quality, rho_l0, vapor_start
-      type(rmh_quality_flash), intent(out) :: out
+      type(rmh_quality_flash), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -504,7 +504,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: p, quality, t0, rho_l0, vapor_start
-      type(rmh_quality_flash), intent(out) :: out
+      type(rmh_quality_flash), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -512,7 +512,7 @@ module ricemath_helmholtz_c
       import
       type(rmh_c_fluid), intent(in) :: f
       real(c_double), value :: t, rho, rho_l0, vapor_start
-      type(rmh_density_flash), intent(out) :: out
+      type(rmh_density_flash), intent(inout) :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -531,8 +531,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit, y_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -544,8 +544,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit, y_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -557,8 +557,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit, y_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -570,8 +570,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit, y_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -583,8 +583,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit, y_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -596,8 +596,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit, y_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -609,8 +609,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -622,8 +622,8 @@ module ricemath_helmholtz_c
       real(c_double), value :: t_crit
       real(c_double), intent(in) :: value(*), std_dev(*)
       type(c_ptr), value :: correlation
-      type(rmh_measured_out), intent(out) :: out
-      real(c_double), intent(out) :: out_grad(*)
+      type(rmh_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function
@@ -639,7 +639,7 @@ module ricemath_helmholtz_c
     function c_water_viscosity(t, rho, out, detail) bind(c, name="rm_helmholtz_water_viscosity") result(r)
       import
       real(c_double), value :: t, rho
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
@@ -647,7 +647,7 @@ module ricemath_helmholtz_c
     function c_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out, detail) bind(c, name="rm_helmholtz_water_viscosity_enhanced") result(r)
       import
       real(c_double), value :: t, rho, drho_dp, drho_dp_ref
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
@@ -655,7 +655,7 @@ module ricemath_helmholtz_c
     function c_water_conductivity(t, rho, out, detail) bind(c, name="rm_helmholtz_water_conductivity") result(r)
       import
       real(c_double), value :: t, rho
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
@@ -664,7 +664,7 @@ module ricemath_helmholtz_c
       import
       real(c_double), value :: t, rho
       type(rmh_water_conductivity_critical), intent(in) :: critical
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
@@ -673,7 +673,7 @@ module ricemath_helmholtz_c
       import
       integer(c_int32_t), value :: ice
       real(c_double), value :: t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
@@ -681,7 +681,7 @@ module ricemath_helmholtz_c
     function c_melting_range(ice, out, detail) bind(c, name="rm_helmholtz_melting_range") result(r)
       import
       integer(c_int32_t), value :: ice
-      type(rmh_melting_range_values), intent(out) :: out
+      type(rmh_melting_range_values), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
@@ -689,7 +689,7 @@ module ricemath_helmholtz_c
     function c_sublimation_pressure(t, out, detail) bind(c, name="rm_helmholtz_sublimation_pressure") result(r)
       import
       real(c_double), value :: t
-      real(c_double), intent(out) :: out
+      real(c_double), intent(inout) :: out
       type(c_ptr), value :: detail
 
       integer(c_int32_t) :: r
