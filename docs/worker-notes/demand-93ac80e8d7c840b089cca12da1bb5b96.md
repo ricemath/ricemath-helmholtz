@@ -1,2 +1,3 @@
 - Notes: start. Plan: check gate epsilon step + tests/ada_epsilon_gate.rs fmt; fix Ada 'Epsilon uses; CHANGELOG line; docs/ada.md.
 - fmt fixed tests/ada_epsilon_gate.rs; CHANGELOG line present; running focused tests
+- Done: fmt fixed, 2 gate tests pass, no 'Epsilon in ada/, pages check ok. Full gate left to service.
