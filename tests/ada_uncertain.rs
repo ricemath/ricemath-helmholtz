@@ -134,7 +134,11 @@ fn ada_errors_are_distinct() {
     let Some(text) = run_example() else { return };
     let ada = rows(&text);
     for r in ada.iter().filter(|r| r.u < 0.0) {
-        assert!(r.tail.starts_with("error") && r.tail.contains("std_dev"), "{}", r.tail);
+        assert!(
+            r.tail.starts_with("error") && r.tail.contains("std_dev"),
+            "{}",
+            r.tail
+        );
     }
     for r in ada.iter().filter(|r| r.t == 300.0) {
         assert!(r.tail.starts_with("plain-error"), "{}", r.tail);
