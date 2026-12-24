@@ -2670,18 +2670,22 @@ int main(void) {
     rm_measured edge = {251.165, 0.5};
     code = rm_helmholtz_melting_pressure_u(1, edge, &out, &detail);
     if (show("melting near limit", code, &out) < 0) return 1;
-    /* A bad std_dev is an error: status 7, output unchanged. */
+    /* A bad std_dev is an error: status 7 plus 256 times the input position, output unchanged. */
     rm_measured bad = {450.0, -1.0};
     code = rm_helmholtz_water_viscosity_u(bad, rho, &out, &detail);
     show("bad std_dev", code, &out);
-    return code == RM_HELMHOLTZ_BAD_STD_DEV ? 0 : 1;
+    return (code & 255) == RM_HELMHOLTZ_BAD_STD_DEV ? 0 : 1;
 }
 ```
 
 The output of the example:
 
 ```text
-OUTPUT
+plain viscosity=0.000122617258
+measured viscosity value=0.000122617258 std_dev=1.23e-06
+exact viscosity value=0.000122617258 std_dev=0
+melting near limit value=208566000 std_dev=7.47e+06 warning: near_limit: the value plus or minus 2 standard deviations leaves the range of the input, or a seam is near
+bad std_dev error status=263
 ```
 
 ### Linked-input form

@@ -109,7 +109,7 @@ fn given_documented_example_when_run_then_note_handling_is_shown() {
     assert!(text.contains("measured viscosity value="));
     assert!(text.contains("std_dev=0\n"), "exact inputs give zero std_dev");
     assert!(text.contains("warning:"), "a near limit note is a warning, not a failure");
-    assert!(text.contains("bad std_dev error status=7"));
+    assert!(text.contains("bad std_dev error status=263"));
 }
 
 #[test]
