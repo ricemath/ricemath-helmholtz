@@ -16,7 +16,10 @@ fn readme_plain_usage_comes_first() {
     let at = readme.find("## Measured inputs").expect("measured section");
     let plain = &readme[..at];
     let lower = plain.to_lowercase();
-    assert!(!lower.contains("uncertain"), "plain part mentions uncertainty");
+    assert!(
+        !lower.contains("uncertain"),
+        "plain part mentions uncertainty"
+    );
     assert!(!plain.contains("Measured"), "plain part mentions Measured");
     let first = plain.find("```java").expect("first example");
     assert!(plain[first..].contains("Helmholtz.alpha0(ideal, 1.0, 1.0)"));
@@ -31,7 +34,10 @@ fn readme_shows_both_call_forms() {
     let later = &readme[at..];
     assert!(later.contains("Plain calls do not change."));
     let src = read("java/src/test/java/UncertainExample.java");
-    assert!(later.contains(&src), "README example differs from the program");
+    assert!(
+        later.contains(&src),
+        "README example differs from the program"
+    );
     assert!(src.contains("Helmholtz.sublimationPressure(230.0)"));
     assert!(src.contains("new Measured(230.0, 0.5)"));
 }
@@ -58,12 +64,22 @@ fn replay_covers_all_reference_methods() {
     names.sort_unstable();
     names.dedup();
     for name in names {
-        let key = name.strip_suffix(|c: char| c.is_ascii_uppercase()).unwrap_or(name);
-        let key = if key.starts_with("melting_pressure_") { "melting_pressure_" } else { name };
+        let key = name
+            .strip_suffix(|c: char| c.is_ascii_uppercase())
+            .unwrap_or(name);
+        let key = if key.starts_with("melting_pressure_") {
+            "melting_pressure_"
+        } else {
+            name
+        };
         assert!(
             replay.contains(&format!("\"{key}\"")) || key == "melting_pressure_",
             "{name}"
         );
     }
-    assert!(replay.contains("doubleToLongBits") && replay.contains("stdDev") && replay.contains("gradient"));
+    assert!(
+        replay.contains("doubleToLongBits")
+            && replay.contains("stdDev")
+            && replay.contains("gradient")
+    );
 }
