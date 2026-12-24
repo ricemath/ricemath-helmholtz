@@ -19,7 +19,7 @@ const lines = readme.split('\n');
 const old = 'ricemath-helmholtz-rust';
 
 const sections = ['# @ricemath/helmholtz, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Errors', '## Number types', '## Accuracy', '## Measured inputs', '## Release notes', '## Help', '## Technical notes'];
 
 test('sections are in the order of the row', () => {
   const found = lines.filter(line => /^#{1,2} /.test(line));
@@ -40,7 +40,7 @@ test('every link is absolute https or a # link, and no line names the old reposi
 test('each public function has its own section with the seven labels in order', async () => {
   const dts = await readFile(join(js, 'helmholtz.d.ts'), 'utf8');
   const body = dts.split('export interface Functions {')[1].split('\n}')[0];
-  const names = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).filter(n => n !== 'call');
+  const names = [...new Set([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]))].filter(n => n !== 'call');
   assert.equal(names.length, 45);
   const labels = ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'];
   for (const name of names) {
