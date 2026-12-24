@@ -122,10 +122,13 @@ fn cobol_exact_and_near_limit() {
     let exact: Vec<&Row> = all.iter().filter(|r| r.u.to_bits() == 0).collect();
     assert_eq!(exact.len(), 8);
     for r in exact {
-        assert_eq!(r.f[2].parse::<f64>().unwrap(), 0.0, "{}", r.name);
+        assert_eq!(r.f[2].parse::<f64>().unwrap().to_bits(), 0, "{}", r.name);
         assert!(r.line.trim_end().ends_with("note no note"), "{}", r.line);
     }
-    let near: Vec<&Row> = all.iter().filter(|r| r.t == 249.5).collect();
+    let near: Vec<&Row> = all
+        .iter()
+        .filter(|r| r.t.to_bits() == 249.5_f64.to_bits())
+        .collect();
     assert_eq!(near.len(), 8);
     for r in near {
         assert!(r.line.contains("status     0"), "{}", r.line);
@@ -147,7 +150,7 @@ fn cobol_errors_are_distinct() {
         assert!(r.line.contains("status   263 error std_dev"), "{}", r.line);
         assert!(r.line.contains("std_dev is negative"), "{}", r.line);
     }
-    for r in all.iter().filter(|r| r.t == 300.0) {
+    for r in all.iter().filter(|r| r.t.to_bits() == 300.0_f64.to_bits()) {
         assert!(r.line.ends_with("plain-error"), "{}", r.line);
         assert!(!r.line.contains("std_dev"), "{}", r.line);
     }
