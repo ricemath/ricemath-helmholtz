@@ -101,7 +101,9 @@ fn ada_matches_the_reference() {
         let (g, sd): (f64, f64) = (f[4].parse().unwrap(), f[5].parse().unwrap());
         let r = ada
             .iter()
-            .find(|r| r.name == f[1] && r.t == t && r.u == u)
+            .find(|r| {
+                r.name == f[1] && r.t.to_bits() == t.to_bits() && r.u.to_bits() == u.to_bits()
+            })
             .unwrap_or_else(|| panic!("no Ada row for {line}"));
         assert_eq!(r.plain, r.value, "{line}: the value is the plain value");
         assert!((r.sd - sd).abs() <= 1e-9 * sd.abs(), "{line}: {}", r.sd);
@@ -117,11 +119,11 @@ fn ada_matches_the_reference() {
 fn ada_exact_and_near_limit() {
     let Some(text) = run_example() else { return };
     let ada = rows(&text);
-    for r in ada.iter().filter(|r| r.u == 0.0) {
-        assert_eq!(r.sd, 0.0, "{}", r.name);
+    for r in ada.iter().filter(|r| r.u.to_bits() == 0) {
+        assert_eq!(r.sd.to_bits(), 0, "{}", r.name);
         assert_eq!(r.tail, "note", "{}", r.name);
     }
-    for r in ada.iter().filter(|r| r.t == 249.5) {
+    for r in ada.iter().filter(|r| r.t.to_bits() == 249.5_f64.to_bits()) {
         assert_eq!(r.tail, "note near_limit: t", "{}", r.name);
         assert!(r.sd > 0.0 && r.grad.is_finite());
     }
@@ -140,7 +142,7 @@ fn ada_errors_are_distinct() {
             r.tail
         );
     }
-    for r in ada.iter().filter(|r| r.t == 300.0) {
+    for r in ada.iter().filter(|r| r.t.to_bits() == 300.0_f64.to_bits()) {
         assert!(r.tail.starts_with("plain-error"), "{}", r.tail);
     }
 }
