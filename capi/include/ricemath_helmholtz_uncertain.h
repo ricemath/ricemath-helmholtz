@@ -7,8 +7,15 @@
  *   rm_measured_out     { double value, std_dev; int32_t note; }   24 bytes, offsets 0, 8, 16
  *   rm_measured_f32     { float value, std_dev; }                  8 bytes, offsets 0, 4
  *   rm_measured_out_f32 { float value, std_dev; int32_t note; }    12 bytes, offsets 0, 4, 8
- * No in-scope function has a composite input or output (every one returns one number), so the
- * measured structures above are the only ones used. The input arrays of a call are the plain
+ * rm_helmholtz_water_conductivity_critical_u (and _f32_u) holds the five critical fields as
+ * rm_measured (cp, cv, viscosity, drho_dp, drho_dp_ref), as the plain structure holds reals.
+ *
+ * Measured calls rm_helmholtz_<name>_u (double) and rm_helmholtz_<name>_f32_u (float): the plain
+ * argument order, each measured input (t, rho, ...) passed as one rm_measured by value, one
+ * rm_measured_out pointer in place of the plain out, then detail last. The terms, t_crit, p_crit,
+ * rho_crit and ice arguments stay exact. Callers must inspect out->note after a 0 return.
+ * The value has the bits of the plain call; all-exact inputs give std_dev 0. The lower-level
+ * _propagate form below takes the arrays instead. The input arrays of a call are the plain
  * arrays `value` and `std_dev` with one entry per measured input, in the order of the list below.
  *
  * note: 0 is nothing to report; else kind + 256 * (input position + 1). Kind 1 near_limit, kind 2
@@ -49,6 +56,8 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+typedef struct rm_helmholtz_water_conductivity_critical_u { rm_measured cp, cv, viscosity, drho_dp, drho_dp_ref; } rm_helmholtz_water_conductivity_critical_u;
+typedef struct rm_helmholtz_water_conductivity_critical_f32_u { rm_measured_f32 cp, cv, viscosity, drho_dp, drho_dp_ref; } rm_helmholtz_water_conductivity_critical_f32_u;
 #define RM_HELMHOLTZ_BAD_STD_DEV 7
 #define RM_HELMHOLTZ_BAD_CORRELATION 8
 #define RM_HELMHOLTZ_UNAVAILABLE 9
@@ -85,6 +94,36 @@ int32_t rm_helmholtz_water_conductivity_propagate_f32(const float * value, const
 int32_t rm_helmholtz_water_conductivity_enhanced_propagate_f32(const float * value, const float * std_dev, const float * correlation, rm_measured_out_f32 * out, float * out_grad, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_sublimation_pressure_propagate_f32(const float * value, const float * std_dev, const float * correlation, rm_measured_out_f32 * out, float * out_grad, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_melting_pressure_propagate_f32(int32_t ice, const float * value, const float * std_dev, const float * correlation, rm_measured_out_f32 * out, float * out_grad, rm_helmholtz_error_detail * detail);
+/* Measured calls, double precision. */
+int32_t rm_helmholtz_ancillary_pressure_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_pressure_dt_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double p_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_liquid_density_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_liquid_density_dt_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_vapor_density_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_vapor_density_dt_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, double rho_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_surface_tension_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_surface_tension_dt_u(const rm_helmholtz_ancillary_term * terms, size_t terms_len, double t_crit, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_u(rm_measured t, rm_measured rho, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_enhanced_u(rm_measured t, rm_measured rho, rm_measured drho_dp, rm_measured drho_dp_ref, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_u(rm_measured t, rm_measured rho, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_enhanced_u(rm_measured t, rm_measured rho, const rm_helmholtz_water_conductivity_critical_u * critical, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_sublimation_pressure_u(rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_melting_pressure_u(int32_t ice, rm_measured t, rm_measured_out * out, rm_helmholtz_error_detail * detail);
+/* Measured calls, single precision. */
+int32_t rm_helmholtz_ancillary_pressure_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float p_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_pressure_dt_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float p_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_liquid_density_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_liquid_density_dt_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_vapor_density_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_ancillary_vapor_density_dt_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, float rho_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_surface_tension_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_surface_tension_dt_f32_u(const rm_helmholtz_ancillary_term_f32 * terms, size_t terms_len, float t_crit, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_f32_u(rm_measured_f32 t, rm_measured_f32 rho, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_viscosity_enhanced_f32_u(rm_measured_f32 t, rm_measured_f32 rho, rm_measured_f32 drho_dp, rm_measured_f32 drho_dp_ref, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_f32_u(rm_measured_f32 t, rm_measured_f32 rho, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_water_conductivity_enhanced_f32_u(rm_measured_f32 t, rm_measured_f32 rho, const rm_helmholtz_water_conductivity_critical_f32_u * critical, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_sublimation_pressure_f32_u(rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_melting_pressure_f32_u(int32_t ice, rm_measured_f32 t, rm_measured_out_f32 * out, rm_helmholtz_error_detail * detail);
 #ifdef __cplusplus
 }
 #endif

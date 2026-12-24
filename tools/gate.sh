@@ -399,6 +399,8 @@ done
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-c
 target/uncertain-c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain_order.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-order-c
+cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include capi/tests/uncertain_measured.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/uncertain-measured-c
+target/uncertain-measured-c
 target/uncertain-order-c
 
 step "Java: strict compilation, header coverage and fixture replay"

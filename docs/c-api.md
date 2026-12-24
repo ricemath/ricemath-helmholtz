@@ -2543,6 +2543,24 @@ melting range = 251.165 to 273.16 K
 sublimation pressure = 8.94735274019 Pa
 ```
 
+## Measured calls (optional header)
+
+Include `ricemath_helmholtz_uncertain.h` to get `rm_helmholtz_<name>_u` (double) and
+`rm_helmholtz_<name>_f32_u` (float) for each function marked in scope in
+[uncertainty-scope.md](uncertainty-scope.md): the water viscosity and conductivity functions, melting and
+sublimation pressure, the six ancillary functions and the two surface tension functions. The argument order is the
+plain order. Each real input becomes one `rm_measured` (value and std_dev) passed by value. The five critical
+fields of `water_conductivity_enhanced` are the measured fields of `rm_helmholtz_water_conductivity_critical_u`.
+The output is one `rm_measured_out` (value, std_dev, note); the error detail stays last.
+
+Callers must inspect `note` after a call returns 0. A note of 0 is nothing to report. Else the note is kind plus
+256 times the position of the input: kind 1 is `near_limit` (two standard deviations leave the input range, or a
+seam is near), kind 2 is `unavailable` (value and std_dev are NaN). A call with a note still returns status 0.
+`rm_helmholtz_note_text(note)` gives a static text. A negative, infinite or NaN std_dev returns status 7 with the
+input position and the field `std_dev`. The output memory changes only when the call returns 0. The value has
+the bits of the plain call, and all-exact inputs give a std_dev of 0. The `_propagate` forms take arrays, an
+optional correlation table and give the gradient.
+
 ## Release notes
 
 ### 0.1.1 (C, 2026-12-08)
