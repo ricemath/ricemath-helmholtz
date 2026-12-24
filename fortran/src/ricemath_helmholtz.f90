@@ -32,6 +32,8 @@ module ricemath_helmholtz
     type(rmh_nonanalytic_term), allocatable :: nonanalytic(:)
   end type
 
+  real(c_double), target, save :: nil_slot(2) = 0
+
   interface loc_of
     module procedure loc_ideal_power, loc_planck, loc_power, loc_gauss, loc_nonanalytic, loc_double_exp, &
       loc_ancillary
@@ -65,47 +67,47 @@ module ricemath_helmholtz
 
 contains
 
-  ! ---- pointers to term arrays (a null pointer for an empty array) ----
+  ! ---- pointers to term arrays (an aligned non-null pointer for an empty array, as the C library requires) ----
   function loc_ideal_power(a) result(p)
     type(rmh_ideal_power), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_planck(a) result(p)
     type(rmh_planck_einstein), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_power(a) result(p)
     type(rmh_power_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_gauss(a) result(p)
     type(rmh_gauss_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_nonanalytic(a) result(p)
     type(rmh_nonanalytic_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_double_exp(a) result(p)
     type(rmh_double_exp_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_ancillary(a) result(p)
     type(rmh_ancillary_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
 
