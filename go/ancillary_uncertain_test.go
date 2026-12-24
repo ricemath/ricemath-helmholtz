@@ -24,54 +24,70 @@ type ancCase struct {
 
 func ancCases(terms []AncillaryTerm[float64]) []ancCase {
 	return []ancCase{
-		{"ancillary_pressure",
+		{
+			"ancillary_pressure",
 			func(t float64) (float64, error) { return AncillaryPressure(terms, ancTc, ancXc, t) },
 			func(t Measured) (Uncertain, error) { return AncillaryPressureU(terms, ancTc, ancXc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return AncillaryPressurePropagate(terms, ancTc, ancXc, t, s, c)
-			}},
-		{"ancillary_pressure_dt",
+			},
+		},
+		{
+			"ancillary_pressure_dt",
 			func(t float64) (float64, error) { return AncillaryPressureDt(terms, ancTc, ancXc, t) },
 			func(t Measured) (Uncertain, error) { return AncillaryPressureDtU(terms, ancTc, ancXc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return AncillaryPressureDtPropagate(terms, ancTc, ancXc, t, s, c)
-			}},
-		{"ancillary_liquid_density",
+			},
+		},
+		{
+			"ancillary_liquid_density",
 			func(t float64) (float64, error) { return AncillaryLiquidDensity(terms, ancTc, ancXc, t) },
 			func(t Measured) (Uncertain, error) { return AncillaryLiquidDensityU(terms, ancTc, ancXc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return AncillaryLiquidDensityPropagate(terms, ancTc, ancXc, t, s, c)
-			}},
-		{"ancillary_liquid_density_dt",
+			},
+		},
+		{
+			"ancillary_liquid_density_dt",
 			func(t float64) (float64, error) { return AncillaryLiquidDensityDt(terms, ancTc, ancXc, t) },
 			func(t Measured) (Uncertain, error) { return AncillaryLiquidDensityDtU(terms, ancTc, ancXc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return AncillaryLiquidDensityDtPropagate(terms, ancTc, ancXc, t, s, c)
-			}},
-		{"ancillary_vapor_density",
+			},
+		},
+		{
+			"ancillary_vapor_density",
 			func(t float64) (float64, error) { return AncillaryVaporDensity(terms, ancTc, ancXc, t) },
 			func(t Measured) (Uncertain, error) { return AncillaryVaporDensityU(terms, ancTc, ancXc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return AncillaryVaporDensityPropagate(terms, ancTc, ancXc, t, s, c)
-			}},
-		{"ancillary_vapor_density_dt",
+			},
+		},
+		{
+			"ancillary_vapor_density_dt",
 			func(t float64) (float64, error) { return AncillaryVaporDensityDt(terms, ancTc, ancXc, t) },
 			func(t Measured) (Uncertain, error) { return AncillaryVaporDensityDtU(terms, ancTc, ancXc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return AncillaryVaporDensityDtPropagate(terms, ancTc, ancXc, t, s, c)
-			}},
-		{"surface_tension",
+			},
+		},
+		{
+			"surface_tension",
 			func(t float64) (float64, error) { return SurfaceTension(terms, ancTc, t) },
 			func(t Measured) (Uncertain, error) { return SurfaceTensionU(terms, ancTc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return SurfaceTensionPropagate(terms, ancTc, t, s, c)
-			}},
-		{"surface_tension_dt",
+			},
+		},
+		{
+			"surface_tension_dt",
 			func(t float64) (float64, error) { return SurfaceTensionDt(terms, ancTc, t) },
 			func(t Measured) (Uncertain, error) { return SurfaceTensionDtU(terms, ancTc, t) },
 			func(t, s []float64, c [][]float64) (Propagated, error) {
 				return SurfaceTensionDtPropagate(terms, ancTc, t, s, c)
-			}},
+			},
+		},
 	}
 }
 
