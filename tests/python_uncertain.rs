@@ -21,11 +21,21 @@ fn has_pytest() -> bool {
 fn library() -> PathBuf {
     let root = root();
     let build = Command::new("cargo")
-        .args(["build", "--release", "-p", "ricemath-helmholtz-capi", "--offline"])
+        .args([
+            "build",
+            "--release",
+            "-p",
+            "ricemath-helmholtz-capi",
+            "--offline",
+        ])
         .current_dir(&root)
         .output()
         .expect("cargo runs");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     root.join("target/release/libricemath_helmholtz_capi.so")
 }
 
@@ -37,7 +47,14 @@ fn run_python(filter: &str) {
     let root = root();
     let lib = library();
     let out = Command::new("python3")
-        .args(["-m", "pytest", "-q", "-p", "no:cacheprovider", "python/tests/test_uncertain.py"])
+        .args([
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "python/tests/test_uncertain.py",
+        ])
         .args(["-k", filter])
         .env("RICEMATH_HELMHOLTZ_LIB", lib)
         .env("PYTHONPATH", root.join("python"))
@@ -103,19 +120,32 @@ fn python_signatures_and_user_pages() {
     for name in names {
         for suffix in ["", "_f32"] {
             let head = format!("@overload\ndef {name}{suffix}(");
-            let first = stubs.find(&head).unwrap_or_else(|| panic!("{name}{suffix}"));
+            let first = stubs
+                .find(&head)
+                .unwrap_or_else(|| panic!("{name}{suffix}"));
             let second = stubs[first + 1..].find(&head).unwrap() + first + 1;
             let plain = &stubs[first..second];
-            assert!(plain.contains("t: float") && plain.contains("-> object"), "{name}");
+            assert!(
+                plain.contains("t: float") && plain.contains("-> object"),
+                "{name}"
+            );
             assert!(stubs[second..].contains("t: _U"), "{name}");
         }
     }
     for page in ["docs/python.md", "python/README.md"] {
         let text = fs::read_to_string(root.join(page)).unwrap();
-        let at = text.find("## Uncertain").unwrap_or_else(|| panic!("{page}: no section"));
-        assert!(!text[..at].contains("std_dev"), "{page}: uncertainty before its section");
+        let at = text
+            .find("## Uncertain")
+            .unwrap_or_else(|| panic!("{page}: no section"));
+        assert!(
+            !text[..at].contains("std_dev"),
+            "{page}: uncertainty before its section"
+        );
         let section = &text[at..];
         assert!(section.contains("Plain calls do not change."), "{page}");
-        assert!(section.contains("# plain") && section.contains("# uncertain"), "{page}");
+        assert!(
+            section.contains("# plain") && section.contains("# uncertain"),
+            "{page}"
+        );
     }
 }
