@@ -49,7 +49,7 @@ end
 %! assert(v, ricemath.helmholtz.water_viscosity(300, 900));
 
 %!test
-%! % Given all-exact structs, when the call runs, then the nominal bits match the plain call, std_dev 0.
+%! % Given all-exact structs, then the nominal bits match the plain call and std_dev is 0.
 %! v = ricemath.helmholtz.water_viscosity(300, 900);
 %! r = ricemath.helmholtz.water_viscosity(measured(300, 0), 900);
 %! assert(typecast(r.value, 'uint64'), typecast(v, 'uint64'));
@@ -58,7 +58,7 @@ end
 %! assert(size(r.gradient), [2, 1]);
 
 %!test
-%! % Given tests/data/uncertain_reference.tsv, when measured structs arrive, then results agree with it.
+%! % Given uncertain_reference.tsv, when measured structs arrive, then results agree.
 %! rows = reference_rows();
 %! assert(size(rows, 1) > 0);
 %! for k = 1:size(rows, 1)
@@ -79,7 +79,7 @@ end
 %! assert(r.gradient(1) ~= 0);
 
 %!test
-%! % Given a struct array, when MATLAB evaluates, then the error names the scalar-struct requirement.
+%! % Given a struct array, then the error names the scalar-struct requirement.
 %! caught = '';
 %! try
 %!     ricemath.helmholtz.water_viscosity([measured(300, 1); measured(301, 1)], 900);
@@ -111,7 +111,7 @@ end
 %! assert(caught, 'ricemath:helmholtz:invalid_input');
 
 %!test
-%! % Given a nominal inside the range but two deviations outside, then the full result and near_limit.
+%! % Given a nominal in range but two deviations outside, then full result and near_limit.
 %! lastwarn('');
 %! r = ricemath.helmholtz.sublimation_pressure(measured(50.2, 0.5));
 %! [~, id] = lastwarn();
