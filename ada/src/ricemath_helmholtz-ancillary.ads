@@ -5,6 +5,8 @@
 --  T_Crit, P_Crit or Rho_Crit (finite, > 0), T (finite, > 0, <= T_Crit).
 --  A result that is not finite is No_Value.
 
+with Ricemath_Helmholtz.Measures;
+
 generic
    type Real is digits <>;
 package Ricemath_Helmholtz.Ancillary with
@@ -13,6 +15,7 @@ package Ricemath_Helmholtz.Ancillary with
 is
 
    package Res is new Ricemath_Helmholtz.Results (Real);
+   package Meas is new Ricemath_Helmholtz.Measures (Real);
 
    --  One term n * theta^t; the exponent T is not a temperature.
    type Term is record
@@ -53,6 +56,43 @@ is
    --  d rho_v / dt = -rho_crit * exp (s) * s1 / t_crit, in mol/(m^3 K).
    function Ancillary_Vapor_Density_Dt
      (Terms : Term_Array; T_Crit, Rho_Crit, T : Real) return Res.Result;
+
+   --  Same-name overloads with a measured temperature T. The value has the
+   --  bits of the plain call; Std_Dev, Gradient (d/dt) and Info (the note:
+   --  near_limit: t when t +- 2 Std_Dev leaves 0 < t <= t_crit) are added.
+   --  A Std_Dev that is negative, infinite or NaN fails with name std_dev.
+
+   function Ancillary_Pressure
+     (Terms : Term_Array; T_Crit, P_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Ancillary_Pressure_Dt
+     (Terms : Term_Array; T_Crit, P_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Ancillary_Liquid_Density
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Ancillary_Liquid_Density_Dt
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Ancillary_Vapor_Density
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Ancillary_Vapor_Density_Dt
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Surface_Tension
+     (Terms : Term_Array; T_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
+
+   function Surface_Tension_Dt
+     (Terms : Term_Array; T_Crit : Real;
+      T : Meas.Measured) return Meas.Uncertain;
 
    --  The shared sum of the Rust sum_of_powers: s, or s1 when Derivative.
    function Sum_Of_Powers
