@@ -37,6 +37,32 @@ module ricemath_helmholtz
       loc_ancillary
   end interface
 
+  ! Same-name generics: a plain call and a measured call share one name.
+  interface rmh_ancillary_pressure
+    module procedure rmh_ancillary_pressure, rmh_ancillary_pressure_m
+  end interface
+  interface rmh_ancillary_pressure_dt
+    module procedure rmh_ancillary_pressure_dt, rmh_ancillary_pressure_dt_m
+  end interface
+  interface rmh_ancillary_liquid_density
+    module procedure rmh_ancillary_liquid_density, rmh_ancillary_liquid_density_m
+  end interface
+  interface rmh_ancillary_liquid_density_dt
+    module procedure rmh_ancillary_liquid_density_dt, rmh_ancillary_liquid_density_dt_m
+  end interface
+  interface rmh_ancillary_vapor_density
+    module procedure rmh_ancillary_vapor_density, rmh_ancillary_vapor_density_m
+  end interface
+  interface rmh_ancillary_vapor_density_dt
+    module procedure rmh_ancillary_vapor_density_dt, rmh_ancillary_vapor_density_dt_m
+  end interface
+  interface rmh_surface_tension
+    module procedure rmh_surface_tension, rmh_surface_tension_m
+  end interface
+  interface rmh_surface_tension_dt
+    module procedure rmh_surface_tension_dt, rmh_surface_tension_dt_m
+  end interface
+
 contains
 
   ! ---- pointers to term arrays (a null pointer for an empty array) ----
@@ -198,7 +224,7 @@ contains
     if (.not. c_associated(p)) return
     n = int(c_strlen(p))
     call c_f_pointer(p, chars, [n])
-    allocate (character(len=n) :: text)
+    text = repeat(' ', n)
     do i = 1, n
       text(i:i) = chars(i)
     end do
@@ -598,6 +624,279 @@ contains
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
     status = c_flash_trho(c, t, rho, rho_l0, vapor_start, out, c_null_ptr)
+  end function
+
+
+  ! ---- measured calls ----
+  !> The text of a note code, for example "near_limit: t". Empty text for no note.
+  function rmh_note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = c_string(c_note_text(note))
+  end function
+
+  !> The note text of the C library; when the note names an input, the input name follows.
+  !> Every in-scope procedure has one measured input, the temperature t.
+  function rmh_note_text_t(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = rmh_note_text(note)
+    if (note >= 256) text = text // ' (input: t)'
+  end function
+
+  !> The readable message of an error detail: the field name, then the reason.
+  function detail_message(detail, status) result(text)
+    type(rmh_error_detail_c), intent(in) :: detail
+    integer(c_int32_t), intent(in) :: status
+    character(len=:), allocatable :: text
+    integer :: i, nf, nr
+    nf = 0
+    do i = 1, 32
+      if (detail%field(i) == c_null_char) exit
+      nf = i
+    end do
+    nr = 0
+    do i = 1, 128
+      if (detail%reason(i) == c_null_char) exit
+      nr = i
+    end do
+    text = ''
+    if (status == 0) return
+    text = repeat(' ', nf)
+    do i = 1, nf
+      text(i:i) = detail%field(i)
+    end do
+    text = text // ': '
+    text = text // repeat(' ', nr)
+    do i = 1, nr
+      text(len(text) - nr + i:len(text) - nr + i) = detail%reason(i)
+    end do
+  end function
+
+  !> Copies an optional square correlation table into row-major order; null pointer when absent.
+  subroutine corr_rowmajor(correlation, flat, ptr)
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), target :: flat(1)
+    type(c_ptr), intent(out) :: ptr
+    ptr = c_null_ptr
+    flat = 1
+    if (present(correlation)) then
+      if (size(correlation, 1) == 1 .and. size(correlation, 2) == 1) then
+        flat(1) = correlation(1, 1)
+        ptr = c_loc(flat)
+      else
+        flat(1) = -1   ! a wrong-sized table: the C library rejects it as a bad correlation
+        ptr = c_loc(flat)
+      end if
+    end if
+  end subroutine
+
+  !> Measured form of rmh_ancillary_pressure: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_ancillary_pressure_m(terms, t_crit, y_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit, y_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_ancillary_pressure(loc_of(terms), size(terms, kind=c_size_t), t_crit, y_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_ancillary_pressure_dt: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_ancillary_pressure_dt_m(terms, t_crit, y_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit, y_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_ancillary_pressure_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, y_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_ancillary_liquid_density: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_ancillary_liquid_density_m(terms, t_crit, y_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit, y_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_ancillary_liquid_density(loc_of(terms), size(terms, kind=c_size_t), t_crit, y_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_ancillary_liquid_density_dt: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_ancillary_liquid_density_dt_m(terms, t_crit, y_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit, y_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_ancillary_liquid_density_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, y_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_ancillary_vapor_density: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_ancillary_vapor_density_m(terms, t_crit, y_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit, y_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_ancillary_vapor_density(loc_of(terms), size(terms, kind=c_size_t), t_crit, y_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_ancillary_vapor_density_dt: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_ancillary_vapor_density_dt_m(terms, t_crit, y_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit, y_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_ancillary_vapor_density_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, y_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_surface_tension: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_surface_tension_m(terms, t_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_surface_tension(loc_of(terms), size(terms, kind=c_size_t), t_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
+  end function
+
+  !> Measured form of rmh_surface_tension_dt: one measured temperature, an optional correlation table, an optional gradient.
+  function rmh_surface_tension_dt_m(terms, t_crit, t, out, correlation, gradient, message) result(status)
+    type(rmh_ancillary_term), intent(in), target :: terms(:)
+    real(c_double), intent(in) :: t_crit
+    type(rmh_measured), intent(in) :: t
+    type(rmh_measured_out), intent(out) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), optional :: gradient(:)
+    character(len=:), allocatable, intent(out), optional :: message
+    integer(c_int32_t) :: status
+    real(c_double), target :: flat(1)
+    real(c_double) :: g(1)
+    type(c_ptr) :: cp
+    type(rmh_measured_out) :: tmp
+    type(rmh_error_detail_c), target :: detail
+    call corr_rowmajor(correlation, flat, cp)
+    status = c_p_surface_tension_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, [t%value], [t%std_dev], cp, tmp, g, c_loc(detail))
+    if (present(message)) message = detail_message(detail, status)
+    if (status == 0) then
+      out = tmp
+      if (present(gradient)) then
+        if (size(gradient) >= 1) gradient(1) = g(1)
+      end if
+    end if
   end function
 
 end module ricemath_helmholtz
