@@ -4,12 +4,13 @@ import inspect
 import math
 import struct
 import warnings
+from collections.abc import Callable
 from pathlib import Path
 
-import pytest
-
 import pyrmathhelmholtz as helm
+import pytest
 from pyrmathhelmholtz import _functions
+from pyrmathhelmholtz._uncertain import NAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 TERMS = [{"n": -4.0, "t": 1.5}, {"n": 1.25, "t": 2.5}, {"n": 0.75, "t": 1.75}]
@@ -30,20 +31,25 @@ class Num:
     """A small number with nominal, std_dev, covariance and the operators the wrapper needs."""
 
     def __init__(self, nominal: float, sources: dict | None = None) -> None:
+        """Hold the nominal value and one coefficient per independent source."""
         self.nominal = nominal
         self.sources = sources or {}
 
     @property
     def std_dev(self) -> float:
+        """Return the standard deviation of all sources together."""
         return math.sqrt(sum(c * c for c in self.sources.values()))
 
     def covariance(self, other: "Num") -> float:
+        """Return the covariance with another number."""
         return sum(c * other.sources.get(k, 0.0) for k, c in self.sources.items())
 
     def _scaled(self, factor: float, shift: float) -> "Num":
-        return Num(self.nominal * factor + shift, {k: c * factor for k, c in self.sources.items()})
+        sources = {k: c * factor for k, c in self.sources.items()}
+        return Num(self.nominal * factor + shift, sources)
 
-    def __add__(self, other):
+    def __add__(self, other: "float | Num") -> "Num":
+        """Add a plain number or another number, keeping the sources."""
         if isinstance(other, Num):
             keys = self.sources.keys() | other.sources.keys()
             sources = {k: self.sources.get(k, 0.0) + other.sources.get(k, 0.0) for k in keys}
@@ -52,10 +58,12 @@ class Num:
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: "float | Num") -> "Num":
+        """Subtract a plain number or another number."""
         return self + (other * -1.0)
 
-    def __mul__(self, other):
+    def __mul__(self, other: float) -> "Num":
+        """Multiply by a plain number."""
         return self._scaled(other, 0.0)
 
     __rmul__ = __mul__
@@ -65,15 +73,18 @@ class Fixed(Num):
     """A number whose std_dev is set directly, so that it can be invalid."""
 
     def __init__(self, nominal: float, std_dev: float) -> None:
+        """Hold the nominal value and a fixed standard deviation."""
         super().__init__(nominal, {"a": 1.0})
         self._std_dev = std_dev
 
     @property
     def std_dev(self) -> float:
+        """Return the fixed value."""
         return self._std_dev
 
 
 def reference_rows() -> list[tuple[str, float, float, float, float]]:
+    """Return the rows `anc` of the reference file: name, t, u, gradient, std_dev."""
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
         f = line.split("\t")
@@ -82,21 +93,24 @@ def reference_rows() -> list[tuple[str, float, float, float, float]]:
     return rows
 
 
-def plain_of(name: str):
+def plain_of(name: str) -> Callable[..., float]:
+    """Return the function before the uncertain wrapper."""
     return getattr(_functions, name)
 
 
 def bits(x: float) -> bytes:
+    """Return the 8 bytes of a double."""
     return struct.pack("<d", x)
 
 
-def call(name: str, t):
+def call(name: str, t: object) -> "Num | float":
+    """Call a public function with the shared terms and constants."""
     return getattr(helm, name)(TERMS, TC, *EXACT[name], t)
 
 
 def test_python_unchanged_plain_calls() -> None:
     """Given plain arguments, then result bits, signature and errors equal the plain function."""
-    for name in helm._uncertain.NAMES:
+    for name in NAMES:
         function = getattr(helm, name)
         assert str(inspect.signature(function)) == str(inspect.signature(function.__wrapped__))
     for name, t, _, _, _ in reference_rows():

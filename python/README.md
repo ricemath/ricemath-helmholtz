@@ -1961,11 +1961,15 @@ other package for it. If the object has a `covariance(other)` method, the packag
 correlation of the inputs to the C library.
 
 ```python
-terms = [{"n": -4.0, "t": 1.5}, {"n": 1.25, "t": 2.5}, {"n": 0.75, "t": 1.75}]  # synthetic terms, not a real fluid
+terms = [
+    {"n": -4.0, "t": 1.5},
+    {"n": 1.25, "t": 2.5},
+    {"n": 0.75, "t": 1.75},
+]  # synthetic terms, not a real fluid
 t = Measured(200.0, 0.5)  # your own class with nominal and std_dev
 
-p = helm.ancillary_pressure(terms, 250.0, 2.0e6, 200.0)   # plain
-q = helm.ancillary_pressure(terms, 250.0, 2.0e6, t)       # uncertain
+p = helm.ancillary_pressure(terms, 250.0, 2.0e6, 200.0)  # plain
+q = helm.ancillary_pressure(terms, 250.0, 2.0e6, t)  # uncertain
 # q.nominal has the bits of p; q.std_dev is the deviation of the pressure
 ```
 

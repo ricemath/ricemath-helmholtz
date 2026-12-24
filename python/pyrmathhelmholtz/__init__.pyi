@@ -15,8 +15,6 @@ from ._uncertain import NearLimitWarning as NearLimitWarning
 __version__: str
 
 class _Measured(Protocol):
-    """An uncertain number: numeric nominal and std_dev, operators of the caller."""
-
     nominal: float
     std_dev: float
 
