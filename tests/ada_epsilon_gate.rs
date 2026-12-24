@@ -37,7 +37,11 @@ fn model_epsilon_passes_the_gate() {
     // When the Ada epsilon step runs
     let out = epsilon_gate("model_epsilon", source);
     // Then the step passes
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]

@@ -1,0 +1,2 @@
+- Notes: start. Plan: check gate epsilon step + tests/ada_epsilon_gate.rs fmt; fix Ada 'Epsilon uses; CHANGELOG line; docs/ada.md.
+- fmt fixed tests/ada_epsilon_gate.rs; CHANGELOG line present; running focused tests
