@@ -5,11 +5,12 @@ import math
 import struct
 import warnings
 from collections.abc import Callable
-from typing import Any
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 import pyrmathhelmholtz as helm
-import pytest
 from pyrmathhelmholtz import _functions
 from pyrmathhelmholtz._uncertain import NAMES
 
