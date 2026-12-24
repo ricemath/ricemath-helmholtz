@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "ricemath_helmholtz.h"
+#include "ricemath_helmholtz_uncertain.h"
 
 static SEXP list_get(SEXP list, const char *name) {
   SEXP names = Rf_getAttrib(list, R_NamesSymbol);
@@ -170,6 +171,42 @@ SEXP C_ancillary(SEXP id, SEXP terms, SEXP args) {
   return result(code, &out, 1, &det);
 }
 
+typedef int32_t (*prop3)(const rm_helmholtz_ancillary_term *, size_t, double, double, const double *,
+                         const double *, const double *, rm_measured_out *, double *,
+                         rm_helmholtz_error_detail *);
+typedef int32_t (*prop2)(const rm_helmholtz_ancillary_term *, size_t, double, const double *,
+                         const double *, const double *, rm_measured_out *, double *,
+                         rm_helmholtz_error_detail *);
+
+/* Uncertain ancillary call, same ids as C_ancillary. value, std_dev and corr (NULL or n x n) describe
+   the measured inputs (only t). Result values: nominal, std_dev, note, gradient. */
+SEXP C_propagate(SEXP id, SEXP terms, SEXP args, SEXP value, SEXP std_dev, SEXP corr) {
+  static const prop3 f3[6] = {
+    rm_helmholtz_ancillary_pressure_propagate, rm_helmholtz_ancillary_liquid_density_propagate,
+    rm_helmholtz_ancillary_vapor_density_propagate, rm_helmholtz_ancillary_pressure_dt_propagate,
+    rm_helmholtz_ancillary_liquid_density_dt_propagate, rm_helmholtz_ancillary_vapor_density_dt_propagate};
+  static const prop2 f2[2] = {rm_helmholtz_surface_tension_propagate, rm_helmholtz_surface_tension_dt_propagate};
+  size_t n;
+  rm_helmholtz_ancillary_term *t = pairs(terms, &n, "terms");
+  rm_helmholtz_error_detail det;
+  rm_measured_out out = {0, 0, 0};
+  double grad = 0, v[4];
+  double x = arg(value, 0), s = arg(std_dev, 0);
+  const double *c = corr == R_NilValue ? NULL : REAL(corr);
+  int k = Rf_asInteger(id);
+  int32_t code;
+  memset(&det, 0, sizeof det);
+  if (k < 6) code = f3[k](t, n, arg(args, 0), arg(args, 1), &x, &s, c, &out, &grad, &det);
+  else code = f2[k - 6](t, n, arg(args, 0), &x, &s, c, &out, &grad, &det);
+  v[0] = out.value; v[1] = out.std_dev; v[2] = (double)out.note; v[3] = grad;
+  return result(code, v, 4, &det);
+}
+
+SEXP C_note_text(SEXP note) {
+  const char *s = rm_helmholtz_note_text(Rf_asInteger(note));
+  return Rf_mkString(s ? s : "input limit or corner");
+}
+
 /* Scalar results: 0 virial_b, 1 virial_c, 2 virial_b_dt, 3 joule_thomson_zero_density,
    4 boyle_temperature (t_lo, t_hi), 5 density_pt (p, t, phase). */
 SEXP C_fluid_scalar(SEXP id, SEXP fluid, SEXP args) {
@@ -261,6 +298,8 @@ static const R_CallMethodDef calls[] = {
   {"kind", (DL_FUNC)&C_kind, 1},
   {"sum", (DL_FUNC)&C_sum, 3},
   {"ancillary", (DL_FUNC)&C_ancillary, 3},
+  {"propagate", (DL_FUNC)&C_propagate, 6},
+  {"note_text", (DL_FUNC)&C_note_text, 1},
   {"fluid_scalar", (DL_FUNC)&C_fluid_scalar, 3},
   {"fluid_vector", (DL_FUNC)&C_fluid_vector, 3},
   {NULL, NULL, 0}};
