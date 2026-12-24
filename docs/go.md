@@ -193,6 +193,34 @@ Products that feed a sum are written `T(x*y) + z`: the explicit conversion
 rounds the product so an architecture cannot fuse that expression into an FMA.
 Explicit fused operations, where called for, are separate from this rule.
 
+## Uncertainty
+
+Plain calls do not change: every function above keeps its signature, result type, error text and result bits.
+The uncertain forms are extra functions. Each `U` form takes one `Measured` (a value and a standard deviation) for each plain input, in order, and returns an `Uncertain` with the same value bits as the plain call. Each `Propagate` form takes slices of values and standard deviations and an optional correlation matrix (`nil` is independent), and also returns the gradient. In this release the Go port has these forms for the eight ancillary and surface tension functions, for example `AncillaryPressureU` and `AncillaryPressurePropagate`.
+
+The plain call and the uncertain call side by side:
+
+```go
+terms := []helmholtz.AncillaryTerm[float64]{{N: -6.0, T: 1.0}, {N: 1.5, T: 1.5}, {N: -1.2000000476837158, T: 2.5}, {N: -3.0, T: 5.0}}
+plain, err := helmholtz.AncillaryPressure(terms, 400.0, 4000000.0, 40.0)
+if err != nil {
+	panic(err)
+}
+u, err := helmholtz.AncillaryPressureU(terms, 400.0, 4000000.0, helmholtz.Measured{Value: 40.0, StdDev: 0.5})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain = %.10g Pa\n", plain)
+fmt.Printf("same value: %v; std_dev > 0: %v\n", u.Value == plain, u.StdDev > 0)
+```
+
+```text
+plain = 1.033121248e-23 Pa
+same value: true; std_dev > 0: true
+```
+
+A result near a limit has a `near_limit` warning in `Warning` and in `String`, with a nil error. The water and melting functions have no Go port, so they have no uncertain Go form.
+
 ## Tests
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, reading

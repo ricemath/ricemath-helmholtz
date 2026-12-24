@@ -100,7 +100,7 @@ package body Ricemath_Helmholtz.Flash is
             if L.Ok
               and then V.Ok
               and then not (L.Value - V.Value
-                            <= Tol_Factor * Real'Epsilon * L.Value)
+                            <= Tol_Factor * Real'Model_Epsilon * L.Value)
             then
                declare
                   Sat : constant SP.Saturation :=
@@ -111,7 +111,7 @@ package body Ricemath_Helmholtz.Flash is
                     and then Sat.T <= Hi
                     and then Sat.Rho_L <= Fluid.Rho_Max
                     and then Sat.Rho_L - Sat.Rho_V
-                             > Tol_Factor * Real'Epsilon * Sat.Rho_L
+                             > Tol_Factor * Real'Model_Epsilon * Sat.Rho_L
                   then
                      return (Found => True, Sat => Sat);
                   end if;
@@ -165,7 +165,7 @@ package body Ricemath_Helmholtz.Flash is
       declare
          Span : constant Real := V.Value - L.Value;
          Tol  : constant Real :=
-           Tol_Factor * Real'Epsilon * (abs L.Value + abs V.Value);
+           Tol_Factor * Real'Model_Epsilon * (abs L.Value + abs V.Value);
          Q    : Real;
       begin
          if Span <= 0.0

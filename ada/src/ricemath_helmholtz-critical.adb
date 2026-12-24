@@ -5,7 +5,7 @@ package body Ricemath_Helmholtz.Critical is
    package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
    package Sc is new Ricemath_Helmholtz.Results (Real);
 
-   Eps : constant Real := Real'Epsilon;
+   Eps : constant Real := Real'Model_Epsilon;
 
    No_Critical : constant Error :=
      No_Convergence_Error ("critical point iteration failed");

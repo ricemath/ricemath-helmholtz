@@ -4,7 +4,7 @@ package body Ricemath_Helmholtz.Saturation_P is
 
    package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
 
-   Eps : constant Real := Real'Epsilon;
+   Eps : constant Real := Real'Model_Epsilon;
 
    type Vec3 is array (1 .. 3) of Real;
 

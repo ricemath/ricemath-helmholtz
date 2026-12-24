@@ -554,6 +554,10 @@ done
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 ada_before=$(git status --porcelain --untracked-files=all -- ada)
 
+step "Ada: no 'Epsilon attribute (use Model_Epsilon, the machine epsilon)"
+if grep -rnE "'Epsilon([^A-Za-z_0-9]|$)" ada/; then
+  fail "Ada code uses the attribute 'Epsilon (its value is the declared digits, not the machine epsilon); use 'Model_Epsilon"
+fi
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -q -p -j2 -P ada/ricemath_helmholtz.gpr
 
