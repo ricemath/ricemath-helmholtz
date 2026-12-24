@@ -4,7 +4,7 @@ package body Ricemath_Helmholtz.Density is
 
    package Ops is new Ricemath_Helmholtz.Float_Ops (Real);
 
-   Eps : constant Real := Real'Epsilon;
+   Eps : constant Real := Real'Model_Epsilon;
 
    --  Residual pressure, pressure slope, and reduced Gibbs energy up to a
    --  function of T. Ok is False when a value is not finite.
