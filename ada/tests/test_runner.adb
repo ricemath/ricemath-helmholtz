@@ -29,6 +29,8 @@ with Ricemath_Helmholtz.Virial;
 with Ricemath_Helmholtz.Flash;
 with Ricemath_Helmholtz.Critical;
 with Critical_Replay;
+with Ricemath_Helmholtz.Water_Melting;
+with Water_Melting_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -340,6 +342,7 @@ procedure Test_Runner is
    procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -822,6 +825,34 @@ procedure Test_Runner is
          "critical f32");
    end Test_Critical;
 
+   package Wm32 is new Ricemath_Helmholtz.Water_Melting (Float);
+   package Wm64 is new Ricemath_Helmholtz.Water_Melting (Long_Float);
+   package Wm_Replay32 is new Water_Melting_Replay (Float, Wm32);
+   package Wm_Replay64 is new Water_Melting_Replay (Long_Float, Wm64);
+
+   --  Given the rows of tests/data/water_melting.tsv, when each function
+   --  runs for Float and Long_Float, then the values are inside the row
+   --  tolerance and the invalid temperatures give Invalid_Input named t.
+   procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Rows, Errors, Failed : Natural;
+      Bad_Ice              : constant Wm64.Res.Result :=
+        Wm64.Melting_Pressure (Wm64.III, 300.0);
+   begin
+      Wm_Replay64.Run (6, Rows, Errors, Failed);
+      Assert (Rows > 70 and then Errors > 0 and then Failed = 0, "f64 water");
+      Wm_Replay32.Run (7, Rows, Errors, Failed);
+      Assert (Rows > 40 and then Errors > 0 and then Failed = 0, "f32 water");
+      Assert
+        (not Bad_Ice.Ok and then Bad_Ice.Failure.Kind = Invalid_Input,
+         "ice III at 300 K");
+      Assert
+        (Wm64.Melting_Range (Wm64.Ih).Lo = 251.165
+         and then Wm64.Melting_Range (Wm64.VII).Hi = 715.0,
+         "range ends");
+   end Test_Water_Melting;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -857,6 +888,8 @@ procedure Test_Runner is
         (T,
          Test_Critical'Unrestricted_Access,
          "Critical point and auto starts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Water_Melting'Unrestricted_Access, "Water melting replay");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
