@@ -13,6 +13,7 @@ import pytest
 from pyrmathhelmholtz import _functions
 from pyrmathhelmholtz._uncertain import NAMES
 
+loose: Any = helm
 ROOT = Path(__file__).resolve().parents[2]
 TERMS = [{"n": -4.0, "t": 1.5}, {"n": 1.25, "t": 2.5}, {"n": 0.75, "t": 1.75}]
 TC, XC = 250.0, 2.0e6
@@ -123,7 +124,7 @@ def test_python_unchanged_plain_calls() -> None:
         helm.surface_tension(TERMS, TC, 300.0)
     assert str(plain.value) == str(wrapped.value)
     with pytest.raises(TypeError):
-        helm.surface_tension(TERMS, TC)
+        loose.surface_tension(TERMS, TC)
 
 
 def test_python_uncertain_scalar_calls() -> None:
@@ -173,9 +174,9 @@ def test_python_rejected_inputs() -> None:
     with pytest.raises(TypeError, match="batch array"):
         call("surface_tension", [Num(200.0, {"a": 0.5})])
     with pytest.raises(TypeError, match="t_crit"):
-        helm.surface_tension(TERMS, Num(TC, {"a": 1.0}), 200.0)
+        loose.surface_tension(TERMS, Num(TC, {"a": 1.0}), 200.0)
     with pytest.raises(TypeError):
-        helm.surface_tension(TERMS, TC, Num("x", {"a": 1.0}))
+        loose.surface_tension(TERMS, TC, Num(math.nan, {"a": "x"}))
 
 
 def test_python_limit_warning() -> None:

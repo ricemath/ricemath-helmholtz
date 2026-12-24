@@ -15,8 +15,10 @@ from ._uncertain import NearLimitWarning as NearLimitWarning
 __version__: str
 
 class _Measured(Protocol):
-    nominal: float
-    std_dev: float
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
 
 _U = TypeVar("_U", bound=_Measured)
 __all__ = [

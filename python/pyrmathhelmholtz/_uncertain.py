@@ -137,7 +137,7 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
     names = _names(name)
     single = name.endswith("_f32")
     floating: Any = ct.c_float if single else ct.c_double
-    term = ctype("ancillary_term_f32" if single else "ancillary_term")
+    term: Any = ctype("ancillary_term_f32" if single else "ancillary_term")
     out_type: Any = _measured_out(floating)
     native = getattr(LIB, f"rm_helmholtz_{name.removesuffix('_f32')}_propagate{'_f32' * single}")
     _declare(native, ct.c_int32, [
