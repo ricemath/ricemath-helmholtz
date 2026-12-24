@@ -14,7 +14,10 @@ public final class HelmholtzException extends RuntimeException {
         /** Iteration limit reached. */ NO_CONVERGENCE,
         /** Required native pointer was null. */ NULL_POINTER,
         /** Native panic was contained. */ PANIC,
-        /** Unrecognized native error. */ UNKNOWN_ERROR;
+        /** Unrecognized native error. */ UNKNOWN_ERROR,
+        /** Standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** Correlation table is not valid. */ BAD_CORRELATION,
+        /** Requested output is unavailable. */ UNAVAILABLE;
         static Kind fromCode(int code) {
             int kind = code & 255;
             return kind < values().length ? values()[kind] : UNKNOWN_ERROR;
@@ -54,6 +57,24 @@ public final class HelmholtzException extends RuntimeException {
         foundValue = d.get(ValueLayout.JAVA_DOUBLE, 40);
         field = d.asSlice(48, 32).getString(0);
         reason = d.asSlice(80, 128).getString(0);
+    }
+    /** Build an uncertainty error raised by the Java records.
+     * @param kind error category
+     * @param field input or output name
+     * @param reason rejection reason
+     */
+    HelmholtzException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        position = -1;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
     }
     /** Get error category.
      * @return error category
