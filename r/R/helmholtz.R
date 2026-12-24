@@ -3,6 +3,10 @@
 rm_unwrap <- function(res) {
   if (res$code != 0L) {
     kind <- .Call(C_kind, res$code)
+    # The uncertainty kinds of the C library: 7 and 8 reject an input, 9 is a lost value.
+    low <- bitwAnd(res$code, 255L)
+    if (low %in% c(7L, 8L)) kind <- "invalid_input"
+    if (low == 9L) kind <- "no_value"
     msg <- paste0("ricemathhelmholtz: ", kind)
     if (nzchar(res$field)) msg <- paste0(msg, " in ", res$field)
     if (nzchar(res$reason)) msg <- paste0(msg, ": ", res$reason)
