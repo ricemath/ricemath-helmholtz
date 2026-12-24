@@ -147,6 +147,40 @@ A nonzero C status raises an exception. The classes are `HelmholtzError` (the ba
 | `name`, `reason` | The field name and the reason text of the C detail. |
 | `expected`, `found`, `index`, `expected_value`, `found_value` | Present only when the C detail marks them. |
 
+## Uncertain inputs
+
+Use this section when the temperature comes from a measurement with a known standard deviation.
+Plain calls do not change. Plain numbers give the same result, type, bits and errors as before.
+
+Eight functions take an uncertain number in place of the temperature `t`: `ancillary_pressure`,
+`ancillary_liquid_density`, `ancillary_vapor_density`, their `_dt` forms, `surface_tension` and
+`surface_tension_dt`. The `_f32` forms work the same way. The term list and the constants, such as
+`t_crit`, stay plain numbers. An uncertain number is any object that has numeric `nominal` and
+`std_dev` attributes and the operators `+`, `-` and `*` with plain numbers. The package needs no
+other package for it. If the object has a `covariance(other)` method, the package gives the
+correlation of the inputs to the C library.
+
+```python
+terms = [{"n": -4.0, "t": 1.5}, {"n": 1.25, "t": 2.5}, {"n": 0.75, "t": 1.75}]  # synthetic terms, not a real fluid
+t = Measured(200.0, 0.5)  # your own class with nominal and std_dev
+
+p = helm.ancillary_pressure(terms, 250.0, 2.0e6, 200.0)   # plain
+q = helm.ancillary_pressure(terms, 250.0, 2.0e6, t)       # uncertain
+# q.nominal has the bits of p; q.std_dev is the deviation of the pressure
+```
+
+The result is `value + g * (t - t.nominal)`, worked out with the arithmetic of your class, where `g` is
+the derivative that the C library gives. So two results of the same `t` stay correlated: the difference
+of two identical calls has `std_dev` 0, and the sum of two calls has the standard deviation of the
+combined derivative. An input with `std_dev` 0 is exact.
+
+A negative, infinite or NaN `std_dev` raises `InvalidInputError` with the name `std_dev`. A `t` out of
+range raises the same error as a plain call. An uncertain number inside a list of samples, or in a
+constant such as `t_crit`, raises `TypeError`. A `t` at an input limit or at a corner of the function
+still gives the full result and calls `warnings.warn` with a `NearLimitWarning`, a subclass of
+`UserWarning`, that names the input. When the C library cannot give a value, the call raises
+`NoValueError`.
+
 ## Threads
 
 The C library has no state and no global buffer. Each Python call makes its own detail struct and output
