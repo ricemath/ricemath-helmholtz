@@ -35,9 +35,9 @@ func ancPlain(k ancKind, terms []AncillaryTerm[float64], tc, xc, t float64) (flo
 		return AncillaryVaporDensityDt(terms, tc, xc, t)
 	case ancTension:
 		return SurfaceTension(terms, tc, t)
-	default:
-		return SurfaceTensionDt(terms, tc, t)
+	case ancTensionDt:
 	}
+	return SurfaceTensionDt(terms, tc, t)
 }
 
 // ancSlope is the exact derivative of the function with respect to t. It is infinite or NaN
@@ -73,9 +73,9 @@ func ancSlope(k ancKind, terms []AncillaryTerm[float64], tc, xc, t float64) floa
 		return xc * math.Exp(s) * (s1*s1 + s2) / (tc * tc)
 	case ancTension:
 		return -s1 / tc
-	default:
-		return s2 / (tc * tc)
+	case ancTensionDt:
 	}
+	return s2 / (tc * tc)
 }
 
 func notFinite(v float64) bool { return math.IsInf(v, 0) || math.IsNaN(v) }

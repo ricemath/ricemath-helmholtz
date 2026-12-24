@@ -187,6 +187,9 @@ func TestAncillaryUncertainDiagnostics(t *testing.T) {
 	if _, err := p.prop([]float64{200, 1}, []float64{1}, nil); !errors.As(err, &in) {
 		t.Fatalf("want InvalidInputError for slice length, got %v", err)
 	}
+}
+
+func TestAncillaryUncertainSlopeUnavailable(t *testing.T) {
 	// the slope is infinite at t_crit for an exponent below 1
 	terms := []AncillaryTerm[float64]{{N: 1, T: 0.5}}
 	liq := ancCases(terms)[2]
