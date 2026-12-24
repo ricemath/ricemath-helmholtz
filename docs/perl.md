@@ -3134,6 +3134,42 @@ my $vapor_fit = [{
 
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
+### Measured inputs
+
+Use this section when the temperature comes from a measurement with a known standard deviation.
+The plain calls do not change. Plain numbers give the same result, type and errors as before.
+Eight calls (and their `_f32` forms) take a hash `{ value => ..., std_dev => ... }` in place of the temperature `t`:
+`ancillary_pressure`, `ancillary_liquid_density`, `ancillary_vapor_density`, their `_dt` forms,
+`surface_tension` and `surface_tension_dt`. The constants, such as `t_crit`, and the term list stay plain numbers.
+
+```perl
+my $terms = [ { n => -4.0, t => 1.5 }, { n => 1.25, t => 2.5 }, { n => 0.75, t => 1.75 } ];  # synthetic terms
+my $plain    = ancillary_pressure( $terms, 250, 2e6, 200 );                                    # a number
+my $measured = ancillary_pressure( $terms, 250, 2e6, { value => 200, std_dev => 0.5 } );
+# $measured->{value} equals $plain (same bits); $measured->{std_dev} is the deviation of the pressure
+# $measured->{gradient} is [dp/dt]; $measured->{unavailable} is an empty hash for these calls
+```
+
+The call treats the inputs as independent and adds their variances: `std_dev**2 = gradient[0]**2 * 0.5**2`.
+An input with `std_dev => 0` is exact. A negative, infinite or NaN `std_dev` raises an error that names `std_dev`.
+A RiceMath Uncertain object raises an error, because a plain hash cannot keep its correlations.
+
+Two results that share a cause are not independent. Use the gradient to add the correlation yourself.
+For two temperatures with correlation `$rho`, the variance of the difference of the two pressures is
+`g1**2 * s1**2 + g2**2 * s2**2 - 2 * rho * g1 * g2 * s1 * s2`:
+
+```perl
+my $a   = ancillary_pressure( $terms, 250, 2e6, { value => 200, std_dev => 0.5 } );
+my $b   = ancillary_pressure( $terms, 250, 2e6, { value => 210, std_dev => 0.5 } );
+my $rho = 0.8;
+my $variance = ( $a->{gradient}[0] * 0.5 )**2 + ( $b->{gradient}[0] * 0.5 )**2
+    - 2 * $rho * $a->{gradient}[0] * $b->{gradient}[0] * 0.5 * 0.5;
+```
+
+A two-deviation interval of `t` that leaves the range of the function still returns the result.
+The call also warns with `carp`: `near_limit: t`. A slope that is infinite at `t = t_crit` with `std_dev > 0`
+leaves no output: the call raises an error that starts with `unavailable`.
+
 ## Errors
 
 A failing call throws an object under `Math::RiceMath::Helmholtz::Error`:

@@ -1,7 +1,8 @@
 package Math::RiceMath::Helmholtz::FFI;
 use strict;
 use warnings;
-use Carp                             qw(croak);
+use Carp                             qw(carp croak);
+use Scalar::Util                     qw(blessed reftype looks_like_number);
 use Math::RiceMath::Helmholtz::Error ();
 my ( $ffi, %classes, %functions );
 my %layouts = (
@@ -29,6 +30,7 @@ my %layouts = (
     quality_flash     => 't p rho_l rho_v rho u h s',
     density_flash     => 'phase:sint32 quality state:state flash:quality_flash',
     scalar            => 'value',
+    measured_out      => 'value std_dev note:sint32',
     detail            =>
         'code:sint32 set:uint32 expected:uint64 found:uint64 index:uint64 expected_value:double found_value:double field:string(32) reason:string(128)',
 );
@@ -118,8 +120,137 @@ sub make_record {
 
 sub c_text { my ($text) = @_; $text =~ s/\0.*\z//xms; return $text; }
 
+sub throw_status {
+    my ( $status, $detail ) = @_;
+    my $kind  = $status % 256;
+    my @names = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError
+        InvalidInput InvalidInput NoValue);
+    my @kinds = qw(success invalid_input no_value no_convergence null_pointer panic unknown_error
+        bad_std_dev bad_correlation unavailable);
+    my %error = (
+        status    => $status,
+        kind      => $kind,
+        kind_name => $kinds[$kind],
+        field     => c_text( $detail->field ),
+        reason    => c_text( $detail->reason ),
+        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
+    );
+    $error{field} = 'std_dev' if $kind == 7 && !length $error{field};
+    my $bit = 1;
+
+    for my $field (qw(expected found index expected_value found_value)) {
+        $error{$field} = $detail->$field if $detail->set & $bit;
+        $bit *= 2;
+    }
+    ( 'Math::RiceMath::Helmholtz::Error::' . $names[$kind] )->throw(%error);
+    return;
+}
+
+# A measured input is a plain number or a { value => ..., std_dev => ... } record.
+sub measured_pair {
+    my ( $label, $arg ) = @_;
+    return ( $arg, 0 ) if !ref $arg;
+    if ( blessed $arg || reftype $arg ne 'HASH' ) {
+        Math::RiceMath::Helmholtz::Error::InvalidInput->throw(
+            kind_name => 'invalid_input',
+            field     => $label,
+            reason    => 'an Uncertain object would lose its correlations; '
+                . 'pass { value => ..., std_dev => ... } records',
+            message => "correlation_lost ($label): a RiceMath Uncertain object would lose its "
+                . 'correlations; pass { value => ..., std_dev => ... } records'
+        );
+    }
+    my @keys = sort keys %{$arg};
+    croak "input $label takes a record with the keys value and std_dev"
+        if "@keys" ne 'std_dev value';
+    my ( $value, $std_dev ) = @{$arg}{qw(value std_dev)};
+    croak "input $label needs a number in value" if !looks_like_number($value);
+    if ( !looks_like_number($std_dev) || !( $std_dev >= 0 && $std_dev <= 1.7976931348623157e308 ) )
+    {
+        Math::RiceMath::Helmholtz::Error::InvalidInput->throw(
+            kind_name => 'bad_std_dev',
+            field     => 'std_dev',
+            reason    => "std_dev of input $label is negative, infinite or NaN",
+            message => "bad_std_dev (std_dev): std_dev of input $label is negative, infinite or NaN"
+        );
+    }
+    return ( $value, $std_dev );
+}
+
+sub measured_call {
+    my ( $row,  $precision, @args ) = @_;
+    my ( $name, undef,      @spec ) = @{$row};
+    croak "$name expects " . scalar(@spec) . ' arguments' if @args != @spec;
+    croak "$name takes no measured input" if $spec[-1] ne 't:real' || $spec[0] !~ /\Aterms:/xms;
+    my ( @types, @values, @keep, $t );
+    for my $spec (@spec) {
+        my ( $label, $type ) = split /:/xms, $spec;
+        my $arg = shift @args;
+        if ( $type eq 'ancillary[]' ) {
+            my $bytes = join q{},
+                map { ${ make_record( 'ancillary', $precision, $_, \@keep ) } } @{$arg};
+            $bytes = "\0" if !length $bytes;
+            push @keep,   \$bytes;
+            push @types,  'opaque',                  'size_t';
+            push @values, buffer_pointer( \$bytes ), scalar @{$arg};
+            next;
+        }
+        my @pair = measured_pair( $label, $arg );
+        if ( $label eq 't' ) { $t = \@pair; next; }
+        croak "input $label takes no deviation here; only t does" if $pair[1] > 0;
+        push @types,  $precision;
+        push @values, $pair[0];
+    }
+    return propagate( $name, $precision, \@types, \@values, $t );
+}
+
+sub propagate {
+    my ( $name, $precision, $types, $values, $t ) = @_;
+    my $format = $precision eq 'float' ? 'f' : 'd';
+    my $size   = length pack $format, 0;
+    my ( $value, $std_dev, $grad )
+        = ( pack( $format, $t->[0] ), pack( $format, $t->[1] ), "\0" x $size );
+    my $out    = $classes{"measured_out/$precision"}->new;
+    my $detail = $classes{"detail/$precision"}->new;
+    my $cname  = 'rm_helmholtz_' . $name . '_propagate' . ( $precision eq 'float' ? '_f32' : q{} );
+    my $function = $functions{$cname}
+        //= $ffi->function( $cname, [ @{$types}, ('opaque') x 6 ], 'sint32' );
+    my $status = $function->call(
+        @{$values},
+        buffer_pointer( \$value ),
+        buffer_pointer( \$std_dev ),
+        undef, pointer($out), buffer_pointer( \$grad ),
+        pointer($detail)
+    );
+    throw_status( $status, $detail ) if $status;
+    return measured_result( $out, unpack $format, $grad );
+}
+
+sub measured_result {
+    my ( $out, $gradient ) = @_;
+    my $kind = $out->note % 256;
+    if ( $kind == 2 ) {
+        Math::RiceMath::Helmholtz::Error::NoValue->throw(
+            kind_name => 'unavailable',
+            field     => 't',
+            reason    => 'a jump of the formula leaves no value for this output',
+            message   => 'unavailable (t): a jump of the formula leaves no value for this output'
+        );
+    }
+    carp
+        'near_limit: t, the value plus or minus 2 standard deviations leaves the range of the input'
+        if $kind == 1;
+    return {
+        value       => $out->value,
+        std_dev     => $out->std_dev,
+        gradient    => [$gradient],
+        unavailable => {}
+    };
+}
+
 sub call {
     my ( $row, $precision, @args ) = @_;
+    my @original = @args;
     init();
     my ( $name, $result_kind, @spec ) = @{$row};
     croak "$name expects " . scalar(@spec) . ' arguments' if @args != @spec;
@@ -140,7 +271,11 @@ sub call {
             push @types,  'opaque',                  'size_t';
             push @values, buffer_pointer( \$bytes ), scalar @{$value};
         }
-        else { push @types, $type eq 'real' ? $precision : $type; push @values, $value; }
+        else {
+            return measured_call( $row, $precision, @original ) if ref $value;
+            push @types,  $type eq 'real' ? $precision : $type;
+            push @values, $value;
+        }
     }
     my $out      = $classes{"$result_kind/$precision"}->new;
     my $detail   = $classes{"detail/$precision"}->new;
@@ -148,27 +283,8 @@ sub call {
     my $function = $functions{$cname}
         //= $ffi->function( $cname, [ @types, 'opaque', 'opaque' ], 'sint32' );
     my $status = $function->call( @values, pointer($out), pointer($detail) );
-    if ($status) {
-        my $kind  = $status % 256;
-        my @names = qw(Success InvalidInput NoValue NoConvergence NullPointer Panic UnknownError);
-        my @kinds
-            = qw(success invalid_input no_value no_convergence null_pointer panic unknown_error);
-        my %error = (
-            status    => $status,
-            kind      => $kind,
-            kind_name => $kinds[$kind],
-            field     => c_text( $detail->field ),
-            reason    => c_text( $detail->reason ),
-            position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
-        );
-        my $bit = 1;
-        for my $field (qw(expected found index expected_value found_value)) {
-            $error{$field} = $detail->$field if $detail->set & $bit;
-            $bit *= 2;
-        }
-        ( 'Math::RiceMath::Helmholtz::Error::' . $names[$kind] )->throw(%error);
-    }
-    return $out->value if $result_kind eq 'scalar';
+    throw_status( $status, $detail ) if $status;
+    return $out->value               if $result_kind eq 'scalar';
     my %result;
     for my $field ( layout($result_kind) ) { my $key = $field->[0]; $result{$key} = $out->$key; }
     return \%result;
