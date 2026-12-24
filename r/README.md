@@ -61,6 +61,31 @@ The message names the field and the reason. Use `tryCatch` to keep your program 
 result <- tryCatch(rm_state(fluid, -1, 100), error = function(e) conditionMessage(e))
 ```
 
+## Uncertainty
+
+Some functions accept a measured temperature: `rm_ancillary_pressure`, `rm_ancillary_liquid_density`,
+`rm_ancillary_vapor_density`, their `_dt` forms, `rm_surface_tension` and `rm_surface_tension_dt`.
+Pass an object of the S3 class `uncertain` as `t`. The package finds the class by its name and uses the
+functions `nominal(x)`, `std_dev(x)` and, if your class has it, `covariance(x, y)`. It adds no
+dependency. The other arguments stay plain numbers.
+
+Both calls below use the same function. The first call is plain. The second call has an uncertain `t`.
+
+```r
+terms <- cbind(n = c(-4, 1.25, 0.75), t = c(1.5, 2.5, 1.75))
+rm_ancillary_pressure(terms, 250, 2e6, 200)             # plain number
+rm_ancillary_pressure(terms, 250, 2e6, measured_t)      # uncertain number
+```
+
+The second call returns an `uncertain` object. Its nominal value has the same bits as the plain result.
+The package builds it with the operators of your class, so two results that share one input keep
+their correlation when you subtract them. A bad `std_dev` stops with an error of class `ricemath_error`
+that names `std_dev`. Near an input limit or a corner the function gives a warning of class
+`ricemath_near_limit` and still returns the full result. A batch (a list that holds uncertain numbers)
+gives an error.
+
+Plain calls do not change: same signatures, result types, result bits and error messages.
+
 ## Functions
 
 Every function name below is the name of the Rust function. In R each name has the prefix `rm_`. Results are numbers, or named vectors.

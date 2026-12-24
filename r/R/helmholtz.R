@@ -3,6 +3,10 @@
 rm_unwrap <- function(res) {
   if (res$code != 0L) {
     kind <- .Call(C_kind, res$code)
+    # The uncertainty kinds of the C library: 7 and 8 reject an input, 9 is a lost value.
+    low <- bitwAnd(res$code, 255L)
+    if (low %in% c(7L, 8L)) kind <- "invalid_input"
+    if (low == 9L) kind <- "no_value"
     msg <- paste0("ricemathhelmholtz: ", kind)
     if (nzchar(res$field)) msg <- paste0(msg, " in ", res$field)
     if (nzchar(res$reason)) msg <- paste0(msg, ": ", res$reason)
@@ -54,7 +58,13 @@ rm_alphar <- function(residual, delta, tau) {
   rm_derivs(rm_unwrap(.Call(C_sum, 1L, residual, rm_nums(delta, tau))))
 }
 
-rm_anc <- function(id, terms, ...) rm_unwrap(.Call(C_ancillary, id, rm_pairs(terms), rm_nums(...)))
+rm_anc <- function(id, terms, ...) {
+  # Plain fast path: no object and no list among the arguments, so the call is exactly as before.
+  for (x in list(...)) {
+    if (is.object(x) || is.list(x)) return(rm_anc_uncertain(id, terms, list(...), parent.frame(2L)))
+  }
+  rm_unwrap(.Call(C_ancillary, id, rm_pairs(terms), rm_nums(...)))
+}
 
 #' @export
 rm_ancillary_pressure <- function(terms, t_crit, p_crit, t) rm_anc(0L, terms, t_crit, p_crit, t)
