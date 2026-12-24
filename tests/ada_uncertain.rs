@@ -146,3 +146,44 @@ fn ada_errors_are_distinct() {
         assert!(r.tail.starts_with("plain-error"), "{}", r.tail);
     }
 }
+
+// Given an output with an unavailable note, when Ada reads its value, then the binding
+// exception is raised, a usable output reads, and the plain call with literals compiles and runs.
+#[test]
+fn ada_unavailable_output_raises() {
+    let root = root();
+    if !root.join("ada/examples/unavailable_example.adb").exists() {
+        return;
+    }
+    let work = root.join("target/ada_unavailable_test");
+    fs::create_dir_all(&work).unwrap();
+    let gpr = format!(
+        "project V is\n   for Languages use (\"Ada\");\n   for Source_Dirs use (\"{r}/ada/src\", \"{r}/ada/examples\");\n   for Object_Dir use \"{w}/obj\";\n   for Exec_Dir use \"{w}\";\n   for Main use (\"unavailable_example.adb\");\n   package Compiler is\n      for Default_Switches (\"Ada\") use (\"-gnat2022\", \"-gnatwa\", \"-gnatwe\", \"-gnata\", \"-gnatVa\", \"-ffp-contract=off\", \"-O1\");\n   end Compiler;\nend V;\n",
+        r = root.display(),
+        w = work.display()
+    );
+    let gpr_path = work.join("v.gpr");
+    fs::write(&gpr_path, gpr).unwrap();
+    let Ok(build) = Command::new("gprbuild")
+        .args(["-q", "-p", "-P"])
+        .arg(&gpr_path)
+        .output()
+    else {
+        return;
+    };
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stdout)
+    );
+    let out = Command::new(work.join("unavailable_example"))
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("note unavailable: jump"), "{text}");
+    assert!(text.contains("raised"), "{text}");
+    assert!(!text.contains("read-bad"), "{text}");
+    assert!(text.contains("good-readable"), "{text}");
+    assert!(text.contains("plain-literal-ok"), "{text}");
+}
