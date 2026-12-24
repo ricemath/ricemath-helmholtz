@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Go: add `MeltingRange` and `IceForm` for the melting curve temperature range of ice.
+
 - Ada: the tolerances and stop rules now use the machine epsilon of each type (`Real'Model_Epsilon`), as Rust does. Results can change a little: for `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so a few last digits of solver results may differ.
 - C users can include the optional header `ricemath_helmholtz_uncertain.h` for `_propagate` calls (and `_propagate_f32`) of the twelve in-scope functions: value, standard deviation, optional correlation table, note and optional full gradient. The plain header does not change.
 
