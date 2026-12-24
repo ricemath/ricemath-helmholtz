@@ -159,7 +159,13 @@ package body Ricemath_Helmholtz.Ancillary is
 
    --  Which function a shared routine works for.
    type Kind is
-     (Pressure, Pressure_Dt, Liquid, Liquid_Dt, Vapor, Vapor_Dt, Tension,
+     (Pressure,
+      Pressure_Dt,
+      Liquid,
+      Liquid_Dt,
+      Vapor,
+      Vapor_Dt,
+      Tension,
       Tension_Dt);
 
    function Plain
@@ -167,33 +173,32 @@ package body Ricemath_Helmholtz.Ancillary is
       return Res.Result;
 
    function Plain
-     (K : Kind; Terms : Term_Array; T_Crit, X_Crit, T : Real)
-      return Res.Result
+     (K : Kind; Terms : Term_Array; T_Crit, X_Crit, T : Real) return Res.Result
    is
    begin
       case K is
-         when Pressure =>
+         when Pressure    =>
             return Ancillary_Pressure (Terms, T_Crit, X_Crit, T);
 
          when Pressure_Dt =>
             return Ancillary_Pressure_Dt (Terms, T_Crit, X_Crit, T);
 
-         when Liquid =>
+         when Liquid      =>
             return Ancillary_Liquid_Density (Terms, T_Crit, X_Crit, T);
 
-         when Liquid_Dt =>
+         when Liquid_Dt   =>
             return Ancillary_Liquid_Density_Dt (Terms, T_Crit, X_Crit, T);
 
-         when Vapor =>
+         when Vapor       =>
             return Ancillary_Vapor_Density (Terms, T_Crit, X_Crit, T);
 
-         when Vapor_Dt =>
+         when Vapor_Dt    =>
             return Ancillary_Vapor_Density_Dt (Terms, T_Crit, X_Crit, T);
 
-         when Tension =>
+         when Tension     =>
             return Surface_Tension (Terms, T_Crit, T);
 
-         when Tension_Dt =>
+         when Tension_Dt  =>
             return Surface_Tension_Dt (Terms, T_Crit, T);
       end case;
    end Plain;
@@ -216,7 +221,9 @@ package body Ricemath_Helmholtz.Ancillary is
             if abs (Item.T - 1.0) > 0.0 then
                S2 :=
                  S2
-                 + Item.N * Item.T * (Item.T - 1.0)
+                 + Item.N
+                   * Item.T
+                   * (Item.T - 1.0)
                    * Ops.Pow_F (Theta, Item.T - 2.0);
             end if;
          end if;
@@ -224,49 +231,47 @@ package body Ricemath_Helmholtz.Ancillary is
       declare
          A1 : constant Real := -S1 / T - T_Crit * S / (T * T);
          A2 : constant Real :=
-           S2 / (T_Crit * T) + 2.0 * S1 / (T * T)
+           S2
+           / (T_Crit * T)
+           + 2.0 * S1 / (T * T)
            + 2.0 * T_Crit * S / (T * T * T);
       begin
          case K is
-            when Pressure =>
+            when Pressure    =>
                return X_Crit * Ops.Exp (T_Crit * S / T) * A1;
 
             when Pressure_Dt =>
                return X_Crit * Ops.Exp (T_Crit * S / T) * (A1 * A1 + A2);
 
-            when Liquid =>
+            when Liquid      =>
                return -X_Crit * S1 / T_Crit;
 
-            when Liquid_Dt =>
+            when Liquid_Dt   =>
                return X_Crit * S2 / (T_Crit * T_Crit);
 
-            when Vapor =>
+            when Vapor       =>
                return -X_Crit * Ops.Exp (S) * S1 / T_Crit;
 
-            when Vapor_Dt =>
+            when Vapor_Dt    =>
                return
                  X_Crit * Ops.Exp (S) * (S1 * S1 + S2) / (T_Crit * T_Crit);
 
-            when Tension =>
+            when Tension     =>
                return -S1 / T_Crit;
 
-            when Tension_Dt =>
+            when Tension_Dt  =>
                return S2 / (T_Crit * T_Crit);
          end case;
       end;
    end Slope;
 
    function Run
-     (K              : Kind;
-      Terms          : Term_Array;
-      T_Crit, X_Crit : Real;
-      T              : Meas.Measured) return Meas.Uncertain;
+     (K : Kind; Terms : Term_Array; T_Crit, X_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Run
-     (K              : Kind;
-      Terms          : Term_Array;
-      T_Crit, X_Crit : Real;
-      T              : Meas.Measured) return Meas.Uncertain
+     (K : Kind; Terms : Term_Array; T_Crit, X_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is
       U    : constant Real := T.Std_Dev;
       P    : Res.Result;
@@ -316,43 +321,43 @@ package body Ricemath_Helmholtz.Ancillary is
    end Run;
 
    function Ancillary_Pressure
-     (Terms : Term_Array; T_Crit, P_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit, P_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Pressure, Terms, T_Crit, P_Crit, T));
 
    function Ancillary_Pressure_Dt
-     (Terms : Term_Array; T_Crit, P_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit, P_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Pressure_Dt, Terms, T_Crit, P_Crit, T));
 
    function Ancillary_Liquid_Density
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Liquid, Terms, T_Crit, Rho_Crit, T));
 
    function Ancillary_Liquid_Density_Dt
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Liquid_Dt, Terms, T_Crit, Rho_Crit, T));
 
    function Ancillary_Vapor_Density
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Vapor, Terms, T_Crit, Rho_Crit, T));
 
    function Ancillary_Vapor_Density_Dt
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Vapor_Dt, Terms, T_Crit, Rho_Crit, T));
 
    function Surface_Tension
-     (Terms : Term_Array; T_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Tension, Terms, T_Crit, 1.0, T));
 
    function Surface_Tension_Dt
-     (Terms : Term_Array; T_Crit : Real;
-      T     : Meas.Measured) return Meas.Uncertain
+     (Terms : Term_Array; T_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain
    is (Run (Tension_Dt, Terms, T_Crit, 1.0, T));
 
 end Ricemath_Helmholtz.Ancillary;

@@ -63,36 +63,36 @@ is
    --  A Std_Dev that is negative, infinite or NaN fails with name std_dev.
 
    function Ancillary_Pressure
-     (Terms : Term_Array; T_Crit, P_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit, P_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Ancillary_Pressure_Dt
-     (Terms : Term_Array; T_Crit, P_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit, P_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Ancillary_Liquid_Density
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Ancillary_Liquid_Density_Dt
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Ancillary_Vapor_Density
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Ancillary_Vapor_Density_Dt
-     (Terms : Term_Array; T_Crit, Rho_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit, Rho_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Surface_Tension
-     (Terms : Term_Array; T_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    function Surface_Tension_Dt
-     (Terms : Term_Array; T_Crit : Real;
-      T : Meas.Measured) return Meas.Uncertain;
+     (Terms : Term_Array; T_Crit : Real; T : Meas.Measured)
+      return Meas.Uncertain;
 
    --  The shared sum of the Rust sum_of_powers: s, or s1 when Derivative.
    function Sum_Of_Powers

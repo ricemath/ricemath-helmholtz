@@ -3,10 +3,10 @@ package body Ricemath_Helmholtz.Measures is
    function Image (N : Note) return String is
    begin
       case N.Kind is
-         when No_Note =>
+         when No_Note     =>
             return "";
 
-         when Near_Limit =>
+         when Near_Limit  =>
             return "near_limit: " & Value (N.Input);
 
          when Unavailable =>
