@@ -15,7 +15,13 @@ fn build_and_run() -> Option<String> {
         return None;
     }
     let ok = Command::new(env!("CARGO"))
-        .args(["build", "--release", "-p", "ricemath-helmholtz-capi", "--offline"])
+        .args([
+            "build",
+            "--release",
+            "-p",
+            "ricemath-helmholtz-capi",
+            "--offline",
+        ])
         .current_dir(&root)
         .status()
         .ok()?
@@ -86,7 +92,9 @@ fn fortran_matches_the_reference() {
         let (g, sd): (f64, f64) = (f[4].parse().unwrap(), f[5].parse().unwrap());
         let r = all
             .iter()
-            .find(|r| r.name == f[1] && r.t.to_bits() == t.to_bits() && r.u.to_bits() == u.to_bits())
+            .find(|r| {
+                r.name == f[1] && r.t.to_bits() == t.to_bits() && r.u.to_bits() == u.to_bits()
+            })
             .unwrap_or_else(|| panic!("no Fortran row for {line}"));
         assert_eq!(r.f[0], r.f[1], "{line}: the value is the plain value");
         let (rsd, rg): (f64, f64) = (r.f[2].parse().unwrap(), r.f[3].parse().unwrap());
@@ -126,7 +134,11 @@ fn fortran_errors_are_distinct() {
     assert_eq!(bad.len(), 8);
     for r in bad {
         assert_eq!(r.f[0], "error");
-        assert!(r.f.join(" ").contains("std_dev: std_dev is negative"), "{}", r.name);
+        assert!(
+            r.f.join(" ").contains("std_dev: std_dev is negative"),
+            "{}",
+            r.name
+        );
     }
     for r in all.iter().filter(|r| r.t == 300.0) {
         assert_eq!(r.f, ["plain-error"], "{}", r.name);
@@ -149,7 +161,9 @@ fn fortran_correlation_and_note_text() {
 #[test]
 fn fortran_page_is_plain_first() {
     let path = root().join("fortran/README.md");
-    let Ok(page) = std::fs::read_to_string(path) else { return };
+    let Ok(page) = std::fs::read_to_string(path) else {
+        return;
+    };
     let plain = page.find("## Plain usage").unwrap();
     let unc = page.find("## Optional uncertainty").unwrap();
     assert!(plain < unc);
@@ -165,7 +179,9 @@ fn fortran_page_is_plain_first() {
 fn fortran_plain_tests_are_unchanged() {
     let root = root();
     let toml = root.join("fortran/fpm.toml");
-    let Ok(text) = std::fs::read_to_string(toml) else { return };
+    let Ok(text) = std::fs::read_to_string(toml) else {
+        return;
+    };
     assert!(text.contains("replay.f90") && text.contains("errors.f90"));
     assert!(!text.contains("dependencies"));
 }
