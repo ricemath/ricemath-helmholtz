@@ -33,7 +33,7 @@ package body Ricemath_Helmholtz.Water_Melting is
              ("must be finite and inside the melting range of the ice form");
       end if;
       case Ice is
-         when Ih =>
+         when Ih  =>
             Theta := T / Real (T_Triple);
             P := One;
             P := P + 1.19539337E6 * (One - Ops.Pow_F (Theta, 3.0));
@@ -46,11 +46,11 @@ package body Ricemath_Helmholtz.Water_Melting is
             P :=
               (One - 0.299948 * (One - Ops.Pow_F (Theta, 60.0))) * 208.566E6;
 
-         when V =>
+         when V   =>
             Theta := T / 256.164;
             P := (One - 1.18721 * (One - Ops.Pow_F (Theta, 8.0))) * 350.1E6;
 
-         when VI =>
+         when VI  =>
             Theta := T / 273.31;
             P := (One - 1.07476 * (One - Ops.Pow_F (Theta, 4.6))) * 632.4E6;
 
@@ -58,7 +58,8 @@ package body Ricemath_Helmholtz.Water_Melting is
             Theta := T / 355.0;
             P :=
               Ops.Exp
-                (1.73683 * (One - One / Theta)
+                (1.73683
+                 * (One - One / Theta)
                  - 5.44606E-2 * (One - Ops.Pow_F (Theta, 5.0))
                  + 8.06106E-8 * (One - Ops.Pow_F (Theta, 22.0)))
               * 2216.0E6;
@@ -66,8 +67,7 @@ package body Ricemath_Helmholtz.Water_Melting is
       if Ops.Is_Finite (P) then
          return Res.Success (P);
       end if;
-      return
-        Res.Failed (No_Value_Error ("melting pressure is not finite"));
+      return Res.Failed (No_Value_Error ("melting pressure is not finite"));
    end Melting_Pressure;
 
    function Sublimation_Pressure (T : Real) return Res.Result is
