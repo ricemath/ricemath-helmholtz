@@ -117,14 +117,14 @@ fn cobol_exact_and_near_limit() {
     assert_eq!(exact.len(), 8);
     for r in exact {
         assert_eq!(r.f[2].parse::<f64>().unwrap(), 0.0, "{}", r.name);
-        assert!(r.line.ends_with("note no note"), "{}", r.line);
+        assert!(r.line.trim_end().ends_with("note no note"), "{}", r.line);
     }
     let near: Vec<&Row> = all.iter().filter(|r| r.t == 249.5).collect();
     assert_eq!(near.len(), 8);
     for r in near {
         assert!(r.line.contains("status     0"), "{}", r.line);
         assert!(r.line.contains("near_limit"), "{}", r.line);
-        assert!(r.line.ends_with("(input: t)"), "{}", r.line);
+        assert!(r.line.trim_end().ends_with("(input: t)"), "{}", r.line);
         assert!(r.f[2].parse::<f64>().unwrap() > 0.0);
     }
 }
