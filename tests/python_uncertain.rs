@@ -14,8 +14,7 @@ fn has_pytest() -> bool {
     Command::new("python3")
         .args(["-c", "import pytest"])
         .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+        .is_ok_and(|o| o.status.success())
 }
 
 fn library() -> PathBuf {
