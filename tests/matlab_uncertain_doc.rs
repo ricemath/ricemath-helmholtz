@@ -15,12 +15,17 @@ fn in_scope() -> Vec<String> {
 
 #[test]
 fn every_in_scope_function_has_a_measured_mex_call() {
-    let table = fs::read_to_string("matlab/generated/ricemath_helmholtz_mex_table.h").expect("table");
-    let calls = fs::read_to_string("matlab/generated/ricemath_helmholtz_mex_calls.h").expect("calls");
+    let table =
+        fs::read_to_string("matlab/generated/ricemath_helmholtz_mex_table.h").expect("table");
+    let calls =
+        fs::read_to_string("matlab/generated/ricemath_helmholtz_mex_calls.h").expect("calls");
     let names = in_scope();
     assert!(names.len() >= 14, "scope list too short: {names:?}");
     for name in names {
-        assert!(table.contains(&format!("\"{name}\"")), "{name} missing from MEX table");
+        assert!(
+            table.contains(&format!("\"{name}\"")),
+            "{name} missing from MEX table"
+        );
         assert!(calls.contains("measured_arg"), "no measured path");
         assert!(
             calls.contains(&format!("rm_helmholtz_{name}")),
