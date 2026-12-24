@@ -37,6 +37,9 @@ package body Water_Melting_Replay is
       if Field = "inf" then
          Big := Big * 2.0;
          return Big;
+      elsif Field = "-inf" then
+         Big := Big * (-2.0);
+         return Big;
       elsif Field = "nan" then
          Big := Big * 2.0;
          return Big - Big;
