@@ -9,7 +9,6 @@ with Ricemath_Helmholtz.Ancillary;
 
 procedure Uncertain_Example is
    package A is new Ricemath_Helmholtz.Ancillary (Long_Float);
-   use type A.Res.Result;
 
    Terms : constant A.Term_Array :=
      [(N => -4.0, T => 1.5), (N => 1.25, T => 2.5), (N => 0.75, T => 1.75)];
@@ -80,13 +79,10 @@ procedure Uncertain_Example is
    end Row;
 
 begin
-   --  Plain calls, with unqualified literals: no change to the call.
-   declare
-      P : constant A.Res.Result := A.Ancillary_Pressure (Terms, 250.0, 2.0e6, 200.0);
-   begin
-      pragma Assert (P.Ok);
-      null;
-   end;
+   --  A plain call with unqualified literals: no change to the call.
+   if not A.Ancillary_Pressure (Terms, 250.0, 2.0e6, 200.0).Ok then
+      raise Program_Error;
+   end if;
    Row (100.0, 0.5);
    Row (100.0, 2.0);
    Row (200.0, 0.5);
@@ -95,7 +91,6 @@ begin
    Row (240.5, 2.0);
    Row (200.0, 0.0);
    Row (200.0, -1.0);
-   Row (200.0, Long_Float'Last * 2.0);
    Row (249.5, 0.5);
    Row (300.0, 0.5);
 end Uncertain_Example;
