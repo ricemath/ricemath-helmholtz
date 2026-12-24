@@ -11,6 +11,7 @@ use ricemath_helmholtz::gerg::GergTerm;
 use ricemath_helmholtz::mixture::{
     self, Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing,
 };
+use ricemath_helmholtz::uncertain::UncertainError;
 use ricemath_helmholtz::saturation::{Saturation, SaturationSlopes, Vaporization};
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm,
@@ -133,6 +134,8 @@ pub enum Fault {
     BadCall(&'static str),
     /// The core returned an error.
     Core(Error),
+    /// An uncertain call failed for a reason of its own: deviation, correlation or no output.
+    Uncertain(UncertainError),
 }
 type Id<T> = ([T; 3], Vec<IdealPower<T>>, Vec<PlanckEinstein<T>>);
 type Re<T> = (
@@ -849,6 +852,107 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     r
 }
 
+/// Status of a negative, infinite or NaN standard deviation in a measured call.
+pub const RM_HELMHOLTZ_WASM_BAD_STD_DEV: i32 = 7;
+/// Status of a measured call whose only output is unavailable.
+pub const RM_HELMHOLTZ_WASM_UNAVAILABLE: i32 = 9;
+
+/// The functions that accept a measured `t`: the ancillary and surface tension calls.
+const MEASURED: [u32; 8] = [5, 6, 7, 16, 17, 18, 19, 20];
+
+/// Measured form: `args[0]` is the standard deviation of `t`, the rest is the plain list of
+/// function `function`. The result list is value, standard deviation, near-limit flag (0 or 1)
+/// and the gradient with respect to `t`.
+///
+/// # Errors
+/// [`Fault::BadCall`] for a wrong list or a function with no measured form; [`Fault::Core`] for a
+/// plain error; [`Fault::Uncertain`] for a bad deviation or an unavailable output.
+pub fn call_u<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    let r = call_u_run::<T>(function, args, out);
+    if r.is_err() {
+        out.clear();
+    }
+    r
+}
+
+fn call_u_run<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if args.len() > MAX_ARGS {
+        return Err(Fault::BadCall("the list is too long"));
+    }
+    if !MEASURED.contains(&function) {
+        return Err(Fault::BadCall("the function has no measured form"));
+    }
+    let (u, plain) = args.split_first().ok_or(BAD_LIST)?;
+    let mut rd = Rd::<T> {
+        a: plain,
+        p: PhantomData,
+    };
+    let (tc, crit, t) = if matches!(function, 16 | 17) {
+        let [tc, t] = rd.arr()?;
+        (tc, T::from_f64(1.0), t)
+    } else {
+        rd.arr::<3>().map(|[a, b, t]| (a, b, t))?
+    };
+    let x = rd.rest(2, Rd::at)?;
+    rd.end()?;
+    let wide: Vec<AncillaryTerm<f64>> = x
+        .iter()
+        .map(|a| AncillaryTerm {
+            n: a.n.to_f64(),
+            t: a.t.to_f64(),
+        })
+        .collect();
+    let (tw, cw, pw) = (tc.to_f64(), crit.to_f64(), [t.to_f64()]);
+    let sd = [*u];
+    let (p, plain_value) = match function {
+        5 => (
+            ancillary::ancillary_pressure_propagate(&wide, tw, cw, pw, sd, None),
+            ancillary::ancillary_pressure(&x, tc, crit, t),
+        ),
+        6 => (
+            ancillary::ancillary_liquid_density_propagate(&wide, tw, cw, pw, sd, None),
+            ancillary::ancillary_liquid_density(&x, tc, crit, t),
+        ),
+        7 => (
+            ancillary::ancillary_vapor_density_propagate(&wide, tw, cw, pw, sd, None),
+            ancillary::ancillary_vapor_density(&x, tc, crit, t),
+        ),
+        16 => (
+            ancillary::surface_tension_propagate(&wide, tw, pw, sd, None),
+            ancillary::surface_tension(&x, tc, t),
+        ),
+        17 => (
+            ancillary::surface_tension_dt_propagate(&wide, tw, pw, sd, None),
+            ancillary::surface_tension_dt(&x, tc, t),
+        ),
+        18 => (
+            ancillary::ancillary_pressure_dt_propagate(&wide, tw, cw, pw, sd, None),
+            ancillary::ancillary_pressure_dt(&x, tc, crit, t),
+        ),
+        19 => (
+            ancillary::ancillary_liquid_density_dt_propagate(&wide, tw, cw, pw, sd, None),
+            ancillary::ancillary_liquid_density_dt(&x, tc, crit, t),
+        ),
+        _ => (
+            ancillary::ancillary_vapor_density_dt_propagate(&wide, tw, cw, pw, sd, None),
+            ancillary::ancillary_vapor_density_dt(&x, tc, crit, t),
+        ),
+    };
+    let r = p.map_err(|e| match e {
+        UncertainError::Plain(c) => Fault::Core(c),
+        other => Fault::Uncertain(other),
+    })?;
+    let value = plain_value.map_err(Fault::Core)?;
+    out.extend([
+        value.to_f64(),
+        r.output.std_dev,
+        if r.output.warning.is_some() { 1.0 } else { 0.0 },
+        r.gradient[0],
+    ]);
+    Ok(())
+}
+
 struct Slot {
     args: Vec<f64>,
     out: Vec<f64>,
@@ -864,12 +968,28 @@ fn addr<P>(p: *const P) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
 fn run<T: Float>(function: u32) -> i32 {
+    run_with::<T>(function, call::<T>)
+}
+/// Sets a detail record with a code, an input field and a reason.
+fn custom_detail(code: i32, field: &str, reason: &'static str) -> RmHelmholtzErrorDetail {
+    let mut d = fault_of(&Error::NoValue { reason }, &[]).detail();
+    d.code = code;
+    d.field = [0; 32];
+    for (dst, b) in d.field.iter_mut().zip(field.bytes().take(31)) {
+        *dst = core::ffi::c_char::from_ne_bytes([b]);
+    }
+    d
+}
+fn run_with<T: Float>(
+    function: u32,
+    f: impl FnOnce(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>,
+) -> i32 {
     SLOT.with(|s| {
         let Ok(mut g) = s.try_borrow_mut() else {
             return RM_HELMHOLTZ_WASM_BAD_CALL;
         };
         let Slot { args, out, detail } = &mut *g;
-        match call::<T>(function, args, out) {
+        match f(function, args, out) {
             Ok(()) => {
                 *detail = blank();
                 detail.code = 0;
@@ -879,6 +999,19 @@ fn run<T: Float>(function: u32) -> i32 {
                 *detail = fault_of(&Error::NoValue { reason: why }, &[]).detail();
                 detail.code = RM_HELMHOLTZ_WASM_BAD_CALL;
                 RM_HELMHOLTZ_WASM_BAD_CALL
+            }
+            Err(Fault::Uncertain(e)) => {
+                let (code, field, reason) = match e {
+                    UncertainError::BadStdDev { .. } => (
+                        RM_HELMHOLTZ_WASM_BAD_STD_DEV,
+                        "std_dev",
+                        "std_dev is negative, infinite or NaN",
+                    ),
+                    UncertainError::Unavailable(u) => (RM_HELMHOLTZ_WASM_UNAVAILABLE, "", u.reason),
+                    _ => (8, "correlation", "the correlation table is not valid"),
+                };
+                *detail = custom_detail(code, field, reason);
+                code
             }
             Err(Fault::Core(e)) => {
                 let names: Vec<&str> = usize::try_from(function)
@@ -917,6 +1050,17 @@ pub extern "C" fn rm_helmholtz_wasm_call(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_helmholtz_wasm_call_f32(function: u32) -> i32 {
     run::<f32>(function)
+}
+/// Measured form with `f64` arguments: the list is the standard deviation of `t`, then the
+/// plain list. Returns the status; the result is value, deviation, warning flag, gradient.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_helmholtz_wasm_call_u(function: u32) -> i32 {
+    run_with::<f64>(function, call_u::<f64>)
+}
+/// Measured form with each argument rounded to `f32`; returns the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_helmholtz_wasm_call_u_f32(function: u32) -> i32 {
+    run_with::<f32>(function, call_u::<f32>)
 }
 /// Address of the result list of the last call.
 #[unsafe(no_mangle)]
