@@ -10,6 +10,7 @@ homepage = "https://github.com/ricemath/ricemath-helmholtz/tree/main/fortran"
 auto-executables = false
 auto-examples = false
 auto-tests = true
+link = ["ricemath_helmholtz_capi"]
 
 [library]
 source-dir = "src"
@@ -33,3 +34,7 @@ main = "uncertain.f90"
 name = "water"
 source-dir = "test"
 main = "water.f90"
+[[test]]
+name = "dbg"
+source-dir = "test"
+main = "dbg.f90"
