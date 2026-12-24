@@ -3134,7 +3134,7 @@ my $vapor_fit = [{
 
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
-## Measured inputs
+### Measured inputs
 
 Use this section when the temperature comes from a measurement with a known standard deviation.
 The plain calls do not change. Plain numbers give the same result, type and errors as before.
