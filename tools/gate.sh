@@ -409,6 +409,7 @@ javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/rice
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java WaterTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java RecordsTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java WaterExample > target/java/water-example.txt
 python3 - <<'PYDOC'
 from pathlib import Path
