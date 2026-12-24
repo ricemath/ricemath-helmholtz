@@ -2575,39 +2575,6 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholtz/blob/
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 
-## Technical notes
-
-`capi/` is a thin, stateless layer over the Rust crate: it has no formulas of
-its own. Every successful numerical result has the bits of the corresponding
-Rust result at the same precision. The layer allocates nothing; it copies terms
-into fixed stack buffers of `RM_HELMHOLTZ_MAX_TERMS` (64) entries per array.
-Caller arrays are read only and are not retained after the call.
-
-with appropriate provenance. The example uses made-up
-with appropriate provenance; see [PLAN.md](../PLAN.md). The example uses made-up
-test data and makes no claim about a real fluid.
-
-The checked-in header is generated from `capi/src/lib.rs`. The gate checks that regeneration gives the same header.
-Use that header for field layouts and prototypes rather than writing declarations yourself.
-`rm_helmholtz_version()` returns a static NUL-terminated core version string.
-Do not free it or the strings that `rm_helmholtz_error_kind_name` returns.
-
-The C99 source is [capi/examples/example.c](https://github.com/ricemath/ricemath-helmholtz/blob/main/capi/examples/example.c).
-Fluid 1 has no ideal power terms; the example supplies a dummy array with
-length zero. The gate compiles both static and shared versions and compares
-both outputs against this captured output:
-
-<!-- expected output of capi/examples/example.c -->
-```text
-state p=870.334256345211 h=21059.9803454158 s=109.168492436946 cp=32.96513167837 w=212.019113823484
-density vapor=68.78966837927
-density liquid=9075.34158703136
-saturation p=22852.1672067771 rho_l=10343.2762478571 rho_v=13.7585887648487 iterations=7
-flash phase=1 rho=117.607518598431
-virial_b=-0.000901791299623214
-error code=769 kind=1 name=invalid_input position=2 field=rho reason=must be finite and greater than 0
-```
-
 ## Numbers with an uncertainty
 
 The optional header `ricemath_helmholtz_uncertain.h` ships in the release archive next to the plain header. A
@@ -2705,6 +2672,39 @@ double grad[2];                                  /* d out / d t, d out / d rho *
 rm_measured_out out;
 rm_helmholtz_error_detail detail;
 int32_t code = rm_helmholtz_water_viscosity_propagate(value, std_dev, correlation, &out, grad, &detail);
+```
+
+## Technical notes
+
+`capi/` is a thin, stateless layer over the Rust crate: it has no formulas of
+its own. Every successful numerical result has the bits of the corresponding
+Rust result at the same precision. The layer allocates nothing; it copies terms
+into fixed stack buffers of `RM_HELMHOLTZ_MAX_TERMS` (64) entries per array.
+Caller arrays are read only and are not retained after the call.
+
+with appropriate provenance. The example uses made-up
+with appropriate provenance; see [PLAN.md](../PLAN.md). The example uses made-up
+test data and makes no claim about a real fluid.
+
+The checked-in header is generated from `capi/src/lib.rs`. The gate checks that regeneration gives the same header.
+Use that header for field layouts and prototypes rather than writing declarations yourself.
+`rm_helmholtz_version()` returns a static NUL-terminated core version string.
+Do not free it or the strings that `rm_helmholtz_error_kind_name` returns.
+
+The C99 source is [capi/examples/example.c](https://github.com/ricemath/ricemath-helmholtz/blob/main/capi/examples/example.c).
+Fluid 1 has no ideal power terms; the example supplies a dummy array with
+length zero. The gate compiles both static and shared versions and compares
+both outputs against this captured output:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+state p=870.334256345211 h=21059.9803454158 s=109.168492436946 cp=32.96513167837 w=212.019113823484
+density vapor=68.78966837927
+density liquid=9075.34158703136
+saturation p=22852.1672067771 rho_l=10343.2762478571 rho_v=13.7585887648487 iterations=7
+flash phase=1 rho=117.607518598431
+virial_b=-0.000901791299623214
+error code=769 kind=1 name=invalid_input position=2 field=rho reason=must be finite and greater than 0
 ```
 
 ---

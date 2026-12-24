@@ -15,7 +15,13 @@ fn read(path: &str) -> String {
 /// Build the static library and return its path.
 fn library() -> PathBuf {
     let status = Command::new(env!("CARGO"))
-        .args(["build", "--release", "-p", "ricemath-helmholtz-capi", "--offline"])
+        .args([
+            "build",
+            "--release",
+            "-p",
+            "ricemath-helmholtz-capi",
+            "--offline",
+        ])
         .current_dir(root())
         .status()
         .expect("cargo runs");
@@ -62,7 +68,12 @@ fn given_staged_headers_when_consumers_compile_then_plain_and_uncertain_link() {
     let lib = library();
     let include = stage("capi-release-check");
     compile(&include, "capi/tests/smoke.c", &lib, "capi-release-plain");
-    compile(&include, "capi/tests/uncertain_measured.c", &lib, "capi-release-measured");
+    compile(
+        &include,
+        "capi/tests/uncertain_measured.c",
+        &lib,
+        "capi-release-measured",
+    );
     // A plain-only staged directory still builds the plain consumer: the plain header is alone.
     let plain = root().join("target/capi-release-plain-only/include");
     fs::create_dir_all(&plain).expect("dir");
@@ -71,7 +82,12 @@ fn given_staged_headers_when_consumers_compile_then_plain_and_uncertain_link() {
         plain.join("ricemath_helmholtz.h"),
     )
     .expect("copy");
-    compile(&plain, "capi/tests/smoke.c", &lib, "capi-release-plain-only-exe");
+    compile(
+        &plain,
+        "capi/tests/smoke.c",
+        &lib,
+        "capi-release-plain-only-exe",
+    );
     assert!(!read("capi/include/ricemath_helmholtz.h").contains("rm_measured"));
 }
 
@@ -80,13 +96,28 @@ fn given_c_document_when_read_then_plain_first_and_measured_section_last() {
     let doc = read("docs/c-api.md");
     let pos = |h: &str| doc.find(h).unwrap_or_else(|| panic!("missing {h}"));
     let section = pos("\n## Numbers with an uncertainty\n");
-    for earlier in ["## Prebuilt archives", "## Water example", "## Release notes", "## Help", "## Technical notes"] {
+    for earlier in [
+        "## Prebuilt archives",
+        "## Water example",
+        "## Release notes",
+        "## Help",
+    ] {
         assert!(pos(earlier) < section, "{earlier} must come first");
     }
+    assert!(
+        section < pos("\n## Technical notes\n"),
+        "Technical notes stays last"
+    );
     let body = &doc[section..];
-    let plain_call = body.find("rm_helmholtz_water_viscosity(").expect("plain call");
-    let measured_call = body.find("rm_helmholtz_water_viscosity_u(").expect("measured call");
-    let lower = body.find("rm_helmholtz_water_viscosity_propagate(").expect("lower-level form");
+    let plain_call = body
+        .find("rm_helmholtz_water_viscosity(")
+        .expect("plain call");
+    let measured_call = body
+        .find("rm_helmholtz_water_viscosity_u(")
+        .expect("measured call");
+    let lower = body
+        .find("rm_helmholtz_water_viscosity_propagate(")
+        .expect("lower-level form");
     assert!(plain_call < measured_call && measured_call < lower);
     assert_eq!(doc.matches("\n## Numbers with an uncertainty\n").count(), 1);
 }
@@ -95,27 +126,47 @@ fn given_c_document_when_read_then_plain_first_and_measured_section_last() {
 fn given_documented_example_when_run_then_note_handling_is_shown() {
     let doc = read("docs/c-api.md");
     let source = read("capi/examples/uncertain.c");
-    assert!(doc.contains(&source), "the document must quote capi/examples/uncertain.c verbatim");
+    assert!(
+        doc.contains(&source),
+        "the document must quote capi/examples/uncertain.c verbatim"
+    );
     let lib = library();
     let include = stage("capi-release-example");
-    let exe = compile(&include, "capi/examples/uncertain.c", &lib, "capi-release-uncertain-run");
+    let exe = compile(
+        &include,
+        "capi/examples/uncertain.c",
+        &lib,
+        "capi-release-uncertain-run",
+    );
     let output = Command::new(exe).output().expect("example runs");
-    assert!(output.status.success(), "example exit status: {}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "example exit status: {}",
+        String::from_utf8_lossy(&output.stdout)
+    );
     let text = String::from_utf8(output.stdout).expect("utf8");
     assert!(
         doc.contains(text.trim_end()),
         "the document must show the example output:\n{text}"
     );
     assert!(text.contains("measured viscosity value="));
-    assert!(text.contains("std_dev=0\n"), "exact inputs give zero std_dev");
-    assert!(text.contains("warning:"), "a near limit note is a warning, not a failure");
+    assert!(
+        text.contains("std_dev=0\n"),
+        "exact inputs give zero std_dev"
+    );
+    assert!(
+        text.contains("warning:"),
+        "a near limit note is a warning, not a failure"
+    );
     assert!(text.contains("bad std_dev error status=263"));
 }
 
 #[test]
 fn given_lower_level_text_when_read_then_layouts_and_rules_are_named() {
     let doc = read("docs/c-api.md");
-    let body = &doc[doc.find("\n## Numbers with an uncertainty\n").expect("section")..];
+    let body = &doc[doc
+        .find("\n## Numbers with an uncertainty\n")
+        .expect("section")..];
     for required in [
         "unit",
         "temperature difference",
