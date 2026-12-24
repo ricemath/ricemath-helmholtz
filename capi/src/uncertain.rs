@@ -325,3 +325,136 @@ ancillary_exports!(rm_helmholtz_surface_tension_propagate, rm_helmholtz_surface_
     []; ancillary::surface_tension; ancillary::surface_tension_propagate);
 ancillary_exports!(rm_helmholtz_surface_tension_dt_propagate, rm_helmholtz_surface_tension_dt_propagate_f32;
     []; ancillary::surface_tension_dt; ancillary::surface_tension_dt_propagate);
+
+// ---- Measured calls: `rm_helmholtz_<name>_u` and `rm_helmholtz_<name>_f32_u` ----
+
+/// C layout of `rm_measured` and `rm_measured_f32`: value, standard deviation.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasured<T> {
+    /// The nominal value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+}
+
+/// C layout of `rm_helmholtz_water_conductivity_critical_u` (and `_f32_u`): measured fields.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmHelmholtzWaterConductivityCriticalU<T> {
+    /// Isobaric heat capacity.
+    pub cp: RmMeasured<T>,
+    /// Isochoric heat capacity.
+    pub cv: RmMeasured<T>,
+    /// Viscosity.
+    pub viscosity: RmMeasured<T>,
+    /// Slope of the density with the pressure.
+    pub drho_dp: RmMeasured<T>,
+    /// Reference slope of the density with the pressure.
+    pub drho_dp_ref: RmMeasured<T>,
+}
+
+macro_rules! mdocs {
+    ($name:expr) => {
+        concat!(
+            "Measured call `",
+            $name,
+            "`: the plain argument order, each real input a measured input, one measured output. \
+Callers must inspect `out->note`. Output memory changes only when the call returns 0. A \
+null `out` returns the null-pointer status.\n\n# Safety\n\nNon-null pointers must be aligned \
+and valid; `detail` is null or valid for one write."
+        )
+    };
+}
+
+macro_rules! measured_scalar {
+    ($name:ident, $prop:ident, $t:ty; $($m:ident),+) => {
+        #[doc = mdocs!(stringify!($name))]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $($m: RmMeasured<$t>,)+
+            out: *mut RmMeasuredOut<$t>, detail: *mut RmHelmholtzErrorDetail,
+        ) -> i32 {
+            let value = [$($m.value),+];
+            let std_dev = [$($m.std_dev),+];
+            // SAFETY: local arrays are valid; `out` and `detail` follow the contract of the export.
+            unsafe { $prop(value.as_ptr(), std_dev.as_ptr(), ptr_null(), out, core::ptr::null_mut(), detail) }
+        }
+    };
+}
+
+const fn ptr_null<T>() -> *const T {
+    core::ptr::null()
+}
+
+measured_scalar!(rm_helmholtz_water_viscosity_u, rm_helmholtz_water_viscosity_propagate, f64; t, rho);
+measured_scalar!(rm_helmholtz_water_viscosity_f32_u, rm_helmholtz_water_viscosity_propagate_f32, f32; t, rho);
+measured_scalar!(rm_helmholtz_water_viscosity_enhanced_u, rm_helmholtz_water_viscosity_enhanced_propagate, f64; t, rho, drho_dp, drho_dp_ref);
+measured_scalar!(rm_helmholtz_water_viscosity_enhanced_f32_u, rm_helmholtz_water_viscosity_enhanced_propagate_f32, f32; t, rho, drho_dp, drho_dp_ref);
+measured_scalar!(rm_helmholtz_water_conductivity_u, rm_helmholtz_water_conductivity_propagate, f64; t, rho);
+measured_scalar!(rm_helmholtz_water_conductivity_f32_u, rm_helmholtz_water_conductivity_propagate_f32, f32; t, rho);
+measured_scalar!(rm_helmholtz_sublimation_pressure_u, rm_helmholtz_sublimation_pressure_propagate, f64; t);
+measured_scalar!(rm_helmholtz_sublimation_pressure_f32_u, rm_helmholtz_sublimation_pressure_propagate_f32, f32; t);
+
+macro_rules! measured_melting {
+    ($name:ident, $prop:ident, $t:ty) => {
+        #[doc = mdocs!(stringify!($name))]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            ice: i32,
+            t: RmMeasured<$t>,
+            out: *mut RmMeasuredOut<$t>,
+            detail: *mut RmHelmholtzErrorDetail,
+        ) -> i32 {
+            let (value, std_dev) = ([t.value], [t.std_dev]);
+            // SAFETY: local arrays are valid; `out` and `detail` follow the contract of the export.
+            unsafe { $prop(ice, value.as_ptr(), std_dev.as_ptr(), ptr_null(), out, core::ptr::null_mut(), detail) }
+        }
+    };
+}
+measured_melting!(rm_helmholtz_melting_pressure_u, rm_helmholtz_melting_pressure_propagate, f64);
+measured_melting!(rm_helmholtz_melting_pressure_f32_u, rm_helmholtz_melting_pressure_propagate_f32, f32);
+
+macro_rules! measured_conductivity {
+    ($name:ident, $prop:ident, $t:ty) => {
+        #[doc = mdocs!(stringify!($name))]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            t: RmMeasured<$t>,
+            rho: RmMeasured<$t>,
+            critical: *const RmHelmholtzWaterConductivityCriticalU<$t>,
+            out: *mut RmMeasuredOut<$t>,
+            detail: *mut RmHelmholtzErrorDetail,
+        ) -> i32 {
+            let result = run(|| {
+                if critical.is_null() {
+                    return Err(null_fault("critical"));
+                }
+                // SAFETY: `critical` is not null and valid for one read by the contract.
+                let c = unsafe { critical.read() };
+                let m = [t, rho, c.cp, c.cv, c.viscosity, c.drho_dp, c.drho_dp_ref];
+                let value = m.map(|x| x.value);
+                let std_dev = m.map(|x| x.std_dev);
+                // SAFETY: local arrays are valid; `out` follows the contract; detail is handled below.
+                let code = unsafe {
+                    $prop(value.as_ptr(), std_dev.as_ptr(), ptr_null(), out, core::ptr::null_mut(), core::ptr::null_mut())
+                };
+                Ok(code)
+            });
+            match result {
+                Ok(0) | Err(_) => {
+                    // SAFETY: `detail` follows the contract of the export.
+                    unsafe { finish(result.map(|_| ()), detail) }
+                }
+                Ok(code) => {
+                    // Re-run with `detail` so the caller gets the error detail of the status.
+                    let value = [t, rho, c_or(critical)].len();
+                    let _ = value;
+                    // SAFETY: as above.
+                    unsafe { redo_conductivity::<$t>($prop, t, rho, critical, out, detail) };
+                    code
+                }
+            }
+        }
+    };
+}
