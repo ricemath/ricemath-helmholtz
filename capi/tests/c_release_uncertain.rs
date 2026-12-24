@@ -71,7 +71,7 @@ fn given_staged_headers_when_consumers_compile_then_plain_and_uncertain_link() {
         plain.join("ricemath_helmholtz.h"),
     )
     .expect("copy");
-    compile(&plain, "capi/tests/smoke.c", &lib, "capi-release-plain-only");
+    compile(&plain, "capi/tests/smoke.c", &lib, "capi-release-plain-only-exe");
     assert!(!read("capi/include/ricemath_helmholtz.h").contains("rm_measured"));
 }
 
@@ -98,9 +98,9 @@ fn given_documented_example_when_run_then_note_handling_is_shown() {
     assert!(doc.contains(&source), "the document must quote capi/examples/uncertain.c verbatim");
     let lib = library();
     let include = stage("capi-release-example");
-    let exe = compile(&include, "capi/examples/uncertain.c", &lib, "capi-release-example");
+    let exe = compile(&include, "capi/examples/uncertain.c", &lib, "capi-release-uncertain-run");
     let output = Command::new(exe).output().expect("example runs");
-    assert!(output.status.success(), "example exit status");
+    assert!(output.status.success(), "example exit status: {}", String::from_utf8_lossy(&output.stdout));
     let text = String::from_utf8(output.stdout).expect("utf8");
     assert!(
         doc.contains(text.trim_end()),
