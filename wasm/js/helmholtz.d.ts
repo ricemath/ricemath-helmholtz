@@ -25,6 +25,13 @@ export declare class HelmholtzError extends Error {
   reason: string;
   constructor(status: number, code: string, input: string, reason: string);
 }
+/** A measured input: nominal value and standard deviation (0 or more). */
+export type Measured = Readonly<{ value: number; stdDev: number }>;
+/** A warning of a measured call; `near_limit` names the input. */
+export type UncertainWarning = Readonly<{ kind: 'near_limit'; input: string }>;
+/** Result of a measured call. `gradient` lists the slope for each measured input in argument order (here: t). */
+export type UncertainResult = Readonly<{ value: number; stdDev: number; gradient: ReadonlyArray<number>;
+  warnings: ReadonlyArray<UncertainWarning>; unavailable: Readonly<{ [output: string]: string }> }>;
 /** Both precisions accept f64 slots; f32 rounds within the module. */
 export interface Functions {
   call(name: string, args: ArrayLike<number>): ReadonlyArray<number>;
@@ -34,8 +41,11 @@ export interface Functions {
   gaussTerms(delta: number, tau: number, terms: Slots): Derivs;
   nonanalyticTerms(delta: number, tau: number, terms: Slots): Derivs;
   ancillaryPressure(t_crit: number, p_crit: number, t: number, terms: Slots): number;
+  ancillaryPressure(t_crit: number, p_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   ancillaryLiquidDensity(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  ancillaryLiquidDensity(t_crit: number, rho_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   ancillaryVaporDensity(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  ancillaryVaporDensity(t_crit: number, rho_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   state(fluid: Slots, t: number, rho: number): State;
   densityPt(fluid: Slots, p: number, t: number, phase: number): number;
   flashPt(fluid: Slots, p: number, t: number): PtFlash;
@@ -45,10 +55,15 @@ export interface Functions {
   virialC(fluid: Slots, t: number): number;
   boyleTemperature(fluid: Slots, t_lo: number, t_hi: number): number;
   surfaceTension(t_crit: number, t: number, terms: Slots): number;
+  surfaceTension(t_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   surfaceTensionDt(t_crit: number, t: number, terms: Slots): number;
+  surfaceTensionDt(t_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   ancillaryPressureDt(t_crit: number, p_crit: number, t: number, terms: Slots): number;
+  ancillaryPressureDt(t_crit: number, p_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   ancillaryLiquidDensityDt(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  ancillaryLiquidDensityDt(t_crit: number, rho_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   ancillaryVaporDensityDt(t_crit: number, rho_crit: number, t: number, terms: Slots): number;
+  ancillaryVaporDensityDt(t_crit: number, rho_crit: number, t: number | Measured, terms: Slots): UncertainResult;
   sinhCoshTerms(tau: number, sinh: Slots, cosh: Slots): Derivs;
   doubleExpTerms(delta: number, tau: number, terms: Slots): Derivs;
   spinodalDensities(fluid: Slots, t: number): SpinodalDensities;

@@ -12,7 +12,7 @@ assert.deepEqual(values, names(declarations, /^export declare (?:const|class|fun
 const functions = declarations.match(/export interface Functions \{([\s\S]*?)^\}/m);
 assert.ok(functions, 'Functions declaration missing');
 const module = await wrapper.load(await readFile(process.argv[2] ?? 'target/wasm/helmholtz.wasm'));
-const members = names(functions[1], /^  (\w+)\(/gm);
+const members = [...new Set(names(functions[1], /^  (\w+)\(/gm))];
 assert.deepEqual(members, Object.keys(module.f64).sort());
 assert.deepEqual(members, Object.keys(module.f32).sort());
 const pkg = JSON.parse(await readFile(new URL('../js/package.json', import.meta.url), 'utf8'));
