@@ -408,12 +408,30 @@ macro_rules! measured_melting {
         ) -> i32 {
             let (value, std_dev) = ([t.value], [t.std_dev]);
             // SAFETY: local arrays are valid; `out` and `detail` follow the contract of the export.
-            unsafe { $prop(ice, value.as_ptr(), std_dev.as_ptr(), ptr_null(), out, core::ptr::null_mut(), detail) }
+            unsafe {
+                $prop(
+                    ice,
+                    value.as_ptr(),
+                    std_dev.as_ptr(),
+                    ptr_null(),
+                    out,
+                    core::ptr::null_mut(),
+                    detail,
+                )
+            }
         }
     };
 }
-measured_melting!(rm_helmholtz_melting_pressure_u, rm_helmholtz_melting_pressure_propagate, f64);
-measured_melting!(rm_helmholtz_melting_pressure_f32_u, rm_helmholtz_melting_pressure_propagate_f32, f32);
+measured_melting!(
+    rm_helmholtz_melting_pressure_u,
+    rm_helmholtz_melting_pressure_propagate,
+    f64
+);
+measured_melting!(
+    rm_helmholtz_melting_pressure_f32_u,
+    rm_helmholtz_melting_pressure_propagate_f32,
+    f32
+);
 
 macro_rules! measured_conductivity {
     ($name:ident, $prop:ident, $t:ty) => {
@@ -426,35 +444,72 @@ macro_rules! measured_conductivity {
             out: *mut RmMeasuredOut<$t>,
             detail: *mut RmHelmholtzErrorDetail,
         ) -> i32 {
-            let result = run(|| {
-                if critical.is_null() {
-                    return Err(null_fault("critical"));
-                }
-                // SAFETY: `critical` is not null and valid for one read by the contract.
-                let c = unsafe { critical.read() };
-                let m = [t, rho, c.cp, c.cv, c.viscosity, c.drho_dp, c.drho_dp_ref];
-                let value = m.map(|x| x.value);
-                let std_dev = m.map(|x| x.std_dev);
-                // SAFETY: local arrays are valid; `out` follows the contract; detail is handled below.
-                let code = unsafe {
-                    $prop(value.as_ptr(), std_dev.as_ptr(), ptr_null(), out, core::ptr::null_mut(), core::ptr::null_mut())
-                };
-                Ok(code)
-            });
-            match result {
-                Ok(0) | Err(_) => {
-                    // SAFETY: `detail` follows the contract of the export.
-                    unsafe { finish(result.map(|_| ()), detail) }
-                }
-                Ok(code) => {
-                    // Re-run with `detail` so the caller gets the error detail of the status.
-                    let value = [t, rho, c_or(critical)].len();
-                    let _ = value;
-                    // SAFETY: as above.
-                    unsafe { redo_conductivity::<$t>($prop, t, rho, critical, out, detail) };
-                    code
-                }
+            if critical.is_null() {
+                let result = run(|| Err::<(), Fault>(null_fault("critical")));
+                // SAFETY: `detail` follows the contract of the export.
+                return unsafe { finish(result, detail) };
+            }
+            // SAFETY: `critical` is not null and valid for one read by the contract.
+            let c = unsafe { critical.read() };
+            let m = [t, rho, c.cp, c.cv, c.viscosity, c.drho_dp, c.drho_dp_ref];
+            let value = m.map(|x| x.value);
+            let std_dev = m.map(|x| x.std_dev);
+            // SAFETY: local arrays are valid; `out` and `detail` follow the contract of the export.
+            unsafe {
+                $prop(
+                    value.as_ptr(),
+                    std_dev.as_ptr(),
+                    ptr_null(),
+                    out,
+                    core::ptr::null_mut(),
+                    detail,
+                )
             }
         }
     };
 }
+measured_conductivity!(
+    rm_helmholtz_water_conductivity_enhanced_u,
+    rm_helmholtz_water_conductivity_enhanced_propagate,
+    f64
+);
+measured_conductivity!(
+    rm_helmholtz_water_conductivity_enhanced_f32_u,
+    rm_helmholtz_water_conductivity_enhanced_propagate_f32,
+    f32
+);
+
+macro_rules! measured_ancillary {
+    ($name:ident, $prop:ident, $t:ty; [$($crit:ident),*]) => {
+        #[doc = mdocs!(stringify!($name))]
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            terms: *const RmHelmholtzAncillaryTerm<$t>, terms_len: usize, t_crit: $t, $($crit: $t,)*
+            t: RmMeasured<$t>,
+            out: *mut RmMeasuredOut<$t>, detail: *mut RmHelmholtzErrorDetail,
+        ) -> i32 {
+            let (value, std_dev) = ([t.value], [t.std_dev]);
+            // SAFETY: local arrays are valid; other pointers follow the contract of the export.
+            unsafe {
+                $prop(terms, terms_len, t_crit, $($crit,)* value.as_ptr(), std_dev.as_ptr(),
+                    ptr_null(), out, core::ptr::null_mut(), detail)
+            }
+        }
+    };
+}
+measured_ancillary!(rm_helmholtz_ancillary_pressure_u, rm_helmholtz_ancillary_pressure_propagate, f64; [p_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_pressure_f32_u, rm_helmholtz_ancillary_pressure_propagate_f32, f32; [p_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_pressure_dt_u, rm_helmholtz_ancillary_pressure_dt_propagate, f64; [p_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_pressure_dt_f32_u, rm_helmholtz_ancillary_pressure_dt_propagate_f32, f32; [p_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_liquid_density_u, rm_helmholtz_ancillary_liquid_density_propagate, f64; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_liquid_density_f32_u, rm_helmholtz_ancillary_liquid_density_propagate_f32, f32; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_liquid_density_dt_u, rm_helmholtz_ancillary_liquid_density_dt_propagate, f64; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_liquid_density_dt_f32_u, rm_helmholtz_ancillary_liquid_density_dt_propagate_f32, f32; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_vapor_density_u, rm_helmholtz_ancillary_vapor_density_propagate, f64; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_vapor_density_f32_u, rm_helmholtz_ancillary_vapor_density_propagate_f32, f32; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_vapor_density_dt_u, rm_helmholtz_ancillary_vapor_density_dt_propagate, f64; [rho_crit]);
+measured_ancillary!(rm_helmholtz_ancillary_vapor_density_dt_f32_u, rm_helmholtz_ancillary_vapor_density_dt_propagate_f32, f32; [rho_crit]);
+measured_ancillary!(rm_helmholtz_surface_tension_u, rm_helmholtz_surface_tension_propagate, f64; []);
+measured_ancillary!(rm_helmholtz_surface_tension_f32_u, rm_helmholtz_surface_tension_propagate_f32, f32; []);
+measured_ancillary!(rm_helmholtz_surface_tension_dt_u, rm_helmholtz_surface_tension_dt_propagate, f64; []);
+measured_ancillary!(rm_helmholtz_surface_tension_dt_f32_u, rm_helmholtz_surface_tension_dt_propagate_f32, f32; []);
