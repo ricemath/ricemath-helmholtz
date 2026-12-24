@@ -89,7 +89,7 @@ public final class PropagationTest {
             check(e.kind() == HelmholtzException.Kind.BAD_CORRELATION, "bad correlation kind");
         }
         // Scenario: Corners preserve the full maximizing gradient (melting curve change near 251.165 K).
-        Uncertain corner = Helmholtz.meltingPressure(0, m(251.1, 0.5));
+        Uncertain corner = Helmholtz.meltingPressure(1, m(251.2, 0.5));
         check(corner.warnings().size() >= 1 && corner.stdDev() > 0.0, "corner is near_limit");
         // Scenario: Propagation respects execution guardrails (no logfile, no board read; time is bounded by the gate).
         check(Helmholtz.waterConductivityEnhancedPropagate(new double[]{300, 900, 4200, 4000, 1e-3, 1e-7, 1e-7},
