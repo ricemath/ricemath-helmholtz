@@ -1979,4 +1979,314 @@ public final class Helmholtz {
             return result.get(java.lang.foreign.ValueLayout.JAVA_FLOAT, 0);
         }
     }
+    // Measured overloads and array-based propagation, calling the C _propagate exports.
+    /** Measured form of ancillary_pressure: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param pCrit critical value, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryPressure(AncillaryTerm[] terms, double tCrit, double pCrit, Measured t) {
+        return Propagation.measured("ancillary_pressure", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, pCrit}, t);
+    }
+    /** Propagate uncertainty of ancillary_pressure through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param pCrit critical value, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryPressurePropagate(AncillaryTerm[] terms, double tCrit, double pCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("ancillary_pressure", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, pCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of ancillary_pressure_dt: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param pCrit critical value, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryPressureDt(AncillaryTerm[] terms, double tCrit, double pCrit, Measured t) {
+        return Propagation.measured("ancillary_pressure_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, pCrit}, t);
+    }
+    /** Propagate uncertainty of ancillary_pressure_dt through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param pCrit critical value, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryPressureDtPropagate(AncillaryTerm[] terms, double tCrit, double pCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("ancillary_pressure_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, pCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of ancillary_liquid_density: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryLiquidDensity(AncillaryTerm[] terms, double tCrit, double rhoCrit, Measured t) {
+        return Propagation.measured("ancillary_liquid_density", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, t);
+    }
+    /** Propagate uncertainty of ancillary_liquid_density through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryLiquidDensityPropagate(AncillaryTerm[] terms, double tCrit, double rhoCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("ancillary_liquid_density", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of ancillary_liquid_density_dt: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryLiquidDensityDt(AncillaryTerm[] terms, double tCrit, double rhoCrit, Measured t) {
+        return Propagation.measured("ancillary_liquid_density_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, t);
+    }
+    /** Propagate uncertainty of ancillary_liquid_density_dt through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryLiquidDensityDtPropagate(AncillaryTerm[] terms, double tCrit, double rhoCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("ancillary_liquid_density_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of ancillary_vapor_density: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryVaporDensity(AncillaryTerm[] terms, double tCrit, double rhoCrit, Measured t) {
+        return Propagation.measured("ancillary_vapor_density", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, t);
+    }
+    /** Propagate uncertainty of ancillary_vapor_density through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryVaporDensityPropagate(AncillaryTerm[] terms, double tCrit, double rhoCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("ancillary_vapor_density", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of ancillary_vapor_density_dt: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryVaporDensityDt(AncillaryTerm[] terms, double tCrit, double rhoCrit, Measured t) {
+        return Propagation.measured("ancillary_vapor_density_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, t);
+    }
+    /** Propagate uncertainty of ancillary_vapor_density_dt through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param rhoCrit critical value, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain ancillaryVaporDensityDtPropagate(AncillaryTerm[] terms, double tCrit, double rhoCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("ancillary_vapor_density_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double"), Native.type("double")}, new Object[]{terms, terms.length, tCrit, rhoCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of surface_tension: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain surfaceTension(AncillaryTerm[] terms, double tCrit, Measured t) {
+        return Propagation.measured("surface_tension", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double")}, new Object[]{terms, terms.length, tCrit}, t);
+    }
+    /** Propagate uncertainty of surface_tension through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain surfaceTensionPropagate(AncillaryTerm[] terms, double tCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("surface_tension", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double")}, new Object[]{terms, terms.length, tCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of surface_tension_dt: one Measured argument per numeric input, in plain-call order.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain surfaceTensionDt(AncillaryTerm[] terms, double tCrit, Measured t) {
+        return Propagation.measured("surface_tension_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double")}, new Object[]{terms, terms.length, tCrit}, t);
+    }
+    /** Propagate uncertainty of surface_tension_dt through the C export on arrays.
+     * @param terms ancillary terms
+     * @param tCrit critical temperature, exact
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain surfaceTensionDtPropagate(AncillaryTerm[] terms, double tCrit, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("surface_tension_dt", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("rm_helmholtz_ancillary_term *"), Native.type("size_t"), Native.type("double")}, new Object[]{terms, terms.length, tCrit}, value, stdDev, correlation);
+    }
+    /** Measured form of water_viscosity: one Measured argument per numeric input, in plain-call order.
+     * @param t measured input t
+     * @param rho measured input rho
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterViscosity(Measured t, Measured rho) {
+        return Propagation.measured("water_viscosity", new String[]{"t", "rho"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, t, rho);
+    }
+    /** Propagate uncertainty of water_viscosity through the C export on arrays.
+     * @param value input values, in the order t, rho
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterViscosityPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("water_viscosity", new String[]{"t", "rho"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, value, stdDev, correlation);
+    }
+    /** Measured form of water_viscosity_enhanced: one Measured argument per numeric input, in plain-call order.
+     * @param t measured input t
+     * @param rho measured input rho
+     * @param drhoDp measured input drho_dp
+     * @param drhoDpRef measured input drho_dp_ref
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterViscosityEnhanced(Measured t, Measured rho, Measured drhoDp, Measured drhoDpRef) {
+        return Propagation.measured("water_viscosity_enhanced", new String[]{"t", "rho", "drho_dp", "drho_dp_ref"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, t, rho, drhoDp, drhoDpRef);
+    }
+    /** Propagate uncertainty of water_viscosity_enhanced through the C export on arrays.
+     * @param value input values, in the order t, rho, drho_dp, drho_dp_ref
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterViscosityEnhancedPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("water_viscosity_enhanced", new String[]{"t", "rho", "drho_dp", "drho_dp_ref"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, value, stdDev, correlation);
+    }
+    /** Measured form of water_conductivity: one Measured argument per numeric input, in plain-call order.
+     * @param t measured input t
+     * @param rho measured input rho
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterConductivity(Measured t, Measured rho) {
+        return Propagation.measured("water_conductivity", new String[]{"t", "rho"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, t, rho);
+    }
+    /** Propagate uncertainty of water_conductivity through the C export on arrays.
+     * @param value input values, in the order t, rho
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterConductivityPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("water_conductivity", new String[]{"t", "rho"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, value, stdDev, correlation);
+    }
+    /** Measured form of water_conductivity_enhanced: one Measured argument per numeric input, in plain-call order.
+     * @param t measured input t
+     * @param rho measured input rho
+     * @param cp measured input cp
+     * @param cv measured input cv
+     * @param viscosity measured input viscosity
+     * @param drhoDp measured input drho_dp
+     * @param drhoDpRef measured input drho_dp_ref
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterConductivityEnhanced(Measured t, Measured rho, Measured cp, Measured cv, Measured viscosity, Measured drhoDp, Measured drhoDpRef) {
+        return Propagation.measured("water_conductivity_enhanced", new String[]{"t", "rho", "cp", "cv", "viscosity", "drho_dp", "drho_dp_ref"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, t, rho, cp, cv, viscosity, drhoDp, drhoDpRef);
+    }
+    /** Propagate uncertainty of water_conductivity_enhanced through the C export on arrays.
+     * @param value input values, in the order t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain waterConductivityEnhancedPropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("water_conductivity_enhanced", new String[]{"t", "rho", "cp", "cv", "viscosity", "drho_dp", "drho_dp_ref"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, value, stdDev, correlation);
+    }
+    /** Measured form of melting_pressure: one Measured argument per numeric input, in plain-call order.
+     * @param ice 0 Ih, 1 III, 2 V, 3 VI, 4 VII
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain meltingPressure(int ice, Measured t) {
+        return Propagation.measured("melting_pressure", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("int32_t")}, new Object[]{ice}, t);
+    }
+    /** Propagate uncertainty of melting_pressure through the C export on arrays.
+     * @param ice 0 Ih, 1 III, 2 V, 3 VI, 4 VII
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain meltingPressurePropagate(int ice, double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("melting_pressure", new String[]{"t"}, new java.lang.foreign.MemoryLayout[]{Native.type("int32_t")}, new Object[]{ice}, value, stdDev, correlation);
+    }
+    /** Measured form of sublimation_pressure: one Measured argument per numeric input, in plain-call order.
+     * @param t measured input t
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain sublimationPressure(Measured t) {
+        return Propagation.measured("sublimation_pressure", new String[]{"t"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, t);
+    }
+    /** Propagate uncertainty of sublimation_pressure through the C export on arrays.
+     * @param value input values, in the order t
+     * @param stdDev input standard deviations
+     * @param correlation n by n correlation matrix, or null for identity
+     * @return value, standard deviation, gradient and warnings
+     * @throws HelmholtzException on a native error or when the output is unavailable
+     */
+    public static Uncertain sublimationPressurePropagate(double[] value, double[] stdDev, double[][] correlation) {
+        return Propagation.run("sublimation_pressure", new String[]{"t"}, new java.lang.foreign.MemoryLayout[0], new Object[]{}, value, stdDev, correlation);
+    }
 }

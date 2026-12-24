@@ -108,6 +108,25 @@ Invalid inputs throw `HelmholtzException` with kind `INVALID_INPUT` and the
 argument position and field. A nonfinite result gives `NO_VALUE`.
 See the [water reference tests](src/test/java/WaterTest.java) for both precisions.
 
+## Measured inputs
+
+Each in-scope method has a same-name overload that takes one `Measured` argument per numeric input, in plain-call order, and returns an `Uncertain` result. The `...Propagate` form takes the value and standard deviation arrays and an optional correlation matrix (`null` is identity). Both call the C `_propagate` export. A `near_limit` result shows in `warnings()` and `toString()` and writes one `System.Logger` WARNING. Native errors raise `HelmholtzException`.
+
+- `ancillaryPressure(...)` and `ancillaryPressurePropagate(...)`: measured inputs t.
+- `ancillaryPressureDt(...)` and `ancillaryPressureDtPropagate(...)`: measured inputs t.
+- `ancillaryLiquidDensity(...)` and `ancillaryLiquidDensityPropagate(...)`: measured inputs t.
+- `ancillaryLiquidDensityDt(...)` and `ancillaryLiquidDensityDtPropagate(...)`: measured inputs t.
+- `ancillaryVaporDensity(...)` and `ancillaryVaporDensityPropagate(...)`: measured inputs t.
+- `ancillaryVaporDensityDt(...)` and `ancillaryVaporDensityDtPropagate(...)`: measured inputs t.
+- `surfaceTension(...)` and `surfaceTensionPropagate(...)`: measured inputs t.
+- `surfaceTensionDt(...)` and `surfaceTensionDtPropagate(...)`: measured inputs t.
+- `waterViscosity(...)` and `waterViscosityPropagate(...)`: measured inputs t, rho.
+- `waterViscosityEnhanced(...)` and `waterViscosityEnhancedPropagate(...)`: measured inputs t, rho, drhoDp, drhoDpRef.
+- `waterConductivity(...)` and `waterConductivityPropagate(...)`: measured inputs t, rho.
+- `waterConductivityEnhanced(...)` and `waterConductivityEnhancedPropagate(...)`: measured inputs t, rho, cp, cv, viscosity, drhoDp, drhoDpRef.
+- `meltingPressure(...)` and `meltingPressurePropagate(...)`: measured inputs t.
+- `sublimationPressure(...)` and `sublimationPressurePropagate(...)`: measured inputs t.
+
 ## Errors and memory
 
 A rejected calculation throws the unchecked `HelmholtzException`.

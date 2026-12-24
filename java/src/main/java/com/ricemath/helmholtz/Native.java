@@ -307,6 +307,7 @@ final class Native {
     }
 
     static String version() { return string("rm_helmholtz_version"); }
+    static String noteText(int note) { return string("rm_helmholtz_note_text", note); }
     static String kindName(int code) { return string("rm_helmholtz_error_kind_name", code); }
     @SuppressWarnings("restricted") // The C contract returns static, terminated strings.
     private static String string(String name, Object... args) {
