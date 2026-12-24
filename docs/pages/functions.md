@@ -1911,7 +1911,9 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **How it fits:** Use these limits before [`melting_pressure`](#melting_pressure). [`sublimation_pressure`](#sublimation_pressure) has its own fixed temperature interval.
 
-**Languages:** Rust, Go (`MeltingRange`, an `IceForm` value in, `MeltingLimits{Lo, Hi}` in K out; an ice value outside the five forms gives an invalid-input error). The other Go water functions are not offered: Go has no water module, and `MeltingRange` stands alone as the range check. Example: `MeltingRange[float64](IceIh)` gives `Lo=251.165 Hi=273.16`.
+**Languages:** Rust.
+
+**Also in Go:** (`MeltingRange`, an `IceForm` value in, `MeltingLimits{Lo, Hi}` in K out; an ice value outside the five forms gives an invalid-input error). The other Go water functions are not offered: Go has no water module, and `MeltingRange` stands alone as the range check. Example: `MeltingRange[float64](IceIh)` gives `Lo=251.165 Hi=273.16`.
 
 **Inputs:** ice, one of Ih, III, V, VI, VII.
 
