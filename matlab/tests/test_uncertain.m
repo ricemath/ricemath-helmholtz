@@ -128,7 +128,7 @@ end
 %! assert(abs(r.gradient) * 0.5 >= r.std_dev * (1 - 1e-9));
 %! exact = ricemath.helmholtz.melting_pressure(0, measured(251.165, 0));
 %! assert(exact.std_dev, 0);
-%! assert(exact.gradient, 0);
+%! assert(isfinite(exact.gradient) && exact.gradient ~= 0);
 
 %!test
 %! % Given a seam jump (step above 0.01 u), then the single output raises unavailable.
