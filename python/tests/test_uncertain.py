@@ -61,6 +61,18 @@ class Num:
     __rmul__ = __mul__
 
 
+class Fixed(Num):
+    """A number whose std_dev is set directly, so that it can be invalid."""
+
+    def __init__(self, nominal: float, std_dev: float) -> None:
+        super().__init__(nominal, {"a": 1.0})
+        self._std_dev = std_dev
+
+    @property
+    def std_dev(self) -> float:
+        return self._std_dev
+
+
 def reference_rows() -> list[tuple[str, float, float, float, float]]:
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
@@ -140,7 +152,7 @@ def test_python_rejected_inputs() -> None:
     """Given bad deviations, inputs out of range or arrays of uncertain samples, then it raises."""
     for bad in (-1.0, math.nan, math.inf):
         with pytest.raises(helm.InvalidInputError, match="std_dev"):
-            call("surface_tension", Num(200.0, {"a": bad}))
+            call("surface_tension", Fixed(200.0, bad))
     with pytest.raises(helm.InvalidInputError):
         call("surface_tension", Num(300.0, {"a": 0.5}))
     with pytest.raises(TypeError, match="batch array"):
