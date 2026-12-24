@@ -2,3 +2,4 @@ Start: check whether C propagation already verified; read tests/features and bdd
 Found extensive existing C propagate tests; looking for seam/jump gaps.
 - 2026-12-24T12:10:55Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: capi/tests/uncertain_seams.rs, docs/worker-notes/demand-cc5a78aae8f04492b9f1eaf17686a1d7.md.
 - 2026-12-24T12:11:56Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: capi/tests/uncertain_seams.rs, docs/worker-notes/demand-cc5a78aae8f04492b9f1eaf17686a1d7.md.
+- 2026-12-24T12:12:56Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: capi/tests/uncertain_seams.rs, docs/worker-notes/demand-cc5a78aae8f04492b9f1eaf17686a1d7.md.
