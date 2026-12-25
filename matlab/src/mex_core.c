@@ -78,8 +78,16 @@ static void check_code(int32_t code, const rm_helmholtz_error_detail *detail)
     if (code != 0) {
         char identifier[64];
         char text[512];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:helmholtz:%s",
-                       rm_helmholtz_error_kind_name(rm_helmholtz_error_kind(code)));
+        const int32_t kind = rm_helmholtz_error_kind(code);
+        const char *name = rm_helmholtz_error_kind_name(code);
+        if (kind == RM_HELMHOLTZ_BAD_STD_DEV) {
+            name = "bad_std_dev";
+        } else if (kind == RM_HELMHOLTZ_BAD_CORRELATION) {
+            name = "bad_correlation";
+        } else if (kind == RM_HELMHOLTZ_UNAVAILABLE) {
+            name = "unavailable";
+        }
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:helmholtz:%s", name);
         (void)snprintf(text, sizeof(text), "RM_STATUS\t%d\t%u\t%llu\t%llu\t%llu\t%.17g\t%.17g\t%s\t%s",
                        (int)code, (unsigned)detail->set, (unsigned long long)detail->expected,
                        (unsigned long long)detail->found, (unsigned long long)detail->index,
