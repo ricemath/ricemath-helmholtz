@@ -19,3 +19,6 @@ python3 -I "$ROOT/tools/cobol/make_cases.py" "$STREAM" "$OUT/cases.txt"
 cobc -x -free -fstatic-call -I "$HERE/copybooks" -o "$OUT/replay" "$HERE/tests/replay.cob" -L "$LIBDIR" -lricemath_helmholtz_capi
 LD_LIBRARY_PATH="$LIBDIR" COB_PRELOAD="$LIBDIR/libricemath_helmholtz_capi.so" "$OUT/replay" "$OUT/cases.txt" | tee "$OUT/replay.out"
 grep -q '^COBOL REPLAY OK$' "$OUT/replay.out"
+cobc -x -free -fstatic-call -I "$HERE/copybooks" -o "$OUT/water" "$HERE/tests/water.cob" -L "$LIBDIR" -lricemath_helmholtz_capi
+LD_LIBRARY_PATH="$LIBDIR" COB_PRELOAD="$LIBDIR/libricemath_helmholtz_capi.so" RICEMATH_FIXTURES="$ROOT/tests/data" "$OUT/water" | tee "$OUT/water.out"
+grep -q '^COBOL water: .* 0 failures$' "$OUT/water.out"
