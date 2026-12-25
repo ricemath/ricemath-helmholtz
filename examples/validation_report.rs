@@ -1,11 +1,5 @@
 //! Deterministic validation measurements from generated fixtures.
 
-use ricemath_helmholtz::{
-    Derivs, Error, FlashPhase, Float, PlanckEinstein, alpha0, alphar, ancillary_liquid_density,
-    ancillary_pressure, ancillary_vapor_density, boyle_temperature, density_pt, flash_pt,
-    gauss_terms, nonanalytic_terms, power_terms, saturation_p, saturation_t, state, virial_b,
-    virial_c,
-};
 use ricemath_helmholtz::ancillary::{
     ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt,
     surface_tension, surface_tension_dt,
@@ -13,22 +7,14 @@ use ricemath_helmholtz::ancillary::{
 use ricemath_helmholtz::critical::{
     critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal,
 };
-use ricemath_helmholtz::{
-    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced, water_viscosity,
-    water_viscosity_enhanced,
-};
-use ricemath_helmholtz::water_melting::{
-    IceForm, melting_pressure, melting_range, sublimation_pressure,
-};
-use ricemath_helmholtz::mixture::{
-    Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing, departure, mixture_alpha,
-    mixture_alpha_departure, reducing_gerg, reducing_lj,
-};
-use ricemath_helmholtz::{Ideal, IdealPower, PowerTerm, Residual};
 use ricemath_helmholtz::density::spinodal_densities;
 use ricemath_helmholtz::flash::{DensityFlash, flash_ph, flash_pq, flash_ps, flash_tq, flash_trho};
 use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
 use ricemath_helmholtz::ideal::sinh_cosh_terms;
+use ricemath_helmholtz::mixture::{
+    Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing, departure, mixture_alpha,
+    mixture_alpha_departure, reducing_gerg, reducing_lj,
+};
 use ricemath_helmholtz::residual::{DoubleExpTerm, double_exp_terms};
 use ricemath_helmholtz::saturation::{saturation_slopes, vaporization};
 use ricemath_helmholtz::saturation_p::{ancillary_temperature, saturation_p_from_ancillary};
@@ -36,8 +22,24 @@ use ricemath_helmholtz::state::state_derived;
 use ricemath_helmholtz::virial::{
     joule_thomson_inversion_zero_density, joule_thomson_zero_density, virial_b_dt,
 };
+use ricemath_helmholtz::water_melting::{
+    IceForm, melting_pressure, melting_range, sublimation_pressure,
+};
+use ricemath_helmholtz::{
+    Derivs, Error, FlashPhase, Float, PlanckEinstein, alpha0, alphar, ancillary_liquid_density,
+    ancillary_pressure, ancillary_vapor_density, boyle_temperature, density_pt, flash_pt,
+    gauss_terms, nonanalytic_terms, power_terms, saturation_p, saturation_t, state, virial_b,
+    virial_c,
+};
+use ricemath_helmholtz::{Ideal, IdealPower, PowerTerm, Residual};
+use ricemath_helmholtz::{
+    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced, water_viscosity,
+    water_viscosity_enhanced,
+};
 
-use common::{FluidData, ancillary_set, fluid_data, gauss_set, ideal_data, index, nonanalytic_set, power_set};
+use common::{
+    FluidData, ancillary_set, fluid_data, gauss_set, ideal_data, index, nonanalytic_set, power_set,
+};
 
 type Entry<T> = (&'static str, fn(&[T]) -> Result<T, Error>);
 
@@ -248,7 +250,10 @@ fn sinh_cosh_row<T: Float>(f: &[&str]) -> Result<T, Error> {
     } else {
         ([(1.5, 0.01), (-0.25, 2.0)], [(0.75, 0.5), (0.125, 40.0)])
     };
-    let (mut s, mut c) = (s.map(|(v, th)| pe::<T>(v, th)), c.map(|(v, th)| pe::<T>(v, th)));
+    let (mut s, mut c) = (
+        s.map(|(v, th)| pe::<T>(v, th)),
+        c.map(|(v, th)| pe::<T>(v, th)),
+    );
     match f[1] {
         "3" => s[0].v = T::from_f64(f64::NAN),
         "4" => s[0].theta = T::ZERO,
@@ -361,7 +366,14 @@ fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
             let d = fluid_data::<T>(n(f, 1)?)?;
             let v = saturation_slopes(&d.fluid(), n(f, 3)?, n(f, 4)?, n(f, 5)?)?;
             nth(
-                [v.drho_l_dt, v.drho_v_dt, v.dh_l_dt, v.dh_v_dt, v.c_sat_l, v.c_sat_v],
+                [
+                    v.drho_l_dt,
+                    v.drho_v_dt,
+                    v.dh_l_dt,
+                    v.dh_v_dt,
+                    v.c_sat_l,
+                    v.c_sat_v,
+                ],
                 f,
                 6,
             )
@@ -396,14 +408,7 @@ fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
         }),
         ("flash_pq", "flash_quality", |f| {
             let d = fluid_data::<T>(n(f, 1)?)?;
-            let r = flash_pq(
-                &d.fluid(),
-                n(f, 2)?,
-                n(f, 3)?,
-                n(f, 4)?,
-                n(f, 5)?,
-                n(f, 6)?,
-            )?;
+            let r = flash_pq(&d.fluid(), n(f, 2)?, n(f, 3)?, n(f, 4)?, n(f, 5)?, n(f, 6)?)?;
             nth([r.t, r.p, r.rho_l, r.rho_v, r.rho, r.u, r.h, r.s], f, 7)
         }),
         ("flash_trho", "flash_trho", |f| {
@@ -423,7 +428,11 @@ fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
         }),
         ("state_derived", "state_derived", |f| {
             let d = fluid_data::<T>(n(f, 1)?)?;
-            nth(state_derived(&d.fluid(), n(f, 2)?, n(f, 3)?)?.to_array(), f, 4)
+            nth(
+                state_derived(&d.fluid(), n(f, 2)?, n(f, 3)?)?.to_array(),
+                f,
+                4,
+            )
         }),
         ("virial_b_dt", "virial_dt", |f| {
             virial_b_dt(&fluid_data::<T>(n(f, 1)?)?.fluid(), n(f, 2)?)
@@ -431,28 +440,30 @@ fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
         ("joule_thomson_zero_density", "virial_dt", |f| {
             joule_thomson_zero_density(&fluid_data::<T>(n(f, 1)?)?.fluid(), n(f, 2)?)
         }),
-        (
-            "joule_thomson_inversion_zero_density",
-            "virial_dt",
-            |f| {
-                joule_thomson_inversion_zero_density(
-                    &fluid_data::<T>(n(f, 1)?)?.fluid(),
-                    T::from_f64(100.0),
-                    T::from_f64(4000.0),
-                )
-            },
-        ),
+        ("joule_thomson_inversion_zero_density", "virial_dt", |f| {
+            joule_thomson_inversion_zero_density(
+                &fluid_data::<T>(n(f, 1)?)?.fluid(),
+                T::from_f64(100.0),
+                T::from_f64(4000.0),
+            )
+        }),
         ("sinh_cosh_terms", "sinh_cosh", sinh_cosh_row),
         ("double_exp_terms", "double_exp", double_exp_row),
         ("gerg_terms", "gerg_terms", gerg_row),
-        ("ancillary_temperature", "saturation_auto", |f| auto_row(f, true)),
+        ("ancillary_temperature", "saturation_auto", |f| {
+            auto_row(f, true)
+        }),
         ("saturation_p_from_ancillary", "saturation_auto", |f| {
             auto_row(f, false)
         }),
     ]
 }
 
-fn data_replay<T: Float>(name: &str, stem: &str, f: DataFn<T>) -> Result<(common::Report, f64), Error> {
+fn data_replay<T: Float>(
+    name: &str,
+    stem: &str,
+    f: DataFn<T>,
+) -> Result<(common::Report, f64), Error> {
     let suffix = if T::MANTISSA_DIGITS == 53 { "" } else { "_f32" };
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/data")
@@ -511,7 +522,6 @@ fn report_line(name: &str, kind: &str, report: common::Report, k: f64) -> String
         "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst:.3e},\"k\":{k:.3e}}}",
     )
 }
-
 
 /// Layout of a table with relative tolerances: columns of the error flag, the reference
 /// value and the tolerance (a column per type, or a fixed pair), plus the row rules of its test.
@@ -602,7 +612,11 @@ fn rel_replay<T: Float>(
             report.worst = report.worst.max((y - o).abs() / unit);
             k_max = k_max.max(bound / unit);
         }
-        assert!((y - o).abs() <= bound, "{} {name}: got {y:e}: {line}", spec.stem);
+        assert!(
+            (y - o).abs() <= bound,
+            "{} {name}: got {y:e}: {line}",
+            spec.stem
+        );
         if spec.err.is_none() {
             report.x_rows += 1;
         }
@@ -666,7 +680,11 @@ fn rel_entries<T: Float>() -> [RelEntry<T>; 10] {
         ("critical_point", point("critical_point"), |f| {
             let d = fluid_data::<T>(n(f, 1)?)?;
             let fl = d.fluid();
-            let c = critical_point(&fl, T::from_f64(1.02) * fl.t_red, T::from_f64(1.04) * fl.rho_red)?;
+            let c = critical_point(
+                &fl,
+                T::from_f64(1.02) * fl.t_red,
+                T::from_f64(1.04) * fl.rho_red,
+            )?;
             nth([c.t, c.rho], f, 3)
         }),
         ("saturation_t_from_spinodal", point("critical_point"), |f| {
@@ -674,24 +692,38 @@ fn rel_entries<T: Float>() -> [RelEntry<T>; 10] {
             let s = saturation_t_from_spinodal(&d.fluid(), n(f, 2)?)?;
             nth([s.p, s.rho_l, s.rho_v], f, 3)
         }),
-        ("saturation_t_from_ancillary", point("critical_point"), |f| {
-            let d = fluid_data::<T>(n(f, 1)?)?;
-            let (liquid, vapor) = (anc_terms::<T>(2.0)?, anc_terms::<T>(3.0)?);
-            let s = saturation_t_from_ancillary(&d.fluid(), &liquid, &vapor, n(f, 2)?)?;
-            nth([s.p, s.rho_l, s.rho_v], f, 3)
+        (
+            "saturation_t_from_ancillary",
+            point("critical_point"),
+            |f| {
+                let d = fluid_data::<T>(n(f, 1)?)?;
+                let (liquid, vapor) = (anc_terms::<T>(2.0)?, anc_terms::<T>(3.0)?);
+                let s = saturation_t_from_ancillary(&d.fluid(), &liquid, &vapor, n(f, 2)?)?;
+                nth([s.p, s.rho_l, s.rho_v], f, 3)
+            },
+        ),
+        ("water_conductivity", conductivity(), |f| {
+            conductivity_row(f, false)
         }),
-        ("water_conductivity", conductivity(), |f| conductivity_row(f, false)),
-        ("water_conductivity_enhanced", conductivity(), |f| conductivity_row(f, true)),
-        ("water_viscosity", viscosity(), |f| water_viscosity(n(f, 1)?, n(f, 2)?)),
+        ("water_conductivity_enhanced", conductivity(), |f| {
+            conductivity_row(f, true)
+        }),
+        ("water_viscosity", viscosity(), |f| {
+            water_viscosity(n(f, 1)?, n(f, 2)?)
+        }),
         ("water_viscosity_enhanced", viscosity(), |f| {
             water_viscosity_enhanced(n(f, 1)?, n(f, 2)?, n(f, 3)?, n(f, 4)?)
         }),
-        ("melting_pressure", melting(), |f| melting_pressure(ice(f[1]), n(f, 2)?)),
+        ("melting_pressure", melting(), |f| {
+            melting_pressure(ice(f[1]), n(f, 2)?)
+        }),
         ("melting_range", melting(), |f| {
             let (lo, hi) = melting_range::<T>(ice(f[1]));
             Ok(if f[2] == "0" { lo } else { hi })
         }),
-        ("sublimation_pressure", melting(), |f| sublimation_pressure(n(f, 2)?)),
+        ("sublimation_pressure", melting(), |f| {
+            sublimation_pressure(n(f, 2)?)
+        }),
     ]
 }
 
@@ -699,7 +731,6 @@ fn rel_line<T: Float>((name, spec, f): RelEntry<T>, kind: &str) -> Result<String
     let (report, k) = rel_replay::<T>(name, &spec, f)?;
     Ok(report_line(name, kind, report, k))
 }
-
 
 // Mixture functions: made-up components, mpmath references in `tests/data/mixture.tsv` and
 // `tests/data/departure.tsv`; each compared value is a row, bound 64 eps max(|want|, 1).
@@ -949,8 +980,24 @@ fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
         }
         with_pairs(n, |pairs| {
             let (mut da, mut dr) = (x.clone(), x.clone());
-            let m = mixture_alpha_departure(&x, &parts, r, &pairs, tc(0.5), tc(1.25), &mut da, &mut dr)?;
-            tally_departure(&mut mad, &departures, "mixture_alpha_departure", case, m.residual, &dr);
+            let m = mixture_alpha_departure(
+                &x,
+                &parts,
+                r,
+                &pairs,
+                tc(0.5),
+                tc(1.25),
+                &mut da,
+                &mut dr,
+            )?;
+            tally_departure(
+                &mut mad,
+                &departures,
+                "mixture_alpha_departure",
+                case,
+                m.residual,
+                &dr,
+            );
             Ok(())
         })?;
         with_pairs(n, |pairs| {
