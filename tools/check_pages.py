@@ -147,6 +147,17 @@ def check(root: Path) -> list[str]:
                           for label in LABELS
                           if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
                           or (label == "In plain words" and not plain(body)))
+    guide = root / "docs/guide/numbers-with-an-uncertainty.md"
+    if not guide.is_file():
+        faults.append("docs/guide/numbers-with-an-uncertainty.md: missing page")
+    else:
+        guide_text = guide.read_text(encoding="utf-8")
+        faults.extend(f"docs/guide/numbers-with-an-uncertainty.md: banned text {word}"
+                      for word in BANNED if word.casefold() in guide_text.casefold())
+        faults.extend(f"{name}: missing link to numbers-with-an-uncertainty"
+                      for name in ("docs/guide/index.md", "docs/pages/functions.md")
+                      if "numbers-with-an-uncertainty" not in
+                      (root / name).read_text(encoding="utf-8"))
     paths = {root / p for p in
              ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
               "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md",

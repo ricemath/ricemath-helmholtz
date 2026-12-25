@@ -2507,6 +2507,10 @@ still gives the full result and calls `warnings.warn` with a `NearLimitWarning`,
 `UserWarning`, that names the input. When the C library cannot give a value, the call raises
 `NoValueError`.
 
+## Numbers with an uncertainty
+
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 ### 0.1.2 — Python 2026-12-14

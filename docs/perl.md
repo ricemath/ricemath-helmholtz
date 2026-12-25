@@ -3958,6 +3958,10 @@ It came from `nonanalytic_terms` in 64-bit floats. The largest 32-bit error was 
 All rows use made-up model coefficients. They show no accuracy for a real substance.
 The model must cover your conditions. The module does not check that a model is valid for a given state.
 
+## Numbers with an uncertainty
+
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 ### 0.1.2 — Perl 2026-12-14
