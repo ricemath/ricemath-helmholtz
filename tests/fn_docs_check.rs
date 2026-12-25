@@ -174,21 +174,23 @@ fn the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors() {
 }
 
 #[cfg(unix)]
-#[test]
-fn lint_self_test_ignores_unavailable_checkout_metadata() {
-    fn copy_tree(source: &Path, destination: &Path) {
-        fs::create_dir_all(destination).unwrap();
-        for entry in fs::read_dir(source).unwrap() {
-            let entry = entry.unwrap();
-            let path = entry.path();
-            let target = destination.join(entry.file_name());
-            if entry.file_type().unwrap().is_dir() {
-                copy_tree(&path, &target);
-            } else {
-                fs::copy(path, target).unwrap();
-            }
+fn copy_tree(source: &Path, destination: &Path) {
+    fs::create_dir_all(destination).unwrap();
+    for entry in fs::read_dir(source).unwrap() {
+        let entry = entry.unwrap();
+        let path = entry.path();
+        let target = destination.join(entry.file_name());
+        if entry.file_type().unwrap().is_dir() {
+            copy_tree(&path, &target);
+        } else {
+            fs::copy(path, target).unwrap();
         }
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn lint_self_test_ignores_unavailable_checkout_metadata() {
     if !tool_present("python3", "--version") {
         return;
     }
