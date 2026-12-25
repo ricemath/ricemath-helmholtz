@@ -49,6 +49,6 @@ for my $r ( rows('water_melting.tsv') ) {
 }
 
 # Given an invalid input, when called, then InvalidInput is thrown.
-ok( dies { melting_pressure( 0, 250.165 ) }, 'melting_pressure below the range dies' );
-isa_ok( $@, ['Math::RiceMath::Helmholtz::Error::InvalidInput'], 'error class' );
+my $error = dies { melting_pressure( 0, 250.165 ) };
+isa_ok( $error, ['Math::RiceMath::Helmholtz::Error::InvalidInput'], 'melting_pressure below the range dies' );
 done_testing;
