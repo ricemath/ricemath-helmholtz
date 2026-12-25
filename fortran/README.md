@@ -178,7 +178,7 @@ status: 0 is success, any other value is an error code. On an error the output a
 
 ### departure
 
-**In plain words:** Finds the departure energy of a mixture and its derivatives. It is the part of the mixture energy that comes from pairs of components.
+**In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
 
 **Call:** `status = rmh_departure(x, pairs, delta, tau, dx, out)`
 

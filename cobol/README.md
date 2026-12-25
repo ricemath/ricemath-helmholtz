@@ -182,7 +182,7 @@ These functions have no COBOL call yet, or are Rust-only helpers. Use the C call
 
 ### reducing_gerg
 
-**In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules.
+**In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
 
 **Call:** `CALL "rm_helmholtz_reducing_gerg"`; the status is the returned value (`RETURNING`), the results go in the output fields. See `cobol/tests/mixture.cob` for a complete call.
 
@@ -194,7 +194,7 @@ These functions have no COBOL call yet, or are Rust-only helpers. Use the C call
 
 ### reducing_lj
 
-**In plain words:** The same as `reducing_gerg`, with the Lemmon-Jacobsen rules.
+**In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
 **Call:** `CALL "rm_helmholtz_reducing_lj"`, with the arguments of `reducing_gerg`; the pair table holds `RM-HELMHOLTZ-LJ-PAIR` (`zeta_t`, `zeta_v`).
 
