@@ -146,7 +146,20 @@ for line in lines:
 if "publish" not in jobs:
     fail("job publish is missing")
 publish = "\n".join(jobs["publish"])
-build_jobs = [name for name in jobs if name != "publish"]
+# A job whose artifacts are all named extra- feeds no file to publish, so publish need not wait for it.
+build_jobs = [
+    name
+    for name in jobs
+    if name != "publish"
+    and not (
+        re.search(r"^\s+name: extra-", "\n".join(jobs[name]), re.MULTILINE)
+        and not re.search(r"^\s+name: wheels-", "\n".join(jobs[name]), re.MULTILINE)
+    )
+]
+for name in ("sdist", "freethreaded"):
+    body = "\n".join(jobs.get(name, []))
+    if not re.search(r"^\s+name: extra-", body, re.MULTILINE):
+        fail(f"job {name} is missing or its artifacts are not named extra-")
 if not build_jobs:
     fail("no build job")
 needs = re.search(r"^    needs:\s*(.+)$", publish, re.MULTILINE)
@@ -677,6 +690,35 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo build --offline $J --manifest-path python/pyo3/Cargo.toml
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+
+step "Python: source package without a built C library; keep.rs; free-threaded feature"
+python3 -I tools/gen_keep.py --check
+rm -rf target/sdist-out
+mkdir -p target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    raise SystemExit(f"gate: ERROR: expected one source package, found {archives}")
+with tarfile.open(archives[0]) as archive:
+    names = [member.name.split("/", 1)[1] for member in archive.getmembers() if "/" in member.name]
+for forbidden in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    bad = [name for name in names if name.endswith(forbidden)]
+    if bad:
+        raise SystemExit(f"gate: ERROR: the source package holds {bad}")
+for needed in ("src/lib.rs", "capi/src/lib.rs", "capi/Cargo.toml", "python/pyo3/src/lib.rs",
+               "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml", "Cargo.toml", "Cargo.lock",
+               "LICENSE-MIT", "LICENSE-APACHE"):
+    if needed not in names:
+        raise SystemExit(f"gate: ERROR: the source package lacks {needed}")
+print(f"source package: {len(names)} files, no built library")
+PY_SDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort; }
 
