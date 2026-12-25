@@ -329,6 +329,10 @@ def readme_text(root, funcs, gaps):
         a = text.index(MARK_A)
         b = text.index(MARK_B) + len(MARK_B)
         return text[:a] + block + text[b:]
+    # The page check wants the footer last: put the block before it.
+    footer = text.rfind("\n---\n**[justanyone.com]")
+    if footer >= 0:
+        return text[:footer].rstrip("\n") + "\n\n" + block + "\n" + text[footer:]
     return text.rstrip("\n") + "\n\n" + block + "\n"
 
 
