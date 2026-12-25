@@ -11,9 +11,11 @@ Standard library only. The form of the register is in docs/bibliography/README.m
 import re
 import sys
 import tomllib
+from operator import itemgetter
 from pathlib import Path
+from typing import Any
 
-Entry = dict[str, object]
+Entry = dict[str, Any]
 Found = dict[str, tuple[Path, int, str | None]]
 
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
@@ -51,7 +53,8 @@ class Register:
         self.funcs: dict[str, Entry] = tomllib.loads(
             (reg / "functions.toml").read_text(encoding="utf-8")
         )
-        self.modules: list[str] = self.funcs.pop("modules", [])
+        modules: Any = self.funcs.pop("modules", [])
+        self.modules: list[str] = modules
         self.gaps: dict[str, str] = {}
         path = root / "docs" / "missing-citations.txt"
         if path.exists():
@@ -217,15 +220,13 @@ def gap_errors(reg: Register) -> list[str]:
 
 def coverage_errors(reg: Register) -> list[str]:
     """Check that each public function has an entry or is in the gap list."""
-    errs = []
-    for qname, (_, _, typ) in sorted(reg.found.items()):
-        if reg.key_of(qname, typ) is None and qname not in reg.gaps:
-            errs.append(
-                f'{qname}: public function has no entry; add ["{qname}"] to '
-                "docs/bibliography/functions.toml (or a line with the reason to "
-                "docs/missing-citations.txt)"
-            )
-    return errs
+    return [
+        f'{qname}: public function has no entry; add ["{qname}"] to '
+        "docs/bibliography/functions.toml (or a line with the reason to "
+        "docs/missing-citations.txt)"
+        for qname, (_, _, typ) in sorted(reg.found.items())
+        if reg.key_of(qname, typ) is None and qname not in reg.gaps
+    ]
 
 
 def spec_errors(reg: Register) -> list[str]:
@@ -276,7 +277,10 @@ def references_block(reg: Register, key: str, indent: str) -> list[str]:
 
 def rewrite_one(reg: Register, lines: list[str], idx: int, key: str) -> None:
     """Replace the References part of the doc block above line `idx`, in place."""
-    indent = FN_RE.match(lines[idx]).group(1)
+    match = FN_RE.match(lines[idx])
+    if match is None:
+        return
+    indent = match.group(1)
     top = idx
     while top > 0 and lines[top - 1].lstrip().startswith("#["):
         top -= 1
@@ -363,7 +367,7 @@ def page_text(reg: Register) -> str:
         out += ["", "Functions that use it:" if rows else "No function uses it yet."]
         out.extend(
             f"- `{n}`: role {r['role']}; {reg.read_words(r)}."
-            for n, r in sorted(rows, key=lambda x: x[0])
+            for n, r in sorted(rows, key=itemgetter(0))
         )
         out.append("")
     return "\n".join(out)
@@ -502,7 +506,7 @@ def main(argv: list[str]) -> int:
             return 1
         sys.stdout.write("bibliography: ok\n")
         return 0
-    sys.stdout.write(str(__doc__))
+    print(__doc__)
     return 2
 
 
