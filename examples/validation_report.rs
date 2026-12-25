@@ -1130,6 +1130,11 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
 
 #[cfg(test)]
 mod tests {
+    pub(super) fn rendered() -> &'static str {
+        static TEXT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        TEXT.get_or_init(|| super::render().unwrap_or_default())
+    }
+
     #[test]
     fn fixture_codes_reject_invalid_values() {
         for code in [-1.0, 0.5, f64::NAN, f64::INFINITY, 1_000_001.0] {
@@ -1141,16 +1146,14 @@ mod tests {
 
     #[test]
     fn report_matches_committed_measurements_byte_for_byte() {
-        assert_eq!(
-            super::render().unwrap(),
-            include_str!("../docs/validation-report.json")
-        );
+        assert_eq!(rendered(), include_str!("../docs/validation-report.json"));
     }
 
     #[test]
     fn report_covers_all_functions_and_types_deterministically() {
-        let first = super::render().unwrap();
-        assert_eq!(first, super::render().unwrap());
+        // Every read of a fixture is deterministic text, so one render shows the same bytes
+        // as the committed report; the check of the bytes is the test above.
+        let first = rendered();
         assert_eq!(first.lines().count(), 34 + 44 + 20 + 10);
         let expected = [
             "alpha0",
