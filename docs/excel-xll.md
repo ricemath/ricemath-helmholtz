@@ -16,7 +16,7 @@ names, so load only one at a time.
 
 ## Functions
 
-All 40 registered UDFs call the double-precision C API. The last column uses the
+All 40 registered plain UDFs call the double-precision C API. The last column uses the
 full C name; Excel supplies ranges rather than C pointers and lengths, and the
 XLL handles the C output and error-detail arguments internally.
 Temperatures (`t`, `t0`, `t_min`, `t_lo`, `t_hi`, `t_crit`) are K, pressures (`p`,
@@ -130,6 +130,48 @@ Pressure limits and phase stability are caller checks.
 | `HELMHOLTZ.MELTING_PRESSURE` | ice, t | Pa |
 | `HELMHOLTZ.MELTING_RANGE` | ice | K |
 | `HELMHOLTZ.SUBLIMATION_PRESSURE` | t | Pa |
+
+## Uncertainty
+
+This section is optional. Existing formulas do not change: the plain functions keep their names,
+arguments, errors and results. The same name cannot work for an uncertain call, because a cell holds
+one number and the uncertain result has three parts. Use the function with `_U` at the end.
+
+The arguments are the inputs in the same order, then one standard deviation for each input in the same
+order. An empty standard deviation cell counts as 0. Plain formula and `_U` formula, side by side:
+
+| Plain | Uncertain |
+|---|---|
+| `=HELMHOLTZ.ANCILLARY_PRESSURE(fit, 400, 200, 300)` | `=HELMHOLTZ.ANCILLARY_PRESSURE_U(fit, 400, 200, 300, , 0, 0, 0.5)` |
+| `=HELMHOLTZ.SUBLIMATION_PRESSURE(230)` | `=HELMHOLTZ.SUBLIMATION_PRESSURE_U(230, 0.1)` |
+
+The result is a row of three cells: value, std_dev, note. The value has the bits of the plain result.
+The std_dev has the unit of the result. The note cell is empty, or holds the near_limit warning as text.
+An XLL error cell cannot hold text, so a refused call shows only the error: `#NUM!` for a std_dev that is
+negative, infinite or NaN, `#VALUE!` for a deviation that the core cannot carry (the fit terms, `t_crit`,
+`p_crit`, `rho_crit` and the ice form are exact: use 0 or leave the cell empty), and `#N/A` for an output that
+is unavailable (a jump at a seam; these functions have one output). The XLL tests compare every `anc`
+and `wat` row of `tests/data/uncertain_reference.tsv`.
+
+| Excel name | Arguments | Result |
+|---|---|---|
+| `HELMHOLTZ.ANCILLARY_PRESSURE_U` | `terms, t_crit, p_crit, t, terms_sd, t_crit_sd, p_crit_sd, t_sd` | Pa |
+| `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY_U` | `terms, t_crit, rho_crit, t, terms_sd, t_crit_sd, rho_crit_sd, t_sd` | mol/m^3 |
+| `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY_U` | `terms, t_crit, rho_crit, t, terms_sd, t_crit_sd, rho_crit_sd, t_sd` | mol/m^3 |
+| `HELMHOLTZ.SURFACE_TENSION_U` | `terms, t_crit, t, terms_sd, t_crit_sd, t_sd` | N/m |
+| `HELMHOLTZ.SURFACE_TENSION_DT_U` | `terms, t_crit, t, terms_sd, t_crit_sd, t_sd` | N/(m K) |
+| `HELMHOLTZ.ANCILLARY_PRESSURE_DT_U` | `terms, t_crit, p_crit, t, terms_sd, t_crit_sd, p_crit_sd, t_sd` | Pa/K |
+| `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY_DT_U` | `terms, t_crit, rho_crit, t, terms_sd, t_crit_sd, rho_crit_sd, t_sd` | mol/(m^3 K) |
+| `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY_DT_U` | `terms, t_crit, rho_crit, t, terms_sd, t_crit_sd, rho_crit_sd, t_sd` | mol/(m^3 K) |
+| `HELMHOLTZ.WATER_VISCOSITY_U` | `t, rho, t_sd, rho_sd` | Pa s |
+| `HELMHOLTZ.WATER_VISCOSITY_ENHANCED_U` | `t, rho, drho_dp, drho_dp_ref, t_sd, rho_sd, drho_dp_sd, drho_dp_ref_sd` | Pa s |
+| `HELMHOLTZ.WATER_CONDUCTIVITY_U` | `t, rho, t_sd, rho_sd` | W/(m K) |
+| `HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED_U` | `t, rho, critical, t_sd, rho_sd, critical_sd` (five cells each: cp, cv, viscosity, drho_dp, drho_dp_ref) | W/(m K) |
+| `HELMHOLTZ.MELTING_PRESSURE_U` | `ice, t, ice_sd, t_sd` | Pa |
+| `HELMHOLTZ.SUBLIMATION_PRESSURE_U` | `t, t_sd` | Pa |
+
+`MELTING_RANGE` returns constants and has no `_U` form. The ancillary and surface tension `_U` functions
+carry the deviation of `t` only.
 
 ## Errors
 
