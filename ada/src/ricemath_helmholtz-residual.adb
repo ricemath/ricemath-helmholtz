@@ -160,6 +160,74 @@ package body Ricemath_Helmholtz.Residual is
       return F.Finite (Sum);
    end Gauss_Terms;
 
+   function Double_Exp_Terms
+     (Terms : Double_Exp_Array; Dens, Tau : Real) return F.Derivs_Result
+   is
+      C   : F.Check_Result := F.Check_Rule ("n", True, "");
+      Sum : F.Derivs := F.Zero;
+   begin
+      for T of Terms loop
+         C := F.Check_Finite ("n", T.N);
+         if C.Ok then
+            C := F.Check_Rule ("d", T.D in 1 .. 64, "must be in 1..=64");
+         end if;
+         if C.Ok then
+            C := F.Check_Finite ("t", T.T);
+         end if;
+         if C.Ok then
+            C := F.Check_Rule ("ld", T.Ld in 1 .. 64, "must be in 1..=64");
+         end if;
+         if C.Ok then
+            C := F.Check_Positive ("gd", T.Gd);
+         end if;
+         if C.Ok then
+            C := F.Check_Rule ("lt", T.Lt > 0, "must be greater than 0");
+         end if;
+         if C.Ok then
+            C := F.Check_Positive ("gt", T.Gt);
+         end if;
+         if not C.Ok then
+            return Fail (C);
+         end if;
+      end loop;
+      C := Check_Point (Dens, Tau);
+      if not C.Ok then
+         return Fail (C);
+      end if;
+      for T of Terms loop
+         declare
+            P    : constant F.Derivs :=
+              Power_One
+                ((N => T.N, D => T.D, T => 0.0, L => T.Ld, Gamma => T.Gd),
+                 Dens,
+                 Tau);
+            Lt   : constant Real := Real_Of (T.Lt);
+            G    : constant Real :=
+              Ops.Pow_F (Tau, T.T) * Ops.Exp (-T.Gt * Ops.Pow_F (Tau, Lt));
+            U    : constant Real :=
+              T.T / Tau - T.Gt * Lt * Ops.Pow_F (Tau, Lt - 1.0);
+            G_T  : constant Real := G * U;
+            G_Tt : constant Real :=
+              G
+              * (U
+                 * U
+                 - T.T / (Tau * Tau)
+                 - T.Gt * Lt * (Lt - 1.0) * Ops.Pow_F (Tau, Lt - 2.0));
+         begin
+            Sum :=
+              F.Plus
+                (Sum,
+                 (A    => P.A * G,
+                  A_D  => P.A_D * G,
+                  A_T  => P.A * G_T,
+                  A_DD => P.A_DD * G,
+                  A_DT => P.A_D * G_T,
+                  A_TT => P.A * G_Tt));
+         end;
+      end loop;
+      return F.Finite (Sum);
+   end Double_Exp_Terms;
+
    function Make_Delta_B
      (T : F.Nonanalytic_Term; Dens, Tau : Real) return Delta_B_Result
    is
