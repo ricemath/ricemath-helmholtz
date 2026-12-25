@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Go: add `MeltingPressure`, `SublimationPressure`, `WaterViscosity`, `WaterViscosityEnhanced`, `WaterConductivity` and `WaterConductivityEnhanced` in native Go, each with `U` and `Propagate` forms. Every function with an uncertainty form in the C header now has one in Go; a gate test checks this.
 - COBOL: add the `_propagate` (uncertainty) calls of the six water functions (`water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `sublimation_pressure`, `melting_pressure`), an example `cobol/examples/uncertain_water.cob`, and a test that fails when a C uncertainty function has no COBOL form.
 - Packaging: the crates.io and source packages hold the `benches/` files named by `Cargo.toml`; `tools/check_package_files.py` (gate step) fails when a named bench, test or example is not packed.
 
