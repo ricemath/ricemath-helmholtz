@@ -66,7 +66,7 @@ func meltEval(ice IceForm, t float64) (p, dp float64) {
 	}
 	th := t / 355.0
 	ln := 1.73683*(1-1/th) - 5.44606e-2*(1-math.Pow(th, 5)) + 8.06106e-8*(1-math.Pow(th, 22))
-	dln := (1.73683/(th*th) + 5.44606e-2*5*math.Pow(th, 4) + 8.06106e-8*22*math.Pow(th, 21)) / 355.0
+	dln := (1.73683/(th*th) + 5.44606e-2*5*math.Pow(th, 4) - 8.06106e-8*22*math.Pow(th, 21)) / 355.0
 	p = math.Exp(ln) * 2216e6
 	return p, p * dln
 }
