@@ -28,7 +28,9 @@ package Saturation_Auto_Replay is
    --  Path is the .tsv file. Rows counts the rows run, Errors the rows that
    --  expect an error, Failed the rows that miss the bound or the error.
    procedure Run
-     (Path : String; Rows : out Natural; Errors : out Natural;
+     (Path   : String;
+      Rows   : out Natural;
+      Errors : out Natural;
       Failed : out Natural);
 
 end Saturation_Auto_Replay;

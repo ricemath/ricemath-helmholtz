@@ -7,7 +7,9 @@ package body Saturation_Auto_Replay is
    use Fixture_Reader;
 
    procedure Run
-     (Path : String; Rows : out Natural; Errors : out Natural;
+     (Path   : String;
+      Rows   : out Natural;
+      Errors : out Natural;
       Failed : out Natural)
    is
       Cases : constant Table := Read ("tests/fixtures/cases.tsv");
@@ -15,7 +17,7 @@ package body Saturation_Auto_Replay is
 
       function Fit (Code : String; Factor : Long_Float) return A.Term_Array;
       function Fit (Code : String; Factor : Long_Float) return A.Term_Array is
-         Text  : String_Vectors.Vector;
+         Text : String_Vectors.Vector;
       begin
          for Row of Cases.Rows loop
             if Row (1) = "ancillary"
@@ -134,8 +136,11 @@ package body Saturation_Auto_Replay is
             if Row (8) = "-" then
                if not Ok
                  or else not Within
-                              (Got, SR.Number (Row (9)), SR.Number (Row (10)),
-                               SR.Number (Row (11)), Eps)
+                               (Got,
+                                SR.Number (Row (9)),
+                                SR.Number (Row (10)),
+                                SR.Number (Row (11)),
+                                Eps)
                then
                   Failed := Failed + 1;
                end if;
