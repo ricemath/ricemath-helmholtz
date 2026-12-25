@@ -291,21 +291,24 @@ func trFinish(value float64, g dual, in []trInput, corr [][]float64, strict bool
 		p.Output.Warning = &Warning{Kind: WarningNearLimit, Input: warn}
 	}
 	if p.Output.Warning == nil && p.Output.Err == nil {
-		for _, x := range in {
-			if x.stdDev > 0 {
-				low := x.value - 2*x.stdDev
-				outLo := low < 0
-				if x.open {
-					outLo = low <= 0
-				}
-				if outLo {
-					p.Output.Warning = &Warning{Kind: WarningNearLimit, Input: x.name}
-					break
-				}
-			}
+		if name, ok := lowSideInput(in); ok {
+			p.Output.Warning = &Warning{Kind: WarningNearLimit, Input: name}
 		}
 	}
 	return p, nil
+}
+
+// lowSideInput names the first input whose two-sigma low side crosses its lower limit.
+func lowSideInput(in []trInput) (string, bool) {
+	for _, x := range in {
+		if x.stdDev > 0 {
+			low := x.value - 2*x.stdDev
+			if low < 0 || (x.open && low <= 0) {
+				return x.name, true
+			}
+		}
+	}
+	return "", false
 }
 
 func trCheck(in []trInput, corr [][]float64) error {

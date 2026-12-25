@@ -25,7 +25,7 @@ func headerUncertainFunctions(t *testing.T) []string {
 	for _, m := range re.FindAllStringSubmatch(string(data), -1) {
 		seen[m[1]] = true
 	}
-	var names []string
+	names := make([]string, 0, len(seen))
 	for n := range seen {
 		names = append(names, n)
 	}

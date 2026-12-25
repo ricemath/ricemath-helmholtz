@@ -38,6 +38,8 @@ func MeltingRange(ice IceForm) (lo, hi float64) {
 		return 256.164, 273.31
 	case IceVI:
 		return 273.31, 355.0
+	case IceVII:
+		return 355.0, 715.0
 	}
 	return 355.0, 715.0
 }
@@ -65,6 +67,7 @@ func meltEval(ice IceForm, t float64) (p, dp float64) {
 		th := t / 273.31
 		return (1 - 1.07476*(1-math.Pow(th, 4.6))) * 632.4e6,
 			1.07476 * 4.6 * math.Pow(th, 3.6) / 273.31 * 632.4e6
+	case IceVII:
 	}
 	th := t / 355.0
 	ln := 1.73683*(1-1/th) - 5.44606e-2*(1-math.Pow(th, 5)) + 8.06106e-8*(1-math.Pow(th, 22))
