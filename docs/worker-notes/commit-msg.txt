@@ -1,0 +1,7 @@
+HELM-BIBLIOGRAPHY-1: register, check and method pages for ten modules
+
+Add tools/bibliography.py (--check, --write), the register under docs/bibliography,
+method pages under docs/methods, the gap list, the AGENTS.md source rule, a gate step
+and Rust tests in tests/bibliography. src/ changes are doc comments only.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
