@@ -351,7 +351,11 @@ fn auto_row<T: Float>(f: &[&str], temperature: bool) -> Result<T, Error> {
     }
 }
 
-fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
+fn data_entries<T: Float>() -> impl Iterator<Item = DataEntry<T>> {
+    data_entries_a().into_iter().chain(data_entries_b())
+}
+
+fn data_entries_a<T: Float>() -> [DataEntry<T>; 10] {
     [
         ("surface_tension", "ancillary_slopes", |f| slope(f, 0)),
         ("surface_tension_dt", "ancillary_slopes", |f| slope(f, 1)),
@@ -405,6 +409,11 @@ fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
                 _ => quality(r.quality),
             }
         }),
+    ]
+}
+
+fn data_entries_b<T: Float>() -> [DataEntry<T>; 12] {
+    [
         ("flash_tq", "flash_quality", |f| {
             let d = fluid_data::<T>(n(f, 1)?)?;
             let r = flash_tq(&d.fluid(), n(f, 2)?, n(f, 3)?, n(f, 5)?, n(f, 6)?)?;
@@ -534,9 +543,13 @@ struct RelSpec {
     err: Option<usize>,
     o: usize,
     tol: Tol,
-    skip: fn(&[&str], f64, f64, bool) -> bool,
-    bound: fn(&[&str], f64, f64) -> f64,
+    skip: RowSkip,
+    bound: RowBound,
 }
+
+type RowSkip = fn(&[&str], f64, f64, bool) -> bool;
+type RowBound = fn(&[&str], f64, f64) -> f64;
+type RowRules = (RowSkip, RowBound);
 
 enum Tol {
     Columns(usize, usize),
@@ -647,39 +660,39 @@ fn conductivity_row<T: Float>(f: &[&str], enhanced: bool) -> Result<T, Error> {
     }
 }
 
-fn rel_entries<T: Float>() -> [RelEntry<T>; 10] {
-    let point = |stem| RelSpec {
+fn rel_spec(stem: &'static str, o: usize, tol: Tol, rules: Option<(usize, RowRules)>) -> RelSpec {
+    let (err, skip, bound) = match rules {
+        Some((e, (skip, bound))) => (Some(e), skip, bound),
+        None => (None, keep_all as RowSkip, tol_times_o as RowBound),
+    };
+    RelSpec {
         stem,
-        err: None,
-        o: 4,
-        tol: Tol::Fixed(1e-9, 2e-2),
-        skip: keep_all,
-        bound: tol_times_o,
-    };
-    let conductivity = || RelSpec {
-        stem: "water_conductivity",
-        err: None,
-        o: 8,
-        tol: Tol::Columns(10, 11),
-        skip: keep_all,
-        bound: tol_times_o,
-    };
-    let viscosity = || RelSpec {
-        stem: "water_viscosity",
-        err: None,
-        o: 5,
-        tol: Tol::Columns(7, 8),
-        skip: keep_all,
-        bound: tol_times_o,
-    };
-    let melting = || RelSpec {
-        stem: "water_melting",
-        err: Some(3),
-        o: 4,
-        tol: Tol::Columns(5, 6),
-        skip: melting_skip,
-        bound: melting_bound,
-    };
+        err,
+        o,
+        tol,
+        skip,
+        bound,
+    }
+}
+
+fn point(stem: &'static str) -> RelSpec {
+    rel_spec(stem, 4, Tol::Fixed(1e-9, 2e-2), None)
+}
+
+fn conductivity() -> RelSpec {
+    rel_spec("water_conductivity", 8, Tol::Columns(10, 11), None)
+}
+
+fn viscosity() -> RelSpec {
+    rel_spec("water_viscosity", 5, Tol::Columns(7, 8), None)
+}
+
+fn melting() -> RelSpec {
+    let rules = (melting_skip as RowSkip, melting_bound as RowBound);
+    rel_spec("water_melting", 4, Tol::Columns(5, 6), Some((3, rules)))
+}
+
+fn rel_entries<T: Float>() -> [RelEntry<T>; 10] {
     [
         ("critical_point", point("critical_point"), |f| {
             let d = fluid_data::<T>(n(f, 1)?)?;
@@ -848,8 +861,8 @@ fn with_pairs<T: Float, R>(
             .take(n * (n - 1) / 2)
             .map(|(f, p, g)| DeparturePair {
                 f: tc(f),
-                power: &power[p],
-                gerg: &gerg[g],
+                power: power.get(p).unwrap_or_default(),
+                gerg: gerg.get(g).unwrap_or_default(),
             })
             .collect(),
     )
@@ -873,45 +886,72 @@ fn tally_departure<T: Float>(
     }
 }
 
-fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
-    let [mut rg, mut rl, mut ma, mut dep, mut mad] = [common::Report::default(); 5];
-    let table = data_text("mixture.tsv")?;
-    let departures = data_text("departure.tsv")?;
-    for (case, fractions) in MIX_CASES {
-        let n = fractions.len();
-        let x: Vec<T> = fractions.iter().map(|&v| tc(v)).collect();
-        for (function, is_gerg) in [("reducing_gerg", true), ("reducing_lj", false)] {
-            let (mut dt, mut drho) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-            let r = if is_gerg {
-                reducing_gerg(&x, &mix_pure(n), &mix_gerg(n), &mut dt, &mut drho)?
-            } else {
-                reducing_lj(&x, &mix_pure(n), &mix_lj(n), &mut dt, &mut drho)?
-            };
-            let report = if is_gerg { &mut rg } else { &mut rl };
-            for line in table.lines() {
-                let f: Vec<_> = line.split('\t').collect();
-                if c(&f, 0) != function || c(&f, 1) != case {
-                    continue;
-                }
-                let i: usize = c(&f, 3).parse().map_err(|_| Error::InvalidInput {
-                    name: "fixture",
-                    reason: "bad index",
-                })?;
-                let got = match c(&f, 2) {
-                    "t_r" => r.t_r,
-                    "rho_r" => r.rho_r,
-                    "dt_r" => dt[i],
-                    _ => drho[i],
-                };
-                tally(report, got, c(&f, 4).parse().unwrap_or(f64::NAN));
+fn at<T: Float>(v: &[T], i: usize) -> T {
+    v.get(i).copied().unwrap_or(T::from_f64(f64::NAN))
+}
+
+fn row_index(f: &[&str]) -> Result<usize, Error> {
+    c(f, 3).parse().map_err(|_| Error::InvalidInput {
+        name: "fixture",
+        reason: "bad index",
+    })
+}
+
+fn reducing_rows<T: Float>(
+    table: &str,
+    case: &str,
+    x: &[T],
+    [rg, rl]: [&mut common::Report; 2],
+) -> Result<(), Error> {
+    let n = x.len();
+    for (function, is_gerg) in [("reducing_gerg", true), ("reducing_lj", false)] {
+        let (mut dt, mut drho) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+        let r = if is_gerg {
+            reducing_gerg(x, &mix_pure(n), &mix_gerg(n), &mut dt, &mut drho)?
+        } else {
+            reducing_lj(x, &mix_pure(n), &mix_lj(n), &mut dt, &mut drho)?
+        };
+        let report = if is_gerg { &mut *rg } else { &mut *rl };
+        for line in table.lines() {
+            let f: Vec<_> = line.split('\t').collect();
+            if c(&f, 0) != function || c(&f, 1) != case {
+                continue;
             }
+            let got = match c(&f, 2) {
+                "t_r" => r.t_r,
+                "rho_r" => r.rho_r,
+                "dt_r" => at(&dt, row_index(&f)?),
+                _ => at(&drho, row_index(&f)?),
+            };
+            tally(report, got, c(&f, 4).parse().unwrap_or(f64::NAN));
         }
-        let data = [
-            ([0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2.0], [0.5, -1.25]),
-            ([-1.0, 0.5, 3.0, -0.25, 1.5, 0.5, 1.0], [-0.75, -0.5]),
-            ([0.25, 1.0, 3.5, 0.125, 2.0, 2.0, 0.5], [0.25, -1.75]),
-        ];
-        let power: Vec<[IdealPower<T>; 1]> = data
+    }
+    Ok(())
+}
+
+/// Ideal `[a1, a2, c, n, t, v, theta]` and the two residual `n` of each made-up component.
+const MIX_DATA: [([f64; 7], [f64; 2]); 3] = [
+    ([0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2.0], [0.5, -1.25]),
+    ([-1.0, 0.5, 3.0, -0.25, 1.5, 0.5, 1.0], [-0.75, -0.5]),
+    ([0.25, 1.0, 3.5, 0.125, 2.0, 2.0, 0.5], [0.25, -1.75]),
+];
+
+struct MixData<T> {
+    power: Vec<[IdealPower<T>; 1]>,
+    planck: Vec<[PlanckEinstein<T>; 1]>,
+    terms: Vec<[PowerTerm<T>; 2]>,
+}
+
+fn mix_data<T: Float>() -> MixData<T> {
+    let power_term = |n: f64, d, e, l, g| PowerTerm {
+        n: tc(n),
+        d,
+        t: tc::<T>(e),
+        l,
+        gamma: tc(g),
+    };
+    MixData {
+        power: MIX_DATA
             .iter()
             .map(|(a, _)| {
                 [IdealPower {
@@ -919,98 +959,104 @@ fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
                     t: tc(a[4]),
                 }]
             })
-            .collect();
-        let planck: Vec<[PlanckEinstein<T>; 1]> =
-            data.iter().map(|(a, _)| [pe(a[5], a[6])]).collect();
-        let terms: Vec<[PowerTerm<T>; 2]> = data
+            .collect(),
+        planck: MIX_DATA.iter().map(|(a, _)| [pe(a[5], a[6])]).collect(),
+        terms: MIX_DATA
             .iter()
-            .map(|(_, c)| {
+            .map(|(_, k)| {
                 [
-                    PowerTerm {
-                        n: tc(c[0]),
-                        d: 1,
-                        t: tc(0.5),
-                        l: 0,
-                        gamma: T::ZERO,
-                    },
-                    PowerTerm {
-                        n: tc(c[1]),
-                        d: 2,
-                        t: tc(1.5),
-                        l: 1,
-                        gamma: T::ONE,
-                    },
+                    power_term(k[0], 1, 0.5, 0, 0.0),
+                    power_term(k[1], 2, 1.5, 1, 1.0),
                 ]
             })
-            .collect();
-        let parts: Vec<Component<'_, T>> = (0..n)
-            .map(|i| Component {
-                critical: mix_pure(3)[i],
-                ideal: Ideal {
-                    a1: tc(data[i].0[0]),
-                    a2: tc(data[i].0[1]),
-                    c: tc(data[i].0[2]),
-                    power: &power[i],
-                    planck: &planck[i],
-                },
-                residual: Residual {
-                    power: &terms[i],
-                    gauss: &[],
-                    nonanalytic: &[],
-                },
-            })
-            .collect();
-        let r = Reducing {
-            t_r: tc(320.0),
-            rho_r: tc(5120.0),
-        };
-        let (mut da0, mut dar) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-        let m = mixture_alpha(&x, &parts, r, tc(0.5), tc(1.25), &mut da0, &mut dar)?;
-        for line in table.lines() {
-            let f: Vec<_> = line.split('\t').collect();
-            if c(&f, 0) != "mixture_alpha" || c(&f, 1) != case {
-                continue;
-            }
-            let i: usize = c(&f, 3).parse().map_err(|_| Error::InvalidInput {
-                name: "fixture",
-                reason: "bad index",
-            })?;
-            let got = match c(&f, 2) {
-                "ideal" => m.ideal.to_array()[i],
-                "residual" => m.residual.to_array()[i],
-                "da0" => da0[i],
-                _ => dar[i],
-            };
-            tally(&mut ma, got, c(&f, 4).parse().unwrap_or(f64::NAN));
+            .collect(),
+    }
+}
+
+fn mix_parts<T: Float>(data: &MixData<T>, n: usize) -> Vec<Component<'_, T>> {
+    let rows = MIX_DATA
+        .iter()
+        .zip(&data.power)
+        .zip(&data.planck)
+        .zip(&data.terms);
+    mix_pure(3)
+        .into_iter()
+        .zip(rows)
+        .take(n)
+        .map(|(critical, (((d, power), planck), terms))| Component {
+            critical,
+            ideal: Ideal {
+                a1: tc(d.0[0]),
+                a2: tc(d.0[1]),
+                c: tc(d.0[2]),
+                power,
+                planck,
+            },
+            residual: Residual {
+                power: terms,
+                gauss: &[],
+                nonanalytic: &[],
+            },
+        })
+        .collect()
+}
+
+fn alpha_rows<T: Float>(
+    table: &str,
+    departures: &str,
+    case: &str,
+    x: &[T],
+    [ma, dep, mad]: [&mut common::Report; 3],
+) -> Result<(), Error> {
+    let n = x.len();
+    let data = mix_data::<T>();
+    let parts = mix_parts(&data, n);
+    let r = Reducing {
+        t_r: tc(320.0),
+        rho_r: tc(5120.0),
+    };
+    let (mut da0, mut dar) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+    let m = mixture_alpha(x, &parts, r, tc(0.5), tc(1.25), &mut da0, &mut dar)?;
+    for line in table.lines() {
+        let f: Vec<_> = line.split('\t').collect();
+        if c(&f, 0) != "mixture_alpha" || c(&f, 1) != case {
+            continue;
         }
-        with_pairs(n, |pairs| {
-            let (mut da, mut dr) = (x.clone(), x.clone());
-            let m = mixture_alpha_departure(
-                &x,
-                &parts,
-                r,
-                &pairs,
-                tc(0.5),
-                tc(1.25),
-                &mut da,
-                &mut dr,
-            )?;
-            tally_departure(
-                &mut mad,
-                &departures,
-                "mixture_alpha_departure",
-                case,
-                m.residual,
-                &dr,
-            );
-            Ok(())
-        })?;
-        with_pairs(n, |pairs| {
-            let mut dx = x.clone();
-            let d = departure(&x, &pairs, tc(1.25), tc(0.875), &mut dx)?;
-            tally_departure(&mut dep, &departures, "departure", case, d, &dx);
-            Ok(())
-        })?;
+        let i = row_index(&f)?;
+        let got = match c(&f, 2) {
+            "ideal" => at(&m.ideal.to_array(), i),
+            "residual" => at(&m.residual.to_array(), i),
+            "da0" => at(&da0, i),
+            _ => at(&dar, i),
+        };
+        tally(ma, got, c(&f, 4).parse().unwrap_or(f64::NAN));
+    }
+    with_pairs(n, |pairs| {
+        let (mut da, mut dr) = (x.to_vec(), x.to_vec());
+        let m = mixture_alpha_departure(x, &parts, r, &pairs, tc(0.5), tc(1.25), &mut da, &mut dr)?;
+        tally_departure(
+            mad,
+            departures,
+            "mixture_alpha_departure",
+            case,
+            m.residual,
+            &dr,
+        );
+        let mut dx = x.to_vec();
+        let d = departure(x, &pairs, tc(1.25), tc(0.875), &mut dx)?;
+        tally_departure(dep, departures, "departure", case, d, &dx);
+        Ok(())
+    })
+}
+
+fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
+    let [mut rg, mut rl, mut ma, mut dep, mut mad] = [common::Report::default(); 5];
+    let table = data_text("mixture.tsv")?;
+    let departures = data_text("departure.tsv")?;
+    for (case, fractions) in MIX_CASES {
+        let x: Vec<T> = fractions.iter().map(|&v| tc(v)).collect();
+        reducing_rows(&table, case, &x, [&mut rg, &mut rl])?;
+        alpha_rows(&table, &departures, case, &x, [&mut ma, &mut dep, &mut mad])?;
     }
     Ok([rg, rl, ma, dep, mad])
 }
@@ -1061,7 +1107,7 @@ fn render() -> Result<String, Error> {
         lines.push(line(f64_entry, "f64")?);
         lines.push(line(f32_entry, "f32")?);
     }
-    for (f64_entry, f32_entry) in data_entries::<f64>().into_iter().zip(data_entries::<f32>()) {
+    for (f64_entry, f32_entry) in data_entries::<f64>().zip(data_entries::<f32>()) {
         lines.push(data_line(f64_entry, "f64")?);
         lines.push(data_line(f32_entry, "f32")?);
     }
