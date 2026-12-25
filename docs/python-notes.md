@@ -169,3 +169,9 @@ All values are in molar SI units.
 A Rust function returns a `Result`.
 A Python function raises an exception instead.
 A fluid and its terms are Python mappings, not Rust structs.
+
+## How the source package and the free-threaded wheels are built
+
+The source package holds the Rust sources and no built C library; the C functions are linked into the module file and the ctypes layer loads that file as its last choice.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`, which declares the module with `gil_used = false` (no abi3 wheel can run on Python 3.14t).
+The workflow uploads both as `extra-` artifacts, so the job `publish` does not take them.

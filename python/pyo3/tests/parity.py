@@ -48,6 +48,14 @@ PENDING = {
         "virial_b_dt",
         "joule_thomson_zero_density",
         "joule_thomson_inversion_zero_density",
+        # Water and ice functions: the ctypes layer only (the pyo3 module has no copy yet).
+        "water_viscosity",
+        "water_viscosity_enhanced",
+        "water_conductivity",
+        "water_conductivity_enhanced",
+        "melting_pressure",
+        "melting_range",
+        "sublimation_pressure",
     ]
     for suffix in ("", "_f32")
 }
