@@ -82,7 +82,7 @@ impl Row {
     fn plain_error(&self) -> bool {
         self.line.ends_with("plain-error")
     }
-    /// A result line of the first case of a function: t 400 and a std_dev of 0.5.
+    /// A result line of the first case of a function: t 400 and a `std_dev` of 0.5.
     fn first_case(&self, corr: bool) -> bool {
         self.correlated() == corr
             && self.has_result()
