@@ -244,7 +244,9 @@ print(f"versions: python/pyproject.toml and Cargo.toml both state {crate}")
 PY_VERSIONS
 
 step "crates.io package: every named bench, test and example is packed (standard-library check)"
-python3 -I tools/check_package_files.py
+mkdir -p target
+cargo package --list --allow-dirty --offline > target/package-list.txt || fail "cargo package --list failed"
+python3 -I tools/check_package_files.py < target/package-list.txt
 
 step "crates.io package: file list and size"
 python3 -I - <<'PY_PACKAGE'
