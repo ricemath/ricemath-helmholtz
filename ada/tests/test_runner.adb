@@ -866,7 +866,6 @@ procedure Test_Runner is
       Values, Errors, Failed : Natural;
    begin
       De_Replay64.Run ("tests/data/double_exp.tsv", Values, Errors, Failed);
-      Ada.Text_IO.Put_Line (Values'Image & Errors'Image & Failed'Image);
       Assert
         (Values = 72 and then Errors = 6 and then Failed = 0,
          "f64 double exp");

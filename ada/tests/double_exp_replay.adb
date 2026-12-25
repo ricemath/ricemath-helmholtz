@@ -54,7 +54,7 @@ package body Double_Exp_Replay is
       Table_In : constant Table := Read (Path);
       Eps      : constant Long_Float :=
         Long_Float (2.0 ** (1 - Real'Machine_Mantissa));
-      Big      : constant Real := Real'Last;
+      Big      : Real := Real'Last;
    begin
       Values := 0;
       Errors := 0;
@@ -66,7 +66,8 @@ package body Double_Exp_Replay is
             Ok  : Boolean;
          begin
             if Mut = "n" then
-               Ts (Ts'First).N := Big * 2.0 - Big * 2.0;
+               Big := Big * 2.0;
+               Ts (Ts'First).N := Big - Big;
             elsif Mut = "d" then
                Ts (Ts'First).D := 0;
             elsif Mut = "ld" then
