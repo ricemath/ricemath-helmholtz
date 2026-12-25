@@ -10,6 +10,7 @@ use pyo3::types::{PyDict, PyList};
 use ricemath_helmholtz::Error;
 
 mod functions;
+mod keep;
 mod mixture;
 
 /// The Python source of the exception classes (`errors.py` next to this file).
@@ -141,7 +142,11 @@ fn raise_core_error(m: &Bound<'_, PyModule>, kind: &str) -> PyResult<()> {
 }
 
 /// Fills the module: the exception classes, `ERRORS`, `kind_name` and the raise functions.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     // Run the class source in a namespace whose `__name__` is this module, so that the classes
