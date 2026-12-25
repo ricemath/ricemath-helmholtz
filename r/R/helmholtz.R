@@ -150,6 +150,44 @@ rm_joule_thomson_zero_density <- function(fluid, t) rm_fs(3L, fluid, t)
 #' @export
 rm_boyle_temperature <- function(fluid, t_lo, t_hi) rm_fs(4L, fluid, t_lo, t_hi)
 
+#' @export
+rm_joule_thomson_inversion_zero_density <- function(fluid, t_lo, t_hi) rm_fs(6L, fluid, t_lo, t_hi)
+
+#' @export
+rm_saturation_t_from_spinodal <- function(fluid, t) {
+  stats::setNames(rm_fv(7L, fluid, t), c("p", "rho_l", "rho_v", "iterations"))
+}
+sat_names <- c("p", "rho_l", "rho_v", "iterations")
+vap_names <- c(sat_names, "dh", "ds", "dp_dt")
+#' @export
+rm_vaporization <- function(fluid, t, rho_l0, rho_v0) stats::setNames(rm_fv(8L, fluid, t, rho_l0, rho_v0), vap_names)
+#' @export
+rm_saturation_slopes <- function(fluid, t, liquid0, vapor0) {
+  stats::setNames(rm_fv(9L, fluid, t, liquid0, vapor0),
+    c(paste0("vap_", c("sat_p", "sat_rho_l", "sat_rho_v", "sat_iterations", "dh", "ds", "dp_dt")),
+      "drho_l_dt", "drho_v_dt", "dh_l_dt", "dh_v_dt", "c_sat_l", "c_sat_v"))
+}
+#' @export
+rm_flash_ph <- function(fluid, p, h, t_lo, t_hi) stats::setNames(rm_fv(10L, fluid, p, h, t_lo, t_hi), c("t", "rho", "quality"))
+#' @export
+rm_flash_ps <- function(fluid, p, s, t_lo, t_hi) stats::setNames(rm_fv(11L, fluid, p, s, t_lo, t_hi), c("t", "rho", "quality"))
+qf_names <- c("t", "p", "rho_l", "rho_v", "rho", "u", "h", "s")
+#' @export
+rm_flash_tq <- function(fluid, t, quality, rho_l0, vapor_start) {
+  stats::setNames(rm_fv(12L, fluid, t, quality, rho_l0, vapor_start), qf_names)
+}
+#' @export
+rm_flash_pq <- function(fluid, p, quality, t0, rho_l0, vapor_start) {
+  stats::setNames(rm_fv(13L, fluid, p, quality, t0, rho_l0, vapor_start), qf_names)
+}
+#' @export
+rm_flash_trho <- function(fluid, t, rho, rho_l0, vapor_start) {
+  v <- rm_fv(14L, fluid, t, rho, rho_l0, vapor_start)
+  c(list(phase = c("liquid", "vapor", "supercritical")[v[1] + 1], quality = v[2]),
+    as.list(stats::setNames(v[3:15], paste0("state_", state_names))),
+    as.list(stats::setNames(v[16:23], paste0("flash_", qf_names))))
+}
+
 rm_water <- function(id, ...) rm_unwrap(.Call(C_water, id, rm_nums(...)))
 rm_ice <- c(Ih = 0L, III = 1L, V = 2L, VI = 3L, VII = 4L)
 rm_ice_code <- function(ice) {

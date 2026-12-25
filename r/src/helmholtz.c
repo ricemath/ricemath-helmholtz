@@ -208,7 +208,8 @@ SEXP C_note_text(SEXP note) {
 }
 
 /* Scalar results: 0 virial_b, 1 virial_c, 2 virial_b_dt, 3 joule_thomson_zero_density,
-   4 boyle_temperature (t_lo, t_hi), 5 density_pt (p, t, phase). */
+   4 boyle_temperature (t_lo, t_hi), 5 density_pt (p, t, phase),
+   6 joule_thomson_inversion_zero_density (t_lo, t_hi). */
 SEXP C_fluid_scalar(SEXP id, SEXP fluid, SEXP args) {
   rm_helmholtz_fluid f;
   rm_helmholtz_error_detail det;
@@ -222,17 +223,19 @@ SEXP C_fluid_scalar(SEXP id, SEXP fluid, SEXP args) {
     case 2: code = rm_helmholtz_virial_b_dt(&f, arg(args, 0), &out, &det); break;
     case 3: code = rm_helmholtz_joule_thomson_zero_density(&f, arg(args, 0), &out, &det); break;
     case 4: code = rm_helmholtz_boyle_temperature(&f, arg(args, 0), arg(args, 1), &out, &det); break;
+    case 6: code = rm_helmholtz_joule_thomson_inversion_zero_density(&f, arg(args, 0), arg(args, 1), &out, &det); break;
     default: code = rm_helmholtz_density_pt(&f, arg(args, 0), arg(args, 1), (int32_t)arg(args, 2), &out, &det);
   }
   return result(code, &out, 1, &det);
 }
 
 /* Vector results: 0 state, 1 state_derived, 2 flash_pt, 3 saturation_t, 4 saturation_p,
-   5 spinodal_densities, 6 critical_point. */
+   5 spinodal_densities, 6 critical_point, 7 saturation_t_from_spinodal, 8 vaporization,
+   9 saturation_slopes, 10 flash_ph, 11 flash_ps, 12 flash_tq, 13 flash_pq, 14 flash_trho. */
 SEXP C_fluid_vector(SEXP id, SEXP fluid, SEXP args) {
   rm_helmholtz_fluid f;
   rm_helmholtz_error_detail det;
-  double v[16];
+  double v[32];
   int n = 0;
   int32_t code;
   build_fluid(fluid, &f);
@@ -281,6 +284,60 @@ SEXP C_fluid_vector(SEXP id, SEXP fluid, SEXP args) {
       code = rm_helmholtz_spinodal_densities(&f, arg(args, 0), &s, &det);
       v[0] = s.rho_v; v[1] = s.rho_l;
       n = 2;
+      break;
+    }
+    case 7: {
+      rm_helmholtz_saturation_values s;
+      code = rm_helmholtz_saturation_t_from_spinodal(&f, arg(args, 0), &s, &det);
+      v[0] = s.p; v[1] = s.rho_l; v[2] = s.rho_v; v[3] = s.iterations;
+      n = 4;
+      break;
+    }
+    case 8: {
+      rm_helmholtz_vaporization_values s;
+      code = rm_helmholtz_vaporization(&f, arg(args, 0), arg(args, 1), arg(args, 2), &s, &det);
+      v[0] = s.sat.p; v[1] = s.sat.rho_l; v[2] = s.sat.rho_v; v[3] = s.sat.iterations;
+      v[4] = s.dh; v[5] = s.ds; v[6] = s.dp_dt;
+      n = 7;
+      break;
+    }
+    case 9: {
+      rm_helmholtz_saturation_slopes_values s;
+      code = rm_helmholtz_saturation_slopes(&f, arg(args, 0), arg(args, 1), arg(args, 2), &s, &det);
+      v[0] = s.vap.sat.p; v[1] = s.vap.sat.rho_l; v[2] = s.vap.sat.rho_v; v[3] = s.vap.sat.iterations;
+      v[4] = s.vap.dh; v[5] = s.vap.ds; v[6] = s.vap.dp_dt;
+      v[7] = s.drho_l_dt; v[8] = s.drho_v_dt; v[9] = s.dh_l_dt; v[10] = s.dh_v_dt;
+      v[11] = s.c_sat_l; v[12] = s.c_sat_v;
+      n = 13;
+      break;
+    }
+    case 10:
+    case 11: {
+      rm_helmholtz_px_flash s;
+      code = Rf_asInteger(id) == 10
+        ? rm_helmholtz_flash_ph(&f, arg(args, 0), arg(args, 1), arg(args, 2), arg(args, 3), &s, &det)
+        : rm_helmholtz_flash_ps(&f, arg(args, 0), arg(args, 1), arg(args, 2), arg(args, 3), &s, &det);
+      v[0] = s.t; v[1] = s.rho; v[2] = s.quality;
+      n = 3;
+      break;
+    }
+    case 12:
+    case 13: {
+      rm_helmholtz_quality_flash s;
+      code = Rf_asInteger(id) == 12
+        ? rm_helmholtz_flash_tq(&f, arg(args, 0), arg(args, 1), arg(args, 2), arg(args, 3), &s, &det)
+        : rm_helmholtz_flash_pq(&f, arg(args, 0), arg(args, 1), arg(args, 2), arg(args, 3), arg(args, 4), &s, &det);
+      memcpy(v, &s, sizeof s);
+      n = 8;
+      break;
+    }
+    case 14: {
+      rm_helmholtz_density_flash s;
+      code = rm_helmholtz_flash_trho(&f, arg(args, 0), arg(args, 1), arg(args, 2), arg(args, 3), &s, &det);
+      v[0] = s.phase; v[1] = s.quality;
+      memcpy(v + 2, &s.state, sizeof s.state);
+      memcpy(v + 15, &s.flash, sizeof s.flash);
+      n = 23;
       break;
     }
     default: {
