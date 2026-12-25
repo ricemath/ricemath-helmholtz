@@ -68,13 +68,13 @@ Rust coefficient slices become Go slices. Arguments follow the Rust order;
 | `state_derived` | `NewStateDerived` | `StateDerived`, responses below |
 | `density_pt` | `DensityPt` | Density, mol/m^3 |
 | `spinodal_densities` | `SpinodalDensities` | Two densities, mol/m^3 |
-| `melting_range` | `MeltingRange` | `MeltingLimits{Lo, Hi}`, K; `IceForm` input (`IceIh` to `IceVII`); invalid-input error for another value. Example: `MeltingRange[float64](IceIh)` gives `251.165 273.16`. |
-| `water_viscosity` | `WaterViscosity` | Viscosity, Pa s, without critical enhancement; `t` in K, `rho` in kg/m^3. |
-| `water_viscosity_enhanced` | `WaterViscosityEnhanced` | Viscosity, Pa s, with critical enhancement; takes `drhoDp` and `drhoDpRef` too. |
-| `water_conductivity` | `WaterConductivity` | Thermal conductivity, W/(m K), without critical enhancement. |
-| `water_conductivity_enhanced` | `WaterConductivityEnhanced` | Thermal conductivity with critical enhancement; the last argument is a `WaterConductivityCritical`. |
-| `melting_pressure` | `MeltingPressure` | Melting pressure, Pa, of an `IceForm` at `t` in K; invalid-input error outside `MeltingRange`. |
-| `sublimation_pressure` | `SublimationPressure` | Sublimation pressure, Pa, of ice Ih for `t` from 50 K to 273.16 K. |
+| `melting_range` | `MeltingRange` | Two numbers `lo, hi`, K; `IceForm` input (`IceIh` to `IceVII`). Example: `MeltingRange(IceIh)` gives `251.165 273.16`. |
+| `melting_pressure` | `MeltingPressure` | Pressure, Pa; `IceForm` and t in K; invalid-input error outside the range of the ice form. |
+| `sublimation_pressure` | `SublimationPressure` | Pressure of ice Ih, Pa, for t from 50 K to 273.16 K. |
+| `water_viscosity` | `WaterViscosity` | Viscosity, Pa s, for t in K and rho in kg/m^3 (IAPWS R12-08). |
+| `water_viscosity_enhanced` | `WaterViscosityEnhanced` | Viscosity with the critical enhancement, Pa s; extra inputs `drhoDp` and `drhoDpRef`. |
+| `water_conductivity` | `WaterConductivity` | Conductivity, W/(m K), for t in K and rho in kg/m^3 (IAPWS R15-11). |
+| `water_conductivity_enhanced` | `WaterConductivityEnhanced` | Conductivity with the critical enhancement, W/(m K); inputs t, rho, cp, cv, viscosity, `drhoDp`, `drhoDpRef`. |
 | `saturation_t` | `SaturationT` | `Saturation`, Pa and mol/m^3 |
 | `vaporization` | `NewVaporization` | `Vaporization`, latent properties |
 | `saturation_slopes` | `NewSaturationSlopes` | `SaturationSlopes`, coexistence derivatives |
@@ -203,7 +203,7 @@ Explicit fused operations, where called for, are separate from this rule.
 ## Uncertainty
 
 Plain calls do not change: every function above keeps its signature, result type, error text and result bits.
-The uncertain forms are extra functions. Each `U` form takes one `Measured` (a value and a standard deviation) for each plain input, in order, and returns an `Uncertain` with the same value bits as the plain call. Each `Propagate` form takes slices of values and standard deviations and an optional correlation matrix (`nil` is independent), and also returns the gradient. In this release the Go port has these forms for all fourteen in-scope functions: the eight ancillary and surface tension functions and the six ordinary-water viscosity, conductivity, melting pressure and sublimation pressure functions, for example `AncillaryPressureU`, `AncillaryPressurePropagate`, `WaterViscosityU` and `WaterViscosityPropagate`.
+The uncertain forms are extra functions. Each `U` form takes one `Measured` (a value and a standard deviation) for each plain input, in order, and returns an `Uncertain` with the same value bits as the plain call. Each `Propagate` form takes slices of values and standard deviations and an optional correlation matrix (`nil` is independent), and also returns the gradient. The Go port has these forms for every function that the C header `capi/include/ricemath_helmholtz_uncertain.h` lists: the eight ancillary and surface tension functions, `MeltingPressure`, `SublimationPressure` and the four water transport functions, for example `AncillaryPressureU` and `AncillaryPressurePropagate`. A test reads the C header and fails when a function has no Go form. The ice form of `MeltingPressureU` is a plain input, so no corner of two curves lies inside one call.
 
 The plain call and the uncertain call side by side:
 
@@ -227,6 +227,23 @@ same value: true; std_dev > 0: true
 ```
 
 A result near a limit or formula seam has a `near_limit` warning in `Warning` and in `String`, with a nil error.
+The same for water, with a measured t and a measured rho:
+
+```go
+mu, err := helmholtz.WaterViscosity(400.0, 900.0)
+if err != nil {
+	panic(err)
+}
+um, err := helmholtz.WaterViscosityU(helmholtz.Measured{Value: 400.0, StdDev: 0.5}, helmholtz.Measured{Value: 900.0, StdDev: 2.0})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("same value: %v; std_dev > 0: %v\n", um.Value == mu, um.StdDev > 0)
+```
+
+```text
+same value: true; std_dev > 0: true
+```
 
 ## Tests
 
