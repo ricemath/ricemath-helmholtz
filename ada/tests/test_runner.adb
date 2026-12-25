@@ -33,6 +33,8 @@ with Ricemath_Helmholtz.Water_Melting;
 with Water_Melting_Replay;
 with Double_Exp_Replay;
 with Spinodal_Replay;
+with Ricemath_Helmholtz.Water_Transport;
+with Water_Transport_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -347,6 +349,8 @@ procedure Test_Runner is
    procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Spinodal (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Water_Transport
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -902,6 +906,26 @@ procedure Test_Runner is
          "f32 spinodal");
    end Test_Spinodal;
 
+   package Wt32 is new Ricemath_Helmholtz.Water_Transport (Float);
+   package Wt64 is new Ricemath_Helmholtz.Water_Transport (Long_Float);
+   package Wt_Replay32 is new Water_Transport_Replay (Float, Wt32);
+   package Wt_Replay64 is new Water_Transport_Replay (Long_Float, Wt64);
+
+   --  Given the rows of tests/data/water_viscosity.tsv and
+   --  water_conductivity.tsv, when each function runs, then the values are
+   --  inside the row bound and bad inputs name the field.
+   procedure Test_Water_Transport
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Rows, Failed : Natural;
+   begin
+      Wt_Replay64.Run (8, 11, Rows, Failed);
+      Assert (Rows > 60 and then Failed = 0, "f64 water transport");
+      Wt_Replay32.Run (9, 12, Rows, Failed);
+      Assert (Rows > 60 and then Failed = 0, "f32 water transport");
+   end Test_Water_Transport;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -943,6 +967,10 @@ procedure Test_Runner is
         (T, Test_Double_Exp'Unrestricted_Access, "Double exp replay");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Spinodal'Unrestricted_Access, "Spinodal replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T,
+         Test_Water_Transport'Unrestricted_Access,
+         "Water transport replay");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
