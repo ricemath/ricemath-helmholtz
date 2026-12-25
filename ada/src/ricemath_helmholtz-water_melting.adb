@@ -94,6 +94,16 @@ package body Ricemath_Helmholtz.Water_Melting is
         Res.Failed (No_Value_Error ("sublimation pressure is not finite"));
    end Sublimation_Pressure;
 
+   function Melting_Slope (Ice : Ice_Form; T : Real) return Real;
+
+   function Sublimation_Slope (T : Real) return Real;
+
+   function Finish
+     (Plain  : Res.Result;
+      Slope  : Real;
+      T      : Meas.Measured;
+      Lo, Hi : Real) return Meas.Uncertain;
+
    --  d p / d t of the melting curve (exact chain rule).
    function Melting_Slope (Ice : Ice_Form; T : Real) return Real is
       One   : constant Real := 1.0;
@@ -189,7 +199,8 @@ package body Ricemath_Helmholtz.Water_Melting is
               No_Value_Error
                 ("unavailable: the slope with respect to t is infinite"));
       end if;
-      if U > 0.0 and then (T.Value - 2.0 * U < Lo or else T.Value + 2.0 * U > Hi)
+      if U > 0.0
+        and then (T.Value - 2.0 * U < Lo or else T.Value + 2.0 * U > Hi)
       then
          Info := (Kind => Meas.Near_Limit, Input => Make ("t"));
       end if;
