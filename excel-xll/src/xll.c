@@ -1,5 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_helmholtz.h"
+#include "ricemath_helmholtz_uncertain.h"
+#include <float.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -41,6 +43,55 @@ static XLOPER12 *numbers(int32_t code, const double *values, size_t n) {
     if (code != 0 || n == 1) { return finish(code, values[0]); }
     for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
+}
+/* Measured calls. A standard deviation cell that is empty counts as 0. Excel cannot show text in an
+ * error cell, so a refused call gives #NUM! (bad std_dev) or #VALUE! (a deviation the core cannot
+ * carry for an exact input); #N/A is an output that is unavailable. */
+static int valid_sd(double v) { return v >= 0 && v <= DBL_MAX; }
+static int exact_sd(double v) { if (!valid_sd(v)) { return xlerrNum; } return v == 0 ? 0 : xlerrValue; }
+static int read_sd_cells(XLOPER12 *input, double *out, size_t capacity, size_t *count) {
+    *count = 0;
+    if (input == NULL) { return 0; }
+    uint32_t kind = input->xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree);
+    if (kind == xltypeMissing || kind == xltypeNil) { return 0; }
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+    if (excel == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return xlerrValue; }
+    uint32_t got = multi.xltype & ~(uint32_t)xlbitXLFree; int err = 0; size_t n = 0;
+    if (got == xltypeNum) { out[0] = multi.val.num; n = 1; }
+    else if (got == xltypeMulti && multi.val.array.rows >= 0 && multi.val.array.columns >= 0 && multi.val.array.lparray != NULL) {
+        size_t cells = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
+        if (cells > capacity) { err = xlerrValue; }
+        for (size_t i = 0; err == 0 && i < cells; ++i) {
+            const XLOPER12 *cell = &multi.val.array.lparray[i];
+            if (cell->xltype == xltypeNum) { out[n++] = cell->val.num; }
+            else if (cell->xltype == xltypeNil || cell->xltype == xltypeMissing) { out[n++] = 0; }
+            else { err = xlerrValue; }
+        }
+    } else { err = xlerrValue; }
+    XLOPER12 *owned[] = {&multi}; (void)excel12v(xlFree, NULL, 1, owned);
+    *count = n; return err;
+}
+/* Every cell must be a valid deviation and 0 (the terms of a fit are exact). */
+static int exact_range(XLOPER12 *input) {
+    double cells[256]; size_t n = 0; int err = read_sd_cells(input, cells, 256, &n);
+    for (size_t i = 0; err == 0 && i < n; ++i) { err = exact_sd(cells[i]); }
+    return err;
+}
+static XLOPER12 *pack_measured(int32_t code, const rm_measured_out *out) {
+    static _Thread_local XLOPER12 cells[3]; static _Thread_local XCHAR note[256];
+    if (code != 0) {
+        int32_t kind = rm_helmholtz_error_kind(code);
+        if (kind == RM_HELMHOLTZ_UNAVAILABLE) { return error_result(xlerrNA); }
+        return error_result(kind == RM_HELMHOLTZ_INVALID_INPUT || kind == RM_HELMHOLTZ_NO_VALUE || kind == RM_HELMHOLTZ_BAD_STD_DEV ? xlerrNum : xlerrValue);
+    }
+    if ((out->note & 255) == RM_HELMHOLTZ_NOTE_UNAVAILABLE) { return error_result(xlerrNA); }
+    const char *ascii = out->note != 0 ? rm_helmholtz_note_text(out->note) : "";
+    size_t len = strlen(ascii); if (len > 255) { len = 255; }
+    note[0] = (XCHAR)len; for (size_t i = 0; i < len; ++i) { note[i + 1] = (unsigned char)ascii[i]; }
+    cells[0].xltype = xltypeNum; cells[0].val.num = out->value;
+    cells[1].xltype = xltypeNum; cells[1].val.num = out->std_dev;
+    cells[2].xltype = xltypeStr; cells[2].val.str = note;
+    result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 3; return &result;
 }
 static int parse_ancillary_term(const double *a, rm_helmholtz_ancillary_term *out) { out->n = a[0]; out->t = a[1]; return 1; }
 static int parse_ideal_power(const double *a, rm_helmholtz_ideal_power *out) { out->n = a[0]; out->t = a[1]; return 1; }
@@ -332,6 +383,56 @@ static int read_departure_pairs(XLOPER12 *input, PairTerms storage[28], rm_helmh
         uint32_t form = 0; if (!integer(ice, &form) || form > 4) { return error_result(xlerrNum); } \
         rm_helmholtz_melting_range_values out = {0}; int32_t code = rm_helmholtz_##name((int32_t)form, &out, NULL); \
         const double values[] = {out.lo, out.hi}; return numbers(code, values, 2); }
+#define ANC_U_TYPE "QQBBBQBBB$"
+#define MAKE_ANC_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, XLOPER12 * sd_terms, double sd_a, double sd_b, double sd_c); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double b, double c, XLOPER12 * sd_terms, double sd_a, double sd_b, double sd_c) { \
+        READ_TABLE(input, ancillary_term, 2, terms, len) \
+        int bad = valid_sd(sd_c) ? 0 : xlerrNum; if (bad == 0) { bad = exact_range(sd_terms); } if (bad == 0) { bad = exact_sd(sd_a); } if (bad == 0) { bad = exact_sd(sd_b); } \
+        if (bad != 0) { return error_result(bad); } \
+        rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, b, (rm_measured){c, sd_c}, &out, NULL); return pack_measured(code, &out); }
+#define SURF_U_TYPE "QQBBQBB$"
+#define MAKE_SURF_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double c, XLOPER12 * sd_terms, double sd_a, double sd_c); \
+    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 * input, double a, double c, XLOPER12 * sd_terms, double sd_a, double sd_c) { \
+        READ_TABLE(input, ancillary_term, 2, terms, len) \
+        int bad = valid_sd(sd_c) ? 0 : xlerrNum; if (bad == 0) { bad = exact_range(sd_terms); } if (bad == 0) { bad = exact_sd(sd_a); } \
+        if (bad != 0) { return error_result(bad); } \
+        rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name(terms, len, a, (rm_measured){c, sd_c}, &out, NULL); return pack_measured(code, &out); }
+#define WATER1_U_TYPE "QBB$"
+#define MAKE_WATER1_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double sd_a); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double sd_a) { \
+        rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name((rm_measured){a, sd_a}, &out, NULL); return pack_measured(code, &out); }
+#define WATER2_U_TYPE "QBBBB$"
+#define MAKE_WATER2_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double sd_a, double sd_b); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double sd_a, double sd_b) { \
+        rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name((rm_measured){a, sd_a}, (rm_measured){b, sd_b}, &out, NULL); return pack_measured(code, &out); }
+#define WATER4_U_TYPE "QBBBBBBBB$"
+#define MAKE_WATER4_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double sd_a, double sd_b, double sd_c, double sd_d); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double a, double b, double c, double d, double sd_a, double sd_b, double sd_c, double sd_d) { \
+        rm_measured_out out = {0}; \
+        int32_t code = rm_helmholtz_##name((rm_measured){a, sd_a}, (rm_measured){b, sd_b}, (rm_measured){c, sd_c}, (rm_measured){d, sd_d}, &out, NULL); return pack_measured(code, &out); }
+#define WATER_CRITICAL_U_TYPE "QBBQBBQ$"
+#define MAKE_WATER_CRITICAL_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double t, double rho, XLOPER12 *input, double sd_t, double sd_rho, XLOPER12 *sd_input); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double t, double rho, XLOPER12 *input, double sd_t, double sd_rho, XLOPER12 *sd_input) { \
+        double values[5]; size_t count = 0; if (!read_flat(input, values, 1, 5, &count) || count != 5) { return error_result(xlerrValue); } \
+        double sds[5] = {0}; size_t sd_count = 0; int bad = read_sd_cells(sd_input, sds, 5, &sd_count); \
+        if (bad == 0 && sd_count != 0 && sd_count != 5) { bad = xlerrValue; } \
+        for (size_t i = 0; bad == 0 && i < 5; ++i) { if (!valid_sd(sds[i])) { bad = xlerrNum; } } \
+        if (bad != 0) { return error_result(bad); } \
+        rm_helmholtz_water_conductivity_critical_u critical = {{values[0], sds[0]}, {values[1], sds[1]}, {values[2], sds[2]}, {values[3], sds[3]}, {values[4], sds[4]}}; \
+        rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name((rm_measured){t, sd_t}, (rm_measured){rho, sd_rho}, &critical, &out, NULL); return pack_measured(code, &out); }
+#define WATER_MELT_U_TYPE "QBBBB$"
+#define MAKE_WATER_MELT_U(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(double ice, double t, double sd_ice, double sd_t); \
+    EXPORT XLOPER12 *WINAPI xll_##name(double ice, double t, double sd_ice, double sd_t) { \
+        uint32_t form = 0; if (!integer(ice, &form) || form > 4) { return error_result(xlerrNum); } \
+        int bad = valid_sd(sd_t) ? exact_sd(sd_ice) : xlerrNum; if (bad != 0) { return error_result(bad); } \
+        rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name((int32_t)form, (rm_measured){t, sd_t}, &out, NULL); return pack_measured(code, &out); }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -343,7 +444,7 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii) {
     out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    char argument_names[] = "input,a,b,c,d,e,f"; size_t commas = strlen(types) - 3;
+    char argument_names[] = "input,a,b,c,d,e,f,g,h,i,j,k"; size_t commas = strlen(types) - 3;
     for (char *c = argument_names; *c != '\0'; ++c) { if (*c == ',' && commas-- == 0) { *c = '\0'; break; } }
     const char *strings[] = {procedure, types, name, argument_names, "1", "ricemath helmholtz", "", "", help};
     XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 registered = {0}; XLOPER12 *args[10];

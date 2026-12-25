@@ -1,6 +1,7 @@
 /* Given a console Excel host, verify registration and all numerical exports. */
 #include "xll_abi.h"
 #include "ricemath_helmholtz.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -30,6 +31,13 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
+#define ANC_U_EXPECT "QQBBBQBBB$"
+#define SURF_U_EXPECT "QQBBQBB$"
+#define WATER1_U_EXPECT "QBB$"
+#define WATER2_U_EXPECT "QBBBB$"
+#define WATER4_U_EXPECT "QBBBBBBBB$"
+#define WATER_CRITICAL_U_EXPECT "QBBQBBQ$"
+#define WATER_MELT_U_EXPECT "QBBBB$"
 #define WATER2_EXPECT "QBB$"
 #define WATER4_EXPECT "QBBBB$"
 #define WATER_CRITICAL_EXPECT "QBBQ$"
@@ -164,6 +172,104 @@ static unsigned check_exports(void) {
         if (!found) { fprintf(stderr, "Missing UDF row: rm_helmholtz_%s\n", name); ++missing; }
     }
     (void)fclose(file); return missing + (exports != 47 ? 1U : 0U);
+}
+/* Given tests/data/uncertain_reference.tsv, the _U functions give value bits of the plain call and the std_dev of the table. */
+typedef XLOPER12 *(WINAPI *AncU)(XLOPER12 *, double, double, double, XLOPER12 *, double, double, double);
+typedef XLOPER12 *(WINAPI *SurfU)(XLOPER12 *, double, double, XLOPER12 *, double, double);
+typedef XLOPER12 *(WINAPI *MeltU)(double, double, double, double);
+typedef XLOPER12 *(WINAPI *WaterOne)(double);
+typedef XLOPER12 *(WINAPI *WaterTwo)(double, double);
+static int water_ice(const char *name);
+static int is_row(const XLOPER12 *r) {
+    return r != NULL && r->xltype == xltypeMulti && r->val.array.rows == 1 && r->val.array.columns == 3 && r->val.array.lparray != NULL
+        && r->val.array.lparray[0].xltype == xltypeNum && r->val.array.lparray[1].xltype == xltypeNum && r->val.array.lparray[2].xltype == xltypeStr;
+}
+static int note_is(const XLOPER12 *r, const char *text) { return is_row(r) && same_text(&r->val.array.lparray[2], text); }
+/* The note cell holds the near_limit warning as text: it starts with "near_limit". */
+static int note_warns(const XLOPER12 *r) {
+    static const char word[] = "near_limit";
+    if (!is_row(r) || r->val.array.lparray[2].val.str == NULL || r->val.array.lparray[2].val.str[0] < sizeof word - 1) { return 0; }
+    for (size_t i = 0; i + 1 < sizeof word; ++i) { if (r->val.array.lparray[2].val.str[i + 1] != (unsigned char)word[i]) { return 0; } }
+    return 1;
+}
+static void row_matches(const XLOPER12 *r, double plain, double std_dev) {
+    check(is_row(r));
+    if (!is_row(r)) { return; }
+    numeric(&r->val.array.lparray[0], plain);
+    check(fabs(r->val.array.lparray[1].val.num - std_dev) <= 1e-9 * fabs(std_dev));
+    check(note_is(r, "") || note_warns(r));
+}
+typedef struct { HMODULE dll; XLOPER12 *terms; XLOPER12 *zeros; unsigned anc_rows; unsigned wat_rows; } UncertainCtx;
+typedef struct { char kind[16]; char name[64]; double t; double u; double want; } RefRow;
+/* Split one reference line into kind, name, t, u, g, want; strtod gives the numbers. */
+static int parse_ref(char *line, RefRow *row) {
+    char *context = NULL; char *field[6]; size_t n = 0;
+    for (char *p = strtok_s(line, " \t\r\n", &context); p != NULL && n < 6; p = strtok_s(NULL, " \t\r\n", &context)) { field[n++] = p; }
+    if (n != 6 || strlen(field[0]) >= sizeof row->kind || strlen(field[1]) >= sizeof row->name) { return 0; }
+    (void)snprintf(row->kind, sizeof row->kind, "%s", field[0]); (void)snprintf(row->name, sizeof row->name, "%s", field[1]);
+    double gradient = 0; double *dest[4] = {&row->t, &row->u, &gradient, &row->want};
+    for (size_t i = 0; i < 4; ++i) { char *end = NULL; *dest[i] = strtod(field[2 + i], &end); if (end == field[2 + i] || *end != '\0') { return 0; } }
+    return 1;
+}
+static void ancillary_row(UncertainCtx *c, const RefRow *row) {
+    char plain_name[96]; char u_name[96]; (void)snprintf(plain_name, sizeof plain_name, "xll_%s", row->name); (void)snprintf(u_name, sizeof u_name, "xll_%s_u", row->name);
+    if (strncmp(row->name, "surface", 7) == 0) {
+        Surface p; SurfU f; LOAD_PROC(p, c->dll, plain_name); LOAD_PROC(f, c->dll, u_name); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        double plain = p(c->terms, 250, row->t)->val.num; row_matches(f(c->terms, 250, row->t, c->zeros, 0, row->u), plain, row->want);
+    } else {
+        Ancillary p; AncU f; LOAD_PROC(p, c->dll, plain_name); LOAD_PROC(f, c->dll, u_name); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        double plain = p(c->terms, 250, 2.0e6, row->t)->val.num; row_matches(f(c->terms, 250, 2.0e6, row->t, c->zeros, 0, 0, row->u), plain, row->want);
+    }
+    ++c->anc_rows;
+}
+static void water_row(UncertainCtx *c, const RefRow *row) {
+    if (strncmp(row->name, "melting_pressure_", 17) == 0) {
+        WaterTwo p; MeltU f; LOAD_PROC(p, c->dll, "xll_melting_pressure"); LOAD_PROC(f, c->dll, "xll_melting_pressure_u"); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        int ice = water_ice(row->name + 17); double plain = p(ice, row->t)->val.num; row_matches(f(ice, row->t, 0, row->u), plain, row->want); ++c->wat_rows;
+    } else if (strcmp(row->name, "sublimation_pressure") == 0) {
+        WaterOne p; WaterTwo f; LOAD_PROC(p, c->dll, "xll_sublimation_pressure"); LOAD_PROC(f, c->dll, "xll_sublimation_pressure_u"); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        double plain = p(row->t)->val.num; row_matches(f(row->t, row->u), plain, row->want); ++c->wat_rows;
+    }
+}
+static void reference_rows(UncertainCtx *c) {
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r"); check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; RefRow row;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (!parse_ref(line, &row)) { continue; }
+        if (strcmp(row.kind, "anc") == 0) { ancillary_row(c, &row); } else if (strcmp(row.kind, "wat") == 0) { water_row(c, &row); }
+    }
+    (void)fclose(file); check(c->anc_rows == 48); check(c->wat_rows == 36);
+}
+static void refusal_rows(UncertainCtx *c, XLOPER12 *zero_cells) {
+    XLOPER12 *terms = c->terms; XLOPER12 *zeros = c->zeros; HMODULE dll = c->dll;
+    AncU pressure; LOAD_PROC(pressure, dll, "xll_ancillary_pressure_u"); if (pressure == NULL) { ++failures; return; }
+    XLOPER12 missing = {.xltype = xltypeMissing};
+    Ancillary plain_pressure; LOAD_PROC(plain_pressure, dll, "xll_ancillary_pressure"); if (plain_pressure == NULL) { ++failures; return; }
+    const double exact_value = plain_pressure(terms, 250, 2.0e6, 200)->val.num;
+    row_matches(pressure(terms, 250, 2.0e6, 200, &missing, 0, 0, 0), exact_value, 0);
+    check(note_warns(pressure(terms, 250, 2.0e6, 249.9, zeros, 0, 0, 0.2)));
+    error(pressure(terms, 250, 2.0e6, 200, zeros, 0, 0, -1), xlerrNum);
+    error(pressure(terms, 250, 2.0e6, 200, zeros, 0, 0, (double)NAN), xlerrNum);
+    error(pressure(terms, 250, 2.0e6, 200, zeros, 1, 0, 0.5), xlerrValue);
+    error(pressure(terms, 250, 2.0e6, 300, zeros, 0, 0, 0.5), xlerrNum);
+    zero_cells[0].val.num = 1; error(pressure(terms, 250, 2.0e6, 200, zeros, 0, 0, 0.5), xlerrValue); zero_cells[0].val.num = 0;
+    SurfU jump; LOAD_PROC(jump, dll, "xll_surface_tension_dt_u"); if (jump == NULL) { ++failures; return; }
+    XLOPER12 one_cells[2] = {{.val.num = 1.0, .xltype = xltypeNum}, {.val.num = 1.5, .xltype = xltypeNum}};
+    XLOPER12 one = {.val.array = {one_cells, 1, 2}, .xltype = xltypeMulti};
+    XLOPER12 one_zero_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+    XLOPER12 one_zero = {.val.array = {one_zero_cells, 1, 2}, .xltype = xltypeMulti};
+    error(jump(&one, 250, 250, &one_zero, 0, 0.1), xlerrNA);
+}
+static void uncertain_rows(HMODULE dll) {
+    /* Same synthetic terms as tests/uncertain.rs: not a real-fluid model. */
+    XLOPER12 cells[6] = {{.val.num = -4.0, .xltype = xltypeNum}, {.val.num = 1.5, .xltype = xltypeNum}, {.val.num = 1.25, .xltype = xltypeNum},
+        {.val.num = 2.5, .xltype = xltypeNum}, {.val.num = 0.75, .xltype = xltypeNum}, {.val.num = 1.75, .xltype = xltypeNum}};
+    XLOPER12 terms = {.val.array = {cells, 3, 2}, .xltype = xltypeMulti};
+    XLOPER12 zero_cells[6] = {{.val.num = 0, .xltype = xltypeNum}, {.xltype = xltypeNil}, {.val.num = 0, .xltype = xltypeNum},
+        {.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+    XLOPER12 zeros = {.val.array = {zero_cells, 3, 2}, .xltype = xltypeMulti};
+    UncertainCtx ctx = {dll, &terms, &zeros, 0, 0};
+    reference_rows(&ctx); refusal_rows(&ctx, zero_cells);
 }
 /* Given the native stream, every f64 UDF result must preserve bits and errors. */
 #include <stdlib.h>
@@ -543,6 +649,7 @@ int main(int argc, char **argv) {
     test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll); test_mixture(dll);
     failures += check_exports();
     water_tests(dll);
+    uncertain_rows(dll);
     water_examples(dll);
     failures += check_document(dll);
     if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }

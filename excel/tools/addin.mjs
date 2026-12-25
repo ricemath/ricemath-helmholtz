@@ -16,7 +16,7 @@ const fail = (message) => {
   throw new Error(message);
 };
 const shape = (type) => ({
-  type: "number",
+  type: type.includes("string") ? "any" : "number",
   dimensionality: type.includes("[][]") ? "matrix" : "scalar",
 });
 function metadata() {
@@ -26,7 +26,7 @@ function metadata() {
     .sort()) {
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(
-      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*(number(?:\[\])*)/g,
+      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*(\(number \| string\)(?:\[\])*|number(?:\[\])*)/g,
     )) {
       const [, raw, , signature, result] = match;
       const doc = raw.replace(/^\s*\* ?/gm, "").trim();
