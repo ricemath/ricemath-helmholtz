@@ -1,10 +1,16 @@
 //! Given/When/Then coverage for JavaScript lint gate steps.
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::Path;
 use std::process::Command;
 
 /// Run the actual JavaScript gate section against isolated source files and tools.
+#[cfg(unix)]
 fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Output {
     let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join("lint_gate")
@@ -32,16 +38,24 @@ fn javascript_gate(name: &str, source: bool, tools: &str) -> std::process::Outpu
         .unwrap()
 }
 
+#[cfg(unix)]
 #[test]
 fn javascript_without_sources_reports_why_it_is_skipped() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given no JavaScript source, when the gate runs, then it reports a successful skip.
     let output = javascript_gate("no_sources", false, ":");
     assert!(output.status.success(), "{output:?}");
     assert!(String::from_utf8_lossy(&output.stdout).contains("SKIPPED: no JavaScript files"));
 }
 
+#[cfg(unix)]
 #[test]
 fn javascript_without_node_reports_a_required_tool_failure() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given a source and no Node, when the gate runs, then it fails before syntax checking.
     let output = javascript_gate("no_node", true, "command() { return 1; }");
     assert_eq!(output.status.code(), Some(1), "{output:?}");
@@ -52,8 +66,12 @@ fn javascript_without_node_reports_a_required_tool_failure() {
     assert!(!String::from_utf8_lossy(&output.stdout).contains("SKIPPED"));
 }
 
+#[cfg(unix)]
 #[test]
 fn javascript_syntax_failure_fails_the_gate() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given a failed syntax check, when Node runs, then the gate preserves its failure.
     let output = javascript_gate("bad_syntax", true, "node() { echo checked; return 7; }");
     assert_eq!(output.status.code(), Some(7), "{output:?}");

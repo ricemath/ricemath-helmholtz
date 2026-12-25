@@ -4,6 +4,9 @@
 //! sublimation) and compares the viscosity and conductivity forms with the Rust core, which has
 //! no reference rows. It does nothing when `cobc` is absent; the coverage test needs no tool.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use ricemath_helmholtz::water_conductivity::{
     water_conductivity_enhanced_propagate, water_conductivity_propagate,
 };
@@ -19,7 +22,9 @@ fn root() -> PathBuf {
 
 fn build_and_run() -> Option<String> {
     let root = root();
-    Command::new("cobc").arg("--version").output().ok()?;
+    if !tool_present("cobc", "--version") {
+        return None;
+    }
     let ok = Command::new(env!("CARGO"))
         .args([
             "build",
