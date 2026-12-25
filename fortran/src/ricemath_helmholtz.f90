@@ -694,6 +694,31 @@ contains
     status = c_sublimation_pressure(t, out, c_null_ptr)
   end function
 
+  !> Reducing temperature (K) and density (mol/m3) of a mixture by the GERG-2008 rules.
+  !> x: mole fractions; pure: critical values of the n components; pairs: n(n-1)/2 pair values.
+  !> dt_dx and drho_dx (size n) get the composition derivatives. On an error nothing changes.
+  function rmh_reducing_gerg(x, pure, pairs, dt_dx, drho_dx, out) result(status)
+    real(c_double), intent(in) :: x(:)
+    type(rmh_pure_critical), intent(in) :: pure(:)
+    type(rmh_gerg_pair), intent(in) :: pairs(:)
+    real(c_double), intent(inout) :: dt_dx(:), drho_dx(:)
+    type(rmh_reducing), intent(inout) :: out
+    integer(c_int32_t) :: status
+    status = c_reducing_gerg(x, pure, int(size(x), c_size_t), pairs, int(size(pairs), c_size_t), dt_dx, drho_dx, out, c_null_ptr)
+  end function
+
+  !> Reducing temperature (K) and density (mol/m3) of a mixture by the Lemmon-Jacobsen rules.
+  !> Same arguments as rmh_reducing_gerg, with pairs of type rmh_lj_pair.
+  function rmh_reducing_lj(x, pure, pairs, dt_dx, drho_dx, out) result(status)
+    real(c_double), intent(in) :: x(:)
+    type(rmh_pure_critical), intent(in) :: pure(:)
+    type(rmh_lj_pair), intent(in) :: pairs(:)
+    real(c_double), intent(inout) :: dt_dx(:), drho_dx(:)
+    type(rmh_reducing), intent(inout) :: out
+    integer(c_int32_t) :: status
+    status = c_reducing_lj(x, pure, int(size(x), c_size_t), pairs, int(size(pairs), c_size_t), dt_dx, drho_dx, out, c_null_ptr)
+  end function
+
   ! ---- measured calls ----
   !> The text of a note code, for example "near_limit: t". Empty text for no note.
   function rmh_note_text(note) result(text)

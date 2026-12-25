@@ -695,4 +695,43 @@ module ricemath_helmholtz_c
       integer(c_int32_t) :: r
     end function
   end interface
+  !> Mixture reducing values.
+  type, bind(c) :: rmh_pure_critical
+    real(c_double) :: t_c = 0, rho_c = 0
+  end type
+  type, bind(c) :: rmh_gerg_pair
+    real(c_double) :: beta_t = 0, gamma_t = 0, beta_v = 0, gamma_v = 0
+  end type
+  type, bind(c) :: rmh_lj_pair
+    real(c_double) :: zeta_t = 0, zeta_v = 0
+  end type
+  type, bind(c) :: rmh_reducing
+    real(c_double) :: t_r = 0, rho_r = 0
+  end type
+  interface
+    function c_reducing_gerg(x, pure, n, pairs, pairs_len, dt_dx, drho_dx, out, detail) bind(c, name="rm_helmholtz_reducing_gerg") result(r)
+      import
+      real(c_double), intent(in) :: x(*)
+      type(rmh_pure_critical), intent(in) :: pure(*)
+      integer(c_size_t), value :: n
+      type(rmh_gerg_pair), intent(in) :: pairs(*)
+      integer(c_size_t), value :: pairs_len
+      real(c_double), intent(inout) :: dt_dx(*), drho_dx(*)
+      type(rmh_reducing), intent(inout) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+    function c_reducing_lj(x, pure, n, pairs, pairs_len, dt_dx, drho_dx, out, detail) bind(c, name="rm_helmholtz_reducing_lj") result(r)
+      import
+      real(c_double), intent(in) :: x(*)
+      type(rmh_pure_critical), intent(in) :: pure(*)
+      integer(c_size_t), value :: n
+      type(rmh_lj_pair), intent(in) :: pairs(*)
+      integer(c_size_t), value :: pairs_len
+      real(c_double), intent(inout) :: dt_dx(*), drho_dx(*)
+      type(rmh_reducing), intent(inout) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+  end interface
 end module ricemath_helmholtz_c

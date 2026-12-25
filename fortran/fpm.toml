@@ -34,3 +34,8 @@ main = "uncertain.f90"
 name = "water"
 source-dir = "test"
 main = "water.f90"
+
+[[test]]
+name = "mixture"
+source-dir = "test"
+main = "mixture.f90"
