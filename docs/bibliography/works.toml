@@ -1,0 +1,47 @@
+# The register of works. One table for each work, keyed by first author and year.
+# `checked` says where the publication data were checked; it proves the data, not that anybody read the work.
+
+[span2003]
+kind = "paper"
+authors = ["Span, R.", "Wagner, W."]
+title = "Equations of State for Technical Applications. I. Simultaneously Optimized Functional Forms for Nonpolar and Polar Fluids"
+year = 2003
+container = "International Journal of Thermophysics"
+volume = "24"
+issue = "1"
+pages = "1-39"
+doi = "10.1023/a:1022390430888"
+checked = "Crossref register, 2026-12-25"
+
+[wagner2002]
+kind = "paper"
+authors = ["Wagner, W.", "Pruß, A."]
+title = "The IAPWS Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use"
+year = 2002
+container = "Journal of Physical and Chemical Reference Data"
+volume = "31"
+issue = "2"
+pages = "387-535"
+doi = "10.1063/1.1461829"
+checked = "Crossref register, 2026-12-25"
+
+[akasaka2008]
+kind = "paper"
+authors = ["Akasaka, R."]
+title = "A Reliable and Useful Method to Determine the Saturation State from Helmholtz Energy Equations of State"
+year = 2008
+container = "Journal of Thermal Science and Technology"
+volume = "3"
+issue = "3"
+pages = "442-451"
+doi = "10.1299/jtst.3.442"
+checked = "Crossref register, 2026-12-25"
+
+# Named as background in spec/ideal.yaml and spec/state.yaml. Publication data not checked.
+[span2000]
+kind = "book"
+authors = ["Span, R."]
+title = "Multiparameter Equations of State"
+year = 2000
+publisher = "Springer"
+checked = "no"
