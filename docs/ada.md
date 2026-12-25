@@ -47,7 +47,7 @@ package W is new Ricemath_Helmholtz.Water_Melting (Long_Float);
 
 ## Optional uncertainty
 
-The uncertain forms of the water melting, double-exponential, spinodal, water transport and ancillary inverse functions are not in Ada yet.
+The eight ancillary functions, `Melting_Pressure` and `Sublimation_Pressure` have a measured form. The uncertain forms of the water transport functions (`Water_Viscosity`, `Water_Viscosity_Enhanced`, `Water_Conductivity`, `Water_Conductivity_Enhanced`), and of the double-exponential, spinodal and ancillary inverse functions, are not in Ada yet.
 
 When a temperature has a standard deviation, give it as a `Measured` value. The same function
 name then gives the value, the standard deviation, the gradient and a note. Both calls side by side:
@@ -68,5 +68,17 @@ Note access: `A.Meas.Image (U.Info)` gives the text of the note. It is empty for
 call still gives the full result. `A.Meas.Value_Of (U)` raises `Unavailable_Output` when a note
 says that the output is unavailable. A standard deviation that is negative, infinite or NaN gives
 an error that names `std_dev`; other errors keep their plain reason.
+
+The melting and sublimation functions work the same way (`W` is `Water_Melting` for the float type):
+
+```ada
+Plain : constant W.Res.Result    := W.Melting_Pressure (W.Ih, 260.0);
+Meas  : constant W.Meas.Uncertain :=
+  W.Melting_Pressure (W.Ih, (Value => 260.0, Std_Dev => 0.5));
+```
+
+`Meas.Value` has the bits of `Plain.Value`. The ice form stays a plain argument, so no corner of two
+melting curves lies inside one call. The note is `near_limit: t` when the temperature plus or minus
+2 standard deviations leaves the range of the ice form (or 50 K to 273.16 K for the sublimation).
 
 Plain calls do not change: their types, errors, result bits, dependencies and speed stay the same.
