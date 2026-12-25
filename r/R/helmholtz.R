@@ -149,3 +149,31 @@ rm_virial_b_dt <- function(fluid, t) rm_fs(2L, fluid, t)
 rm_joule_thomson_zero_density <- function(fluid, t) rm_fs(3L, fluid, t)
 #' @export
 rm_boyle_temperature <- function(fluid, t_lo, t_hi) rm_fs(4L, fluid, t_lo, t_hi)
+
+rm_water <- function(id, ...) rm_unwrap(.Call(C_water, id, rm_nums(...)))
+rm_ice <- c(Ih = 0L, III = 1L, V = 2L, VI = 3L, VII = 4L)
+rm_ice_code <- function(ice) {
+  code <- if (is.character(ice) && length(ice) == 1L) unname(rm_ice[ice]) else ice
+  if (length(code) != 1L || is.na(code)) stop("ice must be one of Ih, III, V, VI, VII", call. = FALSE)
+  code
+}
+
+#' Water viscosity in Pa s (IAPWS R12-08); t in K, rho in kg/m^3.
+#' @export
+rm_water_viscosity <- function(t, rho) rm_water(0L, t, rho)
+#' @export
+rm_water_viscosity_enhanced <- function(t, rho, drho_dp, drho_dp_ref) rm_water(1L, t, rho, drho_dp, drho_dp_ref)
+#' @export
+rm_water_conductivity <- function(t, rho) rm_water(2L, t, rho)
+#' @param critical a named list: cp, cv, viscosity, drho_dp, drho_dp_ref
+#' @export
+rm_water_conductivity_enhanced <- function(t, rho, critical) {
+  rm_water(3L, t, rho, critical$cp, critical$cv, critical$viscosity, critical$drho_dp, critical$drho_dp_ref)
+}
+#' Melting pressure in Pa of an ice form (Ih, III, V, VI, VII) at t in K.
+#' @export
+rm_melting_pressure <- function(ice, t) rm_water(4L, rm_ice_code(ice), t)
+#' @export
+rm_melting_range <- function(ice) stats::setNames(rm_water(5L, rm_ice_code(ice)), c("lo", "hi"))
+#' @export
+rm_sublimation_pressure <- function(t) rm_water(6L, t)

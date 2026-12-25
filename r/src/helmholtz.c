@@ -293,7 +293,41 @@ SEXP C_fluid_vector(SEXP id, SEXP fluid, SEXP args) {
   return result(code, v, n, &det);
 }
 
+/* Water properties and melting curves. Ids: 0 water_viscosity (t, rho); 1 water_viscosity_enhanced
+   (t, rho, drho_dp, drho_dp_ref); 2 water_conductivity (t, rho); 3 water_conductivity_enhanced
+   (t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref); 4 melting_pressure (ice, t); 5 melting_range (ice);
+   6 sublimation_pressure (t). A failure is returned as an error record, never as a crash. */
+SEXP C_water(SEXP id, SEXP args) {
+  rm_helmholtz_error_detail det;
+  double out[2] = {0, 0};
+  int n = 1;
+  int32_t code;
+  memset(&det, 0, sizeof det);
+  switch (Rf_asInteger(id)) {
+    case 0: code = rm_helmholtz_water_viscosity(arg(args, 0), arg(args, 1), out, &det); break;
+    case 1:
+      code = rm_helmholtz_water_viscosity_enhanced(arg(args, 0), arg(args, 1), arg(args, 2), arg(args, 3), out, &det);
+      break;
+    case 2: code = rm_helmholtz_water_conductivity(arg(args, 0), arg(args, 1), out, &det); break;
+    case 3: {
+      rm_helmholtz_water_conductivity_critical c = {arg(args, 2), arg(args, 3), arg(args, 4), arg(args, 5),
+                                                    arg(args, 6)};
+      code = rm_helmholtz_water_conductivity_enhanced(arg(args, 0), arg(args, 1), &c, out, &det);
+      break;
+    }
+    case 4: code = rm_helmholtz_melting_pressure((int32_t)arg(args, 0), arg(args, 1), out, &det); break;
+    case 5: {
+      rm_helmholtz_melting_range_values r = {0, 0};
+      code = rm_helmholtz_melting_range((int32_t)arg(args, 0), &r, &det);
+      out[0] = r.lo; out[1] = r.hi; n = 2;
+      break;
+    }
+    default: code = rm_helmholtz_sublimation_pressure(arg(args, 0), out, &det);
+  }
+  return result(code, out, n, &det);
+}
 static const R_CallMethodDef calls[] = {
+  {"water", (DL_FUNC)&C_water, 2},
   {"version", (DL_FUNC)&C_version, 0},
   {"kind", (DL_FUNC)&C_kind, 1},
   {"sum", (DL_FUNC)&C_sum, 3},
