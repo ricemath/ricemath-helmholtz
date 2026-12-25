@@ -6,6 +6,7 @@
 
 - Go: add `MeltingPressure`, `SublimationPressure`, `WaterViscosity`, `WaterViscosityEnhanced`, `WaterConductivity` and `WaterConductivityEnhanced` in native Go, each with `U` and `Propagate` forms. Every function with an uncertainty form in the C header now has one in Go; a gate test checks this.
 
+- Python, R and Perl: the water viscosity and conductivity, melting and sublimation functions; R also `saturation_t_from_spinodal`, `vaporization`, `saturation_slopes`, the five flashes and `joule_thomson_inversion_zero_density`; Perl also `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`. R and Perl pages name the functions they do not offer yet.
 - JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
 
 - Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
