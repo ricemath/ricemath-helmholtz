@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Python, R and Perl: the water viscosity and conductivity, melting and sublimation functions; R also `saturation_t_from_spinodal`, `vaporization`, `saturation_slopes`, the five flashes and `joule_thomson_inversion_zero_density`; Perl also `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`. R and Perl pages name the functions they do not offer yet.
+
 - C release: new archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 
 - Ada: the tolerances and stop rules now use the machine epsilon of each type (`Real'Model_Epsilon`), as Rust does. Results can change a little: for `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so a few last digits of solver results may differ.

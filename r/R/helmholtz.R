@@ -183,7 +183,7 @@ rm_flash_pq <- function(fluid, p, quality, t0, rho_l0, vapor_start) {
 #' @export
 rm_flash_trho <- function(fluid, t, rho, rho_l0, vapor_start) {
   v <- rm_fv(14L, fluid, t, rho, rho_l0, vapor_start)
-  c(list(phase = c("liquid", "vapor", "supercritical")[v[1] + 1], quality = v[2]),
+  c(list(phase = if (v[1] == 0) "single" else "two_phase", quality = if (v[1] == 0) NaN else v[2]),
     as.list(stats::setNames(v[3:15], paste0("state_", state_names))),
     as.list(stats::setNames(v[16:23], paste0("flash_", qf_names))))
 }
