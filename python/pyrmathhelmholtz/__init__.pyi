@@ -20,6 +20,12 @@ class _Measured(Protocol):
     @property
     def std_dev(self) -> float: ...
 
+class _Range(Protocol):
+    @property
+    def lo(self) -> float: ...
+    @property
+    def hi(self) -> float: ...
+
 _U = TypeVar("_U", bound=_Measured)
 __all__ = [
     "alpha0",
@@ -40,20 +46,6 @@ __all__ = [
     "ancillary_vapor_density_dt",
     "ancillary_vapor_density_dt_f32",
     "ancillary_vapor_density_f32",
-    "water_viscosity",
-    "water_viscosity_f32",
-    "water_viscosity_enhanced",
-    "water_viscosity_enhanced_f32",
-    "water_conductivity",
-    "water_conductivity_f32",
-    "water_conductivity_enhanced",
-    "water_conductivity_enhanced_f32",
-    "melting_pressure",
-    "melting_pressure_f32",
-    "melting_range",
-    "melting_range_f32",
-    "sublimation_pressure",
-    "sublimation_pressure_f32",
     "boyle_temperature",
     "boyle_temperature_f32",
     "critical_point",
@@ -82,6 +74,10 @@ __all__ = [
     "joule_thomson_inversion_zero_density_f32",
     "joule_thomson_zero_density",
     "joule_thomson_zero_density_f32",
+    "melting_pressure",
+    "melting_pressure_f32",
+    "melting_range",
+    "melting_range_f32",
     "mixture_alpha",
     "mixture_alpha_departure",
     "mixture_alpha_departure_f32",
@@ -114,6 +110,8 @@ __all__ = [
     "state_derived",
     "state_derived_f32",
     "state_f32",
+    "sublimation_pressure",
+    "sublimation_pressure_f32",
     "surface_tension",
     "surface_tension_dt",
     "surface_tension_dt_f32",
@@ -126,6 +124,14 @@ __all__ = [
     "virial_b_f32",
     "virial_c",
     "virial_c_f32",
+    "water_conductivity",
+    "water_conductivity_enhanced",
+    "water_conductivity_enhanced_f32",
+    "water_conductivity_f32",
+    "water_viscosity",
+    "water_viscosity_enhanced",
+    "water_viscosity_enhanced_f32",
+    "water_viscosity_f32",
 ]
 
 def alpha0(ideal: Mapping[str, object], delta: float, tau: float) -> object: ...
@@ -381,7 +387,7 @@ def water_conductivity_enhanced(t: _F, rho: _F, critical: _M) -> _F: ...
 def water_conductivity_enhanced_f32(t: _F, rho: _F, critical: _M) -> _F: ...
 def melting_pressure(ice: int, t: _F) -> _F: ...
 def melting_pressure_f32(ice: int, t: _F) -> _F: ...
-def melting_range(ice: int) -> object: ...
-def melting_range_f32(ice: int) -> object: ...
+def melting_range(ice: int) -> _Range: ...
+def melting_range_f32(ice: int) -> _Range: ...
 def sublimation_pressure(t: _F) -> _F: ...
 def sublimation_pressure_f32(t: _F) -> _F: ...

@@ -73,35 +73,33 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         PROTOTYPES.append(
             (_name + _suffix, "int32_t", [*_water, ["out", _float + "*"], ["detail", "error_detail*"]])
         )
-    PROTOTYPES.append(
+    PROTOTYPES.extend(
         (
-            "water_conductivity_enhanced" + _suffix,
-            "int32_t",
-            [
-                ["t", _float],
-                ["rho", _float],
-                ["critical", "water_conductivity_critical" + _suffix + "*"],
-                ["out", _float + "*"],
-                ["detail", "error_detail*"],
-            ],
-        )
-    )
-    PROTOTYPES.append(
-        (
-            "melting_pressure" + _suffix,
-            "int32_t",
-            [["ice", "int32_t"], ["t", _float], ["out", _float + "*"], ["detail", "error_detail*"]],
-        )
-    )
-    PROTOTYPES.append(
-        (
-            "melting_range" + _suffix,
-            "int32_t",
-            [
-                ["ice", "int32_t"],
-                ["out", "melting_range_values" + _suffix + "*"],
-                ["detail", "error_detail*"],
-            ],
+            (
+                "water_conductivity_enhanced" + _suffix,
+                "int32_t",
+                [
+                    ["t", _float],
+                    ["rho", _float],
+                    ["critical", "water_conductivity_critical" + _suffix + "*"],
+                    ["out", _float + "*"],
+                    ["detail", "error_detail*"],
+                ],
+            ),
+            (
+                "melting_pressure" + _suffix,
+                "int32_t",
+                [["ice", "int32_t"], ["t", _float], ["out", _float + "*"], ["detail", "error_detail*"]],
+            ),
+            (
+                "melting_range" + _suffix,
+                "int32_t",
+                [
+                    ["ice", "int32_t"],
+                    ["out", "melting_range_values" + _suffix + "*"],
+                    ["detail", "error_detail*"],
+                ],
+            ),
         )
     )
     _fluid = ["fluid", "fluid" + _suffix + "*"]
