@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-helmholtz",
+ "ricemath-helmholtz-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-helmholtz"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-helmholtz-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-helmholtz",
 ]
 
 [[package]]
