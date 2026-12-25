@@ -315,7 +315,7 @@ contains
 
   function vap_flat(w) result(v)
     type(rmh_vaporization_values), intent(in) :: w
-    real(c_double) :: v(8)
+    real(c_double) :: v(7)
     v = [sat_flat(w%sat), w%dh, w%ds, w%dp_dt]
   end function
 
@@ -409,8 +409,9 @@ contains
       if (status == 0) call derivs_flat(d, got)
     case (25)
       call take_fluid(f); s1 = nxt(); s2 = nxt()
-      nterms = count_next(); nh = count_next()
+      nterms = count_next()
       call take_ancillary(at, nterms)
+      nh = count_next()
       call take_ancillary(bt, nh)
       call take_ancillary(ct, (size(a) - pos + 1) / 2)
       status = rmh_saturation_p_from_ancillary(f, at, bt, ct, s1, s2, satp)
