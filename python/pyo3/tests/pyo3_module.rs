@@ -161,10 +161,7 @@ fn pyo3_manifest_settings() {
         line.contains("version = \"=0.30.1\""),
         "pyo3 is not pinned to one exact version: {line}"
     );
-    assert!(
-        line.contains("\"extension-module\""),
-        "{line}"
-    );
+    assert!(line.contains("\"extension-module\""), "{line}");
     let features = table(&manifest, "features");
     assert!(
         features.contains(&"default = [\"abi3\"]".to_string())
