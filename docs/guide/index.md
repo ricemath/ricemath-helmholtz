@@ -12,6 +12,7 @@ The task groups follow the [README](../../README.md). Each page includes a runna
 - [Estimate vapor pressure and saturated densities with ancillary equations](vapor-pressure-and-saturated-densities.md): Evaluate fitted correlations or obtain starting densities for a saturation solve.
 - [Compute virial coefficients and Boyle temperature](virial-coefficients-and-boyle-temperature.md): Evaluate dilute-gas density corrections and find a zero of the second virial coefficient.
 - [Evaluate Helmholtz energy and its derivatives](helmholtz-energy-and-derivatives.md): Evaluate ideal Planck-Einstein and residual power, Gaussian and non-analytic contributions.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Get a standard deviation with the result; the plain call does not change.
 
 ## Which function do I need?
 
