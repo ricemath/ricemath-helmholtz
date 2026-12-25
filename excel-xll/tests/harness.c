@@ -30,6 +30,13 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
+#define ANC_U_EXPECT "QQBBBQBBB$"
+#define SURF_U_EXPECT "QQBBQBB$"
+#define WATER1_U_EXPECT "QBB$"
+#define WATER2_U_EXPECT "QBBBB$"
+#define WATER4_U_EXPECT "QBBBBBBBB$"
+#define WATER_CRITICAL_U_EXPECT "QBBQBBQ$"
+#define WATER_MELT_U_EXPECT "QBBBB$"
 #define WATER2_EXPECT "QBB$"
 #define WATER4_EXPECT "QBBBB$"
 #define WATER_CRITICAL_EXPECT "QBBQ$"
@@ -608,6 +615,7 @@ int main(int argc, char **argv) {
     test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll); test_mixture(dll);
     failures += check_exports();
     water_tests(dll);
+    uncertain_rows(dll);
     water_examples(dll);
     failures += check_document(dll);
     if (strcmp(argv[2], "--docs") != 0) { failures += replay(dll, argv[2]); }
