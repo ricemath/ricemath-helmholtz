@@ -82,10 +82,17 @@ impl Row {
     fn plain_error(&self) -> bool {
         self.line.ends_with("plain-error")
     }
+    /// A result line of the first case of a function: t 400 and a std_dev of 0.5.
+    fn first_case(&self, corr: bool) -> bool {
+        self.correlated() == corr
+            && self.has_result()
+            && self.u.to_bits() == 0.5_f64.to_bits()
+            && self.t.to_bits() == 400.0_f64.to_bits()
+    }
     fn has_result(&self) -> bool {
         self.line.contains("same-value")
     }
-    /// The std_dev, then the gradient entries of a result line.
+    /// The `std_dev`, then the gradient entries of a result line.
     fn numbers(&self) -> (f64, Vec<f64>) {
         let at = self.tokens.iter().position(|s| s == "same-value").unwrap();
         let sd = self.tokens[at + 2].parse().unwrap();
@@ -163,13 +170,8 @@ fn cobol_water_matches_the_reference() {
     assert_eq!(hits, 36);
 }
 
-// Given the viscosity and conductivity forms with plain and correlated inputs, when COBOL runs,
-// then the std_dev and every gradient entry agree with the Rust core at 1e-9 (full gradient and
-// correlation matrix), and a correlation of 0.5 changes the std_dev.
-#[test]
-fn cobol_viscosity_and_conductivity_agree_with_the_core() {
-    let Some(text) = output() else { return };
-    let all = rows(&text);
+/// The `std_dev` and the gradient of the Rust core for the first case of a function.
+fn core_expected(name: &str, corr: bool) -> (f64, Vec<f64>) {
     let r2 = [[1.0, 0.5], [0.5, 1.0]];
     let mut r4 = [[0.0; 4]; 4];
     let mut r7 = [[0.0; 7]; 7];
@@ -189,6 +191,33 @@ fn cobol_viscosity_and_conductivity_agree_with_the_core() {
     let u4 = [0.5, 2.0, 1.0e-8, 1.0e-9];
     let x7 = [400.0, 900.0, 4200.0, 3800.0, 2.5e-4, 1.0e-6, 1.0e-7];
     let u7 = [0.5, 2.0, 10.0, 10.0, 1e-6, 1e-8, 1e-9];
+    match name {
+        "water_viscosity" => {
+            let p = water_viscosity_propagate(x2, u2, corr.then_some(&r2)).unwrap();
+            (p.output.std_dev, p.gradient.to_vec())
+        }
+        "water_viscosity_enhanced" => {
+            let p = water_viscosity_enhanced_propagate(x4, u4, corr.then_some(&r4)).unwrap();
+            (p.output.std_dev, p.gradient.to_vec())
+        }
+        "water_conductivity" => {
+            let p = water_conductivity_propagate(x2, u2, corr.then_some(&r2)).unwrap();
+            (p.output.std_dev, p.gradient.to_vec())
+        }
+        _ => {
+            let p = water_conductivity_enhanced_propagate(x7, u7, corr.then_some(&r7)).unwrap();
+            (p.output.std_dev, p.gradient.to_vec())
+        }
+    }
+}
+
+// Given the viscosity and conductivity forms with plain and correlated inputs, when COBOL runs,
+// then the std_dev and every gradient entry agree with the Rust core at 1e-9 (full gradient and
+// correlation matrix), and a correlation of 0.5 changes the std_dev.
+#[test]
+fn cobol_viscosity_and_conductivity_agree_with_the_core() {
+    let Some(text) = output() else { return };
+    let all = rows(&text);
     let mut compared = 0;
     for (name, corr) in [
         ("water_viscosity", false),
@@ -202,27 +231,10 @@ fn cobol_viscosity_and_conductivity_agree_with_the_core() {
     ] {
         let r = of(&all, name)
             .into_iter()
-            .find(|r| r.correlated() == corr && r.has_result() && r.u == 0.5 && r.t == 400.0)
+            .find(|r| r.first_case(corr))
             .unwrap_or_else(|| panic!("no row for {name} {corr}"));
         let (sd, g) = r.numbers();
-        let (esd, eg): (f64, Vec<f64>) = match (name, corr) {
-            ("water_viscosity", c) => {
-                let p = water_viscosity_propagate(x2, u2, c.then_some(&r2)).unwrap();
-                (p.output.std_dev, p.gradient.to_vec())
-            }
-            ("water_viscosity_enhanced", c) => {
-                let p = water_viscosity_enhanced_propagate(x4, u4, c.then_some(&r4)).unwrap();
-                (p.output.std_dev, p.gradient.to_vec())
-            }
-            ("water_conductivity", c) => {
-                let p = water_conductivity_propagate(x2, u2, c.then_some(&r2)).unwrap();
-                (p.output.std_dev, p.gradient.to_vec())
-            }
-            (_, c) => {
-                let p = water_conductivity_enhanced_propagate(x7, u7, c.then_some(&r7)).unwrap();
-                (p.output.std_dev, p.gradient.to_vec())
-            }
-        };
+        let (esd, eg) = core_expected(name, corr);
         assert!(close(sd, esd, 1e-9), "{}: {sd} {esd}", r.line);
         assert_eq!(g.len(), eg.len(), "{}", r.line);
         for (a, b) in g.iter().zip(&eg) {
@@ -239,13 +251,7 @@ fn cobol_viscosity_and_conductivity_agree_with_the_core() {
         "water_conductivity_enhanced",
     ] {
         let rs = of(&all, name);
-        let find = |c: bool| {
-            rs.iter()
-                .find(|r| r.correlated() == c && r.has_result() && r.u == 0.5 && r.t == 400.0)
-                .unwrap()
-                .numbers()
-                .0
-        };
+        let find = |c: bool| rs.iter().find(|r| r.first_case(c)).unwrap().numbers().0;
         assert!(
             (find(true) - find(false)).abs() > 1e-3 * find(false),
             "{name}"
