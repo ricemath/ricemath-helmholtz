@@ -99,10 +99,8 @@ package body Ricemath_Helmholtz.Water_Melting is
    function Sublimation_Slope (T : Real) return Real;
 
    function Finish
-     (Plain  : Res.Result;
-      Slope  : Real;
-      T      : Meas.Measured;
-      Lo, Hi : Real) return Meas.Uncertain;
+     (Plain : Res.Result; Slope : Real; T : Meas.Measured; Lo, Hi : Real)
+      return Meas.Uncertain;
 
    --  d p / d t of the melting curve (exact chain rule).
    function Melting_Slope (Ice : Ice_Form; T : Real) return Real is
@@ -114,7 +112,8 @@ package body Ricemath_Helmholtz.Water_Melting is
          when Ih  =>
             Theta := T / Real (T_Triple);
             return
-              Real (P_Triple) / Real (T_Triple)
+              Real (P_Triple)
+              / Real (T_Triple)
               * (-3.0 * 1.19539337E6 * Ops.Pow_F (Theta, 2.0)
                  - 25.75 * 8.08183159E4 * Ops.Pow_F (Theta, 24.75)
                  - 103.75 * 3.33826860E3 * Ops.Pow_F (Theta, 102.75));
@@ -126,13 +125,11 @@ package body Ricemath_Helmholtz.Water_Melting is
 
          when V   =>
             Theta := T / 256.164;
-            return
-              350.1E6 * 1.18721 * 8.0 * Ops.Pow_F (Theta, 7.0) / 256.164;
+            return 350.1E6 * 1.18721 * 8.0 * Ops.Pow_F (Theta, 7.0) / 256.164;
 
          when VI  =>
             Theta := T / 273.31;
-            return
-              632.4E6 * 1.07476 * 4.6 * Ops.Pow_F (Theta, 3.6) / 273.31;
+            return 632.4E6 * 1.07476 * 4.6 * Ops.Pow_F (Theta, 3.6) / 273.31;
 
          when VII =>
             Theta := T / 355.0;
@@ -144,8 +141,10 @@ package body Ricemath_Helmholtz.Water_Melting is
                  + 8.06106E-8 * (One - Ops.Pow_F (Theta, 22.0)))
               * 2216.0E6;
             return
-              P / 355.0
-              * (1.73683 / (Theta * Theta)
+              P
+              / 355.0
+              * (1.73683
+                 / (Theta * Theta)
                  + 5.0 * 5.44606E-2 * Ops.Pow_F (Theta, 4.0)
                  - 22.0 * 8.06106E-8 * Ops.Pow_F (Theta, 21.0));
       end case;
@@ -163,20 +162,20 @@ package body Ricemath_Helmholtz.Water_Melting is
       Sum := Sum + (-6.10598130) * Ops.Pow_F (Theta, 1.70333333);
       P := Ops.Exp (Sum / Theta) * Real (P_Triple);
       D :=
-        (-21.2144006) * (3.33333333E-3 - 1.0)
+        (-21.2144006)
+        * (3.33333333E-3 - 1.0)
         * Ops.Pow_F (Theta, 3.33333333E-3 - 2.0)
         + 27.3203819 * (1.20666667 - 1.0) * Ops.Pow_F (Theta, 1.20666667 - 2.0)
-        + (-6.10598130) * (1.70333333 - 1.0)
+        + (-6.10598130)
+          * (1.70333333 - 1.0)
           * Ops.Pow_F (Theta, 1.70333333 - 2.0);
       return P / Real (T_Triple) * D;
    end Sublimation_Slope;
 
    --  The shared tail: the slope, the std dev and the near-limit note.
    function Finish
-     (Plain  : Res.Result;
-      Slope  : Real;
-      T      : Meas.Measured;
-      Lo, Hi : Real) return Meas.Uncertain
+     (Plain : Res.Result; Slope : Real; T : Meas.Measured; Lo, Hi : Real)
+      return Meas.Uncertain
    is
       U    : constant Real := T.Std_Dev;
       G    : Real := Slope;
@@ -230,8 +229,7 @@ package body Ricemath_Helmholtz.Water_Melting is
          return (Ok => False, Failure => Plain.Failure);
       end if;
       return
-        Finish
-          (Plain, Melting_Slope (Ice, T.Value), T, Limits.Lo, Limits.Hi);
+        Finish (Plain, Melting_Slope (Ice, T.Value), T, Limits.Lo, Limits.Hi);
    end Melting_Pressure;
 
    function Sublimation_Pressure (T : Meas.Measured) return Meas.Uncertain is
@@ -249,8 +247,7 @@ package body Ricemath_Helmholtz.Water_Melting is
          return (Ok => False, Failure => Plain.Failure);
       end if;
       return
-        Finish
-          (Plain, Sublimation_Slope (T.Value), T, 50.0, Real (T_Triple));
+        Finish (Plain, Sublimation_Slope (T.Value), T, 50.0, Real (T_Triple));
    end Sublimation_Pressure;
 
 end Ricemath_Helmholtz.Water_Melting;
