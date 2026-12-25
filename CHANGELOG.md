@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Ada: `Water_Melting.Melting_Pressure` and `Sublimation_Pressure` have a measured-temperature overload (value, standard deviation, gradient and note). A gate test (`tests/ada_uncertain_coverage.rs`) compares the C header with `ada/src/`. The four water transport functions still lack an Ada uncertainty form.
+
 - JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
 
 - Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
