@@ -22,3 +22,6 @@ grep -q '^COBOL REPLAY OK$' "$OUT/replay.out"
 cobc -x -free -fstatic-call -I "$HERE/copybooks" -o "$OUT/water" "$HERE/tests/water.cob" -L "$LIBDIR" -lricemath_helmholtz_capi
 LD_LIBRARY_PATH="$LIBDIR" COB_PRELOAD="$LIBDIR/libricemath_helmholtz_capi.so" RICEMATH_FIXTURES="$ROOT/tests/data" "$OUT/water" | tee "$OUT/water.out"
 grep -q '^COBOL water: .* 0 failures$' "$OUT/water.out"
+cobc -x -free -fstatic-call -I "$HERE/copybooks" -o "$OUT/mixture" "$HERE/tests/mixture.cob" -L "$LIBDIR" -lricemath_helmholtz_capi
+LD_LIBRARY_PATH="$LIBDIR" COB_PRELOAD="$LIBDIR/libricemath_helmholtz_capi.so" RICEMATH_FIXTURES="$ROOT/tests/data" "$OUT/mixture" | tee "$OUT/mixture.out"
+grep -q '^COBOL mixture: .* 0 failures$' "$OUT/mixture.out"
