@@ -262,11 +262,13 @@ fn ada_melting_edges() {
     let ada = rows(&text);
     let find = |name: &str, t: f64, u: f64| {
         ada.iter()
-            .find(|r| r.name == name && r.t == t && r.u == u)
+            .find(|r| {
+                r.name == name && r.t.to_bits() == t.to_bits() && r.u.to_bits() == u.to_bits()
+            })
             .unwrap()
     };
     let exact = find("melting_pressure_Ih", 260.0, 0.0);
-    assert_eq!(exact.sd, 0.0);
+    assert_eq!(exact.sd.to_bits(), 0.0_f64.to_bits());
     assert!(exact.tail.ends_with("note"), "{}", exact.tail);
     let bad = find("melting_pressure_Ih", 260.0, -1.0);
     assert!(bad.tail.starts_with("error") && bad.tail.contains("std_dev"));
