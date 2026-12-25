@@ -97,6 +97,14 @@ package body Ricemath_Helmholtz.Water_Transport is
      (T, Rho, Derivative, Reference : Real;
       Xi                            : out Long_Float;
       Failure                       : out Error;
+      Ok                            : out Boolean);
+
+   function Viscosity_Y (Xi : Long_Float) return Long_Float;
+
+   procedure Correlation_Length
+     (T, Rho, Derivative, Reference : Real;
+      Xi                            : out Long_Float;
+      Failure                       : out Error;
       Ok                            : out Boolean)
    is
       Chi : constant Long_Float :=
