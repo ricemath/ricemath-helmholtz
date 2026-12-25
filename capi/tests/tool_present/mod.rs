@@ -1,4 +1,5 @@
 //! Test helper: skip a test when the program it needs is not installed.
+use std::io::Write as _;
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
@@ -11,7 +12,7 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }

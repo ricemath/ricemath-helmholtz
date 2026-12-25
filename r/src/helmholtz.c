@@ -232,6 +232,35 @@ SEXP C_propagate(SEXP id, SEXP terms, SEXP args, SEXP value, SEXP std_dev, SEXP 
   return result(code, v, 4, &det);
 }
 
+/* Uncertain water call. Ids as in C_water: 0 water_viscosity, 1 water_viscosity_enhanced, 2 water_conductivity,
+   3 water_conductivity_enhanced, 4 melting_pressure (ice in args), 6 sublimation_pressure. value and std_dev
+   hold all the inputs of the plain call without the ice form (only t has a standard deviation above 0).
+   Result values: nominal, std_dev, note, gradient with respect to t. */
+SEXP C_water_propagate(SEXP id, SEXP args, SEXP value, SEXP std_dev) {
+  rm_helmholtz_error_detail det;
+  rm_measured_out out = {0, 0, 0};
+  double grad[8] = {0, 0, 0, 0, 0, 0, 0, 0}, v[4];
+  double x[8] = {0, 0, 0, 0, 0, 0, 0, 0}, s[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  int32_t code;
+  R_xlen_t n = Rf_isReal(value) ? XLENGTH(value) : 0;
+  if (n > 7 || !Rf_isReal(std_dev) || XLENGTH(std_dev) != n) Rf_error("wrong number of inputs");
+  for (R_xlen_t i = 0; i < n; i++) {
+    x[i] = REAL(value)[i];
+    s[i] = REAL(std_dev)[i];
+  }
+  memset(&det, 0, sizeof det);
+  switch (Rf_asInteger(id)) {
+    case 0: code = rm_helmholtz_water_viscosity_propagate(x, s, NULL, &out, grad, &det); break;
+    case 1: code = rm_helmholtz_water_viscosity_enhanced_propagate(x, s, NULL, &out, grad, &det); break;
+    case 2: code = rm_helmholtz_water_conductivity_propagate(x, s, NULL, &out, grad, &det); break;
+    case 3: code = rm_helmholtz_water_conductivity_enhanced_propagate(x, s, NULL, &out, grad, &det); break;
+    case 4: code = rm_helmholtz_melting_pressure_propagate((int32_t)arg(args, 0), x, s, NULL, &out, grad, &det); break;
+    default: code = rm_helmholtz_sublimation_pressure_propagate(x, s, NULL, &out, grad, &det);
+  }
+  v[0] = out.value; v[1] = out.std_dev; v[2] = (double)out.note; v[3] = grad[0];
+  return result(code, v, 4, &det);
+}
+
 SEXP C_note_text(SEXP note) {
   const char *s = rm_helmholtz_note_text(Rf_asInteger(note));
   return Rf_mkString(s ? s : "input limit or corner");
@@ -581,6 +610,7 @@ static const R_CallMethodDef calls[] = {
   {"sat_ancillary", (DL_FUNC)&C_sat_ancillary, 6},
   {"mixture", (DL_FUNC)&C_mixture, 5},
   {"water", (DL_FUNC)&C_water, 2},
+  {"water_propagate", (DL_FUNC)&C_water_propagate, 4},
   {"version", (DL_FUNC)&C_version, 0},
   {"kind", (DL_FUNC)&C_kind, 1},
   {"sum", (DL_FUNC)&C_sum, 3},
