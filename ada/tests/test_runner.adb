@@ -31,6 +31,7 @@ with Ricemath_Helmholtz.Critical;
 with Critical_Replay;
 with Ricemath_Helmholtz.Water_Melting;
 with Water_Melting_Replay;
+with Double_Exp_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -343,6 +344,7 @@ procedure Test_Runner is
    procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -853,6 +855,25 @@ procedure Test_Runner is
          "range ends");
    end Test_Water_Melting;
 
+   package De_Replay64 is new Double_Exp_Replay (Long_Float, Fl64, Res64);
+   package De_Replay32 is new Double_Exp_Replay (Float, Fl32, Res32);
+
+   --  Given the rows of tests/data/double_exp.tsv and double_exp_f32.tsv,
+   --  when Double_Exp_Terms runs, then the values are inside the row bound
+   --  and each bad term field gives Invalid_Input with its name.
+   procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Values, Errors, Failed : Natural;
+   begin
+      De_Replay64.Run ("tests/data/double_exp.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 72 and then Errors = 6 and then Failed = 0, "f64 double exp");
+      De_Replay32.Run
+        ("tests/data/double_exp_f32.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 72 and then Errors = 6 and then Failed = 0, "f32 double exp");
+   end Test_Double_Exp;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -890,6 +911,8 @@ procedure Test_Runner is
          "Critical point and auto starts");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Water_Melting'Unrestricted_Access, "Water melting replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Double_Exp'Unrestricted_Access, "Double exp replay");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;
