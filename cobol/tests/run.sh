@@ -11,10 +11,11 @@ case "$(cobc --version | head -n 1)" in
   *"GnuCOBOL) 3."* | *"GnuCOBOL) 4."* | *"GnuCOBOL) 5."*) ;;
   *) echo "cobol: cobc is not GnuCOBOL 3 or later" >&2; exit 1 ;;
 esac
+[ -f /usr/include/x86_64-linux-gnu/gmp.h ] && export CPATH="/usr/include/x86_64-linux-gnu${CPATH:+:$CPATH}"
 OUT=$ROOT/target/cobol
 mkdir -p "$OUT"
 python3 -I "$ROOT/tools/cobol/gen_copybooks.py" --check
 python3 -I "$ROOT/tools/cobol/make_cases.py" "$STREAM" "$OUT/cases.txt"
-cobc -x -free -I "$HERE/copybooks" -o "$OUT/replay" "$HERE/tests/replay.cob" -L "$LIBDIR" -lricemath_helmholtz_capi
-LD_LIBRARY_PATH="$LIBDIR" "$OUT/replay" "$OUT/cases.txt" | tee "$OUT/replay.out"
+cobc -x -free -fstatic-call -I "$HERE/copybooks" -o "$OUT/replay" "$HERE/tests/replay.cob" -L "$LIBDIR" -lricemath_helmholtz_capi
+LD_LIBRARY_PATH="$LIBDIR" COB_PRELOAD="$LIBDIR/libricemath_helmholtz_capi.so" "$OUT/replay" "$OUT/cases.txt" | tee "$OUT/replay.out"
 grep -q '^COBOL REPLAY OK$' "$OUT/replay.out"

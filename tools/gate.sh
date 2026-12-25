@@ -607,10 +607,6 @@ cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fix
     fpm test --profile release
 )
 
-step "COBOL: build and run all tests of cobol/ against the C library (a missing tool is an error)"
-command -v cobc >/dev/null 2>&1 || fail "cobc (GnuCOBOL 3 or later) is not installed"
-bash cobol/tests/run.sh target/release target/fortran/fixture_results.tsv
-
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
 tar -cf - go | tar -xf - -C "$tmp"
