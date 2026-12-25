@@ -1,12 +1,28 @@
 //! Deterministic validation measurements from generated fixtures.
 
 use ricemath_helmholtz::{
-    Derivs, Error, FlashPhase, Float, alpha0, alphar, ancillary_liquid_density, ancillary_pressure,
-    ancillary_vapor_density, boyle_temperature, density_pt, flash_pt, gauss_terms,
-    nonanalytic_terms, power_terms, saturation_p, saturation_t, state, virial_b, virial_c,
+    Derivs, Error, FlashPhase, Float, PlanckEinstein, alpha0, alphar, ancillary_liquid_density,
+    ancillary_pressure, ancillary_vapor_density, boyle_temperature, density_pt, flash_pt,
+    gauss_terms, nonanalytic_terms, power_terms, saturation_p, saturation_t, state, virial_b,
+    virial_c,
+};
+use ricemath_helmholtz::ancillary::{
+    ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt,
+    surface_tension, surface_tension_dt,
+};
+use ricemath_helmholtz::density::spinodal_densities;
+use ricemath_helmholtz::flash::{DensityFlash, flash_ph, flash_pq, flash_ps, flash_tq, flash_trho};
+use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
+use ricemath_helmholtz::ideal::sinh_cosh_terms;
+use ricemath_helmholtz::residual::{DoubleExpTerm, double_exp_terms};
+use ricemath_helmholtz::saturation::{saturation_slopes, vaporization};
+use ricemath_helmholtz::saturation_p::{ancillary_temperature, saturation_p_from_ancillary};
+use ricemath_helmholtz::state::state_derived;
+use ricemath_helmholtz::virial::{
+    joule_thomson_inversion_zero_density, joule_thomson_zero_density, virial_b_dt,
 };
 
-use common::{ancillary_set, fluid_data, gauss_set, ideal_data, index, nonanalytic_set, power_set};
+use common::{FluidData, ancillary_set, fluid_data, gauss_set, ideal_data, index, nonanalytic_set, power_set};
 
 type Entry<T> = (&'static str, fn(&[T]) -> Result<T, Error>);
 
@@ -132,6 +148,355 @@ fn remaining<T: Float>() -> [Entry<T>; 7] {
     ]
 }
 
+type DataFn<T> = fn(&[&str]) -> Result<T, Error>;
+type DataEntry<T> = (&'static str, &'static str, DataFn<T>);
+
+fn n<T: Float>(f: &[&str], i: usize) -> Result<T, Error> {
+    f.get(i)
+        .and_then(|s| s.parse::<f64>().ok())
+        .map(T::from_f64)
+        .ok_or(Error::InvalidInput {
+            name: "fixture",
+            reason: "bad column",
+        })
+}
+
+fn out(f: &[&str], i: usize) -> Result<usize, Error> {
+    index(n::<f64>(f, i)?)
+}
+
+fn nth<T: Float>(values: impl IntoIterator<Item = T>, f: &[&str], i: usize) -> Result<T, Error> {
+    values
+        .into_iter()
+        .nth(out(f, i)?)
+        .ok_or(Error::InvalidInput {
+            name: "fixture",
+            reason: "invalid output code",
+        })
+}
+
+fn anc_terms<T: Float>(code: f64) -> Result<Vec<ricemath_helmholtz::AncillaryTerm<T>>, Error> {
+    if code <= 3.0 {
+        return ancillary_set(code);
+    }
+    let pairs: &[(f64, f64)] = match code {
+        4.0 => &[(0.125, 1.25), (-0.03125, 2.5)],
+        5.0 => &[(0.25, 0.75)],
+        6.0 => &[(f64::NAN, 0.0)],
+        7.0 => &[(1.0, 0.0)],
+        _ => &[],
+    };
+    Ok(pairs
+        .iter()
+        .map(|&(a, b)| ricemath_helmholtz::AncillaryTerm {
+            n: T::from_f64(a),
+            t: T::from_f64(b),
+        })
+        .collect())
+}
+
+fn slope<T: Float>(f: &[&str], which: u8) -> Result<T, Error> {
+    let terms = anc_terms::<T>(n(f, 1)?)?;
+    let (tc, xc, t) = (n(f, 2)?, n(f, 3)?, n(f, 4)?);
+    match which {
+        0 => surface_tension(&terms, tc, t),
+        1 => surface_tension_dt(&terms, tc, t),
+        2 => ancillary_pressure_dt(&terms, tc, xc, t),
+        3 => ancillary_liquid_density_dt(&terms, tc, xc, t),
+        _ => ancillary_vapor_density_dt(&terms, tc, xc, t),
+    }
+}
+
+fn flash_args<T: Float>(f: &[&str]) -> Result<(FluidData<T>, [T; 4]), Error> {
+    Ok((
+        fluid_data(n(f, 1)?)?,
+        [n(f, 2)?, n(f, 3)?, n(f, 4)?, n(f, 5)?],
+    ))
+}
+
+fn quality<T: Float>(r: Option<T>) -> Result<T, Error> {
+    r.ok_or(Error::NoValue {
+        reason: "no quality",
+    })
+}
+
+fn pe<T: Float>(v: f64, theta: f64) -> PlanckEinstein<T> {
+    PlanckEinstein {
+        v: T::from_f64(v),
+        theta: T::from_f64(theta),
+    }
+}
+
+fn sinh_cosh_row<T: Float>(f: &[&str]) -> Result<T, Error> {
+    let (s, c) = if f[1] == "2" {
+        ([(0.5, 40.0), (2.0, 0.25)], [(-0.5, 0.01), (1.25, 2.0)])
+    } else {
+        ([(1.5, 0.01), (-0.25, 2.0)], [(0.75, 0.5), (0.125, 40.0)])
+    };
+    let (mut s, mut c) = (s.map(|(v, th)| pe::<T>(v, th)), c.map(|(v, th)| pe::<T>(v, th)));
+    match f[1] {
+        "3" => s[0].v = T::from_f64(f64::NAN),
+        "4" => s[0].theta = T::ZERO,
+        "5" => c[0].v = T::from_f64(f64::INFINITY),
+        "6" => c[0].theta = -T::ONE,
+        "7" => s[0].theta = T::from_f64(40.0),
+        _ => {}
+    }
+    let d = sinh_cosh_terms(&s, &c, n(f, 3)?)?;
+    nth([d.a, d.a_t, d.a_tt], f, 6)
+}
+
+fn double_exp_row<T: Float>(f: &[&str]) -> Result<T, Error> {
+    let mut ts = [
+        (0.75, 1, -0.5, 1, 0.5, 1, 0.25),
+        (-0.25, 2, 1.25, 2, 0.25, 3, 0.5),
+    ]
+    .map(|(a, d, t, ld, gd, lt, gt)| DoubleExpTerm {
+        n: T::from_f64(a),
+        d,
+        t: T::from_f64(t),
+        ld,
+        gd: T::from_f64(gd),
+        lt,
+        gt: T::from_f64(gt),
+    });
+    match f[2] {
+        "n" => ts[0].n = T::from_f64(f64::NAN),
+        "d" => ts[0].d = 0,
+        "ld" => ts[0].ld = 65,
+        "gd" => ts[0].gd = T::ZERO,
+        "lt" => ts[0].lt = 0,
+        "gt" => ts[0].gt = T::ZERO,
+        _ => {}
+    }
+    let selected = match f[1] {
+        "1" => &ts[..1],
+        "2" => &ts[1..],
+        _ => &ts[..],
+    };
+    let v = double_exp_terms(selected, n(f, 3)?, n(f, 4)?)?;
+    nth([v.a, v.a_d, v.a_t, v.a_dd, v.a_dt, v.a_tt], f, 6)
+}
+
+fn gerg_term<T: Float>(v: [f64; 6], d: u32) -> GergTerm<T> {
+    let [a, t, eta, epsilon, beta, gamma] = v.map(T::from_f64);
+    GergTerm {
+        n: a,
+        d,
+        t,
+        eta,
+        epsilon,
+        beta,
+        gamma,
+    }
+}
+
+fn gerg_row<T: Float>(f: &[&str]) -> Result<T, Error> {
+    let mut all = vec![
+        gerg_term::<T>([0.75, 0.5, 1.0, 0.5, 0.25, 0.5], 1),
+        gerg_term::<T>([-0.25, 1.75, 0.5, 0.5, 2.0, 0.5], 3),
+    ];
+    all.retain(|t| f[1] == "3" || f[1] == t.d.div_ceil(2).to_string());
+    let d = gerg_terms(&all, n(f, 2)?, n(f, 3)?)?;
+    nth([d.a, d.a_d, d.a_t, d.a_dd, d.a_dt, d.a_tt], f, 6)
+}
+
+fn auto_row<T: Float>(f: &[&str], temperature: bool) -> Result<T, Error> {
+    let fit = anc_terms::<T>(1.0)?;
+    let mut liquid = anc_terms::<T>(2.0)?;
+    for term in &mut liquid {
+        // Caller-fit coefficients are rounded to f32 for both precisions.
+        let rounded: f32 = (term.n.to_f64() * n::<f64>(f, 5)?)
+            .to_string()
+            .parse()
+            .map_err(|_| Error::InvalidInput {
+                name: "fixture",
+                reason: "bad factor",
+            })?;
+        term.n = T::from_f64(f64::from(rounded));
+    }
+    let vapor = anc_terms::<T>(3.0)?;
+    let data = fluid_data::<T>(n(f, 1)?)?;
+    let fl = data.fluid();
+    let (p, low) = (n(f, 3)?, n(f, 4)?);
+    if temperature {
+        ancillary_temperature(&fit, fl.t_crit, fl.p_crit, low, p)
+    } else {
+        let s = saturation_p_from_ancillary(&fl, &fit, &liquid, &vapor, low, p)?;
+        nth([s.t, s.rho_l, s.rho_v], f, 6)
+    }
+}
+
+fn data_entries<T: Float>() -> [DataEntry<T>; 22] {
+    [
+        ("surface_tension", "ancillary_slopes", |f| slope(f, 0)),
+        ("surface_tension_dt", "ancillary_slopes", |f| slope(f, 1)),
+        ("ancillary_pressure_dt", "ancillary_slopes", |f| slope(f, 2)),
+        ("ancillary_liquid_density_dt", "ancillary_slopes", |f| {
+            slope(f, 3)
+        }),
+        ("ancillary_vapor_density_dt", "ancillary_slopes", |f| {
+            slope(f, 4)
+        }),
+        ("spinodal_densities", "critical", |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            nth(spinodal_densities(&d.fluid(), n(f, 3)?)?, f, 6)
+        }),
+        ("saturation_slopes", "saturation_slopes", |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let v = saturation_slopes(&d.fluid(), n(f, 3)?, n(f, 4)?, n(f, 5)?)?;
+            nth(
+                [v.drho_l_dt, v.drho_v_dt, v.dh_l_dt, v.dh_v_dt, v.c_sat_l, v.c_sat_v],
+                f,
+                6,
+            )
+        }),
+        ("vaporization", "vaporization", |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let v = vaporization(&d.fluid(), n(f, 3)?, n(f, 4)?, n(f, 5)?)?;
+            nth([v.dh, v.ds, v.dp_dt], f, 6)
+        }),
+        ("flash_ph", "flash_ph", |f| {
+            let (d, a) = flash_args::<T>(f)?;
+            let r = flash_ph(&d.fluid(), a[0], a[1], a[2], a[3])?;
+            match out(f, 6)? {
+                0 => Ok(r.t),
+                1 => Ok(r.rho),
+                _ => quality(r.quality),
+            }
+        }),
+        ("flash_ps", "flash_ph", |f| {
+            let (d, a) = flash_args::<T>(f)?;
+            let r = flash_ps(&d.fluid(), a[0], a[1], a[2], a[3])?;
+            match out(f, 6)? {
+                0 => Ok(r.t),
+                1 => Ok(r.rho),
+                _ => quality(r.quality),
+            }
+        }),
+        ("flash_tq", "flash_quality", |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let r = flash_tq(&d.fluid(), n(f, 2)?, n(f, 3)?, n(f, 5)?, n(f, 6)?)?;
+            nth([r.t, r.p, r.rho_l, r.rho_v, r.rho, r.u, r.h, r.s], f, 7)
+        }),
+        ("flash_pq", "flash_quality", |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let r = flash_pq(
+                &d.fluid(),
+                n(f, 2)?,
+                n(f, 3)?,
+                n(f, 4)?,
+                n(f, 5)?,
+                n(f, 6)?,
+            )?;
+            nth([r.t, r.p, r.rho_l, r.rho_v, r.rho, r.u, r.h, r.s], f, 7)
+        }),
+        ("flash_trho", "flash_trho", |f| {
+            let (d, a) = flash_args::<T>(f)?;
+            let y = match flash_trho(&d.fluid(), a[0], a[1], a[2], a[3])? {
+                DensityFlash::Single(s) => [T::ZERO, T::ZERO, s.p, s.u, s.h, s.s],
+                DensityFlash::TwoPhase { quality, flash: s } => {
+                    [T::ONE, quality, s.p, s.u, s.h, s.s]
+                }
+                _ => {
+                    return Err(Error::NoValue {
+                        reason: "unknown density flash",
+                    });
+                }
+            };
+            nth(y, f, 6)
+        }),
+        ("state_derived", "state_derived", |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            nth(state_derived(&d.fluid(), n(f, 2)?, n(f, 3)?)?.to_array(), f, 4)
+        }),
+        ("virial_b_dt", "virial_dt", |f| {
+            virial_b_dt(&fluid_data::<T>(n(f, 1)?)?.fluid(), n(f, 2)?)
+        }),
+        ("joule_thomson_zero_density", "virial_dt", |f| {
+            joule_thomson_zero_density(&fluid_data::<T>(n(f, 1)?)?.fluid(), n(f, 2)?)
+        }),
+        (
+            "joule_thomson_inversion_zero_density",
+            "virial_dt",
+            |f| {
+                joule_thomson_inversion_zero_density(
+                    &fluid_data::<T>(n(f, 1)?)?.fluid(),
+                    T::from_f64(100.0),
+                    T::from_f64(4000.0),
+                )
+            },
+        ),
+        ("sinh_cosh_terms", "sinh_cosh", sinh_cosh_row),
+        ("double_exp_terms", "double_exp", double_exp_row),
+        ("gerg_terms", "gerg_terms", gerg_row),
+        ("ancillary_temperature", "saturation_auto", |f| auto_row(f, true)),
+        ("saturation_p_from_ancillary", "saturation_auto", |f| {
+            auto_row(f, false)
+        }),
+    ]
+}
+
+fn data_replay<T: Float>(name: &str, stem: &str, f: DataFn<T>) -> Result<(common::Report, f64), Error> {
+    let suffix = if T::MANTISSA_DIGITS == 53 { "" } else { "_f32" };
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(format!("{stem}{suffix}.tsv"));
+    let text = std::fs::read_to_string(path).map_err(|_| Error::InvalidInput {
+        name: "fixture",
+        reason: "unreadable data file",
+    })?;
+    let eps = T::EPSILON.to_f64();
+    let (mut report, mut k_max) = (common::Report::default(), 0.0_f64);
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        if fields[0] != name {
+            continue;
+        }
+        let base = if fields.len() == 15 { 8 } else { 7 };
+        report.rows += 1;
+        let got = f(&fields).map(Float::to_f64);
+        if fields[base] != "-" {
+            report.error_rows += 1;
+            assert!(got.is_err(), "{stem} {name}: expected error: {line}");
+            continue;
+        }
+        let num = |i: usize| fields[base + i].parse::<f64>().unwrap_or(f64::NAN);
+        let (o, scale, k) = (num(1), num(2), num(3));
+        let y = got?;
+        let unit = eps * scale;
+        let bound = k * unit;
+        if unit > 0.0 {
+            report.worst = report.worst.max((y - o).abs() / unit);
+        }
+        assert!((y - o).abs() <= bound, "{stem} {name}: got {y:e}: {line}");
+        if fields[base + 4] != "-" {
+            report.x_rows += 1;
+        }
+        k_max = k_max.max(k);
+    }
+    assert!(report.rows > 0, "{stem}: no rows of {name}");
+    assert!(report.worst <= k_max);
+    Ok((report, k_max))
+}
+
+fn data_line<T: Float>((name, stem, f): DataEntry<T>, kind: &str) -> Result<String, Error> {
+    let (report, k) = data_replay::<T>(name, stem, f)?;
+    Ok(report_line(name, kind, report, k))
+}
+
+fn report_line(name: &str, kind: &str, report: common::Report, k: f64) -> String {
+    let common::Report {
+        rows,
+        error_rows,
+        x_rows,
+        worst,
+    } = report;
+    format!(
+        "  {{\"function\":\"{name}\",\"type\":\"{kind}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst:.3e},\"k\":{k:.3e}}}",
+    )
+}
+
 fn entries<T: Float>() -> impl Iterator<Item = Entry<T>> {
     energies().into_iter().chain(states()).chain(remaining())
 }
@@ -160,6 +525,10 @@ fn render() -> Result<String, Error> {
     for (f64_entry, f32_entry) in entries::<f64>().zip(entries::<f32>()) {
         lines.push(line(f64_entry, "f64")?);
         lines.push(line(f32_entry, "f32")?);
+    }
+    for (f64_entry, f32_entry) in data_entries::<f64>().into_iter().zip(data_entries::<f32>()) {
+        lines.push(data_line(f64_entry, "f64")?);
+        lines.push(data_line(f32_entry, "f32")?);
     }
     Ok(format!("[\n{}\n]\n", lines.join(",\n")))
 }
@@ -195,7 +564,7 @@ mod tests {
     fn report_covers_all_functions_and_types_deterministically() {
         let first = super::render().unwrap();
         assert_eq!(first, super::render().unwrap());
-        assert_eq!(first.lines().count(), 34);
+        assert_eq!(first.lines().count(), 34 + 44);
         let expected = [
             "alpha0",
             "power_terms",
