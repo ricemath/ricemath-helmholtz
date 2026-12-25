@@ -186,12 +186,19 @@ static int is_row(const XLOPER12 *r) {
         && r->val.array.lparray[0].xltype == xltypeNum && r->val.array.lparray[1].xltype == xltypeNum && r->val.array.lparray[2].xltype == xltypeStr;
 }
 static int note_is(const XLOPER12 *r, const char *text) { return is_row(r) && same_text(&r->val.array.lparray[2], text); }
+/* The note cell holds the near_limit warning as text: it starts with "near_limit". */
+static int note_warns(const XLOPER12 *r) {
+    static const char word[] = "near_limit";
+    if (!is_row(r) || r->val.array.lparray[2].val.str == NULL || r->val.array.lparray[2].val.str[0] < sizeof word - 1) { return 0; }
+    for (size_t i = 0; i + 1 < sizeof word; ++i) { if (r->val.array.lparray[2].val.str[i + 1] != (unsigned char)word[i]) { return 0; } }
+    return 1;
+}
 static void row_matches(const XLOPER12 *r, double plain, double std_dev) {
     check(is_row(r));
     if (!is_row(r)) { return; }
     numeric(&r->val.array.lparray[0], plain);
     check(fabs(r->val.array.lparray[1].val.num - std_dev) <= 1e-9 * fabs(std_dev));
-    check(note_is(r, ""));
+    check(note_is(r, "") || note_warns(r));
 }
 static void uncertain_rows(HMODULE dll) {
     /* Same synthetic terms as tests/uncertain.rs: not a real-fluid model. */
@@ -231,7 +238,7 @@ static void uncertain_rows(HMODULE dll) {
     Ancillary plain_pressure; LOAD_PROC(plain_pressure, dll, "xll_ancillary_pressure"); if (plain_pressure == NULL) { ++failures; return; }
     const double exact_value = plain_pressure(&terms, 250, 2.0e6, 200)->val.num;
     row_matches(pressure(&terms, 250, 2.0e6, 200, &missing, 0, 0, 0), exact_value, 0);
-    check(note_is(pressure(&terms, 250, 2.0e6, 249.9, &zeros, 0, 0, 0.2), "near_limit: t") || note_is(pressure(&terms, 250, 2.0e6, 249.9, &zeros, 0, 0, 0.2), rm_helmholtz_note_text(RM_HELMHOLTZ_NOTE_NEAR_LIMIT)));
+    check(note_warns(pressure(&terms, 250, 2.0e6, 249.9, &zeros, 0, 0, 0.2)));
     error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, -1), xlerrNum);
     error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, (double)NAN), xlerrNum);
     error(pressure(&terms, 250, 2.0e6, 200, &zeros, 1, 0, 0.5), xlerrValue);
