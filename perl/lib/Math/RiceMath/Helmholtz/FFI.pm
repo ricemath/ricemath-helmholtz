@@ -31,6 +31,7 @@ my %layouts = (
     density_flash     => 'phase:sint32 quality state:state flash:quality_flash',
     water_conductivity_critical => 'cp cv viscosity drho_dp drho_dp_ref',
     melting_range     => 'lo hi',
+    critical_point_values => 't rho p iterations:uint32',
     scalar            => 'value',
     measured_out      => 'value std_dev note:sint32',
     detail            =>

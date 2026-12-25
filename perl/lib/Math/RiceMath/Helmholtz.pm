@@ -124,6 +124,9 @@ my @table = (
     [qw(melting_pressure scalar ice:sint32 t:real)],
     [qw(melting_range melting_range ice:sint32)],
     [qw(sublimation_pressure scalar t:real)],
+    [qw(critical_point critical_point_values fluid:fluid t0:real rho0:real)],
+    [qw(saturation_t_from_ancillary saturation_t fluid:fluid liquid:ancillary[] vapor:ancillary[] t:real)],
+    [qw(saturation_t_from_spinodal saturation_t fluid:fluid t:real)],
 );
 
 for my $row (@table) {
