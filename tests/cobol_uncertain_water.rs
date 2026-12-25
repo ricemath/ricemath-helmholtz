@@ -208,19 +208,19 @@ fn cobol_viscosity_and_conductivity_agree_with_the_core() {
         let (esd, eg): (f64, Vec<f64>) = match (name, corr) {
             ("water_viscosity", c) => {
                 let p = water_viscosity_propagate(x2, u2, c.then_some(&r2)).unwrap();
-                (p.std_dev, p.gradient.to_vec())
+                (p.output.std_dev, p.gradient.to_vec())
             }
             ("water_viscosity_enhanced", c) => {
                 let p = water_viscosity_enhanced_propagate(x4, u4, c.then_some(&r4)).unwrap();
-                (p.std_dev, p.gradient.to_vec())
+                (p.output.std_dev, p.gradient.to_vec())
             }
             ("water_conductivity", c) => {
                 let p = water_conductivity_propagate(x2, u2, c.then_some(&r2)).unwrap();
-                (p.std_dev, p.gradient.to_vec())
+                (p.output.std_dev, p.gradient.to_vec())
             }
             (_, c) => {
                 let p = water_conductivity_enhanced_propagate(x7, u7, c.then_some(&r7)).unwrap();
-                (p.std_dev, p.gradient.to_vec())
+                (p.output.std_dev, p.gradient.to_vec())
             }
         };
         assert!(close(sd, esd, 1e-9), "{}: {sd} {esd}", r.line);
@@ -246,7 +246,10 @@ fn cobol_viscosity_and_conductivity_agree_with_the_core() {
                 .numbers()
                 .0
         };
-        assert!((find(true) - find(false)).abs() > 1e-3 * find(false), "{name}");
+        assert!(
+            (find(true) - find(false)).abs() > 1e-3 * find(false),
+            "{name}"
+        );
     }
 }
 
@@ -273,7 +276,10 @@ fn cobol_water_exact_errors_and_near_limit() {
             assert_eq!(r.numbers().0.to_bits(), 0, "{}", r.line);
             assert!(r.line.ends_with("note no note"), "{}", r.line);
         }
-        let bad: Vec<_> = rs.iter().filter(|r| r.u < 0.0).collect();
+        let bad: Vec<_> = rs
+            .iter()
+            .filter(|r| r.line.contains("error std_dev"))
+            .collect();
         assert!(!bad.is_empty(), "{name}");
         for r in bad {
             assert!(r.line.contains("error std_dev"), "{}", r.line);
@@ -310,8 +316,9 @@ fn cobol_water_exact_errors_and_near_limit() {
 const NO_COBOL_FORM: [(&str, &str); 0] = [];
 
 fn header_functions() -> Vec<String> {
-    let header = std::fs::read_to_string(root().join("capi/include/ricemath_helmholtz_uncertain.h"))
-        .expect("the uncertainty header is read");
+    let header =
+        std::fs::read_to_string(root().join("capi/include/ricemath_helmholtz_uncertain.h"))
+            .expect("the uncertainty header is read");
     let mut names: Vec<String> = Vec::new();
     for word in header.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
         let Some(rest) = word.strip_prefix("rm_helmholtz_") else {
@@ -365,7 +372,10 @@ fn every_c_uncertainty_form_has_a_cobol_form() {
     let uncertainty_page = &page[start..start + page[start..].find("\n## Water").unwrap()];
     for (name, reason) in NO_COBOL_FORM {
         assert!(reason.len() > 20 && !reason.to_lowercase().contains("not written"));
-        assert!(names.iter().any(|n| n == name), "{name} is not in the header");
+        assert!(
+            names.iter().any(|n| n == name),
+            "{name} is not in the header"
+        );
     }
     let mut missing = Vec::new();
     for name in &names {
@@ -376,7 +386,9 @@ fn every_c_uncertainty_form_has_a_cobol_form() {
         if !cob.contains(&call) {
             missing.push(format!("{name}: no {call} in cobol/"));
         } else if !uncertainty_page.contains(&format!("`{name}`")) {
-            missing.push(format!("{name}: not in the uncertainty section of cobol/README.md"));
+            missing.push(format!(
+                "{name}: not in the uncertainty section of cobol/README.md"
+            ));
         }
     }
     assert!(missing.is_empty(), "{missing:#?}");

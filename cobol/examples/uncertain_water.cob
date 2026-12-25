@@ -95,6 +95,8 @@ MAIN-PARA.
     PERFORM RUN-CORRELATED
     MOVE -1.0 TO S-ITEM(1)
     PERFORM RUN-CASE
+    MOVE 0.5 TO S-ITEM(1) MOVE 10.0 TO V-ITEM(1)
+    PERFORM RUN-CASE
     *> conductivity enhanced (t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref)
     MOVE 4 TO FI MOVE 7 TO NIN
     MOVE 400.0 TO V-ITEM(1) MOVE 900.0 TO V-ITEM(2)

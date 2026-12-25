@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- COBOL: add the `_propagate` (uncertainty) calls of the six water functions (`water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `sublimation_pressure`, `melting_pressure`), an example `cobol/examples/uncertain_water.cob`, and a test that fails when a C uncertainty function has no COBOL form.
+
 - JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
 
 - Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
