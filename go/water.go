@@ -41,7 +41,7 @@ var waterCondL = [5][6]float64{
 
 func transportResult[T Float](v float64) (T, error) {
 	out := fromF64[T](v)
-	if !isFinite(out) || !(out > 0) {
+	if !isFinite(out) || out <= 0 {
 		return 0, &NoValueError{Reason: "nonpositive or nonfinite transport property"}
 	}
 	return out, nil
@@ -205,6 +205,7 @@ func meltingPressureF64(ice IceForm, t float64) float64 {
 		return (1 - 1.18721*(1-math.Pow(t/256.164, 8))) * 350.1e6
 	case IceVI:
 		return (1 - 1.07476*(1-math.Pow(t/273.31, 4.6))) * 632.4e6
+	case IceVII:
 	}
 	theta := t / 355.0
 	lnPi := 1.73683*(1-1/theta) - 5.44606e-2*(1-math.Pow(theta, 5)) + 8.06106e-8*(1-math.Pow(theta, 22))
@@ -248,7 +249,7 @@ func SublimationPressure[T Float](t T) (T, error) {
 		return 0, err
 	}
 	p := fromF64[T](sublimationPressureF64(toF64(t)))
-	if !isFinite(p) || !(p > 0) {
+	if !isFinite(p) || p <= 0 {
 		return 0, &NoValueError{Reason: "sublimation pressure is not finite"}
 	}
 	return p, nil

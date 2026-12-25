@@ -55,7 +55,7 @@ func paramCount(fn *ast.FuncDecl) int {
 
 func isMeasured(e ast.Expr) bool {
 	id, ok := e.(*ast.Ident)
-	return ok && id.Name == "Measured"
+	return ok && (id.Name == "Measured" || id.Name == "WaterConductivityCriticalU")
 }
 
 // Given the scope page, when API coverage is checked, then every in-scope function that Go has
@@ -67,13 +67,8 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 	}
 	funcs := goFuncs(t)
 	row := regexp.MustCompile("(?m)^\\| `([a-z0-9_]+)` \\| in scope \\|")
-	// The plain Go functions exist for every function of the scope page. The Go U and Propagate forms
-	// of the water viscosity, water conductivity, melting and sublimation functions are open (see CHANGELOG.md);
-	// the list holds exactly those functions, so a finished form must leave the list.
-	noU := map[string]bool{
-		"melting_pressure": true, "sublimation_pressure": true, "water_conductivity": true,
-		"water_conductivity_enhanced": true, "water_viscosity": true, "water_viscosity_enhanced": true,
-	}
+	// Every in-scope function on the scope page has plain, U and Propagate forms in Go.
+	noU := map[string]bool{}
 	noGo := map[string]bool{}
 	covered := 0
 	for _, m := range row.FindAllStringSubmatch(string(doc), -1) {
@@ -116,8 +111,8 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 		}
 		covered++
 	}
-	if covered != 8 {
-		t.Fatalf("covered %d functions, want 8", covered)
+	if covered != 14 {
+		t.Fatalf("covered %d functions, want 14", covered)
 	}
 }
 
