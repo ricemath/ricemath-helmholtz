@@ -1,7 +1,6 @@
 /* Given a console Excel host, verify registration and all numerical exports. */
 #include "xll_abi.h"
 #include "ricemath_helmholtz.h"
-#include "ricemath_helmholtz_uncertain.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -200,6 +199,67 @@ static void row_matches(const XLOPER12 *r, double plain, double std_dev) {
     check(fabs(r->val.array.lparray[1].val.num - std_dev) <= 1e-9 * fabs(std_dev));
     check(note_is(r, "") || note_warns(r));
 }
+typedef struct { HMODULE dll; XLOPER12 *terms; XLOPER12 *zeros; unsigned anc_rows; unsigned wat_rows; } UncertainCtx;
+typedef struct { char kind[16]; char name[64]; double t; double u; double want; } RefRow;
+/* Split one reference line into kind, name, t, u, g, want; strtod gives the numbers. */
+static int parse_ref(char *line, RefRow *row) {
+    char *context = NULL; char *field[6]; size_t n = 0;
+    for (char *p = strtok_s(line, " \t\r\n", &context); p != NULL && n < 6; p = strtok_s(NULL, " \t\r\n", &context)) { field[n++] = p; }
+    if (n != 6 || strlen(field[0]) >= sizeof row->kind || strlen(field[1]) >= sizeof row->name) { return 0; }
+    (void)snprintf(row->kind, sizeof row->kind, "%s", field[0]); (void)snprintf(row->name, sizeof row->name, "%s", field[1]);
+    double gradient = 0; double *dest[4] = {&row->t, &row->u, &gradient, &row->want};
+    for (size_t i = 0; i < 4; ++i) { char *end = NULL; *dest[i] = strtod(field[2 + i], &end); if (end == field[2 + i] || *end != '\0') { return 0; } }
+    return 1;
+}
+static void ancillary_row(UncertainCtx *c, const RefRow *row) {
+    char plain_name[96]; char u_name[96]; (void)snprintf(plain_name, sizeof plain_name, "xll_%s", row->name); (void)snprintf(u_name, sizeof u_name, "xll_%s_u", row->name);
+    if (strncmp(row->name, "surface", 7) == 0) {
+        Surface p; SurfU f; LOAD_PROC(p, c->dll, plain_name); LOAD_PROC(f, c->dll, u_name); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        double plain = p(c->terms, 250, row->t)->val.num; row_matches(f(c->terms, 250, row->t, c->zeros, 0, row->u), plain, row->want);
+    } else {
+        Ancillary p; AncU f; LOAD_PROC(p, c->dll, plain_name); LOAD_PROC(f, c->dll, u_name); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        double plain = p(c->terms, 250, 2.0e6, row->t)->val.num; row_matches(f(c->terms, 250, 2.0e6, row->t, c->zeros, 0, 0, row->u), plain, row->want);
+    }
+    ++c->anc_rows;
+}
+static void water_row(UncertainCtx *c, const RefRow *row) {
+    if (strncmp(row->name, "melting_pressure_", 17) == 0) {
+        WaterTwo p; MeltU f; LOAD_PROC(p, c->dll, "xll_melting_pressure"); LOAD_PROC(f, c->dll, "xll_melting_pressure_u"); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        int ice = water_ice(row->name + 17); double plain = p(ice, row->t)->val.num; row_matches(f(ice, row->t, 0, row->u), plain, row->want); ++c->wat_rows;
+    } else if (strcmp(row->name, "sublimation_pressure") == 0) {
+        WaterOne p; WaterTwo f; LOAD_PROC(p, c->dll, "xll_sublimation_pressure"); LOAD_PROC(f, c->dll, "xll_sublimation_pressure_u"); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { return; }
+        double plain = p(row->t)->val.num; row_matches(f(row->t, row->u), plain, row->want); ++c->wat_rows;
+    }
+}
+static void reference_rows(UncertainCtx *c) {
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r"); check(file != NULL); if (file == NULL) { return; }
+    char line[2048]; RefRow row;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (!parse_ref(line, &row)) { continue; }
+        if (strcmp(row.kind, "anc") == 0) { ancillary_row(c, &row); } else if (strcmp(row.kind, "wat") == 0) { water_row(c, &row); }
+    }
+    (void)fclose(file); check(c->anc_rows == 48); check(c->wat_rows == 36);
+}
+static void refusal_rows(UncertainCtx *c, XLOPER12 *zero_cells) {
+    XLOPER12 *terms = c->terms; XLOPER12 *zeros = c->zeros; HMODULE dll = c->dll;
+    AncU pressure; LOAD_PROC(pressure, dll, "xll_ancillary_pressure_u"); if (pressure == NULL) { ++failures; return; }
+    XLOPER12 missing = {.xltype = xltypeMissing};
+    Ancillary plain_pressure; LOAD_PROC(plain_pressure, dll, "xll_ancillary_pressure"); if (plain_pressure == NULL) { ++failures; return; }
+    const double exact_value = plain_pressure(terms, 250, 2.0e6, 200)->val.num;
+    row_matches(pressure(terms, 250, 2.0e6, 200, &missing, 0, 0, 0), exact_value, 0);
+    check(note_warns(pressure(terms, 250, 2.0e6, 249.9, zeros, 0, 0, 0.2)));
+    error(pressure(terms, 250, 2.0e6, 200, zeros, 0, 0, -1), xlerrNum);
+    error(pressure(terms, 250, 2.0e6, 200, zeros, 0, 0, (double)NAN), xlerrNum);
+    error(pressure(terms, 250, 2.0e6, 200, zeros, 1, 0, 0.5), xlerrValue);
+    error(pressure(terms, 250, 2.0e6, 300, zeros, 0, 0, 0.5), xlerrNum);
+    zero_cells[0].val.num = 1; error(pressure(terms, 250, 2.0e6, 200, zeros, 0, 0, 0.5), xlerrValue); zero_cells[0].val.num = 0;
+    SurfU jump; LOAD_PROC(jump, dll, "xll_surface_tension_dt_u"); if (jump == NULL) { ++failures; return; }
+    XLOPER12 one_cells[2] = {{.val.num = 1.0, .xltype = xltypeNum}, {.val.num = 1.5, .xltype = xltypeNum}};
+    XLOPER12 one = {.val.array = {one_cells, 1, 2}, .xltype = xltypeMulti};
+    XLOPER12 one_zero_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+    XLOPER12 one_zero = {.val.array = {one_zero_cells, 1, 2}, .xltype = xltypeMulti};
+    error(jump(&one, 250, 250, &one_zero, 0, 0.1), xlerrNA);
+}
 static void uncertain_rows(HMODULE dll) {
     /* Same synthetic terms as tests/uncertain.rs: not a real-fluid model. */
     XLOPER12 cells[6] = {{.val.num = -4.0, .xltype = xltypeNum}, {.val.num = 1.5, .xltype = xltypeNum}, {.val.num = 1.25, .xltype = xltypeNum},
@@ -208,48 +268,8 @@ static void uncertain_rows(HMODULE dll) {
     XLOPER12 zero_cells[6] = {{.val.num = 0, .xltype = xltypeNum}, {.xltype = xltypeNil}, {.val.num = 0, .xltype = xltypeNum},
         {.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
     XLOPER12 zeros = {.val.array = {zero_cells, 3, 2}, .xltype = xltypeMulti};
-    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r"); check(file != NULL); if (file == NULL) { return; }
-    char line[2048]; unsigned anc_rows = 0; unsigned wat_rows = 0;
-    while (fgets(line, sizeof line, file) != NULL) {
-        char kind[16]; char name[64]; double t = 0; double u = 0; double g = 0; double want = 0;
-        if (sscanf(line, "%15s %63s %lf %lf %lf %lf", kind, name, &t, &u, &g, &want) != 6) { continue; }
-        if (strcmp(kind, "anc") == 0) {
-            char plain_name[96]; char u_name[96]; (void)snprintf(plain_name, sizeof plain_name, "xll_%s", name); (void)snprintf(u_name, sizeof u_name, "xll_%s_u", name);
-            double plain = 0;
-            if (strncmp(name, "surface", 7) == 0) {
-                Surface p; SurfU f; LOAD_PROC(p, dll, plain_name); LOAD_PROC(f, dll, u_name); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { continue; }
-                plain = p(&terms, 250, t)->val.num; row_matches(f(&terms, 250, t, &zeros, 0, u), plain, want);
-            } else {
-                Ancillary p; AncU f; LOAD_PROC(p, dll, plain_name); LOAD_PROC(f, dll, u_name); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { continue; }
-                plain = p(&terms, 250, 2.0e6, t)->val.num; row_matches(f(&terms, 250, 2.0e6, t, &zeros, 0, 0, u), plain, want);
-            }
-            ++anc_rows;
-        } else if (strcmp(kind, "wat") == 0 && strncmp(name, "melting_pressure_", 17) == 0) {
-            WaterTwo p; MeltU f; LOAD_PROC(p, dll, "xll_melting_pressure"); LOAD_PROC(f, dll, "xll_melting_pressure_u"); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { continue; }
-            int ice = water_ice(name + 17); double plain = p(ice, t)->val.num; row_matches(f(ice, t, 0, u), plain, want); ++wat_rows;
-        } else if (strcmp(kind, "wat") == 0 && strcmp(name, "sublimation_pressure") == 0) {
-            WaterOne p; WaterTwo f; LOAD_PROC(p, dll, "xll_sublimation_pressure"); LOAD_PROC(f, dll, "xll_sublimation_pressure_u"); check(p != NULL && f != NULL); if (p == NULL || f == NULL) { continue; }
-            double plain = p(t)->val.num; row_matches(f(t, u), plain, want); ++wat_rows;
-        }
-    }
-    (void)fclose(file); check(anc_rows == 48); check(wat_rows == 36);
-    AncU pressure; LOAD_PROC(pressure, dll, "xll_ancillary_pressure_u"); if (pressure == NULL) { ++failures; return; }
-    XLOPER12 missing = {.xltype = xltypeMissing};
-    Ancillary plain_pressure; LOAD_PROC(plain_pressure, dll, "xll_ancillary_pressure"); if (plain_pressure == NULL) { ++failures; return; }
-    const double exact_value = plain_pressure(&terms, 250, 2.0e6, 200)->val.num;
-    row_matches(pressure(&terms, 250, 2.0e6, 200, &missing, 0, 0, 0), exact_value, 0);
-    check(note_warns(pressure(&terms, 250, 2.0e6, 249.9, &zeros, 0, 0, 0.2)));
-    error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, -1), xlerrNum);
-    error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, (double)NAN), xlerrNum);
-    error(pressure(&terms, 250, 2.0e6, 200, &zeros, 1, 0, 0.5), xlerrValue);
-    error(pressure(&terms, 250, 2.0e6, 300, &zeros, 0, 0, 0.5), xlerrNum);
-    zero_cells[0].val.num = 1; error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, 0.5), xlerrValue); zero_cells[0].val.num = 0;
-    SurfU jump; LOAD_PROC(jump, dll, "xll_surface_tension_dt_u"); if (jump == NULL) { ++failures; return; }
-    XLOPER12 one_cells[2] = {{.val.num = 1.0, .xltype = xltypeNum}, {.val.num = 1.5, .xltype = xltypeNum}};
-    XLOPER12 one = {.val.array = {one_cells, 1, 2}, .xltype = xltypeMulti};
-    XLOPER12 one_zero_cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
-    XLOPER12 one_zero = {.val.array = {one_zero_cells, 1, 2}, .xltype = xltypeMulti};
-    error(jump(&one, 250, 250, &one_zero, 0, 0.1), xlerrNA);
+    UncertainCtx ctx = {dll, &terms, &zeros, 0, 0};
+    reference_rows(&ctx); refusal_rows(&ctx, zero_cells);
 }
 /* Given the native stream, every f64 UDF result must preserve bits and errors. */
 #include <stdlib.h>
