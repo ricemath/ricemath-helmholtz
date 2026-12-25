@@ -4,8 +4,10 @@
 
 ## Unreleased
 
-- Ada: `Water_Melting.Melting_Pressure` and `Sublimation_Pressure` have a measured-temperature overload (value, standard deviation, gradient and note). A gate test (`tests/ada_uncertain_coverage.rs`) compares the C header with `ada/src/`. The four water transport functions still lack an Ada uncertainty form.
+- COBOL: add the `_propagate` (uncertainty) calls of the six water functions (`water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `sublimation_pressure`, `melting_pressure`), an example `cobol/examples/uncertain_water.cob`, and a test that fails when a C uncertainty function has no COBOL form.
+- Packaging: the crates.io and source packages hold the `benches/` files named by `Cargo.toml`; `tools/check_package_files.py` (gate step) fails when a named bench, test or example is not packed.
 
+- Ada: `Water_Melting.Melting_Pressure` and `Sublimation_Pressure` have a measured-temperature overload (value, standard deviation, gradient and note). A gate test (`tests/ada_uncertain_coverage.rs`) compares the C header with `ada/src/`. The four water transport functions still lack an Ada uncertainty form.
 - Excel: the add-in and the XLL have new functions with `_U` at the end. They take the inputs, then one standard deviation for each input, and give a row: value, std_dev, note. The add-in has eight (the ancillary and surface tension functions); the XLL has these and six water functions. Existing formulas do not change.
 - Python: build a source package (no built C library) and free-threaded 3.14t wheels in wheels.yml; the ctypes layer can load the C functions from the pyo3 module file.
 - Python, R and Perl: the water viscosity and conductivity, melting and sublimation functions; R also `saturation_t_from_spinodal`, `vaporization`, `saturation_slopes`, the five flashes and `joule_thomson_inversion_zero_density`; Perl also `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`. R and Perl pages name the functions they do not offer yet.
