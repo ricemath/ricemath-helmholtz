@@ -6,7 +6,6 @@ with Ricemath_Helmholtz.Ancillary;
 with Ricemath_Helmholtz.Fluid;
 with Ricemath_Helmholtz.Ideal;
 with Ricemath_Helmholtz.Model;
-with Ricemath_Helmholtz.Residual;
 with Ricemath_Helmholtz.Saturation_P;
 
 generic
@@ -14,7 +13,6 @@ generic
    with package F is new Ricemath_Helmholtz.Fluid (Real);
    with package I is new Ricemath_Helmholtz.Ideal (Real);
    with package M is new Ricemath_Helmholtz.Model (Real, F, I);
-   with package R is new Ricemath_Helmholtz.Residual (Real, F);
    with package A is new Ricemath_Helmholtz.Ancillary (Real);
    with package SP is new
      Ricemath_Helmholtz.Saturation_P (Real, F, I, M, others => <>);
@@ -27,8 +25,8 @@ is
    --  at T0, then Saturation_P (Fluid, P, T0, Rho_L0, Rho_V0). Errors are
    --  those of the three steps, in that order.
    function Saturation_P_From_Ancillary
-     (Fluid                    : M.Fluid_Model;
-      Pressure, Liquid, Vapor  : A.Term_Array;
-      T_Min, P                 : Real) return SP.Saturation;
+     (Fluid                   : M.Fluid_Model;
+      Pressure, Liquid, Vapor : A.Term_Array;
+      T_Min, P                : Real) return SP.Saturation;
 
 end Ricemath_Helmholtz.Saturation_P_Auto;

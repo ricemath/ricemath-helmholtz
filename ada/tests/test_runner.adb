@@ -158,10 +158,10 @@ procedure Test_Runner is
 
    package Spa64 is new
      Ricemath_Helmholtz.Saturation_P_Auto
-       (Long_Float, Fl64, Idl64, Mod64, Res64, Anc64, Sat64);
+       (Long_Float, Fl64, Idl64, Mod64, Anc64, Sat64);
    package Spa32 is new
      Ricemath_Helmholtz.Saturation_P_Auto
-       (Float, Fl32, Idl32, Mod32, Res32, Anc32, Sat32);
+       (Float, Fl32, Idl32, Mod32, Anc32, Sat32);
    package SAR64 is new
      Saturation_Auto_Replay
        (Long_Float, Fl64, Idl64, Mod64, Anc64, Sat64, Spa64, SR64);

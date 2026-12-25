@@ -108,7 +108,8 @@ package body Ricemath_Helmholtz.Water_Transport is
       Ok                            : out Boolean)
    is
       Chi : constant Long_Float :=
-        Long_Float (Rho) / 322.0
+        Long_Float (Rho)
+        / 322.0
         * (22.064E6 / 322.0)
         * (Long_Float (Derivative)
            - Long_Float (Reference) * 970.644 / Long_Float (T));
@@ -153,10 +154,12 @@ package body Ricemath_Helmholtz.Water_Transport is
             else 2.0 * LEF.Arctan (W));
       begin
          return
-           (3.0 * S - 4.0 * S * S * S) / 12.0
+           (3.0 * S - 4.0 * S * S * S)
+           / 12.0
            - (2.0 * S * Cos) / (4.0 * A)
            + (1.0 - 1.25 * A * A) * S / (A * A)
-           - ((1.0 - 1.5 * A * A) * Psi
+           - ((1.0 - 1.5 * A * A)
+              * Psi
               - Ops64.Pow_F (abs (A * A - 1.0), 1.5) * L)
              / (A * A * A);
       end;
@@ -176,8 +179,7 @@ package body Ricemath_Helmholtz.Water_Transport is
       Tr := T / 647.096;
       R := Rho / 322.0;
       Inv := 1.0 / Tr;
-      Gas :=
-        1.67752 + Inv * (2.20462 + Inv * (0.636_656_4 - Inv * 0.241_605));
+      Gas := 1.67752 + Inv * (2.20462 + Inv * (0.636_656_4 - Inv * 0.241_605));
       for Term of Visc_Terms loop
          Sum :=
            Sum
@@ -213,8 +215,7 @@ package body Ricemath_Helmholtz.Water_Transport is
          return Base;
       end if;
       return
-        Transport
-          (Base.Value * Real (Ops64.Exp (0.068 * Viscosity_Y (Xi))));
+        Transport (Base.Value * Real (Ops64.Exp (0.068 * Viscosity_Y (Xi))));
    end Water_Viscosity_Enhanced;
 
    function Water_Conductivity (T, Rho : Real) return Res.Result is
@@ -297,7 +298,8 @@ package body Ricemath_Helmholtz.Water_Transport is
             Z     : constant Long_Float :=
               2.0
               / (Pi * Y)
-              * ((1.0 - Ratio) * LEF.Arctan (Y)
+              * ((1.0 - Ratio)
+                 * LEF.Arctan (Y)
                  + Ratio * Y
                  + Ops64.Exp_M1 (-1.0 / (1.0 / Y + Y * Y / (3.0 * R * R))));
             Enh   : constant Long_Float :=

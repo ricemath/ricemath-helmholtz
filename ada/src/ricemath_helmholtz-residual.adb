@@ -196,20 +196,21 @@ package body Ricemath_Helmholtz.Residual is
       end if;
       for T of Terms loop
          declare
-            P   : constant F.Derivs :=
+            P    : constant F.Derivs :=
               Power_One
                 ((N => T.N, D => T.D, T => 0.0, L => T.Ld, Gamma => T.Gd),
                  Dens,
                  Tau);
-            Lt  : constant Real := Real_Of (T.Lt);
-            G   : constant Real :=
+            Lt   : constant Real := Real_Of (T.Lt);
+            G    : constant Real :=
               Ops.Pow_F (Tau, T.T) * Ops.Exp (-T.Gt * Ops.Pow_F (Tau, Lt));
-            U   : constant Real :=
+            U    : constant Real :=
               T.T / Tau - T.Gt * Lt * Ops.Pow_F (Tau, Lt - 1.0);
-            G_T : constant Real := G * U;
+            G_T  : constant Real := G * U;
             G_Tt : constant Real :=
               G
-              * (U * U
+              * (U
+                 * U
                  - T.T / (Tau * Tau)
                  - T.Gt * Lt * (Lt - 1.0) * Ops.Pow_F (Tau, Lt - 2.0));
          begin

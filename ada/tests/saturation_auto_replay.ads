@@ -21,7 +21,7 @@ generic
    with package SP is new
      Ricemath_Helmholtz.Saturation_P (Real, F, I, M, others => <>);
    with package SPA is new
-     Ricemath_Helmholtz.Saturation_P_Auto (Real, F, I, M, others => <>);
+     Ricemath_Helmholtz.Saturation_P_Auto (Real, F, I, M, A, SP);
    with package SR is new Solver_Replay (Real, F, I, M, others => <>);
 package Saturation_Auto_Replay is
 

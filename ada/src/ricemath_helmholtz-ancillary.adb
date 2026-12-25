@@ -87,8 +87,7 @@ package body Ricemath_Helmholtz.Ancillary is
       elsif not (Ops.Is_Finite (P) and then P > 0.0) then
          return Bad_Positive ("p");
       elsif not (P < P_Crit) then
-         return
-           Res.Failed (Invalid_Input_Error ("p", "must be below p_crit"));
+         return Res.Failed (Invalid_Input_Error ("p", "must be below p_crit"));
       end if;
       Lower := Ancillary_Pressure (Terms, T_Crit, P_Crit, T_Min);
       if not Lower.Ok then

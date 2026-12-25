@@ -1,12 +1,13 @@
 package body Ricemath_Helmholtz.Saturation_P_Auto is
 
    function Saturation_P_From_Ancillary
-     (Fluid                    : M.Fluid_Model;
-      Pressure, Liquid, Vapor  : A.Term_Array;
-      T_Min, P                 : Real) return SP.Saturation
+     (Fluid                   : M.Fluid_Model;
+      Pressure, Liquid, Vapor : A.Term_Array;
+      T_Min, P                : Real) return SP.Saturation
    is
       T0 : constant A.Res.Result :=
-        A.Ancillary_Temperature (Pressure, Fluid.T_Crit, Fluid.P_Crit, T_Min, P);
+        A.Ancillary_Temperature
+          (Pressure, Fluid.T_Crit, Fluid.P_Crit, T_Min, P);
    begin
       if not T0.Ok then
          return (Ok => False, Failure => T0.Failure);
