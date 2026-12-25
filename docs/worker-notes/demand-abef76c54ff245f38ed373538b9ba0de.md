@@ -4,3 +4,4 @@ Start: review failed on gate output in docs/matlab.md octave test (strsplit/file
 - 2026-12-25T01:33:46Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-abef76c54ff245f38ed373538b9ba0de.md.
 Found: octave test seam-jump single output raises ricemath:helmholtz:unknown not :unavailable (check_code in matlab/src/mex_core.c). Fixing.
 - 2026-12-25T01:35:47Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-abef76c54ff245f38ed373538b9ba0de.md, matlab/src/mex_core.c.
+- 2026-12-25T01:36:48Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-abef76c54ff245f38ed373538b9ba0de.md, matlab/src/mex_core.c.
