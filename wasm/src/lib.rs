@@ -18,6 +18,10 @@ use ricemath_helmholtz::{
     Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, critical, density,
     flash, ideal, residual, saturation, saturation_p, state, virial,
 };
+use ricemath_helmholtz::{
+    IceForm, WaterConductivityCritical, melting_pressure, melting_range, sublimation_pressure,
+    water_conductivity, water_conductivity_enhanced, water_viscosity, water_viscosity_enhanced,
+};
 use ricemath_helmholtz_capi::{
     RmHelmholtzErrorDetail, error_code, fault_of, rm_helmholtz_error_kind_name,
     rm_helmholtz_version,
@@ -31,7 +35,7 @@ pub const MAX_ARGS: usize = 16_777_216;
 pub const C_EXPORTS: usize = 16;
 
 /// Function names; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 45] = [
+pub const FUNCTION_NAMES: [&CStr; 52] = [
     c"alpha0",
     c"alphar",
     c"power_terms",
@@ -77,9 +81,16 @@ pub const FUNCTION_NAMES: [&CStr; 45] = [
     c"mixture_alpha",
     c"departure",
     c"mixture_alpha_departure",
+    c"water_viscosity",
+    c"water_viscosity_enhanced",
+    c"water_conductivity",
+    c"water_conductivity_enhanced",
+    c"melting_pressure",
+    c"melting_range",
+    c"sublimation_pressure",
 ];
 /// Input names of each function (for the position in an error code), in list order.
-const INPUTS: [&str; 45] = [
+const INPUTS: [&str; 52] = [
     "ideal delta tau",
     "res delta tau",
     "delta tau terms",
@@ -125,6 +136,13 @@ const INPUTS: [&str; 45] = [
     "x components t_r rho_r delta tau",
     "x pairs delta tau",
     "x components t_r rho_r pairs delta tau",
+    "t rho",
+    "t rho drho_dp drho_dp_ref",
+    "t rho",
+    "t rho cp cv viscosity drho_dp drho_dp_ref",
+    "ice t",
+    "ice",
+    "t",
 ];
 
 /// Why a call failed.
@@ -820,6 +838,64 @@ fn g6<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fa
     Ok(())
 }
 
+/// The water functions (numbers 45 to 51): transport correlations and the melting curves.
+fn g7<T: Float>(k: u32, rd: &mut Rd<'_, T>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    match k {
+        45 => {
+            let [t, rho] = rd.arr()?;
+            one(out, water_viscosity(t, rho))?;
+        }
+        46 => {
+            let [t, rho, d, dr] = rd.arr()?;
+            one(out, water_viscosity_enhanced(t, rho, d, dr))?;
+        }
+        47 => {
+            let [t, rho] = rd.arr()?;
+            one(out, water_conductivity(t, rho))?;
+        }
+        48 => {
+            let [t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref] = rd.arr()?;
+            let c = WaterConductivityCritical {
+                cp,
+                cv,
+                viscosity,
+                drho_dp,
+                drho_dp_ref,
+            };
+            one(out, water_conductivity_enhanced(t, rho, &c))?;
+        }
+        49 => {
+            let ice = ice_of(rd.take()?)?;
+            let t = rd.f()?;
+            one(out, melting_pressure(ice, t))?;
+        }
+        50 => {
+            let (lo, hi) = melting_range::<T>(ice_of(rd.take()?)?);
+            put(out, &[lo, hi]);
+        }
+        51 => {
+            let t = rd.f()?;
+            one(out, sublimation_pressure(t))?;
+        }
+        _ => return Err(BAD_CALL),
+    }
+    Ok(())
+}
+/// The ice form of the C library number: 0 Ih, 1 III, 2 V, 3 VI, 4 VII.
+fn ice_of(x: f64) -> Result<IceForm, Fault> {
+    match to_u32(x) {
+        Some(0) => Ok(IceForm::Ih),
+        Some(1) => Ok(IceForm::III),
+        Some(2) => Ok(IceForm::V),
+        Some(3) => Ok(IceForm::VI),
+        Some(4) => Ok(IceForm::VII),
+        _ => Err(Fault::Core(Error::InvalidInput {
+            name: "ice",
+            reason: "must be 0 (Ih), 1 (III), 2 (V), 3 (VI), or 4 (VII)",
+        })),
+    }
+}
+
 /// Calls function number `function` with the list `args`; the result list goes to `out`.
 ///
 /// On any error `out` is empty.
@@ -843,6 +919,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         24..=31 => g3(function, &mut rd, out),
         32..=36 => g4(function, &mut rd, out),
         37..=39 => g5(function, &mut rd, out),
+        45..=51 => g7(function, &mut rd, out),
         _ => g6(function, &mut rd, out),
     }
     .and_then(|()| rd.end());
@@ -1833,8 +1910,8 @@ mod tests {
             assert_eq!(bits(&got), bits(&exp), "function {k}");
             k += 1;
         });
-        // wasm/tests/critical.rs and wasm/tests/mixture.rs cover the last eight functions.
-        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 8));
+        // wasm/tests/critical.rs, mixture.rs and water.rs cover the last fifteen functions.
+        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 15));
     }
     #[test]
     fn every_function_gives_the_core_bits_f64() {
@@ -1857,7 +1934,7 @@ mod tests {
     fn wrong_count_or_number_gives_100_and_empty_result() {
         let (st, out, code) = export(13, &FLUID, false);
         assert_eq!((st, out.len(), code), (100, 0, 100));
-        let (st, out, _) = export(45, &[], true);
+        let (st, out, _) = export(52, &[], true);
         assert_eq!((st, out.len()), (100, 0));
         let long = vec![0.0; MAX_ARGS + 1];
         let mut out = vec![1.0];
@@ -1918,9 +1995,9 @@ mod tests {
             .filter(|l| !l.contains("_f32;"))
             .count();
         assert_eq!(c, C_EXPORTS + 11);
-        // The last eight are the functions of the `critical` and `mixture` modules.
-        assert_eq!(c + 18, FUNCTION_NAMES.len());
+        // The last fifteen are the functions of the `critical`, `mixture` and water modules.
+        assert_eq!(c + 25, FUNCTION_NAMES.len());
         assert_eq!(INPUTS.len(), FUNCTION_NAMES.len());
-        assert_eq!(rm_helmholtz_wasm_function_count(), 45);
+        assert_eq!(rm_helmholtz_wasm_function_count(), 52);
     }
 }

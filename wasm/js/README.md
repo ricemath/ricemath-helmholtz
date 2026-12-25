@@ -1543,6 +1543,227 @@ show(m.f64.mixtureAlphaDeparture([0.25, 0.75], components, 275, 5500, pairs, 0.5
 
 - **Method:** Adds the result of `departure` to the result of `mixtureAlpha`. The data in the example is made up; the library includes no mixture parameters.
 
+### `waterViscosity`
+
+- **In plain words:** Finds the dynamic viscosity of ordinary water from its temperature and density. Use it for liquid water or steam when you know both.
+
+- **Call:** `m.f64.waterViscosity(t, rho)` returns a number. Use `m.f32.waterViscosity` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | K | Temperature | finite, greater than 0 |
+| `rho` | number | kg/m³ | Mass density | finite, at least 0 |
+
+- **Result:** A number: viscosity in Pa·s, without the critical enhancement.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or the result is not finite (``no_value``). The member `input` names the fault; correct that input so that it follows the limits in the table.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.waterViscosity(298.15, 998));
+```
+
+```text
+0.0008897351001498009
+```
+
+- **Method:** The IAPWS correlation for the viscosity of ordinary water in mass units. The module holds no data of other fluids.
+
+### `waterViscosityEnhanced`
+
+- **In plain words:** Finds the viscosity of ordinary water with the critical enhancement. Use it near the critical point of water.
+
+- **Call:** `m.f64.waterViscosityEnhanced(t, rho, drho_dp, drho_dp_ref)` returns a number. Use `m.f32.waterViscosityEnhanced` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | K | Temperature | finite, greater than 0 |
+| `rho` | number | kg/m³ | Mass density | finite, at least 0 |
+| `drho_dp` | number | kg/(m³·Pa) | Density slope with pressure at `t` and `rho`, from your water model | finite, at least 0 |
+| `drho_dp_ref` | number | kg/(m³·Pa) | The same slope at the reference temperature | finite, at least 0 |
+
+- **Result:** A number: viscosity in Pa·s, including the enhancement.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or the result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.waterViscosityEnhanced(647.35, 322, 0.001, 0.00001));
+```
+
+```text
+0.00004049618825737727
+```
+
+- **Method:** The viscosity of `waterViscosity` times the critical factor of the IAPWS correlation.
+
+### `waterConductivity`
+
+- **In plain words:** Finds the thermal conductivity of ordinary water from its temperature and density.
+
+- **Call:** `m.f64.waterConductivity(t, rho)` returns a number. Use `m.f32.waterConductivity` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | K | Temperature | finite, greater than 0 |
+| `rho` | number | kg/m³ | Mass density | finite, at least 0 |
+
+- **Result:** A number: conductivity in W/(m·K), without the critical enhancement.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``) or the result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.waterConductivity(298.15, 998));
+```
+
+```text
+0.6077128675880679
+```
+
+- **Method:** The IAPWS correlation for the thermal conductivity of ordinary water in mass units.
+
+### `waterConductivityEnhanced`
+
+- **In plain words:** Finds the conductivity of ordinary water with the critical enhancement. You give the extra values from your own water model.
+
+- **Call:** `m.f64.waterConductivityEnhanced(t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref)` returns a number. Use `m.f32.waterConductivityEnhanced` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | K | Temperature | finite, greater than 0 |
+| `rho` | number | kg/m³ | Mass density | finite, at least 0 |
+| `cp` | number | J/(kg·K) | Isobaric heat capacity | finite, greater than 0 |
+| `cv` | number | J/(kg·K) | Isochoric heat capacity | finite, greater than 0, not above `cp` |
+| `viscosity` | number | Pa·s | Viscosity | finite, greater than 0 |
+| `drho_dp`, `drho_dp_ref` | number | kg/(m³·Pa) | Density slope with pressure, and the same slope at the reference temperature | finite, at least 0 |
+
+- **Result:** A number: conductivity in W/(m·K), including the enhancement.
+
+- **Errors:** The function throws `HelmholtzError`. An input is invalid (``invalid_input``, `cv` above `cp` included) or the result is not finite (``no_value``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.waterConductivityEnhanced(298.15, 998, 4200, 4000, 0.001, 0.000001, 0.000001));
+```
+
+```text
+0.6077128675880679
+```
+
+- **Method:** The base conductivity plus the critical term of the IAPWS correlation. The example is far from the critical point, so the term is very small.
+
+### `meltingPressure`
+
+- **In plain words:** Finds the melting pressure of an ice form of ordinary water at a temperature.
+
+- **Call:** `m.f64.meltingPressure(ice, t)` returns a number. Use `m.f32.meltingPressure` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ice` | number | none | Ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII | one of these whole numbers |
+| `t` | number | K | Temperature | inside the range that `meltingRange(ice)` gives |
+
+- **Result:** A number: pressure in Pa.
+
+- **Errors:** The function throws `HelmholtzError`. `ice` is not one of 0 to 4, or `t` is outside the range of the ice form (``invalid_input``). The member `input` names the fault.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.meltingPressure(0, 260));
+```
+
+```text
+138268113.0022179
+```
+
+- **Method:** The melting-curve equations of IAPWS R14-08(2011).
+
+### `meltingRange`
+
+- **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+- **Call:** `m.f64.meltingRange(ice)` returns `MeltingRange`. Use `m.f32.meltingRange` for single precision.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ice` | number | none | Ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII | one of these whole numbers |
+
+- **Result:** `MeltingRange`: `lo` and `hi`, temperatures in K, ends included.
+
+- **Errors:** The function throws `HelmholtzError` (``invalid_input``, member `input` is `ice`) when `ice` is not one of 0 to 4.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(JSON.stringify(m.f64.meltingRange(0)));
+```
+
+```text
+{"lo":251.165,"hi":273.16}
+```
+
+- **Method:** The limits of Section 3 of IAPWS R14-08(2011).
+
+### `sublimationPressure`
+
+- **In plain words:** Finds the sublimation pressure of ordinary water ice at a temperature.
+
+- **Call:** `m.f64.sublimationPressure(t)` returns a number. Use `m.f32.sublimationPressure` for single precision. It takes the same arguments, rounds them to 32 bits and computes in 32 bits.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | K | Temperature | inside the fixed sublimation interval of the correlation |
+
+- **Result:** A number: pressure in Pa.
+
+- **Errors:** The function throws `HelmholtzError` (``invalid_input``, member `input` is `t`) when `t` is outside the interval.
+
+- **Example:**
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.sublimationPressure(250));
+```
+
+```text
+76.01266951024644
+```
+
+- **Method:** The sublimation equation of IAPWS R14-08(2011).
+
 ## Errors
 
 A numerical failure throws `HelmholtzError`. It has these members:

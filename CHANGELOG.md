@@ -6,6 +6,8 @@
 
 - Python: build a source package (no built C library) and free-threaded 3.14t wheels in wheels.yml; the ctypes layer can load the C functions from the pyo3 module file.
 
+- JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
+
 - Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
 
 - Ada: add `Water_Melting` with `Melting_Pressure`, `Melting_Range` and `Sublimation_Pressure`.
