@@ -158,16 +158,40 @@ procedure Test_Runner is
 
    package Spa64 is new
      Ricemath_Helmholtz.Saturation_P_Auto
-       (Long_Float, Fl64, Idl64, Mod64, Anc64, Sat64);
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Anc64,
+        Sat64);
    package Spa32 is new
      Ricemath_Helmholtz.Saturation_P_Auto
-       (Float, Fl32, Idl32, Mod32, Anc32, Sat32);
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Anc32,
+        Sat32);
    package SAR64 is new
      Saturation_Auto_Replay
-       (Long_Float, Fl64, Idl64, Mod64, Anc64, Sat64, Spa64, SR64);
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Anc64,
+        Sat64,
+        Spa64,
+        SR64);
    package SAR32 is new
      Saturation_Auto_Replay
-       (Float, Fl32, Idl32, Mod32, Anc32, Sat32, Spa32, SR32);
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Anc32,
+        Sat32,
+        Spa32,
+        SR32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -853,8 +877,7 @@ procedure Test_Runner is
    --  Given the rows of tests/data/saturation_auto*.tsv, when
    --  Ancillary_Temperature and Saturation_P_From_Ancillary run, then the
    --  values are inside the row bounds and the error rows give their error.
-   procedure Test_Saturation_Auto
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Saturation_Auto (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       R64, E64, F64, R32, E32, F32 : Natural;
@@ -923,10 +946,26 @@ procedure Test_Runner is
 
    package Sp_Replay64 is new
      Spinodal_Replay
-       (Long_Float, Fl64, Idl64, Mod64, Res64, Anc64, Sa64, Crit64, SR64);
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Res64,
+        Anc64,
+        Sa64,
+        Crit64,
+        SR64);
    package Sp_Replay32 is new
      Spinodal_Replay
-       (Float, Fl32, Idl32, Mod32, Res32, Anc32, Sa32, Crit32, SR32);
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Res32,
+        Anc32,
+        Sa32,
+        Crit32,
+        SR32);
 
    --  Given the rows of tests/data/critical.tsv and critical_f32.tsv, when
    --  Spinodal_Densities runs, then the values are inside the row bound and
@@ -937,12 +976,10 @@ procedure Test_Runner is
    begin
       Sp_Replay64.Run ("tests/data/critical.tsv", Values, Errors, Failed);
       Assert
-        (Values = 32 and then Errors = 4 and then Failed = 0,
-         "f64 spinodal");
+        (Values = 32 and then Errors = 4 and then Failed = 0, "f64 spinodal");
       Sp_Replay32.Run ("tests/data/critical_f32.tsv", Values, Errors, Failed);
       Assert
-        (Values = 32 and then Errors = 4 and then Failed = 0,
-         "f32 spinodal");
+        (Values = 32 and then Errors = 4 and then Failed = 0, "f32 spinodal");
    end Test_Spinodal;
 
    package Wt32 is new Ricemath_Helmholtz.Water_Transport (Float);
@@ -953,8 +990,7 @@ procedure Test_Runner is
    --  Given the rows of tests/data/water_viscosity.tsv and
    --  water_conductivity.tsv, when each function runs, then the values are
    --  inside the row bound and bad inputs name the field.
-   procedure Test_Water_Transport
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Water_Transport (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       Rows, Failed : Natural;

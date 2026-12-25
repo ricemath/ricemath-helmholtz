@@ -53,7 +53,7 @@ package body Double_Exp_Replay is
    is
       Table_In : constant Table := Read (Path);
       Eps      : constant Long_Float :=
-        Long_Float (2.0 ** (1 - Real'Machine_Mantissa));
+        Long_Float (2.0**(1 - Real'Machine_Mantissa));
       Big      : Real := Real'Last;
    begin
       Values := 0;
@@ -93,11 +93,11 @@ package body Double_Exp_Replay is
                         Y : constant Long_Float :=
                           Long_Float
                             (case Natural (Number (Row (7))) is
-                               when 0 => V.A,
-                               when 1 => V.A_D,
-                               when 2 => V.A_T,
-                               when 3 => V.A_DD,
-                               when 4 => V.A_DT,
+                               when 0      => V.A,
+                               when 1      => V.A_D,
+                               when 2      => V.A_T,
+                               when 3      => V.A_DD,
+                               when 4      => V.A_DT,
                                when others => V.A_TT);
                      begin
                         Ok :=
