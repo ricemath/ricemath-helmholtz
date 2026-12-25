@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
+
 - C release: new archives for Windows on ARM64 and for the levels x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 
 - Ada: the tolerances and stop rules now use the machine epsilon of each type (`Real'Model_Epsilon`), as Rust does. Results can change a little: for `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so a few last digits of solver results may differ.
