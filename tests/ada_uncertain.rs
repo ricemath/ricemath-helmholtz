@@ -194,7 +194,7 @@ fn ada_unavailable_output_raises() {
 
 /// Builds and runs `ada/examples/water_melting_uncertain_example.adb`; `None` without a tool chain.
 fn run_melting_example() -> Option<String> {
-    let _guard = BUILD_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = BUILD_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let root = root();
     if !root
         .join("ada/examples/water_melting_uncertain_example.adb")
