@@ -92,10 +92,14 @@ func TestWaterConductivityMatchesReference(t *testing.T) {
 	for _, name := range []string{"water_conductivity", "water_conductivity_enhanced"} {
 		for _, f := range tsvRows(t, "tests/data/water_conductivity.tsv", name) {
 			tt, rho := num(t, f[1]), num(t, f[2])
-			c := WaterConductivityCritical[float64]{Cp: num(t, f[3]), Cv: num(t, f[4]), Viscosity: num(t, f[5]),
-				DrhoDp: num(t, f[6]), DrhoDpRef: num(t, f[7])}
-			c32 := WaterConductivityCritical[float32]{Cp: float32(c.Cp), Cv: float32(c.Cv), Viscosity: float32(c.Viscosity),
-				DrhoDp: float32(c.DrhoDp), DrhoDpRef: float32(c.DrhoDpRef)}
+			c := WaterConductivityCritical[float64]{
+				Cp: num(t, f[3]), Cv: num(t, f[4]), Viscosity: num(t, f[5]),
+				DrhoDp: num(t, f[6]), DrhoDpRef: num(t, f[7]),
+			}
+			c32 := WaterConductivityCritical[float32]{
+				Cp: float32(c.Cp), Cv: float32(c.Cv), Viscosity: float32(c.Viscosity),
+				DrhoDp: float32(c.DrhoDp), DrhoDpRef: float32(c.DrhoDpRef),
+			}
 			want, tol64, tol32 := num(t, f[8]), num(t, f[10]), num(t, f[11])
 			var got, got32 float64
 			var err, err32 error
