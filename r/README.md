@@ -414,6 +414,438 @@ Every function name below is the name of the Rust function. In R each name has t
 
 Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, power_terms, gauss_terms, nonanalytic_terms, double_exp_terms, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, sinh_cosh_terms, State::to_array, StateDerived::to_array, saturation_t_from_ancillary, saturation_t_from_spinodal, vaporization, saturation_slopes, flash_ph, flash_ps, flash_tq, flash_pq, flash_trho, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, ancillary_temperature, saturation_p_from_ancillary, joule_thomson_inversion_zero_density, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, departure, mixture_alpha_departure
 
+### water_viscosity
+
+**R call:** `rm_water_viscosity(t, rho)`
+
+**In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_water_viscosity(298.15, 998)
+print(signif(out, 6))
+```
+
+```
+[1] 0.000889735
+```
+
+**Method:** IAPWS R12-08 base correlation.
+
+### water_viscosity_enhanced
+
+**R call:** `rm_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref)`
+
+**In plain words:** Finds how strongly ordinary water resists flow, including the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; drho_dp and drho_dp_ref in kg/(m³ Pa) >= 0, at t and 970.644 K at the same density. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_water_viscosity_enhanced(298.15, 998, 0, 0)
+print(signif(out, 6))
+```
+
+```
+[1] 0.000889735
+```
+
+**Method:** IAPWS R12-08 scientific critical enhancement.
+
+### water_conductivity
+
+**R call:** `rm_water_conductivity(t, rho)`
+
+**In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_water_conductivity(298.15, 998)
+print(signif(out, 6))
+```
+
+```
+[1] 0.607713
+```
+
+**Method:** IAPWS R15-11 base correlation.
+
+### water_conductivity_enhanced
+
+**R call:** `rm_water_conductivity_enhanced(t, rho, critical)`
+
+**In plain words:** Finds how well ordinary water conducts heat, including the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; critical holds cp >= cv > 0 in J/(kg K), viscosity > 0 in Pa s, and both density-pressure derivatives >= 0 in kg/(m³ Pa). All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+critical <- list(cp = 10000, cv = 3000, viscosity = 4e-5, drho_dp = 0, drho_dp_ref = 1e-6)
+out <- rm_water_conductivity_enhanced(647.35, 322, critical)
+print(signif(out, 6))
+```
+
+```
+[1] 0.256242
+```
+
+**Method:** IAPWS R15-11 scientific critical enhancement.
+
+### melting_pressure
+
+**R call:** `rm_melting_pressure(ice, t)`
+
+**In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
+
+**Result:** Melting pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_melting_pressure("Ih", 260)
+print(signif(out, 6))
+```
+
+```
+[1] 138268000
+```
+
+**Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### melting_range
+
+**R call:** `rm_melting_range(ice)`
+
+**In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII.
+
+**Result:** Lowest and highest temperature in K.
+
+**It fails when:** It does not fail.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_melting_range("Ih")
+print(signif(unlist(out), 6))
+```
+
+```
+     lo      hi 
+251.165 273.160 
+```
+
+**Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### sublimation_pressure
+
+**R call:** `rm_sublimation_pressure(t)`
+
+**In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given temperature.
+
+**Inputs:** t in K, finite, from 50 K to 273.16 K.
+
+**Result:** Sublimation pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_sublimation_pressure(250)
+print(signif(out, 6))
+```
+
+```
+[1] 76.0127
+```
+
+**Method:** IAPWS R14-08(2011) Eq. 6.
+
+### saturation_t_from_spinodal
+
+**R call:** `rm_saturation_t_from_spinodal(fluid, t)`
+
+**In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: temperature in K, above 0 and below the critical temperature.
+
+**Result:** Saturation pressure in Pa, both densities in mol/m³ and the step count.
+
+**It fails when:** An input is invalid (`InvalidInput`), there is no pressure range between the stability limits (`NoValue`), or a solve does not converge (`NoConvergence`).
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_saturation_t_from_spinodal(fluid, 242.67)
+print(signif(unlist(out), 6))
+```
+
+```
+          p       rho_l       rho_v  iterations 
+157953.0000   9663.4000     82.7164      2.0000 
+```
+
+**Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
+
+### vaporization
+
+**R call:** `rm_vaporization(fluid, t, rho_l0, rho_v0)`
+
+**In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Errors from either endpoint state also pass through.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_vaporization(fluid, 242.67, s[["rho_l"]], s[["rho_v"]])
+print(signif(unlist(out), 6))
+```
+
+```
+          p       rho_l       rho_v  iterations          dh          ds 
+157953.0000   9663.4000     82.7164      3.0000  16779.0000     69.1431 
+      dp_dt 
+  5768.6500 
+```
+
+**Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
+
+### saturation_slopes
+
+**R call:** `rm_saturation_slopes(fluid, t, liquid0, vapor0)`
+
+**In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `liquid0`, `vapor0`: finite starts with `0 < vapor0 < liquid0`, in mol/m³; close enough for convergence.
+
+**Result:** A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_saturation_slopes(fluid, 242.67, s[["rho_l"]], s[["rho_v"]])
+print(signif(unlist(out), 6))
+```
+
+```
+         vap_sat_p      vap_sat_rho_l      vap_sat_rho_v vap_sat_iterations 
+      157953.00000         9663.40000           82.71640            3.00000 
+            vap_dh             vap_ds          vap_dp_dt          drho_l_dt 
+       16779.00000           69.14310         5768.65000          -15.36520 
+         drho_v_dt            dh_l_dt            dh_v_dt            c_sat_l 
+           2.80561           86.35310           25.22140           85.75620 
+           c_sat_v 
+         -44.51860 
+```
+
+**Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
+
+### flash_ph
+
+**R call:** `rm_flash_ph(fluid, p, h, t_lo, t_hi)`
+
+**In plain words:** Finds temperature and density from pressure and enthalpy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `h`: finite molar enthalpy in J/mol, either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+
+**Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+**It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_flash_ph(fluid, 1.2e7, rm_state(fluid, 450, 8000)[["h"]], 300, 700)
+print(signif(unlist(out), 6))
+```
+
+```
+       t      rho  quality 
+ 449.308 7339.410      NaN 
+```
+
+**Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### flash_ps
+
+**R call:** `rm_flash_ps(fluid, p, s, t_lo, t_hi)`
+
+**In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `s`: finite molar entropy in J/(mol K), either sign; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+
+**Result:** A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
+
+**It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_flash_ps(fluid, 1.2e7, rm_state(fluid, 450, 8000)[["s"]], 300, 700)
+print(signif(unlist(out), 6))
+```
+
+```
+       t      rho  quality 
+ 441.559 7527.920      NaN 
+```
+
+**Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### flash_tq
+
+**R call:** `rm_flash_tq(fluid, t, quality, rho_l0, vapor_start)`
+
+**In plain words:** Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use it for a specified liquid and vapor share.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1, without units; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_flash_tq(fluid, 242.67, 0.5, s[["rho_l"]], s[["rho_v"]])
+print(signif(unlist(out), 6))
+```
+
+```
+          t           p       rho_l       rho_v         rho           u 
+   242.6700 157953.0000   9663.4000     82.7164    164.0290  12781.6000 
+          h           s 
+ 13744.5000     36.7331 
+```
+
+**Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
+
+### flash_pq
+
+**R call:** `rm_flash_pq(fluid, p, quality, t0, rho_l0, vapor_start)`
+
+**In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `t0`: finite start temperature with `0 < t0 < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1, without units; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence.
+
+**Result:** A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_flash_pq(fluid, s[["p"]], 0.5, 242.67, s[["rho_l"]], s[["rho_v"]])
+print(signif(unlist(out), 6))
+```
+
+```
+          t           p       rho_l       rho_v         rho           u 
+   242.6700 157953.0000   9663.4000     82.7164    164.0290  12781.6000 
+          h           s 
+ 13744.5000     36.7331 
+```
+
+**Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
+
+### flash_trho
+
+**R call:** `rm_flash_trho(fluid, t, rho, rho_l0, vapor_start)`
+
+**In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite bulk molar density > 0 mol/m³; `rho_l0`: finite liquid start density > 0 mol/m³; `vapor_start`: finite vapor start density with `0 < vapor_start < rho_l0`, in mol/m³ (reported as `rho_v0` in errors). Starts must be close enough for convergence. The start checks apply even at or above the critical temperature.
+
+**Result:** A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail.
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_flash_trho(fluid, 242.67, 0.5 * (s[["rho_l"]] + s[["rho_v"]]), s[["rho_l"]], s[["rho_v"]])
+print(out$phase)
+print(signif(unlist(out[-1]), 6))
+```
+
+```
+[1] "vapor"
+      quality       state_p       state_z       state_u       state_h 
+  8.48712e-03   0.00000e+00   0.00000e+00   0.00000e+00   0.00000e+00 
+      state_s       state_a       state_g      state_cv      state_cp 
+  0.00000e+00   0.00000e+00   0.00000e+00   0.00000e+00   0.00000e+00 
+      state_w state_dp_drho   state_dp_dt  state_ln_phi       flash_t 
+  0.00000e+00   0.00000e+00   0.00000e+00   0.00000e+00   2.42670e+02 
+      flash_p   flash_rho_l   flash_rho_v     flash_rho       flash_u 
+  1.57953e+05   9.66340e+03   8.27164e+01   4.87306e+03   5.46503e+03 
+      flash_h       flash_s 
+  5.49744e+03   2.74838e+00 
+```
+
+**Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
+
+### joule_thomson_inversion_zero_density
+
+**R call:** `rm_joule_thomson_inversion_zero_density(fluid, t_lo, t_hi)`
+
+**In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+
+**Result:** A root temperature in K within the bracket; the interval can contain more than one root.
+
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
+
+**Example:** With the made-up `fluid` of the [Example](#example) page section replaced by the fluid below, and `s` the saturation state at 242.67 K from `rm_saturation_t_from_spinodal`:
+
+```r
+out <- rm_joule_thomson_inversion_zero_density(fluid, 100, 4000)
+print(signif(out, 6))
+```
+
+```
+[1] 2500.73
+```
+
+**Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
 ## Release notes
 
 ### 0.1.2 — R 2026-12-16
