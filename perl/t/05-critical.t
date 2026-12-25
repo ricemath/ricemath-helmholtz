@@ -17,7 +17,7 @@ sub tsv {
     return @lines;
 }
 my @cases = map { [ split /\t/xms ] } tsv( 'fixtures', 'cases.tsv' );
-sub field {
+sub tfield {
     my ( $kind, $code, $name ) = @_;
     for my $c (@cases) { return $c->[3] if $c->[0] eq $kind && $c->[1] == $code && $c->[2] eq $name; }
     return croak "no $kind $code $name";
@@ -25,21 +25,21 @@ sub field {
 sub pairs { my ( $text, @keys ) = @_; return $text eq q{-} ? [] : [ map { my @v = split /,/xms; +{ map { $keys[$_] => $v[$_] } 0 .. $#keys } } split /;/xms, $text ]; }
 sub fluid {
     my ($code) = @_;
-    my %f = map { $_ => field( 'fluid', $code, $_ ) } qw(t_red rho_red r molar_mass t_crit p_crit rho_crit rho_max);
-    my @c = split /,/xms, field( 'ideal', $code, 'const' );
-    my $ic = field( 'fluid', $code, 'ideal' );
-    my $pc = field( 'fluid', $code, 'power' );
-    my $gc = field( 'fluid', $code, 'gauss' );
-    my $nc = field( 'fluid', $code, 'nonanalytic' );
+    my %f = map { $_ => tfield( 'fluid', $code, $_ ) } qw(t_red rho_red r molar_mass t_crit p_crit rho_crit rho_max);
+    my @c = split /,/xms, tfield( 'ideal', $code, 'const' );
+    my $ic = tfield( 'fluid', $code, 'ideal' );
+    my $pc = tfield( 'fluid', $code, 'power' );
+    my $gc = tfield( 'fluid', $code, 'gauss' );
+    my $nc = tfield( 'fluid', $code, 'nonanalytic' );
     $f{ideal} = {
         a1 => $c[0], a2 => $c[1], c => $c[2],
-        power  => pairs( field( 'ideal', $ic, 'power' ),  qw(n t) ),
-        planck => pairs( field( 'ideal', $ic, 'planck' ), qw(v theta) ),
+        power  => pairs( tfield( 'ideal', $ic, 'power' ),  qw(n t) ),
+        planck => pairs( tfield( 'ideal', $ic, 'planck' ), qw(v theta) ),
     };
     $f{residual} = {
-        power       => pairs( field( 'power', $pc, 'terms' ), qw(n d t l gamma) ),
-        gauss       => $gc ? pairs( field( 'gauss', $gc, 'terms' ), qw(n d t eta beta gamma epsilon) ) : [],
-        nonanalytic => $nc ? pairs( field( 'nonanalytic', $nc, 'terms' ), qw(n a b beta big_a big_b big_c big_d) ) : [],
+        power       => pairs( tfield( 'power', $pc, 'terms' ), qw(n d t l gamma) ),
+        gauss       => $gc ? pairs( tfield( 'gauss', $gc, 'terms' ), qw(n d t eta beta gamma epsilon) ) : [],
+        nonanalytic => $nc ? pairs( tfield( 'nonanalytic', $nc, 'terms' ), qw(n a b beta big_a big_b big_c big_d) ) : [],
     };
     return \%f;
 }
@@ -60,8 +60,8 @@ for my $line ( tsv( 'data', 'critical_point.tsv' ) ) {
     else {
         $r = $fn eq 'saturation_t_from_spinodal'
             ? saturation_t_from_spinodal( $f, $t )
-            : saturation_t_from_ancillary( $f, pairs( field( 'ancillary', 2, 'terms' ), qw(n t) ),
-            pairs( field( 'ancillary', 3, 'terms' ), qw(n t) ), $t );
+            : saturation_t_from_ancillary( $f, pairs( tfield( 'ancillary', 2, 'terms' ), qw(n t) ),
+            pairs( tfield( 'ancillary', 3, 'terms' ), qw(n t) ), $t );
         $key = (qw(p rho_l rho_v))[$out];
     }
     near( $r->{$key}, $o, 1e-9, "$fn $code $t $key" );
