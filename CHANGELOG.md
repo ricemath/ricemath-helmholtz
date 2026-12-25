@@ -5,7 +5,7 @@
 ## Unreleased
 
 - COBOL: a user page, a water example, and the COBOL tests (replay and water reference data) now run in the gate. The replay test is corrected (case offset, status kind, null-pointer call). The mixture, flash and other listed calls have no COBOL call yet; the page names them.
-- Fortran: new calls for water viscosity, water conductivity, ice melting pressure and range, sublimation pressure, and the mixture reducing values (GERG and Lemmon-Jacobsen); a user page; the Fortran tests now run in the gate. Outputs now stay unchanged on an error, and empty term lists pass a valid pointer.
+- Fortran: new calls for water viscosity, water conductivity, ice melting pressure and range, sublimation pressure,, the mixture reducing values and the departure energy (GERG and Lemmon-Jacobsen); a user page; the Fortran tests now run in the gate. Outputs now stay unchanged on an error, and empty term lists pass a valid pointer.
 - Ada: the tolerances and stop rules now use the machine epsilon of each type (`Real'Model_Epsilon`), as Rust does. Results can change a little: for `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so a few last digits of solver results may differ.
 - C users can include the optional header `ricemath_helmholtz_uncertain.h` for `_propagate` calls (and `_propagate_f32`) of the twelve in-scope functions: value, standard deviation, optional correlation table, note and optional full gradient. The plain header does not change.
 

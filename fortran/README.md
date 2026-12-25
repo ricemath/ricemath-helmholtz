@@ -176,7 +176,19 @@ status: 0 is success, any other value is an error code. On an error the output a
 
 **It fails when:** the fractions do not add up to 1, or a size is wrong (kind 1). The outputs stay unchanged.
 
-Not in this language: `departure`, `mixture_alpha` and `mixture_alpha_departure` (they need nested lists of terms; use the C library).
+### departure
+
+**In plain words:** Finds the departure energy of a mixture and its derivatives. It is the part of the mixture energy that comes from pairs of components.
+
+**Call:** `status = rmh_departure(x, pairs, delta, tau, dx, out)`
+
+**Inputs:** `x` are the mole fractions (they add up to 1); `pairs` holds n(n-1)/2 `rmh_departure_pair` values, each with the factor `f` and its `power` and `gerg` term lists; `delta` is the reduced density and `tau` the inverse reduced temperature (both without unit); `dx` has one element for each component.
+
+**Result:** `out` is an `rmh_derivs` (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`, no unit). `dx` gets the derivative with respect to each mole fraction. For a pure component all six values are 0.
+
+**It fails when:** the fractions do not add up to 1, `delta` is negative, or a size is wrong (kind 1). The outputs stay unchanged.
+
+Not in this language: `mixture_alpha` and `mixture_alpha_departure` (they need nested lists of components; use the C library).
 
 ## Plain usage
 
@@ -706,7 +718,7 @@ in this module have no jump seams, so no output is unavailable. Plain calls do n
 
 Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, gerg_terms, mixture_alpha, departure, mixture_alpha_departure, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, ancillary_pressure_u, ancillary_pressure_u_f32, ancillary_pressure_propagate, ancillary_pressure_dt_u, ancillary_pressure_dt_u_f32, ancillary_pressure_dt_propagate, ancillary_liquid_density_u, ancillary_liquid_density_u_f32, ancillary_liquid_density_propagate, ancillary_liquid_density_dt_u, ancillary_liquid_density_dt_u_f32, ancillary_liquid_density_dt_propagate, ancillary_vapor_density_u, ancillary_vapor_density_u_f32, ancillary_vapor_density_propagate, ancillary_vapor_density_dt_u, ancillary_vapor_density_dt_u_f32, ancillary_vapor_density_dt_propagate, surface_tension_u, surface_tension_u_f32, surface_tension_propagate, surface_tension_dt_u, surface_tension_dt_u_f32, surface_tension_dt_propagate, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, Measured::new, Measured::exact, Measured::value, Measured::std_dev, check_correlation, propagate, melting_pressure_u, melting_pressure_u_f32, melting_pressure_propagate, sublimation_pressure_u, sublimation_pressure_u_f32, sublimation_pressure_propagate, water_viscosity_u, water_viscosity_u_f32, water_viscosity_propagate, water_viscosity_enhanced_u, water_viscosity_enhanced_u_f32, water_viscosity_enhanced_propagate, water_conductivity_u, water_conductivity_u_f32, water_conductivity_propagate, water_conductivity_enhanced_u, water_conductivity_enhanced_u_f32, water_conductivity_enhanced_propagate, WaterConductivityCriticalU::new_u
 
-These functions have no Fortran call yet, or are Rust-only helpers: `departure`, `mixture_alpha`, `mixture_alpha_departure`, `reducing_gerg` and `reducing_lj` need the types of a mixture, which this module does not have yet.
+These functions have no Fortran call yet, or are Rust-only helpers: `mixture_alpha` and `mixture_alpha_departure` need nested lists of components, which this module does not have yet.
 
 ## Release notes
 
