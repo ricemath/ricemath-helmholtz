@@ -1910,8 +1910,8 @@ mod tests {
             assert_eq!(bits(&got), bits(&exp), "function {k}");
             k += 1;
         });
-        // wasm/tests/critical.rs and wasm/tests/mixture.rs cover the last eight functions.
-        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 8));
+        // wasm/tests/critical.rs, mixture.rs and water.rs cover the last fifteen functions.
+        assert_eq!(usize::try_from(k), Ok(FUNCTION_NAMES.len() - 15));
     }
     #[test]
     fn every_function_gives_the_core_bits_f64() {
