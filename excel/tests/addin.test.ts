@@ -31,12 +31,12 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given generated metadata, when checked, then all 53 functions match", (t): void => {
+await test("Given generated metadata, when checked, then all 60 functions match", (t): void => {
   const dir = sandbox(t);
   assert.equal(run(dir, "functions-json", "--check").status, 0);
   const json = readFileSync(join(dir, "excel/generated/functions.json"), "utf8");
   const metadata = JSON.parse(json) as { functions: { id: string }[] };
-  assert.equal(metadata.functions.length, 53);
+  assert.equal(metadata.functions.length, 60);
   assert.ok(json.endsWith("\n"));
 });
 await test("Given changed JSDoc, when checked, then the function is named", (t): void => {
