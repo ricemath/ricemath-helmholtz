@@ -256,7 +256,7 @@ TOP = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 }
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list: files that tests/doc_examples.rs reads or links.
 EXTRA = (
     "PLAN.md", "spec/", "docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
@@ -302,6 +302,11 @@ if size > LIMIT:
     fail(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_PACKAGE
+
+step "crates.io package: every named bench, test and example is packed (standard-library check)"
+mkdir -p target
+cargo package --list --allow-dirty --offline > target/package-list.txt || fail "cargo package --list failed"
+python3 -I tools/check_package_files.py < target/package-list.txt
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -544,6 +549,7 @@ cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fix
 node wasm/tests/replay.mjs
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/uncertain.mjs
+node --test wasm/tests/water_uncertain.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/helmholtz.wasm > target/wasm/example.actual
