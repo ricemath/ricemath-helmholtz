@@ -275,7 +275,9 @@ fn ada_melting_edges() {
     let far = find("sublimation_pressure", 300.0, 0.5);
     assert!(far.tail.starts_with("plain-error"), "{}", far.tail);
     // the corner case: wide std_dev near the range end gives the note
-    assert!(find("melting_pressure_III", 256.0, 2.0)
-        .tail
-        .contains("near_limit: t"));
+    assert!(
+        find("melting_pressure_III", 256.0, 2.0)
+            .tail
+            .contains("near_limit: t")
+    );
 }
