@@ -15,7 +15,6 @@ package body Saturation_Auto_Replay is
 
       function Fit (Code : String; Factor : Long_Float) return A.Term_Array;
       function Fit (Code : String; Factor : Long_Float) return A.Term_Array is
-         Parts : String_Vectors.Vector;
          Text  : String_Vectors.Vector;
       begin
          for Row of Cases.Rows loop
@@ -59,7 +58,6 @@ package body Saturation_Auto_Replay is
                   end;
                end if;
             end loop;
-            Parts.Clear;
             return R (1 .. Count);
          end;
       end Fit;

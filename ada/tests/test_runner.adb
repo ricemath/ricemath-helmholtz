@@ -29,6 +29,8 @@ with Ricemath_Helmholtz.Virial;
 with Ricemath_Helmholtz.Flash;
 with Ricemath_Helmholtz.Critical;
 with Critical_Replay;
+with Ricemath_Helmholtz.Saturation_P_Auto;
+with Saturation_Auto_Replay;
 with Ricemath_Helmholtz.Water_Melting;
 with Water_Melting_Replay;
 with Double_Exp_Replay;
@@ -153,6 +155,19 @@ procedure Test_Runner is
         Sa32,
         Crit32,
         SR32);
+
+   package Spa64 is new
+     Ricemath_Helmholtz.Saturation_P_Auto
+       (Long_Float, Fl64, Idl64, Mod64, Res64, Anc64, Sat64);
+   package Spa32 is new
+     Ricemath_Helmholtz.Saturation_P_Auto
+       (Float, Fl32, Idl32, Mod32, Res32, Anc32, Sat32);
+   package SAR64 is new
+     Saturation_Auto_Replay
+       (Long_Float, Fl64, Idl64, Mod64, Anc64, Sat64, Spa64, SR64);
+   package SAR32 is new
+     Saturation_Auto_Replay
+       (Float, Fl32, Idl32, Mod32, Anc32, Sat32, Spa32, SR32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
    package Double is new Ricemath_Helmholtz.Results (Long_Float);
@@ -346,6 +361,8 @@ procedure Test_Runner is
    procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Saturation_Auto
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Spinodal (T : in out AUnit.Test_Cases.Test_Case'Class);
@@ -833,6 +850,28 @@ procedure Test_Runner is
          "critical f32");
    end Test_Critical;
 
+   --  Given the rows of tests/data/saturation_auto*.tsv, when
+   --  Ancillary_Temperature and Saturation_P_From_Ancillary run, then the
+   --  values are inside the row bounds and the error rows give their error.
+   procedure Test_Saturation_Auto
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      R64, E64, F64, R32, E32, F32 : Natural;
+      Terms                        : constant Anc64.Term_Array :=
+        [(N => -4.0, T => 1.0)];
+      Low                          : constant Anc64.Res.Result :=
+        Anc64.Ancillary_Temperature (Terms, 400.0, 1.0e6, 500.0, 1.0e5);
+   begin
+      SAR64.Run ("tests/data/saturation_auto.tsv", R64, E64, F64);
+      SAR32.Run ("tests/data/saturation_auto_f32.tsv", R32, E32, F32);
+      Assert (R64 = 72 and then E64 = 16 and then F64 = 0, "auto f64");
+      Assert (R32 = 72 and then E32 = 16 and then F32 = 0, "auto f32");
+      Assert
+        (not Low.Ok and then Low.Failure.Kind = Invalid_Input,
+         "t_min above t_crit");
+   end Test_Saturation_Auto;
+
    package Wm32 is new Ricemath_Helmholtz.Water_Melting (Float);
    package Wm64 is new Ricemath_Helmholtz.Water_Melting (Long_Float);
    package Wm_Replay32 is new Water_Melting_Replay (Float, Wm32);
@@ -961,6 +1000,10 @@ procedure Test_Runner is
         (T,
          Test_Critical'Unrestricted_Access,
          "Critical point and auto starts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T,
+         Test_Saturation_Auto'Unrestricted_Access,
+         "Saturation at p with ancillary starts");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Water_Melting'Unrestricted_Access, "Water melting replay");
       AUnit.Test_Cases.Registration.Register_Routine
