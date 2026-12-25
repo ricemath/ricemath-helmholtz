@@ -22,8 +22,10 @@ const (
 	meltPTriple = 611.657
 )
 
-var meltIhTerms = [3][2]float64{{1.19539337e6, 3.0}, {8.08183159e4, 25.75}, {3.33826860e3, 103.75}}
-var subTerms = [3][2]float64{{-21.2144006, 3.33333333e-3}, {27.3203819, 1.20666667}, {-6.10598130, 1.70333333}}
+var (
+	meltIhTerms = [3][2]float64{{1.19539337e6, 3.0}, {8.08183159e4, 25.75}, {3.33826860e3, 103.75}}
+	subTerms    = [3][2]float64{{-21.2144006, 3.33333333e-3}, {27.3203819, 1.20666667}, {-6.10598130, 1.70333333}}
+)
 
 // MeltingRange gives the lowest and highest temperature (K) of the melting curve of ice.
 func MeltingRange(ice IceForm) (lo, hi float64) {

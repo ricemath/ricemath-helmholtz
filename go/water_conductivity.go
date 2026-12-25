@@ -113,8 +113,10 @@ func conductivityEnhancedRun(m []Measured, corr [][]float64, strict bool) (Propa
 	var seam *Seam
 	if sdY := sdOf(y, in, corr); sdY > 0 && math.Abs(y.v-ySeam) <= 2*sdY {
 		step := math.Abs(enhancementDual(t, rho, cp, cv, visc, dk(ySeam)).v)
-		seam = &Seam{Input: driverOf(y, in), Decider: y.v, Location: ySeam, StdDev: sdY, Step: step,
-			Sides: [][]float64{near.d[:], other.d[:]}}
+		seam = &Seam{
+			Input: driverOf(y, in), Decider: y.v, Location: ySeam, StdDev: sdY, Step: step,
+			Sides: [][]float64{near.d[:], other.d[:]},
+		}
 	}
 	return trFinish(value, near, in, corr, strict, seam, warn)
 }

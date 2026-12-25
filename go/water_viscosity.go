@@ -68,6 +68,7 @@ func (a dual) log1p() dual { return a.chain(math.Log1p(a.v), 1/(1+a.v)) }
 func (a dual) powf(e float64) dual {
 	return a.chain(math.Pow(a.v, e), e*math.Pow(a.v, e-1))
 }
+
 func (a dual) powi(k int) dual {
 	if k == 0 {
 		return dk(1)
@@ -78,6 +79,7 @@ func (a dual) powi(k int) dual {
 	}
 	return o
 }
+
 func (a dual) abs() dual {
 	if a.v < 0 {
 		return a.neg()
@@ -95,11 +97,27 @@ type trInput struct {
 }
 
 var viscH = [21][3]float64{
-	{0, 0, 0.520094}, {1, 0, 0.0850895}, {2, 0, -1.08374}, {3, 0, -0.289555},
-	{0, 1, 0.222531}, {1, 1, 0.999115}, {2, 1, 1.88797}, {3, 1, 1.26613}, {5, 1, 0.120573},
-	{0, 2, -0.281378}, {1, 2, -0.906851}, {2, 2, -0.772479}, {3, 2, -0.489837}, {4, 2, -0.257040},
-	{0, 3, 0.161913}, {1, 3, 0.257399}, {0, 4, -0.0325372}, {3, 4, 0.0698452},
-	{4, 5, 0.00872102}, {3, 6, -0.00435673}, {5, 6, -0.000593264},
+	{0, 0, 0.520094},
+	{1, 0, 0.0850895},
+	{2, 0, -1.08374},
+	{3, 0, -0.289555},
+	{0, 1, 0.222531},
+	{1, 1, 0.999115},
+	{2, 1, 1.88797},
+	{3, 1, 1.26613},
+	{5, 1, 0.120573},
+	{0, 2, -0.281378},
+	{1, 2, -0.906851},
+	{2, 2, -0.772479},
+	{3, 2, -0.489837},
+	{4, 2, -0.257040},
+	{0, 3, 0.161913},
+	{1, 3, 0.257399},
+	{0, 4, -0.0325372},
+	{3, 4, 0.0698452},
+	{4, 5, 0.00872102},
+	{3, 6, -0.00435673},
+	{5, 6, -0.000593264},
 }
 
 var condL = [5][6]float64{
@@ -339,8 +357,12 @@ func viscosityRun(t, rho Measured, corr [][]float64, strict bool) (Propagated, e
 }
 
 func viscosityEnhancedRun(m [4]Measured, corr [][]float64, strict bool) (Propagated, error) {
-	in := []trInput{{"t", true, m[0].Value, m[0].StdDev}, {"rho", false, m[1].Value, m[1].StdDev},
-		{"drho_dp", false, m[2].Value, m[2].StdDev}, {"drho_dp_ref", false, m[3].Value, m[3].StdDev}}
+	in := []trInput{
+		{"t", true, m[0].Value, m[0].StdDev},
+		{"rho", false, m[1].Value, m[1].StdDev},
+		{"drho_dp", false, m[2].Value, m[2].StdDev},
+		{"drho_dp_ref", false, m[3].Value, m[3].StdDev},
+	}
 	if err := trCheck(in, corr); err != nil {
 		return Propagated{}, err
 	}
@@ -360,8 +382,10 @@ func viscosityEnhancedRun(m [4]Measured, corr [][]float64, strict bool) (Propaga
 	if sdXi := sdOf(xi, in, corr); sdXi > 0 && math.Abs(xi.v-xiSeam) <= 2*sdXi {
 		k := dk(xiSeam)
 		step := mu0.v * math.Abs(math.Exp(0.068*ySeries(k).v)-math.Exp(0.068*yClosed(k).v))
-		seam = &Seam{Input: driverOf(xi, in), Decider: xi.v, Location: xiSeam, StdDev: sdXi, Step: step,
-			Sides: [][]float64{near.d[:4], other.d[:4]}}
+		seam = &Seam{
+			Input: driverOf(xi, in), Decider: xi.v, Location: xiSeam, StdDev: sdXi, Step: step,
+			Sides: [][]float64{near.d[:4], other.d[:4]},
+		}
 	}
 	warn := ""
 	if sdChi := sdOf(chi, in, corr); sdChi > 0 && math.Abs(chi.v) <= 2*sdChi {

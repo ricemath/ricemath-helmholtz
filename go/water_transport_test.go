@@ -31,16 +31,28 @@ type trCase struct {
 
 func trCases() []trCase {
 	return []trCase{
-		{"viscosity", []float64{400, 900},
-			func(x []float64) (float64, error) { return WaterViscosity(x[0], x[1]) }, WaterViscosityPropagate},
-		{"conductivity", []float64{400, 900},
-			func(x []float64) (float64, error) { return WaterConductivity(x[0], x[1]) }, WaterConductivityPropagate},
-		{"viscosity_enhanced", []float64{640, 300, 3e-8, 1e-9},
-			func(x []float64) (float64, error) { return WaterViscosityEnhanced(x[0], x[1], x[2], x[3]) }, WaterViscosityEnhancedPropagate},
-		{"conductivity_enhanced", []float64{640, 300, 6000, 3000, 4e-5, 3e-8, 1e-9},
+		{
+			"viscosity",
+			[]float64{400, 900},
+			func(x []float64) (float64, error) { return WaterViscosity(x[0], x[1]) }, WaterViscosityPropagate,
+		},
+		{
+			"conductivity",
+			[]float64{400, 900},
+			func(x []float64) (float64, error) { return WaterConductivity(x[0], x[1]) }, WaterConductivityPropagate,
+		},
+		{
+			"viscosity_enhanced",
+			[]float64{640, 300, 3e-8, 1e-9},
+			func(x []float64) (float64, error) { return WaterViscosityEnhanced(x[0], x[1], x[2], x[3]) }, WaterViscosityEnhancedPropagate,
+		},
+		{
+			"conductivity_enhanced",
+			[]float64{640, 300, 6000, 3000, 4e-5, 3e-8, 1e-9},
 			func(x []float64) (float64, error) {
 				return WaterConductivityEnhanced(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
-			}, WaterConductivityEnhancedPropagate},
+			}, WaterConductivityEnhancedPropagate,
+		},
 	}
 }
 
@@ -172,7 +184,7 @@ func TestWaterViscositySeam(t *testing.T) {
 	if r.Err == nil && (r.Warning == nil || r.Warning.Input != "drho_dp") {
 		t.Fatalf("seam: %v", r)
 	}
-	if r.Err != nil && !(math.IsNaN(r.Value)) {
+	if r.Err != nil && !math.IsNaN(r.Value) {
 		t.Fatalf("jump must give NaN: %v", r)
 	}
 	far := dpForXi(tv, rho, 0, 0.2)
