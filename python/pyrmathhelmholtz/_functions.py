@@ -34,6 +34,8 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ("quality_flash", "t p rho_l rho_v rho u h s"),
         ("density_flash", "phase:int32_t quality state:state_values flash:quality_flash"),
         ("critical_point_values", "t rho p iterations:uint32_t"),
+        ("water_conductivity_critical", "cp cv viscosity drho_dp drho_dp_ref"),
+        ("melting_range_values", "lo hi"),
     ):
         _members = []
         for _entry in _fields.split():
@@ -61,6 +63,47 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
         ]
         _args += [["out", (_out + _suffix if _out else _float) + "*"], ["detail", "error_detail*"]]
         PROTOTYPES.append((_name + _suffix, "int32_t", _args))
+    for _name, _args in (
+        ("water_viscosity", "t rho"),
+        ("water_viscosity_enhanced", "t rho drho_dp drho_dp_ref"),
+        ("water_conductivity", "t rho"),
+        ("sublimation_pressure", "t"),
+    ):
+        _water = [[field, _float] for field in _args.split()]
+        PROTOTYPES.append(
+            (_name + _suffix, "int32_t", [*_water, ["out", _float + "*"], ["detail", "error_detail*"]])
+        )
+    PROTOTYPES.append(
+        (
+            "water_conductivity_enhanced" + _suffix,
+            "int32_t",
+            [
+                ["t", _float],
+                ["rho", _float],
+                ["critical", "water_conductivity_critical" + _suffix + "*"],
+                ["out", _float + "*"],
+                ["detail", "error_detail*"],
+            ],
+        )
+    )
+    PROTOTYPES.append(
+        (
+            "melting_pressure" + _suffix,
+            "int32_t",
+            [["ice", "int32_t"], ["t", _float], ["out", _float + "*"], ["detail", "error_detail*"]],
+        )
+    )
+    PROTOTYPES.append(
+        (
+            "melting_range" + _suffix,
+            "int32_t",
+            [
+                ["ice", "int32_t"],
+                ["out", "melting_range_values" + _suffix + "*"],
+                ["detail", "error_detail*"],
+            ],
+        )
+    )
     _fluid = ["fluid", "fluid" + _suffix + "*"]
     _term = "ancillary_term" + _suffix
     _tail = [["detail", "error_detail*"]]
