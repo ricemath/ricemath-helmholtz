@@ -39,7 +39,6 @@ The kind is 1 for an input that is not valid, 2 for no value, 3 for no convergen
 In the example, 257 is kind 1 at input 1 (the temperature).
 `RM-HELMHOLTZ-ERROR-DETAIL-FIELD` and `RM-HELMHOLTZ-ERROR-DETAIL-REASON` name the field and the reason.
 
-## Plain calls
 Call the C library from GnuCOBOL 3 or later. The copybooks in `cobol/copybooks/` give the record
 layouts and the constants; they are made by `tools/cobol/gen_copybooks.py`.
 
@@ -134,7 +133,7 @@ All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`;
 
 **Call:** `CALL "rm_helmholtz_water_conductivity_enhanced"`; the status is the returned value (`RETURNING`), the result goes in the output field.
 
-**Inputs:** `t` in K; `rho` in kg/m³; `critical` is an `rmh_water_conductivity_critical` with `cp` and `cv` in J/(kg K) (`cp` at least `cv`, both above 0), `viscosity` in Pa s and `drho_dp`, `drho_dp_ref` in kg/(m³ Pa).
+**Inputs:** `t` in K; `rho` in kg/m³; `critical` is an `RM-HELMHOLTZ-WATER-CONDUCTIVITY-CRITICAL` record with `cp` and `cv` in J/(kg K) (`cp` at least `cv`, both above 0), `viscosity` in Pa s and `drho_dp`, `drho_dp_ref` in kg/(m³ Pa).
 
 **Result:** `out`: thermal conductivity in W/(m K).
 
@@ -146,7 +145,7 @@ All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`;
 
 **Call:** `CALL "rm_helmholtz_melting_pressure"`; the status is the returned value (`RETURNING`), the result goes in the output field.
 
-**Inputs:** `ice`: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII (`integer(c_int32_t)`); `t` in K, inside the range of `rmh_melting_range`.
+**Inputs:** `ice`: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII (`BINARY-LONG`, by value); `t` in K, inside the range of `melting_range`.
 
 **Result:** `out`: melting pressure in Pa.
 
@@ -160,7 +159,7 @@ All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`;
 
 **Inputs:** `ice` as above.
 
-**Result:** `out` is an `rmh_melting_range_values` with `lo` and `hi`, the lowest and highest temperature in K.
+**Result:** `out` is a record `RM-HELMHOLTZ-MELTING-RANGE-VALUES` with `LO` and `HI`, the lowest and highest temperature in K.
 
 **It fails when:** `ice` is not 0 to 4 (kind 1).
 
