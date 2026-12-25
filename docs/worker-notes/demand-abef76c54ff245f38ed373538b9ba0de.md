@@ -6,3 +6,4 @@ Found: octave test seam-jump single output raises ricemath:helmholtz:unknown not
 - 2026-12-25T01:35:47Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-abef76c54ff245f38ed373538b9ba0de.md, matlab/src/mex_core.c.
 - 2026-12-25T01:36:48Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-abef76c54ff245f38ed373538b9ba0de.md, matlab/src/mex_core.c.
 Fixed check_code to map kinds 7/8/9; octave tests rc=0. Running gate, committing.
+- 2026-12-25T01:38:49Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-abef76c54ff245f38ed373538b9ba0de.md, matlab/src/mex_core.c.
