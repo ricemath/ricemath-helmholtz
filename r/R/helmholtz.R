@@ -149,3 +149,152 @@ rm_virial_b_dt <- function(fluid, t) rm_fs(2L, fluid, t)
 rm_joule_thomson_zero_density <- function(fluid, t) rm_fs(3L, fluid, t)
 #' @export
 rm_boyle_temperature <- function(fluid, t_lo, t_hi) rm_fs(4L, fluid, t_lo, t_hi)
+
+#' @export
+rm_joule_thomson_inversion_zero_density <- function(fluid, t_lo, t_hi) rm_fs(6L, fluid, t_lo, t_hi)
+
+#' @export
+rm_saturation_t_from_spinodal <- function(fluid, t) {
+  stats::setNames(rm_fv(7L, fluid, t), c("p", "rho_l", "rho_v", "iterations"))
+}
+sat_names <- c("p", "rho_l", "rho_v", "iterations")
+vap_names <- c(sat_names, "dh", "ds", "dp_dt")
+#' @export
+rm_vaporization <- function(fluid, t, rho_l0, rho_v0) stats::setNames(rm_fv(8L, fluid, t, rho_l0, rho_v0), vap_names)
+#' @export
+rm_saturation_slopes <- function(fluid, t, liquid0, vapor0) {
+  stats::setNames(rm_fv(9L, fluid, t, liquid0, vapor0),
+    c(paste0("vap_", c("sat_p", "sat_rho_l", "sat_rho_v", "sat_iterations", "dh", "ds", "dp_dt")),
+      "drho_l_dt", "drho_v_dt", "dh_l_dt", "dh_v_dt", "c_sat_l", "c_sat_v"))
+}
+#' @export
+rm_flash_ph <- function(fluid, p, h, t_lo, t_hi) stats::setNames(rm_fv(10L, fluid, p, h, t_lo, t_hi), c("t", "rho", "quality"))
+#' @export
+rm_flash_ps <- function(fluid, p, s, t_lo, t_hi) stats::setNames(rm_fv(11L, fluid, p, s, t_lo, t_hi), c("t", "rho", "quality"))
+qf_names <- c("t", "p", "rho_l", "rho_v", "rho", "u", "h", "s")
+#' @export
+rm_flash_tq <- function(fluid, t, quality, rho_l0, vapor_start) {
+  stats::setNames(rm_fv(12L, fluid, t, quality, rho_l0, vapor_start), qf_names)
+}
+#' @export
+rm_flash_pq <- function(fluid, p, quality, t0, rho_l0, vapor_start) {
+  stats::setNames(rm_fv(13L, fluid, p, quality, t0, rho_l0, vapor_start), qf_names)
+}
+#' @export
+rm_flash_trho <- function(fluid, t, rho, rho_l0, vapor_start) {
+  v <- rm_fv(14L, fluid, t, rho, rho_l0, vapor_start)
+  c(list(phase = if (v[1] == 0) "single" else "two_phase", quality = if (v[1] == 0) NaN else v[2]),
+    as.list(stats::setNames(v[3:15], paste0("state_", state_names))),
+    as.list(stats::setNames(v[16:23], paste0("flash_", qf_names))))
+}
+
+rm_water <- function(id, ...) rm_unwrap(.Call(C_water, id, rm_nums(...)))
+rm_ice <- c(Ih = 0L, III = 1L, V = 2L, VI = 3L, VII = 4L)
+rm_ice_code <- function(ice) {
+  code <- if (is.character(ice) && length(ice) == 1L) unname(rm_ice[ice]) else ice
+  if (length(code) != 1L || is.na(code)) stop("ice must be one of Ih, III, V, VI, VII", call. = FALSE)
+  code
+}
+
+#' Water viscosity in Pa s (IAPWS R12-08); t in K, rho in kg/m^3.
+#' @export
+rm_water_viscosity <- function(t, rho) rm_water(0L, t, rho)
+#' @export
+rm_water_viscosity_enhanced <- function(t, rho, drho_dp, drho_dp_ref) rm_water(1L, t, rho, drho_dp, drho_dp_ref)
+#' @export
+rm_water_conductivity <- function(t, rho) rm_water(2L, t, rho)
+#' @param critical a named list: cp, cv, viscosity, drho_dp, drho_dp_ref
+#' @export
+rm_water_conductivity_enhanced <- function(t, rho, critical) {
+  rm_water(3L, t, rho, critical$cp, critical$cv, critical$viscosity, critical$drho_dp, critical$drho_dp_ref)
+}
+#' Melting pressure in Pa of an ice form (Ih, III, V, VI, VII) at t in K.
+#' @export
+rm_melting_pressure <- function(ice, t) rm_water(4L, rm_ice_code(ice), t)
+#' @export
+rm_melting_range <- function(ice) stats::setNames(rm_water(5L, rm_ice_code(ice)), c("lo", "hi"))
+#' @export
+rm_sublimation_pressure <- function(t) rm_water(6L, t)
+
+# Sums of terms: a matrix per term kind (columns as in rm_alphar); the result has a, a_d, a_t, a_dd, a_dt, a_tt.
+#' @export
+rm_power_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 0L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_gauss_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 1L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_nonanalytic_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 2L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_double_exp_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 3L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_sinh_cosh_terms <- function(sinh, cosh, tau) rm_derivs(rm_unwrap(.Call(C_terms, 4L, rm_pairs(sinh), rm_pairs(cosh), rm_nums(tau))))
+
+#' @export
+rm_ancillary_temperature <- function(terms, t_crit, p_crit, t_min, p) {
+  rm_unwrap(.Call(C_ancillary_temperature, rm_pairs(terms), rm_nums(t_crit, p_crit, t_min, p)))
+}
+
+#' @export
+rm_saturation_p_from_ancillary <- function(fluid, pressure, liquid, vapor, t_min, p) {
+  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 0L, fluid, rm_pairs(pressure), rm_pairs(liquid),
+                                  rm_pairs(vapor), rm_nums(t_min, p))), c("t", "rho_l", "rho_v", "iterations"))
+}
+
+#' @export
+rm_saturation_t_from_ancillary <- function(fluid, liquid, vapor, t) {
+  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 1L, fluid, rm_pairs(liquid), rm_pairs(vapor), NULL, rm_nums(t))),
+                  sat_names)
+}
+
+# Mixtures. x: mole fractions; pure: matrix with columns t_c, rho_c; a component is
+# list(critical = c(t_c, rho_c), ideal = ..., residual = ...) as in rm_alpha0 and rm_alphar.
+rm_mixture_call <- function(id, x, a, b, args) rm_unwrap(.Call(C_mixture, id, rm_nums(x), a, b, args))
+
+rm_reducing_result <- function(v, n) {
+  list(t_r = v[1], rho_r = v[2], dt_dx = v[2 + seq_len(n)], drho_dx = v[2 + n + seq_len(n)])
+}
+
+#' @export
+rm_reducing_gerg <- function(x, pure, pairs) {
+  rm_reducing_result(rm_mixture_call(0L, x, rm_pairs(pure), rm_pairs(pairs), c(0, 0, 0, 0)), length(x))
+}
+
+#' @export
+rm_reducing_lj <- function(x, pure, pairs) {
+  rm_reducing_result(rm_mixture_call(1L, x, rm_pairs(pure), rm_pairs(pairs), c(0, 0, 0, 0)), length(x))
+}
+
+rm_component <- function(comp) {
+  comp$ideal$power <- rm_pairs(comp$ideal$power)
+  comp$ideal$planck <- rm_pairs(comp$ideal$planck)
+  for (k in c("power", "gauss", "nonanalytic")) comp$residual[k] <- list(rm_pairs(comp$residual[[k]]))
+  comp
+}
+
+rm_departure_pairs <- function(pairs) {
+  if (is.null(pairs)) return(NULL)
+  lapply(pairs, function(p) list(f = p$f, power = rm_pairs(p$power), gerg = rm_pairs(p$gerg)))
+}
+
+rm_mixture_result <- function(v, n) {
+  list(ideal = rm_derivs(v[1:6]), residual = rm_derivs(v[7:12]),
+       ideal_dx = v[12 + seq_len(n)], residual_dx = v[12 + n + seq_len(n)])
+}
+
+#' @export
+rm_mixture_alpha <- function(x, components, reducing, delta, tau) {
+  v <- rm_mixture_call(2L, x, lapply(components, rm_component), NULL, rm_nums(reducing[["t_r"]], reducing[["rho_r"]], delta, tau))
+  rm_mixture_result(v, length(x))
+}
+
+#' @export
+rm_departure <- function(x, pairs, delta, tau) {
+  v <- rm_mixture_call(3L, x, NULL, rm_departure_pairs(pairs), rm_nums(0, 0, delta, tau))
+  list(departure = rm_derivs(v[1:6]), dx = v[6 + seq_along(x)])
+}
+
+#' @export
+rm_mixture_alpha_departure <- function(x, components, reducing, delta, tau, pairs) {
+  v <- rm_mixture_call(4L, x, lapply(components, rm_component), rm_departure_pairs(pairs),
+                       rm_nums(reducing[["t_r"]], reducing[["rho_r"]], delta, tau))
+  rm_mixture_result(v, length(x))
+}

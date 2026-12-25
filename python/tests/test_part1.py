@@ -181,8 +181,8 @@ def test_surface() -> None:
     for name in helm.__all__:
         assert signatures[name] == list(inspect.signature(getattr(helm, name)).parameters)
     assert f'version = "{helm.__version__}"' in (ROOT / "Cargo.toml").read_text()
-    assert len(helm.__all__) == 90
-    assert len(PROTOTYPES) == 83
+    assert len(helm.__all__) == 104
+    assert len(PROTOTYPES) == 97
     assert TYPES["error_detail"].field.offset == 48
     env = dict(os.environ, RICEMATH_HELMHOLTZ_LIB="/missing/helmholtz.so")
     process = subprocess.run(

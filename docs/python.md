@@ -113,6 +113,13 @@ the C term structs. The arguments are in the order of the C function, without th
 | `critical_point` | `critical_point_f32` | `rm_helmholtz_critical_point` | `critical_point_values` |
 | `saturation_t_from_ancillary` | `saturation_t_from_ancillary_f32` | `rm_helmholtz_saturation_t_from_ancillary` | `saturation_values` |
 | `saturation_t_from_spinodal` | `saturation_t_from_spinodal_f32` | `rm_helmholtz_saturation_t_from_spinodal` | `saturation_values` |
+| `water_viscosity` | `water_viscosity_f32` | `rm_helmholtz_water_viscosity` | float |
+| `water_viscosity_enhanced` | `water_viscosity_enhanced_f32` | `rm_helmholtz_water_viscosity_enhanced` | float |
+| `water_conductivity` | `water_conductivity_f32` | `rm_helmholtz_water_conductivity` | float |
+| `water_conductivity_enhanced` | `water_conductivity_enhanced_f32` | `rm_helmholtz_water_conductivity_enhanced` | float |
+| `melting_pressure` | `melting_pressure_f32` | `rm_helmholtz_melting_pressure` | float |
+| `melting_range` | `melting_range_f32` | `rm_helmholtz_melting_range` | `melting_range_values` |
+| `sublimation_pressure` | `sublimation_pressure_f32` | `rm_helmholtz_sublimation_pressure` | float |
 | `state_derived` | `state_derived_f32` | `rm_helmholtz_state_derived` | `state_derived_values` |
 | `vaporization` | `vaporization_f32` | `rm_helmholtz_vaporization` | `vaporization_values` |
 | `saturation_slopes` | `saturation_slopes_f32` | `rm_helmholtz_saturation_slopes` | `saturation_slopes_values` |

@@ -76,7 +76,7 @@ if ( -f $cargo ) {
     is( $version, $cargo_version, 'VERSION equals Cargo.toml version' );
 }
 ok( Math::RiceMath::Helmholtz->can('import'), 'the module loads' );
-is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'EXPORT_OK has both precisions' );
+is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 94, 'EXPORT_OK has both precisions' );
 
 # Given the CPAN workflow, when read, then it tests releases and publishes only pushed tags.
 # This definition stays here because the workflow is repository-only and is not in the tarball.
