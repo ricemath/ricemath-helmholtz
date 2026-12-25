@@ -360,7 +360,11 @@ test('Given Maven workflow, when inspected, then only v tags publish after unive
   assert.doesNotMatch(workflow.split(/^  publish:$/m)[0], /secrets\.|-Pcentral| deploy/);
   const c = readFileSync('.github/workflows/c-release.yml', 'utf8');
   const targets = text => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(match => match.slice(1));
-  assert.deepEqual(targets(workflow), targets(c));
+  // Only the five normal archives of the C release also feed this package: no level builds, no Windows ARM64.
+  const normal = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)\n\s+shared: \S+\n\s+static: \S+\n\s+level: baseline/g)]
+    .map(match => match.slice(1, 3))
+    .filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(targets(workflow), normal);
   assert.match(workflow, /matrix: &platforms/);
   assert.match(workflow, /matrix: \*platforms/);
   assert.match(workflow, /bash java\/ci.sh replay/);
@@ -385,7 +389,11 @@ test('Given NuGet workflow, when inspected, then only v tags publish after packa
   assert.doesNotMatch(workflow.split(/^  publish:$/m)[0], /secrets\.|nuget push/);
   const c = readFileSync('.github/workflows/c-release.yml', 'utf8');
   const targets = text => [...text.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)].map(match => match.slice(1));
-  assert.deepEqual(targets(workflow), targets(c));
+  // Only the five normal archives of the C release also feed this package: no level builds, no Windows ARM64.
+  const normal = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)\n\s+shared: \S+\n\s+static: \S+\n\s+level: baseline/g)]
+    .map(match => match.slice(1, 3))
+    .filter(([target]) => target !== 'aarch64-pc-windows-msvc');
+  assert.deepEqual(targets(workflow), normal);
   assert.match(workflow, /PackageTests\.dll/);
   for (const line of workflow.match(/uses: .*/g)) {
     assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # /);

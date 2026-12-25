@@ -70,13 +70,27 @@ Download the archives from [GitHub Releases](https://github.com/ricemath/ricemat
 The archive name is `ricemath-helmholtz-capi-<version>-<target>.tar.gz`.
 Windows archives use `ricemath-helmholtz-capi-<version>-<target>.zip`.
 
-| Target | Host | Archive |
+| Archive name ends with | Processor | Use |
 |---|---|---|
-| `x86_64-unknown-linux-gnu` | Linux x86-64 (Ubuntu 24.04, glibc) | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | Linux ARM64 (Ubuntu 24.04, glibc) | `.tar.gz` |
-| `x86_64-apple-darwin` | macOS x86-64 | `.tar.gz` |
-| `aarch64-apple-darwin` | macOS ARM64 | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | Windows x86-64 (MSVC) | `.zip` |
+| `<target>` (no level) | Baseline of the target | Normal archive. Recommended. |
+| `aarch64-pc-windows-msvc` | Windows ARM64 (MSVC) | Normal archive for Windows on ARM64 |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86-64 with AVX2 | Optional level build |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86-64 with AVX-512 | Optional level build |
+| `x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 with AVX2 | Optional level build |
+| `x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 with AVX-512 | Optional level build |
+
+The normal archives are listed first. There is one for each of these targets:
+`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`,
+`x86_64-pc-windows-msvc` and `aarch64-pc-windows-msvc`. Linux, macOS and Windows hosts use the same names,
+with `.tar.gz` for Linux and macOS and `.zip` for Windows.
+A level archive is named `ricemath-helmholtz-capi-<version>-<target>-<level>`.
+Level builds do not use fused multiply-add, so their results have the same bits as the normal archive.
+Before an archive is packed, the release checks the results of its library against the normal build.
+A processor without AVX-512 cannot run the v4 build: then the release text has the line `<target> x86-64-v4: built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+It lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
+A program stops on a processor below the level of its archive. If you are not sure, use the normal archive.
 
 Each archive has one folder with the same name as the archive, without its extension.
 The folder contains `include/ricemath_helmholtz.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
@@ -86,7 +100,7 @@ They also contain the static `.lib` library when the build produces it.
 Use the import library to link to the DLL.
 Keep the DLL in a directory on the program's library search path.
 
-Download `SHA256SUMS.txt` and all five archives from the same release into one directory.
+Download `SHA256SUMS.txt` and all ten archives from the same release into one directory.
 Run this command in that directory before you extract an archive:
 
 ```sh

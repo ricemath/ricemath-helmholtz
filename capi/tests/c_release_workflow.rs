@@ -118,3 +118,40 @@ fn given_c_document_when_read_then_prebuilt_instructions_exist() -> std::io::Res
     }
     Ok(())
 }
+
+#[test]
+fn given_workflow_when_read_then_ten_archives_with_levels() -> std::io::Result<()> {
+    let workflow = read_repo(".github/workflows/c-release.yml")?;
+    assert_eq!(workflow.matches("          - target: ").count(), 10);
+    assert_eq!(workflow.matches("            level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(
+            workflow
+                .matches(&format!("            level: {level}\n"))
+                .count(),
+            2
+        );
+        let flags =
+            format!("            rustflags: -C target-cpu={level} -C target-feature=-fma\n");
+        assert_eq!(workflow.matches(&flags).count(), 2);
+    }
+    assert!(workflow.contains("os: windows-11-arm"));
+    assert!(!workflow.contains("target-cpu=native"));
+    assert!(workflow.contains("-arch=$arch -host_arch=$arch"));
+    assert!(workflow.contains("VC.Tools.ARM64"));
+    assert!(workflow.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(!workflow.contains("-eq 5"));
+    assert!(workflow.contains("RICEMATH_HELMHOLTZ_LIB"));
+    assert!(workflow.contains("built and not run"));
+    let replay = workflow
+        .find("Replay the fixture results")
+        .unwrap_or(usize::MAX);
+    let pack = workflow.find("Pack with stable").unwrap_or(0);
+    assert!(replay < pack);
+    let document = read_repo("docs/c-api.md")?;
+    let normal = document
+        .find("Normal archive. Recommended.")
+        .unwrap_or(usize::MAX);
+    assert!(normal < document.find("-x86-64-v3` |").unwrap_or(0));
+    Ok(())
+}
