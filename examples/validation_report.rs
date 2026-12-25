@@ -20,6 +20,11 @@ use ricemath_helmholtz::{
 use ricemath_helmholtz::water_melting::{
     IceForm, melting_pressure, melting_range, sublimation_pressure,
 };
+use ricemath_helmholtz::mixture::{
+    Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing, departure, mixture_alpha,
+    mixture_alpha_departure, reducing_gerg, reducing_lj,
+};
+use ricemath_helmholtz::{Ideal, IdealPower, PowerTerm, Residual};
 use ricemath_helmholtz::density::spinodal_densities;
 use ricemath_helmholtz::flash::{DensityFlash, flash_ph, flash_pq, flash_ps, flash_tq, flash_trho};
 use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
@@ -695,6 +700,286 @@ fn rel_line<T: Float>((name, spec, f): RelEntry<T>, kind: &str) -> Result<String
     Ok(report_line(name, kind, report, k))
 }
 
+
+// Mixture functions: made-up components, mpmath references in `tests/data/mixture.tsv` and
+// `tests/data/departure.tsv`; each compared value is a row, bound 64 eps max(|want|, 1).
+const MIX_CASES: [(&str, &[f64]); 3] = [
+    ("binary", &[0.25, 0.75]),
+    ("ternary", &[0.25, 0.375, 0.375]),
+    ("pure", &[1.0, 0.0]),
+];
+
+fn data_text(name: &str) -> Result<String, Error> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(name);
+    std::fs::read_to_string(path).map_err(|_| Error::InvalidInput {
+        name: "fixture",
+        reason: "unreadable data file",
+    })
+}
+
+fn tally<T: Float>(report: &mut common::Report, got: T, want: f64) {
+    let unit = T::EPSILON.to_f64() * want.abs().max(1.0);
+    let err = (got.to_f64() - want).abs();
+    assert!(err <= 64.0 * unit, "mixture: got {got:?}, want {want:e}");
+    report.rows += 1;
+    report.worst = report.worst.max(err / unit);
+}
+
+fn tc<T: Float>(v: f64) -> T {
+    T::from_f64(v)
+}
+
+fn mix_pure<T: Float>(n: usize) -> Vec<PureCritical<T>> {
+    [(200.0, 8000.0), (300.0, 5000.0), (400.0, 3000.0)][..n]
+        .iter()
+        .map(|&(a, b)| PureCritical {
+            t_c: tc(a),
+            rho_c: tc(b),
+        })
+        .collect()
+}
+
+fn mix_gerg<T: Float>(n: usize) -> Vec<GergPair<T>> {
+    let all = [
+        [1.25, 0.875, 0.75, 1.125],
+        [0.875, 1.25, 1.5, 0.75],
+        [1.0625, 0.9375, 0.9375, 1.0625],
+    ];
+    all[..n * (n - 1) / 2]
+        .iter()
+        .map(|p| GergPair {
+            beta_t: tc(p[0]),
+            gamma_t: tc(p[1]),
+            beta_v: tc(p[2]),
+            gamma_v: tc(p[3]),
+        })
+        .collect()
+}
+
+fn mix_lj<T: Float>(n: usize) -> Vec<LjPair<T>> {
+    let all = [
+        (-12.5, 2f64.powi(-16)),
+        (8.0, -(2f64.powi(-17))),
+        (4.0, 2f64.powi(-18)),
+    ];
+    all[..n * (n - 1) / 2]
+        .iter()
+        .map(|&(a, b)| LjPair {
+            zeta_t: tc(a),
+            zeta_v: tc(b),
+        })
+        .collect()
+}
+
+fn with_pairs<T: Float, R>(
+    n: usize,
+    test: impl FnOnce(Vec<DeparturePair<'_, T>>) -> Result<R, Error>,
+) -> Result<R, Error> {
+    let power = [
+        (0.5, 1, 0.5, 0, 0.0),
+        (-0.25, 2, 1.5, 1, 1.0),
+        (-0.125, 3, 0.75, 0, 0.0),
+    ]
+    .map(|(a, d, e, l, g)| PowerTerm {
+        n: tc(a),
+        d,
+        t: tc(e),
+        l,
+        gamma: tc(g),
+    });
+    let gerg = [
+        (2, [0.375, 1.25, 1.0, 0.5, 0.75, 0.5]),
+        (1, [0.625, 2.0, 0.5, 0.25, 0.25, 0.75]),
+        (3, [-0.5, 1.0, 1.25, 0.5, 0.5, 0.25]),
+    ]
+    .map(|(d, v)| {
+        let [a, e, eta, epsilon, beta, gamma] = v.map(tc::<T>);
+        GergTerm {
+            n: a,
+            d,
+            t: e,
+            eta,
+            epsilon,
+            beta,
+            gamma,
+        }
+    });
+    let all = [(0.75, 0..2, 0..1), (1.25, 0..2, 0..1), (1.0, 2..3, 1..3)];
+    test(
+        all.into_iter()
+            .take(n * (n - 1) / 2)
+            .map(|(f, p, g)| DeparturePair {
+                f: tc(f),
+                power: &power[p],
+                gerg: &gerg[g],
+            })
+            .collect(),
+    )
+}
+
+fn tally_departure<T: Float>(
+    report: &mut common::Report,
+    text: &str,
+    function: &str,
+    case: &str,
+    d: Derivs<T>,
+    dx: &[T],
+) {
+    let start = format!("{function}\t{case}\t");
+    let row = text.lines().find_map(|l| l.strip_prefix(&start));
+    let row = row.unwrap_or("");
+    let got = d.to_array().into_iter().chain(dx.iter().copied());
+    assert_eq!(row.split('\t').count(), 6 + dx.len(), "{start}");
+    for (want, value) in row.split('\t').zip(got) {
+        tally(report, value, want.parse().unwrap_or(f64::NAN));
+    }
+}
+
+fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
+    let [mut rg, mut rl, mut ma, mut dep, mut mad] = [common::Report::default(); 5];
+    let table = data_text("mixture.tsv")?;
+    let departures = data_text("departure.tsv")?;
+    for (case, fractions) in MIX_CASES {
+        let n = fractions.len();
+        let x: Vec<T> = fractions.iter().map(|&v| tc(v)).collect();
+        for (function, is_gerg) in [("reducing_gerg", true), ("reducing_lj", false)] {
+            let (mut dt, mut drho) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+            let r = if is_gerg {
+                reducing_gerg(&x, &mix_pure(n), &mix_gerg(n), &mut dt, &mut drho)?
+            } else {
+                reducing_lj(&x, &mix_pure(n), &mix_lj(n), &mut dt, &mut drho)?
+            };
+            let report = if is_gerg { &mut rg } else { &mut rl };
+            for line in table.lines() {
+                let f: Vec<_> = line.split('\t').collect();
+                if f[0] != function || f[1] != case {
+                    continue;
+                }
+                let i: usize = f[3].parse().map_err(|_| Error::InvalidInput {
+                    name: "fixture",
+                    reason: "bad index",
+                })?;
+                let got = match f[2] {
+                    "t_r" => r.t_r,
+                    "rho_r" => r.rho_r,
+                    "dt_r" => dt[i],
+                    _ => drho[i],
+                };
+                tally(report, got, f[4].parse().unwrap_or(f64::NAN));
+            }
+        }
+        let data = [
+            ([0.5, -0.25, 2.5, 0.75, -0.5, 1.5, 2.0], [0.5, -1.25]),
+            ([-1.0, 0.5, 3.0, -0.25, 1.5, 0.5, 1.0], [-0.75, -0.5]),
+            ([0.25, 1.0, 3.5, 0.125, 2.0, 2.0, 0.5], [0.25, -1.75]),
+        ];
+        let power: Vec<[IdealPower<T>; 1]> = data
+            .iter()
+            .map(|(a, _)| {
+                [IdealPower {
+                    n: tc(a[3]),
+                    t: tc(a[4]),
+                }]
+            })
+            .collect();
+        let planck: Vec<[PlanckEinstein<T>; 1]> =
+            data.iter().map(|(a, _)| [pe(a[5], a[6])]).collect();
+        let terms: Vec<[PowerTerm<T>; 2]> = data
+            .iter()
+            .map(|(_, c)| {
+                [
+                    PowerTerm {
+                        n: tc(c[0]),
+                        d: 1,
+                        t: tc(0.5),
+                        l: 0,
+                        gamma: T::ZERO,
+                    },
+                    PowerTerm {
+                        n: tc(c[1]),
+                        d: 2,
+                        t: tc(1.5),
+                        l: 1,
+                        gamma: T::ONE,
+                    },
+                ]
+            })
+            .collect();
+        let parts: Vec<Component<'_, T>> = (0..n)
+            .map(|i| Component {
+                critical: mix_pure(3)[i],
+                ideal: Ideal {
+                    a1: tc(data[i].0[0]),
+                    a2: tc(data[i].0[1]),
+                    c: tc(data[i].0[2]),
+                    power: &power[i],
+                    planck: &planck[i],
+                },
+                residual: Residual {
+                    power: &terms[i],
+                    gauss: &[],
+                    nonanalytic: &[],
+                },
+            })
+            .collect();
+        let r = Reducing {
+            t_r: tc(320.0),
+            rho_r: tc(5120.0),
+        };
+        let (mut da0, mut dar) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+        let m = mixture_alpha(&x, &parts, r, tc(0.5), tc(1.25), &mut da0, &mut dar)?;
+        for line in table.lines() {
+            let f: Vec<_> = line.split('\t').collect();
+            if f[0] != "mixture_alpha" || f[1] != case {
+                continue;
+            }
+            let i: usize = f[3].parse().map_err(|_| Error::InvalidInput {
+                name: "fixture",
+                reason: "bad index",
+            })?;
+            let got = match f[2] {
+                "ideal" => m.ideal.to_array()[i],
+                "residual" => m.residual.to_array()[i],
+                "da0" => da0[i],
+                _ => dar[i],
+            };
+            tally(&mut ma, got, f[4].parse().unwrap_or(f64::NAN));
+        }
+        with_pairs(n, |pairs| {
+            let (mut da, mut dr) = (x.clone(), x.clone());
+            let m = mixture_alpha_departure(&x, &parts, r, &pairs, tc(0.5), tc(1.25), &mut da, &mut dr)?;
+            tally_departure(&mut mad, &departures, "mixture_alpha_departure", case, m.residual, &dr);
+            Ok(())
+        })?;
+        with_pairs(n, |pairs| {
+            let mut dx = x.clone();
+            let d = departure(&x, &pairs, tc(1.25), tc(0.875), &mut dx)?;
+            tally_departure(&mut dep, &departures, "departure", case, d, &dx);
+            Ok(())
+        })?;
+    }
+    Ok([rg, rl, ma, dep, mad])
+}
+
+fn mixture_lines() -> Result<Vec<String>, Error> {
+    let names = [
+        "reducing_gerg",
+        "reducing_lj",
+        "mixture_alpha",
+        "departure",
+        "mixture_alpha_departure",
+    ];
+    let (a, b) = (mixture_reports::<f64>()?, mixture_reports::<f32>()?);
+    let mut lines = Vec::new();
+    for ((name, r64), r32) in names.into_iter().zip(a).zip(b) {
+        lines.push(report_line(name, "f64", r64, 64.0));
+        lines.push(report_line(name, "f32", r32, 64.0));
+    }
+    Ok(lines)
+}
+
 fn entries<T: Float>() -> impl Iterator<Item = Entry<T>> {
     energies().into_iter().chain(states()).chain(remaining())
 }
@@ -732,6 +1017,7 @@ fn render() -> Result<String, Error> {
         lines.push(rel_line(f64_entry, "f64")?);
         lines.push(rel_line(f32_entry, "f32")?);
     }
+    lines.extend(mixture_lines()?);
     Ok(format!("[\n{}\n]\n", lines.join(",\n")))
 }
 
@@ -766,7 +1052,7 @@ mod tests {
     fn report_covers_all_functions_and_types_deterministically() {
         let first = super::render().unwrap();
         assert_eq!(first, super::render().unwrap());
-        assert_eq!(first.lines().count(), 34 + 44 + 20);
+        assert_eq!(first.lines().count(), 34 + 44 + 20 + 10);
         let expected = [
             "alpha0",
             "power_terms",
