@@ -26,3 +26,17 @@ func ExampleAncillaryPressureU() {
 	// plain = 1.033121248e-23 Pa
 	// same value: true; std_dev > 0: true
 }
+
+// The water example of docs/go.md.
+func ExampleWaterViscosityU() {
+	mu, err := helmholtz.WaterViscosity(400.0, 900.0)
+	if err != nil {
+		panic(err)
+	}
+	um, err := helmholtz.WaterViscosityU(helmholtz.Measured{Value: 400.0, StdDev: 0.5}, helmholtz.Measured{Value: 900.0, StdDev: 2.0})
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("same value: %v; std_dev > 0: %v\n", um.Value == mu, um.StdDev > 0)
+	// Output: same value: true; std_dev > 0: true
+}
