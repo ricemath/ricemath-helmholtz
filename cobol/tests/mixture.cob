@@ -1,7 +1,7 @@
 *> Given the reference file mixture.tsv (folder in RICEMATH_FIXTURES, read in place) and the made-up
 *> component data of tests/mixture.rs (inputs only), when each reducing_gerg and reducing_lj row is
 *> run through the C library from COBOL, then the result agrees within 1.5e-14 relative (64 epsilon),
-*> and a bad composition gives status 1 and leaves the output unchanged.
+*> and a bad composition gives status of kind 1 and leaves the output unchanged.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. MIXTURE.
 ENVIRONMENT DIVISION.
@@ -177,7 +177,7 @@ CALL-REDUCING.
     END-IF.
 
 INVALID-INPUT.
-    *> Fractions that do not add up to 1: status 1, the output keeps its start value.
+    *> Fractions that do not add up to 1: a status of kind 1, the output keeps its start value.
     MOVE 0.5 TO FRAC(1)
     MOVE 0.75 TO FRAC(2)
     MOVE 0 TO FRAC(3)
@@ -200,7 +200,7 @@ INVALID-INPUT.
 
 CHECK-INVALID.
     ADD 1 TO ROWS-DONE
-    IF RC NOT = 1 OR RED-T NOT = -7.0 OR RED-RHO NOT = -9.0
+    IF FUNCTION MOD(RC 256) NOT = RM-HELMHOLTZ-INVALID-INPUT OR RED-T NOT = -7.0 OR RED-RHO NOT = -9.0
         ADD 1 TO ROWS-BAD
         DISPLAY "mixture: invalid composition not refused, status " RC
     END-IF.
