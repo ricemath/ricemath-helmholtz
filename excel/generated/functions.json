@@ -1492,6 +1492,197 @@
       }
     },
     {
+      "id": "MELTING_PRESSURE",
+      "name": "MELTING_PRESSURE",
+      "description": "Melting pressure of water ice (IAPWS R14-08).",
+      "parameters": [
+        {
+          "name": "ice",
+          "description": "Ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Temperature in K, inside the range of the ice form (see MELTING_RANGE).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MELTING_RANGE",
+      "name": "MELTING_RANGE",
+      "description": "Temperature range of the melting curve of an ice form.",
+      "parameters": [
+        {
+          "name": "ice",
+          "description": "Ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUBLIMATION_PRESSURE",
+      "name": "SUBLIMATION_PRESSURE",
+      "description": "Sublimation pressure of ice Ih (IAPWS R14-08).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, 50 <= t <= 273.16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WATER_VISCOSITY",
+      "name": "WATER_VISCOSITY",
+      "description": "Dynamic viscosity of water without the critical enhancement (IAPWS R12-08).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Mass density in kg/m^3, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WATER_VISCOSITY_ENHANCED",
+      "name": "WATER_VISCOSITY_ENHANCED",
+      "description": "Dynamic viscosity of water with the critical enhancement (IAPWS R12-08).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Mass density in kg/m^3, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drho_dp",
+          "description": "Derivative of density with pressure at t, in kg/(m^3 Pa).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drho_dp_ref",
+          "description": "Same derivative at the reference temperature, in kg/(m^3 Pa).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WATER_CONDUCTIVITY",
+      "name": "WATER_CONDUCTIVITY",
+      "description": "Thermal conductivity of water without the critical enhancement (IAPWS R15-11).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Mass density in kg/m^3, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WATER_CONDUCTIVITY_ENHANCED",
+      "name": "WATER_CONDUCTIVITY_ENHANCED",
+      "description": "Thermal conductivity of water with the critical enhancement (IAPWS R15-11).",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Mass density in kg/m^3, finite and >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp",
+          "description": "Isobaric heat capacity in J/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cv",
+          "description": "Isochoric heat capacity in J/(kg K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "Viscosity in Pa s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drho_dp",
+          "description": "Derivative of density with pressure at t, in kg/(m^3 Pa).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drho_dp_ref",
+          "description": "Same derivative at the reference temperature, in kg/(m^3 Pa).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ANCILLARY_PRESSURE_U",
       "name": "ANCILLARY_PRESSURE_U",
       "description": "Ancillary pressure with a standard deviation of t: a row of value, std_dev and note.",
