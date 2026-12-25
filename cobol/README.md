@@ -159,7 +159,7 @@ All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`;
 
 **Inputs:** `ice` as above.
 
-**Result:** `out` is a record `RM-HELMHOLTZ-MELTING-RANGE-VALUES` with `LO` and `HI`, the lowest and highest temperature in K.
+**Result:** `out` is a record `RM-HELMHOLTZ-MELTING-RANGE-VALUES` with `RM-HELMHOLTZ-MELTING-RANGE-VALUES-LO` and `-HI`, the lowest and highest temperature in K.
 
 **It fails when:** `ice` is not 0 to 4 (kind 1).
 
