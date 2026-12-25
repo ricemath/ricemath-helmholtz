@@ -597,10 +597,37 @@ static mxArray *call_alphar_f32(const mxArray *prhs[])
     return result_rm_helmholtz_derivs_f32(&out);
 }
 
+static mxArray *call_ancillary_liquid_density_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    measured_arg(prhs[4], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_ancillary_liquid_density_propagate(v_1, n_1, s2, s3, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_ancillary_liquid_density(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[4])) {
+        return call_ancillary_liquid_density_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -617,10 +644,37 @@ static mxArray *call_ancillary_liquid_density(const mxArray *prhs[])
     return mxCreateDoubleScalar(out);
 }
 
+static mxArray *call_ancillary_liquid_density_dt_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    measured_arg(prhs[4], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_ancillary_liquid_density_dt_propagate(v_1, n_1, s2, s3, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_ancillary_liquid_density_dt(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[4])) {
+        return call_ancillary_liquid_density_dt_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -677,10 +731,37 @@ static mxArray *call_ancillary_liquid_density_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_ancillary_pressure_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    measured_arg(prhs[4], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_ancillary_pressure_propagate(v_1, n_1, s2, s3, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_ancillary_pressure(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[4])) {
+        return call_ancillary_pressure_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -697,10 +778,37 @@ static mxArray *call_ancillary_pressure(const mxArray *prhs[])
     return mxCreateDoubleScalar(out);
 }
 
+static mxArray *call_ancillary_pressure_dt_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    measured_arg(prhs[4], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_ancillary_pressure_dt_propagate(v_1, n_1, s2, s3, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_ancillary_pressure_dt(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[4])) {
+        return call_ancillary_pressure_dt_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -799,10 +907,37 @@ static mxArray *call_ancillary_temperature_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_ancillary_vapor_density_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    measured_arg(prhs[4], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_ancillary_vapor_density_propagate(v_1, n_1, s2, s3, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_ancillary_vapor_density(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[4])) {
+        return call_ancillary_vapor_density_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -819,10 +954,37 @@ static mxArray *call_ancillary_vapor_density(const mxArray *prhs[])
     return mxCreateDoubleScalar(out);
 }
 
+static mxArray *call_ancillary_vapor_density_dt_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    const double s3 = scalar_arg(prhs[3]);
+    measured_arg(prhs[4], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_ancillary_vapor_density_dt_propagate(v_1, n_1, s2, s3, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_ancillary_vapor_density_dt(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[4])) {
+        return call_ancillary_vapor_density_dt_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -1315,10 +1477,27 @@ static mxArray *call_joule_thomson_zero_density_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_melting_pressure_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    const int32_t s1 = i32_arg(prhs[1]);
+    measured_arg(prhs[2], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_melting_pressure_propagate(s1, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_melting_pressure(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[2])) {
+        return call_melting_pressure_u(prhs);
+    }
     const int32_t s1 = i32_arg(prhs[1]);
     const double s2 = scalar_arg(prhs[2]);
     check_code(rm_helmholtz_melting_pressure(s1, s2, &out, &detail), &detail);
@@ -2207,10 +2386,26 @@ static mxArray *call_state_f32(const mxArray *prhs[])
     return result_rm_helmholtz_state_values_f32(&out);
 }
 
+static mxArray *call_sublimation_pressure_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    measured_arg(prhs[1], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_sublimation_pressure_propagate(value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_sublimation_pressure(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[1])) {
+        return call_sublimation_pressure_u(prhs);
+    }
     const double s1 = scalar_arg(prhs[1]);
     check_code(rm_helmholtz_sublimation_pressure(s1, &out, &detail), &detail);
     return mxCreateDoubleScalar(out);
@@ -2225,10 +2420,36 @@ static mxArray *call_sublimation_pressure_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_surface_tension_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    measured_arg(prhs[3], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_surface_tension_propagate(v_1, n_1, s2, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_surface_tension(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[3])) {
+        return call_surface_tension_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -2244,10 +2465,36 @@ static mxArray *call_surface_tension(const mxArray *prhs[])
     return mxCreateDoubleScalar(out);
 }
 
+static mxArray *call_surface_tension_dt_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[1] = {0.0};
+    double std_dev[1] = {0.0};
+    double grad[1] = {0.0};
+    static const char *const names[1] = {"t"};
+    mxArray *h_1 = NULL;
+    size_t n_1 = 0;
+    (void)table_arg(prhs[1], 2, &n_1, &h_1);
+    rm_helmholtz_ancillary_term *v_1 = mxCalloc(n_1 + 1U, sizeof(*v_1));
+    const double *p_1 = mxGetPr(h_1);
+    for (size_t i = 0; i < n_1; ++i) {
+        v_1[i].n = (double)p_1[i + 0 * n_1];
+        v_1[i].t = (double)p_1[i + 1 * n_1];
+    }
+    const double s2 = scalar_arg(prhs[2]);
+    measured_arg(prhs[3], &value[0], &std_dev[0]);
+    const int32_t code = rm_helmholtz_surface_tension_dt_propagate(v_1, n_1, s2, value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 1, names, &detail);
+}
+
 static mxArray *call_surface_tension_dt(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[3])) {
+        return call_surface_tension_dt_u(prhs);
+    }
     mxArray *h_1 = NULL;
     size_t n_1 = 0;
     (void)table_arg(prhs[1], 2, &n_1, &h_1);
@@ -2385,20 +2632,59 @@ static mxArray *call_virial_c_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_water_conductivity_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[2] = {0.0};
+    double std_dev[2] = {0.0};
+    double grad[2] = {0.0};
+    static const char *const names[2] = {"t", "rho"};
+    measured_arg(prhs[1], &value[0], &std_dev[0]);
+    measured_arg(prhs[2], &value[1], &std_dev[1]);
+    const int32_t code = rm_helmholtz_water_conductivity_propagate(value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 2, names, &detail);
+}
+
 static mxArray *call_water_conductivity(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[1]) || !mxIsNumeric(prhs[2])) {
+        return call_water_conductivity_u(prhs);
+    }
     const double s1 = scalar_arg(prhs[1]);
     const double s2 = scalar_arg(prhs[2]);
     check_code(rm_helmholtz_water_conductivity(s1, s2, &out, &detail), &detail);
     return mxCreateDoubleScalar(out);
 }
 
+static mxArray *call_water_conductivity_enhanced_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[7] = {0.0};
+    double std_dev[7] = {0.0};
+    double grad[7] = {0.0};
+    static const char *const names[7] = {"t", "rho", "cp", "cv", "viscosity", "drho_dp", "drho_dp_ref"};
+    measured_arg(prhs[1], &value[0], &std_dev[0]);
+    measured_arg(prhs[2], &value[1], &std_dev[1]);
+    measured_arg(struct_field(prhs[3], "cp"), &value[2], &std_dev[2]);
+    measured_arg(struct_field(prhs[3], "cv"), &value[3], &std_dev[3]);
+    measured_arg(struct_field(prhs[3], "viscosity"), &value[4], &std_dev[4]);
+    measured_arg(struct_field(prhs[3], "drho_dp"), &value[5], &std_dev[5]);
+    measured_arg(struct_field(prhs[3], "drho_dp_ref"), &value[6], &std_dev[6]);
+    const int32_t code = rm_helmholtz_water_conductivity_enhanced_propagate(value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 7, names, &detail);
+}
+
 static mxArray *call_water_conductivity_enhanced(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[1]) || !mxIsNumeric(prhs[2]) || critical_has_record(prhs[3])) {
+        return call_water_conductivity_enhanced_u(prhs);
+    }
     const double s1 = scalar_arg(prhs[1]);
     const double s2 = scalar_arg(prhs[2]);
     rm_helmholtz_water_conductivity_critical s3 = read_rm_helmholtz_water_conductivity_critical(prhs[3]);
@@ -2427,20 +2713,56 @@ static mxArray *call_water_conductivity_f32(const mxArray *prhs[])
     return single_scalar(out);
 }
 
+static mxArray *call_water_viscosity_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[2] = {0.0};
+    double std_dev[2] = {0.0};
+    double grad[2] = {0.0};
+    static const char *const names[2] = {"t", "rho"};
+    measured_arg(prhs[1], &value[0], &std_dev[0]);
+    measured_arg(prhs[2], &value[1], &std_dev[1]);
+    const int32_t code = rm_helmholtz_water_viscosity_propagate(value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 2, names, &detail);
+}
+
 static mxArray *call_water_viscosity(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[1]) || !mxIsNumeric(prhs[2])) {
+        return call_water_viscosity_u(prhs);
+    }
     const double s1 = scalar_arg(prhs[1]);
     const double s2 = scalar_arg(prhs[2]);
     check_code(rm_helmholtz_water_viscosity(s1, s2, &out, &detail), &detail);
     return mxCreateDoubleScalar(out);
 }
 
+static mxArray *call_water_viscosity_enhanced_u(const mxArray *prhs[])
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_helmholtz_error_detail detail = {0};
+    double value[4] = {0.0};
+    double std_dev[4] = {0.0};
+    double grad[4] = {0.0};
+    static const char *const names[4] = {"t", "rho", "drho_dp", "drho_dp_ref"};
+    measured_arg(prhs[1], &value[0], &std_dev[0]);
+    measured_arg(prhs[2], &value[1], &std_dev[1]);
+    measured_arg(prhs[3], &value[2], &std_dev[2]);
+    measured_arg(prhs[4], &value[3], &std_dev[3]);
+    const int32_t code = rm_helmholtz_water_viscosity_enhanced_propagate(value, std_dev, NULL, &out, grad, &detail);
+    return measured_result(code, &out, grad, 4, names, &detail);
+}
+
 static mxArray *call_water_viscosity_enhanced(const mxArray *prhs[])
 {
     double out = 0;
     rm_helmholtz_error_detail detail = {0};
+    if (!mxIsNumeric(prhs[1]) || !mxIsNumeric(prhs[2]) || !mxIsNumeric(prhs[3]) || !mxIsNumeric(prhs[4])) {
+        return call_water_viscosity_enhanced_u(prhs);
+    }
     const double s1 = scalar_arg(prhs[1]);
     const double s2 = scalar_arg(prhs[2]);
     const double s3 = scalar_arg(prhs[3]);

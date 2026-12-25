@@ -1,6 +1,6 @@
 # ricemath-helmholtz, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you work out how a liquid or gas behaves.
 You supply a model, which is a set of numbers and rules for one substance.
@@ -1061,6 +1061,53 @@ The batch functions are in the Rust library only.
 
 - **Result:** a struct with the fields `ideal_dx`, `residual_dx` (columns) and `out` (12 values: ideal then residual derivatives).
 - **Errors:** An input is invalid (`InvalidInput`), or a value has no solution (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` or `ricemath:helmholtz:no_value`.
+
+## Measured inputs
+
+Use this section when an input comes from a measurement with a known standard deviation.
+The plain calls do not change. Plain numbers give the same result, type, bits and errors as before.
+The functions that are in scope take a scalar struct with the fields `value` and `std_dev` in place of
+any real-number input: `ancillary_pressure`, `ancillary_liquid_density`, `ancillary_vapor_density`,
+their `_dt` forms, `surface_tension`, `surface_tension_dt`, `melting_pressure`, `sublimation_pressure`,
+`water_viscosity`, `water_viscosity_enhanced`, `water_conductivity` and `water_conductivity_enhanced`.
+Plain numbers and structs can be mixed in any argument position. A plain number is exact.
+
+```matlab
+terms = [-4.0, 1.5; 1.25, 2.5; 0.75, 1.75];   % synthetic terms, not a real fluid
+plain = ricemath.helmholtz.ancillary_pressure(terms, 250, 2e6, 200);               % a double
+t = struct('value', 200, 'std_dev', 0.5);
+measured = ricemath.helmholtz.ancillary_pressure(terms, 250, 2e6, t);              % a struct
+% measured.value equals plain (same bits); measured.std_dev is the deviation of the pressure
+% measured.gradient is a column with one slope for each input, in argument order
+% measured.unavailable is a struct with one field for each output that has no value
+```
+
+The call treats the inputs as independent and adds their variances:
+`std_dev^2 = sum(gradient .* [s1; s2; ...]).^2`, where each `s` is the `std_dev` of that input
+(zero for a plain number). An input with `std_dev` 0 is exact. A struct array, or a negative, infinite
+or NaN `std_dev`, throws an error that names the scalar-struct requirement or `std_dev`.
+A temperature deviation is a difference, so the unit is kelvin and not an absolute value.
+
+Two results that share a cause are not independent. Use the gradient to add the correlation yourself.
+For two temperatures with correlation `rho`, the variance of the difference of two pressures is
+`g1^2 s1^2 + g2^2 s2^2 - 2 rho g1 g2 s1 s2`:
+
+```matlab
+a = ricemath.helmholtz.ancillary_pressure(terms, 250, 2e6, struct('value', 200, 'std_dev', 0.5));
+b = ricemath.helmholtz.ancillary_pressure(terms, 250, 2e6, struct('value', 210, 'std_dev', 0.5));
+rho = 0.8;
+g1 = a.gradient(end); g2 = b.gradient(end);
+variance = (g1 * 0.5)^2 + (g2 * 0.5)^2 - 2 * rho * g1 * g2 * 0.5 * 0.5;
+```
+
+A two-deviation interval of an input that leaves its range still returns the full result. MATLAB then
+warns with the identifier `ricemath:helmholtz:near_limit` and the name of the input.
+Near a seam of the formula, the call reports a larger deviation and the warning with the same identifier.
+When the seam is too near for a safe result, the affected outputs are `NaN` and `unavailable` holds the
+reasons. A call with one output, or with every output unavailable, throws `ricemath:helmholtz:unavailable`.
+
+A RiceMath Uncertain handle that was encoded as a `double` cannot be recognized: the call sees only a plain
+number and treats it as exact. Pass a struct with `value` and `std_dev` instead.
 
 ## Errors
 
