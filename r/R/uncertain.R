@@ -84,3 +84,30 @@ rm_anc_uncertain <- function(id, terms, args, env) {
   vals <- rm_unwrap(.Call(C_propagate, id, rm_pairs(terms), exact, nominal, sigma, corr))
   rm_finish(vals, item, nominal)
 }
+
+#' Uncertain t for the water, melting and sublimation functions. Only t has an uncertainty; the
+#' other inputs are exact numbers. The result is built as in rm_anc_uncertain.
+#' @noRd
+rm_water_uncertain <- function(id, item, rest, ice, env) {
+  if (!rm_is_uncertain(item)) stop("inputs must be numbers", call. = FALSE)
+  for (x in rest) {
+    if (is.object(x) || is.list(x)) {
+      stop("only t takes an uncertainty here", call. = FALSE)
+    }
+  }
+  nominal_f <- rm_accessor("nominal", env)
+  std_f <- rm_accessor("std_dev", env)
+  cov_f <- rm_accessor("covariance", env, required = FALSE)
+  nominal <- as.double(nominal_f(item))
+  sigma <- as.double(std_f(item))
+  if (length(nominal) != 1L || length(sigma) != 1L) {
+    stop("t must be one uncertain scalar", call. = FALSE)
+  }
+  if (is.na(sigma) || sigma < 0 || is.infinite(sigma)) rm_fail(7L, "std_dev", "std_dev must be finite and not negative")
+  if (is.na(nominal)) rm_fail(1L, "t", "t.nominal must be a number")
+  exact <- if (length(rest) == 0L) numeric() else do.call(rm_nums, unname(rest))
+  values <- c(nominal, exact)
+  vals <- rm_unwrap(.Call(C_water_propagate, id, rm_nums(if (is.null(ice)) 0 else ice), values,
+                          c(sigma, numeric(length(values) - 1L))))
+  rm_finish(vals, item, nominal)
+}

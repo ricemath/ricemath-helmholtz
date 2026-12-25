@@ -77,6 +77,10 @@ rm_ancillary_pressure(terms, 250, 2e6, 200)             # plain number
 rm_ancillary_pressure(terms, 250, 2e6, measured_t)      # uncertain number
 ```
 
+The six water functions `rm_water_viscosity`, `rm_water_viscosity_enhanced`, `rm_water_conductivity`,
+`rm_water_conductivity_enhanced`, `rm_melting_pressure` and `rm_sublimation_pressure` take an uncertain `t` the same way.
+Their other arguments stay plain numbers.
+
 The second call returns an `uncertain` object. Its nominal value has the same bits as the plain result.
 The package builds it with the operators of your class, so two results that share one input keep
 their correlation when you subtract them. A bad `std_dev` stops with an error of class `ricemath_error`

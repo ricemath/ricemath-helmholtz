@@ -226,7 +226,7 @@ plain = 1.033121248e-23 Pa
 same value: true; std_dev > 0: true
 ```
 
-A result near a limit has a `near_limit` warning in `Warning` and in `String`, with a nil error. 
+A result near a limit or formula seam has a `near_limit` warning in `Warning` and in `String`, with a nil error.
 The same for water, with a measured t and a measured rho:
 
 ```go
