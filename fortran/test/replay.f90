@@ -315,7 +315,7 @@ contains
 
   function vap_flat(w) result(v)
     type(rmh_vaporization_values), intent(in) :: w
-    real(c_double) :: v(8)
+    real(c_double) :: v(7)
     v = [sat_flat(w%sat), w%dh, w%ds, w%dp_dt]
   end function
 
