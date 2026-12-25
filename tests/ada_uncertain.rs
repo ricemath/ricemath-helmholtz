@@ -5,6 +5,10 @@
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::Mutex;
+
+/// Two tests build in one folder; one build at a time.
+static BUILD_LOCK: Mutex<()> = Mutex::new(());
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -190,6 +194,7 @@ fn ada_unavailable_output_raises() {
 
 /// Builds and runs `ada/examples/water_melting_uncertain_example.adb`; `None` without a tool chain.
 fn run_melting_example() -> Option<String> {
+    let _guard = BUILD_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let root = root();
     if !root
         .join("ada/examples/water_melting_uncertain_example.adb")
