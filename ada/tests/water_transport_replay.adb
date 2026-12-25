@@ -90,7 +90,9 @@ package body Water_Transport_Replay is
          end;
       end loop;
       declare
-         Nan   : constant Real := Real'Last * 2.0 - Real'Last * 2.0;
+         Big   : Real := Real'Last;
+         pragma Volatile (Big);
+         Nan   : constant Real := Big * 2.0 - Big * 2.0;
          Valid : constant W.Conductivity_Critical :=
            (Cp          => 10000.0,
             Cv          => 3000.0,
