@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Packaging: the crates.io and source packages hold the `benches/` files named by `Cargo.toml`; `tools/check_package_files.py` (gate step) fails when a named bench, test or example is not packed.
+
 - Ada: `Water_Melting.Melting_Pressure` and `Sublimation_Pressure` have a measured-temperature overload (value, standard deviation, gradient and note). A gate test (`tests/ada_uncertain_coverage.rs`) compares the C header with `ada/src/`. The four water transport functions still lack an Ada uncertainty form.
 
 - Excel: the add-in and the XLL have new functions with `_U` at the end. They take the inputs, then one standard deviation for each input, and give a row: value, std_dev, note. The add-in has eight (the ancillary and surface tension functions); the XLL has these and six water functions. Existing formulas do not change.

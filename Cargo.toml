@@ -10,7 +10,7 @@ keywords = ["thermodynamics", "equation-of-state", "helmholtz", "fluid-propertie
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-helmholtz"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Extra paths read by tests/doc_examples.rs (metadata, guide pages and the README and guide links).
