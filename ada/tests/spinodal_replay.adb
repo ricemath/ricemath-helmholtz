@@ -26,7 +26,7 @@ package body Spinodal_Replay is
       Cases    : constant Table := Read ("tests/fixtures/cases.tsv");
       Table_In : constant Table := Read (Path);
       Eps      : constant Long_Float :=
-        Long_Float (2.0 ** (1 - Real'Machine_Mantissa));
+        Long_Float (2.0**(1 - Real'Machine_Mantissa));
    begin
       Values := 0;
       Errors := 0;
