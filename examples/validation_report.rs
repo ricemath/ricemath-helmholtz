@@ -178,6 +178,10 @@ fn n<T: Float>(f: &[&str], i: usize) -> Result<T, Error> {
         })
 }
 
+fn c<'a>(f: impl AsRef<[&'a str]>, i: usize) -> &'a str {
+    f.as_ref().get(i).copied().unwrap_or("")
+}
+
 fn out(f: &[&str], i: usize) -> Result<usize, Error> {
     index(n::<f64>(f, i)?)
 }
@@ -245,24 +249,24 @@ fn pe<T: Float>(v: f64, theta: f64) -> PlanckEinstein<T> {
 }
 
 fn sinh_cosh_row<T: Float>(f: &[&str]) -> Result<T, Error> {
-    let (s, c) = if f[1] == "2" {
+    let (s, cs) = if c(f, 1) == "2" {
         ([(0.5, 40.0), (2.0, 0.25)], [(-0.5, 0.01), (1.25, 2.0)])
     } else {
         ([(1.5, 0.01), (-0.25, 2.0)], [(0.75, 0.5), (0.125, 40.0)])
     };
-    let (mut s, mut c) = (
+    let (mut s, mut cc) = (
         s.map(|(v, th)| pe::<T>(v, th)),
-        c.map(|(v, th)| pe::<T>(v, th)),
+        cs.map(|(v, th)| pe::<T>(v, th)),
     );
-    match f[1] {
+    match c(f, 1) {
         "3" => s[0].v = T::from_f64(f64::NAN),
         "4" => s[0].theta = T::ZERO,
-        "5" => c[0].v = T::from_f64(f64::INFINITY),
-        "6" => c[0].theta = -T::ONE,
+        "5" => cc[0].v = T::from_f64(f64::INFINITY),
+        "6" => cc[0].theta = -T::ONE,
         "7" => s[0].theta = T::from_f64(40.0),
         _ => {}
     }
-    let d = sinh_cosh_terms(&s, &c, n(f, 3)?)?;
+    let d = sinh_cosh_terms(&s, &cc, n(f, 3)?)?;
     nth([d.a, d.a_t, d.a_tt], f, 6)
 }
 
@@ -280,7 +284,7 @@ fn double_exp_row<T: Float>(f: &[&str]) -> Result<T, Error> {
         lt,
         gt: T::from_f64(gt),
     });
-    match f[2] {
+    match c(f, 2) {
         "n" => ts[0].n = T::from_f64(f64::NAN),
         "d" => ts[0].d = 0,
         "ld" => ts[0].ld = 65,
@@ -289,7 +293,7 @@ fn double_exp_row<T: Float>(f: &[&str]) -> Result<T, Error> {
         "gt" => ts[0].gt = T::ZERO,
         _ => {}
     }
-    let selected = match f[1] {
+    let selected = match c(f, 1) {
         "1" => &ts[..1],
         "2" => &ts[1..],
         _ => &ts[..],
@@ -316,7 +320,7 @@ fn gerg_row<T: Float>(f: &[&str]) -> Result<T, Error> {
         gerg_term::<T>([0.75, 0.5, 1.0, 0.5, 0.25, 0.5], 1),
         gerg_term::<T>([-0.25, 1.75, 0.5, 0.5, 2.0, 0.5], 3),
     ];
-    all.retain(|t| f[1] == "3" || f[1] == t.d.div_ceil(2).to_string());
+    all.retain(|t| c(f, 1) == "3" || c(f, 1) == t.d.div_ceil(2).to_string());
     let d = gerg_terms(&all, n(f, 2)?, n(f, 3)?)?;
     nth([d.a, d.a_d, d.a_t, d.a_dd, d.a_dt, d.a_tt], f, 6)
 }
@@ -476,18 +480,18 @@ fn data_replay<T: Float>(
     let (mut report, mut k_max) = (common::Report::default(), 0.0_f64);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let fields: Vec<&str> = line.split('\t').collect();
-        if fields[0] != name {
+        if c(&fields, 0) != name {
             continue;
         }
         let base = if fields.len() == 15 { 8 } else { 7 };
         report.rows += 1;
         let got = f(&fields).map(Float::to_f64);
-        if fields[base] != "-" {
+        if c(&fields, base) != "-" {
             report.error_rows += 1;
             assert!(got.is_err(), "{stem} {name}: expected error: {line}");
             continue;
         }
-        let num = |i: usize| fields[base + i].parse::<f64>().unwrap_or(f64::NAN);
+        let num = |i: usize| c(&fields, base + i).parse::<f64>().unwrap_or(f64::NAN);
         let (o, scale, k) = (num(1), num(2), num(3));
         let y = got?;
         let unit = eps * scale;
@@ -496,7 +500,7 @@ fn data_replay<T: Float>(
             report.worst = report.worst.max((y - o).abs() / unit);
         }
         assert!((y - o).abs() <= bound, "{stem} {name}: got {y:e}: {line}");
-        if fields[base + 4] != "-" {
+        if c(&fields, base + 4) != "-" {
             report.x_rows += 1;
         }
         k_max = k_max.max(k);
@@ -548,11 +552,11 @@ fn tol_times_o(_: &[&str], o: f64, tol: f64) -> f64 {
 }
 
 fn melting_skip(f: &[&str], o: f64, tol: f64, single: bool) -> bool {
-    (single && o < 1e-30) || (f[0] == "melting_pressure" && tol > 0.05)
+    (single && o < 1e-30) || (c(f, 0) == "melting_pressure" && tol > 0.05)
 }
 
 fn melting_bound(f: &[&str], o: f64, tol: f64) -> f64 {
-    if f[0] == "melting_range" {
+    if c(f, 0) == "melting_range" {
         1e-6 * o
     } else {
         tol * o
@@ -586,21 +590,21 @@ fn rel_replay<T: Float>(
     let (mut report, mut k_max) = (common::Report::default(), 0.0_f64);
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let fields: Vec<&str> = line.split('\t').collect();
-        if fields[0] != name {
+        if c(&fields, 0) != name {
             continue;
         }
         let tol = match spec.tol {
-            Tol::Columns(a, b) => fields[if single { b } else { a }].parse::<f64>().ok(),
+            Tol::Columns(a, b) => c(&fields, if single { b } else { a }).parse::<f64>().ok(),
             Tol::Fixed(a, b) => Some(if single { b } else { a }),
         }
         .unwrap_or(0.0);
-        let o = fields[spec.o].parse::<f64>().unwrap_or(f64::NAN);
+        let o = c(&fields, spec.o).parse::<f64>().unwrap_or(f64::NAN);
         if (spec.skip)(&fields, o, tol, single) {
             continue;
         }
         report.rows += 1;
         let got = f(&fields).map(Float::to_f64);
-        if spec.err.is_some_and(|e| fields[e] != "-") {
+        if spec.err.is_some_and(|e| c(&fields, e) != "-") {
             report.error_rows += 1;
             assert!(got.is_err(), "{} {name}: expected error: {line}", spec.stem);
             continue;
@@ -715,11 +719,11 @@ fn rel_entries<T: Float>() -> [RelEntry<T>; 10] {
             water_viscosity_enhanced(n(f, 1)?, n(f, 2)?, n(f, 3)?, n(f, 4)?)
         }),
         ("melting_pressure", melting(), |f| {
-            melting_pressure(ice(f[1]), n(f, 2)?)
+            melting_pressure(ice(c(f, 1)), n(f, 2)?)
         }),
         ("melting_range", melting(), |f| {
-            let (lo, hi) = melting_range::<T>(ice(f[1]));
-            Ok(if f[2] == "0" { lo } else { hi })
+            let (lo, hi) = melting_range::<T>(ice(c(f, 1)));
+            Ok(if c(f, 2) == "0" { lo } else { hi })
         }),
         ("sublimation_pressure", melting(), |f| {
             sublimation_pressure(n(f, 2)?)
@@ -763,8 +767,9 @@ fn tc<T: Float>(v: f64) -> T {
 }
 
 fn mix_pure<T: Float>(n: usize) -> Vec<PureCritical<T>> {
-    [(200.0, 8000.0), (300.0, 5000.0), (400.0, 3000.0)][..n]
+    [(200.0, 8000.0), (300.0, 5000.0), (400.0, 3000.0)]
         .iter()
+        .take(n)
         .map(|&(a, b)| PureCritical {
             t_c: tc(a),
             rho_c: tc(b),
@@ -778,8 +783,8 @@ fn mix_gerg<T: Float>(n: usize) -> Vec<GergPair<T>> {
         [0.875, 1.25, 1.5, 0.75],
         [1.0625, 0.9375, 0.9375, 1.0625],
     ];
-    all[..n * (n - 1) / 2]
-        .iter()
+    all.iter()
+        .take(n * (n - 1) / 2)
         .map(|p| GergPair {
             beta_t: tc(p[0]),
             gamma_t: tc(p[1]),
@@ -795,8 +800,8 @@ fn mix_lj<T: Float>(n: usize) -> Vec<LjPair<T>> {
         (8.0, -(2f64.powi(-17))),
         (4.0, 2f64.powi(-18)),
     ];
-    all[..n * (n - 1) / 2]
-        .iter()
+    all.iter()
+        .take(n * (n - 1) / 2)
         .map(|&(a, b)| LjPair {
             zeta_t: tc(a),
             zeta_v: tc(b),
@@ -885,20 +890,20 @@ fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
             let report = if is_gerg { &mut rg } else { &mut rl };
             for line in table.lines() {
                 let f: Vec<_> = line.split('\t').collect();
-                if f[0] != function || f[1] != case {
+                if c(&f, 0) != function || c(&f, 1) != case {
                     continue;
                 }
-                let i: usize = f[3].parse().map_err(|_| Error::InvalidInput {
+                let i: usize = c(&f, 3).parse().map_err(|_| Error::InvalidInput {
                     name: "fixture",
                     reason: "bad index",
                 })?;
-                let got = match f[2] {
+                let got = match c(&f, 2) {
                     "t_r" => r.t_r,
                     "rho_r" => r.rho_r,
                     "dt_r" => dt[i],
                     _ => drho[i],
                 };
-                tally(report, got, f[4].parse().unwrap_or(f64::NAN));
+                tally(report, got, c(&f, 4).parse().unwrap_or(f64::NAN));
             }
         }
         let data = [
@@ -963,20 +968,20 @@ fn mixture_reports<T: Float>() -> Result<[common::Report; 5], Error> {
         let m = mixture_alpha(&x, &parts, r, tc(0.5), tc(1.25), &mut da0, &mut dar)?;
         for line in table.lines() {
             let f: Vec<_> = line.split('\t').collect();
-            if f[0] != "mixture_alpha" || f[1] != case {
+            if c(&f, 0) != "mixture_alpha" || c(&f, 1) != case {
                 continue;
             }
-            let i: usize = f[3].parse().map_err(|_| Error::InvalidInput {
+            let i: usize = c(&f, 3).parse().map_err(|_| Error::InvalidInput {
                 name: "fixture",
                 reason: "bad index",
             })?;
-            let got = match f[2] {
+            let got = match c(&f, 2) {
                 "ideal" => m.ideal.to_array()[i],
                 "residual" => m.residual.to_array()[i],
                 "da0" => da0[i],
                 _ => dar[i],
             };
-            tally(&mut ma, got, f[4].parse().unwrap_or(f64::NAN));
+            tally(&mut ma, got, c(&f, 4).parse().unwrap_or(f64::NAN));
         }
         with_pairs(n, |pairs| {
             let (mut da, mut dr) = (x.clone(), x.clone());
