@@ -42,7 +42,7 @@ In the example, 257 is kind 1 at input 1 (the temperature).
 Call the C library from GnuCOBOL 3 or later. The copybooks in `cobol/copybooks/` give the record
 layouts and the constants; they are made by `tools/cobol/gen_copybooks.py`.
 
-## Plain calls
+## Plain usage
 
 Pass the arrays by reference and the numbers by value. The function returns a status; 0 is success.
 
