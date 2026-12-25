@@ -32,6 +32,7 @@ with Critical_Replay;
 with Ricemath_Helmholtz.Water_Melting;
 with Water_Melting_Replay;
 with Double_Exp_Replay;
+with Spinodal_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -345,6 +346,7 @@ procedure Test_Runner is
    procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Spinodal (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -876,6 +878,30 @@ procedure Test_Runner is
          "f32 double exp");
    end Test_Double_Exp;
 
+   package Sp_Replay64 is new
+     Spinodal_Replay
+       (Long_Float, Fl64, Idl64, Mod64, Res64, Anc64, Sa64, Crit64, SR64);
+   package Sp_Replay32 is new
+     Spinodal_Replay
+       (Float, Fl32, Idl32, Mod32, Res32, Anc32, Sa32, Crit32, SR32);
+
+   --  Given the rows of tests/data/critical.tsv and critical_f32.tsv, when
+   --  Spinodal_Densities runs, then the values are inside the row bound and
+   --  the error rows give the named error.
+   procedure Test_Spinodal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Values, Errors, Failed : Natural;
+   begin
+      Sp_Replay64.Run ("tests/data/critical.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 32 and then Errors = 4 and then Failed = 0,
+         "f64 spinodal");
+      Sp_Replay32.Run ("tests/data/critical_f32.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 32 and then Errors = 4 and then Failed = 0,
+         "f32 spinodal");
+   end Test_Spinodal;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -915,6 +941,8 @@ procedure Test_Runner is
         (T, Test_Water_Melting'Unrestricted_Access, "Water melting replay");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Double_Exp'Unrestricted_Access, "Double exp replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Spinodal'Unrestricted_Access, "Spinodal replay");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

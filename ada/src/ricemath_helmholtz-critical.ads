@@ -54,6 +54,28 @@ is
    function Critical_Point
      (Fluid : M.Fluid_Model; T0, Rho0 : Real) return Critical_Result;
 
+   --  The least (Vapor) and greatest (Liquid) spinodal densities in
+   --  mol/m^3 at T in K, from src/density.rs spinodal_densities.
+   type Spinodal_Values is record
+      Vapor, Liquid : Real;
+   end record;
+
+   type Spinodal_Result (Ok : Boolean := False) is record
+      case Ok is
+         when True =>
+            Value : Spinodal_Values;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+
+   --  Errors, in this order: the fluid, then t (finite, > 0); No_Value when
+   --  a root is not bracketed or a value is not finite; No_Convergence when
+   --  a bisection exceeds 200 steps. Any t is accepted, also t >= t_crit.
+   function Spinodal_Densities
+     (Fluid : M.Fluid_Model; T : Real) return Spinodal_Result;
+
    --  Saturation_T with start densities from two caller ancillary fits.
    --  The fits use Fluid.T_Crit and Fluid.Rho_Crit.
    function Saturation_T_From_Ancillary
