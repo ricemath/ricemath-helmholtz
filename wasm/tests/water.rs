@@ -122,7 +122,11 @@ fn melting_and_sublimation_rows_match_in_both_precisions() {
 fn invalid_inputs_give_the_core_error_and_an_empty_result() {
     for (name, args, field) in [
         ("water_viscosity", vec![298.15, -1.0], "rho"),
-        ("water_viscosity_enhanced", vec![298.15, 998.0, -1.0, 1.0], "drho_dp"),
+        (
+            "water_viscosity_enhanced",
+            vec![298.15, 998.0, -1.0, 1.0],
+            "drho_dp",
+        ),
         ("water_conductivity", vec![0.0, 0.0], "t"),
         (
             "water_conductivity_enhanced",
