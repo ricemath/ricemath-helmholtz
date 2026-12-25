@@ -160,10 +160,8 @@ def check(root):
     for name in sorted(gaps):
         if name not in first:
             errs.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the gap list only gets shorter)")
-        if name in funcs and name not in code_names:
-            continue
-    for name in sorted(first):
-        pass
+        if name not in code_names and name not in funcs:
+            errs.append(f"{name}: gap name does not exist in src/; remove the line from docs/missing-citations.txt")
     errs += spec_errors(root, works, funcs)
     errs += file_errors(root, works, funcs, found)
     return errs
