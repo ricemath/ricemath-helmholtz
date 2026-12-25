@@ -32,6 +32,13 @@ module ricemath_helmholtz
     type(rmh_nonanalytic_term), allocatable :: nonanalytic(:)
   end type
 
+  !> One pair of components for rmh_departure: the factor f and its power and GERG terms.
+  type :: rmh_departure_pair
+    real(c_double) :: f = 0
+    type(rmh_power_term), allocatable :: power(:)
+    type(rmh_gerg_term), allocatable :: gerg(:)
+  end type
+
   real(c_double), target, save :: nil_slot(2) = 0
 
   interface loc_of
@@ -82,6 +89,12 @@ contains
   end function
   function loc_power(a) result(p)
     type(rmh_power_term), intent(in), target :: a(:)
+    type(c_ptr) :: p
+    p = c_loc(nil_slot)
+    if (size(a) > 0) p = c_loc(a(1))
+  end function
+  function loc_gerg(a) result(p)
+    type(rmh_gerg_term), intent(in), target :: a(:)
     type(c_ptr) :: p
     p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
@@ -717,6 +730,28 @@ contains
     type(rmh_reducing), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_reducing_lj(x, pure, int(size(x), c_size_t), pairs, int(size(pairs), c_size_t), dt_dx, drho_dx, out, c_null_ptr)
+  end function
+
+  !> Departure energy of a mixture and its derivatives (rmh_derivs) at reduced density delta and
+  !> inverse reduced temperature tau. x: mole fractions; pairs: n(n-1)/2 pairs; dx (size n) gets the
+  !> composition derivatives. On an error nothing changes.
+  function rmh_departure(x, pairs, delta, tau, dx, out) result(status)
+    real(c_double), intent(in) :: x(:), delta, tau
+    type(rmh_departure_pair), intent(in), target :: pairs(:)
+    real(c_double), intent(inout) :: dx(:)
+    type(rmh_derivs), intent(inout) :: out
+    integer(c_int32_t) :: status
+    type(rmh_departure_pair_c), allocatable :: cp(:)
+    integer :: i
+    allocate (cp(size(pairs)))
+    do i = 1, size(pairs)
+      cp(i)%f = pairs(i)%f
+      cp(i)%power = loc_of(pairs(i)%power)
+      cp(i)%power_len = int(size(pairs(i)%power), c_size_t)
+      cp(i)%gerg = loc_gerg(pairs(i)%gerg)
+      cp(i)%gerg_len = int(size(pairs(i)%gerg), c_size_t)
+    end do
+    status = c_departure(x, int(size(x), c_size_t), cp, int(size(cp), c_size_t), delta, tau, dx, out, c_null_ptr)
   end function
 
   ! ---- measured calls ----

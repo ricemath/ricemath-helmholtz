@@ -708,6 +708,32 @@ module ricemath_helmholtz_c
   type, bind(c) :: rmh_reducing
     real(c_double) :: t_r = 0, rho_r = 0
   end type
+  type, bind(c) :: rmh_gerg_term
+    real(c_double) :: n
+    integer(c_int32_t) :: d
+    real(c_double) :: t, eta, epsilon, beta, gamma
+  end type
+  type, bind(c) :: rmh_departure_pair_c
+    real(c_double) :: f
+    type(c_ptr) :: power
+    integer(c_size_t) :: power_len
+    type(c_ptr) :: gerg
+    integer(c_size_t) :: gerg_len
+  end type
+  interface
+    function c_departure(x, n, pairs, pairs_len, delta, tau, dx, out, detail) bind(c, name="rm_helmholtz_departure") result(r)
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: n
+      type(rmh_departure_pair_c), intent(in) :: pairs(*)
+      integer(c_size_t), value :: pairs_len
+      real(c_double), value :: delta, tau
+      real(c_double), intent(inout) :: dx(*)
+      type(rmh_derivs), intent(inout) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function
+  end interface
   interface
     function c_reducing_gerg(x, pure, n, pairs, pairs_len, dt_dx, drho_dx, out, detail) bind(c, name="rm_helmholtz_reducing_gerg") result(r)
       import
