@@ -598,7 +598,9 @@ fn rel_replay<T: Float>(
             k_max = k_max.max(bound / unit);
         }
         assert!((y - o).abs() <= bound, "{} {name}: got {y:e}: {line}", spec.stem);
-        report.x_rows += 1;
+        if spec.err.is_none() {
+            report.x_rows += 1;
+        }
     }
     assert!(report.rows > 0, "{}: no rows of {name}", spec.stem);
     assert!(report.worst <= k_max);
