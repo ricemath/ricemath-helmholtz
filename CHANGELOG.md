@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Tests: `cargo test` passes on a computer with only Rust. A test that needs another program (`python3`, `bash`, `cc`, `cobc`, `gfortran`, `gprbuild`) prints `SKIP: <program> is not installed` and returns; with `RICEMATH_REPO_TESTS=1` (exported by `tools/gate.sh`) a missing program fails the test.
 - COBOL: add the `_propagate` (uncertainty) calls of the six water functions (`water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `sublimation_pressure`, `melting_pressure`), an example `cobol/examples/uncertain_water.cob`, and a test that fails when a C uncertainty function has no COBOL form.
 - Packaging: the crates.io and source packages hold the `benches/` files named by `Cargo.toml`; `tools/check_package_files.py` (gate step) fails when a named bench, test or example is not packed.
 
