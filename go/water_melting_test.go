@@ -50,7 +50,7 @@ func TestWaterMeltingUncertainReplay(t *testing.T) {
 		}
 		rows++
 	}
-	if rows != 33 {
+	if rows != 36 {
 		t.Fatalf("rows = %d", rows)
 	}
 }
