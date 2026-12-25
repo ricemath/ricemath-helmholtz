@@ -203,7 +203,7 @@ Explicit fused operations, where called for, are separate from this rule.
 ## Uncertainty
 
 Plain calls do not change: every function above keeps its signature, result type, error text and result bits.
-The uncertain forms are extra functions. Each `U` form takes one `Measured` (a value and a standard deviation) for each plain input, in order, and returns an `Uncertain` with the same value bits as the plain call. Each `Propagate` form takes slices of values and standard deviations and an optional correlation matrix (`nil` is independent), and also returns the gradient. In this release the Go port has these forms for the eight ancillary and surface tension functions, for example `AncillaryPressureU` and `AncillaryPressurePropagate`.
+The uncertain forms are extra functions. Each `U` form takes one `Measured` (a value and a standard deviation) for each plain input, in order, and returns an `Uncertain` with the same value bits as the plain call. Each `Propagate` form takes slices of values and standard deviations and an optional correlation matrix (`nil` is independent), and also returns the gradient. In this release the Go port has these forms for all fourteen in-scope functions: the eight ancillary and surface tension functions and the six ordinary-water viscosity, conductivity, melting pressure and sublimation pressure functions, for example `AncillaryPressureU`, `AncillaryPressurePropagate`, `WaterViscosityU` and `WaterViscosityPropagate`.
 
 The plain call and the uncertain call side by side:
 
@@ -226,7 +226,7 @@ plain = 1.033121248e-23 Pa
 same value: true; std_dev > 0: true
 ```
 
-A result near a limit has a `near_limit` warning in `Warning` and in `String`, with a nil error. The six water, melting and sublimation functions are in Go in the plain form only. Their `U` and `Propagate` forms are not written yet: they are the open part of this release, and `go/uncertain_complete_test.go` lists them.
+A result near a limit or formula seam has a `near_limit` warning in `Warning` and in `String`, with a nil error.
 
 ## Tests
 
