@@ -68,7 +68,13 @@ Rust coefficient slices become Go slices. Arguments follow the Rust order;
 | `state_derived` | `NewStateDerived` | `StateDerived`, responses below |
 | `density_pt` | `DensityPt` | Density, mol/m^3 |
 | `spinodal_densities` | `SpinodalDensities` | Two densities, mol/m^3 |
-| `melting_range` | `MeltingRange` | `MeltingLimits{Lo, Hi}`, K; `IceForm` input (`IceIh` to `IceVII`); invalid-input error for another value. Example: `MeltingRange[float64](IceIh)` gives `251.165 273.16`. The other water functions are not in Go. |
+| `melting_range` | `MeltingRange` | `MeltingLimits{Lo, Hi}`, K; `IceForm` input (`IceIh` to `IceVII`); invalid-input error for another value. Example: `MeltingRange[float64](IceIh)` gives `251.165 273.16`. |
+| `water_viscosity` | `WaterViscosity` | Viscosity, Pa s, without critical enhancement; `t` in K, `rho` in kg/m^3. |
+| `water_viscosity_enhanced` | `WaterViscosityEnhanced` | Viscosity, Pa s, with critical enhancement; takes `drhoDp` and `drhoDpRef` too. |
+| `water_conductivity` | `WaterConductivity` | Thermal conductivity, W/(m K), without critical enhancement. |
+| `water_conductivity_enhanced` | `WaterConductivityEnhanced` | Thermal conductivity with critical enhancement; the last argument is a `WaterConductivityCritical`. |
+| `melting_pressure` | `MeltingPressure` | Melting pressure, Pa, of an `IceForm` at `t` in K; invalid-input error outside `MeltingRange`. |
+| `sublimation_pressure` | `SublimationPressure` | Sublimation pressure, Pa, of ice Ih for `t` from 50 K to 273.16 K. |
 | `saturation_t` | `SaturationT` | `Saturation`, Pa and mol/m^3 |
 | `vaporization` | `NewVaporization` | `Vaporization`, latent properties |
 | `saturation_slopes` | `NewSaturationSlopes` | `SaturationSlopes`, coexistence derivatives |
@@ -220,7 +226,7 @@ plain = 1.033121248e-23 Pa
 same value: true; std_dev > 0: true
 ```
 
-A result near a limit has a `near_limit` warning in `Warning` and in `String`, with a nil error. The water and melting functions have no Go port, so they have no uncertain Go form.
+A result near a limit has a `near_limit` warning in `Warning` and in `String`, with a nil error. The six water, melting and sublimation functions are in Go in the plain form only. Their `U` and `Propagate` forms are not written yet: they are the open part of this release, and `go/uncertain_complete_test.go` lists them.
 
 ## Tests
 
