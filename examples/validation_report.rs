@@ -578,10 +578,7 @@ fn rel_replay<T: Float>(
             Tol::Columns(a, b) => fields[if single { b } else { a }].parse::<f64>().ok(),
             Tol::Fixed(a, b) => Some(if single { b } else { a }),
         }
-        .ok_or(Error::InvalidInput {
-            name: "fixture",
-            reason: "bad tolerance",
-        })?;
+        .unwrap_or(0.0);
         let o = fields[spec.o].parse::<f64>().unwrap_or(f64::NAN);
         if (spec.skip)(&fields, o, tol, single) {
             continue;
