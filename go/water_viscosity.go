@@ -36,7 +36,7 @@ func (a dual) add(b dual) dual {
 }
 
 func (a dual) sub(b dual) dual { return a.add(b.neg()) }
-func (a dual) neg() dual      { return a.chain(-a.v, -1) }
+func (a dual) neg() dual       { return a.chain(-a.v, -1) }
 func (a dual) addc(c float64) dual {
 	a.v += c
 	return a
@@ -114,20 +114,6 @@ const (
 	xiSeam = 0.3817016416
 	ySeam  = 1.2e-7
 )
-
-func checkPositive(name string, v float64) error {
-	if notFinite(v) || !(v > 0) {
-		return &InvalidInputError{Name: name, Reason: "must be finite and > 0"}
-	}
-	return nil
-}
-
-func checkNonNegative(name string, v float64) error {
-	if notFinite(v) || !(v >= 0) {
-		return &InvalidInputError{Name: name, Reason: "must be finite and >= 0"}
-	}
-	return nil
-}
 
 func transportResult(v float64) (float64, error) {
 	if notFinite(v) || !(v > 0) {
