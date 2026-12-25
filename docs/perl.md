@@ -204,6 +204,26 @@ A result with fields is a hashref. A flat hashref holds the fields of a nested r
 | [`boyle_temperature_f32`](#boyle_temperature_f32) | Finds a temperature where the first low-density correction to ideal-gas behavior is zero. |
 | [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density) | Finds where a very dilute gas changes between cooling and warming during a pressure drop. |
 | [`joule_thomson_inversion_zero_density_f32`](#joule_thomson_inversion_zero_density_f32) | Finds where a very dilute gas changes between cooling and warming during a pressure drop. |
+| [`water_viscosity`](#water_viscosity) | Finds how strongly ordinary water resists flow, without the extra effect near its critical point. |
+| [`water_viscosity_f32`](#water_viscosity_f32) | Finds how strongly ordinary water resists flow, without the extra effect near its critical point. |
+| [`water_viscosity_enhanced`](#water_viscosity_enhanced) | Finds how strongly ordinary water resists flow, with the extra effect near its critical point. |
+| [`water_viscosity_enhanced_f32`](#water_viscosity_enhanced_f32) | Finds how strongly ordinary water resists flow, with the extra effect near its critical point. |
+| [`water_conductivity`](#water_conductivity) | Finds how well ordinary water conducts heat, without the extra effect near its critical point. |
+| [`water_conductivity_f32`](#water_conductivity_f32) | Finds how well ordinary water conducts heat, without the extra effect near its critical point. |
+| [`water_conductivity_enhanced`](#water_conductivity_enhanced) | Finds how well ordinary water conducts heat, with the extra effect near its critical point. |
+| [`water_conductivity_enhanced_f32`](#water_conductivity_enhanced_f32) | Finds how well ordinary water conducts heat, with the extra effect near its critical point. |
+| [`melting_pressure`](#melting_pressure) | Finds the pressure at which ordinary water ice melts at a given temperature. |
+| [`melting_pressure_f32`](#melting_pressure_f32) | Finds the pressure at which ordinary water ice melts at a given temperature. |
+| [`melting_range`](#melting_range) | Gives the lowest and highest temperature for which the melting curve of an ice form is valid. |
+| [`melting_range_f32`](#melting_range_f32) | Gives the lowest and highest temperature for which the melting curve of an ice form is valid. |
+| [`sublimation_pressure`](#sublimation_pressure) | Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature. |
+| [`sublimation_pressure_f32`](#sublimation_pressure_f32) | Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature. |
+| [`critical_point`](#critical_point) | Finds the critical point, where liquid and vapor become the same. |
+| [`critical_point_f32`](#critical_point_f32) | Finds the critical point, where liquid and vapor become the same. |
+| [`saturation_t_from_ancillary`](#saturation_t_from_ancillary) | Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. |
+| [`saturation_t_from_ancillary_f32`](#saturation_t_from_ancillary_f32) | Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. |
+| [`saturation_t_from_spinodal`](#saturation_t_from_spinodal) | Finds the liquid and vapor that coexist at a temperature without any start from you. |
+| [`saturation_t_from_spinodal_f32`](#saturation_t_from_spinodal_f32) | Finds the liquid and vapor that coexist at a temperature without any start from you. |
 
 Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
 
@@ -3169,6 +3189,704 @@ my $variance = ( $a->{gradient}[0] * 0.5 )**2 + ( $b->{gradient}[0] * 0.5 )**2
 A two-deviation interval of `t` that leaves the range of the function still returns the result.
 The call also warns with `carp`: `near_limit: t`. A slope that is infinite at `t = t_crit` with `std_dev > 0`
 leaves no output: the call raises an error that starts with `unavailable`.
+
+### `water_viscosity`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_viscosity( $t, $rho )` returns a number. The twin `water_viscosity_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(water_viscosity);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A plain number: the viscosity in Pa s.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_viscosity( 298.15, 998.0 );
+  printf "viscosity=%.6g\n", $out;
+  ```
+
+  ```text
+  viscosity=0.000889735
+  ```
+
+- **Method:** IAPWS R12-08 base correlation.
+
+### `water_viscosity_f32`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_viscosity_f32( $t, $rho )` returns a number. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A plain number: the viscosity in Pa s.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_viscosity_f32( 298.15, 998.0 );
+  printf "viscosity=%.6g\n", $out;
+  ```
+
+  ```text
+  viscosity=0.000889734
+  ```
+
+- **Method:** IAPWS R12-08 base correlation.
+
+### `water_viscosity_enhanced`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, with the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_viscosity_enhanced( $t, $rho, $drho_dp, $drho_dp_ref )` returns a number. The twin `water_viscosity_enhanced_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(water_viscosity_enhanced);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `drho_dp` | numeric scalar | kg/(m³ Pa) | Slope of density with pressure at `t`. | finite, >= 0 |
+  | `drho_dp_ref` | numeric scalar | kg/(m³ Pa) | The same slope at 970.644 K and the same density. | finite, >= 0 |
+
+- **Result:** A plain number: the viscosity in Pa s.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_viscosity_enhanced( 298.15, 998.0, 0.0, 0.0 );
+  printf "viscosity=%.6g\n", $out;
+  ```
+
+  ```text
+  viscosity=0.000889735
+  ```
+
+- **Method:** IAPWS R12-08 scientific critical enhancement.
+
+### `water_viscosity_enhanced_f32`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, with the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_viscosity_enhanced_f32( $t, $rho, $drho_dp, $drho_dp_ref )` returns a number. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `drho_dp` | numeric scalar | kg/(m³ Pa) | Slope of density with pressure at `t`. | finite, >= 0 |
+  | `drho_dp_ref` | numeric scalar | kg/(m³ Pa) | The same slope at 970.644 K and the same density. | finite, >= 0 |
+
+- **Result:** A plain number: the viscosity in Pa s.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_viscosity_enhanced_f32( 298.15, 998.0, 0.0, 0.0 );
+  printf "viscosity=%.6g\n", $out;
+  ```
+
+  ```text
+  viscosity=0.000889734
+  ```
+
+- **Method:** IAPWS R12-08 scientific critical enhancement.
+
+### `water_conductivity`
+
+- **In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_conductivity( $t, $rho )` returns a number. The twin `water_conductivity_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(water_conductivity);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A plain number: the conductivity in W/(m K).
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_conductivity( 298.15, 998.0 );
+  printf "conductivity=%.6g\n", $out;
+  ```
+
+  ```text
+  conductivity=0.607713
+  ```
+
+- **Method:** IAPWS R15-11 base correlation.
+
+### `water_conductivity_f32`
+
+- **In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_conductivity_f32( $t, $rho )` returns a number. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A plain number: the conductivity in W/(m K).
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_conductivity_f32( 298.15, 998.0 );
+  printf "conductivity=%.6g\n", $out;
+  ```
+
+  ```text
+  conductivity=0.607711
+  ```
+
+- **Method:** IAPWS R15-11 base correlation.
+
+### `water_conductivity_enhanced`
+
+- **In plain words:** Finds how well ordinary water conducts heat, with the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_conductivity_enhanced( $t, $rho, $critical )` returns a number. The twin `water_conductivity_enhanced_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(water_conductivity_enhanced);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `critical` | hashref | mixed | Hashref with `cp`, `cv` (J/(kg K)), `viscosity` (Pa s), `drho_dp` and `drho_dp_ref` (kg/(m³ Pa)). | `cp >= cv > 0`, `viscosity > 0`, both slopes >= 0, all finite |
+
+- **Result:** A plain number: the conductivity in W/(m K).
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_conductivity_enhanced( 647.35, 322.0,
+      { cp => 10000.0, cv => 3000.0, viscosity => 4e-5, drho_dp => 0.0, drho_dp_ref => 1e-6 } );
+  printf "conductivity=%.6g\n", $out;
+  ```
+
+  ```text
+  conductivity=0.256242
+  ```
+
+- **Method:** IAPWS R15-11 scientific critical enhancement.
+
+### `water_conductivity_enhanced_f32`
+
+- **In plain words:** Finds how well ordinary water conducts heat, with the extra effect near its critical point.
+
+- **Call:** `Math::RiceMath::Helmholtz::water_conductivity_enhanced_f32( $t, $rho, $critical )` returns a number. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 K |
+  | `rho` | numeric scalar | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `critical` | hashref | mixed | Hashref with `cp`, `cv` (J/(kg K)), `viscosity` (Pa s), `drho_dp` and `drho_dp_ref` (kg/(m³ Pa)). | `cp >= cv > 0`, `viscosity > 0`, both slopes >= 0, all finite |
+
+- **Result:** A plain number: the conductivity in W/(m K).
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::water_conductivity_enhanced_f32( 647.35, 322.0,
+      { cp => 10000.0, cv => 3000.0, viscosity => 4e-5, drho_dp => 0.0, drho_dp_ref => 1e-6 } );
+  printf "conductivity=%.6g\n", $out;
+  ```
+
+  ```text
+  conductivity=0.256242
+  ```
+
+- **Method:** IAPWS R15-11 scientific critical enhancement.
+
+### `melting_pressure`
+
+- **In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+- **Call:** `Math::RiceMath::Helmholtz::melting_pressure( $ice, $t )` returns a number. The twin `melting_pressure_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(melting_pressure);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | integer | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+  | `t` | numeric scalar | K | Temperature. | finite, inside the range that `melting_range` gives for the ice form |
+
+- **Result:** A plain number: the melting pressure in Pa.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::melting_pressure( 0, 260.0 );
+  printf "pressure=%.6g\n", $out;
+  ```
+
+  ```text
+  pressure=1.38268e+08
+  ```
+
+- **Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### `melting_pressure_f32`
+
+- **In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+- **Call:** `Math::RiceMath::Helmholtz::melting_pressure_f32( $ice, $t )` returns a number. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | integer | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+  | `t` | numeric scalar | K | Temperature. | finite, inside the range that `melting_range` gives for the ice form |
+
+- **Result:** A plain number: the melting pressure in Pa.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::melting_pressure_f32( 0, 260.0 );
+  printf "pressure=%.6g\n", $out;
+  ```
+
+  ```text
+  pressure=1.38268e+08
+  ```
+
+- **Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### `melting_range`
+
+- **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+- **Call:** `Math::RiceMath::Helmholtz::melting_range( $ice )` returns a hashref. The twin `melting_range_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(melting_range);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | integer | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+
+- **Result:** A hashref with the keys `lo` and `hi`: the lowest and highest temperature in K.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::melting_range(0);
+  printf "lo=%.6g hi=%.6g\n", $out->{lo}, $out->{hi};
+  ```
+
+  ```text
+  lo=251.165 hi=273.16
+  ```
+
+- **Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### `melting_range_f32`
+
+- **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+- **Call:** `Math::RiceMath::Helmholtz::melting_range_f32( $ice )` returns a hashref. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | integer | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+
+- **Result:** A hashref with the keys `lo` and `hi`: the lowest and highest temperature in K.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::melting_range_f32(0);
+  printf "lo=%.6g hi=%.6g\n", $out->{lo}, $out->{hi};
+  ```
+
+  ```text
+  lo=251.165 hi=273.16
+  ```
+
+- **Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### `sublimation_pressure`
+
+- **In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature.
+
+- **Call:** `Math::RiceMath::Helmholtz::sublimation_pressure( $t )` returns a number. The twin `sublimation_pressure_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(sublimation_pressure);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, from 50 K to 273.16 K |
+
+- **Result:** A plain number: the sublimation pressure in Pa.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::sublimation_pressure(250.0);
+  printf "pressure=%.6g\n", $out;
+  ```
+
+  ```text
+  pressure=76.0127
+  ```
+
+- **Method:** IAPWS R14-08(2011) Eq. 6.
+
+### `sublimation_pressure_f32`
+
+- **In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature.
+
+- **Call:** `Math::RiceMath::Helmholtz::sublimation_pressure_f32( $t )` returns a number. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | numeric scalar | K | Temperature. | finite, from 50 K to 273.16 K |
+
+- **Result:** A plain number: the sublimation pressure in Pa.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::sublimation_pressure_f32(250.0);
+  printf "pressure=%.6g\n", $out;
+  ```
+
+  ```text
+  pressure=76.0125
+  ```
+
+- **Method:** IAPWS R14-08(2011) Eq. 6.
+
+### `critical_point`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** `Math::RiceMath::Helmholtz::critical_point( $fluid, $t0, $rho0 )` returns a hashref. The twin `critical_point_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(critical_point);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | hashref | none | Hashref with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t0` | numeric scalar | K | Start temperature. | finite, > 0 K |
+  | `rho0` | numeric scalar | mol/m³ | Start density. | finite, > 0 and at most `fluid.rho_max` |
+
+- **Result:** A hashref with the keys `t`, `rho`, `p`, `iterations`: the critical temperature in K, the density in mol/m³, the pressure in Pa and the step count.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`); the solver does not converge (`Math::RiceMath::Helmholtz::Error::NoConvergence`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `Math::RiceMath::Helmholtz::Error::NoConvergence`: Give a start that is closer to the answer, or check that the state is inside the model range.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::critical_point( $fluid, 408.0, 5200.0 );
+  printf "t=%.6g rho=%.6g p=%.6g iterations=%d\n", $out->{t}, $out->{rho}, $out->{p}, $out->{iterations};
+  ```
+
+  ```text
+  t=404.453 rho=5178.6 p=5.03642e+06 iterations=6
+  ```
+
+- **Method:** Newton steps until the first and second density slopes of the pressure are zero.
+
+### `critical_point_f32`
+
+- **In plain words:** Finds the critical point, where liquid and vapor become the same. Use it to find or check the critical values of your model.
+
+- **Call:** `Math::RiceMath::Helmholtz::critical_point_f32( $fluid, $t0, $rho0 )` returns a hashref. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | hashref | none | Hashref with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t0` | numeric scalar | K | Start temperature. | finite, > 0 K |
+  | `rho0` | numeric scalar | mol/m³ | Start density. | finite, > 0 and at most `fluid.rho_max` |
+
+- **Result:** A hashref with the keys `t`, `rho`, `p`, `iterations`: the critical temperature in K, the density in mol/m³, the pressure in Pa and the step count.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`); the solver does not converge (`Math::RiceMath::Helmholtz::Error::NoConvergence`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `Math::RiceMath::Helmholtz::Error::NoConvergence`: Give a start that is closer to the answer, or check that the state is inside the model range.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::critical_point_f32( $fluid, 408.0, 5200.0 );
+  printf "t=%.6g rho=%.6g p=%.6g iterations=%d\n", $out->{t}, $out->{rho}, $out->{p}, $out->{iterations};
+  ```
+
+  ```text
+  t=404.453 rho=5178.68 p=5.03642e+06 iterations=5
+  ```
+
+- **Method:** Newton steps until the first and second density slopes of the pressure are zero.
+
+### `saturation_t_from_ancillary`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** `Math::RiceMath::Helmholtz::saturation_t_from_ancillary( $fluid, $liquid, $vapor, $t )` returns a hashref. The twin `saturation_t_from_ancillary_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(saturation_t_from_ancillary);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | hashref | none | Hashref with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `liquid` | arrayref | none | Fit terms for the liquid density. | array of hashes with `n` and `t` |
+  | `vapor` | arrayref | none | Fit terms for the vapor density. | array of hashes with `n` and `t` |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 and below `fluid.t_crit`, in K |
+
+- **Result:** A hashref with the keys `p`, `rho_l`, `rho_v`, `iterations`: the pressure in Pa, both densities in mol/m³ and the step count.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`); the solver does not converge (`Math::RiceMath::Helmholtz::Error::NoConvergence`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `Math::RiceMath::Helmholtz::Error::NoConvergence`: Give a start that is closer to the answer, or check that the state is inside the model range.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $liquid = [ { n => 1.8, t => 0.35 }, { n => 0.8, t => 0.8 }, { n => -0.3, t => 2.0 } ];
+  my $vapor  = [ { n => -2.5, t => 0.38 }, { n => -6.0, t => 1.2 }, { n => -15.0, t => 3.0 } ];
+  my $out = Math::RiceMath::Helmholtz::saturation_t_from_ancillary( $fluid, $liquid, $vapor, 242.67 );
+  printf "p=%.6g rho_l=%.6g rho_v=%.6g iterations=%d\n", $out->{p}, $out->{rho_l}, $out->{rho_v}, $out->{iterations};
+  ```
+
+  ```text
+  p=150239 rho_l=9708.26 rho_v=78.474 iterations=10
+  ```
+
+- **Method:** Evaluates both density fits, then runs `saturation_t`.
+
+### `saturation_t_from_ancillary_f32`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+- **Call:** `Math::RiceMath::Helmholtz::saturation_t_from_ancillary_f32( $fluid, $liquid, $vapor, $t )` returns a hashref. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | hashref | none | Hashref with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `liquid` | arrayref | none | Fit terms for the liquid density. | array of hashes with `n` and `t` |
+  | `vapor` | arrayref | none | Fit terms for the vapor density. | array of hashes with `n` and `t` |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 and below `fluid.t_crit`, in K |
+
+- **Result:** A hashref with the keys `p`, `rho_l`, `rho_v`, `iterations`: the pressure in Pa, both densities in mol/m³ and the step count.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`); the solver does not converge (`Math::RiceMath::Helmholtz::Error::NoConvergence`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `Math::RiceMath::Helmholtz::Error::NoConvergence`: Give a start that is closer to the answer, or check that the state is inside the model range.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $liquid = [ { n => 1.8, t => 0.35 }, { n => 0.8, t => 0.8 }, { n => -0.3, t => 2.0 } ];
+  my $vapor  = [ { n => -2.5, t => 0.38 }, { n => -6.0, t => 1.2 }, { n => -15.0, t => 3.0 } ];
+  my $out = Math::RiceMath::Helmholtz::saturation_t_from_ancillary_f32( $fluid, $liquid, $vapor, 242.67 );
+  printf "p=%.6g rho_l=%.6g rho_v=%.6g iterations=%d\n", $out->{p}, $out->{rho_l}, $out->{rho_v}, $out->{iterations};
+  ```
+
+  ```text
+  p=150239 rho_l=9708.25 rho_v=78.4739 iterations=9
+  ```
+
+- **Method:** Evaluates both density fits, then runs `saturation_t`.
+
+### `saturation_t_from_spinodal`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** `Math::RiceMath::Helmholtz::saturation_t_from_spinodal( $fluid, $t )` returns a hashref. The twin `saturation_t_from_spinodal_f32` takes the same arguments and calculates in 32-bit floats. Import the name with `use Math::RiceMath::Helmholtz qw(saturation_t_from_spinodal);`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | hashref | none | Hashref with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 and below `fluid.t_crit`, in K |
+
+- **Result:** A hashref with the keys `p`, `rho_l`, `rho_v`, `iterations`: the pressure in Pa, both densities in mol/m³ and the step count.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`); the solver does not converge (`Math::RiceMath::Helmholtz::Error::NoConvergence`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `Math::RiceMath::Helmholtz::Error::NoConvergence`: Give a start that is closer to the answer, or check that the state is inside the model range.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::saturation_t_from_spinodal( $fluid, 242.67 );
+  printf "p=%.6g rho_l=%.6g rho_v=%.6g iterations=%d\n", $out->{p}, $out->{rho_l}, $out->{rho_v}, $out->{iterations};
+  ```
+
+  ```text
+  p=150239 rho_l=9708.26 rho_v=78.474 iterations=2
+  ```
+
+- **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
+
+### `saturation_t_from_spinodal_f32`
+
+- **In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+- **Call:** `Math::RiceMath::Helmholtz::saturation_t_from_spinodal_f32( $fluid, $t )` returns a hashref. This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `fluid` | hashref | none | Hashref with the fields `t_red`, `rho_red`, `r`, `molar_mass`, `t_crit`, `p_crit`, `rho_crit`, `rho_max`, `ideal` and `residual`. | a model under the shared fluid rules |
+  | `t` | numeric scalar | K | Temperature. | finite, > 0 and below `fluid.t_crit`, in K |
+
+- **Result:** A hashref with the keys `p`, `rho_l`, `rho_v`, `iterations`: the pressure in Pa, both densities in mol/m³ and the step count.
+
+- **Errors:** an input is invalid (`Math::RiceMath::Helmholtz::Error::InvalidInput`); a value is not finite or the result is not usable (`Math::RiceMath::Helmholtz::Error::NoValue`); the solver does not converge (`Math::RiceMath::Helmholtz::Error::NoConvergence`).
+  - `Math::RiceMath::Helmholtz::Error::InvalidInput`: Change the input that `$error->field` names so that it meets the limits above.
+  - `Math::RiceMath::Helmholtz::Error::NoValue`: Use inputs where the model gives a finite result, for example a different temperature or density.
+  - `Math::RiceMath::Helmholtz::Error::NoConvergence`: Give a start that is closer to the answer, or check that the state is inside the model range.
+  - Library loading and C-layer errors can also occur. See [shared errors](#errors) for their causes and remedies.
+  - Catch the error with `eval` and `->isa`, as shown in [Errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::saturation_t_from_spinodal_f32( $fluid, 242.67 );
+  printf "p=%.6g rho_l=%.6g rho_v=%.6g iterations=%d\n", $out->{p}, $out->{rho_l}, $out->{rho_v}, $out->{iterations};
+  ```
+
+  ```text
+  p=150239 rho_l=9708.26 rho_v=78.4739 iterations=2
+  ```
+
+- **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
 
 ## Errors
 
