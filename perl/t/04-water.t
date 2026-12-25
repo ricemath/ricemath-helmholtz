@@ -5,6 +5,7 @@ use Carp qw(croak);
 use File::Spec;
 use FindBin qw($Bin);
 use Test2::V0;
+plan skip_all => "reference data of the repository required" if !-d File::Spec->catdir( $FindBin::Bin, "..", "..", "tests", "data" );
 use Math::RiceMath::Helmholtz qw(water_viscosity water_viscosity_enhanced water_conductivity
     water_conductivity_enhanced melting_pressure melting_range sublimation_pressure);
 

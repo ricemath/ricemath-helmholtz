@@ -5,6 +5,7 @@ use Carp qw(croak);
 use File::Spec;
 use FindBin qw($Bin);
 use Test2::V0;
+plan skip_all => "reference data of the repository required" if !-d File::Spec->catdir( $FindBin::Bin, "..", "..", "tests", "data" );
 use Math::RiceMath::Helmholtz qw(critical_point critical_point_f32 saturation_t_from_ancillary
     saturation_t_from_spinodal saturation_t_from_spinodal_f32);
 
