@@ -5,7 +5,8 @@ use Carp qw(croak);
 use File::Spec;
 use FindBin qw($Bin);
 use Test2::V0;
-plan skip_all => "reference data of the repository required" if !-d File::Spec->catdir( $FindBin::Bin, "..", "..", "tests", "data" );
+plan skip_all => "reference data of the repository required"
+    if !-d File::Spec->catdir( $FindBin::Bin, "..", "..", "tests", "data" );
 use Math::RiceMath::Helmholtz qw(water_viscosity water_viscosity_enhanced water_conductivity
     water_conductivity_enhanced melting_pressure melting_range sublimation_pressure);
 
@@ -13,10 +14,21 @@ use Math::RiceMath::Helmholtz qw(water_viscosity water_viscosity_enhanced water_
 sub rows {
     my ($name) = @_;
     open my $fh, '<', File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', $name ) or croak $!;
-    my @lines = grep { length && !/\A\#/xms } map { chomp; $_ } <$fh>;
+    my @lines;
+    while ( my $line = <$fh> ) {
+        chomp $line;
+        push @lines, $line if length $line && $line !~ /\A\#/xms;
+    }
     close $fh or croak $!;
     my @head = split /\t/xms, shift @lines;
-    return map { my @f = split /\t/xms; +{ map { $head[$_] => $f[$_] } 0 .. $#head } } @lines;
+    my @out;
+    for my $line (@lines) {
+        my @f = split /\t/xms, $line;
+        my %row;
+        @row{@head} = @f;
+        push @out, \%row;
+    }
+    return @out;
 }
 
 sub near {
@@ -51,5 +63,10 @@ for my $r ( rows('water_melting.tsv') ) {
 
 # Given an invalid input, when called, then InvalidInput is thrown.
 my $error = dies { melting_pressure( 0, 250.165 ) };
-isa_ok( $error, ['Math::RiceMath::Helmholtz::Error::InvalidInput'], 'melting_pressure below the range dies' );
+isa_ok(
+    $error,
+    ['Math::RiceMath::Helmholtz::Error::InvalidInput'],
+    'melting_pressure below the range dies'
+);
 done_testing;
+1;
