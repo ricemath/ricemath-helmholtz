@@ -1,6 +1,6 @@
 # ricemath-helmholtz
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#fortran) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -1460,6 +1460,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
 
+**Also in Ada:** `Ancillary.Ancillary_Temperature (Terms, T_Crit, P_Crit, T_Min, P)` gives the temperature in K (`Res.Result`). `P` is in Pa. A bad `t_min` or `p` gives an invalid-input error with that name; a `P` below the fit at `T_Min` gives a no-value error. Example: with `Terms = [(-4.0, 1.0)]`, `T_Crit = 400.0` and `P_Crit = 1.0e6`, `P = 2.63597138115727E+05` (the fit at 300 K) and `T_Min = 200.0` give `3.00000000000000E+02`; `T_Min = 500.0` gives an invalid-input error named `t_min`.
+
 ### saturation_p_from_ancillary
 
 **In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
@@ -1475,6 +1477,8 @@ The sections below also describe errors from called functions.
 **It fails when:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`.
 
 **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+**Also in Ada:** `Saturation_P_Auto.Saturation_P_From_Ancillary (Fluid, Pressure, Liquid, Vapor, T_Min, P)` in the generic child package `Ricemath_Helmholtz.Saturation_P_Auto`. It gives the `Saturation_P.Saturation` record (T in K, densities in mol/m^3, iterations), or the error of the first step that fails. The replay of `tests/data/saturation_auto.tsv` checks it.
 
 ## Gas behavior at low density
 
@@ -1896,6 +1900,8 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **Languages:** Rust.
 
+**Also in Ada:** `Ricemath_Helmholtz.Water_Melting.Melting_Pressure (Ice, T)`, `T` in K, result in Pa. An out-of-range or non-finite `T` gives an invalid-input error named `t`. Example: `Melting_Pressure (Ih, 264.362)` for `Long_Float` gives `9.85286851558591E+07` Pa; `Melting_Pressure (Ih, 300.0)` gives the error.
+
 **Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
 
 **Result:** Melting pressure in Pa.
@@ -1914,6 +1920,10 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 
 **Languages:** Rust.
 
+**Also in Ada:** `Melting_Range (Ice)` gives `(Lo, Hi)` in K. Example: `Melting_Range (Ih)` gives `251.165` and `273.16`.
+
+**Also in Go:** (`MeltingRange`, an `IceForm` value in, `MeltingLimits{Lo, Hi}` in K out; an ice value outside the five forms gives an invalid-input error). The other Go water functions are not offered: Go has no water module, and `MeltingRange` stands alone as the range check. Example: `MeltingRange[float64](IceIh)` gives `Lo=251.165 Hi=273.16`.
+
 **Inputs:** ice, one of Ih, III, V, VI, VII.
 
 **Result:** Lowest and highest temperature in K.
@@ -1931,6 +1941,8 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 **How it fits:** Use [`melting_pressure`](#melting_pressure) for an ice-liquid boundary or [`saturation_t`](#saturation_t) for liquid-vapor balance with a caller fluid model.
 
 **Languages:** Rust.
+
+**Also in Ada:** `Sublimation_Pressure (T)`, `T` in K from 50 to 273.16, result in Pa; another `T` gives an invalid-input error named `t`. Example: `Sublimation_Pressure (250.0)` for `Long_Float` gives `7.60126695102464E+01` Pa.
 
 **Inputs:** t in K, finite, from 50 K to 273.16 K.
 

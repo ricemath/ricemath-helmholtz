@@ -10,6 +10,7 @@ homepage = "https://github.com/ricemath/ricemath-helmholtz/tree/main/fortran"
 auto-executables = false
 auto-examples = false
 auto-tests = true
+link = ["ricemath_helmholtz_capi"]
 
 [library]
 source-dir = "src"
@@ -28,3 +29,13 @@ main = "errors.f90"
 name = "uncertain"
 source-dir = "test"
 main = "uncertain.f90"
+
+[[test]]
+name = "water"
+source-dir = "test"
+main = "water.f90"
+
+[[test]]
+name = "mixture"
+source-dir = "test"
+main = "mixture.f90"
