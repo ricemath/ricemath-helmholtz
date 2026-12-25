@@ -68,6 +68,14 @@ except helm.InvalidInputError as error:
 InvalidInputError: position=2 field=delta
 ```
 
+## Packages
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with CPython 3.11 or later | wheel (abi3) | on PyPI |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel (cp314t) | built for tagged releases, not on PyPI yet |
+
 ## Functions
 
 Each function name below links to its section.
