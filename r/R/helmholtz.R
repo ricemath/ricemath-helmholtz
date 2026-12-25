@@ -215,3 +215,86 @@ rm_melting_pressure <- function(ice, t) rm_water(4L, rm_ice_code(ice), t)
 rm_melting_range <- function(ice) stats::setNames(rm_water(5L, rm_ice_code(ice)), c("lo", "hi"))
 #' @export
 rm_sublimation_pressure <- function(t) rm_water(6L, t)
+
+# Sums of terms: a matrix per term kind (columns as in rm_alphar); the result has a, a_d, a_t, a_dd, a_dt, a_tt.
+#' @export
+rm_power_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 0L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_gauss_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 1L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_nonanalytic_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 2L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_double_exp_terms <- function(terms, delta, tau) rm_derivs(rm_unwrap(.Call(C_terms, 3L, rm_pairs(terms), NULL, rm_nums(delta, tau))))
+#' @export
+rm_sinh_cosh_terms <- function(sinh, cosh, tau) rm_derivs(rm_unwrap(.Call(C_terms, 4L, rm_pairs(sinh), rm_pairs(cosh), rm_nums(tau))))
+
+#' @export
+rm_ancillary_temperature <- function(terms, t_crit, p_crit, t_min, p) {
+  rm_unwrap(.Call(C_ancillary_temperature, rm_pairs(terms), rm_nums(t_crit, p_crit, t_min, p)))
+}
+
+#' @export
+rm_saturation_p_from_ancillary <- function(fluid, pressure, liquid, vapor, t_min, p) {
+  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 0L, fluid, rm_pairs(pressure), rm_pairs(liquid),
+                                  rm_pairs(vapor), rm_nums(t_min, p))), c("t", "rho_l", "rho_v", "iterations"))
+}
+
+#' @export
+rm_saturation_t_from_ancillary <- function(fluid, liquid, vapor, t) {
+  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 1L, fluid, rm_pairs(liquid), rm_pairs(vapor), NULL, rm_nums(t))),
+                  sat_names)
+}
+
+# Mixtures. x: mole fractions; pure: matrix with columns t_c, rho_c; a component is
+# list(critical = c(t_c, rho_c), ideal = ..., residual = ...) as in rm_alpha0 and rm_alphar.
+rm_mixture_call <- function(id, x, a, b, args) rm_unwrap(.Call(C_mixture, id, rm_nums(x), a, b, args))
+
+rm_reducing_result <- function(v, n) {
+  list(t_r = v[1], rho_r = v[2], dt_dx = v[2 + seq_len(n)], drho_dx = v[2 + n + seq_len(n)])
+}
+
+#' @export
+rm_reducing_gerg <- function(x, pure, pairs) {
+  rm_reducing_result(rm_mixture_call(0L, x, rm_pairs(pure), rm_pairs(pairs), c(0, 0, 0, 0)), length(x))
+}
+
+#' @export
+rm_reducing_lj <- function(x, pure, pairs) {
+  rm_reducing_result(rm_mixture_call(1L, x, rm_pairs(pure), rm_pairs(pairs), c(0, 0, 0, 0)), length(x))
+}
+
+rm_component <- function(comp) {
+  comp$ideal$power <- rm_pairs(comp$ideal$power)
+  comp$ideal$planck <- rm_pairs(comp$ideal$planck)
+  for (k in c("power", "gauss", "nonanalytic")) comp$residual[k] <- list(rm_pairs(comp$residual[[k]]))
+  comp
+}
+
+rm_departure_pairs <- function(pairs) {
+  if (is.null(pairs)) return(NULL)
+  lapply(pairs, function(p) list(f = p$f, power = rm_pairs(p$power), gerg = rm_pairs(p$gerg)))
+}
+
+rm_mixture_result <- function(v, n) {
+  list(ideal = rm_derivs(v[1:6]), residual = rm_derivs(v[7:12]),
+       ideal_dx = v[12 + seq_len(n)], residual_dx = v[12 + n + seq_len(n)])
+}
+
+#' @export
+rm_mixture_alpha <- function(x, components, reducing, delta, tau) {
+  v <- rm_mixture_call(2L, x, lapply(components, rm_component), NULL, rm_nums(reducing[["t_r"]], reducing[["rho_r"]], delta, tau))
+  rm_mixture_result(v, length(x))
+}
+
+#' @export
+rm_departure <- function(x, pairs, delta, tau) {
+  v <- rm_mixture_call(3L, x, NULL, rm_departure_pairs(pairs), rm_nums(0, 0, delta, tau))
+  list(departure = rm_derivs(v[1:6]), dx = v[6 + seq_along(x)])
+}
+
+#' @export
+rm_mixture_alpha_departure <- function(x, components, reducing, delta, tau, pairs) {
+  v <- rm_mixture_call(4L, x, lapply(components, rm_component), rm_departure_pairs(pairs),
+                       rm_nums(reducing[["t_r"]], reducing[["rho_r"]], delta, tau))
+  rm_mixture_result(v, length(x))
+}
