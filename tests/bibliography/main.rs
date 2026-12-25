@@ -32,7 +32,10 @@ fn run(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 /// A good sample with its generated files written.
@@ -67,7 +70,10 @@ fn good_sample_passes() {
     let (ok, err) = run(&root, "--check");
     assert!(ok, "{err}");
     let source = fs::read_to_string(root.join("src/m.rs")).unwrap();
-    assert!(source.contains("/// # References"), "the rustdoc has no References part");
+    assert!(
+        source.contains("/// # References"),
+        "the rustdoc has no References part"
+    );
 }
 
 #[test]
@@ -94,7 +100,11 @@ fn incomplete_function_must_be_in_the_gap_list_and_in_first_gaps() {
     );
     put(&root, "docs/bibliography/functions.toml", &bad);
     fails_with(&root, &["beta", "missing-citations.txt"]);
-    put(&root, "docs/missing-citations.txt", "beta\tonly a work that nobody read\n");
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        "beta\tonly a work that nobody read\n",
+    );
     fails_with(&root, &["beta", "first-gaps.txt"]);
 }
 
@@ -115,7 +125,9 @@ fn name_that_is_not_in_src_fails() {
         return;
     }
     let root = sample("ghost");
-    let bad = format!("{GOOD}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n");
+    let bad = format!(
+        "{GOOD}\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\n"
+    );
     put(&root, "docs/bibliography/functions.toml", &bad);
     fails_with(&root, &["ghost", "no such public function"]);
 }
@@ -128,12 +140,25 @@ fn ref_with_unknown_work_missing_via_or_missing_locator_fails() {
     let root = sample("refs");
     let head = "modules = [\"m\"]\n\n[\"alpha\"]\nkind = \"derived\"\nmethod = \"docs/methods/m.md#alpha\"\n\n[\"beta\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#beta\"\n";
     let cases = [
-        ("refs = [{ work = \"nobody1999\", locator = \"p. 1\", read = \"direct\", role = \"formula\" }]", "nobody1999"),
-        ("refs = [{ work = \"brent1973\", locator = \"p. 1\", read = \"via\", role = \"formula\" }]", "via"),
-        ("refs = [{ work = \"brent1973\", locator = \"missing\", read = \"direct\", role = \"formula\" }]", "locator"),
+        (
+            "refs = [{ work = \"nobody1999\", locator = \"p. 1\", read = \"direct\", role = \"formula\" }]",
+            "nobody1999",
+        ),
+        (
+            "refs = [{ work = \"brent1973\", locator = \"p. 1\", read = \"via\", role = \"formula\" }]",
+            "via",
+        ),
+        (
+            "refs = [{ work = \"brent1973\", locator = \"missing\", read = \"direct\", role = \"formula\" }]",
+            "locator",
+        ),
     ];
     for (refs, word) in cases {
-        put(&root, "docs/bibliography/functions.toml", &format!("{head}{refs}\n"));
+        put(
+            &root,
+            "docs/bibliography/functions.toml",
+            &format!("{head}{refs}\n"),
+        );
         fails_with(&root, &["beta", word]);
     }
 }
@@ -144,7 +169,11 @@ fn missing_heading_fails() {
         return;
     }
     let root = sample("heading");
-    put(&root, "docs/methods/m.md", "# Methods of m\n\n## alpha\n\nDoubles x.\n");
+    put(
+        &root,
+        "docs/methods/m.md",
+        "# Methods of m\n\n## alpha\n\nDoubles x.\n",
+    );
     fails_with(&root, &["beta", "heading"]);
 }
 

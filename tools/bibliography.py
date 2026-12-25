@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """The bibliography register: every public function shows its sources and its method.
 
 Usage: python3 -I tools/bibliography.py --check | --write [--root DIR]
