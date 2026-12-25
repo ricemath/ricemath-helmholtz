@@ -361,6 +361,8 @@ fn every_c_uncertainty_form_has_a_cobol_form() {
     assert!(names.len() >= 14, "{names:?}");
     let cob = cobol_text();
     let page = std::fs::read_to_string(root().join("cobol/README.md")).unwrap();
+    let start = page.find("## Optional uncertainty").unwrap();
+    let uncertainty_page = &page[start..start + page[start..].find("\n## Water").unwrap()];
     for (name, reason) in NO_COBOL_FORM {
         assert!(reason.len() > 20 && !reason.to_lowercase().contains("not written"));
         assert!(names.iter().any(|n| n == name), "{name} is not in the header");
@@ -373,8 +375,8 @@ fn every_c_uncertainty_form_has_a_cobol_form() {
         let call = format!("CALL \"rm_helmholtz_{name}_propagate\"");
         if !cob.contains(&call) {
             missing.push(format!("{name}: no {call} in cobol/"));
-        } else if !page.contains(&format!("### {name}")) {
-            missing.push(format!("{name}: no section in cobol/README.md"));
+        } else if !uncertainty_page.contains(&format!("`{name}`")) {
+            missing.push(format!("{name}: not in the uncertainty section of cobol/README.md"));
         }
     }
     assert!(missing.is_empty(), "{missing:#?}");
