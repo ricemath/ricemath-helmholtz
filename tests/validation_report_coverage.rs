@@ -82,7 +82,10 @@ fn problems(page: &str, report: &str, not_in_report: &[(&str, &str)]) -> Vec<Str
 /// Given the committed page and report, when compared, then no function is missing.
 #[test]
 fn every_documented_function_is_in_the_report_or_listed() {
-    assert_eq!(problems(FUNCTIONS_PAGE, REPORT, &NOT_IN_REPORT), Vec::<String>::new());
+    assert_eq!(
+        problems(FUNCTIONS_PAGE, REPORT, &NOT_IN_REPORT),
+        Vec::<String>::new()
+    );
 }
 
 /// Given a documented function that is not in the report, when checked, then it is an error.
@@ -90,7 +93,10 @@ fn every_documented_function_is_in_the_report_or_listed() {
 fn a_documented_function_with_no_entry_and_no_reason_fails() {
     let page = format!("{FUNCTIONS_PAGE}\n### made_up_function\n");
     let found = problems(&page, REPORT, &NOT_IN_REPORT);
-    assert_eq!(found, ["made_up_function: not in the report, not in NOT_IN_REPORT"]);
+    assert_eq!(
+        found,
+        ["made_up_function: not in the report, not in NOT_IN_REPORT"]
+    );
     let blank = problems(&page, REPORT, &[("made_up_function", " ")]);
     assert!(blank.iter().any(|p| p.contains("no reason")));
 }
@@ -130,11 +136,18 @@ fn pages_give_the_true_number_of_functions() {
     for (name, text) in pages {
         let claims: Vec<&str> = text
             .lines()
-            .filter(|l| l.contains("report covers ") || l.starts_with("It covers "))
+            .filter(|l| {
+                (l.contains("validation-report") && l.contains(" covers "))
+                    || l.contains("report covers ")
+                    || l.starts_with("It covers ")
+            })
             .collect();
         assert!(!claims.is_empty(), "{name}: no sentence about the report");
         for line in claims {
-            assert!(line.contains(&format!("covers {count} functions")), "{name}: {line}");
+            assert!(
+                line.contains(&format!("covers {count} functions")),
+                "{name}: {line}"
+            );
         }
     }
 }
