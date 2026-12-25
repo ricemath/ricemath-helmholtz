@@ -2,6 +2,11 @@
 //! Scenarios: Optional header in release archive; Plain-first C documentation; Documented note
 //! handling; Linked-input documentation. Offline; each test runs in a few seconds.
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+use tool_present::tool_present;
+
 use std::{
     fs, io,
     path::{Path, PathBuf},
@@ -16,6 +21,7 @@ fn read(path: &str) -> io::Result<String> {
     fs::read_to_string(root().join(path))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 /// Build the static library and return its path.
 fn library() -> io::Result<PathBuf> {
     let status = Command::new(env!("CARGO"))
@@ -32,6 +38,7 @@ fn library() -> io::Result<PathBuf> {
     Ok(root().join("target/release/libricemath_helmholtz_capi.a"))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 /// Stage the include directory as the release workflow does and return it.
 fn stage(name: &str, both: bool) -> io::Result<PathBuf> {
     let dir = root().join("target").join(name).join("include");
@@ -47,6 +54,7 @@ fn stage(name: &str, both: bool) -> io::Result<PathBuf> {
     Ok(dir)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn compile(include: &Path, source: &str, lib: &Path, exe: &str) -> io::Result<PathBuf> {
     let out = root().join("target").join(exe);
     let status = Command::new("cc")
@@ -71,8 +79,12 @@ fn given_release_workflow_when_read_then_both_headers_are_staged_and_listed() ->
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn given_staged_headers_when_consumers_compile_then_plain_and_uncertain_link() -> io::Result<()> {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let lib = library()?;
     let both = stage("capi-release-check", true)?;
     compile(&both, "capi/tests/smoke.c", &lib, "capi-release-plain")?;
@@ -120,6 +132,7 @@ fn given_c_document_when_read_then_plain_first_and_measured_section_last() -> io
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn given_documented_example_when_run_then_note_handling_is_shown() -> io::Result<()> {
     let doc = read("docs/c-api.md")?;
@@ -128,6 +141,9 @@ fn given_documented_example_when_run_then_note_handling_is_shown() -> io::Result
         doc.contains(&source),
         "the document must quote capi/examples/uncertain.c verbatim"
     );
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let lib = library()?;
     let include = stage("capi-release-example", true)?;
     let exe = compile(
