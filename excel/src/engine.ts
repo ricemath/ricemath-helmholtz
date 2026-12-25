@@ -23,6 +23,11 @@ export function setErrorFactory(factory: ErrorFactory): void {
   errorFactory = factory;
 }
 
+/** Build the add-in error for a code and a reason; the reason is the text Excel can show. */
+export function fail(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}
+
 /** Translate numerical failures while preserving unrelated exceptions. */
 export function call<T>(fn: () => T): T {
   try {

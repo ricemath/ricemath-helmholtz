@@ -1,6 +1,8 @@
 import type { Derivs, SaturationP, Vaporization } from "../../wasm/js/helmholtz.js";
 import { call, engine } from "./engine.ts";
 
+export * from "./uncertain.ts";
+
 /** Density branch numbers: liquid 0, vapor 1, stable 2. */
 export const PHASE = Object.freeze({ liquid: 0, vapor: 1, stable: 2 } as const);
 
