@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Excel: the add-in and the XLL have new functions with `_U` at the end. They take the inputs, then one standard deviation for each input, and give a row: value, std_dev, note. The add-in has eight (the ancillary and surface tension functions); the XLL has these and six water functions. Existing formulas do not change.
+- JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
 
 - Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
 

@@ -32,6 +32,10 @@ export type UncertainWarning = Readonly<{ kind: 'near_limit'; input: string }>;
 /** Result of a measured call. `gradient` lists the slope for each measured input in argument order (here: t). */
 export type UncertainResult = Readonly<{ value: number; stdDev: number; gradient: ReadonlyArray<number>;
   warnings: ReadonlyArray<UncertainWarning>; unavailable: Readonly<{ [output: string]: string }> }>;
+/** Ice form number of the C library: 0 Ih, 1 III, 2 V, 3 VI, 4 VII. */
+export type IceForm = 0 | 1 | 2 | 3 | 4;
+/** Lowest and highest temperature (K) of a melting curve. */
+export type MeltingRange = Readonly<{ lo: number; hi: number }>;
 /** Both precisions accept f64 slots; f32 rounds within the module. */
 export interface Functions {
   call(name: string, args: ArrayLike<number>): ReadonlyArray<number>;
@@ -88,6 +92,13 @@ export interface Functions {
   mixtureAlpha(x: Slots, components: ReadonlyArray<Slots>, t_r: number, rho_r: number, delta: number, tau: number): MixtureAlpha;
   departure(x: Slots, pairs: ReadonlyArray<Slots>, delta: number, tau: number): Departure;
   mixtureAlphaDeparture(x: Slots, components: ReadonlyArray<Slots>, t_r: number, rho_r: number, pairs: ReadonlyArray<Slots>, delta: number, tau: number): MixtureAlpha;
+  waterViscosity(t: number, rho: number): number;
+  waterViscosityEnhanced(t: number, rho: number, drho_dp: number, drho_dp_ref: number): number;
+  waterConductivity(t: number, rho: number): number;
+  waterConductivityEnhanced(t: number, rho: number, cp: number, cv: number, viscosity: number, drho_dp: number, drho_dp_ref: number): number;
+  meltingPressure(ice: IceForm, t: number): number;
+  meltingRange(ice: IceForm): MeltingRange;
+  sublimationPressure(t: number): number;
 }
 export type Loaded = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: ReadonlyArray<string>; f64: Readonly<Functions>; f32: Readonly<Functions> }>;
 /** With no argument, load the helmholtz.wasm file packaged next to helmholtz.js. */

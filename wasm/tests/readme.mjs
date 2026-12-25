@@ -41,7 +41,7 @@ test('each public function has its own section with the seven labels in order', 
   const dts = await readFile(join(js, 'helmholtz.d.ts'), 'utf8');
   const body = dts.split('export interface Functions {')[1].split('\n}')[0];
   const names = [...new Set([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]))].filter(n => n !== 'call');
-  assert.equal(names.length, 45);
+  assert.equal(names.length, 52);
   const labels = ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'];
   for (const name of names) {
     const start = readme.indexOf(`\n### \`${name}\`\n`);
