@@ -17,6 +17,14 @@ package body Water_Transport_Replay is
       return V;
    end Number;
 
+   function Make_Nan (Big : Real) return Real;
+
+   function Make_Nan (Big : Real) return Real is
+      Inf : constant Real := Big * 2.0;
+   begin
+      return Inf - Inf;
+   end Make_Nan;
+
    function Num (Field : String) return Real
    is (Real (Number (Field)));
 
@@ -90,9 +98,7 @@ package body Water_Transport_Replay is
          end;
       end loop;
       declare
-         Big   : Real := Real'Last;
-         pragma Volatile (Big);
-         Nan   : constant Real := Big * 2.0 - Big * 2.0;
+         Nan   : constant Real := Make_Nan (Real'Last);
          Valid : constant W.Conductivity_Critical :=
            (Cp          => 10000.0,
             Cv          => 3000.0,
