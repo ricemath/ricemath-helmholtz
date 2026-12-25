@@ -10,6 +10,16 @@ use ricemath_helmholtz::ancillary::{
     ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt,
     surface_tension, surface_tension_dt,
 };
+use ricemath_helmholtz::critical::{
+    critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal,
+};
+use ricemath_helmholtz::{
+    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced, water_viscosity,
+    water_viscosity_enhanced,
+};
+use ricemath_helmholtz::water_melting::{
+    IceForm, melting_pressure, melting_range, sublimation_pressure,
+};
 use ricemath_helmholtz::density::spinodal_densities;
 use ricemath_helmholtz::flash::{DensityFlash, flash_ph, flash_pq, flash_ps, flash_tq, flash_trho};
 use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
@@ -497,6 +507,195 @@ fn report_line(name: &str, kind: &str, report: common::Report, k: f64) -> String
     )
 }
 
+
+/// Layout of a table with relative tolerances: columns of the error flag, the reference
+/// value and the tolerance (a column per type, or a fixed pair), plus the row rules of its test.
+struct RelSpec {
+    stem: &'static str,
+    err: Option<usize>,
+    o: usize,
+    tol: Tol,
+    skip: fn(&[&str], f64, f64, bool) -> bool,
+    bound: fn(&[&str], f64, f64) -> f64,
+}
+
+enum Tol {
+    Columns(usize, usize),
+    Fixed(f64, f64),
+}
+
+fn keep_all(_: &[&str], _: f64, _: f64, _: bool) -> bool {
+    false
+}
+
+fn tol_times_o(_: &[&str], o: f64, tol: f64) -> f64 {
+    tol * o.abs()
+}
+
+fn melting_skip(f: &[&str], o: f64, tol: f64, single: bool) -> bool {
+    (single && o < 1e-30) || (f[0] == "melting_pressure" && tol > 0.05)
+}
+
+fn melting_bound(f: &[&str], o: f64, tol: f64) -> f64 {
+    if f[0] == "melting_range" {
+        1e-6 * o
+    } else {
+        tol * o
+    }
+}
+
+fn ice(name: &str) -> IceForm {
+    match name {
+        "Ih" => IceForm::Ih,
+        "III" => IceForm::III,
+        "V" => IceForm::V,
+        "VI" => IceForm::VI,
+        _ => IceForm::VII,
+    }
+}
+
+fn rel_replay<T: Float>(
+    name: &str,
+    spec: &RelSpec,
+    f: DataFn<T>,
+) -> Result<(common::Report, f64), Error> {
+    let single = T::MANTISSA_DIGITS != 53;
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(format!("{}.tsv", spec.stem));
+    let text = std::fs::read_to_string(path).map_err(|_| Error::InvalidInput {
+        name: "fixture",
+        reason: "unreadable data file",
+    })?;
+    let eps = T::EPSILON.to_f64();
+    let (mut report, mut k_max) = (common::Report::default(), 0.0_f64);
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        if fields[0] != name {
+            continue;
+        }
+        let tol = match spec.tol {
+            Tol::Columns(a, b) => fields[if single { b } else { a }].parse::<f64>().ok(),
+            Tol::Fixed(a, b) => Some(if single { b } else { a }),
+        }
+        .ok_or(Error::InvalidInput {
+            name: "fixture",
+            reason: "bad tolerance",
+        })?;
+        let o = fields[spec.o].parse::<f64>().unwrap_or(f64::NAN);
+        if (spec.skip)(&fields, o, tol, single) {
+            continue;
+        }
+        report.rows += 1;
+        let got = f(&fields).map(Float::to_f64);
+        if spec.err.is_some_and(|e| fields[e] != "-") {
+            report.error_rows += 1;
+            assert!(got.is_err(), "{} {name}: expected error: {line}", spec.stem);
+            continue;
+        }
+        let y = got?;
+        let bound = (spec.bound)(&fields, o, tol);
+        let unit = eps * o.abs();
+        if unit > 0.0 {
+            report.worst = report.worst.max((y - o).abs() / unit);
+            k_max = k_max.max(bound / unit);
+        }
+        assert!((y - o).abs() <= bound, "{} {name}: got {y:e}: {line}", spec.stem);
+        report.x_rows += 1;
+    }
+    assert!(report.rows > 0, "{}: no rows of {name}", spec.stem);
+    assert!(report.worst <= k_max);
+    Ok((report, k_max))
+}
+
+type RelEntry<T> = (&'static str, RelSpec, DataFn<T>);
+
+fn conductivity_row<T: Float>(f: &[&str], enhanced: bool) -> Result<T, Error> {
+    if enhanced {
+        let c = WaterConductivityCritical {
+            cp: n(f, 3)?,
+            cv: n(f, 4)?,
+            viscosity: n(f, 5)?,
+            drho_dp: n(f, 6)?,
+            drho_dp_ref: n(f, 7)?,
+        };
+        water_conductivity_enhanced(n(f, 1)?, n(f, 2)?, &c)
+    } else {
+        water_conductivity(n(f, 1)?, n(f, 2)?)
+    }
+}
+
+fn rel_entries<T: Float>() -> [RelEntry<T>; 10] {
+    let point = |stem| RelSpec {
+        stem,
+        err: None,
+        o: 4,
+        tol: Tol::Fixed(1e-9, 2e-2),
+        skip: keep_all,
+        bound: tol_times_o,
+    };
+    let conductivity = || RelSpec {
+        stem: "water_conductivity",
+        err: None,
+        o: 8,
+        tol: Tol::Columns(10, 11),
+        skip: keep_all,
+        bound: tol_times_o,
+    };
+    let viscosity = || RelSpec {
+        stem: "water_viscosity",
+        err: None,
+        o: 5,
+        tol: Tol::Columns(7, 8),
+        skip: keep_all,
+        bound: tol_times_o,
+    };
+    let melting = || RelSpec {
+        stem: "water_melting",
+        err: Some(3),
+        o: 4,
+        tol: Tol::Columns(5, 6),
+        skip: melting_skip,
+        bound: melting_bound,
+    };
+    [
+        ("critical_point", point("critical_point"), |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let fl = d.fluid();
+            let c = critical_point(&fl, T::from_f64(1.02) * fl.t_red, T::from_f64(1.04) * fl.rho_red)?;
+            nth([c.t, c.rho], f, 3)
+        }),
+        ("saturation_t_from_spinodal", point("critical_point"), |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let s = saturation_t_from_spinodal(&d.fluid(), n(f, 2)?)?;
+            nth([s.p, s.rho_l, s.rho_v], f, 3)
+        }),
+        ("saturation_t_from_ancillary", point("critical_point"), |f| {
+            let d = fluid_data::<T>(n(f, 1)?)?;
+            let (liquid, vapor) = (anc_terms::<T>(2.0)?, anc_terms::<T>(3.0)?);
+            let s = saturation_t_from_ancillary(&d.fluid(), &liquid, &vapor, n(f, 2)?)?;
+            nth([s.p, s.rho_l, s.rho_v], f, 3)
+        }),
+        ("water_conductivity", conductivity(), |f| conductivity_row(f, false)),
+        ("water_conductivity_enhanced", conductivity(), |f| conductivity_row(f, true)),
+        ("water_viscosity", viscosity(), |f| water_viscosity(n(f, 1)?, n(f, 2)?)),
+        ("water_viscosity_enhanced", viscosity(), |f| {
+            water_viscosity_enhanced(n(f, 1)?, n(f, 2)?, n(f, 3)?, n(f, 4)?)
+        }),
+        ("melting_pressure", melting(), |f| melting_pressure(ice(f[1]), n(f, 2)?)),
+        ("melting_range", melting(), |f| {
+            let (lo, hi) = melting_range::<T>(ice(f[1]));
+            Ok(if f[2] == "0" { lo } else { hi })
+        }),
+        ("sublimation_pressure", melting(), |f| sublimation_pressure(n(f, 2)?)),
+    ]
+}
+
+fn rel_line<T: Float>((name, spec, f): RelEntry<T>, kind: &str) -> Result<String, Error> {
+    let (report, k) = rel_replay::<T>(name, &spec, f)?;
+    Ok(report_line(name, kind, report, k))
+}
+
 fn entries<T: Float>() -> impl Iterator<Item = Entry<T>> {
     energies().into_iter().chain(states()).chain(remaining())
 }
@@ -529,6 +728,10 @@ fn render() -> Result<String, Error> {
     for (f64_entry, f32_entry) in data_entries::<f64>().into_iter().zip(data_entries::<f32>()) {
         lines.push(data_line(f64_entry, "f64")?);
         lines.push(data_line(f32_entry, "f32")?);
+    }
+    for (f64_entry, f32_entry) in rel_entries::<f64>().into_iter().zip(rel_entries::<f32>()) {
+        lines.push(rel_line(f64_entry, "f64")?);
+        lines.push(rel_line(f32_entry, "f32")?);
     }
     Ok(format!("[\n{}\n]\n", lines.join(",\n")))
 }
@@ -564,7 +767,7 @@ mod tests {
     fn report_covers_all_functions_and_types_deterministically() {
         let first = super::render().unwrap();
         assert_eq!(first, super::render().unwrap());
-        assert_eq!(first.lines().count(), 34 + 44);
+        assert_eq!(first.lines().count(), 34 + 44 + 20);
         let expected = [
             "alpha0",
             "power_terms",
