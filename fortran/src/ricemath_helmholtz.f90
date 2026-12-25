@@ -32,6 +32,15 @@ module ricemath_helmholtz
     type(rmh_nonanalytic_term), allocatable :: nonanalytic(:)
   end type
 
+  !> One pair of components for rmh_departure: the factor f and its power and GERG terms.
+  type :: rmh_departure_pair
+    real(c_double) :: f = 0
+    type(rmh_power_term), allocatable :: power(:)
+    type(rmh_gerg_term), allocatable :: gerg(:)
+  end type
+
+  real(c_double), target, save :: nil_slot(2) = 0
+
   interface loc_of
     module procedure loc_ideal_power, loc_planck, loc_power, loc_gauss, loc_nonanalytic, loc_double_exp, &
       loc_ancillary
@@ -65,54 +74,60 @@ module ricemath_helmholtz
 
 contains
 
-  ! ---- pointers to term arrays (a null pointer for an empty array) ----
+  ! ---- pointers to term arrays (an aligned non-null pointer for an empty array, as the C library requires) ----
   function loc_ideal_power(a) result(p)
     type(rmh_ideal_power), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_planck(a) result(p)
     type(rmh_planck_einstein), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_power(a) result(p)
     type(rmh_power_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
+    if (size(a) > 0) p = c_loc(a(1))
+  end function
+  function loc_gerg(a) result(p)
+    type(rmh_gerg_term), intent(in), target :: a(:)
+    type(c_ptr) :: p
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_gauss(a) result(p)
     type(rmh_gauss_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_nonanalytic(a) result(p)
     type(rmh_nonanalytic_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_double_exp(a) result(p)
     type(rmh_double_exp_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
   function loc_ancillary(a) result(p)
     type(rmh_ancillary_term), intent(in), target :: a(:)
     type(c_ptr) :: p
-    p = c_null_ptr
+    p = c_loc(nil_slot)
     if (size(a) > 0) p = c_loc(a(1))
   end function
 
   ! ---- conversion of the Fortran model types to the C layout ----
   subroutine ideal_to_c(src, dst)
     type(rmh_ideal), intent(in), target :: src
-    type(rmh_c_ideal), intent(out) :: dst
+    type(rmh_c_ideal), intent(inout) :: dst
     dst%a1 = src%a1
     dst%a2 = src%a2
     dst%c = src%c
@@ -132,7 +147,7 @@ contains
 
   subroutine residual_to_c(src, dst)
     type(rmh_residual), intent(in), target :: src
-    type(rmh_c_residual), intent(out) :: dst
+    type(rmh_c_residual), intent(inout) :: dst
     dst%power = c_null_ptr
     dst%power_len = 0
     dst%gauss = c_null_ptr
@@ -155,7 +170,7 @@ contains
 
   subroutine fluid_to_c(src, dst)
     type(rmh_fluid), intent(in), target :: src
-    type(rmh_c_fluid), intent(out) :: dst
+    type(rmh_c_fluid), intent(inout) :: dst
     dst%t_red = src%t_red
     dst%rho_red = src%rho_red
     dst%r = src%r
@@ -247,7 +262,7 @@ contains
   function rmh_alpha0(ideal, delta, tau, out) result(status)
     type(rmh_ideal), intent(in), target :: ideal
     real(c_double), intent(in) :: delta, tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_ideal) :: c
     call ideal_to_c(ideal, c)
@@ -257,7 +272,7 @@ contains
   function rmh_alphar(residual, delta, tau, out) result(status)
     type(rmh_residual), intent(in), target :: residual
     real(c_double), intent(in) :: delta, tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_residual) :: c
     call residual_to_c(residual, c)
@@ -267,7 +282,7 @@ contains
   function rmh_power_terms(terms, delta, tau, out) result(status)
     type(rmh_power_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: delta, tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_power_terms(loc_of(terms), size(terms, kind=c_size_t), delta, tau, out, c_null_ptr)
   end function
@@ -275,7 +290,7 @@ contains
   function rmh_gauss_terms(terms, delta, tau, out) result(status)
     type(rmh_gauss_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: delta, tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_gauss_terms(loc_of(terms), size(terms, kind=c_size_t), delta, tau, out, c_null_ptr)
   end function
@@ -283,7 +298,7 @@ contains
   function rmh_nonanalytic_terms(terms, delta, tau, out) result(status)
     type(rmh_nonanalytic_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: delta, tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_nonanalytic_terms(loc_of(terms), size(terms, kind=c_size_t), delta, tau, out, c_null_ptr)
   end function
@@ -291,7 +306,7 @@ contains
   function rmh_double_exp_terms(terms, delta, tau, out) result(status)
     type(rmh_double_exp_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: delta, tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_double_exp_terms(loc_of(terms), size(terms, kind=c_size_t), delta, tau, out, c_null_ptr)
   end function
@@ -299,7 +314,7 @@ contains
   function rmh_sinh_cosh_terms(sinh_terms, cosh_terms, tau, out) result(status)
     type(rmh_planck_einstein), intent(in), target :: sinh_terms(:), cosh_terms(:)
     real(c_double), intent(in) :: tau
-    type(rmh_derivs), intent(out) :: out
+    type(rmh_derivs), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_sinh_cosh_terms(loc_of(sinh_terms), size(sinh_terms, kind=c_size_t), loc_of(cosh_terms), &
                                size(cosh_terms, kind=c_size_t), tau, out, c_null_ptr)
@@ -309,7 +324,7 @@ contains
   function rmh_ancillary_pressure(terms, t_crit, p_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, p_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_anc3(loc_of(terms), size(terms, kind=c_size_t), t_crit, p_crit, t, out, c_null_ptr)
   end function
@@ -317,7 +332,7 @@ contains
   function rmh_ancillary_liquid_density(terms, t_crit, rho_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, rho_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_anc3_liquid(loc_of(terms), size(terms, kind=c_size_t), t_crit, rho_crit, t, out, c_null_ptr)
   end function
@@ -325,7 +340,7 @@ contains
   function rmh_ancillary_vapor_density(terms, t_crit, rho_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, rho_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_anc3_vapor(loc_of(terms), size(terms, kind=c_size_t), t_crit, rho_crit, t, out, c_null_ptr)
   end function
@@ -333,7 +348,7 @@ contains
   function rmh_ancillary_pressure_dt(terms, t_crit, p_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, p_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_anc3_p_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, p_crit, t, out, c_null_ptr)
   end function
@@ -341,7 +356,7 @@ contains
   function rmh_ancillary_liquid_density_dt(terms, t_crit, rho_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, rho_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_anc3_l_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, rho_crit, t, out, c_null_ptr)
   end function
@@ -349,7 +364,7 @@ contains
   function rmh_ancillary_vapor_density_dt(terms, t_crit, rho_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, rho_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_anc3_v_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, rho_crit, t, out, c_null_ptr)
   end function
@@ -357,7 +372,7 @@ contains
   function rmh_surface_tension(terms, t_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_surface_tension(loc_of(terms), size(terms, kind=c_size_t), t_crit, t, out, c_null_ptr)
   end function
@@ -365,7 +380,7 @@ contains
   function rmh_surface_tension_dt(terms, t_crit, t, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_surface_tension_dt(loc_of(terms), size(terms, kind=c_size_t), t_crit, t, out, c_null_ptr)
   end function
@@ -373,7 +388,7 @@ contains
   function rmh_ancillary_temperature(terms, t_crit, p_crit, t_min, p, out) result(status)
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, p_crit, t_min, p
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     status = c_ancillary_temperature(loc_of(terms), size(terms, kind=c_size_t), t_crit, p_crit, t_min, p, out, &
                                      c_null_ptr)
@@ -383,7 +398,7 @@ contains
   function rmh_state(fluid, t, rho, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, rho
-    type(rmh_state_values), intent(out) :: out
+    type(rmh_state_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -393,7 +408,7 @@ contains
   function rmh_state_derived(fluid, t, rho, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, rho
-    type(rmh_state_derived_values), intent(out) :: out
+    type(rmh_state_derived_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -404,7 +419,7 @@ contains
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: p, t
     integer(c_int32_t), intent(in) :: phase
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -414,7 +429,7 @@ contains
   function rmh_flash_pt(fluid, p, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: p, t
-    type(rmh_flash_values), intent(out) :: out
+    type(rmh_flash_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -424,7 +439,7 @@ contains
   function rmh_saturation_t(fluid, t, rho_l0, vapor_start, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, rho_l0, vapor_start
-    type(rmh_saturation_values), intent(out) :: out
+    type(rmh_saturation_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -434,7 +449,7 @@ contains
   function rmh_saturation_p(fluid, p, t0, rho_l0, vapor_start, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: p, t0, rho_l0, vapor_start
-    type(rmh_saturation_p_values), intent(out) :: out
+    type(rmh_saturation_p_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -444,7 +459,7 @@ contains
   function rmh_virial_b(fluid, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -454,7 +469,7 @@ contains
   function rmh_virial_c(fluid, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -464,7 +479,7 @@ contains
   function rmh_virial_b_dt(fluid, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -474,7 +489,7 @@ contains
   function rmh_joule_thomson_zero_density(fluid, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -484,7 +499,7 @@ contains
   function rmh_boyle_temperature(fluid, t_lo, t_hi, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t_lo, t_hi
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -494,7 +509,7 @@ contains
   function rmh_joule_thomson_inversion_zero_density(fluid, t_lo, t_hi, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t_lo, t_hi
-    real(c_double), intent(out) :: out
+    real(c_double), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -504,7 +519,7 @@ contains
   function rmh_spinodal_densities(fluid, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t
-    type(rmh_spinodal), intent(out) :: out
+    type(rmh_spinodal), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -514,7 +529,7 @@ contains
   function rmh_critical_point(fluid, t0, rho0, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t0, rho0
-    type(rmh_critical_point_values), intent(out) :: out
+    type(rmh_critical_point_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -524,7 +539,7 @@ contains
   function rmh_saturation_t_from_spinodal(fluid, t, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t
-    type(rmh_saturation_values), intent(out) :: out
+    type(rmh_saturation_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -535,7 +550,7 @@ contains
     type(rmh_fluid), intent(in), target :: fluid
     type(rmh_ancillary_term), intent(in), target :: liquid(:), vapor(:)
     real(c_double), intent(in) :: t
-    type(rmh_saturation_values), intent(out) :: out
+    type(rmh_saturation_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -547,7 +562,7 @@ contains
     type(rmh_fluid), intent(in), target :: fluid
     type(rmh_ancillary_term), intent(in), target :: pressure(:), liquid(:), vapor(:)
     real(c_double), intent(in) :: t_min, p
-    type(rmh_saturation_p_values), intent(out) :: out
+    type(rmh_saturation_p_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -559,7 +574,7 @@ contains
   function rmh_vaporization(fluid, t, rho_l0, rho_v0, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, rho_l0, rho_v0
-    type(rmh_vaporization_values), intent(out) :: out
+    type(rmh_vaporization_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -569,7 +584,7 @@ contains
   function rmh_saturation_slopes(fluid, t, liquid0, vapor0, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, liquid0, vapor0
-    type(rmh_saturation_slopes_values), intent(out) :: out
+    type(rmh_saturation_slopes_values), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -579,7 +594,7 @@ contains
   function rmh_flash_ph(fluid, p, h, t_lo, t_hi, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: p, h, t_lo, t_hi
-    type(rmh_px_flash), intent(out) :: out
+    type(rmh_px_flash), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -589,7 +604,7 @@ contains
   function rmh_flash_ps(fluid, p, s, t_lo, t_hi, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: p, s, t_lo, t_hi
-    type(rmh_px_flash), intent(out) :: out
+    type(rmh_px_flash), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -599,7 +614,7 @@ contains
   function rmh_flash_tq(fluid, t, quality, rho_l0, vapor_start, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, quality, rho_l0, vapor_start
-    type(rmh_quality_flash), intent(out) :: out
+    type(rmh_quality_flash), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -609,7 +624,7 @@ contains
   function rmh_flash_pq(fluid, p, quality, t0, rho_l0, vapor_start, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: p, quality, t0, rho_l0, vapor_start
-    type(rmh_quality_flash), intent(out) :: out
+    type(rmh_quality_flash), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
@@ -619,13 +634,125 @@ contains
   function rmh_flash_trho(fluid, t, rho, rho_l0, vapor_start, out) result(status)
     type(rmh_fluid), intent(in), target :: fluid
     real(c_double), intent(in) :: t, rho, rho_l0, vapor_start
-    type(rmh_density_flash), intent(out) :: out
+    type(rmh_density_flash), intent(inout) :: out
     integer(c_int32_t) :: status
     type(rmh_c_fluid) :: c
     call fluid_to_c(fluid, c)
     status = c_flash_trho(c, t, rho, rho_l0, vapor_start, out, c_null_ptr)
   end function
 
+
+  !> Water viscosity in Pa s from t in K and rho in kg/m3 (no critical enhancement).
+  function rmh_water_viscosity(t, rho, out) result(status)
+    real(c_double), intent(in) :: t, rho
+    real(c_double), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_viscosity(t, rho, out, c_null_ptr)
+  end function
+
+  !> Water viscosity in Pa s with the critical enhancement; drho_dp and drho_dp_ref in kg/m3/Pa.
+  function rmh_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out) result(status)
+    real(c_double), intent(in) :: t, rho, drho_dp, drho_dp_ref
+    real(c_double), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out, c_null_ptr)
+  end function
+
+  !> Water thermal conductivity in W/m/K from t in K and rho in kg/m3 (no critical enhancement).
+  function rmh_water_conductivity(t, rho, out) result(status)
+    real(c_double), intent(in) :: t, rho
+    real(c_double), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_conductivity(t, rho, out, c_null_ptr)
+  end function
+
+  !> Water thermal conductivity in W/m/K with the critical enhancement.
+  function rmh_water_conductivity_enhanced(t, rho, critical, out) result(status)
+    real(c_double), intent(in) :: t, rho
+    type(rmh_water_conductivity_critical), intent(in) :: critical
+    real(c_double), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_water_conductivity_enhanced(t, rho, critical, out, c_null_ptr)
+  end function
+
+  !> Melting pressure in Pa of an ice form (0 Ih, 1 III, 2 V, 3 VI, 4 VII) at t in K.
+  function rmh_melting_pressure(ice, t, out) result(status)
+    integer(c_int32_t), intent(in) :: ice
+    real(c_double), intent(in) :: t
+    real(c_double), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_melting_pressure(ice, t, out, c_null_ptr)
+  end function
+
+  !> Temperature range in K (lo, hi) of the melting curve of an ice form.
+  function rmh_melting_range(ice, out) result(status)
+    integer(c_int32_t), intent(in) :: ice
+    type(rmh_melting_range_values), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_melting_range(ice, out, c_null_ptr)
+  end function
+
+  !> Sublimation pressure in Pa of ice Ih at t in K.
+  function rmh_sublimation_pressure(t, out) result(status)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(inout) :: out
+
+    integer(c_int32_t) :: status
+    status = c_sublimation_pressure(t, out, c_null_ptr)
+  end function
+
+  !> Reducing temperature (K) and density (mol/m3) of a mixture by the GERG-2008 rules.
+  !> x: mole fractions; pure: critical values of the n components; pairs: n(n-1)/2 pair values.
+  !> dt_dx and drho_dx (size n) get the composition derivatives. On an error nothing changes.
+  function rmh_reducing_gerg(x, pure, pairs, dt_dx, drho_dx, out) result(status)
+    real(c_double), intent(in) :: x(:)
+    type(rmh_pure_critical), intent(in) :: pure(:)
+    type(rmh_gerg_pair), intent(in) :: pairs(:)
+    real(c_double), intent(inout) :: dt_dx(:), drho_dx(:)
+    type(rmh_reducing), intent(inout) :: out
+    integer(c_int32_t) :: status
+    status = c_reducing_gerg(x, pure, int(size(x), c_size_t), pairs, int(size(pairs), c_size_t), dt_dx, drho_dx, out, c_null_ptr)
+  end function
+
+  !> Reducing temperature (K) and density (mol/m3) of a mixture by the Lemmon-Jacobsen rules.
+  !> Same arguments as rmh_reducing_gerg, with pairs of type rmh_lj_pair.
+  function rmh_reducing_lj(x, pure, pairs, dt_dx, drho_dx, out) result(status)
+    real(c_double), intent(in) :: x(:)
+    type(rmh_pure_critical), intent(in) :: pure(:)
+    type(rmh_lj_pair), intent(in) :: pairs(:)
+    real(c_double), intent(inout) :: dt_dx(:), drho_dx(:)
+    type(rmh_reducing), intent(inout) :: out
+    integer(c_int32_t) :: status
+    status = c_reducing_lj(x, pure, int(size(x), c_size_t), pairs, int(size(pairs), c_size_t), dt_dx, drho_dx, out, c_null_ptr)
+  end function
+
+  !> Departure energy of a mixture and its derivatives (rmh_derivs) at reduced density delta and
+  !> inverse reduced temperature tau. x: mole fractions; pairs: n(n-1)/2 pairs; dx (size n) gets the
+  !> composition derivatives. On an error nothing changes.
+  function rmh_departure(x, pairs, delta, tau, dx, out) result(status)
+    real(c_double), intent(in) :: x(:), delta, tau
+    type(rmh_departure_pair), intent(in), target :: pairs(:)
+    real(c_double), intent(inout) :: dx(:)
+    type(rmh_derivs), intent(inout) :: out
+    integer(c_int32_t) :: status
+    type(rmh_departure_pair_c), allocatable :: cp(:)
+    integer :: i
+    allocate (cp(size(pairs)))
+    do i = 1, size(pairs)
+      cp(i)%f = pairs(i)%f
+      cp(i)%power = loc_of(pairs(i)%power)
+      cp(i)%power_len = int(size(pairs(i)%power), c_size_t)
+      cp(i)%gerg = loc_gerg(pairs(i)%gerg)
+      cp(i)%gerg_len = int(size(pairs(i)%gerg), c_size_t)
+    end do
+    status = c_departure(x, int(size(x), c_size_t), cp, int(size(cp), c_size_t), delta, tau, dx, out, c_null_ptr)
+  end function
 
   ! ---- measured calls ----
   !> The text of a note code, for example "near_limit: t". Empty text for no note.
@@ -676,8 +803,8 @@ contains
   !> Copies an optional square correlation table into row-major order; null pointer when absent.
   subroutine corr_rowmajor(correlation, flat, ptr)
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), target :: flat(1)
-    type(c_ptr), intent(out) :: ptr
+    real(c_double), intent(inout), target :: flat(1)
+    type(c_ptr), intent(inout) :: ptr
     ptr = c_null_ptr
     flat = 1
     if (present(correlation)) then
@@ -696,10 +823,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, y_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -722,10 +849,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, y_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -748,10 +875,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, y_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -774,10 +901,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, y_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -800,10 +927,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, y_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -826,10 +953,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit, y_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -852,10 +979,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
@@ -878,10 +1005,10 @@ contains
     type(rmh_ancillary_term), intent(in), target :: terms(:)
     real(c_double), intent(in) :: t_crit
     type(rmh_measured), intent(in) :: t
-    type(rmh_measured_out), intent(out) :: out
+    type(rmh_measured_out), intent(inout) :: out
     real(c_double), intent(in), optional :: correlation(:, :)
-    real(c_double), intent(out), optional :: gradient(:)
-    character(len=:), allocatable, intent(out), optional :: message
+    real(c_double), intent(inout), optional :: gradient(:)
+    character(len=:), allocatable, intent(inout), optional :: message
     integer(c_int32_t) :: status
     real(c_double), target :: flat(1)
     real(c_double) :: g(1)
