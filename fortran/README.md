@@ -154,7 +154,7 @@ status: 0 is success, any other value is an error code. On an error the output a
 
 ### reducing_gerg
 
-**In plain words:** Finds the reducing temperature and density of a mixture by the GERG-2008 rules.
+**In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
 
 **Call:** `status = rmh_reducing_gerg(x, pure, pairs, dt_dx, drho_dx, out)`
 
@@ -166,7 +166,7 @@ status: 0 is success, any other value is an error code. On an error the output a
 
 ### reducing_lj
 
-**In plain words:** Finds the reducing temperature and density of a mixture by the Lemmon and Jacobsen rules.
+**In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
 **Call:** `status = rmh_reducing_lj(x, pure, pairs, dt_dx, drho_dx, out)`
 
