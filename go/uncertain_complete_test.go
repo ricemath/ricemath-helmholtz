@@ -55,7 +55,7 @@ func paramCount(fn *ast.FuncDecl) int {
 
 func isMeasured(e ast.Expr) bool {
 	id, ok := e.(*ast.Ident)
-	return ok && (id.Name == "Measured" || id.Name == "WaterConductivityCriticalU")
+	return ok && id.Name == "Measured"
 }
 
 // Given the scope page, when API coverage is checked, then every in-scope function that Go has
@@ -67,8 +67,6 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 	}
 	funcs := goFuncs(t)
 	row := regexp.MustCompile("(?m)^\\| `([a-z0-9_]+)` \\| in scope \\|")
-	// Every in-scope function on the scope page has plain, U and Propagate forms in Go.
-	noU := map[string]bool{}
 	noGo := map[string]bool{}
 	covered := 0
 	for _, m := range row.FindAllStringSubmatch(string(doc), -1) {
@@ -84,12 +82,6 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 			t.Errorf("%s: now exists in Go; remove it from the absent list", m[1])
 		}
 		u, up := funcs[name+"U"], funcs[name+"Propagate"]
-		if noU[m[1]] {
-			if u != nil || up != nil {
-				t.Errorf("%s: now has a U form; remove it from the open list", m[1])
-			}
-			continue
-		}
 		if u == nil || up == nil {
 			t.Errorf("%s: missing U or Propagate form", name)
 			continue
