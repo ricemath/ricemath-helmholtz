@@ -105,7 +105,7 @@ rm_water_uncertain <- function(id, item, rest, ice, env) {
   }
   if (is.na(sigma) || sigma < 0 || is.infinite(sigma)) rm_fail(7L, "std_dev", "std_dev must be finite and not negative")
   if (is.na(nominal)) rm_fail(1L, "t", "t.nominal must be a number")
-  exact <- do.call(rm_nums, unname(rest))
+  exact <- if (length(rest) == 0L) numeric() else do.call(rm_nums, unname(rest))
   values <- c(nominal, exact)
   vals <- rm_unwrap(.Call(C_water_propagate, id, rm_nums(if (is.null(ice)) 0 else ice), values,
                           c(sigma, numeric(length(values) - 1L))))

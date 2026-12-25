@@ -190,7 +190,8 @@ rm_flash_trho <- function(fluid, t, rho, rho_l0, vapor_start) {
 
 rm_water <- function(id, ...) rm_unwrap(.Call(C_water, id, rm_nums(...)))
 # A call whose t is an object of class "uncertain" goes to rm_water_uncertain; every other call is plain.
-rm_water_t <- function(id, t, rest, ice = NULL, env = parent.frame(2L)) {
+rm_water_t <- function(id, t, rest, ice = NULL) {
+  env <- parent.frame(2L)
   if (is.object(t) || is.list(t)) return(rm_water_uncertain(id, t, rest, ice, env))
   if (is.null(ice)) do.call(rm_water, c(list(id, t), rest)) else rm_water(id, ice, t)
 }
