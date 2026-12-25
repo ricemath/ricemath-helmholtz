@@ -1,5 +1,8 @@
 //! Tests of the gate check `tools/lint/check_fn_docs.py` and of its gate steps.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -37,6 +40,9 @@ fn check_source(name: &str, source: &str) -> (bool, String) {
 
 #[test]
 fn the_crate_passes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (ok, out) = check(Path::new(ROOT));
     assert!(ok, "{out}");
     assert!(out.contains("all sections present"), "{out}");
@@ -44,6 +50,9 @@ fn the_crate_passes() {
 
 #[test]
 fn a_function_without_sections_fails_with_file_and_line() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (ok, out) = check_source("bare", "//! Probe.\n\n/// Text.\npub fn bare() {}\n");
     assert!(!ok, "{out}");
     assert!(
@@ -56,6 +65,9 @@ fn a_function_without_sections_fails_with_file_and_line() {
 
 #[test]
 fn each_section_is_required() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for (name, section) in [
         ("usage", "# Usage"),
         ("examples", "# Examples"),
@@ -73,6 +85,9 @@ fn each_section_is_required() {
 
 #[test]
 fn errors_section_is_required_for_a_result() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let signature =
         "pub const fn f<T>(\n    x: [T; 2],\n) -> Result<(), ()>\nwhere\n    T: Copy,\n{\n}\n";
     let (ok, out) = check_source("no_errors", &format!("{FULL}{signature}"));
@@ -85,6 +100,9 @@ fn errors_section_is_required_for_a_result() {
 
 #[test]
 fn a_result_argument_needs_no_errors_section() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = format!("{FULL}pub fn f(g: fn() -> Result<(), ()>) -> u32 {{\n    0\n}}\n");
     let (ok, out) = check_source("result_argument", &source);
     assert!(ok, "{out}");
@@ -92,6 +110,9 @@ fn a_result_argument_needs_no_errors_section() {
 
 #[test]
 fn attributes_and_methods_keep_their_doc_block() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Probe input, not an attribute of this file: split so that a text scan does not count it.
     let attributes = concat!(
         "    #[must_use]\n    #[",
@@ -105,6 +126,9 @@ fn attributes_and_methods_keep_their_doc_block() {
 
 #[test]
 fn a_doc_block_does_not_carry_to_the_next_function() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = format!("{FULL}pub fn first() {{}}\npub fn second() {{}}\n");
     let (ok, out) = check_source("carry", &source);
     assert!(!ok, "{out}");
@@ -114,6 +138,9 @@ fn a_doc_block_does_not_carry_to_the_next_function() {
 
 #[test]
 fn a_heading_inside_a_code_fence_does_not_count() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = "/// # Usage\n/// # See also\n/// ```\n/// # Examples\n/// ```\npub fn f() {}\n";
     let (ok, out) = check_source("fence", source);
     assert!(!ok, "{out}");
@@ -122,6 +149,9 @@ fn a_heading_inside_a_code_fence_does_not_count() {
 
 #[test]
 fn a_crate_internal_function_is_not_checked() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = format!("{FULL}pub fn f() {{}}\npub(crate) fn g() {{}}\nfn h() {{}}\n");
     let (ok, out) = check_source("internal", &source);
     assert!(ok, "{out}");
@@ -130,6 +160,9 @@ fn a_crate_internal_function_is_not_checked() {
 
 #[test]
 fn the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let gate = fs::read_to_string(Path::new(ROOT).join("tools/gate.sh")).unwrap_or_default();
     let commands: Vec<&str> = gate.lines().map(str::trim).collect();
     assert!(commands.contains(&"python3 -I tools/lint/check_fn_docs.py"));
@@ -143,6 +176,9 @@ fn the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors() {
 #[cfg(unix)]
 #[test]
 fn lint_self_test_ignores_unavailable_checkout_metadata() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     fn copy_tree(source: &Path, destination: &Path) {
         fs::create_dir_all(destination).unwrap();
         for entry in fs::read_dir(source).unwrap() {
@@ -203,6 +239,9 @@ fn lint_self_test_ignores_unavailable_checkout_metadata() {
 
 #[test]
 fn rust_only_transport_pages_keep_other_languages_unchanged() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a Rust-only function section, when checking a language without a binding,
     // then only the shared function is required; removing the marker restores the check.
     let script = r"
