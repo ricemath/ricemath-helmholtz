@@ -661,9 +661,10 @@ fn conductivity_row<T: Float>(f: &[&str], enhanced: bool) -> Result<T, Error> {
 }
 
 fn rel_spec(stem: &'static str, o: usize, tol: Tol, rules: Option<(usize, RowRules)>) -> RelSpec {
-    let (err, skip, bound) = match rules {
-        Some((e, (skip, bound))) => (Some(e), skip, bound),
-        None => (None, keep_all as RowSkip, tol_times_o as RowBound),
+    let default: RowRules = (keep_all, tol_times_o);
+    let (err, (skip, bound)) = match rules {
+        Some((e, r)) => (Some(e), r),
+        None => (None, default),
     };
     RelSpec {
         stem,
@@ -688,7 +689,7 @@ fn viscosity() -> RelSpec {
 }
 
 fn melting() -> RelSpec {
-    let rules = (melting_skip as RowSkip, melting_bound as RowBound);
+    let rules: RowRules = (melting_skip, melting_bound);
     rel_spec("water_melting", 4, Tol::Columns(5, 6), Some((3, rules)))
 }
 
