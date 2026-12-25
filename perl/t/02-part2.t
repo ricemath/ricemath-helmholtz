@@ -7,7 +7,7 @@ use Math::RiceMath::Helmholtz        ();
 use Math::RiceMath::Helmholtz::Error ();
 
 # Given part 2, when loaded, then every precision has a callable, documented export.
-is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 74, 'seventy-four numerical exports' );
+is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 88, 'eighty-eight numerical exports' );
 open my $pod_fh, '<', $INC{'Math/RiceMath/Helmholtz.pm'} or croak $!;
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak $!;
