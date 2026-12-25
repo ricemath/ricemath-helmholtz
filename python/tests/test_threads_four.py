@@ -27,8 +27,10 @@ def test_import_keeps_the_gil_off() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; c = getattr(sys, '_is_gil_enabled', None); b = c() if c else True;"
-            " import pyrmathhelmholtz; assert b or not c(), 'the import turned the GIL on'",
+            (
+                "import sys; c = getattr(sys, '_is_gil_enabled', None); b = c() if c else True;"
+                " import pyrmathhelmholtz; assert b or not c(), 'the import turned the GIL on'"
+            ),
         ],
         capture_output=True,
         text=True,
