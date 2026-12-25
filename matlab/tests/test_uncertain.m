@@ -132,13 +132,24 @@ end
 
 %!test
 %! % Given a seam jump (step above 0.01 u), then the single output raises unavailable.
+%! % The seam is the change of the conductivity formula, as in tests/uncertain_water.rs.
+%! chi = 0.06 * (1.2e-7 * 0.40 / 0.13)^(1.239 / 0.630);
+%! rho = 900;
+%! dp = chi / (rho / 322 * (22.064e6 / 322));
+%! crit = struct('cp', 4200, 'cv', 3800, 'viscosity', 2.5e-4, ...
+%!               'drho_dp', measured(dp, dp * 1e-2), 'drho_dp_ref', 0);
 %! caught = '';
 %! try
-%!     ricemath.helmholtz.melting_pressure(0, measured(251.165, 1e-12));
+%!     ricemath.helmholtz.water_conductivity_enhanced(400, rho, crit);
 %! catch err
 %!     caught = err.identifier;
 %! end
 %! assert(caught, 'ricemath:helmholtz:unavailable');
+%! lastwarn('');
+%! r = ricemath.helmholtz.water_conductivity_enhanced(measured(400, 50), rho, crit);
+%! [~, id] = lastwarn();
+%! assert(id, 'ricemath:helmholtz:near_limit');
+%! assert(isfinite(r.value) && r.std_dev > 0);
 
 %!test
 %! % Given the page docs/matlab.md, then plain use comes first and the uncertainty section follows.
