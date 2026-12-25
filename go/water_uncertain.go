@@ -75,7 +75,6 @@ func (a dual) div(b dual) dual {
 }
 
 func (a dual) addF(c float64) dual { a.v += c; return a }
-func (a dual) subF(c float64) dual { a.v -= c; return a }
 func (a dual) mulF(c float64) dual { return a.chain(a.v*c, c) }
 func (a dual) divF(c float64) dual { return a.chain(a.v/c, 1/c) }
 
@@ -257,7 +256,7 @@ func muDual(t, rho dual) dual {
 	gas := dualConst(n, 1.67752).add(inv.mul(g2))
 	sum := dualConst(n, 0)
 	for _, h := range waterViscH {
-		term := inv.subF(1).powi(int(h[0])).mul(r.subF(1).powi(int(h[1]))).mulF(h[2])
+		term := inv.addF(-1).powi(int(h[0])).mul(r.addF(-1).powi(int(h[1]))).mulF(h[2])
 		sum = sum.add(term)
 	}
 	return tr.sqrt().div(gas).mul(r.mul(sum).exp()).mulF(1e-4)
@@ -288,7 +287,7 @@ func yClosedDual(xi dual) dual {
 	root := b.mul(b).addF(1).sqrt()
 	s := b.div(root)
 	cos := one.div(root)
-	w := a.subF(1).div(a.addF(1)).abs().sqrt().mul(b).div(root.addF(1))
+	w := a.addF(-1).div(a.addF(1)).abs().sqrt().mul(b).div(root.addF(1))
 	var l dual
 	if a.v > 1 {
 		l = w.log1p().sub(w.neg().log1p())
@@ -299,7 +298,7 @@ func yClosedDual(xi dual) dual {
 	t2 := s.mul(cos).mulF(2).div(a.mulF(4))
 	a2 := a.mul(a)
 	t3 := one.sub(a2.mulF(1.25)).mul(s).div(a2)
-	t4 := one.sub(a2.mulF(1.5)).mul(psi).sub(a2.subF(1).abs().powf(1.5).mul(l)).div(a2.mul(a))
+	t4 := one.sub(a2.mulF(1.5)).mul(psi).sub(a2.addF(-1).abs().powf(1.5).mul(l)).div(a2.mul(a))
 	return t1.sub(t2).add(t3).sub(t4)
 }
 
@@ -316,9 +315,9 @@ func lambdaDual(t, rho dual) dual {
 	for i := len(waterCondL) - 1; i >= 0; i-- {
 		poly := dualConst(n, 0)
 		for j := len(waterCondL[i]) - 1; j >= 0; j-- {
-			poly = poly.mul(r.subF(1)).addF(waterCondL[i][j])
+			poly = poly.mul(r.addF(-1)).addF(waterCondL[i][j])
 		}
-		sum = sum.mul(inv.subF(1)).add(poly)
+		sum = sum.mul(inv.addF(-1)).add(poly)
 	}
 	return tr.sqrt().mulF(0.001).div(gas).mul(r.mul(sum).exp())
 }

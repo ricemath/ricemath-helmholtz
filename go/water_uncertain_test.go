@@ -68,31 +68,30 @@ func TestWaterMeltingAndSublimationUncertainReference(t *testing.T) {
 	}
 }
 
-// Given the four water transport functions, when their U and Propagate forms run, then their
-// value bits match the plain call, every partial derivative matches a central difference,
-// and exact inputs give standard deviation 0.
-func TestWaterTransportUncertain(t *testing.T) {
-	checkGrad := func(name string, plain float64, ru Uncertain, rp Propagated, x []float64, eval func([]float64) float64) {
-		t.Helper()
-		if math.Float64bits(ru.Value) != math.Float64bits(plain) || math.Float64bits(rp.Output.Value) != math.Float64bits(plain) {
-			t.Errorf("%s: value bits differ from plain", name)
-		}
-		if !(ru.StdDev > 0 && isFinite(ru.StdDev)) || math.Abs(ru.StdDev-rp.Output.StdDev) > 1e-12*ru.StdDev {
-			t.Errorf("%s: bad std_dev %v vs %v", name, ru.StdDev, rp.Output.StdDev)
-		}
-		for i := range x {
-			h := math.Max(1e-6*math.Abs(x[i]), 1e-9)
-			xp, xm := append([]float64(nil), x...), append([]float64(nil), x...)
-			xp[i] += h
-			xm[i] -= h
-			fd := (eval(xp) - eval(xm)) / (2 * h)
-			if math.Abs(rp.Gradient[i]-fd) > 1e-5*math.Abs(fd)+1e-12 {
-				t.Errorf("%s grad[%d]: got %v, fd %v", name, i, rp.Gradient[i], fd)
-			}
+func checkWaterGrad(t *testing.T, name string, plain float64, ru Uncertain, rp Propagated, x []float64, eval func([]float64) float64) {
+	t.Helper()
+	if math.Float64bits(ru.Value) != math.Float64bits(plain) || math.Float64bits(rp.Output.Value) != math.Float64bits(plain) {
+		t.Errorf("%s: value bits differ from plain", name)
+	}
+	if !(ru.StdDev > 0 && isFinite(ru.StdDev)) || math.Abs(ru.StdDev-rp.Output.StdDev) > 1e-12*ru.StdDev {
+		t.Errorf("%s: bad std_dev %v vs %v", name, ru.StdDev, rp.Output.StdDev)
+	}
+	for i := range x {
+		h := math.Max(1e-6*math.Abs(x[i]), 1e-9)
+		xp, xm := append([]float64(nil), x...), append([]float64(nil), x...)
+		xp[i] += h
+		xm[i] -= h
+		fd := (eval(xp) - eval(xm)) / (2 * h)
+		if math.Abs(rp.Gradient[i]-fd) > 1e-5*math.Abs(fd)+1e-12 {
+			t.Errorf("%s grad[%d]: got %v, fd %v", name, i, rp.Gradient[i], fd)
 		}
 	}
+}
 
-	// WaterViscosity
+// Given the water viscosity functions, when their U and Propagate forms run, then their
+// value bits match the plain call, every partial derivative matches a central difference,
+// and exact inputs give standard deviation 0.
+func TestWaterViscosityUncertain(t *testing.T) {
 	vx := []float64{400, 900}
 	vu := []float64{0.5, 2}
 	vp, err := WaterViscosity(vx[0], vx[1])
@@ -107,7 +106,7 @@ func TestWaterTransportUncertain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkGrad("WaterViscosity", vp, vru, vrp, vx, func(a []float64) float64 {
+	checkWaterGrad(t, "WaterViscosity", vp, vru, vrp, vx, func(a []float64) float64 {
 		v, _ := WaterViscosity(a[0], a[1])
 		return v
 	})
@@ -115,7 +114,6 @@ func TestWaterTransportUncertain(t *testing.T) {
 		t.Errorf("WaterViscosity exact: %v %v", ex, err)
 	}
 
-	// WaterViscosityEnhanced
 	vex := []float64{647.35, 322, 1e-3, 1e-5}
 	veu := []float64{0.05, 1, 1e-5, 1e-7}
 	vep, err := WaterViscosityEnhanced(vex[0], vex[1], vex[2], vex[3])
@@ -130,12 +128,15 @@ func TestWaterTransportUncertain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkGrad("WaterViscosityEnhanced", vep, veru, verp, vex, func(a []float64) float64 {
+	checkWaterGrad(t, "WaterViscosityEnhanced", vep, veru, verp, vex, func(a []float64) float64 {
 		v, _ := WaterViscosityEnhanced(a[0], a[1], a[2], a[3])
 		return v
 	})
+}
 
-	// WaterConductivity
+// Given the water conductivity functions, when their U and Propagate forms run, then their
+// value bits match the plain call and every partial derivative matches a central difference.
+func TestWaterConductivityUncertain(t *testing.T) {
 	cx := []float64{400, 900}
 	cu := []float64{0.5, 2}
 	cp, err := WaterConductivity(cx[0], cx[1])
@@ -150,12 +151,11 @@ func TestWaterTransportUncertain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkGrad("WaterConductivity", cp, cru, crp, cx, func(a []float64) float64 {
+	checkWaterGrad(t, "WaterConductivity", cp, cru, crp, cx, func(a []float64) float64 {
 		v, _ := WaterConductivity(a[0], a[1])
 		return v
 	})
 
-	// WaterConductivityEnhanced
 	cex := []float64{400, 900, 4200, 3800, 2.5e-4, 1e-6, 1e-7}
 	ceu := []float64{0.5, 2, 10, 10, 1e-6, 1e-8, 1e-9}
 	cep, err := WaterConductivityEnhanced(cex[0], cex[1], WaterConductivityCritical[float64]{
@@ -175,7 +175,7 @@ func TestWaterTransportUncertain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkGrad("WaterConductivityEnhanced", cep, ceru, cerp, cex, func(a []float64) float64 {
+	checkWaterGrad(t, "WaterConductivityEnhanced", cep, ceru, cerp, cex, func(a []float64) float64 {
 		v, _ := WaterConductivityEnhanced(a[0], a[1], WaterConductivityCritical[float64]{
 			Cp: a[2], Cv: a[3], Viscosity: a[4], DrhoDp: a[5], DrhoDpRef: a[6],
 		})
