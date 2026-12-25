@@ -6,6 +6,7 @@
 
 - Excel: add the seven ordinary-water functions of the C library: `MELTING_PRESSURE`, `MELTING_RANGE`, `SUBLIMATION_PRESSURE`, `WATER_VISCOSITY`, `WATER_VISCOSITY_ENHANCED`, `WATER_CONDUCTIVITY` and `WATER_CONDUCTIVITY_ENHANCED`.
 - Excel: the add-in and the XLL have new functions with `_U` at the end. They take the inputs, then one standard deviation for each input, and give a row: value, std_dev, note. The add-in has eight (the ancillary and surface tension functions); the XLL has these and six water functions. Existing formulas do not change.
+- Python: build a source package (no built C library) and free-threaded 3.14t wheels in wheels.yml; the ctypes layer can load the C functions from the pyo3 module file.
 - Python, R and Perl: the water viscosity and conductivity, melting and sublimation functions; R also `saturation_t_from_spinodal`, `vaporization`, `saturation_slopes`, the five flashes and `joule_thomson_inversion_zero_density`; Perl also `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`. R and Perl pages name the functions they do not offer yet.
 - JavaScript and TypeScript: the WebAssembly module and the package now have the seven ordinary-water functions of the C library: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`, `waterConductivityEnhanced`, `meltingPressure`, `meltingRange` and `sublimationPressure` (function numbers 45 to 51). Forms with a measured input are not yet in the package for these seven.
 
