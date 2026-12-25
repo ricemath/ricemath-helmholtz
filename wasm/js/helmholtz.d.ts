@@ -93,12 +93,18 @@ export interface Functions {
   departure(x: Slots, pairs: ReadonlyArray<Slots>, delta: number, tau: number): Departure;
   mixtureAlphaDeparture(x: Slots, components: ReadonlyArray<Slots>, t_r: number, rho_r: number, pairs: ReadonlyArray<Slots>, delta: number, tau: number): MixtureAlpha;
   waterViscosity(t: number, rho: number): number;
+  waterViscosity(t: number | Measured, rho: number): UncertainResult;
   waterViscosityEnhanced(t: number, rho: number, drho_dp: number, drho_dp_ref: number): number;
+  waterViscosityEnhanced(t: number | Measured, rho: number, drho_dp: number, drho_dp_ref: number): UncertainResult;
   waterConductivity(t: number, rho: number): number;
+  waterConductivity(t: number | Measured, rho: number): UncertainResult;
   waterConductivityEnhanced(t: number, rho: number, cp: number, cv: number, viscosity: number, drho_dp: number, drho_dp_ref: number): number;
+  waterConductivityEnhanced(t: number | Measured, rho: number, cp: number, cv: number, viscosity: number, drho_dp: number, drho_dp_ref: number): UncertainResult;
   meltingPressure(ice: IceForm, t: number): number;
+  meltingPressure(ice: IceForm, t: number | Measured): UncertainResult;
   meltingRange(ice: IceForm): MeltingRange;
   sublimationPressure(t: number): number;
+  sublimationPressure(t: number | Measured): UncertainResult;
 }
 export type Loaded = Readonly<{ version: string; exports: WebAssembly.Exports; functionNames: ReadonlyArray<string>; f64: Readonly<Functions>; f32: Readonly<Functions> }>;
 /** With no argument, load the helmholtz.wasm file packaged next to helmholtz.js. */

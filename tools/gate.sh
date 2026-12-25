@@ -549,6 +549,7 @@ cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fix
 node wasm/tests/replay.mjs
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/uncertain.mjs
+node --test wasm/tests/water_uncertain.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/helmholtz.wasm > target/wasm/example.actual
