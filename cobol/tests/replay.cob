@@ -75,7 +75,7 @@ RUN-CASE.
     MOVE CASE-LINE(11:2) TO NOUT
     PERFORM VARYING I FROM 1 BY 1 UNTIL I > NARGS + NOUT
         PERFORM VARYING K FROM 1 BY 1 UNTIL K > 8
-            COMPUTE POS = 12 + (I - 1) * 24 + (K - 1) * 3
+            COMPUTE POS = 13 + (I - 1) * 24 + (K - 1) * 3
             MOVE CASE-LINE(POS:3) TO BYTE-TEXT
             MOVE BYTE-TEXT TO BYTE-N
             MOVE FUNCTION CHAR(BYTE-N + 1) TO V-BYTES(I)(K:1)
