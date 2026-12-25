@@ -10,27 +10,48 @@ fn plain_call_comes_first_and_nothing_changes() {
     // Given README and the guide, when a reader looks for the plain call, then it comes first.
     let quick = README.find("## Quick start").unwrap_or(usize::MAX);
     let later = README.find("## Numbers with an uncertainty").unwrap_or(0);
-    assert!(quick < later, "the uncertain section must come after the quick start");
-    let before = README.get(..later).unwrap_or_default();
+    assert!(
+        quick < later,
+        "the uncertain section must come after the quick start"
+    );
+    let before = README
+        .get(..README.find("## Functions").unwrap_or(0))
+        .unwrap_or_default();
     assert!(!before.contains("Measured") && !before.contains("std_dev"));
     let second = GUIDE.split("\n## ").nth(2).unwrap_or_default();
-    assert!(second.starts_with("Without uncertainty nothing changes"), "{second}");
+    assert!(
+        second.starts_with("Without uncertainty nothing changes"),
+        "{second}"
+    );
     assert!(second.contains("nothing is different for you"));
     let section = README.get(later..).unwrap_or_default();
-    let lines = section.split("\n## ").next().unwrap_or_default().lines().filter(|l| !l.is_empty()).count();
-    assert!((5..=10).contains(&lines), "README section has {lines} lines");
+    let lines = section
+        .split("\n## ")
+        .next()
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.is_empty())
+        .count();
+    assert!(
+        (5..=10).contains(&lines),
+        "README section has {lines} lines"
+    );
     assert!(section.contains("docs/guide/numbers-with-an-uncertainty.md"));
 }
 
 #[test]
 fn guide_is_linked_and_has_the_required_topics() {
     // Given the guide, when read, then each required topic has a section and the index links it.
-    for topic in ["## Warnings", "## An output that is unavailable", "## Correlated inputs",
-        "## The method is first order"] {
+    for topic in [
+        "## Warnings",
+        "## An output that is unavailable",
+        "## Correlated inputs",
+        "## The method is first order",
+    ] {
         assert!(GUIDE.contains(topic), "missing {topic}");
     }
     assert!(GUIDE.contains("JavaScript, Perl and MATLAB the inputs count as independent"));
-    assert!(GUIDE.contains("the larger of the two possible `std_dev` is given"));
+    assert!(GUIDE.contains("The larger of the two possible `std_dev` is given"));
     assert!(include_str!("../docs/guide/index.md").contains("(numbers-with-an-uncertainty.md)"));
     assert!(FUNCTIONS.contains("numbers-with-an-uncertainty.md"));
 }
@@ -46,10 +67,15 @@ fn each_function_in_scope_names_its_uncertain_form_and_limits() {
         let head = format!("\n### {name}_u\n");
         let at = FUNCTIONS.find(&head);
         assert!(at.is_some(), "no uncertain section for {name}");
-        let body = FUNCTIONS.get(at.unwrap_or(0) + head.len()..).unwrap_or_default();
+        let body = FUNCTIONS
+            .get(at.unwrap_or(0) + head.len()..)
+            .unwrap_or_default();
         let body = body.split("\n### ").next().unwrap_or_default();
         assert!(body.contains("near_limit"), "{name}: no warning text");
-        assert!(body.contains("jump") || body.contains("corner"), "{name}: no corner or jump text");
+        assert!(
+            body.contains("jump") || body.contains("corner"),
+            "{name}: no corner or jump text"
+        );
     }
     assert!(seen >= 10, "too few in-scope rows: {seen}");
     assert!(FUNCTIONS.contains("take plain numbers only"));

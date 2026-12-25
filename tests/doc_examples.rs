@@ -468,14 +468,18 @@ fn guide_pages_have_sections_and_tested_blocks() -> Result<(), std::io::Error> {
             pages += 1;
             assert!(page.lines().count() <= 70);
         }
-        for heading in if own_sections { &[][..] } else { &[
-            "## Run the calculation",
-            "## Inputs, units and ranges",
-            "## Handle the errors",
-            "## Check the accuracy",
-            "## Avoid these pitfalls",
-            "## Related",
-        ][..] } {
+        for heading in if own_sections {
+            &[][..]
+        } else {
+            &[
+                "## Run the calculation",
+                "## Inputs, units and ranges",
+                "## Handle the errors",
+                "## Check the accuracy",
+                "## Avoid these pitfalls",
+                "## Related",
+            ][..]
+        } {
             assert!(page.contains(heading), "missing {heading}");
         }
         assert!(page.contains("```rust\n"), "guide needs a runnable example");
@@ -659,7 +663,8 @@ fn helmholtz_energy_and_derivatives_block_1() -> Result<(), ricemath_helmholtz::
 }
 
 #[test]
-fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_helmholtz::uncertain::UncertainError> {
+fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_helmholtz::uncertain::UncertainError>
+{
     use ricemath_helmholtz::uncertain::{Measured, UncertainError};
     use ricemath_helmholtz::water_melting::{IceForm, melting_pressure, melting_pressure_u};
     use ricemath_helmholtz::water_viscosity::{water_viscosity, water_viscosity_u};
@@ -676,8 +681,14 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_helmholtz::uncer
     assert_eq!(exact.std_dev, 0.0);
     // Near a limit: 251.5 K plus or minus 2 std_dev leaves the range of ice Ih.
     let edge = melting_pressure_u(IceForm::Ih, Measured::new(251.5_f64, 0.5)?)?;
-    assert_eq!(edge.value.to_bits(), melting_pressure(IceForm::Ih, 251.5_f64)?.to_bits());
-    assert_eq!(edge.warning.map(|w| w.to_string()).as_deref(), Some("near_limit: t"));
+    assert_eq!(
+        edge.value.to_bits(),
+        melting_pressure(IceForm::Ih, 251.5_f64)?.to_bits()
+    );
+    assert_eq!(
+        edge.warning.map(|w| w.to_string()).as_deref(),
+        Some("near_limit: t")
+    );
     // A std_dev that is negative gives an error that names std_dev.
     let bad = Measured::new(400.0_f64, -1.0).unwrap_err();
     assert_eq!(bad.to_string(), "std_dev is negative, infinite or NaN");
