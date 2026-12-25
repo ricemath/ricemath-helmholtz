@@ -43,9 +43,9 @@ package W is new Ricemath_Helmholtz.Water_Melting (Long_Float);
 - `Critical.Spinodal_Densities (Fluid, T)` gives `(Vapor, Liquid)` in mol/m^3 for `T` in K. It names `t` for a bad input; `No_Value` or `No_Convergence` when no root is found.
 - `Water_Transport` (generic over the float type) has `Water_Viscosity (T, Rho)` in Pa s, `Water_Viscosity_Enhanced (T, Rho, Drho_Dp, Drho_Dp_Ref)`, `Water_Conductivity (T, Rho)` in W/(m K) and `Water_Conductivity_Enhanced (T, Rho, C)` with the record `Conductivity_Critical`. `T` is in K and `Rho` in kg/m^3; a bad field gives an invalid-input error that names it.
 
-The uncertain forms of these functions are not in Ada yet.
-
 ## Optional uncertainty
+
+The uncertain forms of the water melting, double-exponential, spinodal and water transport functions are not in Ada yet.
 
 When a temperature has a standard deviation, give it as a `Measured` value. The same function
 name then gives the value, the standard deviation, the gradient and a note. Both calls side by side:
