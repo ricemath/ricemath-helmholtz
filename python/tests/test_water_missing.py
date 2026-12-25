@@ -1,4 +1,4 @@
-"""Given the C library, the water viscosity, conductivity and melting calls match the reference files."""
+"""Given the C library, the water and ice calls match the reference files."""
 
 from pathlib import Path
 
@@ -11,26 +11,31 @@ ICE = {"Ih": 0, "III": 1, "V": 2, "VI": 3, "VII": 4}
 
 
 def rows(name: str) -> list[dict[str, str]]:
+    """Read the rows of a reference file under tests/data."""
     lines = [x for x in (DATA / name).read_text().splitlines() if x and not x.startswith("#")]
     head = lines[0].split("\t")
     return [dict(zip(head, line.split("\t"), strict=False)) for line in lines[1:]]
 
 
 def close(got: float, want: float, rel: float) -> None:
+    """Assert the relative difference is within rel."""
     assert abs(got - want) <= rel * max(abs(want), 1e-300)
 
 
 def test_viscosity_rows() -> None:
+    """Given the viscosity rows, then the result matches."""
     for r in rows("water_viscosity.tsv"):
         t, rho = float(r["t"]), float(r["rho"])
         if r["function"] == "water_viscosity":
             got = helm.water_viscosity(t, rho)
         else:
-            got = helm.water_viscosity_enhanced(t, rho, float(r["drho_dp"]), float(r["drho_dp_ref"]))
+            drho, ref = float(r["drho_dp"]), float(r["drho_dp_ref"])
+            got = helm.water_viscosity_enhanced(t, rho, drho, ref)
         close(got, float(r["o"]), float(r["rel64"]))
 
 
 def test_conductivity_rows() -> None:
+    """Given the conductivity rows, then the result matches."""
     for r in rows("water_conductivity.tsv"):
         t, rho = float(r["t"]), float(r["rho"])
         crit = {k: float(r[k]) for k in ("cp", "cv", "viscosity", "drho_dp", "drho_dp_ref")}
@@ -42,6 +47,7 @@ def test_conductivity_rows() -> None:
 
 
 def test_melting_rows() -> None:
+    """Given the melting rows, then the result matches."""
     for r in rows("water_melting.tsv"):
         if r["error"] != "-":
             continue
@@ -55,6 +61,7 @@ def test_melting_rows() -> None:
 
 
 def test_invalid_inputs() -> None:
+    """Given invalid inputs raise, then the result matches."""
     with pytest.raises(InvalidInputError):
         helm.melting_pressure(0, 250.165)
     with pytest.raises(InvalidInputError):

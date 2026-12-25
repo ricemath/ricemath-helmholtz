@@ -59,7 +59,7 @@ FUNCTIONS = {
     36: ("joule_thomson_inversion_zero_density", "fluid", (), 0),
 }
 
-# Functions with no fixture rows in the stream (they have their own tests in test_critical.py and test_water_missing.py).
+# Functions with no fixture rows in the stream (own tests: test_critical.py, test_water_missing.py).
 NO_ROWS = (
     "critical_point",
     "saturation_t_from_ancillary",

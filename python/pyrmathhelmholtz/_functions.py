@@ -71,7 +71,11 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
     ):
         _water = [[field, _float] for field in _args.split()]
         PROTOTYPES.append(
-            (_name + _suffix, "int32_t", [*_water, ["out", _float + "*"], ["detail", "error_detail*"]])
+            (
+                _name + _suffix,
+                "int32_t",
+                [*_water, ["out", _float + "*"], ["detail", "error_detail*"]],
+            )
         )
     PROTOTYPES.extend(
         (
@@ -89,7 +93,12 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
             (
                 "melting_pressure" + _suffix,
                 "int32_t",
-                [["ice", "int32_t"], ["t", _float], ["out", _float + "*"], ["detail", "error_detail*"]],
+                [
+                    ["ice", "int32_t"],
+                    ["t", _float],
+                    ["out", _float + "*"],
+                    ["detail", "error_detail*"],
+                ],
             ),
             (
                 "melting_range" + _suffix,
