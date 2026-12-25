@@ -149,13 +149,13 @@ const notInExcel: Readonly<Record<string, string>> = {
   criticalPoint: "critical_point",
   saturationTFromAncillary: "saturation_t_from_ancillary",
   saturationTFromSpinodal: "saturation_t_from_spinodal",
-  meltingPressure: "HELM-MISSING-FUNCTIONS-EXCEL",
-  meltingRange: "HELM-MISSING-FUNCTIONS-EXCEL",
-  sublimationPressure: "HELM-MISSING-FUNCTIONS-EXCEL",
-  waterConductivity: "HELM-MISSING-FUNCTIONS-EXCEL",
-  waterConductivityEnhanced: "HELM-MISSING-FUNCTIONS-EXCEL",
-  waterViscosity: "HELM-MISSING-FUNCTIONS-EXCEL",
-  waterViscosityEnhanced: "HELM-MISSING-FUNCTIONS-EXCEL",
+  meltingPressure: "melting_pressure",
+  meltingRange: "melting_range",
+  sublimationPressure: "sublimation_pressure",
+  waterConductivity: "water_conductivity",
+  waterConductivityEnhanced: "water_conductivity_enhanced",
+  waterViscosity: "water_viscosity",
+  waterViscosityEnhanced: "water_viscosity_enhanced",
 };
 
 // These wasm members take component structs and term tables; a spreadsheet cell holds neither.

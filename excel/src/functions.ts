@@ -1,4 +1,4 @@
-import type { Derivs, SaturationP, Vaporization } from "../../wasm/js/helmholtz.js";
+import type { Derivs, IceForm, SaturationP, Vaporization } from "../../wasm/js/helmholtz.js";
 import { call, engine } from "./engine.ts";
 
 export * from "./uncertain.ts";
@@ -14,6 +14,18 @@ function phaseCode(phase: number): number {
     });
   }
   return phase;
+}
+
+/** Ice form numbers: Ih 0, III 1, V 2, VI 3, VII 4. */
+export const ICE = Object.freeze({ Ih: 0, III: 1, V: 2, VI: 3, VII: 4 } as const);
+
+function iceCode(ice: number): IceForm {
+  if (!Number.isInteger(ice) || ice < 0 || ice > 4) {
+    throw Object.assign(new Error("ice must be a whole number: 0 Ih, 1 III, 2 V, 3 VI, 4 VII"), {
+      name: "#VALUE!",
+    });
+  }
+  return ice as IceForm;
 }
 
 function derivs(load: () => Derivs): number[][] {
@@ -770,4 +782,106 @@ export function mixture_alpha_departure(
     ]);
     return [[...out]];
   });
+}
+
+/**
+ * Melting pressure of water ice (IAPWS R14-08).
+ * @customfunction MELTING_PRESSURE
+ * @param ice Ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII.
+ * @param t Temperature in K, inside the range of the ice form (see MELTING_RANGE).
+ * @returns Melting pressure in Pa.
+ */
+export function melting_pressure(ice: number, t: number): number {
+  const form = iceCode(ice);
+  return call(() => engine().f64.meltingPressure(form, t));
+}
+
+/**
+ * Temperature range of the melting curve of an ice form.
+ * @customfunction MELTING_RANGE
+ * @param ice Ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII.
+ * @returns One row: lowest and highest temperature in K.
+ */
+export function melting_range(ice: number): number[][] {
+  const form = iceCode(ice);
+  return call(() => {
+    const value = engine().f64.meltingRange(form);
+    return [[value.lo, value.hi]];
+  });
+}
+
+/**
+ * Sublimation pressure of ice Ih (IAPWS R14-08).
+ * @customfunction SUBLIMATION_PRESSURE
+ * @param t Temperature in K, 50 <= t <= 273.16.
+ * @returns Sublimation pressure in Pa.
+ */
+export function sublimation_pressure(t: number): number {
+  return call(() => engine().f64.sublimationPressure(t));
+}
+
+/**
+ * Dynamic viscosity of water without the critical enhancement (IAPWS R12-08).
+ * @customfunction WATER_VISCOSITY
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Mass density in kg/m^3, finite and >= 0.
+ * @returns Viscosity in Pa s.
+ */
+export function water_viscosity(t: number, rho: number): number {
+  return call(() => engine().f64.waterViscosity(t, rho));
+}
+
+/**
+ * Dynamic viscosity of water with the critical enhancement (IAPWS R12-08).
+ * @customfunction WATER_VISCOSITY_ENHANCED
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Mass density in kg/m^3, finite and >= 0.
+ * @param drho_dp Derivative of density with pressure at t, in kg/(m^3 Pa).
+ * @param drho_dp_ref Same derivative at the reference temperature, in kg/(m^3 Pa).
+ * @returns Viscosity in Pa s.
+ */
+export function water_viscosity_enhanced(
+  t: number,
+  rho: number,
+  drho_dp: number,
+  drho_dp_ref: number,
+): number {
+  return call(() => engine().f64.waterViscosityEnhanced(t, rho, drho_dp, drho_dp_ref));
+}
+
+/**
+ * Thermal conductivity of water without the critical enhancement (IAPWS R15-11).
+ * @customfunction WATER_CONDUCTIVITY
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Mass density in kg/m^3, finite and >= 0.
+ * @returns Thermal conductivity in W/(m K).
+ */
+export function water_conductivity(t: number, rho: number): number {
+  return call(() => engine().f64.waterConductivity(t, rho));
+}
+
+/**
+ * Thermal conductivity of water with the critical enhancement (IAPWS R15-11).
+ * @customfunction WATER_CONDUCTIVITY_ENHANCED
+ * @param t Temperature in K, finite and > 0.
+ * @param rho Mass density in kg/m^3, finite and >= 0.
+ * @param cp Isobaric heat capacity in J/(kg K).
+ * @param cv Isochoric heat capacity in J/(kg K).
+ * @param viscosity Viscosity in Pa s.
+ * @param drho_dp Derivative of density with pressure at t, in kg/(m^3 Pa).
+ * @param drho_dp_ref Same derivative at the reference temperature, in kg/(m^3 Pa).
+ * @returns Thermal conductivity in W/(m K).
+ */
+export function water_conductivity_enhanced(
+  t: number,
+  rho: number,
+  cp: number,
+  cv: number,
+  viscosity: number,
+  drho_dp: number,
+  drho_dp_ref: number,
+): number {
+  return call(() =>
+    engine().f64.waterConductivityEnhanced(t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref),
+  );
 }
