@@ -600,6 +600,7 @@ gprbuild -q -p -j2 -P ada/tests/ricemath_helmholtz_tests.gpr
 [ "$ada_before" = "$(git status --porcelain --untracked-files=all -- ada)" ] \
   || fail "the Ada steps left a change under ada/"
 step "Fortran: build and run all tests of fortran/ against the C library (a missing tool is an error)"
+GATE_PATH="$PATH"
 export PATH="$HOME/.local/rlang/bin:$PATH"
 command -v fpm >/dev/null 2>&1 || fail "fpm is not installed (looked in \$HOME/.local/rlang/bin and PATH)"
 command -v gfortran >/dev/null 2>&1 || fail "gfortran is not installed"
@@ -611,6 +612,7 @@ cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fix
     RICEMATH_FIXTURES="$OLDPWD/tests/data" RICEMATH_HELMHOLTZ_RESULTS="$OLDPWD/target/fortran/fixture_results.tsv" \
     fpm test --profile release
 )
+export PATH="$GATE_PATH"
 
 step "COBOL: build and run all tests of cobol/ against the C library (a missing tool is an error)"
 command -v cobc >/dev/null 2>&1 || fail "cobc (GnuCOBOL 3 or later) is not installed"
