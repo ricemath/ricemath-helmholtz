@@ -77,6 +77,13 @@ const members = [
   ['mixtureAlpha', 'mixture_alpha', 'x components t_r rho_r delta tau', []],
   ['departure', 'departure', 'x departurePairs delta tau', []],
   ['mixtureAlphaDeparture', 'mixture_alpha_departure', 'x components t_r rho_r departurePairs delta tau', []],
+  ['waterViscosity', 'water_viscosity', 't rho', null],
+  ['waterViscosityEnhanced', 'water_viscosity_enhanced', 't rho drho_dp drho_dp_ref', null],
+  ['waterConductivity', 'water_conductivity', 't rho', null],
+  ['waterConductivityEnhanced', 'water_conductivity_enhanced', 't rho cp cv viscosity drho_dp drho_dp_ref', null],
+  ['meltingPressure', 'melting_pressure', 'ice t', null],
+  ['meltingRange', 'melting_range', 'ice', ['lo', 'hi']],
+  ['sublimationPressure', 'sublimation_pressure', 't', null],
 ];
 /** Slots per record of the counted lists of the mixture functions.
  * @type {Readonly<{[name: string]: number}>}
