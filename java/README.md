@@ -110,6 +110,38 @@ See the [water reference tests](src/test/java/WaterTest.java) for both precision
 
 ## Measured inputs
 
+Plain calls do not change. The first example above and every plain call in this file give the same results, with the same signatures and errors, as before. The overloads below are an addition.
+
+This program calls the same method twice, first with plain numbers and then with a `Measured` input (value and standard deviation). The value of the second result is bit for bit the plain result.
+
+```java
+import com.ricemath.helmholtz.Helmholtz;
+import com.ricemath.helmholtz.Measured;
+import com.ricemath.helmholtz.Uncertain;
+import java.util.Locale;
+
+/** The same calculation with plain numbers and with a measured input. */
+public final class UncertainExample {
+    private UncertainExample() { }
+    /** Print results. @param args unused */
+    public static void main(String[] args) {
+        double plain = Helmholtz.sublimationPressure(230.0);
+        Uncertain measured = Helmholtz.sublimationPressure(new Measured(230.0, 0.5));
+        System.out.printf(Locale.ROOT, "plain = %.12g Pa%n", plain);
+        System.out.printf(Locale.ROOT, "measured = %.12g Pa +- %.6g Pa%n", measured.value(), measured.stdDev());
+        System.out.println("same value = " + (Double.doubleToLongBits(plain) == Double.doubleToLongBits(measured.value())));
+    }
+}
+```
+
+The repository gate runs the program `java/src/test/java/UncertainExample.java` and checks this output:
+
+```text
+plain = 8.94735274019 Pa
+measured = 8.94735274019 Pa +- 0.520128 Pa
+same value = true
+```
+
 Each in-scope method has a same-name overload that takes one `Measured` argument per numeric input, in plain-call order, and returns an `Uncertain` result. The `...Propagate` form takes the value and standard deviation arrays and an optional correlation matrix (`null` is identity). Both call the C `_propagate` export. A `near_limit` result shows in `warnings()` and `toString()` and writes one `System.Logger` WARNING. Native errors raise `HelmholtzException`.
 
 - `ancillaryPressure(...)` and `ancillaryPressurePropagate(...)`: measured inputs t.

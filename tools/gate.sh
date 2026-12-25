@@ -426,11 +426,16 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/re
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java WaterTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java RecordsTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java PropagationTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java ReferenceReplayTest tests/data/uncertain_reference.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java UncertainExample > target/java/uncertain-example.txt
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java WaterExample > target/java/water-example.txt
 python3 - <<'PYDOC'
 from pathlib import Path
 output = Path("target/java/water-example.txt").read_text()
 assert "```text\n" + output + "```" in Path("java/README.md").read_text()
+uncertain = Path("target/java/uncertain-example.txt").read_text()
+assert "```text\n" + uncertain + "```" in Path("java/README.md").read_text()
+assert Path("java/src/test/java/UncertainExample.java").read_text() in Path("java/README.md").read_text()
 PYDOC
 java --enable-native-access=ALL-UNNAMED -Dricemath.helmholtz.lib="$PWD/target/release/libricemath_helmholtz_capi.so" -cp target/java ReplayTest target/java/fixture_results.tsv
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include java/src/test/c/mixture_reference.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread -lm -o target/java/mixture-reference
