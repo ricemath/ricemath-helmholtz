@@ -68,6 +68,62 @@ package body Ricemath_Helmholtz.Ancillary is
       return Finite_Value (P_Crit * Ops.Exp (T_Crit / T * S.Value));
    end Ancillary_Pressure;
 
+   function Ancillary_Temperature
+     (Terms : Term_Array; T_Crit, P_Crit, T_Min, P : Real) return Res.Result
+   is
+      Top   : constant Res.Result :=
+        Ancillary_Pressure (Terms, T_Crit, P_Crit, T_Crit);
+      Lower : Res.Result;
+      Lo    : Real := T_Min;
+      Hi    : Real := T_Crit;
+   begin
+      if not Top.Ok then
+         return Top;
+      elsif not (Ops.Is_Finite (T_Min) and then T_Min > 0.0) then
+         return Bad_Positive ("t_min");
+      elsif not (T_Min < T_Crit) then
+         return
+           Res.Failed (Invalid_Input_Error ("t_min", "must be below t_crit"));
+      elsif not (Ops.Is_Finite (P) and then P > 0.0) then
+         return Bad_Positive ("p");
+      elsif not (P < P_Crit) then
+         return
+           Res.Failed (Invalid_Input_Error ("p", "must be below p_crit"));
+      end if;
+      Lower := Ancillary_Pressure (Terms, T_Crit, P_Crit, T_Min);
+      if not Lower.Ok then
+         return Lower;
+      elsif P < Lower.Value then
+         return
+           Res.Failed (No_Value_Error ("pressure below ancillary bracket"));
+      elsif P = Lower.Value then
+         return Res.Success (T_Min);
+      end if;
+      for Step in 1 .. 200 loop
+         declare
+            T  : constant Real := Lo + (Hi - Lo) / 2.0;
+            Q  : constant Res.Result :=
+              Ancillary_Pressure (Terms, T_Crit, P_Crit, T);
+            Rs : Real;
+         begin
+            if not Q.Ok then
+               return Q;
+            end if;
+            Rs := Ops.Ln (Q.Value / P);
+            if Rs = 0.0 or else Hi - Lo <= 4.0 * Real'Model_Epsilon * T then
+               return Res.Success (T);
+            elsif Rs < 0.0 then
+               Lo := T;
+            else
+               Hi := T;
+            end if;
+         end;
+      end loop;
+      return
+        Res.Failed
+          (No_Convergence_Error ("ancillary temperature bisection exhausted"));
+   end Ancillary_Temperature;
+
    function Ancillary_Liquid_Density
      (Terms : Term_Array; T_Crit, Rho_Crit, T : Real) return Res.Result
    is
