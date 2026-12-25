@@ -29,6 +29,14 @@ with Ricemath_Helmholtz.Virial;
 with Ricemath_Helmholtz.Flash;
 with Ricemath_Helmholtz.Critical;
 with Critical_Replay;
+with Ricemath_Helmholtz.Saturation_P_Auto;
+with Saturation_Auto_Replay;
+with Ricemath_Helmholtz.Water_Melting;
+with Water_Melting_Replay;
+with Double_Exp_Replay;
+with Spinodal_Replay;
+with Ricemath_Helmholtz.Water_Transport;
+with Water_Transport_Replay;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -146,6 +154,43 @@ procedure Test_Runner is
         Anc32,
         Sa32,
         Crit32,
+        SR32);
+
+   package Spa64 is new
+     Ricemath_Helmholtz.Saturation_P_Auto
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Anc64,
+        Sat64);
+   package Spa32 is new
+     Ricemath_Helmholtz.Saturation_P_Auto
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Anc32,
+        Sat32);
+   package SAR64 is new
+     Saturation_Auto_Replay
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Anc64,
+        Sat64,
+        Spa64,
+        SR64);
+   package SAR32 is new
+     Saturation_Auto_Replay
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Anc32,
+        Sat32,
+        Spa32,
         SR32);
 
    package Single is new Ricemath_Helmholtz.Results (Float);
@@ -340,6 +385,13 @@ procedure Test_Runner is
    procedure Test_State (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Flash (T : in out AUnit.Test_Cases.Test_Case'Class);
    procedure Test_Critical (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Saturation_Auto
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Spinodal (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Test_Water_Transport
+     (T : in out AUnit.Test_Cases.Test_Case'Class);
 
    --  The made-up fluids of the doc examples of density_pt and saturation_p.
    procedure Test_Solvers (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -822,6 +874,133 @@ procedure Test_Runner is
          "critical f32");
    end Test_Critical;
 
+   --  Given the rows of tests/data/saturation_auto*.tsv, when
+   --  Ancillary_Temperature and Saturation_P_From_Ancillary run, then the
+   --  values are inside the row bounds and the error rows give their error.
+   procedure Test_Saturation_Auto (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      R64, E64, F64, R32, E32, F32 : Natural;
+      Terms                        : constant Anc64.Term_Array :=
+        [(N => -4.0, T => 1.0)];
+      Low                          : constant Anc64.Res.Result :=
+        Anc64.Ancillary_Temperature (Terms, 400.0, 1.0e6, 500.0, 1.0e5);
+   begin
+      SAR64.Run ("tests/data/saturation_auto.tsv", R64, E64, F64);
+      SAR32.Run ("tests/data/saturation_auto_f32.tsv", R32, E32, F32);
+      Assert (R64 = 72 and then E64 = 16 and then F64 = 0, "auto f64");
+      Assert (R32 = 72 and then E32 = 16 and then F32 = 0, "auto f32");
+      Assert
+        (not Low.Ok and then Low.Failure.Kind = Invalid_Input,
+         "t_min above t_crit");
+   end Test_Saturation_Auto;
+
+   package Wm32 is new Ricemath_Helmholtz.Water_Melting (Float);
+   package Wm64 is new Ricemath_Helmholtz.Water_Melting (Long_Float);
+   package Wm_Replay32 is new Water_Melting_Replay (Float, Wm32);
+   package Wm_Replay64 is new Water_Melting_Replay (Long_Float, Wm64);
+
+   --  Given the rows of tests/data/water_melting.tsv, when each function
+   --  runs for Float and Long_Float, then the values are inside the row
+   --  tolerance and the invalid temperatures give Invalid_Input named t.
+   procedure Test_Water_Melting (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Rows, Errors, Failed : Natural;
+      Bad_Ice              : constant Wm64.Res.Result :=
+        Wm64.Melting_Pressure (Wm64.III, 300.0);
+   begin
+      Wm_Replay64.Run (6, Rows, Errors, Failed);
+      Assert (Rows > 70 and then Errors > 0 and then Failed = 0, "f64 water");
+      Wm_Replay32.Run (7, Rows, Errors, Failed);
+      Assert (Rows > 40 and then Errors > 0 and then Failed = 0, "f32 water");
+      Assert
+        (not Bad_Ice.Ok and then Bad_Ice.Failure.Kind = Invalid_Input,
+         "ice III at 300 K");
+      Assert
+        (Wm64.Melting_Range (Wm64.Ih).Lo = 251.165
+         and then Wm64.Melting_Range (Wm64.VII).Hi = 715.0,
+         "range ends");
+   end Test_Water_Melting;
+
+   package De_Replay64 is new Double_Exp_Replay (Long_Float, Fl64, Res64);
+   package De_Replay32 is new Double_Exp_Replay (Float, Fl32, Res32);
+
+   --  Given the rows of tests/data/double_exp.tsv and double_exp_f32.tsv,
+   --  when Double_Exp_Terms runs, then the values are inside the row bound
+   --  and each bad term field gives Invalid_Input with its name.
+   procedure Test_Double_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Values, Errors, Failed : Natural;
+   begin
+      De_Replay64.Run ("tests/data/double_exp.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 72 and then Errors = 6 and then Failed = 0,
+         "f64 double exp");
+      De_Replay32.Run
+        ("tests/data/double_exp_f32.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 72 and then Errors = 6 and then Failed = 0,
+         "f32 double exp");
+   end Test_Double_Exp;
+
+   package Sp_Replay64 is new
+     Spinodal_Replay
+       (Long_Float,
+        Fl64,
+        Idl64,
+        Mod64,
+        Res64,
+        Anc64,
+        Sa64,
+        Crit64,
+        SR64);
+   package Sp_Replay32 is new
+     Spinodal_Replay
+       (Float,
+        Fl32,
+        Idl32,
+        Mod32,
+        Res32,
+        Anc32,
+        Sa32,
+        Crit32,
+        SR32);
+
+   --  Given the rows of tests/data/critical.tsv and critical_f32.tsv, when
+   --  Spinodal_Densities runs, then the values are inside the row bound and
+   --  the error rows give the named error.
+   procedure Test_Spinodal (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Values, Errors, Failed : Natural;
+   begin
+      Sp_Replay64.Run ("tests/data/critical.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 32 and then Errors = 4 and then Failed = 0, "f64 spinodal");
+      Sp_Replay32.Run ("tests/data/critical_f32.tsv", Values, Errors, Failed);
+      Assert
+        (Values = 32 and then Errors = 4 and then Failed = 0, "f32 spinodal");
+   end Test_Spinodal;
+
+   package Wt32 is new Ricemath_Helmholtz.Water_Transport (Float);
+   package Wt64 is new Ricemath_Helmholtz.Water_Transport (Long_Float);
+   package Wt_Replay32 is new Water_Transport_Replay (Float, Wt32);
+   package Wt_Replay64 is new Water_Transport_Replay (Long_Float, Wt64);
+
+   --  Given the rows of tests/data/water_viscosity.tsv and
+   --  water_conductivity.tsv, when each function runs, then the values are
+   --  inside the row bound and bad inputs name the field.
+   procedure Test_Water_Transport (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Rows, Failed : Natural;
+   begin
+      Wt_Replay64.Run (8, 11, Rows, Failed);
+      Assert (Rows > 60 and then Failed = 0, "f64 water transport");
+      Wt_Replay32.Run (9, 12, Rows, Failed);
+      Assert (Rows > 60 and then Failed = 0, "f32 water transport");
+   end Test_Water_Transport;
+
    overriding
    procedure Register_Tests (T : in out Error_Case) is
    begin
@@ -857,6 +1036,20 @@ procedure Test_Runner is
         (T,
          Test_Critical'Unrestricted_Access,
          "Critical point and auto starts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T,
+         Test_Saturation_Auto'Unrestricted_Access,
+         "Saturation at p with ancillary starts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Water_Melting'Unrestricted_Access, "Water melting replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Double_Exp'Unrestricted_Access, "Double exp replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Spinodal'Unrestricted_Access, "Spinodal replay");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T,
+         Test_Water_Transport'Unrestricted_Access,
+         "Water transport replay");
    end Register_Tests;
 
    Result : aliased AUnit.Test_Suites.Test_Suite;

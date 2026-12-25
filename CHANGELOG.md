@@ -6,6 +6,14 @@
 
 - Python, R and Perl: the water viscosity and conductivity, melting and sublimation functions; R also `saturation_t_from_spinodal`, `vaporization`, `saturation_slopes`, the five flashes and `joule_thomson_inversion_zero_density`; Perl also `critical_point`, `saturation_t_from_ancillary` and `saturation_t_from_spinodal`. R and Perl pages name the functions they do not offer yet.
 
+- Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
+
+- Ada: add `Water_Melting` with `Melting_Pressure`, `Melting_Range` and `Sublimation_Pressure`.
+
+- Ada: add `Double_Exp_Terms`, `Spinodal_Densities` and the `Water_Transport` package (water viscosity and conductivity, plain and enhanced).
+
+- Go: add `MeltingRange` and `IceForm` for the melting curve temperature range of ice.
+
 - COBOL: a user page, a water example, and the COBOL tests (replay and water reference data) now run in the gate. The replay test is corrected (case offset, status kind, null-pointer call). The mixture, flash and other listed calls have no COBOL call yet; the page names them.
 - COBOL: the mixture reducing values (`reducing_gerg`, `reducing_lj`) are tested from COBOL in the gate.
 - Fortran: new calls for water viscosity, water conductivity, ice melting pressure and range, sublimation pressure, the mixture reducing values (GERG and Lemmon-Jacobsen) and the departure energy; a user page; the Fortran tests now run in the gate. Outputs now stay unchanged on an error, and empty term lists pass a valid pointer.
