@@ -85,7 +85,7 @@ The normal archives are listed first. There is one for each of these targets:
 with `.tar.gz` for Linux and macOS and `.zip` for Windows.
 A level archive is named `ricemath-helmholtz-capi-<version>-<target>-<level>`.
 Level builds do not use fused multiply-add, so their results have the same bits as the normal archive.
-Before an archive is packed, the release replays the fixture results on its library.
+Before an archive is packed, the release checks the results of its library against the normal build.
 A processor without AVX-512 cannot run the v4 build: then the release text has the line `<target> x86-64-v4: built and not run`.
 
 To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
