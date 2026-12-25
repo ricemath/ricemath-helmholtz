@@ -538,6 +538,30 @@ package body Ricemath_Helmholtz.Critical is
       return SA.Saturation_T (Fluid, T, Rl.Value, Rv.Value);
    end Saturation_T_From_Ancillary;
 
+   function Spinodal_Densities
+     (Fluid : M.Fluid_Model; T : Real) return Spinodal_Result
+   is
+      Checks : constant array (1 .. 2) of F.Check_Result :=
+        [M.Check (Fluid), F.Check_Positive ("t", T)];
+      Vap    : Sc.Result;
+      Liq    : Sc.Result;
+   begin
+      for C of Checks loop
+         if not C.Ok then
+            return (Ok => False, Failure => C.Failure);
+         end if;
+      end loop;
+      Vap := One_Spinodal (Fluid, T, True);
+      if not Vap.Ok then
+         return (Ok => False, Failure => Vap.Failure);
+      end if;
+      Liq := One_Spinodal (Fluid, T, False);
+      if not Liq.Ok then
+         return (Ok => False, Failure => Liq.Failure);
+      end if;
+      return (Ok => True, Value => (Vapor => Vap.Value, Liquid => Liq.Value));
+   end Spinodal_Densities;
+
    function Saturation_T_From_Spinodal
      (Fluid : M.Fluid_Model; T : Real) return SA.Saturation_Result
    is

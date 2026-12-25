@@ -68,6 +68,7 @@ Rust coefficient slices become Go slices. Arguments follow the Rust order;
 | `state_derived` | `NewStateDerived` | `StateDerived`, responses below |
 | `density_pt` | `DensityPt` | Density, mol/m^3 |
 | `spinodal_densities` | `SpinodalDensities` | Two densities, mol/m^3 |
+| `melting_range` | `MeltingRange` | `MeltingLimits{Lo, Hi}`, K; `IceForm` input (`IceIh` to `IceVII`); invalid-input error for another value. Example: `MeltingRange[float64](IceIh)` gives `251.165 273.16`. The other water functions are not in Go. |
 | `saturation_t` | `SaturationT` | `Saturation`, Pa and mol/m^3 |
 | `vaporization` | `NewVaporization` | `Vaporization`, latent properties |
 | `saturation_slopes` | `NewSaturationSlopes` | `SaturationSlopes`, coexistence derivatives |

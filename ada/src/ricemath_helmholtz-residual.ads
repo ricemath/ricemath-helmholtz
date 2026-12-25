@@ -26,6 +26,22 @@ is
    function Nonanalytic_Terms
      (Terms : F.Nonanalytic_Access; Dens, Tau : Real) return F.Derivs_Result;
 
+   --  n delta^d tau^t exp (-gd delta^ld) exp (-gt tau^lt). D and Ld are
+   --  1 to 64, Lt is above 0, Gd and Gt are finite and above 0.
+   type Double_Exp_Term is record
+      N, T, Gd, Gt : Real;
+      D, Ld, Lt    : Natural;
+   end record;
+
+   type Double_Exp_Array is array (Positive range <>) of Double_Exp_Term;
+
+   --  Sum of the terms and their six partial derivatives, in array order.
+   --  Errors, in this order: the first bad term field (n, d, t, ld, gd, lt,
+   --  gt), then delta, then tau; No_Value for a derivative that is not
+   --  finite. An empty array gives zero.
+   function Double_Exp_Terms
+     (Terms : Double_Exp_Array; Dens, Tau : Real) return F.Derivs_Result;
+
    --  alphar = the three sums above, added in that order.
    function Alphar
      (Res : F.Residual_Part; Dens, Tau : Real) return F.Derivs_Result;

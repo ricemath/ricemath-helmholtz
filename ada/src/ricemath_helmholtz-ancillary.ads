@@ -29,6 +29,14 @@ is
    function Ancillary_Pressure
      (Terms : Term_Array; T_Crit, P_Crit, T : Real) return Res.Result;
 
+   --  The T with Ancillary_Pressure (T) = P, by bisection on [T_Min, T_Crit]
+   --  (200 halvings at most), in K. The fit must increase on that range.
+   --  Errors after those of Ancillary_Pressure at T_Crit: T_Min (finite, > 0,
+   --  < T_Crit), P (finite, > 0, < P_Crit); No_Value when P is below the fit
+   --  at T_Min; No_Convergence after 200 halvings. From saturation_p.rs.
+   function Ancillary_Temperature
+     (Terms : Term_Array; T_Crit, P_Crit, T_Min, P : Real) return Res.Result;
+
    --  rho_l = rho_crit * (1 + s), in mol/m^3.
    function Ancillary_Liquid_Density
      (Terms : Term_Array; T_Crit, Rho_Crit, T : Real) return Res.Result;
