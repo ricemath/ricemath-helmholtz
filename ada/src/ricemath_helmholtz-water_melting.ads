@@ -5,6 +5,8 @@
 --  t when t is not finite or is outside the range; No_Value when the
 --  pressure is not finite.
 
+with Ricemath_Helmholtz.Measures;
+
 generic
    type Real is digits <>;
 package Ricemath_Helmholtz.Water_Melting with
