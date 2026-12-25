@@ -93,10 +93,13 @@ def test_pyproject_builds_with_maturin() -> None:
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathhelmholtz._native_pyo3"
-    assert any("abi3" in feature for feature in maturin["features"])
+    # No features here: maturin adds them to --features, and the free-threaded build has no abi3.
+    assert "features" not in maturin
     assert {"path": "pyrmathhelmholtz/_lib/*", "format": "wheel"} in maturin["include"]
     cargo = tomllib.loads((PYTHON / "pyo3" / "Cargo.toml").read_text())
-    assert "abi3-py311" in cargo["dependencies"]["pyo3"]["features"]
+    assert cargo["features"]["default"] == ["abi3"]
+    assert cargo["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert "free-threaded" in cargo["features"]
     assert "setuptools" not in str(project["build-system"])
 
 

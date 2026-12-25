@@ -1,6 +1,7 @@
 """C layouts and prototypes in header export order; no retained error state."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -13,6 +14,8 @@ class LibraryNotFoundError(OSError):
 def load() -> ct.CDLL:
     """Load the explicit path, else the wheel's bundled library, else the repository build.
 
+    The last step is the file of the pyo3 module, which holds the C functions too (the source
+    package has no separate C library); it is found without an import.
     A set RICEMATH_HELMHOLTZ_LIB is the only candidate, so a wrong path fails loudly.
     """
     here = Path(__file__).resolve().parent
@@ -23,7 +26,11 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_HELMHOLTZ_LIB")
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    module_file = Path(spec.origin) if spec is not None and spec.origin else None
     candidates = [Path(explicit)] if explicit else [bundled, default]
+    if module_file is not None and not explicit:
+        candidates.append(module_file)
     errors = []
     for path in candidates:
         if not explicit and not path.is_file():
@@ -34,7 +41,7 @@ def load() -> ct.CDLL:
             errors.append(f"{path}: {error}")
     message = (
         f"Cannot load RICEMATH_HELMHOLTZ_LIB={explicit!r}; installed wheel library: {bundled}; "
-        f"repository default: {default}"
+        f"repository default: {default}; pyo3 module file: {module_file}"
     )
     if errors:
         message += " (" + "; ".join(errors) + ")"
