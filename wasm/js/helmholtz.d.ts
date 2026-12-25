@@ -32,6 +32,10 @@ export type UncertainWarning = Readonly<{ kind: 'near_limit'; input: string }>;
 /** Result of a measured call. `gradient` lists the slope for each measured input in argument order (here: t). */
 export type UncertainResult = Readonly<{ value: number; stdDev: number; gradient: ReadonlyArray<number>;
   warnings: ReadonlyArray<UncertainWarning>; unavailable: Readonly<{ [output: string]: string }> }>;
+/** Ice form number of the C library: 0 Ih, 1 III, 2 V, 3 VI, 4 VII. */
+export type IceForm = 0 | 1 | 2 | 3 | 4;
+/** Lowest and highest temperature (K) of a melting curve. */
+export type MeltingRange = Readonly<{ lo: number; hi: number }>;
 /** Both precisions accept f64 slots; f32 rounds within the module. */
 export interface Functions {
   call(name: string, args: ArrayLike<number>): ReadonlyArray<number>;
