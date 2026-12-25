@@ -97,7 +97,7 @@ CHECK-ROW.
     ADD 1 TO ROWS-DONE
     IF RC NOT = 0
         ADD 1 TO ROWS-BAD
-        DISPLAY "water: status " RC " for " FN
+        DISPLAY "water: status " RC " for " FN " ice " ICE-NAME " t " T-IN
     ELSE
         COMPUTE DIFF = FUNCTION ABS(GOT - WANT)
         IF NOT (DIFF <= TOL * FUNCTION ABS(WANT))
@@ -214,27 +214,34 @@ RUN-FILE-MELT.
 
 INVALID-INPUTS.
     *> Each call leaves the output at its start value and returns status 1.
+    *> Numeric literals do not pass as a double BY VALUE, so the inputs are fields.
     MOVE 7.5 TO GOT
+    MOVE 3 TO ICE-CODE
+    MOVE 356.0 TO T-IN
+    MOVE 998.0 TO RHO-IN
     CALL "rm_helmholtz_melting_pressure" USING
-        BY VALUE 3 BY VALUE 356.0 BY REFERENCE GOT
+        BY VALUE ICE-CODE BY VALUE T-IN BY REFERENCE GOT
         BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING RC
     PERFORM CHECK-INVALID
+    MOVE 300.0 TO T-IN
     CALL "rm_helmholtz_sublimation_pressure" USING
-        BY VALUE 300.0 BY REFERENCE GOT
+        BY VALUE T-IN BY REFERENCE GOT
         BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING RC
     PERFORM CHECK-INVALID
+    MOVE -1.0 TO T-IN
     CALL "rm_helmholtz_water_viscosity" USING
-        BY VALUE -1.0 BY VALUE 998.0 BY REFERENCE GOT
+        BY VALUE T-IN BY VALUE RHO-IN BY REFERENCE GOT
         BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING RC
     PERFORM CHECK-INVALID
     CALL "rm_helmholtz_water_conductivity" USING
-        BY VALUE -1.0 BY VALUE 998.0 BY REFERENCE GOT
+        BY VALUE T-IN BY VALUE RHO-IN BY REFERENCE GOT
         BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING RC
     PERFORM CHECK-INVALID.
 
 CHECK-INVALID.
     ADD 1 TO ROWS-DONE
-    IF RC NOT = RM-HELMHOLTZ-INVALID-INPUT OR GOT NOT = 7.5
+    *> The kind is in the low byte of the status; the input position is in the next byte.
+    IF FUNCTION MOD(RC 256) NOT = RM-HELMHOLTZ-INVALID-INPUT OR GOT NOT = 7.5
         ADD 1 TO ROWS-BAD
         DISPLAY "water: invalid input not rejected, status " RC
     END-IF.
