@@ -78,7 +78,7 @@ package body Saturation_Auto_Replay is
          return Got.Kind = No_Value;
       end Same_Error;
 
-      Eps : constant Long_Float := Long_Float (Real'Epsilon);
+      Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
    begin
       Rows := 0;
       Errors := 0;
