@@ -18,7 +18,10 @@ function num(text: string | undefined): number {
 }
 function close(actual: number, expected: number, rel: number, label: string): void {
   const bound = rel * Math.abs(expected);
-  assert.ok(Math.abs(actual - expected) <= bound, `${label}: ${String(actual)} vs ${String(expected)}`);
+  assert.ok(
+    Math.abs(actual - expected) <= bound,
+    `${label}: ${String(actual)} vs ${String(expected)}`,
+  );
 }
 
 await test("Given water_melting rows, when the Excel functions run, then values are inside the table bound", async (): Promise<void> => {
@@ -60,11 +63,18 @@ await test("Given viscosity rows, when the Excel functions run, then values are 
 await test("Given conductivity rows, when the Excel functions run, then values are inside the table bound", async (): Promise<void> => {
   for (const row of await readTable("data/water_conductivity")) {
     const [t, rho, cp, cv, mu, d, dref] = row.slice(1, 8).map(num) as [
-      number, number, number, number, number, number, number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
     ];
-    const value = row[0] === "water_conductivity"
-      ? f.water_conductivity(t, rho)
-      : f.water_conductivity_enhanced(t, rho, cp, cv, mu, d, dref);
+    const value =
+      row[0] === "water_conductivity"
+        ? f.water_conductivity(t, rho)
+        : f.water_conductivity_enhanced(t, rho, cp, cv, mu, d, dref);
     close(value, num(row[8]), num(row[10]), row.join(" "));
   }
 });
@@ -73,7 +83,9 @@ await test("Given invalid inputs, when the functions run, then Excel errors are 
   assert.throws((): number => f.water_viscosity(-1, 1), { name: "#NUM!" });
   assert.throws((): number => f.water_conductivity(300, -1), { name: "#NUM!" });
   assert.throws((): number => f.water_viscosity_enhanced(NaN, 1, 0, 0), { name: "#NUM!" });
-  assert.throws((): number => f.water_conductivity_enhanced(-1, 1, 1, 1, 1, 0, 0), { name: "#NUM!" });
+  assert.throws((): number => f.water_conductivity_enhanced(-1, 1, 1, 1, 1, 0, 0), {
+    name: "#NUM!",
+  });
   assert.throws((): number[][] => f.melting_range(7), { name: "#VALUE!" });
   assert.throws((): number => f.melting_pressure(0.5, 260), { name: "#VALUE!" });
 });
