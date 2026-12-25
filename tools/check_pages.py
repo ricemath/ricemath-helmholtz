@@ -151,6 +151,13 @@ def check(root: Path) -> list[str]:
              ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
               "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md",
               "fortran/README.md")}
+    # A page in this list must carry the marker, so its function check cannot be skipped.
+    for required in ("docs/ada.md",):
+        page = root / required
+        if not page.is_file() or "<!-- user-page -->" not in page.read_text(
+                encoding="utf-8").splitlines():
+            faults.append(f"{required}: missing user-page marker")
+        paths.add(page)
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
@@ -190,6 +197,11 @@ def self_test() -> None:
     assert not check_page("example.md", technical, reference)
     assert check_page("example.md", technical + "\n## Later\n", reference)
     assert not check_page("unmarked.md", "fixture", reference)
+    # Given a marked page with a function that has no section and no omission line, then it fails.
+    two = reference | {"other": "Tells you how long to cut a joist."}
+    assert any("missing function section other" in e for e in check_page("example.md", page, two))
+    assert not check_page("example.md", page.replace(
+        "## Release notes", "Not in this language: `other`\n\n## Release notes", 1), two)
     print("check_pages: self-test passed")
 
 
