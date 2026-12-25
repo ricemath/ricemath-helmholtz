@@ -1877,9 +1877,9 @@ There are three kinds of error:
 
 The Go results were compared with a reference that uses 60 decimal digits. The comparison covers the same table rows as the Rust tests, for `float64` and `float32`. A second check uses textbook formulas in `float64`.
 
-- The report covers 16 functions. It has 3,390 `float64` rows and 3,295 `float32` rows. Of these rows, 77 in each type are expected errors.
-- Each row has a bound of `k * eps * scale`. Here `eps` is the machine epsilon of the type, `scale` is the size of the terms in the formula, and `k` is 16 to 256.
-- The largest error is 31.78 times `eps * scale` for `nonanalytic_terms` in `float64`. Its bound is 128. The largest `float32` error is 31.44 for `state`, with bound 256.
+- The report covers 53 functions. For each function and number type it gives the rows and the expected errors.
+- Each row has a bound of `k * eps * scale`. Here `eps` is the machine epsilon of the type, `scale` is the size of the terms in the formula, and `k` is the bound factor of the row set.
+- Each largest error in the report is a multiple of `eps * scale` and stays inside its bound `k`.
 - All measurements use made-up coefficients. They show that the numbers agree. They do not show accuracy for a real fluid.
 
 The full table is in the [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json).

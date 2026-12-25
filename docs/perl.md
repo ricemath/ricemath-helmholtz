@@ -3951,9 +3951,9 @@ field: delta
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) lists what was compared.
-It covers 16 functions with 3,390 rows in 64-bit floats and 3,295 rows in 32-bit floats.
+It covers 53 functions. For each function and number type, it gives the number of rows, the expected errors and the largest error.
 Each row compares the library with a 60-digit calculation (the mpmath library) or with numpy and scipy in 64-bit floats.
-The largest error was 31.78 times the rounding step of the number type, scaled by the size of the value.
+Each largest error is a multiple of the rounding step of the number type, scaled by the size of the value, and stays inside its bound.
 It came from `nonanalytic_terms` in 64-bit floats. The largest 32-bit error was 31.44, from `state`.
 All rows use made-up model coefficients. They show no accuracy for a real substance.
 The model must cover your conditions. The module does not check that a model is valid for a given state.
