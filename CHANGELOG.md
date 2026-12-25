@@ -6,6 +6,8 @@
 
 - Ada: add `Water_Melting` with `Melting_Pressure`, `Melting_Range` and `Sublimation_Pressure`.
 
+- Ada: add `Double_Exp_Terms`, `Spinodal_Densities` and the `Water_Transport` package (water viscosity and conductivity, plain and enhanced).
+
 - Go: add `MeltingRange` and `IceForm` for the melting curve temperature range of ice.
 
 - Ada: the tolerances and stop rules now use the machine epsilon of each type (`Real'Model_Epsilon`), as Rust does. Results can change a little: for `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so a few last digits of solver results may differ.

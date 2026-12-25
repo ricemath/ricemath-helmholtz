@@ -37,9 +37,13 @@ package W is new Ricemath_Helmholtz.Water_Melting (Long_Float);
 --  W.Melting_Pressure (W.Ih, 300.0).Ok      = FALSE
 ```
 
-Not yet in Ada: `double_exp_terms`, `spinodal_densities`, `water_viscosity`,
-`water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`. The uncertain
-forms of the three water functions are not in Ada yet.
+## Double-exponential terms, spinodal densities and water transport
+
+- `Residual.Double_Exp_Terms (Terms, Dens, Tau)` sums the double-exponential terms and gives the value and six partial derivatives (`Derivs_Result`). It names the first bad term field, then `delta`, then `tau`.
+- `Critical.Spinodal_Densities (Fluid, T)` gives `(Vapor, Liquid)` in mol/m^3 for `T` in K. It names `t` for a bad input; `No_Value` or `No_Convergence` when no root is found.
+- `Water_Transport` (generic over the float type) has `Water_Viscosity (T, Rho)` in Pa s, `Water_Viscosity_Enhanced (T, Rho, Drho_Dp, Drho_Dp_Ref)`, `Water_Conductivity (T, Rho)` in W/(m K) and `Water_Conductivity_Enhanced (T, Rho, C)` with the record `Conductivity_Critical`. `T` is in K and `Rho` in kg/m^3; a bad field gives an invalid-input error that names it.
+
+The uncertain forms of these functions are not in Ada yet.
 
 ## Optional uncertainty
 
