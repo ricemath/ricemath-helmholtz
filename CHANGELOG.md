@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Go: add `MeltingPressure`, `SublimationPressure`, `WaterViscosity`, `WaterViscosityEnhanced`, `WaterConductivity` and `WaterConductivityEnhanced` in native Go, each with `U` and `Propagate` forms. Every function with an uncertainty form in the C header now has one in Go; a gate test checks this.
+- Ada: `Water_Melting.Melting_Pressure` and `Sublimation_Pressure` have a measured-temperature overload (value, standard deviation, gradient and note). A gate test (`tests/ada_uncertain_coverage.rs`) compares the C header with `ada/src/`. The four water transport functions still lack an Ada uncertainty form.
 
 - Excel: the add-in and the XLL have new functions with `_U` at the end. They take the inputs, then one standard deviation for each input, and give a row: value, std_dev, note. The add-in has eight (the ancillary and surface tension functions); the XLL has these and six water functions. Existing formulas do not change.
 - Python: build a source package (no built C library) and free-threaded 3.14t wheels in wheels.yml; the ctypes layer can load the C functions from the pyo3 module file.
