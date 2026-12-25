@@ -125,6 +125,20 @@ All values use molar SI units: kelvin (K), pascal (Pa), mole per cubic metre (mo
 | [`joule_thomson_zero_density`](#joule_thomson_zero_density) | Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. |
 | [`boyle_temperature`](#boyle_temperature) | Finds a temperature where the first low-density correction to ideal-gas behavior is zero. |
 | [`joule_thomson_inversion_zero_density`](#joule_thomson_inversion_zero_density) | Finds where a very dilute gas changes between cooling and warming during a pressure drop. |
+| [`water_viscosity`](#water_viscosity) | Finds how strongly ordinary water resists flow, without the extra effect near its critical point. |
+| [`water_viscosity_f32`](#water_viscosity_f32) | Finds how strongly ordinary water resists flow, without the extra effect near its critical point. |
+| [`water_viscosity_enhanced`](#water_viscosity_enhanced) | Finds how strongly ordinary water resists flow, with the extra effect near its critical point. |
+| [`water_viscosity_enhanced_f32`](#water_viscosity_enhanced_f32) | Finds how strongly ordinary water resists flow, with the extra effect near its critical point. |
+| [`water_conductivity`](#water_conductivity) | Finds how well ordinary water conducts heat, without the extra effect near its critical point. |
+| [`water_conductivity_f32`](#water_conductivity_f32) | Finds how well ordinary water conducts heat, without the extra effect near its critical point. |
+| [`water_conductivity_enhanced`](#water_conductivity_enhanced) | Finds how well ordinary water conducts heat, with the extra effect near its critical point. |
+| [`water_conductivity_enhanced_f32`](#water_conductivity_enhanced_f32) | Finds how well ordinary water conducts heat, with the extra effect near its critical point. |
+| [`melting_pressure`](#melting_pressure) | Finds the pressure at which ordinary water ice melts at a given temperature. |
+| [`melting_pressure_f32`](#melting_pressure_f32) | Finds the pressure at which ordinary water ice melts at a given temperature. |
+| [`melting_range`](#melting_range) | Gives the lowest and highest temperature for which the melting curve of an ice form is valid. |
+| [`melting_range_f32`](#melting_range_f32) | Gives the lowest and highest temperature for which the melting curve of an ice form is valid. |
+| [`sublimation_pressure`](#sublimation_pressure) | Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature. |
+| [`sublimation_pressure_f32`](#sublimation_pressure_f32) | Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature. |
 
 Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, State::to_array, StateDerived::to_array, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms
 
@@ -1894,6 +1908,484 @@ The class of a result is not exported by the package. You read its fields by nam
 
 - **Method:** Sums the weighted power and GERG exponential-Gaussian departure terms over all unordered pairs `i < j`, skipping evaluation when `f == 0`.
 
+
+### `water_viscosity`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+- **Call:** `water_viscosity(t: float, rho: float) -> float`
+
+- **Float32 form:** `water_viscosity_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A `float`: the viscosity in Pa s.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.water_viscosity(298.15, 998.0)
+  print(f"viscosity={out:.6g}")
+  ```
+
+  ```text
+  viscosity=0.000889735
+  ```
+
+- **Method:** IAPWS R12-08 base correlation.
+
+### `water_viscosity_f32`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+- **Call:** `water_viscosity_f32(t: float, rho: float) -> float`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A `float`: the viscosity in Pa s.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.water_viscosity_f32(298.15, 998.0)
+  print(f"viscosity={out:.6g}")
+  ```
+
+  ```text
+  viscosity=0.000889734
+  ```
+
+- **Method:** IAPWS R12-08 base correlation.
+
+### `water_viscosity_enhanced`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, with the extra effect near its critical point.
+
+- **Call:** `water_viscosity_enhanced(t: float, rho: float, drho_dp: float, drho_dp_ref: float) -> float`
+
+- **Float32 form:** `water_viscosity_enhanced_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `drho_dp` | `float` | kg/(m³ Pa) | Slope of density with pressure at `t`. | finite, >= 0 |
+  | `drho_dp_ref` | `float` | kg/(m³ Pa) | The same slope at 970.644 K and the same density. | finite, >= 0 |
+
+- **Result:** A `float`: the viscosity in Pa s.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.water_viscosity_enhanced(298.15, 998.0, 0.0, 0.0)
+  print(f"viscosity={out:.6g}")
+  ```
+
+  ```text
+  viscosity=0.000889735
+  ```
+
+- **Method:** IAPWS R12-08 scientific critical enhancement.
+
+### `water_viscosity_enhanced_f32`
+
+- **In plain words:** Finds how strongly ordinary water resists flow, with the extra effect near its critical point.
+
+- **Call:** `water_viscosity_enhanced_f32(t: float, rho: float, drho_dp: float, drho_dp_ref: float) -> float`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `drho_dp` | `float` | kg/(m³ Pa) | Slope of density with pressure at `t`. | finite, >= 0 |
+  | `drho_dp_ref` | `float` | kg/(m³ Pa) | The same slope at 970.644 K and the same density. | finite, >= 0 |
+
+- **Result:** A `float`: the viscosity in Pa s.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.water_viscosity_enhanced_f32(298.15, 998.0, 0.0, 0.0)
+  print(f"viscosity={out:.6g}")
+  ```
+
+  ```text
+  viscosity=0.000889734
+  ```
+
+- **Method:** IAPWS R12-08 scientific critical enhancement.
+
+### `water_conductivity`
+
+- **In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+- **Call:** `water_conductivity(t: float, rho: float) -> float`
+
+- **Float32 form:** `water_conductivity_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A `float`: the conductivity in W/(m K).
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.water_conductivity(298.15, 998.0)
+  print(f"conductivity={out:.6g}")
+  ```
+
+  ```text
+  conductivity=0.607713
+  ```
+
+- **Method:** IAPWS R15-11 base correlation.
+
+### `water_conductivity_f32`
+
+- **In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+- **Call:** `water_conductivity_f32(t: float, rho: float) -> float`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+
+- **Result:** A `float`: the conductivity in W/(m K).
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.water_conductivity_f32(298.15, 998.0)
+  print(f"conductivity={out:.6g}")
+  ```
+
+  ```text
+  conductivity=0.607711
+  ```
+
+- **Method:** IAPWS R15-11 base correlation.
+
+### `water_conductivity_enhanced`
+
+- **In plain words:** Finds how well ordinary water conducts heat, with the extra effect near its critical point.
+
+- **Call:** `water_conductivity_enhanced(t: float, rho: float, critical: Mapping[str, float]) -> float`
+
+- **Float32 form:** `water_conductivity_enhanced_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `critical` | `Mapping[str, float]` | mixed | Hashref with `cp`, `cv` (J/(kg K)), `viscosity` (Pa s), `drho_dp` and `drho_dp_ref` (kg/(m³ Pa)). | `cp >= cv > 0`, `viscosity > 0`, both slopes >= 0, all finite |
+
+- **Result:** A `float`: the conductivity in W/(m K).
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  critical = {"cp": 10000.0, "cv": 3000.0, "viscosity": 4e-5, "drho_dp": 0.0, "drho_dp_ref": 1e-6}
+  out = helm.water_conductivity_enhanced(647.35, 322.0, critical)
+  print(f"conductivity={out:.6g}")
+  ```
+
+  ```text
+  conductivity=0.256242
+  ```
+
+- **Method:** IAPWS R15-11 scientific critical enhancement.
+
+### `water_conductivity_enhanced_f32`
+
+- **In plain words:** Finds how well ordinary water conducts heat, with the extra effect near its critical point.
+
+- **Call:** `water_conductivity_enhanced_f32(t: float, rho: float, critical: Mapping[str, float]) -> float`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, > 0 K |
+  | `rho` | `float` | kg/m³ | Density. | finite, >= 0 kg/m³ |
+  | `critical` | `Mapping[str, float]` | mixed | Hashref with `cp`, `cv` (J/(kg K)), `viscosity` (Pa s), `drho_dp` and `drho_dp_ref` (kg/(m³ Pa)). | `cp >= cv > 0`, `viscosity > 0`, both slopes >= 0, all finite |
+
+- **Result:** A `float`: the conductivity in W/(m K).
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  critical = {"cp": 10000.0, "cv": 3000.0, "viscosity": 4e-5, "drho_dp": 0.0, "drho_dp_ref": 1e-6}
+  out = helm.water_conductivity_enhanced_f32(647.35, 322.0, critical)
+  print(f"conductivity={out:.6g}")
+  ```
+
+  ```text
+  conductivity=0.256242
+  ```
+
+- **Method:** IAPWS R15-11 scientific critical enhancement.
+
+### `melting_pressure`
+
+- **In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+- **Call:** `melting_pressure(ice: int, t: float) -> float`
+
+- **Float32 form:** `melting_pressure_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | `int` | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+  | `t` | `float` | K | Temperature. | finite, inside the range that `melting_range` gives for the ice form |
+
+- **Result:** A `float`: the melting pressure in Pa.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.melting_pressure(0, 260.0)
+  print(f"pressure={out:.6g}")
+  ```
+
+  ```text
+  pressure=1.38268e+08
+  ```
+
+- **Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### `melting_pressure_f32`
+
+- **In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+- **Call:** `melting_pressure_f32(ice: int, t: float) -> float`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | `int` | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+  | `t` | `float` | K | Temperature. | finite, inside the range that `melting_range` gives for the ice form |
+
+- **Result:** A `float`: the melting pressure in Pa.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.melting_pressure_f32(0, 260.0)
+  print(f"pressure={out:.6g}")
+  ```
+
+  ```text
+  pressure=1.38268e+08
+  ```
+
+- **Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### `melting_range`
+
+- **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+- **Call:** `melting_range(ice: int) -> object`
+
+- **Float32 form:** `melting_range_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | `int` | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+
+- **Result:** An object with the fields `lo` and `hi`: the lowest and highest temperature in K.
+
+- **Errors:** An input is invalid (`InvalidInputError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+
+- **Example:**
+
+  ```python
+  out = helm.melting_range(0)
+  print(f"lo={out.lo:.6g} hi={out.hi:.6g}")
+  ```
+
+  ```text
+  lo=251.165 hi=273.16
+  ```
+
+- **Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### `melting_range_f32`
+
+- **In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+- **Call:** `melting_range_f32(ice: int) -> object`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `ice` | `int` | none | Ice form: 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. | an integer from 0 to 4 |
+
+- **Result:** An object with the fields `lo` and `hi`: the lowest and highest temperature in K.
+
+- **Errors:** An input is invalid (`InvalidInputError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+
+- **Example:**
+
+  ```python
+  out = helm.melting_range_f32(0)
+  print(f"lo={out.lo:.6g} hi={out.hi:.6g}")
+  ```
+
+  ```text
+  lo=251.165 hi=273.16
+  ```
+
+- **Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### `sublimation_pressure`
+
+- **In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature.
+
+- **Call:** `sublimation_pressure(t: float) -> float`
+
+- **Float32 form:** `sublimation_pressure_f32` takes the same arguments and calculates in 32-bit floats.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, from 50 K to 273.16 K |
+
+- **Result:** A `float`: the sublimation pressure in Pa.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.sublimation_pressure(250.0)
+  print(f"pressure={out:.6g}")
+  ```
+
+  ```text
+  pressure=76.0127
+  ```
+
+- **Method:** IAPWS R14-08(2011) Eq. 6.
+
+### `sublimation_pressure_f32`
+
+- **In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapor at a given temperature.
+
+- **Call:** `sublimation_pressure_f32(t: float) -> float`
+
+- **Float32 form:** This function rounds inputs and calculates in 32-bit floats. Use the unsuffixed function for more precision.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t` | `float` | K | Temperature. | finite, from 50 K to 273.16 K |
+
+- **Result:** A `float`: the sublimation pressure in Pa.
+
+- **Errors:** An input is invalid (`InvalidInputError`); A value is not finite or the result is not usable (`NoValueError`).
+  - `InvalidInputError` (also a `ValueError`): Change the input that `error.name` names so that it meets the limits above.
+  - `NoValueError` (also an `ArithmeticError`): Use inputs where the model gives a finite result, for example a different temperature or density.
+
+- **Example:**
+
+  ```python
+  out = helm.sublimation_pressure_f32(250.0)
+  print(f"pressure={out:.6g}")
+  ```
+
+  ```text
+  pressure=76.0125
+  ```
+
+- **Method:** IAPWS R14-08(2011) Eq. 6.
 
 ## Errors
 

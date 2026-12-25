@@ -414,6 +414,185 @@ Every function name below is the name of the Rust function. In R each name has t
 
 Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, power_terms, gauss_terms, nonanalytic_terms, double_exp_terms, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, sinh_cosh_terms, State::to_array, StateDerived::to_array, saturation_t_from_ancillary, saturation_t_from_spinodal, vaporization, saturation_slopes, flash_ph, flash_ps, flash_tq, flash_pq, flash_trho, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, ancillary_temperature, saturation_p_from_ancillary, joule_thomson_inversion_zero_density, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, departure, mixture_alpha_departure
 
+### water_viscosity
+
+**R call:** `rm_water_viscosity(t, rho)`
+
+**In plain words:** Finds how strongly ordinary water resists flow, without the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+out <- rm_water_viscosity(298.15, 998)
+print(signif(out, 6))
+```
+
+```
+[1] 0.000889735
+```
+
+**Method:** IAPWS R12-08 base correlation.
+
+### water_viscosity_enhanced
+
+**R call:** `rm_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref)`
+
+**In plain words:** Finds how strongly ordinary water resists flow, including the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; drho_dp and drho_dp_ref in kg/(m³ Pa) >= 0, at t and 970.644 K at the same density. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Viscosity in Pa s.
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+out <- rm_water_viscosity_enhanced(298.15, 998, 0, 0)
+print(signif(out, 6))
+```
+
+```
+[1] 0.000889735
+```
+
+**Method:** IAPWS R12-08 scientific critical enhancement.
+
+### water_conductivity
+
+**R call:** `rm_water_conductivity(t, rho)`
+
+**In plain words:** Finds how well ordinary water conducts heat, without the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0. All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+out <- rm_water_conductivity(298.15, 998)
+print(signif(out, 6))
+```
+
+```
+[1] 0.607713
+```
+
+**Method:** IAPWS R15-11 base correlation.
+
+### water_conductivity_enhanced
+
+**R call:** `rm_water_conductivity_enhanced(t, rho, critical)`
+
+**In plain words:** Finds how well ordinary water conducts heat, including the extra effect near its critical point.
+
+**Inputs:** t in K > 0; rho in kg/m³ >= 0; critical holds cp >= cv > 0 in J/(kg K), viscosity > 0 in Pa s, and both density-pressure derivatives >= 0 in kg/(m³ Pa). All finite. The caller checks pressure and phase against the physical range in the module docs.
+
+**Result:** Conductivity in W/(m K).
+
+**It fails when:** Invalid arguments return `InvalidInput`; nonpositive or nonfinite computed results return `NoValue`.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+critical <- list(cp = 10000, cv = 3000, viscosity = 4e-5, drho_dp = 0, drho_dp_ref = 1e-6)
+out <- rm_water_conductivity_enhanced(647.35, 322, critical)
+print(signif(out, 6))
+```
+
+```
+[1] 0.256242
+```
+
+**Method:** IAPWS R15-11 scientific critical enhancement.
+
+### melting_pressure
+
+**R call:** `rm_melting_pressure(ice, t)`
+
+**In plain words:** Finds the pressure at which ordinary water ice melts at a given temperature.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII; t in K, finite and inside the range given by `melting_range` for that ice form.
+
+**Result:** Melting pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+out <- rm_melting_pressure("Ih", 260)
+print(signif(out, 6))
+```
+
+```
+[1] 138268000
+```
+
+**Method:** IAPWS R14-08(2011) melting-pressure equations.
+
+### melting_range
+
+**R call:** `rm_melting_range(ice)`
+
+**In plain words:** Gives the lowest and highest temperature for which the melting curve of an ice form is valid.
+
+**Inputs:** ice, one of Ih, III, V, VI, VII.
+
+**Result:** Lowest and highest temperature in K.
+
+**It fails when:** It does not fail.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+out <- rm_melting_range("Ih")
+print(signif(unlist(out), 6))
+```
+
+```
+     lo      hi 
+251.165 273.160 
+```
+
+**Method:** Temperature limits from IAPWS R14-08(2011), Section 3.
+
+### sublimation_pressure
+
+**R call:** `rm_sublimation_pressure(t)`
+
+**In plain words:** Finds the pressure at which ordinary water ice Ih turns directly to vapour at a given temperature.
+
+**Inputs:** t in K, finite, from 50 K to 273.16 K.
+
+**Result:** Sublimation pressure in Pa.
+
+**It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+**Example:** (ice forms are named `Ih`, `III`, `V`, `VI` and `VII`; `t` is in K)
+
+```r
+out <- rm_sublimation_pressure(250)
+print(signif(out, 6))
+```
+
+```
+[1] 76.0127
+```
+
+**Method:** IAPWS R14-08(2011) Eq. 6.
+
+**Not yet offered in R:** these functions of the C library need arrays of terms or mixture records, and the R glue does not marshal them yet: `ancillary_temperature`, `departure`, `double_exp_terms`, `gauss_terms`, `mixture_alpha`, `mixture_alpha_departure`, `nonanalytic_terms`, `power_terms`, `reducing_gerg`, `reducing_lj`, `saturation_p_from_ancillary`, `saturation_t_from_ancillary`, `sinh_cosh_terms`. Use `rm_alphar` for the sums of terms.
+
 ## Release notes
 
 ### 0.1.2 — R 2026-12-16

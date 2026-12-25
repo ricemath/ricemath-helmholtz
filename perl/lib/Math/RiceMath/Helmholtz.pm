@@ -117,6 +117,17 @@ my @table = (
     [qw(virial_b_dt scalar fluid:fluid t:real)],
     [qw(joule_thomson_zero_density scalar fluid:fluid t:real)],
     [qw(joule_thomson_inversion_zero_density scalar fluid:fluid t_lo:real t_hi:real)],
+    [qw(water_viscosity scalar t:real rho:real)],
+    [qw(water_viscosity_enhanced scalar t:real rho:real drho_dp:real drho_dp_ref:real)],
+    [qw(water_conductivity scalar t:real rho:real)],
+    [qw(water_conductivity_enhanced scalar t:real rho:real critical:water_conductivity_critical)],
+    [qw(melting_pressure scalar ice:sint32 t:real)],
+    [qw(melting_range melting_range ice:sint32)],
+    [qw(sublimation_pressure scalar t:real)],
+    [qw(critical_point critical_point_values fluid:fluid t0:real rho0:real)],
+    [   qw(saturation_t_from_ancillary saturation_t fluid:fluid liquid:ancillary[] vapor:ancillary[] t:real)
+    ],
+    [qw(saturation_t_from_spinodal saturation_t fluid:fluid t:real)],
 );
 
 for my $row (@table) {
@@ -300,6 +311,62 @@ C<density_pt>: Density in mol/m^3 at a given pressure and temperature. Argument 
 
 C<density_pt_f32> uses f32 with the inputs, result shape, domains and errors of L</density_pt>. Example: C<$result = density_pt_f32($fluid, $p, $t, $phase);>
 
+=head2 water_viscosity
+
+C<water_viscosity>: Water property or melting curve. Call: C<$result = water_viscosity($t, $rho);> Returns: A plain number, the viscosity in Pa s (IAPWS R12-08). C<$t> is in K and C<$rho> in kg/m^3. A temperature or density outside the range of the equation throws C<InvalidInput>. Twin: C<water_viscosity_f32>.
+
+=head2 water_viscosity_f32
+
+C<water_viscosity_f32> uses f32 with the inputs, result shape, domains and errors of L</water_viscosity>. Example: C<$result = water_viscosity_f32($t, $rho);>
+
+=head2 water_viscosity_enhanced
+
+C<water_viscosity_enhanced>: Water property or melting curve. Call: C<$result = water_viscosity_enhanced($t, $rho, $drho_dp, $drho_dp_ref);> Returns: A plain number, the viscosity in Pa s with the critical enhancement. C<$drho_dp> and C<$drho_dp_ref> are in kg/(m^3 Pa). Out-of-range input throws C<InvalidInput>. Twin: C<water_viscosity_enhanced_f32>.
+
+=head2 water_viscosity_enhanced_f32
+
+C<water_viscosity_enhanced_f32> uses f32 with the inputs, result shape, domains and errors of L</water_viscosity_enhanced>. Example: C<$result = water_viscosity_enhanced_f32($t, $rho, $drho_dp, $drho_dp_ref);>
+
+=head2 water_conductivity
+
+C<water_conductivity>: Water property or melting curve. Call: C<$result = water_conductivity($t, $rho);> Returns: A plain number, the thermal conductivity in W/(m K) (IAPWS R15-11) without critical enhancement. C<$t> is in K and C<$rho> in kg/m^3. Out-of-range input throws C<InvalidInput>. Twin: C<water_conductivity_f32>.
+
+=head2 water_conductivity_f32
+
+C<water_conductivity_f32> uses f32 with the inputs, result shape, domains and errors of L</water_conductivity>. Example: C<$result = water_conductivity_f32($t, $rho);>
+
+=head2 water_conductivity_enhanced
+
+C<water_conductivity_enhanced>: Water property or melting curve. Call: C<$result = water_conductivity_enhanced($t, $rho, $critical);> Returns: A plain number, the thermal conductivity in W/(m K) with the critical enhancement. C<$critical> is a hashref with C<cp, cv, viscosity, drho_dp, drho_dp_ref>. Out-of-range input throws C<InvalidInput>. Twin: C<water_conductivity_enhanced_f32>.
+
+=head2 water_conductivity_enhanced_f32
+
+C<water_conductivity_enhanced_f32> uses f32 with the inputs, result shape, domains and errors of L</water_conductivity_enhanced>. Example: C<$result = water_conductivity_enhanced_f32($t, $rho, $critical);>
+
+=head2 melting_pressure
+
+C<melting_pressure>: Water property or melting curve. Call: C<$result = melting_pressure($ice, $t);> Returns: A plain number, the melting pressure in Pa (IAPWS R14-08) of an ice form at C<$t> in K. C<$ice> is 0 for Ih, 1 for III, 2 for V, 3 for VI, 4 for VII. A temperature outside the range of the form throws C<InvalidInput>. Twin: C<melting_pressure_f32>.
+
+=head2 melting_pressure_f32
+
+C<melting_pressure_f32> uses f32 with the inputs, result shape, domains and errors of L</melting_pressure>. Example: C<$result = melting_pressure_f32($ice, $t);>
+
+=head2 melting_range
+
+C<melting_range>: Water property or melting curve. Call: C<$result = melting_range($ice);> Returns: A hashref with C<lo, hi>, the temperature range in K of the ice form. C<$ice> is as in L</melting_pressure>. An unknown form throws C<InvalidInput>. Twin: C<melting_range_f32>.
+
+=head2 melting_range_f32
+
+C<melting_range_f32> uses f32 with the inputs, result shape, domains and errors of L</melting_range>. Example: C<$result = melting_range_f32($ice);>
+
+=head2 sublimation_pressure
+
+C<sublimation_pressure>: Water property or melting curve. Call: C<$result = sublimation_pressure($t);> Returns: A plain number, the sublimation pressure in Pa of ice Ih at C<$t> in K. A temperature outside the range throws C<InvalidInput>. Twin: C<sublimation_pressure_f32>.
+
+=head2 sublimation_pressure_f32
+
+C<sublimation_pressure_f32> uses f32 with the inputs, result shape, domains and errors of L</sublimation_pressure>. Example: C<$result = sublimation_pressure_f32($t);>
+
 =head2 spinodal_densities
 
 C<spinodal_densities>: Vapor and liquid spinodal densities at a temperature. Call: C<$result = spinodal_densities($fluid, $t);> Returns: A hashref with C<rho_v, rho_l>. Twin: C<spinodal_densities_f32>.
@@ -371,6 +438,30 @@ C<saturation_t>: Saturation state found from a temperature, with start values fo
 =head2 saturation_t_f32
 
 C<saturation_t_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t>. Example: C<$result = saturation_t_f32($fluid, $t, $rho_l0, $vapor_start);>
+
+=head2 critical_point
+
+C<critical_point>: Critical point of a fluid found by Newton steps. Call: C<$result = critical_point($fluid, $t0, $rho0);> Returns: A hashref with C<t, rho, p, iterations>: the critical temperature in K, density in mol/m^3, pressure in Pa and the step count. C<$t0> is a start temperature in K and C<$rho0> a start density in mol/m^3. A bad input throws C<InvalidInput>, a value that is not finite C<NoValue>, and a solve that does not converge C<NoConvergence>. Twin: C<critical_point_f32>.
+
+=head2 critical_point_f32
+
+C<critical_point_f32> uses f32 with the inputs, result shape, domains and errors of L</critical_point>. Example: C<$result = critical_point_f32($fluid, $t0, $rho0);>
+
+=head2 saturation_t_from_ancillary
+
+C<saturation_t_from_ancillary>: Saturation state with start values from fitted density curves. Call: C<$result = saturation_t_from_ancillary($fluid, $liquid, $vapor, $t);> Returns: A hashref with C<p, rho_l, rho_v, iterations>: pressure in Pa and densities in mol/m^3. C<$liquid> and C<$vapor> are arrays of C<{n, t}> fit terms; C<$t> is in K below the critical temperature. A bad input throws C<InvalidInput>, a value that is not finite C<NoValue>, and a solve that does not converge C<NoConvergence>. Twin: C<saturation_t_from_ancillary_f32>.
+
+=head2 saturation_t_from_ancillary_f32
+
+C<saturation_t_from_ancillary_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t_from_ancillary>. Example: C<$result = saturation_t_from_ancillary_f32($fluid, $liquid, $vapor, $t);>
+
+=head2 saturation_t_from_spinodal
+
+C<saturation_t_from_spinodal>: Saturation state with no start values from the caller. Call: C<$result = saturation_t_from_spinodal($fluid, $t);> Returns: A hashref with C<p, rho_l, rho_v, iterations>: pressure in Pa and densities in mol/m^3. C<$t> is in K, above 0 and below the critical temperature. A bad input throws C<InvalidInput>, a value that is not finite C<NoValue>, and a solve that does not converge C<NoConvergence>. Twin: C<saturation_t_from_spinodal_f32>.
+
+=head2 saturation_t_from_spinodal_f32
+
+C<saturation_t_from_spinodal_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t_from_spinodal>. Example: C<$result = saturation_t_from_spinodal_f32($fluid, $t);>
 
 =head2 flash_pt
 
