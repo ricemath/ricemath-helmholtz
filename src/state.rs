@@ -146,6 +146,10 @@ impl<T: Float> StateDerived<T> {
     ///
     /// - [`state_derived`]: computes the response properties.
     /// - [`State::to_array`]: converts the underlying thermodynamic properties.
+    /// # References
+    ///
+    /// - Method: `docs/methods/state.md#statederived-accessors`.
+    /// - Status: complete (definition).
     #[must_use]
     pub fn to_array(self) -> [T; 6] {
         [
@@ -207,6 +211,10 @@ impl<T: Float> StateDerived<T> {
 /// - [`StateDerived::to_array`]: the six response properties as an array.
 /// - [`joule_thomson_zero_density`](crate::virial::joule_thomson_zero_density):
 ///   the limiting Joule-Thomson coefficient at zero density.
+/// # References
+///
+/// - Method: `docs/methods/state.md#state_derived`.
+/// - Status: complete (derived).
 pub fn state_derived<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
@@ -274,6 +282,10 @@ impl<T: Float> State<T> {
     /// - [`state`]: computes the [`State`] that this method converts.
     /// - [`Derivs::to_array`](crate::Derivs::to_array): the same for the six derivatives of
     ///   a Helmholtz part.
+    /// # References
+    ///
+    /// - Method: `docs/methods/state.md#state-accessors`.
+    /// - Status: complete (definition).
     #[must_use]
     pub fn to_array(self) -> [T; 13] {
         [
@@ -355,6 +367,11 @@ impl<T: Float> State<T> {
 /// - [`saturation_t`](crate::saturation_t()): the two phases in equilibrium at `T`.
 /// - [`alphar`]: only the residual Helmholtz derivatives that this uses.
 /// - [`State::to_array`]: the thirteen properties as an array.
+/// # References
+///
+/// - Method: `docs/methods/state.md#state`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - Span (2000), role formula: not read; the locator is missing.
 pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, Error> {
     fluid.check()?;
     check_positive("t", t)?;

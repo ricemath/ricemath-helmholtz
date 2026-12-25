@@ -127,6 +127,10 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::saturation_t`] solves the EOS for pressure and both densities.
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#ancillary_pressure`.
+/// - Status: complete (definition).
 pub fn ancillary_pressure<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -182,6 +186,10 @@ pub fn ancillary_pressure<T: Float>(
 /// # See also
 ///
 /// [`crate::ancillary_vapor_density`] fits the vapor density.
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#ancillary_liquid_density`.
+/// - Status: complete (definition).
 pub fn ancillary_liquid_density<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -239,6 +247,10 @@ pub fn ancillary_liquid_density<T: Float>(
 /// # See also
 ///
 /// [`crate::ancillary_liquid_density`] fits the liquid density.
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#ancillary_vapor_density`.
+/// - Status: complete (definition).
 pub fn ancillary_vapor_density<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -271,6 +283,10 @@ pub fn ancillary_vapor_density<T: Float>(
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#surface_tension`.
+/// - Status: complete (definition).
 pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) -> Result<T, Error> {
     finite_value(sum_of_powers(terms, t_crit, T::ONE, "t_crit", t, false)?)
 }
@@ -296,6 +312,10 @@ pub fn surface_tension<T: Float>(terms: &[AncillaryTerm<T>], t_crit: T, t: T) ->
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#surface_tension_dt`.
+/// - Status: complete (derived).
 pub fn surface_tension_dt<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -326,6 +346,10 @@ pub fn surface_tension_dt<T: Float>(
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#ancillary_pressure_dt`.
+/// - Status: complete (derived).
 pub fn ancillary_pressure_dt<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -359,6 +383,10 @@ pub fn ancillary_pressure_dt<T: Float>(
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#ancillary_liquid_density_dt`.
+/// - Status: complete (derived).
 pub fn ancillary_liquid_density_dt<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -390,6 +418,10 @@ pub fn ancillary_liquid_density_dt<T: Float>(
 /// ```
 /// # See also
 /// [`ancillary_pressure`], [`ancillary_liquid_density`], [`ancillary_vapor_density`].
+/// # References
+///
+/// - Method: `docs/methods/ancillary.md#ancillary_vapor_density_dt`.
+/// - Status: complete (derived).
 pub fn ancillary_vapor_density_dt<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -559,6 +591,9 @@ fn run<T: Float>(
 ///
 /// It takes its value from [`ancillary_pressure`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_pressure`; its entry holds the sources.
 pub fn ancillary_pressure_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -613,6 +648,9 @@ pub fn ancillary_pressure_u(
 ///
 /// It takes its value from [`ancillary_pressure`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_pressure`; its entry holds the sources.
 pub fn ancillary_pressure_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -663,6 +701,9 @@ pub fn ancillary_pressure_u_f32(
 ///
 /// It takes its value from [`ancillary_pressure`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_pressure`; its entry holds the sources.
 pub fn ancillary_pressure_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -721,6 +762,9 @@ pub fn ancillary_pressure_propagate(
 ///
 /// It takes its value from [`ancillary_pressure_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_pressure_dt`; its entry holds the sources.
 pub fn ancillary_pressure_dt_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -775,6 +819,9 @@ pub fn ancillary_pressure_dt_u(
 ///
 /// It takes its value from [`ancillary_pressure_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_pressure_dt`; its entry holds the sources.
 pub fn ancillary_pressure_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -825,6 +872,9 @@ pub fn ancillary_pressure_dt_u_f32(
 ///
 /// It takes its value from [`ancillary_pressure_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_pressure_dt`; its entry holds the sources.
 pub fn ancillary_pressure_dt_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -883,6 +933,9 @@ pub fn ancillary_pressure_dt_propagate(
 ///
 /// It takes its value from [`ancillary_liquid_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_liquid_density`; its entry holds the sources.
 pub fn ancillary_liquid_density_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -937,6 +990,9 @@ pub fn ancillary_liquid_density_u(
 ///
 /// It takes its value from [`ancillary_liquid_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_liquid_density`; its entry holds the sources.
 pub fn ancillary_liquid_density_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -987,6 +1043,9 @@ pub fn ancillary_liquid_density_u_f32(
 ///
 /// It takes its value from [`ancillary_liquid_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_liquid_density`; its entry holds the sources.
 pub fn ancillary_liquid_density_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1045,6 +1104,9 @@ pub fn ancillary_liquid_density_propagate(
 ///
 /// It takes its value from [`ancillary_liquid_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_liquid_density_dt`; its entry holds the sources.
 pub fn ancillary_liquid_density_dt_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1099,6 +1161,9 @@ pub fn ancillary_liquid_density_dt_u(
 ///
 /// It takes its value from [`ancillary_liquid_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_liquid_density_dt`; its entry holds the sources.
 pub fn ancillary_liquid_density_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -1149,6 +1214,9 @@ pub fn ancillary_liquid_density_dt_u_f32(
 ///
 /// It takes its value from [`ancillary_liquid_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_liquid_density_dt`; its entry holds the sources.
 pub fn ancillary_liquid_density_dt_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1207,6 +1275,9 @@ pub fn ancillary_liquid_density_dt_propagate(
 ///
 /// It takes its value from [`ancillary_vapor_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_vapor_density`; its entry holds the sources.
 pub fn ancillary_vapor_density_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1261,6 +1332,9 @@ pub fn ancillary_vapor_density_u(
 ///
 /// It takes its value from [`ancillary_vapor_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_vapor_density`; its entry holds the sources.
 pub fn ancillary_vapor_density_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -1311,6 +1385,9 @@ pub fn ancillary_vapor_density_u_f32(
 ///
 /// It takes its value from [`ancillary_vapor_density`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_vapor_density`; its entry holds the sources.
 pub fn ancillary_vapor_density_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1369,6 +1446,9 @@ pub fn ancillary_vapor_density_propagate(
 ///
 /// It takes its value from [`ancillary_vapor_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_vapor_density_dt`; its entry holds the sources.
 pub fn ancillary_vapor_density_dt_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1423,6 +1503,9 @@ pub fn ancillary_vapor_density_dt_u(
 ///
 /// It takes its value from [`ancillary_vapor_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_vapor_density_dt`; its entry holds the sources.
 pub fn ancillary_vapor_density_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -1473,6 +1556,9 @@ pub fn ancillary_vapor_density_dt_u_f32(
 ///
 /// It takes its value from [`ancillary_vapor_density_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `ancillary_vapor_density_dt`; its entry holds the sources.
 pub fn ancillary_vapor_density_dt_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1531,6 +1617,9 @@ pub fn ancillary_vapor_density_dt_propagate(
 ///
 /// It takes its value from [`surface_tension`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `surface_tension`; its entry holds the sources.
 pub fn surface_tension_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1584,6 +1673,9 @@ pub fn surface_tension_u(
 ///
 /// It takes its value from [`surface_tension`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `surface_tension`; its entry holds the sources.
 pub fn surface_tension_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -1633,6 +1725,9 @@ pub fn surface_tension_u_f32(
 ///
 /// It takes its value from [`surface_tension`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `surface_tension`; its entry holds the sources.
 pub fn surface_tension_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1690,6 +1785,9 @@ pub fn surface_tension_propagate(
 ///
 /// It takes its value from [`surface_tension_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `surface_tension_dt`; its entry holds the sources.
 pub fn surface_tension_dt_u(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
@@ -1743,6 +1841,9 @@ pub fn surface_tension_dt_u(
 ///
 /// It takes its value from [`surface_tension_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `surface_tension_dt`; its entry holds the sources.
 pub fn surface_tension_dt_u_f32(
     terms: &[AncillaryTerm<f32>],
     t_crit: f32,
@@ -1792,6 +1893,9 @@ pub fn surface_tension_dt_u_f32(
 ///
 /// It takes its value from [`surface_tension_dt`]. The slope is exact (sums of powers of `theta`). Background reading: [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+/// # References
+///
+/// Same method as `surface_tension_dt`; its entry holds the sources.
 pub fn surface_tension_dt_propagate(
     terms: &[AncillaryTerm<f64>],
     t_crit: f64,
