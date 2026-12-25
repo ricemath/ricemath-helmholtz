@@ -12,7 +12,16 @@ use ricemath_helmholtz::mixture::{
     self, Component, DeparturePair, GergPair, LjPair, PureCritical, Reducing,
 };
 use ricemath_helmholtz::saturation::{Saturation, SaturationSlopes, Vaporization};
-use ricemath_helmholtz::uncertain::UncertainError;
+use ricemath_helmholtz::uncertain::{Propagated, UncertainError};
+use ricemath_helmholtz::water_conductivity::{
+    water_conductivity_enhanced_propagate, water_conductivity_propagate,
+};
+use ricemath_helmholtz::water_melting::{
+    melting_pressure_propagate, sublimation_pressure_propagate,
+};
+use ricemath_helmholtz::water_viscosity::{
+    water_viscosity_enhanced_propagate, water_viscosity_propagate,
+};
 use ricemath_helmholtz::{
     AncillaryTerm, Derivs, Error, Float, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm,
     Phase, PlanckEinstein, PowerTerm, Residual, SaturationP, State, ancillary, critical, density,
@@ -935,7 +944,7 @@ pub const RM_HELMHOLTZ_WASM_BAD_STD_DEV: i32 = 7;
 pub const RM_HELMHOLTZ_WASM_UNAVAILABLE: i32 = 9;
 
 /// The functions that accept a measured `t`: the ancillary and surface tension calls.
-const MEASURED: [u32; 8] = [5, 6, 7, 16, 17, 18, 19, 20];
+const MEASURED: [u32; 14] = [5, 6, 7, 16, 17, 18, 19, 20, 45, 46, 47, 48, 49, 51];
 
 /// Measured form: `args[0]` is the standard deviation of `t`, the rest is the plain list of
 /// function `function`. The result list is value, standard deviation, near-limit flag (0 or 1)
@@ -965,6 +974,9 @@ fn call_u_run<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
         a: plain,
         p: PhantomData,
     };
+    if function >= 45 {
+        return water_u(function, *u, &mut rd, out);
+    }
     let (tc, crit, t) = if matches!(function, 16 | 17) {
         let [tc, t] = rd.arr()?;
         (tc, T::from_f64(1.0), t)
@@ -1028,6 +1040,93 @@ fn call_u_run<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resu
         r.gradient[0],
     ]);
     Ok(())
+}
+
+/// Writes value, deviation, warning flag and the slope with respect to `t` of a measured water call.
+fn water_finish<T: Float, const N: usize>(
+    value: Result<T, Error>,
+    p: Result<Propagated<f64, N>, UncertainError>,
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let r = p.map_err(|e| match e {
+        UncertainError::Plain(c) => Fault::Core(c),
+        other => Fault::Uncertain(other),
+    })?;
+    let v = value.map_err(Fault::Core)?;
+    out.extend([
+        v.to_f64(),
+        r.output.std_dev,
+        if r.output.warning.is_some() { 1.0 } else { 0.0 },
+        r.gradient.first().copied().unwrap_or(0.0),
+    ]);
+    Ok(())
+}
+
+/// Measured form of the water functions 45 to 49 and 51: only `t` has the deviation `u`; every
+/// other input is exact. The slope in the result is the slope with respect to `t`.
+fn water_u<T: Float>(
+    function: u32,
+    u: f64,
+    rd: &mut Rd<'_, T>,
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    match function {
+        45 => {
+            let [t, rho] = rd.arr()?;
+            rd.end()?;
+            let p = water_viscosity_propagate([t.to_f64(), rho.to_f64()], [u, 0.0], None);
+            water_finish(water_viscosity(t, rho), p, out)
+        }
+        46 => {
+            let [t, rho, d, dr] = rd.arr()?;
+            rd.end()?;
+            let x = [t.to_f64(), rho.to_f64(), d.to_f64(), dr.to_f64()];
+            let p = water_viscosity_enhanced_propagate(x, [u, 0.0, 0.0, 0.0], None);
+            water_finish(water_viscosity_enhanced(t, rho, d, dr), p, out)
+        }
+        47 => {
+            let [t, rho] = rd.arr()?;
+            rd.end()?;
+            let p = water_conductivity_propagate([t.to_f64(), rho.to_f64()], [u, 0.0], None);
+            water_finish(water_conductivity(t, rho), p, out)
+        }
+        48 => {
+            let [t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref] = rd.arr()?;
+            rd.end()?;
+            let c = WaterConductivityCritical {
+                cp,
+                cv,
+                viscosity,
+                drho_dp,
+                drho_dp_ref,
+            };
+            let x = [
+                t.to_f64(),
+                rho.to_f64(),
+                cp.to_f64(),
+                cv.to_f64(),
+                viscosity.to_f64(),
+                drho_dp.to_f64(),
+                drho_dp_ref.to_f64(),
+            ];
+            let p =
+                water_conductivity_enhanced_propagate(x, [u, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], None);
+            water_finish(water_conductivity_enhanced(t, rho, &c), p, out)
+        }
+        49 => {
+            let ice = ice_of(rd.take()?)?;
+            let t = rd.f()?;
+            rd.end()?;
+            let p = melting_pressure_propagate(ice, [t.to_f64()], [u], None);
+            water_finish(melting_pressure(ice, t), p, out)
+        }
+        _ => {
+            let t = rd.f()?;
+            rd.end()?;
+            let p = sublimation_pressure_propagate([t.to_f64()], [u], None);
+            water_finish(sublimation_pressure(t), p, out)
+        }
+    }
 }
 
 struct Slot {
