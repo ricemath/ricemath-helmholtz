@@ -1490,6 +1490,454 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ANCILLARY_PRESSURE_U",
+      "name": "ANCILLARY_PRESSURE_U",
+      "description": "Ancillary pressure with a standard deviation of t: a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit",
+          "description": "Critical pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit_sd",
+          "description": "Standard deviation of p_crit in Pa; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANCILLARY_LIQUID_DENSITY_U",
+      "name": "ANCILLARY_LIQUID_DENSITY_U",
+      "description": "Ancillary liquid density with a standard deviation of t: a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit_sd",
+          "description": "Standard deviation of rho_crit; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANCILLARY_VAPOR_DENSITY_U",
+      "name": "ANCILLARY_VAPOR_DENSITY_U",
+      "description": "Ancillary vapor density with a standard deviation of t: a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit_sd",
+          "description": "Standard deviation of rho_crit; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SURFACE_TENSION_U",
+      "name": "SURFACE_TENSION_U",
+      "description": "Surface tension with a standard deviation of t: a row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "n in N/m, dimensionless exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms n in N/m, dimensionless exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SURFACE_TENSION_DT_U",
+      "name": "SURFACE_TENSION_DT_U",
+      "description": "Temperature slope of surface tension with a standard deviation of t: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "n in N/m and exponent t, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms n in N/m and exponent t, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANCILLARY_PRESSURE_DT_U",
+      "name": "ANCILLARY_PRESSURE_DT_U",
+      "description": "Slope of the ancillary pressure with a standard deviation of t: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit",
+          "description": "Critical pressure in Pa, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_crit_sd",
+          "description": "Standard deviation of p_crit in Pa; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANCILLARY_LIQUID_DENSITY_DT_U",
+      "name": "ANCILLARY_LIQUID_DENSITY_DT_U",
+      "description": "Slope of the ancillary liquid density with a standard deviation of t: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit_sd",
+          "description": "Standard deviation of rho_crit; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANCILLARY_VAPOR_DENSITY_DT_U",
+      "name": "ANCILLARY_VAPOR_DENSITY_DT_U",
+      "description": "Slope of the ancillary vapor density with a standard deviation of t: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "terms",
+          "description": "Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit",
+          "description": "Critical temperature in K, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit",
+          "description": "Critical molar density in mol/m^3, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "erms Dimensionless n, exponent t pairs, row by row; n finite, t finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "terms_sd",
+          "description": "Standard deviations of terms; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_crit_sd",
+          "description": "Standard deviation of t_crit in K; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_crit_sd",
+          "description": "Standard deviation of rho_crit; empty counts as 0; only 0 is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_sd",
+          "description": "Standard deviation of t in K, a difference; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
