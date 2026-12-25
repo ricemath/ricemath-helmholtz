@@ -32,6 +32,7 @@ BIB_KEYS = (
 )
 MARK_A = "<!-- bibliography:start -->"
 MARK_B = "<!-- bibliography:end -->"
+BASE = "https://github.com/ricemath/ricemath-helmholtz/blob/main/"
 FOOTER_AT = "\n---\n**[justanyone.com]"
 FN_RE = re.compile(r"^(\s*)pub fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?(\w+)")
@@ -368,6 +369,53 @@ def page_text(reg: Register) -> str:
     return "\n".join(out)
 
 
+def sources_line(reg: Register, key: str) -> str:
+    """Return the `**Sources:**` line of one function for the functions page."""
+    entry = reg.funcs[key]
+    if entry["kind"] == "same-as":
+        return f"**Sources:** same method as [`{entry['of']}`](#{entry['of']})."
+    rel, _, head = str(entry["method"]).partition("#")
+    parts = [f"method in [{rel}]({BASE}{rel}#{head})"]
+    if reg.complete(key):
+        parts.append(f"complete ({entry['kind']})")
+    else:
+        parts.append("gap: no source that was read supports it yet")
+    parts.extend(f"{reg.cite(r['work'])}: {reg.read_words(r)}" for r in reg.refs(key))
+    return "**Sources:** " + "; ".join(parts) + "."
+
+
+def functions_page(reg: Register) -> str | None:
+    """Return docs/pages/functions.md with one Sources line in each covered section."""
+    path = reg.root / "docs" / "pages" / "functions.md"
+    if not path.exists():
+        return None
+    keys = {q: reg.key_of(q, typ) for q, (_, _, typ) in reg.found.items()}
+    out: list[str] = []
+    current = None
+    fenced = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        fenced ^= line.startswith("```")
+        is_head = not fenced and re.match(r"^#{1,6} ", line) is not None
+        if is_head:
+            close_section(reg, out, current)
+            head = re.match(r"^### (\S+)$", line)
+            current = keys.get(head.group(1)) if head else None
+        if not line.startswith("**Sources:**"):
+            out.append(line)
+    close_section(reg, out, current)
+    return "\n".join(out) + "\n"
+
+
+def close_section(reg: Register, out: list[str], current: str | None) -> None:
+    """End a section of the functions page: one blank line, or the Sources line and one blank."""
+    while out and out[-1] == "":
+        out.pop()
+    if current is not None:
+        out += ["", sources_line(reg, current)]
+    if out:
+        out.append("")
+
+
 def readme_text(reg: Register) -> str | None:
     """Return the text of README.md with the bibliography block, or None without a README."""
     path = reg.root / "README.md"
@@ -396,6 +444,9 @@ def expected_files(reg: Register) -> dict[Path, str]:
         reg.root / "docs" / "pages" / "bibliography.md": page_text(reg),
     }
     files.update(source_files(reg))
+    page = functions_page(reg)
+    if page is not None:
+        files[reg.root / "docs" / "pages" / "functions.md"] = page
     readme = readme_text(reg)
     if readme is not None:
         files[reg.root / "README.md"] = readme
