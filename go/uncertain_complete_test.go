@@ -67,11 +67,7 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 	}
 	funcs := goFuncs(t)
 	row := regexp.MustCompile("(?m)^\\| `([a-z0-9_]+)` \\| in scope \\|")
-	// Water, melting and sublimation functions have no plain Go function; nothing to port.
-	noGo := map[string]bool{
-		"melting_pressure": true, "sublimation_pressure": true, "water_conductivity": true,
-		"water_conductivity_enhanced": true, "water_viscosity": true, "water_viscosity_enhanced": true,
-	}
+	noGo := map[string]bool{}
 	covered := 0
 	for _, m := range row.FindAllStringSubmatch(string(doc), -1) {
 		name := camel(m[1])
@@ -107,8 +103,8 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 		}
 		covered++
 	}
-	if covered != 8 {
-		t.Fatalf("covered %d functions, want 8", covered)
+	if covered != 14 {
+		t.Fatalf("covered %d functions, want 14", covered)
 	}
 }
 

@@ -2620,8 +2620,8 @@ Transcendental operations use `libm`.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 16 functions.
-It has 3,390 `f64` rows (77 expected errors, 2,845 X comparisons) and 3,295 `f32` rows (77 expected errors, 2,762 X comparisons).
+The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 53 functions.
+For each function and number type, it gives the number of rows, the expected errors, the X comparisons and the largest error.
 The report compares this crate with independent calculations.
 
 - Check O replays a 60-digit mpmath calculation. Check S tests that calculation again at 110 digits. The rows include expected errors.

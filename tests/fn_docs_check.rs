@@ -176,9 +176,6 @@ fn the_gate_runs_the_check_and_cargo_doc_with_warnings_as_errors() {
 #[cfg(unix)]
 #[test]
 fn lint_self_test_ignores_unavailable_checkout_metadata() {
-    if !tool_present("python3", "--version") {
-        return;
-    }
     fn copy_tree(source: &Path, destination: &Path) {
         fs::create_dir_all(destination).unwrap();
         for entry in fs::read_dir(source).unwrap() {
@@ -191,6 +188,9 @@ fn lint_self_test_ignores_unavailable_checkout_metadata() {
                 fs::copy(path, target).unwrap();
             }
         }
+    }
+    if !tool_present("python3", "--version") {
+        return;
     }
 
     // Given a valid source copy with unavailable links in checkout-local metadata.
