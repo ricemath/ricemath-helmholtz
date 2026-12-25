@@ -1,9 +1,11 @@
 /* Fixed-interface MEX gateway. Copyright (c) 2026 Kevin J. Rice */
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <mex.h>
 #include "ricemath_helmholtz.h"
+#include "ricemath_helmholtz_uncertain.h"
 
 enum fixed_kind { FIXED_NONE, FIXED_ERROR_KIND, FIXED_ERROR_KIND_NAME, FIXED_VERSION };
 struct entry { const char *name; int argc; enum fixed_kind kind; mxArray *(*call)(const mxArray *[]); };
@@ -76,8 +78,16 @@ static void check_code(int32_t code, const rm_helmholtz_error_detail *detail)
     if (code != 0) {
         char identifier[64];
         char text[512];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:helmholtz:%s",
-                       rm_helmholtz_error_kind_name(rm_helmholtz_error_kind(code)));
+        const int32_t kind = rm_helmholtz_error_kind(code);
+        const char *name = rm_helmholtz_error_kind_name(code);
+        if (kind == RM_HELMHOLTZ_BAD_STD_DEV) {
+            name = "bad_std_dev";
+        } else if (kind == RM_HELMHOLTZ_BAD_CORRELATION) {
+            name = "bad_correlation";
+        } else if (kind == RM_HELMHOLTZ_UNAVAILABLE) {
+            name = "unavailable";
+        }
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:helmholtz:%s", name);
         (void)snprintf(text, sizeof(text), "RM_STATUS\t%d\t%u\t%llu\t%llu\t%llu\t%.17g\t%.17g\t%s\t%s",
                        (int)code, (unsigned)detail->set, (unsigned long long)detail->expected,
                        (unsigned long long)detail->found, (unsigned long long)detail->index,
@@ -112,6 +122,65 @@ static int32_t i32_arg(const mxArray *input)
         return 0;
     }
     return (int32_t)value;
+}
+
+/* A measured input: a plain number is exact; a scalar struct holds value and std_dev. */
+static void measured_arg(const mxArray *input, double *value, double *std_dev)
+{
+    if (!mxIsStruct(input)) {
+        *value = scalar_arg(input);
+        *std_dev = 0.0;
+        return;
+    }
+    *value = scalar_arg(struct_field(input, "value"));
+    const double spread = scalar_arg(struct_field(input, "std_dev"));
+    if (!(spread >= 0.0 && spread <= DBL_MAX)) {
+        invalid("std_dev must be finite and not negative");
+        return;
+    }
+    *std_dev = spread;
+}
+/* True when a critical record holds a field that is not a plain number. */
+static int critical_has_record(const mxArray *input)
+{
+    static const char *const fields[] = {"cp", "cv", "viscosity", "drho_dp", "drho_dp_ref"};
+    if (!mxIsStruct(input) || mxGetNumberOfElements(input) != 1U) {
+        return 0;
+    }
+    for (size_t idx = 0; idx < sizeof(fields) / sizeof(fields[0]); ++idx) {
+        const mxArray *field = mxGetField(input, 0, fields[idx]);
+        if (field != NULL && !mxIsNumeric(field)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+/* Build the result struct (value, std_dev, gradient, unavailable) and report the note of the call. */
+static mxArray *measured_result(int32_t code, const rm_measured_out *out, const double *grad,
+                                size_t count, const char *const *names,
+                                const rm_helmholtz_error_detail *detail)
+{
+    check_code(code, detail);
+    const int32_t kind = out->note % 256;
+    const int32_t input = out->note / 256;
+    if (kind == RM_HELMHOLTZ_NOTE_UNAVAILABLE) {
+        mexErrMsgIdAndTxt("ricemath:helmholtz:unavailable", "unavailable: %s",
+                          rm_helmholtz_note_text(out->note));
+        return NULL;
+    }
+    if (kind == RM_HELMHOLTZ_NOTE_NEAR_LIMIT) {
+        const char *label = (input >= 1 && (size_t)input <= count) ? names[input - 1] : "seam";
+        mexWarnMsgIdAndTxt("ricemath:helmholtz:near_limit", "near_limit: %s", label);
+    }
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *column = mxCreateNumericMatrix((mwSize)count, 1, mxDOUBLE_CLASS, mxREAL);
+    (void)memcpy(mxGetData(column), grad, count * sizeof(*grad));
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(out->value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(out->std_dev));
+    mxSetField(result, 0, "gradient", column);
+    mxSetField(result, 0, "unavailable", mxCreateStructMatrix(1, 1, 0, NULL));
+    return result;
 }
 #include "ricemath_helmholtz_mex_calls.h"
 
