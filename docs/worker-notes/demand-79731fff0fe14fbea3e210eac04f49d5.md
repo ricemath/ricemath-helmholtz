@@ -4,3 +4,4 @@ Plan: fix review findings (exhaustive switch IceVII, trFinish gocyclo, prealloc)
 - 2026-12-25T08:25:13Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-79731fff0fe14fbea3e210eac04f49d5.md.
 Fixed 3 lint findings; golangci-lint 0 issues, go test ok; running gate.
 - 2026-12-25T08:27:45Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: docs/worker-notes/demand-79731fff0fe14fbea3e210eac04f49d5.md, go/uncertain_header_coverage_test.go, go/water_melting.go, go/water_viscosity.go.
+- 2026-12-25T08:28:46Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: docs/worker-notes/demand-79731fff0fe14fbea3e210eac04f49d5.md, go/uncertain_header_coverage_test.go, go/water_melting.go, go/water_viscosity.go.
