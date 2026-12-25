@@ -184,6 +184,7 @@ RUN-FILE-MELT.
             COMPUTE T-IN = FUNCTION NUMVAL-F(F(3))
             COMPUTE WANT = FUNCTION NUMVAL-F(F(5))
             COMPUTE TOL = FUNCTION NUMVAL-F(F(6))
+            PERFORM SNAP-TO-RANGE
             EVALUATE FUNCTION TRIM(FN)
                 WHEN "melting_pressure"
                     CALL "rm_helmholtz_melting_pressure" USING
@@ -211,6 +212,21 @@ RUN-FILE-MELT.
         PERFORM NEXT-ROW
     END-PERFORM
     CLOSE TSV.
+
+SNAP-TO-RANGE.
+    *> NUMVAL-F rounds a decimal text that is the exact edge of a range to a double that can be
+    *> one unit outside it. Take the edge from melting_range when the text is within 1E-12 of it.
+    IF ICE-CODE >= 0 AND FUNCTION TRIM(FN) = "melting_pressure"
+        CALL "rm_helmholtz_melting_range" USING
+            BY VALUE ICE-CODE BY REFERENCE RANGE
+            BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING RC
+        IF FUNCTION ABS(T-IN - RANGE-LO) <= 1.0E-12 * RANGE-LO
+            MOVE RANGE-LO TO T-IN
+        END-IF
+        IF FUNCTION ABS(T-IN - RANGE-HI) <= 1.0E-12 * RANGE-HI
+            MOVE RANGE-HI TO T-IN
+        END-IF
+    END-IF.
 
 INVALID-INPUTS.
     *> Each call leaves the output at its start value and returns status 1.
