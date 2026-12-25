@@ -244,6 +244,8 @@ print(f"versions: python/pyproject.toml and Cargo.toml both state {crate}")
 PY_VERSIONS
 
 step "crates.io package: file list and size"
+python3 -I tools/check_package_files.py
+
 python3 -I - <<'PY_PACKAGE'
 import os
 import subprocess
@@ -256,7 +258,7 @@ TOP = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 }
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Extra paths of the Cargo.toml include list: files that tests/doc_examples.rs reads or links.
 EXTRA = (
     "PLAN.md", "spec/", "docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
