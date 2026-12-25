@@ -29,7 +29,7 @@ my %names = (
 open my $pod_fh, '<', $INC{'Math/RiceMath/Helmholtz.pm'} or croak $!;
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak $!;
-is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 88, 'all numerical exports' );
+is( scalar @Math::RiceMath::Helmholtz::EXPORT_OK, 94, 'all numerical exports' );
 for my $name (@Math::RiceMath::Helmholtz::EXPORT_OK) {
     ok( Math::RiceMath::Helmholtz->can($name), "$name callable" );
     like( $pod, qr/C<\Q$name\E>/xms, "$name documented" );
