@@ -13,8 +13,8 @@ func TestPropagateIndependentAndExact(t *testing.T) {
 		t.Fatalf("got %v %v", s, err)
 	}
 	id := [][]float64{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}
-	s2, _ := Propagate([]float64{3, 4, 7}, []float64{1, 1, 0}, id)
-	if s2 != s {
+	s2, err := Propagate([]float64{3, 4, 7}, []float64{1, 1, 0}, id)
+	if err != nil || s2 != s {
 		t.Fatalf("identity differs: %v %v", s2, s)
 	}
 }
@@ -58,7 +58,8 @@ func TestRangeBoundaries(t *testing.T) {
 	if !strings.Contains(u.String(), "near_limit") || !strings.Contains(u.String(), "t") {
 		t.Fatal(u.String())
 	}
-	if w, err := CheckRange("t", Measured{75, 1}, 50, 100); w != nil || err != nil {
+	w, err = CheckRange("t", Measured{75, 1}, 50, 100)
+	if w != nil || err != nil {
 		t.Fatal("unexpected", w, err)
 	}
 	_, err = CheckRange("t", Measured{49, 1}, 50, 100)
@@ -81,21 +82,21 @@ func TestSeamCornerAndJump(t *testing.T) {
 		t.Fatalf("%+v", got)
 	}
 	// zero uncertainty, zero step: corner with zero std dev
-	z, _ := ApplySeams(base, []float64{0, 0}, nil, Seam{Input: "t", Decider: 1, Location: 1, StdDev: 0, Sides: sides})
-	if z.Output.Err != nil || z.Output.StdDev != 1 && z.Output.StdDev != 0 {
+	z, err := ApplySeams(base, []float64{0, 0}, nil, Seam{Input: "t", Decider: 1, Location: 1, StdDev: 0, Sides: sides})
+	if err != nil || z.Output.Err != nil || z.Output.StdDev != 1 && z.Output.StdDev != 0 {
 		t.Fatalf("%+v", z)
 	}
 	// jump
-	j, _ := ApplySeams(base, u, nil, Seam{Input: "t", Decider: 10, Location: 10.5, StdDev: 1, Step: 0.06, Sides: sides})
-	if j.Output.Err == nil || !math.IsNaN(j.Output.StdDev) || !errors.Is(j.Output.Err, ErrNoValue) {
+	j, err := ApplySeams(base, u, nil, Seam{Input: "t", Decider: 10, Location: 10.5, StdDev: 1, Step: 0.06, Sides: sides})
+	if err != nil || j.Output.Err == nil || !math.IsNaN(j.Output.StdDev) || !errors.Is(j.Output.Err, ErrNoValue) {
 		t.Fatalf("%+v", j)
 	}
 	if AllUnavailable(j.Output, got.Output) != nil || AllUnavailable(j.Output) == nil {
 		t.Fatal("AllUnavailable")
 	}
 	// far seam changes nothing
-	f, _ := ApplySeams(base, u, nil, Seam{Input: "t", Decider: 0, Location: 10, StdDev: 1, Step: 9, Sides: sides})
-	if f.Output != base.Output {
+	f, err := ApplySeams(base, u, nil, Seam{Input: "t", Decider: 0, Location: 10, StdDev: 1, Step: 9, Sides: sides})
+	if err != nil || f.Output != base.Output {
 		t.Fatal("far seam changed result")
 	}
 }
