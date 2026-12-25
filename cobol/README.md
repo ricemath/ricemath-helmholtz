@@ -85,6 +85,46 @@ Read the note after a status of 0: `RM-MEASURED-OUT-NOTE` is 0, or a kind (1 nea
 unavailable) plus 256 times the input position. `rm_helmholtz_note_text` returns its static text.
 See `cobol/examples/uncertain.cob`, which runs all eight ancillary functions and reads the notes.
 
+The eight ancillary forms are `ancillary_pressure`, `ancillary_pressure_dt`,
+`ancillary_liquid_density`, `ancillary_liquid_density_dt`, `ancillary_vapor_density`,
+`ancillary_vapor_density_dt`, `surface_tension` and `surface_tension_dt`.
+
+### Uncertainty of the water functions
+
+Each water function has a `_propagate` form too. The inputs are `VAL-LIST` (a `COMP-2` table) and
+`SD-LIST` (the standard deviations), in the order of the plain arguments; the exact `ice` code
+stays a plain `BY VALUE` argument. A plain call and a call with uncertainty of the sublimation
+pressure at 230 K, with a standard deviation of 0.5 K:
+
+```cobol
+*> plain
+CALL "rm_helmholtz_sublimation_pressure" USING
+    BY VALUE T-IN BY REFERENCE PLAIN-VALUE
+    BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING PLAIN-RC
+*> with uncertainty: V-ITEM(1) is 230.0, S-ITEM(1) is 0.5
+CALL "rm_helmholtz_sublimation_pressure_propagate" USING
+    BY REFERENCE V-LIST BY REFERENCE S-LIST BY VALUE CORR-PTR
+    BY REFERENCE RM-MEASURED-OUT BY REFERENCE GRAD-LIST
+    BY REFERENCE RM-HELMHOLTZ-ERROR-DETAIL RETURNING RC
+```
+
+The value is the plain value, to the last bit. A correlation table has one row for each input
+(2 x 2 for `t` and `rho`). Inputs of each form:
+
+| Function | `_propagate` inputs in order |
+|---|---|
+| `water_viscosity` | `t`, `rho` |
+| `water_viscosity_enhanced` | `t`, `rho`, `drho_dp`, `drho_dp_ref` |
+| `water_conductivity` | `t`, `rho` |
+| `water_conductivity_enhanced` | `t`, `rho`, `cp`, `cv`, `viscosity`, `drho_dp`, `drho_dp_ref` |
+| `sublimation_pressure` | `t` |
+| `melting_pressure` | `t` (the `ice` code first, by value) |
+
+`cobol/examples/uncertain_water.cob` runs all six, with exact, correlated, near-limit and
+out-of-range cases, and the test `tests/cobol_uncertain_water.rs` checks it.
+Near a limit the note is `near_limit` (kind 1) with the input position; a jump of the formula
+gives the status for `unavailable`.
+
 Plain calls do not change: their signatures, types, errors and results are the same.
 
 ## Water
