@@ -5,6 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each function of the C headers; the ctypes layer finds them in this module file.
 #[used]
+#[rustfmt::skip]
 pub(crate) static KEEP: [AtomicPtr<()>; 164] = [
     AtomicPtr::new(ricemath_helmholtz_capi::rm_helmholtz_alpha0 as *mut ()),
     AtomicPtr::new(ricemath_helmholtz_capi::rm_helmholtz_alpha0_f32 as *mut ()),
