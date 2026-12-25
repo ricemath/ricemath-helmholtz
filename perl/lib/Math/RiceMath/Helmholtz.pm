@@ -438,6 +438,30 @@ C<saturation_t>: Saturation state found from a temperature, with start values fo
 
 C<saturation_t_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t>. Example: C<$result = saturation_t_f32($fluid, $t, $rho_l0, $vapor_start);>
 
+=head2 critical_point
+
+C<critical_point>: Critical point of a fluid found by Newton steps. Call: C<$result = critical_point($fluid, $t0, $rho0);> Returns: A hashref with C<t, rho, p, iterations>: the critical temperature in K, density in mol/m^3, pressure in Pa and the step count. C<$t0> is a start temperature in K and C<$rho0> a start density in mol/m^3. A bad input throws C<InvalidInput>, a value that is not finite C<NoValue>, and a solve that does not converge C<NoConvergence>. Twin: C<critical_point_f32>.
+
+=head2 critical_point_f32
+
+C<critical_point_f32> uses f32 with the inputs, result shape, domains and errors of L</critical_point>. Example: C<$result = critical_point_f32($fluid, $t0, $rho0);>
+
+=head2 saturation_t_from_ancillary
+
+C<saturation_t_from_ancillary>: Saturation state with start values from fitted density curves. Call: C<$result = saturation_t_from_ancillary($fluid, $liquid, $vapor, $t);> Returns: A hashref with C<p, rho_l, rho_v, iterations>: pressure in Pa and densities in mol/m^3. C<$liquid> and C<$vapor> are arrays of C<{n, t}> fit terms; C<$t> is in K below the critical temperature. A bad input throws C<InvalidInput>, a value that is not finite C<NoValue>, and a solve that does not converge C<NoConvergence>. Twin: C<saturation_t_from_ancillary_f32>.
+
+=head2 saturation_t_from_ancillary_f32
+
+C<saturation_t_from_ancillary_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t_from_ancillary>. Example: C<$result = saturation_t_from_ancillary_f32($fluid, $liquid, $vapor, $t);>
+
+=head2 saturation_t_from_spinodal
+
+C<saturation_t_from_spinodal>: Saturation state with no start values from the caller. Call: C<$result = saturation_t_from_spinodal($fluid, $t);> Returns: A hashref with C<p, rho_l, rho_v, iterations>: pressure in Pa and densities in mol/m^3. C<$t> is in K, above 0 and below the critical temperature. A bad input throws C<InvalidInput>, a value that is not finite C<NoValue>, and a solve that does not converge C<NoConvergence>. Twin: C<saturation_t_from_spinodal_f32>.
+
+=head2 saturation_t_from_spinodal_f32
+
+C<saturation_t_from_spinodal_f32> uses f32 with the inputs, result shape, domains and errors of L</saturation_t_from_spinodal>. Example: C<$result = saturation_t_from_spinodal_f32($fluid, $t);>
+
 =head2 flash_pt
 
 C<flash_pt>: Pressure-temperature flash: phase, density and state. Call: C<$result = flash_pt($fluid, $p, $t);> Returns: A hashref with C<phase, rho> and state keys prefixed C<state_>. Phase 0 is liquid, 1 vapor, 2 supercritical. Twin: C<flash_pt_f32>.
