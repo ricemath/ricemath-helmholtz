@@ -1,6 +1,8 @@
 /* Given a console Excel host, verify registration and all numerical exports. */
 #include "xll_abi.h"
 #include "ricemath_helmholtz.h"
+#include "ricemath_helmholtz_uncertain.h"
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -176,6 +178,9 @@ static unsigned check_exports(void) {
 typedef XLOPER12 *(WINAPI *AncU)(XLOPER12 *, double, double, double, XLOPER12 *, double, double, double);
 typedef XLOPER12 *(WINAPI *SurfU)(XLOPER12 *, double, double, XLOPER12 *, double, double);
 typedef XLOPER12 *(WINAPI *MeltU)(double, double, double, double);
+typedef XLOPER12 *(WINAPI *WaterOne)(double);
+typedef XLOPER12 *(WINAPI *WaterTwo)(double, double);
+static int water_ice(const char *name);
 static int is_row(const XLOPER12 *r) {
     return r != NULL && r->xltype == xltypeMulti && r->val.array.rows == 1 && r->val.array.columns == 3 && r->val.array.lparray != NULL
         && r->val.array.lparray[0].xltype == xltypeNum && r->val.array.lparray[1].xltype == xltypeNum && r->val.array.lparray[2].xltype == xltypeStr;
@@ -223,7 +228,9 @@ static void uncertain_rows(HMODULE dll) {
     (void)fclose(file); check(anc_rows == 48); check(wat_rows == 36);
     AncU pressure; LOAD_PROC(pressure, dll, "xll_ancillary_pressure_u"); if (pressure == NULL) { ++failures; return; }
     XLOPER12 missing = {.xltype = xltypeMissing};
-    row_matches(pressure(&terms, 250, 2.0e6, 200, &missing, 0, 0, 0), ((Ancillary)GetProcAddress(dll, "xll_ancillary_pressure"))(&terms, 250, 2.0e6, 200)->val.num, 0);
+    Ancillary plain_pressure; LOAD_PROC(plain_pressure, dll, "xll_ancillary_pressure"); if (plain_pressure == NULL) { ++failures; return; }
+    const double exact_value = plain_pressure(&terms, 250, 2.0e6, 200)->val.num;
+    row_matches(pressure(&terms, 250, 2.0e6, 200, &missing, 0, 0, 0), exact_value, 0);
     check(note_is(pressure(&terms, 250, 2.0e6, 249.9, &zeros, 0, 0, 0.2), "near_limit: t") || note_is(pressure(&terms, 250, 2.0e6, 249.9, &zeros, 0, 0, 0.2), rm_helmholtz_note_text(RM_HELMHOLTZ_NOTE_NEAR_LIMIT)));
     error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, -1), xlerrNum);
     error(pressure(&terms, 250, 2.0e6, 200, &zeros, 0, 0, (double)NAN), xlerrNum);
