@@ -113,7 +113,7 @@ test_that("R uncertain water calls: plain bits, slope against a central differen
       ice <- sub("melting_pressure_", "", name)
       function(x) rm_melting_pressure(ice, x)
     } else rm_sublimation_pressure
-    r <- f(unc(t, c(a = u)))
+    r <- suppressWarnings(f(unc(t, c(a = u))))
     expect_identical(nominal(r), f(t))
     expect_equal(std_dev(r), abs(as.double(d[i, 5])) * u, tolerance = 1e-9)
   }
