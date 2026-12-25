@@ -18,7 +18,9 @@ func fdGrad(f func(x []float64) float64, x []float64) []float64 {
 	return g
 }
 
-func near(a, b, rel float64) bool { return math.Abs(a-b) <= rel*math.Max(math.Abs(a), math.Abs(b))+1e-300 }
+func near(a, b, rel float64) bool {
+	return math.Abs(a-b) <= rel*math.Max(math.Abs(a), math.Abs(b))+1e-300
+}
 
 type trCase struct {
 	name  string
