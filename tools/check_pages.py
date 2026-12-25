@@ -198,7 +198,7 @@ def self_test() -> None:
     assert check_page("example.md", technical + "\n## Later\n", reference)
     assert not check_page("unmarked.md", "fixture", reference)
     # Given a marked page with a function that has no section and no omission line, then it fails.
-    two = {**reference, "other": "Tells you how long to cut a joist."}
+    two = reference | {"other": "Tells you how long to cut a joist."}
     assert any("missing function section other" in e for e in check_page("example.md", page, two))
     assert not check_page("example.md", page.replace(
         "## Release notes", "Not in this language: `other`\n\n## Release notes", 1), two)
