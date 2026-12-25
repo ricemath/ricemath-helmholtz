@@ -67,11 +67,14 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 	}
 	funcs := goFuncs(t)
 	row := regexp.MustCompile("(?m)^\\| `([a-z0-9_]+)` \\| in scope \\|")
-	// Water, melting and sublimation functions have no plain Go function; nothing to port.
-	noGo := map[string]bool{
+	// The plain Go functions exist for every function of the scope page. The Go U and Propagate forms
+	// of the water viscosity, water conductivity, melting and sublimation functions are open (see CHANGELOG.md);
+	// the list holds exactly those functions, so a finished form must leave the list.
+	noU := map[string]bool{
 		"melting_pressure": true, "sublimation_pressure": true, "water_conductivity": true,
 		"water_conductivity_enhanced": true, "water_viscosity": true, "water_viscosity_enhanced": true,
 	}
+	noGo := map[string]bool{}
 	covered := 0
 	for _, m := range row.FindAllStringSubmatch(string(doc), -1) {
 		name := camel(m[1])
@@ -86,6 +89,12 @@ func TestCompleteUncertainAPICoverage(t *testing.T) {
 			t.Errorf("%s: now exists in Go; remove it from the absent list", m[1])
 		}
 		u, up := funcs[name+"U"], funcs[name+"Propagate"]
+		if noU[m[1]] {
+			if u != nil || up != nil {
+				t.Errorf("%s: now has a U form; remove it from the open list", m[1])
+			}
+			continue
+		}
 		if u == nil || up == nil {
 			t.Errorf("%s: missing U or Propagate form", name)
 			continue
