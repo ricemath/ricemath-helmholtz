@@ -266,6 +266,7 @@ with tempfile.TemporaryDirectory() as folder:
     (root / 'docs/pages/functions.md').write_text(canonical)
     (root / 'README.md').write_text(canonical)
     (root / 'go/README.md').write_text(page(section('shared')))
+    (root / 'docs/ada.md').write_text(page(section('shared')))
     assert module.check(root) == [], module.check(root)
     (root / 'docs/pages/functions.md').write_text(canonical.replace('**Languages:** Rust.', ''))
     assert any('go/README.md: missing function section waterviscosity' in fault
