@@ -1,8 +1,8 @@
 # Bibliography
 
-Each work of the register, the functions that use it and its read state. A work with the state
-"not read" supports no claim: its functions stay in `docs/missing-citations.txt` until the work is read
-or the method is derived in full.
+Each work of the register, the functions that use it and its read state. A work with the
+state "not read" supports no claim: its functions stay in `docs/missing-citations.txt`
+until the work is read or the method is derived in full.
 
 ## span2003
 
