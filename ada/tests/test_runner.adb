@@ -867,11 +867,13 @@ procedure Test_Runner is
    begin
       De_Replay64.Run ("tests/data/double_exp.tsv", Values, Errors, Failed);
       Assert
-        (Values = 72 and then Errors = 6 and then Failed = 0, "f64 double exp");
+        (Values = 72 and then Errors = 6 and then Failed = 0,
+         "f64 double exp");
       De_Replay32.Run
         ("tests/data/double_exp_f32.tsv", Values, Errors, Failed);
       Assert
-        (Values = 72 and then Errors = 6 and then Failed = 0, "f32 double exp");
+        (Values = 72 and then Errors = 6 and then Failed = 0,
+         "f32 double exp");
    end Test_Double_Exp;
 
    overriding
