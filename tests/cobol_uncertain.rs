@@ -2,6 +2,9 @@
 //! `cobol/examples/uncertain.cob` against the C library and replays the rows `anc` of
 //! `tests/data/uncertain_reference.tsv`. It does nothing when `cobc` or `cobol/` is absent.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -14,7 +17,9 @@ fn build_and_run() -> Option<String> {
     if !root.join("cobol/examples/uncertain.cob").exists() {
         return None;
     }
-    Command::new("cobc").arg("--version").output().ok()?;
+    if !tool_present("cobc", "--version") {
+        return None;
+    }
     let ok = Command::new(env!("CARGO"))
         .args([
             "build",
@@ -186,6 +191,9 @@ fn cobol_page_is_plain_first() {
 // Given the generated copybooks, when the generator checks them, then they are current.
 #[test]
 fn cobol_copybooks_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let Ok(out) = Command::new("python3")
         .args(["-I", "tools/cobol/gen_copybooks.py", "--check"])
         .current_dir(root())

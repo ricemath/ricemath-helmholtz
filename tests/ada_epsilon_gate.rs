@@ -1,10 +1,16 @@
 //! Given/When/Then coverage for the gate step that refuses the Ada attribute 'Epsilon.
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::Path;
 use std::process::Command;
 
 /// Run the Ada 'Epsilon step of the gate in a tree whose ada/ folder holds the given source.
+#[cfg(unix)]
 fn epsilon_gate(name: &str, source: &str) -> std::process::Output {
     let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join("ada_epsilon_gate")
@@ -30,8 +36,12 @@ fn epsilon_gate(name: &str, source: &str) -> std::process::Output {
         .unwrap()
 }
 
+#[cfg(unix)]
 #[test]
 fn model_epsilon_passes_the_gate() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given an Ada source that uses Real'Model_Epsilon only
     let source = "Eps : constant Real := Real'Model_Epsilon;\n";
     // When the Ada epsilon step runs
@@ -44,8 +54,12 @@ fn model_epsilon_passes_the_gate() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn epsilon_attribute_fails_the_gate_and_names_the_line() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given an Ada source that uses the attribute Real'Epsilon on line 2
     let source = "with Foo;\n   Eps : constant Real := Real'Epsilon;\n";
     // When the Ada epsilon step runs

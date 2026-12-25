@@ -1,5 +1,8 @@
 //! Acceptance checks for the detailed public-function reading guide.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::collections::BTreeSet;
 use std::process::Command;
 
@@ -58,6 +61,9 @@ fn detail_faults(page: &str) -> Vec<String> {
 
 #[test]
 fn cover_every_public_function_and_keep_language_pages_synchronized() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the public inventory, when the page is checked, then every function has the required fields.
     let output = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
@@ -187,6 +193,9 @@ fn reading_links_are_english_articles_without_citation_markup() {
 #[test]
 #[ignore = "Requires HTTPS access; run explicitly to check article responses with redirects"]
 fn verify_function_reading_links_over_https() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the page links, when fetched with redirects, then each returns an English article with HTTP 200.
     let script = r"
 import concurrent.futures

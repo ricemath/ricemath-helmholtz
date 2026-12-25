@@ -2,6 +2,9 @@
 //! `ada/examples/uncertain_example.adb` and replays the rows `anc` of
 //! `tests/data/uncertain_reference.tsv`. It does nothing when the Ada compiler or `ada/` is absent.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -23,6 +26,9 @@ fn run_example() -> Option<String> {
 fn build_and_run() -> Option<String> {
     let root = root();
     if !root.join("ada/examples/uncertain_example.adb").exists() {
+        return None;
+    }
+    if !tool_present("gprbuild", "--version") {
         return None;
     }
     let work = root.join("target/ada_uncertain_test");
@@ -159,6 +165,9 @@ fn ada_unavailable_output_raises() {
     if !root.join("ada/examples/unavailable_example.adb").exists() {
         return;
     }
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
     let work = root.join("target/ada_unavailable_test");
     fs::create_dir_all(&work).unwrap();
     let gpr = format!(
@@ -202,6 +211,9 @@ fn run_melting_example() -> Option<String> {
         .join("ada/examples/water_melting_uncertain_example.adb")
         .exists()
     {
+        return None;
+    }
+    if !tool_present("gprbuild", "--version") {
         return None;
     }
     let work = root.join("target/ada_melting_uncertain_test");
