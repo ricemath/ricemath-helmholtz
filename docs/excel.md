@@ -1002,6 +1002,35 @@ The message is the text that Excel shows when you point at the cell. An exceptio
 
 The add-in calls the same Rust core as the other languages, through WebAssembly. The replay test runs every double-precision line of the Rust test data through the add-in code. It compares the bits of each result or the mapped error. The largest difference is none: all bits are equal. How well a model fits a real substance depends on your coefficients.
 
+## Uncertainty
+
+This section is optional. Existing formulas do not change: the plain functions keep their names, arguments, errors and results.
+
+To carry the standard deviation of a measured temperature, use the function with `_U` at the end. The same name cannot work, because a cell holds one number and the uncertain result has three parts. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+
+Plain formula and `_U` formula, side by side:
+
+| Plain | Uncertain |
+|---|---|
+| `=HELMHOLTZ.ANCILLARY_PRESSURE(fit, 300, 1E6, 290)` | `=HELMHOLTZ.ANCILLARY_PRESSURE_U(fit, 300, 1E6, 290, 0, 0, 0, 0.5)` |
+
+The result is a row: value, std_dev, note. The value has the same bits as the plain result. The std_dev has the unit of the result. The note cell is empty, or it holds the text `near_limit: t` when `t` plus or minus 2 standard deviations leaves its range (the full result is still given). The core library carries the deviation of `t` only: a deviation other than 0 for another input gives `#VALUE!` with the input name in the message. A std_dev that is negative, infinite or NaN gives `#NUM!` and the message names std_dev. An output that is unavailable (a jump at a seam) gives `#N/A` with the reason, because these functions have one output.
+
+| Plain | Uncertain |
+|---|---|
+| `HELMHOLTZ.ANCILLARY_PRESSURE` | `HELMHOLTZ.ANCILLARY_PRESSURE_U` |
+| `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY` | `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY_U` |
+| `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY` | `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY_U` |
+| `HELMHOLTZ.SURFACE_TENSION` | `HELMHOLTZ.SURFACE_TENSION_U` |
+| `HELMHOLTZ.SURFACE_TENSION_DT` | `HELMHOLTZ.SURFACE_TENSION_DT_U` |
+| `HELMHOLTZ.ANCILLARY_PRESSURE_DT` | `HELMHOLTZ.ANCILLARY_PRESSURE_DT_U` |
+| `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY_DT` | `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY_DT_U` |
+| `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY_DT` | `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY_DT_U` |
+
+The standard deviation arguments after the plain inputs are, in order: `terms_sd`, `t_crit_sd`, the critical-value deviation (`p_crit_sd` or `rho_crit_sd`, absent for the surface tension functions) and `t_sd`.
+
+Functions that are in scope for uncertainty but that Excel does not have today, so they have no `_U` form here: `water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `melting_pressure` and `sublimation_pressure`.
+
 ## Release notes
 
 Newest first. The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-helmholtz/blob/main/CHANGELOG.md).
