@@ -151,14 +151,14 @@ def check(root: Path) -> list[str]:
     if (root / "docs/guide").is_dir():
         if not guide.is_file():
             faults.append("docs/guide/numbers-with-an-uncertainty.md: missing page")
-            guide = root / "docs/pages/functions.md"
-        guide_text = guide.read_text(encoding="utf-8")
-        faults.extend(f"docs/guide/numbers-with-an-uncertainty.md: banned text {word}"
-                      for word in BANNED if word.casefold() in guide_text.casefold())
-        faults.extend(f"{name}: missing link to numbers-with-an-uncertainty"
-                      for name in ("docs/guide/index.md", "docs/pages/functions.md")
-                      if "numbers-with-an-uncertainty" not in
-                      (root / name).read_text(encoding="utf-8"))
+        else:
+            guide_text = guide.read_text(encoding="utf-8")
+            faults.extend(f"docs/guide/numbers-with-an-uncertainty.md: banned text {word}"
+                          for word in BANNED if word.casefold() in guide_text.casefold())
+            faults.extend(f"{name}: missing link to numbers-with-an-uncertainty"
+                          for name in ("docs/guide/index.md", "docs/pages/functions.md")
+                          if "numbers-with-an-uncertainty" not in
+                          (root / name).read_text(encoding="utf-8"))
     paths = {root / p for p in
              ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
               "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md",
