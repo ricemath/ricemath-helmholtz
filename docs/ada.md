@@ -42,10 +42,12 @@ package W is new Ricemath_Helmholtz.Water_Melting (Long_Float);
 - `Residual.Double_Exp_Terms (Terms, Dens, Tau)` sums the double-exponential terms and gives the value and six partial derivatives (`Derivs_Result`). It names the first bad term field, then `delta`, then `tau`.
 - `Critical.Spinodal_Densities (Fluid, T)` gives `(Vapor, Liquid)` in mol/m^3 for `T` in K. It names `t` for a bad input; `No_Value` or `No_Convergence` when no root is found.
 - `Water_Transport` (generic over the float type) has `Water_Viscosity (T, Rho)` in Pa s, `Water_Viscosity_Enhanced (T, Rho, Drho_Dp, Drho_Dp_Ref)`, `Water_Conductivity (T, Rho)` in W/(m K) and `Water_Conductivity_Enhanced (T, Rho, C)` with the record `Conductivity_Critical`. `T` is in K and `Rho` in kg/m^3; a bad field gives an invalid-input error that names it.
+- `Ancillary.Ancillary_Temperature (Terms, T_Crit, P_Crit, T_Min, P)` inverts the pressure fit by bisection and gives T in K. Example: `Terms = [(-4.0, 1.0)]`, `T_Crit = 400.0`, `P_Crit = 1.0e6`, `T_Min = 200.0`, `P = 2.63597138115727E+05` gives `3.00000000000000E+02`; `T_Min = 500.0` gives an invalid-input error named `t_min`. A `P` below the fit at `T_Min` gives `No_Value`.
+- `Saturation_P_Auto.Saturation_P_From_Ancillary (Fluid, Pressure, Liquid, Vapor, T_Min, P)` (a generic child package over `Saturation_P` and `Ancillary`) finds the start with `Ancillary_Temperature` and the two density fits, then runs `Saturation_P`. It gives the `Saturation_P.Saturation` record.
 
 ## Optional uncertainty
 
-The uncertain forms of the water melting, double-exponential, spinodal and water transport functions are not in Ada yet.
+The uncertain forms of the water melting, double-exponential, spinodal, water transport and ancillary inverse functions are not in Ada yet.
 
 When a temperature has a standard deviation, give it as a `Measured` value. The same function
 name then gives the value, the standard deviation, the gradient and a note. Both calls side by side:

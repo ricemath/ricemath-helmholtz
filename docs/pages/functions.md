@@ -1459,6 +1459,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
 
+**Also in Ada:** `Ancillary.Ancillary_Temperature (Terms, T_Crit, P_Crit, T_Min, P)` gives the temperature in K (`Res.Result`). `P` is in Pa. A bad `t_min` or `p` gives an invalid-input error with that name; a `P` below the fit at `T_Min` gives a no-value error. Example: with `Terms = [(-4.0, 1.0)]`, `T_Crit = 400.0` and `P_Crit = 1.0e6`, `P = 2.63597138115727E+05` (the fit at 300 K) and `T_Min = 200.0` give `3.00000000000000E+02`; `T_Min = 500.0` gives an invalid-input error named `t_min`.
+
 ### saturation_p_from_ancillary
 
 **In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
@@ -1474,6 +1476,8 @@ The sections below also describe errors from called functions.
 **It fails when:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`.
 
 **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+**Also in Ada:** `Saturation_P_Auto.Saturation_P_From_Ancillary (Fluid, Pressure, Liquid, Vapor, T_Min, P)` in the generic child package `Ricemath_Helmholtz.Saturation_P_Auto`. It gives the `Saturation_P.Saturation` record (T in K, densities in mol/m^3, iterations), or the error of the first step that fails. The replay of `tests/data/saturation_auto.tsv` checks it.
 
 ## Gas behavior at low density
 

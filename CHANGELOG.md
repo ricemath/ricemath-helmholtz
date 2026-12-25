@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Ada: add `Ancillary_Temperature` and `Saturation_P_From_Ancillary` (package `Saturation_P_Auto`).
+
 - Ada: add `Water_Melting` with `Melting_Pressure`, `Melting_Range` and `Sublimation_Pressure`.
 
 - Ada: add `Double_Exp_Terms`, `Spinodal_Densities` and the `Water_Transport` package (water viscosity and conductivity, plain and enhanced).
