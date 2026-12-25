@@ -49,19 +49,39 @@ test_that("an invalid input is an R error", {
 
 # Uncertain t for the water, melting and sublimation functions. The class is the small S3 class of
 # test-uncertain.R (nominal, std_dev, covariance accessors), defined here again so the file runs alone.
-if (!exists("unc", mode = "function")) {
-  unc <- function(nominal, sens) structure(list(nom = nominal, sens = sens), class = "uncertain")
-  nominal <- function(x) x$nom
-  std_dev <- function(x) sqrt(sum(x$sens^2))
-  Ops.uncertain <- function(e1, e2) {
-    num <- function(x) if (inherits(x, "uncertain")) x$nom else x
-    sen <- function(x) if (inherits(x, "uncertain")) x$sens else c()
-    v <- get(.Generic)(num(e1), num(e2))
-    s <- switch(.Generic, "+" = c(sen(e1), sen(e2)), "*" = if (inherits(e1, "uncertain")) sen(e1) * num(e2) else sen(e2) * num(e1), stop("operator not needed"))
-    unc(v, s)
-  }
-  registerS3method("Ops", "uncertain", Ops.uncertain)
+unc <- function(nominal, sens) structure(list(nom = nominal, sens = sens), class = "uncertain")
+nominal <- function(x) x$nom
+std_dev <- function(x) if (is.null(x$sd)) sqrt(sum(x$sens^2)) else x$sd
+with_sd <- function(sd) {
+  x <- unc(200, c(a = 1))
+  x$sd <- sd
+  x
 }
+covariance <- function(x, y) {
+  keys <- intersect(names(x$sens), names(y$sens))
+  sum(x$sens[keys] * y$sens[keys])
+}
+Ops.uncertain <- function(e1, e2) {
+  num <- function(x) if (inherits(x, "uncertain")) x$nom else x
+  sen <- function(x) if (inherits(x, "uncertain")) x$sens else c()
+  a <- sen(e1)
+  b <- sen(e2)
+  keys <- union(names(a), names(b))
+  get <- function(v, k) if (k %in% names(v)) v[[k]] else 0
+  ga <- vapply(keys, function(k) get(a, k), 0)
+  gb <- vapply(keys, function(k) get(b, k), 0)
+  switch(.Generic,
+    "+" = unc(num(e1) + num(e2), ga + gb),
+    "-" = unc(num(e1) - num(e2), ga - gb),
+    "*" = {
+      if (inherits(e1, "uncertain") && inherits(e2, "uncertain")) stop("product not needed")
+      unc(num(e1) * num(e2), if (inherits(e1, "uncertain")) ga * num(e2) else gb * num(e1))
+    },
+    stop("operator not needed"))
+}
+
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 
 test_that("R uncertain water calls: plain bits, slope against a central difference, reference rows", {
   cases <- list(
@@ -102,7 +122,7 @@ test_that("R uncertain water calls: plain bits, slope against a central differen
 test_that("an invalid input to an uncertain water call is an R error", {
   expect_error(rm_water_viscosity(unc(298.15, c(a = 0.5)), -1), class = "ricemath_invalid_input")
   expect_error(rm_sublimation_pressure(unc(300, c(a = 0.5))), class = "ricemath_invalid_input")
-  expect_error(rm_melting_pressure("Ih", unc(260, c(a = -1))), class = "ricemath_error")
+  expect_error(rm_melting_pressure("Ih", { x <- unc(260, c(a = 1)); x$sd <- -1; x }), class = "ricemath_error")
   expect_error(rm_water_viscosity(unc(298.15, c(a = 0.5)), unc(998, c(a = 1))), "only t")
 })
 
