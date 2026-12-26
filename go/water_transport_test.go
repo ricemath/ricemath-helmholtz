@@ -70,11 +70,20 @@ func TestWaterTransportGradientAndCorrelation(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		plain, _ := c.plain(c.x)
+		plain, perr := c.plain(c.x)
+		if perr != nil {
+			t.Fatalf("%s: plain: %v", c.name, perr)
+		}
 		if math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 			t.Fatalf("%s: value bits differ", c.name)
 		}
-		fd := fdGrad(func(x []float64) float64 { v, _ := c.plain(x); return v }, c.x)
+		fd := fdGrad(func(x []float64) float64 {
+			v, perr := c.plain(x)
+			if perr != nil {
+				t.Fatalf("%s: plain: %v", c.name, perr)
+			}
+			return v
+		}, c.x)
 		if len(p.Gradient) != n {
 			t.Fatalf("%s: gradient length %d", c.name, len(p.Gradient))
 		}
@@ -96,7 +105,10 @@ func TestWaterTransportGradientAndCorrelation(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s corr: %v", c.name, err)
 		}
-		want, _ := Propagate(p.Gradient, u, corr)
+		want, werr := Propagate(p.Gradient, u, corr)
+		if werr != nil {
+			t.Fatalf("%s: propagate: %v", c.name, werr)
+		}
 		if !near(pc.Output.StdDev, want, 1e-12) || near(pc.Output.StdDev, p.Output.StdDev, 1e-9) {
 			t.Errorf("%s: correlated sd %v want %v (independent %v)", c.name, pc.Output.StdDev, want, p.Output.StdDev)
 		}
@@ -109,27 +121,30 @@ func TestWaterTransportGradientAndCorrelation(t *testing.T) {
 func TestWaterTransportUForms(t *testing.T) {
 	m := func(v, u float64) Measured { return Measured{v, u} }
 	a, err := WaterViscosityU(m(400, 0.5), m(900, 2))
-	b, _ := WaterViscosity(400, 900)
+	b := mustValue(t)(WaterViscosity(400, 900))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	a, err = WaterConductivityU(m(400, 0.5), m(900, 2))
-	b, _ = WaterConductivity(400, 900)
+	b = mustValue(t)(WaterConductivity(400, 900))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	a, err = WaterViscosityEnhancedU(m(640, 0.1), m(300, 1), m(3e-8, 1e-10), m(1e-9, 0))
-	b, _ = WaterViscosityEnhanced(640, 300, 3e-8, 1e-9)
+	b = mustValue(t)(WaterViscosityEnhanced(640, 300, 3e-8, 1e-9))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	a, err = WaterConductivityEnhancedU(m(640, 0.1), m(300, 1), m(6000, 1), m(3000, 1), m(4e-5, 1e-7), m(3e-8, 1e-10), m(1e-9, 0))
-	b, _ = WaterConductivityEnhanced(640, 300, 6000, 3000, 4e-5, 3e-8, 1e-9)
+	b = mustValue(t)(WaterConductivityEnhanced(640, 300, 6000, 3000, 4e-5, 3e-8, 1e-9))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	// exact inputs give a zero standard deviation
-	a, _ = WaterViscosityU(Exact(400), Exact(900))
+	a, err = WaterViscosityU(Exact(400), Exact(900))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if a.StdDev != 0 || a.Warning != nil {
 		t.Fatalf("%v", a)
 	}
@@ -162,7 +177,10 @@ func dpForXi(t, rho, ref, xi float64) float64 {
 	lo, hi := ref*970.644/t, 1.0
 	for i := 0; i < 200; i++ {
 		mid := (lo + hi) / 2
-		x, _ := correlationLength(t, rho, mid, ref)
+		x, xerr := correlationLength(t, rho, mid, ref)
+		if xerr != nil {
+			return math.NaN()
+		}
 		if x < xi {
 			lo = mid
 		} else {
@@ -214,8 +232,19 @@ func TestWaterConductivitySeam(t *testing.T) {
 	}
 	// rho = 0: base value, no enhancement
 	r, err = WaterConductivityEnhancedU(m(tv, 0.1), Exact(0), m(6000, 0), m(3000, 0), m(4e-5, 0), m(3e-8, 0), Exact(0))
-	base, _ := WaterConductivity(tv, 0)
+	base := mustValue(t)(WaterConductivity(tv, 0))
 	if err != nil || r.Value != base {
 		t.Fatalf("rho=0: %v %v", r, err)
+	}
+}
+
+// mustValue returns a checker: it returns v, and fails the test when the function that made v returned an error.
+func mustValue(t *testing.T) func(v float64, err error) float64 {
+	return func(v float64, err error) float64 {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
 	}
 }
