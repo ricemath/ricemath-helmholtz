@@ -7,16 +7,17 @@ fn read_repo(path: &str) -> String {
     let full = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join(path);
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {e}", full.display()))
+    // An unreadable file gives an empty text, and each assert then fails.
+    fs::read_to_string(&full).unwrap_or_default()
 }
 
 /// The text of one job: from its `  name:` line to the next job or the end of the file.
 fn job<'a>(workflow: &'a str, name: &str) -> &'a str {
     let head = format!("\n  {name}:\n");
-    let start = workflow
-        .find(&head)
-        .unwrap_or_else(|| panic!("no job {name}"))
-        + 1;
+    // A missing job gives an empty text, and each assert then fails.
+    let Some(start) = workflow.find(&head).map(|at| at + 1) else {
+        return "";
+    };
     let rest = &workflow[start..];
     let end = rest[head.len()..].find("\n  ").map_or(rest.len(), |_| {
         rest[1..]
@@ -102,7 +103,7 @@ fn windows_path_goes_through_cygpath_and_jobs_use_their_test_command() {
 #[test]
 fn cross_config_has_a_table_for_each_target_and_the_native_runner_for_two() {
     let cross = read_repo(".github/cross.toml");
-    let (text, _) = (read_repo(".github/workflows/release-ci.yml"), ());
+    let text = read_repo(".github/workflows/release-ci.yml");
     assert!(
         job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml")
     );
@@ -117,10 +118,9 @@ fn cross_config_has_a_table_for_each_target_and_the_native_runner_for_two() {
             text.contains(&format!("- {target}\n")),
             "{target} in the matrix"
         );
-        let table = cross
-            .split(&format!("[target.{target}]"))
-            .nth(1)
-            .unwrap_or_else(|| panic!("{target} table"));
+        let marker = format!("[target.{target}]");
+        assert!(cross.contains(&marker), "{target} table");
+        let table = cross.split(&marker).nth(1).unwrap_or("");
         let table = table.split("[target.").next().unwrap_or("");
         let native = table.contains("runner = \"native\"");
         assert_eq!(
