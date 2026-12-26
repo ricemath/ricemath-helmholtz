@@ -597,6 +597,10 @@ print(signif(out, 6))
 
 **Not yet offered in R:** these functions of the C library need arrays of terms or mixture records, and the R glue does not marshal them yet: `ancillary_temperature`, `departure`, `double_exp_terms`, `gauss_terms`, `mixture_alpha`, `mixture_alpha_departure`, `nonanalytic_terms`, `power_terms`, `reducing_gerg`, `reducing_lj`, `saturation_p_from_ancillary`, `saturation_t_from_ancillary`, `sinh_cosh_terms`. Use `rm_alphar` for the sums of terms.
 
+## Numbers with an uncertainty
+
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 ### 0.1.2 — R 2026-12-16

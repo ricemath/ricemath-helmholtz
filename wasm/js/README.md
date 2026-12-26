@@ -1839,6 +1839,8 @@ A two-deviation interval of `t` that leaves the range of the function still retu
 The result holds `warnings: [{ kind: 'near_limit', input: 't' }]` and `console.warn` prints the same text.
 A slope that is infinite at `t = t_crit` with `stdDev > 0` throws `HelmholtzError` with code `unavailable`.
 
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 ### 0.1.1 (JavaScript, 2026-12-12)
