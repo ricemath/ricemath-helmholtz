@@ -17,8 +17,16 @@ include = [
     "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/validation-report.json", "/docs/guide/**",
     "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
     "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
-    # Tests of the repository tools (they read tools/, .cargo/, capi/ and excel-xll/): not packed.
+    # Tests of the repository itself (they read documents, tools/, capi/ and other folders outside the
+    # package, or start python3, node, git or a compiler): not packed. tools/gate.sh runs them.
     "!/tests/fn_docs_check.rs", "!/tests/gen_fixtures.rs", "!/tests/lint_gate.rs",
+    "!/tests/ada_*.rs", "!/tests/cobol_*.rs", "!/tests/fortran_*.rs", "!/tests/python_uncertain.rs",
+    "!/tests/java_acceptance.rs", "!/tests/matlab_uncertain_doc.rs", "!/tests/benchmarks_doc.rs",
+    "!/tests/doc_examples.rs", "!/tests/docs_*.rs", "!/tests/readme_*.rs",
+    "!/tests/uncertainty_docs.rs", "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/version_gate.rs", "!/tests/release_workflow.rs", "!/tests/lint_baseline.rs",
+    "!/tests/plain_api_unchanged.rs", "!/tests/mixture_record.rs", "!/tests/bibliography/**",
+    "!/tests/tool_present/**",
 ]
 
 [[bench]]

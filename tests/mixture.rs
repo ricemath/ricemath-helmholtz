@@ -416,15 +416,3 @@ fn departure_bad_inputs() {
         assert_eq!(run(&x, &[bad], 1.0, &mut dx), "f");
     });
 }
-
-#[test]
-fn x56_record_lists_functions_and_marks_synthetic_tests() {
-    let record = include_str!("../docs/expansion/x56-mixtures-and-departure-funct.md");
-    #[rustfmt::skip]
-    let needed = ["mixture::departure(", "mixture::mixture_alpha_departure(", "synthetic", "Later work",
-        "departure_matches_synthetic_mpmath", "alpha_with_departure_matches_synthetic_mpmath"];
-    for text in needed {
-        assert!(record.contains(text), "{text}");
-    }
-    assert!(!record.contains("| to build |"));
-}
