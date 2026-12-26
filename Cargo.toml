@@ -13,10 +13,6 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Extra paths read by tests/doc_examples.rs (metadata, guide pages and the README and guide links).
-    "/PLAN.md", "/spec/**", "/docs/metadata.toml", "/docs/validation-report.json", "/docs/guide/**",
-    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
-    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
     # Tests of the repository itself (they read documents, tools/, capi/ and other folders outside the
     # package, or start python3, node, git or a compiler): not packed. tools/gate.sh runs them.
     "!/tests/fn_docs_check.rs", "!/tests/gen_fixtures.rs", "!/tests/lint_gate.rs",
