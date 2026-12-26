@@ -258,7 +258,12 @@ TOP = {
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 }
 FOLDERS = ("src/", "tests/", "examples/", "benches/")
-EXTRA = ()
+# Extra paths of the Cargo.toml include list: files that tests/doc_examples.rs reads or links.
+EXTRA = (
+    "PLAN.md", "spec/", "docs/metadata.toml", "docs/validation-report.json", "docs/guide/",
+    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
+    "docs/perl.md", "docs/python.md", "docs/wasm.md",
+)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
