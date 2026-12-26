@@ -6,7 +6,7 @@ import struct
 import warnings
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, overload
 
 import pyrmathhelmholtz as helm
 import pytest
@@ -105,7 +105,15 @@ def bits(x: float) -> bytes:
     return struct.pack("<d", x)
 
 
-def call(name: str, t: object) -> Num:
+@overload
+def call(name: str, t: float) -> float: ...
+
+
+@overload
+def call(name: str, t: object) -> Num: ...
+
+
+def call(name: str, t: object) -> float | Num:
     """Call a public function with the shared terms and constants."""
     return getattr(helm, name)(TERMS, TC, *EXACT[name], t)
 
