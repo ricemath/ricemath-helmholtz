@@ -35,6 +35,8 @@ public static class Program
             Console.WriteLine("replay: " + rows + " fixture rows agree, four threads agree");
             Errors();
             Console.WriteLine("errors: ok");
+            UncertainTests.Run();
+            Console.WriteLine("uncertain: ok");
             Loader();
             Console.WriteLine("loader: ok");
             ReadmeExample();
