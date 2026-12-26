@@ -105,7 +105,7 @@ def bits(x: float) -> bytes:
     return struct.pack("<d", x)
 
 
-def call(name: str, t: object) -> Any:
+def call(name: str, t: object) -> Num:
     """Call a public function with the shared terms and constants."""
     return getattr(helm, name)(TERMS, TC, *EXACT[name], t)
 
