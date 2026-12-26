@@ -4,36 +4,42 @@
 use std::{fs, path::PathBuf};
 
 fn read_repo(path: &str) -> String {
-    let full = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join(path);
+    let full = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(path);
     fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {e}", full.display()))
 }
 
 /// The text of one job: from its `  name:` line to the next job or the end of the file.
 fn job<'a>(workflow: &'a str, name: &str) -> &'a str {
     let head = format!("\n  {name}:\n");
-    let start = workflow.find(&head).unwrap_or_else(|| panic!("no job {name}")) + 1;
+    let start = workflow
+        .find(&head)
+        .unwrap_or_else(|| panic!("no job {name}"))
+        + 1;
     let rest = &workflow[start..];
-    let end = rest[head.len()..]
-        .find("\n  ")
-        .map_or(rest.len(), |_| {
-            rest[1..]
-                .lines()
-                .scan(1, |at, line| {
-                    let here = *at;
-                    *at += line.len() + 1;
-                    Some((here, line))
-                })
-                .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
-                .map_or(rest.len(), |(at, _)| at)
-        });
+    let end = rest[head.len()..].find("\n  ").map_or(rest.len(), |_| {
+        rest[1..]
+            .lines()
+            .scan(1, |at, line| {
+                let here = *at;
+                *at += line.len() + 1;
+                Some((here, line))
+            })
+            .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
+            .map_or(rest.len(), |(at, _)| at)
+    });
     &rest[..end]
 }
 
 fn workflows() -> Vec<(&'static str, String)> {
-    ["docs/sources/ci-template/release-ci.yml", ".github/workflows/release-ci.yml"]
-        .into_iter()
-        .map(|p| (p, read_repo(p)))
-        .collect()
+    [
+        "docs/sources/ci-template/release-ci.yml",
+        ".github/workflows/release-ci.yml",
+    ]
+    .into_iter()
+    .map(|p| (p, read_repo(p)))
+    .collect()
 }
 
 #[test]
@@ -41,10 +47,16 @@ fn each_job_tests_the_unpacked_package() {
     for (path, text) in workflows() {
         for name in ["native", "musl", "emulated"] {
             let body = job(&text, name);
-            assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{path} {name}: package");
+            assert!(
+                body.contains("cargo package --no-verify --allow-dirty --locked"),
+                "{path} {name}: package"
+            );
             assert!(body.contains("tar -xzf"), "{path} {name}: unpack");
             assert!(body.contains("unpacked"), "{path} {name}: unpacked folder");
-            assert!(body.contains("$LIB_CRATE"), "{path} {name}: crate name from env");
+            assert!(
+                body.contains("$LIB_CRATE"),
+                "{path} {name}: crate name from env"
+            );
         }
     }
 }
@@ -53,9 +65,15 @@ fn each_job_tests_the_unpacked_package() {
 fn native_and_musl_check_for_exactly_one_crate_file() {
     for (path, text) in workflows() {
         for name in ["native", "musl"] {
-            assert!(job(&text, name).contains("expected exactly one .crate file"), "{path} {name}");
+            assert!(
+                job(&text, name).contains("expected exactly one .crate file"),
+                "{path} {name}"
+            );
         }
-        assert!(job(&text, "emulated").contains("expected exactly one .crate file"), "{path} emulated");
+        assert!(
+            job(&text, "emulated").contains("expected exactly one .crate file"),
+            "{path} emulated"
+        );
     }
 }
 
@@ -64,9 +82,20 @@ fn windows_path_goes_through_cygpath_and_jobs_use_their_test_command() {
     for (path, text) in workflows() {
         let native = job(&text, "native");
         assert!(native.contains("cygpath -u"), "{path}: cygpath");
-        assert!(native.contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"), "{path}");
-        assert!(job(&text, "musl").contains("cargo test --release)"), "{path}: musl test");
-        assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }}"), "{path}");
+        assert!(
+            native.contains(
+                "CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release"
+            ),
+            "{path}"
+        );
+        assert!(
+            job(&text, "musl").contains("cargo test --release)"),
+            "{path}: musl test"
+        );
+        assert!(
+            job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }}"),
+            "{path}"
+        );
     }
 }
 
@@ -74,12 +103,30 @@ fn windows_path_goes_through_cygpath_and_jobs_use_their_test_command() {
 fn cross_config_has_a_table_for_each_target_and_the_native_runner_for_two() {
     let cross = read_repo(".github/cross.toml");
     let (text, _) = (read_repo(".github/workflows/release-ci.yml"), ());
-    assert!(job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml"));
-    for target in ["i686-unknown-linux-gnu", "armv7-unknown-linux-gnueabihf", "s390x-unknown-linux-gnu", "riscv64gc-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        assert!(text.contains(&format!("- {target}\n")), "{target} in the matrix");
-        let table = cross.split(&format!("[target.{target}]")).nth(1).unwrap_or_else(|| panic!("{target} table"));
+    assert!(
+        job(&text, "emulated").contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml")
+    );
+    for target in [
+        "i686-unknown-linux-gnu",
+        "armv7-unknown-linux-gnueabihf",
+        "s390x-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-gnu",
+        "powerpc64le-unknown-linux-gnu",
+    ] {
+        assert!(
+            text.contains(&format!("- {target}\n")),
+            "{target} in the matrix"
+        );
+        let table = cross
+            .split(&format!("[target.{target}]"))
+            .nth(1)
+            .unwrap_or_else(|| panic!("{target} table"));
         let table = table.split("[target.").next().unwrap_or("");
         let native = table.contains("runner = \"native\"");
-        assert_eq!(native, target.starts_with("s390x") || target.starts_with("powerpc64le"), "{target}");
+        assert_eq!(
+            native,
+            target.starts_with("s390x") || target.starts_with("powerpc64le"),
+            "{target}"
+        );
     }
 }
