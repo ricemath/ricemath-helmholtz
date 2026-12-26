@@ -360,7 +360,9 @@ test_that("integer matrices and vectors work in saturation-from-ancillary and mi
   l_terms <- ancillary_of(2)
   v_terms <- ancillary_of(3)
   expect_true(is.numeric(rm_saturation_t_from_ancillary(f, l_terms, v_terms, 242.67198181152344)))
-  expect_true(is.numeric(rm_saturation_p_from_ancillary(f, p_terms, l_terms, v_terms, 121.33599090576172, 150249.86991505206)))
+  l_scaled <- l_terms
+  l_scaled[, 1] <- l_scaled[, 1] * 0.55506914854049683
+  expect_true(is.numeric(rm_saturation_p_from_ancillary(f, p_terms, l_scaled, v_terms, 121.33599090576172, 150249.86991505206)))
   comps <- mix_components(2L)
   comps[[1]]$critical <- c(200L, 8000L)
   expect_true(is.list(rm_mixture_alpha(c(0.25, 0.75), comps, c(t_r = 320, rho_r = 5120), 0.5, 1.25)))
