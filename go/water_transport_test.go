@@ -121,22 +121,22 @@ func TestWaterTransportGradientAndCorrelation(t *testing.T) {
 func TestWaterTransportUForms(t *testing.T) {
 	m := func(v, u float64) Measured { return Measured{v, u} }
 	a, err := WaterViscosityU(m(400, 0.5), m(900, 2))
-	b := mustValue(t, WaterViscosity(400, 900))
+	b := mustValue(t)(WaterViscosity(400, 900))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	a, err = WaterConductivityU(m(400, 0.5), m(900, 2))
-	b = mustValue(t, WaterConductivity(400, 900))
+	b = mustValue(t)(WaterConductivity(400, 900))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	a, err = WaterViscosityEnhancedU(m(640, 0.1), m(300, 1), m(3e-8, 1e-10), m(1e-9, 0))
-	b = mustValue(t, WaterViscosityEnhanced(640, 300, 3e-8, 1e-9))
+	b = mustValue(t)(WaterViscosityEnhanced(640, 300, 3e-8, 1e-9))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
 	a, err = WaterConductivityEnhancedU(m(640, 0.1), m(300, 1), m(6000, 1), m(3000, 1), m(4e-5, 1e-7), m(3e-8, 1e-10), m(1e-9, 0))
-	b = mustValue(t, WaterConductivityEnhanced(640, 300, 6000, 3000, 4e-5, 3e-8, 1e-9))
+	b = mustValue(t)(WaterConductivityEnhanced(640, 300, 6000, 3000, 4e-5, 3e-8, 1e-9))
 	if err != nil || a.StdDev <= 0 || a.Value != b {
 		t.Fatalf("%v %v", a, err)
 	}
@@ -232,17 +232,19 @@ func TestWaterConductivitySeam(t *testing.T) {
 	}
 	// rho = 0: base value, no enhancement
 	r, err = WaterConductivityEnhancedU(m(tv, 0.1), Exact(0), m(6000, 0), m(3000, 0), m(4e-5, 0), m(3e-8, 0), Exact(0))
-	base := mustValue(t, WaterConductivity(tv, 0))
+	base := mustValue(t)(WaterConductivity(tv, 0))
 	if err != nil || r.Value != base {
 		t.Fatalf("rho=0: %v %v", r, err)
 	}
 }
 
-// mustValue returns v, and fails the test when the function that made it returned an error.
-func mustValue(t *testing.T, v float64, err error) float64 {
-	t.Helper()
-	if err != nil {
-		t.Fatal(err)
+// mustValue returns a checker: it returns v, and fails the test when the function that made v returned an error.
+func mustValue(t *testing.T) func(v float64, err error) float64 {
+	return func(v float64, err error) float64 {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
 	}
-	return v
 }
