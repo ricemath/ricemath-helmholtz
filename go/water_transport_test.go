@@ -191,7 +191,7 @@ func dpForXi(t, rho, ref, xi float64) float64 {
 		mid := (lo + hi) / 2
 		x, xerr := correlationLength(t, rho, mid, ref)
 		if xerr != nil {
-			t.Fatal(xerr)
+			return math.NaN()
 		}
 		if x < xi {
 			lo = mid
