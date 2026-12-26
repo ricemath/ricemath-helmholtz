@@ -720,6 +720,10 @@ Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero,
 
 These functions have no Fortran call yet, or are Rust-only helpers: `mixture_alpha` and `mixture_alpha_departure` need nested lists of components, which this module does not have yet.
 
+## Numbers with an uncertainty
+
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 This page adds the water viscosity, water conductivity, melting pressure, melting range and sublimation pressure calls.

@@ -931,6 +931,10 @@ melting range = 251.165000000 to 273.160000000 K
 sublimation pressure = 8.94735274019 Pa
 ```
 
+## Numbers with an uncertainty
+
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 Version 0.1.2: Java 22 FFM support for both float precisions, pure-fluid calculations and mixture calculations.

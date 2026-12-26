@@ -2618,6 +2618,17 @@ All functions support `f32` and `f64` through the sealed `Float` trait. Use the 
 The library allocates nothing and borrows the coefficient slices.
 Transcendental operations use `libm`.
 
+## Numbers with an uncertainty
+
+You do not need this section to use the library. Use it when you measured an input and want the standard deviation of the result. The plain call stays as it is.
+
+| Plain call | Uncertain call |
+|---|---|
+| `water_viscosity(400.0, 900.0)?` | `water_viscosity_u(t, rho)?` |
+| a number in Pa s | `value` (same bits), `std_dev`, optional `warning` |
+
+Make `t` and `rho` with `Measured::new(value, std_dev)?`, in the order of the plain function. A warning `near_limit` names an input that is within 2 standard deviations of its limit. The [guide](docs/guide/numbers-with-an-uncertainty.md) has a worked example, the warnings, correlated inputs and the outputs that are unavailable.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 53 functions.

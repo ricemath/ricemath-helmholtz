@@ -218,6 +218,10 @@ Fallible functions return a Rust `Result`.
 `NoConvergence` means a solver did not meet its stop rule.
 The sections below also describe errors from called functions.
 
+## Numbers with an uncertainty
+
+The functions that have a `_u` form take measured numbers (a value and a standard deviation) and give the result with its standard deviation. Each `_u` section below names the warning `near_limit`, the corners and the jumps of its function. The [guide](../guide/numbers-with-an-uncertainty.md) explains them with an example. The functions that take a fluid record or arrays of terms take plain numbers only.
+
 ## Fluid data and derivative sets
 
 ### Ideal::check
@@ -2260,7 +2264,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the sublimation pressure in Pa when the inputs are measured numbers with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` plus or minus 2 standard deviations outside 50 K to 273.16 K, the result has the `near_limit` warning that names `t`.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` plus or minus 2 standard deviations outside 50 K to 273.16 K, the result has the `near_limit` warning that names `t`. There is no corner and no jump.
 
 **How it fits:** [`sublimation_pressure`](#sublimation_pressure) is the plain call, with no change.
 
@@ -2314,7 +2318,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the dynamic viscosity in Pa s when the inputs are measured numbers with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it. There is no corner and no jump.
 
 **How it fits:** [`water_viscosity`](#water_viscosity) is the plain call, with no change.
 
@@ -2332,7 +2336,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the dynamic viscosity in Pa s when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it. There is no corner and no jump.
 
 **How it fits:** [`water_viscosity`](#water_viscosity) is the plain call, with no change.
 
@@ -2350,7 +2354,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the dynamic viscosity in Pa s and its full gradient from arrays of value and standard deviation of t, rho.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it. There is no corner and no jump.
 
 **How it fits:** [`water_viscosity`](#water_viscosity) is the plain call, with no change.
 
@@ -2422,7 +2426,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the thermal conductivity in W/(m K) when the inputs are measured numbers with a standard deviation.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it. There is no corner and no jump.
 
 **How it fits:** [`water_conductivity`](#water_conductivity) is the plain call, with no change.
 
@@ -2440,7 +2444,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the thermal conductivity in W/(m K) when the inputs are measured numbers with a standard deviation. It works in `f32` and rounds once at the end.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it. There is no corner and no jump.
 
 **How it fits:** [`water_conductivity`](#water_conductivity) is the plain call, with no change.
 
@@ -2458,7 +2462,7 @@ These helpers are for callers who want to carry a standard deviation with a numb
 
 **In plain words:** Finds the thermal conductivity in W/(m K) and its full gradient from arrays of value and standard deviation of t, rho.
 
-**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it.
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): the exact partial derivatives times the standard deviations, with the correlations of the table (none means independent). All inputs exact give a standard deviation of 0. The formula has one piece. With `t` or `rho` plus or minus 2 standard deviations outside its range, the result has the `near_limit` warning that names it. There is no corner and no jump.
 
 **How it fits:** [`water_conductivity`](#water_conductivity) is the plain call, with no change.
 

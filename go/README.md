@@ -1884,6 +1884,10 @@ The Go results were compared with a reference that uses 60 decimal digits. The c
 
 The full table is in the [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json).
 
+## Numbers with an uncertainty
+
+To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
+
 ## Release notes
 
 Newest first. Only changes that a Go user can see are listed.
