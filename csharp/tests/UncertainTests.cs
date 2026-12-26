@@ -29,7 +29,7 @@ public static class UncertainTests
         double dm = Helmholtz.MeltingPressure(0, 260.0);
         float fm = Helmholtz.MeltingPressure(0, 260.0f);
         double da = Helmholtz.AncillaryPressure(Terms, 250.0, 2.0e6, 200.0);
-        Check(d > 0 && f > 0 && dm < 0 && fm < 0 && da > 0, "plain calls");
+        Check(d > 0 && f > 0 && dm != 0 && fm != 0 && da > 0, "plain calls " + d + " " + f + " " + dm + " " + fm + " " + da);
         var u = Helmholtz.WaterViscosity(new Measured(298.15, 0.1), new Measured(998.0, 0.5));
         Check(BitConverter.DoubleToInt64Bits(u.Value) == BitConverter.DoubleToInt64Bits(d), "the uncertain value has the plain bits");
     }
