@@ -189,6 +189,12 @@ rm_flash_trho <- function(fluid, t, rho, rho_l0, vapor_start) {
 }
 
 rm_water <- function(id, ...) rm_unwrap(.Call(C_water, id, rm_nums(...)))
+# A call whose t is an object of class "uncertain" goes to rm_water_uncertain; every other call is plain.
+rm_water_t <- function(id, t, rest, ice = NULL) {
+  env <- parent.frame(2L)
+  if (is.object(t) || is.list(t)) return(rm_water_uncertain(id, t, rest, ice, env))
+  if (is.null(ice)) do.call(rm_water, c(list(id, t), rest)) else rm_water(id, ice, t)
+}
 rm_ice <- c(Ih = 0L, III = 1L, V = 2L, VI = 3L, VII = 4L)
 rm_ice_code <- function(ice) {
   code <- if (is.character(ice) && length(ice) == 1L) unname(rm_ice[ice]) else ice
@@ -198,23 +204,23 @@ rm_ice_code <- function(ice) {
 
 #' Water viscosity in Pa s (IAPWS R12-08); t in K, rho in kg/m^3.
 #' @export
-rm_water_viscosity <- function(t, rho) rm_water(0L, t, rho)
+rm_water_viscosity <- function(t, rho) rm_water_t(0L, t, list(rho))
 #' @export
-rm_water_viscosity_enhanced <- function(t, rho, drho_dp, drho_dp_ref) rm_water(1L, t, rho, drho_dp, drho_dp_ref)
+rm_water_viscosity_enhanced <- function(t, rho, drho_dp, drho_dp_ref) rm_water_t(1L, t, list(rho, drho_dp, drho_dp_ref))
 #' @export
-rm_water_conductivity <- function(t, rho) rm_water(2L, t, rho)
+rm_water_conductivity <- function(t, rho) rm_water_t(2L, t, list(rho))
 #' @param critical a named list: cp, cv, viscosity, drho_dp, drho_dp_ref
 #' @export
 rm_water_conductivity_enhanced <- function(t, rho, critical) {
-  rm_water(3L, t, rho, critical$cp, critical$cv, critical$viscosity, critical$drho_dp, critical$drho_dp_ref)
+  rm_water_t(3L, t, list(rho, critical$cp, critical$cv, critical$viscosity, critical$drho_dp, critical$drho_dp_ref))
 }
 #' Melting pressure in Pa of an ice form (Ih, III, V, VI, VII) at t in K.
 #' @export
-rm_melting_pressure <- function(ice, t) rm_water(4L, rm_ice_code(ice), t)
+rm_melting_pressure <- function(ice, t) rm_water_t(4L, t, list(), ice = rm_ice_code(ice))
 #' @export
 rm_melting_range <- function(ice) stats::setNames(rm_water(5L, rm_ice_code(ice)), c("lo", "hi"))
 #' @export
-rm_sublimation_pressure <- function(t) rm_water(6L, t)
+rm_sublimation_pressure <- function(t) rm_water_t(6L, t, list())
 
 # Sums of terms: a matrix per term kind (columns as in rm_alphar); the result has a, a_d, a_t, a_dd, a_dt, a_tt.
 #' @export

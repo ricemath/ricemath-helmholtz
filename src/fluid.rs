@@ -58,6 +58,10 @@ impl<T: Float> Derivs<T> {
     /// # See also
     ///
     /// [`Self::plus`] adds contributions; [`Self::to_array`] exposes the six fields.
+    /// # References
+    ///
+    /// - Method: `docs/methods/fluid.md#derivs-accessors`.
+    /// - Status: complete (definition).
     #[must_use]
     pub fn zero() -> Self {
         Self {
@@ -99,6 +103,10 @@ impl<T: Float> Derivs<T> {
     /// # See also
     ///
     /// [`Self::zero`] starts an accumulator; [`crate::alphar`] sums residual term kinds.
+    /// # References
+    ///
+    /// - Method: `docs/methods/fluid.md#derivs-accessors`.
+    /// - Status: complete (definition).
     #[must_use]
     pub fn plus(self, other: Self) -> Self {
         Self {
@@ -141,6 +149,10 @@ impl<T: Float> Derivs<T> {
     /// # See also
     ///
     /// [`Self::plus`] combines derivative sets; [`crate::alpha0`] evaluates ideal derivatives.
+    /// # References
+    ///
+    /// - Method: `docs/methods/fluid.md#derivs-accessors`.
+    /// - Status: complete (definition).
     #[must_use]
     pub fn to_array(self) -> [T; 6] {
         [self.a, self.a_d, self.a_t, self.a_dd, self.a_dt, self.a_tt]
@@ -227,6 +239,10 @@ impl<T: Float> Ideal<'_, T> {
     /// # See also
     ///
     /// [`Fluid::check`] validates all fluid data; [`crate::alpha0`] evaluates the ideal part.
+    /// # References
+    ///
+    /// - Method: `docs/methods/fluid.md#idealcheck`.
+    /// - Status: complete (definition).
     pub fn check(&self) -> Result<(), Error> {
         check_finite("a1", self.a1)?;
         check_finite("a2", self.a2)?;
@@ -412,6 +428,10 @@ impl<T: Float> Residual<'_, T> {
     /// # See also
     ///
     /// [`Fluid::check`] validates the full fluid; [`crate::alphar`] evaluates all residual terms.
+    /// # References
+    ///
+    /// - Method: `docs/methods/fluid.md#residualcheck`.
+    /// - Status: complete (definition).
     pub fn check(&self) -> Result<(), Error> {
         check_power_terms(self.power)?;
         check_gauss_terms(self.gauss)?;
@@ -490,6 +510,10 @@ impl<T: Float> Fluid<'_, T> {
     /// # See also
     ///
     /// [`Ideal::check`] and [`Residual::check`] validate the two coefficient sets separately.
+    /// # References
+    ///
+    /// - Method: `docs/methods/fluid.md#fluidcheck`.
+    /// - Status: complete (definition).
     pub fn check(&self) -> Result<(), Error> {
         check_positive("t_red", self.t_red)?;
         check_positive("rho_red", self.rho_red)?;

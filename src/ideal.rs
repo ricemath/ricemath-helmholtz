@@ -68,6 +68,11 @@ use crate::fluid::{Derivs, Ideal, PlanckEinstein};
 ///
 /// [`crate::alphar`] evaluates the residual contribution.
 /// [`crate::state()`] combines both parts into dimensional properties.
+/// # References
+///
+/// - Method: `docs/methods/ideal.md#alpha0`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - Span (2000), role see-also: not read; the locator is missing.
 pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error> {
     ideal.check()?;
     check_positive("delta", delta)?;
@@ -143,6 +148,10 @@ pub fn alpha0<T: Float>(ideal: &Ideal<'_, T>, delta: T, tau: T) -> Result<Derivs
 ///
 /// [`alpha0`] evaluates the standard ideal contribution; add these plain derivatives
 /// to it when the caller's ideal model contains generalized terms.
+/// # References
+///
+/// - Method: `docs/methods/ideal.md#sinh_cosh_terms`.
+/// - Status: complete (derived).
 pub fn sinh_cosh_terms<T: Float>(
     sinh: &[PlanckEinstein<T>],
     cosh: &[PlanckEinstein<T>],

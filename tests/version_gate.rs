@@ -1,10 +1,16 @@
 //! Given/When/Then coverage for the gate step that compares the Python and crate versions.
 
+#[cfg(unix)]
+mod tool_present;
+#[cfg(unix)]
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::Path;
 use std::process::Command;
 
 /// Run the actual version step of the gate in a tree with the given two versions.
+#[cfg(unix)]
 fn version_gate(name: &str, crate_version: &str, python_version: &str) -> std::process::Output {
     let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
         .join("version_gate")
@@ -37,8 +43,12 @@ fn version_gate(name: &str, crate_version: &str, python_version: &str) -> std::p
         .unwrap()
 }
 
+#[cfg(unix)]
 #[test]
 fn differing_python_version_fails_the_gate() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given a pyproject version that differs from Cargo.toml, when the gate step runs, then it fails.
     let output = version_gate("differ", "0.1.1", "0.0.9");
     assert!(!output.status.success(), "{output:?}");
@@ -48,8 +58,12 @@ fn differing_python_version_fails_the_gate() {
     );
 }
 
+#[cfg(unix)]
 #[test]
 fn equal_versions_pass_the_gate() {
+    if !tool_present("bash", "--version") {
+        return;
+    }
     // Given equal versions, when the gate step runs, then it passes.
     let output = version_gate("equal", "0.1.1", "0.1.1");
     assert!(output.status.success(), "{output:?}");

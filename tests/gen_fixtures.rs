@@ -1,5 +1,8 @@
 //! Regression checks for fixture formatting without the optional oracle packages.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::process::Command;
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
@@ -49,6 +52,9 @@ fn check_python(body: &str) {
 
 #[test]
 fn generator_has_no_lint_baseline_or_diagnostics() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the generator, when the host lint driver checks it, then no exception is needed.
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--generator"])
@@ -65,6 +71,9 @@ fn generator_has_no_lint_baseline_or_diagnostics() {
 
 #[test]
 fn generator_lint_driver_preserves_failures() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given lint errors or launch failures, when the driver checks, then it rejects each one.
     check_python(
         r"
@@ -93,6 +102,9 @@ with patch.dict(namespace, ruff_pairs=lambda root: set()):
 
 #[test]
 fn formatting_preserves_bounds_order_and_drop_counters() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given exact, noisy and rejected rows, when formatted, then bounds and counters agree.
     check_python(
         r"
@@ -122,6 +134,9 @@ assert finish([], 'f64', {}) == []
 
 #[test]
 fn invalid_mirrors_keep_their_error_messages() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given inconsistent mirrors, when measured, then each diagnostic remains exact.
     check_python(
         r"
@@ -143,6 +158,9 @@ for value, message in cases:
 
 #[test]
 fn headers_match_committed_fixture_bytes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given committed headers, when reformatted, then every character remains unchanged.
     check_python(
         r"

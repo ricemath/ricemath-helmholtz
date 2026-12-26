@@ -2631,8 +2631,8 @@ Make `t` and `rho` with `Measured::new(value, std_dev)?`, in the order of the pl
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 16 functions.
-It has 3,390 `f64` rows (77 expected errors, 2,845 X comparisons) and 3,295 `f32` rows (77 expected errors, 2,762 X comparisons).
+The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 53 functions.
+For each function and number type, it gives the number of rows, the expected errors, the X comparisons and the largest error.
 The report compares this crate with independent calculations.
 
 - Check O replays a 60-digit mpmath calculation. Check S tests that calculation again at 110 digits. The rows include expected errors.
@@ -2682,6 +2682,10 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholt
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 Licence: MIT OR Apache-2.0.
+
+<!-- bibliography:start -->
+Sources and methods: 56 of 67 register entries are complete; 11 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

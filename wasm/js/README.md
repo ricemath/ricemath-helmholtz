@@ -1806,6 +1806,8 @@ Use this section when the temperature comes from a measurement with a known stan
 The plain calls do not change. Plain numbers give the same result, type and errors as before.
 Eight calls take a record `{ value, stdDev }` in place of the temperature `t`: `ancillaryPressure`,
 `ancillaryLiquidDensity`, `ancillaryVaporDensity`, their `Dt` forms, `surfaceTension` and `surfaceTensionDt`.
+Six water calls take the record in place of `t` too: `waterViscosity`, `waterViscosityEnhanced`, `waterConductivity`,
+`waterConductivityEnhanced`, `meltingPressure` and `sublimationPressure`. Their other arguments (for example `rho` and the ice form) stay plain numbers.
 The constants, such as `t_crit`, and the term list stay plain numbers.
 
 ```js

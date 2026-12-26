@@ -12,6 +12,7 @@ formula: "equal pressure and equal Gibbs energy by Newton on (delta_l, delta_v) 
 range_note: "0 < t < t_crit; 0 < rho_v0 < rho_l0; fixtures: two fluids, T/Tc 0.5 to 0.995, starts 5 % of the gap outside"
 citations:
   - source: "Akasaka, R. (2008), A reliable and useful method to determine the saturation state from Helmholtz energy equations of state, J. Therm. Sci. Technol.; the method as recalled; paper not read"
+    work: akasaka2008
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"

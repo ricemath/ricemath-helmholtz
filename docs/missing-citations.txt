@@ -1,0 +1,11 @@
+density_pt	Newton's method on the pressure equation; no source was read
+spinodal_densities	logarithmic scan and bisection of dp/drho; no source was read
+flash_ph	coexistence search and bisection in temperature; no source was read
+flash_ps	coexistence search and bisection in temperature; no source was read
+alpha0	form of the ideal-gas part named with Span (2000) as background; the book was not read
+power_terms	term form of Span and Wagner (2003) as recalled; the paper was not read
+gauss_terms	term form of Span and Wagner (2003) as recalled; the paper was not read
+nonanalytic_terms	term form of Wagner and Pruss (2002) as recalled; the paper was not read
+saturation_t	method of Akasaka (2008) as recalled; the paper was not read
+saturation_p	Newton's method on the saturation equations; no source was read
+state	property relations named with Span (2000) as background; the book was not read

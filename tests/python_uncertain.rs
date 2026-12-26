@@ -2,6 +2,9 @@
 //! `python/tests/test_uncertain.py` (offline) against it and checks the stubs and the pages.
 //! It does nothing when `python3` with `pytest` is absent.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -72,12 +75,18 @@ fn run_python(filter: &str) {
 // equal the plain function.
 #[test]
 fn python_unchanged_plain_calls() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     run_python("python_unchanged_plain_calls");
 }
 
 // Given a small test class, when it replaces t, then nominal bits and std_dev match the reference.
 #[test]
 fn python_uncertain_scalar_calls() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     run_python("python_uncertain_scalar_calls or python_f32_uncertain_calls");
 }
 
@@ -85,18 +94,27 @@ fn python_uncertain_scalar_calls() {
 // combined-derivative std_dev results, and zero for identical calls.
 #[test]
 fn python_shared_input_correlation() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     run_python("python_shared_input_correlation");
 }
 
 // Given bad std_dev, out-of-range nominal or an uncertain batch sample, then a clear error.
 #[test]
 fn python_rejected_inputs() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     run_python("python_rejected_inputs");
 }
 
 // Given an input at a limit, then NearLimitWarning is raised and the result is complete.
 #[test]
 fn python_limit_warning() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     run_python("python_limit_warning");
 }
 
