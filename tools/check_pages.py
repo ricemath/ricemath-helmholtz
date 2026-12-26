@@ -127,17 +127,9 @@ def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str
     return faults
 
 
-def check(root: Path) -> list[str]:
-    """Check canonical coverage, required fields and all marked pages."""
-    path = root / "docs/pages/functions.md"
-    if not path.is_file():
-        return ["docs/pages/functions.md: missing canonical page"]
-    text = path.read_text(encoding="utf-8")
-    bodies = sections(text)
-    reference = {normalize(name): plain(body) for name, body in bodies}
-    rust_only = {normalize(name) for name, body in bodies
-                 if "**Languages:** Rust." in body.splitlines()}
-    faults = [] if "<!-- user-page -->" in text.splitlines() else [f"{path}: missing marker"]
+def check_sections(root: Path, path: Path, bodies: list[tuple[str, str]]) -> list[str]:
+    """Check that each public function has one section with all labels."""
+    faults = []
     for name in sorted(public_functions(root)):
         matches = [body for header, body in bodies if header == name]
         if len(matches) != 1:
@@ -147,6 +139,12 @@ def check(root: Path) -> list[str]:
                           for label in LABELS
                           if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
                           or (label == "In plain words" and not plain(body)))
+    return faults
+
+
+def check_guide(root: Path) -> list[str]:
+    """Check the uncertainty guide page and its links."""
+    faults = []
     guide = root / "docs/guide/numbers-with-an-uncertainty.md"
     if (root / "docs/guide").is_dir():
         if not guide.is_file():
@@ -159,6 +157,22 @@ def check(root: Path) -> list[str]:
                           for name in ("docs/guide/index.md", "docs/pages/functions.md")
                           if "numbers-with-an-uncertainty" not in
                           (root / name).read_text(encoding="utf-8"))
+    return faults
+
+
+def check(root: Path) -> list[str]:
+    """Check canonical coverage, required fields and all marked pages."""
+    path = root / "docs/pages/functions.md"
+    if not path.is_file():
+        return ["docs/pages/functions.md: missing canonical page"]
+    text = path.read_text(encoding="utf-8")
+    bodies = sections(text)
+    reference = {normalize(name): plain(body) for name, body in bodies}
+    rust_only = {normalize(name) for name, body in bodies
+                 if "**Languages:** Rust." in body.splitlines()}
+    faults = [] if "<!-- user-page -->" in text.splitlines() else [f"{path}: missing marker"]
+    faults.extend(check_sections(root, path, bodies))
+    faults.extend(check_guide(root))
     paths = {root / p for p in
              ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
               "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md",
