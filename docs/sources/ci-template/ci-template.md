@@ -28,6 +28,7 @@ Change its package name and URL by hand.
 
 ## Fixed rules
 
+- Each job of `release-ci.yml` tests the unpacked crate package (`cargo package`, then `cargo test --release` in the unpacked folder), so the test is the one a user gets. The emulated job sets `CROSS_CONFIG` to `.github/cross.toml`, which names the QEMU `native` runner for s390x and powerpc64le.
 - Pin each action to a full commit id.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.

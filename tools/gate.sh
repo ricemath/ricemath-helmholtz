@@ -309,6 +309,39 @@ mkdir -p target
 cargo package --list --allow-dirty --offline > target/package-list.txt || fail "cargo package --list failed"
 python3 -I tools/check_package_files.py < target/package-list.txt
 
+step "crates.io package: the unpacked package passes its own tests with no python3, node or git"
+pt_repo="$PWD"
+pt_scratch="$(mktemp -d "${TMPDIR:-/tmp}/helmholtz-package-test-XXXXXX")"
+cargo package --no-verify --allow-dirty --offline || { rm -rf "$pt_scratch"; fail "cargo package failed"; }
+pt_crates=(target/package/ricemath-helmholtz-*.crate)
+if [ "${#pt_crates[@]}" -ne 1 ] || [ ! -f "${pt_crates[0]}" ]; then rm -rf "$pt_scratch"; fail "expected exactly one .crate file"; fi
+mkdir -p "$pt_scratch/unpacked" "$pt_scratch/bin"
+tar -xzf "${pt_crates[0]}" -C "$pt_scratch/unpacked"
+# New file times make cargo rebuild, so no test keeps a folder path of an earlier run.
+find "$pt_scratch/unpacked" -type f -exec touch {} +
+for pt_name in cargo rustc cc gcc ld as ar; do
+    pt_found="$(command -v "$pt_name" || true)"
+    if [ -n "$pt_found" ]; then ln -s "$pt_found" "$pt_scratch/bin/$pt_name"; fi
+done
+for pt_name in python3 node git; do
+    printf '#!/bin/sh\necho "%s: not available in the package test" >&2\nexit 127\n' "$pt_name" > "$pt_scratch/bin/$pt_name"
+    chmod 755 "$pt_scratch/bin/$pt_name"
+done
+pt_cargo="$(command -v cargo)"
+pt_home="${HOME:-$pt_scratch}"
+pt_status=0
+(cd "$pt_scratch"/unpacked/ricemath-helmholtz-* && HOME="$pt_home" PATH="$pt_scratch/bin" CARGO_TARGET_DIR="$pt_repo/target/package-test" "$pt_cargo" test --offline) > "$pt_scratch/out.txt" 2>&1 || pt_status=$?
+if [ "$pt_status" -ne 0 ]; then cat "$pt_scratch/out.txt"; rm -rf "$pt_scratch"; fail "cargo test failed in the unpacked package (exit $pt_status)"; fi
+pt_total=0
+while IFS= read -r pt_line; do
+    pt_n="${pt_line#test result: ok. }"
+    pt_n="${pt_n%% passed*}"
+    pt_total=$((pt_total + pt_n))
+done < <(grep -E '^test result: ok\. [0-9]+ passed' "$pt_scratch/out.txt" || true)
+rm -rf "$pt_scratch"
+echo "package test: $pt_total tests passed in the unpacked package"
+if [ "$pt_total" -eq 0 ]; then fail "no test ran in the unpacked package"; fi
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
