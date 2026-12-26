@@ -42,7 +42,15 @@ assert_eq!(bad.to_string(), "std_dev is negative, infinite or NaN");
 Ok::<(), UncertainError>(())
 ```
 
-In Python, R, Go, Java, Ada, Fortran, COBOL, Excel and the other languages, the same change applies: one measured number for each input, in the order of the plain function. See the page of your language for the exact form. In JavaScript, Perl and MATLAB the inputs count as independent: you cannot give a correlation there.
+In Python, R, Go, Java, C#, Ada, Fortran, COBOL, Excel and the other languages, the same change applies: one measured number for each input, in the order of the plain function. See the page of your language for the exact form. In JavaScript, Perl and MATLAB the inputs count as independent: you cannot give a correlation there.
+
+In C# the uncertain method has the same name as the plain method and takes one `Measured(value, stdDev)` for each input; `Measured.Exact(x)` is an exact input. The result is a `MeasuredResult` with `Value`, `StdDev`, `Gradient` and `Warnings`, and the `Propagate` methods take a correlation matrix.
+
+```csharp
+var plain = Helmholtz.WaterViscosity(298.15, 998.0);
+var result = Helmholtz.WaterViscosity(new Measured(298.15, 0.1), new Measured(998.0, 0.5));
+// result.Value has the bits of plain; result.StdDev is the standard deviation.
+```
 
 ## Warnings
 

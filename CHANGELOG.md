@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- C#: every function with an uncertainty form in the C header (the ancillary functions, surface tension, the four water transport functions, sublimation and melting pressure) has an overload of the same name that takes `Measured(value, stdDev)` and returns a `MeasuredResult` (value, std_dev, gradient, warnings), and a `...Propagate` method with spans and a correlation matrix. `ErrorKind` has `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls do not change.
 - Tests: `cargo test` passes on a computer with only Rust. A test that needs another program (`python3`, `bash`, `cc`, `cobc`, `gfortran`, `gprbuild`) prints `SKIP: <program> is not installed` and returns; with `RICEMATH_REPO_TESTS=1` (exported by `tools/gate.sh`) a missing program fails the test.
 - Go: add `MeltingPressure`, `SublimationPressure`, `WaterViscosity`, `WaterViscosityEnhanced`, `WaterConductivity` and `WaterConductivityEnhanced` in native Go, each with `U` and `Propagate` forms. Every function with an uncertainty form in the C header now has one in Go; a gate test checks this.
 - Go, JavaScript and R: the water viscosity, conductivity, melting pressure and sublimation pressure functions. Go has the six plain functions (`WaterViscosity`, `WaterViscosityEnhanced`, `WaterConductivity`, `WaterConductivityEnhanced`, `MeltingPressure`, `SublimationPressure`) and their `U` and `Propagate` forms. JavaScript and R take a measured `t` for six functions. Each folder has a test that compares the C header with its functions.
