@@ -1164,7 +1164,7 @@ melting lower = 251.165
 melting upper = 273.16
 ```
 
-## Numbers with an uncertainty
+### Numbers with an uncertainty
 
 To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
 
