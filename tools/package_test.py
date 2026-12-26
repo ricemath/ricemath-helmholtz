@@ -44,6 +44,11 @@ def main():
         folders = [os.path.join(unpacked, name) for name in os.listdir(unpacked)]
         if len(folders) != 1:
             fail("the package must unpack to one folder")
+        # Cargo compares file times with its last build: new times make it rebuild, so a test never
+        # keeps the folder path of an earlier run (env!("CARGO_MANIFEST_DIR")) in target/package-test.
+        for here, _, names in os.walk(unpacked):
+            for name in names:
+                os.utime(os.path.join(here, name))
         thin = os.path.join(scratch, "bin")
         os.mkdir(thin)
         for name in LINKS:
