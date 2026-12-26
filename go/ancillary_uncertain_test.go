@@ -126,7 +126,10 @@ func TestAncillaryUncertainReplay(t *testing.T) {
 		if math.Abs(p.Output.StdDev-want) > 1e-9*math.Abs(want) {
 			t.Fatalf("%s: propagate std_dev %v", line, p.Output.StdDev)
 		}
-		plain, _ := c.plain(tv)
+		plain, perr := c.plain(tv)
+		if perr != nil {
+			t.Fatalf("%s: plain: %v", line, perr)
+		}
 		if math.Float64bits(r.Value) != math.Float64bits(plain) || math.Float64bits(p.Output.Value) != math.Float64bits(plain) {
 			t.Fatalf("%s: nominal bits differ", line)
 		}

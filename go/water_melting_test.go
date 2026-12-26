@@ -27,13 +27,19 @@ func TestWaterMeltingUncertainReplay(t *testing.T) {
 		var r Uncertain
 		var p Propagated
 		if ice, ok := iceByName[strings.TrimPrefix(f[1], "melting_pressure_")]; ok && strings.HasPrefix(f[1], "melting") {
-			plain, _ = MeltingPressure(ice, tv)
+			plain, err = MeltingPressure(ice, tv)
+			if err != nil {
+				t.Fatalf("%s: plain: %v", line, err)
+			}
 			r, err = MeltingPressureU(ice, Measured{tv, u})
 			if err == nil {
 				p, err = MeltingPressurePropagate(ice, []float64{tv}, []float64{u}, nil)
 			}
 		} else {
-			plain, _ = SublimationPressure(tv)
+			plain, err = SublimationPressure(tv)
+			if err != nil {
+				t.Fatalf("%s: plain: %v", line, err)
+			}
 			r, err = SublimationPressureU(Measured{tv, u})
 			if err == nil {
 				p, err = SublimationPressurePropagate([]float64{tv}, []float64{u}, nil)

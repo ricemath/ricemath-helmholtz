@@ -102,6 +102,7 @@ const isRecord = (x) => typeof x === 'object' && x !== null && !Array.isArray(x)
 const isUncertainObject = (x) => typeof x === 'object' && x !== null && !Array.isArray(x) &&
   !ArrayBuffer.isView(x) && !isRecord(x) &&
   (x.constructor?.name === 'Uncertain' || 'correlation' in x || 'correlations' in x || 'stdDev' in x);
+/** @type {Readonly<Record<string, number>>} */
 const widths = { x: 1, pure: 2, pairs: 4, ljPairs: 2 };
 
 /** Read the helmholtz.wasm file packaged next to this file: node:fs in Node, fetch in a browser.
