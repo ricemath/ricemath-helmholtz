@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Tests: the gate (`tools/package_test.py`) and each platform job of `release-ci.yml` run `cargo test` in the unpacked crate package, as a user gets it; tests of the repository itself (documents, lint, generators, other languages) are not in the package and still run in `tools/gate.sh`.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's computer before merge, so they no longer start a GitHub run.
 - Excel: add the seven ordinary-water functions of the C library: `MELTING_PRESSURE`, `MELTING_RANGE`, `SUBLIMATION_PRESSURE`, `WATER_VISCOSITY`, `WATER_VISCOSITY_ENHANCED`, `WATER_CONDUCTIVITY` and `WATER_CONDUCTIVITY_ENHANCED`.
 - C#: every function with an uncertainty form in the C header (the ancillary functions, surface tension, the four water transport functions, sublimation and melting pressure) has an overload of the same name that takes `Measured(value, stdDev)` and returns a `MeasuredResult` (value, std_dev, gradient, warnings), and a `...Propagate` method with spans and a correlation matrix. `ErrorKind` has `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls do not change.
