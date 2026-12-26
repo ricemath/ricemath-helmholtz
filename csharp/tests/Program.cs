@@ -322,21 +322,27 @@ public static class Program
     private static void ReadmeExample()
     {
         var readme = File.ReadAllText("csharp/README.md");
-        var code = File.ReadAllText("csharp/tests/Example.cs");
-        Check(readme.Contains("```csharp\n" + code + "```", StringComparison.Ordinal), "README lacks the text of csharp/tests/Example.cs");
+        CheckExample(readme, "csharp/tests/Example.cs", Example.Main);
+        CheckExample(readme, "csharp/tests/ExampleUncertain.cs", ExampleUncertain.Main);
+    }
+
+    private static void CheckExample(string readme, string file, Action main)
+    {
+        var code = File.ReadAllText(file);
+        Check(readme.Contains("```csharp\n" + code + "```", StringComparison.Ordinal), "README lacks the text of " + file);
         var saved = Console.Out;
         using var writer = new StringWriter { NewLine = "\n" };
         Console.SetOut(writer);
         try
         {
-            Example.Main();
+            main();
         }
         finally
         {
             Console.SetOut(saved);
         }
 
-        Check(readme.Contains("```text\n" + writer + "```", StringComparison.Ordinal), "README output differs from the example output:\n" + writer);
+        Check(readme.Contains("```text\n" + writer + "```", StringComparison.Ordinal), "README output differs from the output of " + file + ":\n" + writer);
     }
 
     private static class Assert
