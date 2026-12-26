@@ -2,9 +2,16 @@
 //! `ada/examples/uncertain_example.adb` and replays the rows `anc` of
 //! `tests/data/uncertain_reference.tsv`. It does nothing when the Ada compiler or `ada/` is absent.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::Mutex;
+
+/// Two tests build in one folder; one build at a time.
+static BUILD_LOCK: Mutex<()> = Mutex::new(());
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -19,6 +26,9 @@ fn run_example() -> Option<String> {
 fn build_and_run() -> Option<String> {
     let root = root();
     if !root.join("ada/examples/uncertain_example.adb").exists() {
+        return None;
+    }
+    if !tool_present("gprbuild", "--version") {
         return None;
     }
     let work = root.join("target/ada_uncertain_test");
@@ -155,6 +165,9 @@ fn ada_unavailable_output_raises() {
     if !root.join("ada/examples/unavailable_example.adb").exists() {
         return;
     }
+    if !tool_present("gprbuild", "--version") {
+        return;
+    }
     let work = root.join("target/ada_unavailable_test");
     fs::create_dir_all(&work).unwrap();
     let gpr = format!(
@@ -186,4 +199,106 @@ fn ada_unavailable_output_raises() {
     assert!(!text.contains("read-bad"), "{text}");
     assert!(text.contains("good-readable"), "{text}");
     assert!(text.contains("plain-literal-ok"), "{text}");
+}
+
+/// Builds and runs `ada/examples/water_melting_uncertain_example.adb`; `None` without a tool chain.
+fn run_melting_example() -> Option<String> {
+    let _guard = BUILD_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let root = root();
+    if !root
+        .join("ada/examples/water_melting_uncertain_example.adb")
+        .exists()
+    {
+        return None;
+    }
+    if !tool_present("gprbuild", "--version") {
+        return None;
+    }
+    let work = root.join("target/ada_melting_uncertain_test");
+    fs::create_dir_all(&work).ok()?;
+    let gpr = format!(
+        "project M is\n   for Languages use (\"Ada\");\n   for Source_Dirs use (\"{r}/ada/src\", \"{r}/ada/examples\");\n   for Object_Dir use \"{w}/obj\";\n   for Exec_Dir use \"{w}\";\n   for Main use (\"water_melting_uncertain_example.adb\");\n   package Compiler is\n      for Default_Switches (\"Ada\") use (\"-gnat2022\", \"-gnatwa\", \"-gnatwe\", \"-gnata\", \"-gnatVa\", \"-ffp-contract=off\", \"-O1\");\n   end Compiler;\nend M;\n",
+        r = root.display(),
+        w = work.display()
+    );
+    let gpr_path = work.join("m.gpr");
+    fs::write(&gpr_path, gpr).ok()?;
+    let build = Command::new("gprbuild")
+        .args(["-q", "-p", "-P"])
+        .arg(&gpr_path)
+        .output()
+        .ok()?;
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stdout)
+    );
+    let out = Command::new(work.join("water_melting_uncertain_example"))
+        .output()
+        .ok()?;
+    assert!(out.status.success());
+    Some(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+// Given the rows `wat` of the reference file, when the Ada melting and sublimation overloads
+// run, then the value is the plain value and the std_dev and the gradient agree at 1e-9.
+#[test]
+fn ada_melting_matches_the_reference() {
+    let Some(text) = run_melting_example() else {
+        return;
+    };
+    let ada = rows(&text);
+    let tsv = include_str!("data/uncertain_reference.tsv");
+    let mut hits = 0;
+    for line in tsv.lines().filter(|l| l.starts_with("wat\t")) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let (t, u): (f64, f64) = (f[2].parse().unwrap(), f[3].parse().unwrap());
+        let (g, sd): (f64, f64) = (f[4].parse().unwrap(), f[5].parse().unwrap());
+        let r = ada
+            .iter()
+            .find(|r| {
+                r.name == f[1] && r.t.to_bits() == t.to_bits() && r.u.to_bits() == u.to_bits()
+            })
+            .unwrap_or_else(|| panic!("no Ada row for {line}"));
+        assert_eq!(r.plain, r.value, "{line}: the value is the plain value");
+        assert!((r.sd - sd).abs() <= 1e-9 * sd.abs(), "{line}: {}", r.sd);
+        assert!((r.grad - g).abs() <= 1e-9 * g.abs(), "{line}: {}", r.grad);
+        hits += 1;
+    }
+    assert_eq!(hits, 36);
+}
+
+// Given an exact input, a bad std_dev, a near-limit input and an input out of range, when the
+// Ada overloads run, then the std_dev is 0, the call fails with std_dev, the note is near_limit
+// and the plain error comes back.
+#[test]
+fn ada_melting_edges() {
+    let Some(text) = run_melting_example() else {
+        return;
+    };
+    let ada = rows(&text);
+    let find = |name: &str, t: f64, u: f64| {
+        ada.iter()
+            .find(|r| {
+                r.name == name && r.t.to_bits() == t.to_bits() && r.u.to_bits() == u.to_bits()
+            })
+            .unwrap()
+    };
+    let exact = find("melting_pressure_Ih", 260.0, 0.0);
+    assert_eq!(exact.sd.to_bits(), 0.0_f64.to_bits());
+    assert!(exact.tail.ends_with("note"), "{}", exact.tail);
+    let bad = find("melting_pressure_Ih", 260.0, -1.0);
+    assert!(bad.tail.starts_with("error") && bad.tail.contains("std_dev"));
+    let near = find("melting_pressure_Ih", 251.5, 0.5);
+    assert!(near.tail.contains("near_limit: t"), "{}", near.tail);
+    let far = find("sublimation_pressure", 300.0, 0.5);
+    assert!(far.tail.starts_with("plain-error"), "{}", far.tail);
+    // the corner case: wide std_dev near the range end gives the note
+    assert!(
+        find("melting_pressure_III", 256.0, 2.0)
+            .tail
+            .contains("near_limit: t")
+    );
 }

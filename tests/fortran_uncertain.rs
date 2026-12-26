@@ -2,6 +2,9 @@
 //! `fortran/test/uncertain.f90` against the C library and replays the rows `anc` of
 //! `tests/data/uncertain_reference.tsv`. It does nothing when `gfortran` or `fortran/` is absent.
 
+mod tool_present;
+use tool_present::tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -12,6 +15,9 @@ fn root() -> PathBuf {
 fn build_and_run() -> Option<String> {
     let root = root();
     if !root.join("fortran/test/uncertain.f90").exists() {
+        return None;
+    }
+    if !tool_present("gfortran", "--version") {
         return None;
     }
     let ok = Command::new(env!("CARGO"))

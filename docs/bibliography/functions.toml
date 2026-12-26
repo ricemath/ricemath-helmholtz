@@ -1,0 +1,322 @@
+# The register of public functions. One table for each function: ["name"] or ["Type::method"];
+# ["Type::*"] covers the plain accessors of a type. See docs/bibliography/README.md for the keys.
+# `modules` lists the modules of src/ that this register covers now. Add a module here with its entries.
+
+modules = ["ancillary", "density", "flash", "fluid", "ideal", "residual", "saturation", "saturation_p", "state", "virial"]
+
+# ---- ancillary.rs -------------------------------------------------------------------------
+
+["ancillary_pressure"]
+kind = "definition"
+method = "docs/methods/ancillary.md#ancillary_pressure"
+note = "The function defines the fit form it evaluates; the coefficients come from the caller. The form is of the kind that papers on multiparameter equations of state use, but no paper was read and none is claimed."
+
+["ancillary_liquid_density"]
+kind = "definition"
+method = "docs/methods/ancillary.md#ancillary_liquid_density"
+note = "As ancillary_pressure: the function defines the fit form; no paper was read."
+
+["ancillary_vapor_density"]
+kind = "definition"
+method = "docs/methods/ancillary.md#ancillary_vapor_density"
+note = "As ancillary_pressure: the function defines the fit form; no paper was read."
+
+["surface_tension"]
+kind = "definition"
+method = "docs/methods/ancillary.md#surface_tension"
+note = "As ancillary_pressure: the function defines the fit form; no paper was read."
+
+["ancillary_pressure_dt"]
+kind = "derived"
+method = "docs/methods/ancillary.md#ancillary_pressure_dt"
+
+["ancillary_liquid_density_dt"]
+kind = "derived"
+method = "docs/methods/ancillary.md#ancillary_liquid_density_dt"
+
+["ancillary_vapor_density_dt"]
+kind = "derived"
+method = "docs/methods/ancillary.md#ancillary_vapor_density_dt"
+
+["surface_tension_dt"]
+kind = "derived"
+method = "docs/methods/ancillary.md#surface_tension_dt"
+
+["ancillary_pressure_u"]
+kind = "same-as"
+of = "ancillary_pressure"
+
+["ancillary_pressure_u_f32"]
+kind = "same-as"
+of = "ancillary_pressure"
+
+["ancillary_pressure_propagate"]
+kind = "same-as"
+of = "ancillary_pressure"
+
+["ancillary_pressure_dt_u"]
+kind = "same-as"
+of = "ancillary_pressure_dt"
+
+["ancillary_pressure_dt_u_f32"]
+kind = "same-as"
+of = "ancillary_pressure_dt"
+
+["ancillary_pressure_dt_propagate"]
+kind = "same-as"
+of = "ancillary_pressure_dt"
+
+["ancillary_liquid_density_u"]
+kind = "same-as"
+of = "ancillary_liquid_density"
+
+["ancillary_liquid_density_u_f32"]
+kind = "same-as"
+of = "ancillary_liquid_density"
+
+["ancillary_liquid_density_propagate"]
+kind = "same-as"
+of = "ancillary_liquid_density"
+
+["ancillary_liquid_density_dt_u"]
+kind = "same-as"
+of = "ancillary_liquid_density_dt"
+
+["ancillary_liquid_density_dt_u_f32"]
+kind = "same-as"
+of = "ancillary_liquid_density_dt"
+
+["ancillary_liquid_density_dt_propagate"]
+kind = "same-as"
+of = "ancillary_liquid_density_dt"
+
+["ancillary_vapor_density_u"]
+kind = "same-as"
+of = "ancillary_vapor_density"
+
+["ancillary_vapor_density_u_f32"]
+kind = "same-as"
+of = "ancillary_vapor_density"
+
+["ancillary_vapor_density_propagate"]
+kind = "same-as"
+of = "ancillary_vapor_density"
+
+["ancillary_vapor_density_dt_u"]
+kind = "same-as"
+of = "ancillary_vapor_density_dt"
+
+["ancillary_vapor_density_dt_u_f32"]
+kind = "same-as"
+of = "ancillary_vapor_density_dt"
+
+["ancillary_vapor_density_dt_propagate"]
+kind = "same-as"
+of = "ancillary_vapor_density_dt"
+
+["surface_tension_u"]
+kind = "same-as"
+of = "surface_tension"
+
+["surface_tension_u_f32"]
+kind = "same-as"
+of = "surface_tension"
+
+["surface_tension_propagate"]
+kind = "same-as"
+of = "surface_tension"
+
+["surface_tension_dt_u"]
+kind = "same-as"
+of = "surface_tension_dt"
+
+["surface_tension_dt_u_f32"]
+kind = "same-as"
+of = "surface_tension_dt"
+
+["surface_tension_dt_propagate"]
+kind = "same-as"
+of = "surface_tension_dt"
+
+# ---- density.rs ---------------------------------------------------------------------------
+
+["density_pt"]
+kind = "algorithm"
+method = "docs/methods/density.md#density_pt"
+refs = []
+note = "Newton's method on the pressure equation. The spec says: textbook numerics, no source read. No work is registered for it."
+
+["spinodal_densities"]
+kind = "algorithm"
+method = "docs/methods/density.md#spinodal_densities"
+refs = []
+note = "A logarithmic scan for sign changes of dp/drho, then bisection. No source was read."
+
+# ---- flash.rs -----------------------------------------------------------------------------
+
+["flash_pt"]
+kind = "definition"
+method = "docs/methods/flash.md#flash_pt"
+
+["flash_ph"]
+kind = "algorithm"
+method = "docs/methods/flash.md#flash_ph"
+refs = []
+note = "Shares its code with flash_ps. Coexistence search plus bisection in temperature. No source was read."
+
+["flash_ps"]
+kind = "algorithm"
+method = "docs/methods/flash.md#flash_ps"
+refs = []
+note = "Shares its code with flash_ph; the target property is the molar entropy."
+
+["flash_tq"]
+kind = "derived"
+method = "docs/methods/flash.md#flash_tq"
+
+["flash_pq"]
+kind = "derived"
+method = "docs/methods/flash.md#flash_pq"
+
+["flash_trho"]
+kind = "derived"
+method = "docs/methods/flash.md#flash_trho"
+
+# ---- fluid.rs -----------------------------------------------------------------------------
+
+["Derivs::*"]
+kind = "definition"
+method = "docs/methods/fluid.md#derivs-accessors"
+
+["Ideal::check"]
+kind = "definition"
+method = "docs/methods/fluid.md#idealcheck"
+
+["Residual::check"]
+kind = "definition"
+method = "docs/methods/fluid.md#residualcheck"
+
+["Fluid::check"]
+kind = "definition"
+method = "docs/methods/fluid.md#fluidcheck"
+
+# ---- ideal.rs -----------------------------------------------------------------------------
+
+["alpha0"]
+kind = "published"
+method = "docs/methods/ideal.md#alpha0"
+refs = [{ work = "span2000", locator = "missing", read = "none", role = "see-also" }]
+note = "The form of the ideal-gas part is named in spec/ideal.yaml with Span (2000) as background; the book was not read."
+
+["sinh_cosh_terms"]
+kind = "derived"
+method = "docs/methods/ideal.md#sinh_cosh_terms"
+
+# ---- residual.rs --------------------------------------------------------------------------
+
+["power_terms"]
+kind = "published"
+method = "docs/methods/residual.md#power_terms"
+refs = [{ work = "span2003", locator = "missing", read = "none", role = "formula" }]
+note = "spec/residual.yaml: the term form as the seed author recalled it; the paper was not read."
+
+["gauss_terms"]
+kind = "published"
+method = "docs/methods/residual.md#gauss_terms"
+refs = [{ work = "span2003", locator = "missing", read = "none", role = "formula" }]
+note = "spec/residual.yaml: the term form as the seed author recalled it; the paper was not read."
+
+["nonanalytic_terms"]
+kind = "published"
+method = "docs/methods/residual.md#nonanalytic_terms"
+refs = [
+  { work = "wagner2002", locator = "missing", read = "none", role = "formula" },
+  { work = "span2003", locator = "missing", read = "none", role = "see-also" },
+]
+note = "spec/residual.yaml: the term form and its derivatives as recalled; the papers were not read."
+
+["alphar"]
+kind = "definition"
+method = "docs/methods/residual.md#alphar"
+
+["double_exp_terms"]
+kind = "derived"
+method = "docs/methods/residual.md#double_exp_terms"
+
+# ---- saturation.rs ------------------------------------------------------------------------
+
+["saturation_t"]
+kind = "published"
+method = "docs/methods/saturation.md#saturation_t"
+refs = [{ work = "akasaka2008", locator = "missing", read = "none", role = "algorithm" }]
+note = "spec/saturation.yaml: the method as recalled; the paper was not read."
+
+["vaporization"]
+kind = "derived"
+method = "docs/methods/saturation.md#vaporization"
+
+["saturation_slopes"]
+kind = "derived"
+method = "docs/methods/saturation.md#saturation_slopes"
+
+# ---- saturation_p.rs ----------------------------------------------------------------------
+
+["saturation_p"]
+kind = "algorithm"
+method = "docs/methods/saturation_p.md#saturation_p"
+refs = []
+note = "Newton's method on the saturation equations with a Cramer's-rule solve and step halving. Textbook numerics; no source was read."
+
+["ancillary_temperature"]
+kind = "definition"
+method = "docs/methods/saturation_p.md#ancillary_temperature"
+
+["saturation_p_from_ancillary"]
+kind = "definition"
+method = "docs/methods/saturation_p.md#saturation_p_from_ancillary"
+
+# ---- state.rs -----------------------------------------------------------------------------
+
+["state"]
+kind = "published"
+method = "docs/methods/state.md#state"
+refs = [{ work = "span2000", locator = "missing", read = "none", role = "formula" }]
+note = "spec/state.yaml names Span (2000) as background for the property relations; the book was not read."
+
+["state_derived"]
+kind = "derived"
+method = "docs/methods/state.md#state_derived"
+
+["State::*"]
+kind = "definition"
+method = "docs/methods/state.md#state-accessors"
+
+["StateDerived::*"]
+kind = "definition"
+method = "docs/methods/state.md#statederived-accessors"
+
+# ---- virial.rs ----------------------------------------------------------------------------
+
+["virial_b"]
+kind = "derived"
+method = "docs/methods/virial.md#virial_b"
+
+["virial_c"]
+kind = "derived"
+method = "docs/methods/virial.md#virial_c"
+
+["virial_b_dt"]
+kind = "derived"
+method = "docs/methods/virial.md#virial_b_dt"
+
+["joule_thomson_zero_density"]
+kind = "derived"
+method = "docs/methods/virial.md#joule_thomson_zero_density"
+
+["boyle_temperature"]
+kind = "definition"
+method = "docs/methods/virial.md#boyle_temperature"
+
+["joule_thomson_inversion_zero_density"]
+kind = "definition"
+method = "docs/methods/virial.md#joule_thomson_inversion_zero_density"

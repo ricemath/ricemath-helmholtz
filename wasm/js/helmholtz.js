@@ -91,7 +91,8 @@ const members = [
 /** Exported names that also take a measured temperature; only `t` carries a deviation. */
 const measured = new Set(['ancillary_pressure', 'ancillary_liquid_density', 'ancillary_vapor_density',
   'surface_tension', 'surface_tension_dt', 'ancillary_pressure_dt', 'ancillary_liquid_density_dt',
-  'ancillary_vapor_density_dt']);
+  'ancillary_vapor_density_dt', 'water_viscosity', 'water_viscosity_enhanced', 'water_conductivity',
+  'water_conductivity_enhanced', 'melting_pressure', 'sublimation_pressure']);
 /** @type {{[status: number]: string}} */
 const UNCERTAIN_STATUS = { 7: 'bad_std_dev', 8: 'bad_correlation', 9: 'unavailable' };
 /** A `{ value, stdDev }` record: a plain object with no other key. @param {any} x */
@@ -101,6 +102,7 @@ const isRecord = (x) => typeof x === 'object' && x !== null && !Array.isArray(x)
 const isUncertainObject = (x) => typeof x === 'object' && x !== null && !Array.isArray(x) &&
   !ArrayBuffer.isView(x) && !isRecord(x) &&
   (x.constructor?.name === 'Uncertain' || 'correlation' in x || 'correlations' in x || 'stdDev' in x);
+/** @type {Readonly<Record<string, number>>} */
 const widths = { x: 1, pure: 2, pairs: 4, ljPairs: 2 };
 
 /** Read the helmholtz.wasm file packaged next to this file: node:fs in Node, fetch in a browser.

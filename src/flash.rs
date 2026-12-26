@@ -137,6 +137,10 @@ pub struct PtFlash<T> {
 /// [`density_pt`] also permits explicit liquid or vapor branch selection.
 /// [`state`] starts from temperature and molar density.
 /// [`crate::saturation_t`] computes both coexisting phases.
+/// # References
+///
+/// - Method: `docs/methods/flash.md#flash_pt`.
+/// - Status: complete (definition).
 pub fn flash_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T) -> Result<PtFlash<T>, Error> {
     fluid.check()?;
     check_positive("p", p)?;
@@ -332,6 +336,11 @@ fn flash_px<T: Float>(
 /// - [`flash_ps`]: flash from pressure and molar entropy.
 /// - [`flash_pt`]: flash from pressure and temperature.
 /// - [`state`]: evaluate properties at a known temperature and density.
+/// # References
+///
+/// - Method: `docs/methods/flash.md#flash_ph`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - No source was read for this method.
 pub fn flash_ph<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -389,6 +398,11 @@ pub fn flash_ph<T: Float>(
 /// - [`flash_ph`]: flash from pressure and molar enthalpy.
 /// - [`flash_pt`]: flash from pressure and temperature.
 /// - [`state`]: evaluate properties at a known temperature and density.
+/// # References
+///
+/// - Method: `docs/methods/flash.md#flash_ps`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - No source was read for this method.
 pub fn flash_ps<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -476,6 +490,10 @@ fn quality_state<T: Float>(
 /// ```
 /// # See also
 /// [`flash_pq`], [`crate::saturation::saturation_t`].
+/// # References
+///
+/// - Method: `docs/methods/flash.md#flash_tq`.
+/// - Status: complete (derived).
 pub fn flash_tq<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
@@ -517,6 +535,10 @@ pub fn flash_tq<T: Float>(
 /// ```
 /// # See also
 /// [`flash_tq`], [`saturation_p`].
+/// # References
+///
+/// - Method: `docs/methods/flash.md#flash_pq`.
+/// - Status: complete (derived).
 pub fn flash_pq<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -578,6 +600,10 @@ pub enum DensityFlash<T> {
 /// ```
 /// # See also
 /// [`flash_tq`], [`crate::saturation::saturation_t`], [`state`].
+/// # References
+///
+/// - Method: `docs/methods/flash.md#flash_trho`.
+/// - Status: complete (derived).
 pub fn flash_trho<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,

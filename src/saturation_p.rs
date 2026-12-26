@@ -203,6 +203,11 @@ fn halve_step<T: Float>(x: [T; 3], s: [T; 3], tc: T) -> Result<([T; 3], T), Erro
 ///
 /// [`crate::saturation_t`] solves at fixed temperature.
 /// [`crate::ancillary_pressure`] estimates pressure from a fit.
+/// # References
+///
+/// - Method: `docs/methods/saturation_p.md#saturation_p`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - No source was read for this method.
 pub fn saturation_p<T: Float>(
     fluid: &Fluid<'_, T>,
     p: T,
@@ -278,6 +283,10 @@ pub fn saturation_p<T: Float>(
 /// # See also
 ///
 /// [`saturation_p_from_ancillary`] uses the fit as an equilibrium solver start.
+/// # References
+///
+/// - Method: `docs/methods/saturation_p.md#ancillary_temperature`.
+/// - Status: complete (definition).
 pub fn ancillary_temperature<T: Float>(
     terms: &[AncillaryTerm<T>],
     t_crit: T,
@@ -352,6 +361,10 @@ pub fn ancillary_temperature<T: Float>(
 /// # See also
 ///
 /// [`saturation_p`] accepts explicit starts.
+/// # References
+///
+/// - Method: `docs/methods/saturation_p.md#saturation_p_from_ancillary`.
+/// - Status: complete (definition).
 pub fn saturation_p_from_ancillary<T: Float>(
     fluid: &Fluid<'_, T>,
     pressure: &[AncillaryTerm<T>],

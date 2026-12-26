@@ -1,6 +1,6 @@
 # ricemath-helmholtz
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps you work out how a liquid or gas behaves.
 You supply a model, which is a set of numbers and rules for one substance.
@@ -18,7 +18,7 @@ You supply the fluid coefficients. The crate contains no data for water, CO2, re
 
 - `no_std`: the `std` feature is optional.
 - No allocation: the crate borrows the coefficient slices.
-- No unsafe code: the crate uses `#![forbid(unsafe_code)]`.
+- No unsafe code in the default build: the crate forbids it with `#![forbid(unsafe_code)]`. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. With that feature, the crate denies unsafe code everywhere else.
 - `f32` and `f64` through the sealed `Float` trait.
 - The same bits on every platform: transcendental operations use `libm`.
 
@@ -2618,10 +2618,21 @@ All functions support `f32` and `f64` through the sealed `Float` trait. Use the 
 The library allocates nothing and borrows the coefficient slices.
 Transcendental operations use `libm`.
 
+## Numbers with an uncertainty
+
+You do not need this section to use the library. Use it when you measured an input and want the standard deviation of the result. The plain call stays as it is.
+
+| Plain call | Uncertain call |
+|---|---|
+| `water_viscosity(400.0, 900.0)?` | `water_viscosity_u(t, rho)?` |
+| a number in Pa s | `value` (same bits), `std_dev`, optional `warning` |
+
+Make `t` and `rho` with `Measured::new(value, std_dev)?`, in the order of the plain function. A warning `near_limit` names an input that is within 2 standard deviations of its limit. The [guide](docs/guide/numbers-with-an-uncertainty.md) has a worked example, the warnings, correlated inputs and the outputs that are unavailable.
+
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 16 functions.
-It has 3,390 `f64` rows (77 expected errors, 2,845 X comparisons) and 3,295 `f32` rows (77 expected errors, 2,762 X comparisons).
+The [validation report](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/validation-report.json) covers 53 functions.
+For each function and number type, it gives the number of rows, the expected errors, the X comparisons and the largest error.
 The report compares this crate with independent calculations.
 
 - Check O replays a 60-digit mpmath calculation. Check S tests that calculation again at 110 digits. The rows include expected errors.
@@ -2671,6 +2682,10 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholt
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 Licence: MIT OR Apache-2.0.
+
+<!-- bibliography:start -->
+Sources and methods: 56 of 67 register entries are complete; 11 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

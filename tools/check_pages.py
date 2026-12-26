@@ -13,7 +13,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
-        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran", "fortran/README.md"),
         ("COBOL", "cobol/README.md"),
@@ -127,6 +127,39 @@ def check_functions(path: str, text: str, reference: dict[str, str]) -> list[str
     return faults
 
 
+def check_sections(root: Path, path: Path, bodies: list[tuple[str, str]]) -> list[str]:
+    """Check that each public function has one section with all labels."""
+    faults = []
+    for name in sorted(public_functions(root)):
+        matches = [body for header, body in bodies if header == name]
+        if len(matches) != 1:
+            faults.append(f"{path.relative_to(root)}: expected one section for {name}")
+        for body in matches:
+            faults.extend(f"{path.relative_to(root)}: {name} missing {label}"
+                          for label in LABELS
+                          if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
+                          or (label == "In plain words" and not plain(body)))
+    return faults
+
+
+def check_guide(root: Path) -> list[str]:
+    """Check the uncertainty guide page and its links."""
+    faults = []
+    guide = root / "docs/guide/numbers-with-an-uncertainty.md"
+    if (root / "docs/guide").is_dir():
+        if not guide.is_file():
+            faults.append("docs/guide/numbers-with-an-uncertainty.md: missing page")
+        else:
+            guide_text = guide.read_text(encoding="utf-8")
+            faults.extend(f"docs/guide/numbers-with-an-uncertainty.md: banned text {word}"
+                          for word in BANNED if word.casefold() in guide_text.casefold())
+            faults.extend(f"{name}: missing link to numbers-with-an-uncertainty"
+                          for name in ("docs/guide/index.md", "docs/pages/functions.md")
+                          if "numbers-with-an-uncertainty" not in
+                          (root / name).read_text(encoding="utf-8"))
+    return faults
+
+
 def check(root: Path) -> list[str]:
     """Check canonical coverage, required fields and all marked pages."""
     path = root / "docs/pages/functions.md"
@@ -138,19 +171,19 @@ def check(root: Path) -> list[str]:
     rust_only = {normalize(name) for name, body in bodies
                  if "**Languages:** Rust." in body.splitlines()}
     faults = [] if "<!-- user-page -->" in text.splitlines() else [f"{path}: missing marker"]
-    for name in sorted(public_functions(root)):
-        matches = [body for header, body in bodies if header == name]
-        if len(matches) != 1:
-            faults.append(f"{path.relative_to(root)}: expected one section for {name}")
-        for body in matches:
-            faults.extend(f"{path.relative_to(root)}: {name} missing {label}"
-                          for label in LABELS
-                          if not re.search(rf"\*\*{label}:\*\*\s*\S", body)
-                          or (label == "In plain words" and not plain(body)))
+    faults.extend(check_sections(root, path, bodies))
+    faults.extend(check_guide(root))
     paths = {root / p for p in
              ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
               "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md",
               "fortran/README.md")}
+    # A page in this list must carry the marker, so its function check cannot be skipped.
+    for required in ("docs/ada.md",):
+        page = root / required
+        if not page.is_file() or "<!-- user-page -->" not in page.read_text(
+                encoding="utf-8").splitlines():
+            faults.append(f"{required}: missing user-page marker")
+        paths.add(page)
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
@@ -190,6 +223,11 @@ def self_test() -> None:
     assert not check_page("example.md", technical, reference)
     assert check_page("example.md", technical + "\n## Later\n", reference)
     assert not check_page("unmarked.md", "fixture", reference)
+    # Given a marked page with a function that has no section and no omission line, then it fails.
+    two = reference | {"other": "Tells you how long to cut a joist."}
+    assert any("missing function section other" in e for e in check_page("example.md", page, two))
+    assert not check_page("example.md", page.replace(
+        "## Release notes", "Not in this language: `other`\n\n## Release notes", 1), two)
     print("check_pages: self-test passed")
 
 

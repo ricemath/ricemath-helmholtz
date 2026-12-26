@@ -135,6 +135,11 @@ fn branch<T: Float>(fluid: &Fluid<'_, T>, p: T, rt: T, tau: T, rho0: T) -> Optio
 ///
 /// [`crate::flash_pt`] returns the stable density and full state.
 /// [`crate::state()`] evaluates properties when temperature and density are known.
+/// # References
+///
+/// - Method: `docs/methods/density.md#density_pt`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - No source was read for this method.
 pub fn density_pt<T: Float>(fluid: &Fluid<'_, T>, p: T, t: T, phase: Phase) -> Result<T, Error> {
     fluid.check()?;
     check_positive("p", p)?;
@@ -257,6 +262,11 @@ fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Erro
 /// assert!(vapor <= liquid);
 /// # Ok(()) }
 /// ```
+/// # References
+///
+/// - Method: `docs/methods/density.md#spinodal_densities`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - No source was read for this method.
 pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2], Error> {
     fluid.check()?;
     check_positive("t", t)?;

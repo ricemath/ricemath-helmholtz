@@ -123,6 +123,10 @@ fn finite_value<T: Float>(value: T) -> Result<T, Error> {
 /// - [`boyle_temperature`]: the temperature at which `B` is 0.
 /// - [`state`](crate::state()): `z` and the other properties at a finite density.
 /// - [`alphar`]: the residual derivatives whose limit at `delta = 0` gives `B`.
+/// # References
+///
+/// - Method: `docs/methods/virial.md#virial_b`.
+/// - Status: complete (derived).
 pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(coefficients(fluid, t)?.0)
 }
@@ -179,6 +183,10 @@ pub fn virial_b<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// - [`boyle_temperature`]: the temperature at which `B` (not `C`) is 0.
 /// - [`state`](crate::state()): `z` and the other properties at a finite density.
 /// - [`alphar`]: the residual derivatives whose limit at `delta = 0` gives `C`.
+/// # References
+///
+/// - Method: `docs/methods/virial.md#virial_c`.
+/// - Status: complete (derived).
 pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     finite_value(coefficients(fluid, t)?.1)
 }
@@ -242,6 +250,10 @@ pub fn virial_c<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 /// - [`virial_b`]: the function whose root this finds.
 /// - [`virial_c`]: the third virial coefficient, which can be non-zero at this temperature.
 /// - [`state`](crate::state()): `z` at a finite density and this temperature.
+/// # References
+///
+/// - Method: `docs/methods/virial.md#boyle_temperature`.
+/// - Status: complete (definition).
 pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t_lo", t_lo)?;
@@ -338,6 +350,10 @@ pub fn boyle_temperature<T: Float>(fluid: &Fluid<'_, T>, t_lo: T, t_hi: T) -> Re
 ///
 /// - [`virial_b`]: the second virial coefficient being differentiated.
 /// - [`joule_thomson_zero_density`]: the coefficient computed from `B` and its derivative.
+/// # References
+///
+/// - Method: `docs/methods/virial.md#virial_b_dt`.
+/// - Status: complete (derived).
 pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -396,6 +412,10 @@ pub fn virial_b_dt<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
 ///
 /// - [`virial_b_dt`]: the temperature derivative used in the numerator.
 /// - [`joule_thomson_inversion_zero_density`]: a temperature where the numerator is zero.
+/// # References
+///
+/// - Method: `docs/methods/virial.md#joule_thomson_zero_density`.
+/// - Status: complete (derived).
 pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<T, Error> {
     fluid.check()?;
     check_positive("t", t)?;
@@ -457,6 +477,10 @@ pub fn joule_thomson_zero_density<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Resul
 ///
 /// - [`joule_thomson_zero_density`]: evaluate the limiting coefficient at a known temperature.
 /// - [`boyle_temperature`]: find a zero of `B`, rather than of `t * B'(t) - B(t)`.
+/// # References
+///
+/// - Method: `docs/methods/virial.md#joule_thomson_inversion_zero_density`.
+/// - Status: complete (definition).
 pub fn joule_thomson_inversion_zero_density<T: Float>(
     fluid: &Fluid<'_, T>,
     t_lo: T,

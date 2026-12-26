@@ -1,10 +1,19 @@
 # Helmholtz for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/under-construction.md#vb)
 
 Helmholtz calculates the properties of liquids and gases from Helmholtz-energy models of a fluid: pressure, density, saturation, viscosity, melting pressure and more. The C# assembly `RiceMath.Helmholtz` calls the native library of this project. It needs .NET 10 or later and has no other package.
 
 ## Install
+
+Build it from the source. These steps work today. Run them from the repository root:
+
+1. Build the C library: `cargo build --release -p ricemath-helmholtz-capi`
+2. Build the C# project: `dotnet build csharp/src/RiceMath.Helmholtz.csproj -c Release`
+3. In your project, add a reference to it: `dotnet add reference csharp/src/RiceMath.Helmholtz.csproj`
+4. Set the environment variable `RICEMATH_HELMHOLTZ_LIB` to the full path of the C library in `target/release/`.
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Helmholtz
@@ -55,6 +64,41 @@ melting pressure = 138268113.002 Pa
 melting range = 251.165 to 273.16 K
 error kind = InvalidInput, field = t
 ```
+
+## Numbers with an uncertainty
+
+Plain calls do not change. The calls above keep their signature, their result and their errors, and they need no new argument or package. This section is only for you if you want an uncertainty with your result.
+
+To change a plain call into an uncertain call, give each input as one `Measured(value, stdDev)`, in the order of the plain method. `Measured.Exact(x)` is an input with no uncertainty. The uncertain method has the same name and returns a `MeasuredResult` with `Value` (the same bits as the plain result), `StdDev`, `Gradient` and `Warnings`. A standard deviation has the unit of its input. A temperature deviation is a difference.
+
+```csharp
+using System.Globalization;
+using RiceMath.Helmholtz;
+
+namespace Tests;
+
+public static class ExampleUncertain
+{
+    public static void Main()
+    {
+        var c = CultureInfo.InvariantCulture;
+        var plain = Helmholtz.WaterViscosity(298.15, 998.0);
+        Console.WriteLine("plain viscosity = " + plain.ToString("G12", c) + " Pa s");
+        var result = Helmholtz.WaterViscosity(new Measured(298.15, 0.1), new Measured(998.0, 0.5));
+        Console.WriteLine("uncertain viscosity = " + result.Value.ToString("G12", c) + " +/- " + result.StdDev.ToString("G6", c) + " Pa s");
+        var edge = Helmholtz.SublimationPressure(new Measured(50.5, 1.0));
+        Console.WriteLine("near the limit: " + edge);
+    }
+}
+```
+
+```text
+plain viscosity = 0.00088973510015 Pa s
+uncertain viscosity = 0.00088973510015 +/- 2.03505E-06 Pa s
+near the limit: 6.19621938971E-40 +/- 1.42819832007E-39 [near_limit: t is within 2 standard deviations of its limit]
+```
+
+A warning `near_limit` tells you that the nominal value plus or minus two standard deviations leaves the range of an input. You still get the full result, and `ToString` shows the warning. A standard deviation that is negative, infinite or NaN throws `HelmholtzException` with `Kind` equal to `BadStdDev`. A nominal value out of range is the same error as in the plain call. If an output is unavailable because the formula jumps near your value, the method throws `HelmholtzException` with `Kind` equal to `Unavailable` and the reason. The methods with the ending `Propagate` take spans of values and standard deviations and a row-major correlation matrix (empty for no correlation).
 
 ## Errors
 

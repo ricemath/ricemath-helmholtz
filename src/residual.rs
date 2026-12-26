@@ -255,6 +255,11 @@ fn nonanalytic_one<T: Float>(
 /// # See also
 ///
 /// [`gauss_terms`] evaluates bell-shaped terms; [`alphar`] sums all term kinds.
+/// # References
+///
+/// - Method: `docs/methods/residual.md#power_terms`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - Span et al. (2003), role formula: not read; the locator is missing.
 pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
     check_power_terms(terms)?;
     check_point(delta, tau)?;
@@ -307,6 +312,11 @@ pub fn power_terms<T: Float>(terms: &[PowerTerm<T>], delta: T, tau: T) -> Result
 /// # See also
 ///
 /// [`power_terms`] evaluates polynomial/exponential terms; [`alphar`] sums all kinds.
+/// # References
+///
+/// - Method: `docs/methods/residual.md#gauss_terms`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - Span et al. (2003), role formula: not read; the locator is missing.
 pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result<Derivs<T>, Error> {
     check_gauss_terms(terms)?;
     check_point(delta, tau)?;
@@ -362,6 +372,12 @@ pub fn gauss_terms<T: Float>(terms: &[GaussTerm<T>], delta: T, tau: T) -> Result
 /// # See also
 ///
 /// [`gauss_terms`] evaluates smooth bell terms; [`alphar`] sums all term kinds.
+/// # References
+///
+/// - Method: `docs/methods/residual.md#nonanalytic_terms`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - Wagner et al. (2002), role formula: not read; the locator is missing.
+/// - Span et al. (2003), role see-also: not read; the locator is missing.
 pub fn nonanalytic_terms<T: Float>(
     terms: &[NonAnalyticTerm<T>],
     delta: T,
@@ -418,6 +434,10 @@ pub fn nonanalytic_terms<T: Float>(
 /// # See also
 ///
 /// [`crate::alpha0`] supplies the ideal contribution; [`crate::state()`] gives SI properties.
+/// # References
+///
+/// - Method: `docs/methods/residual.md#alphar`.
+/// - Status: complete (definition).
 pub fn alphar<T: Float>(res: &Residual<'_, T>, delta: T, tau: T) -> Result<Derivs<T>, Error> {
     res.check()?;
     check_point(delta, tau)?;
@@ -486,6 +506,10 @@ pub struct DoubleExpTerm<T> {
 /// # See also
 ///
 /// [`power_terms`] evaluates density-damped terms. [`alphar`] sums the original term kinds.
+/// # References
+///
+/// - Method: `docs/methods/residual.md#double_exp_terms`.
+/// - Status: complete (derived).
 pub fn double_exp_terms<T: Float>(
     terms: &[DoubleExpTerm<T>],
     delta: T,
