@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Excel: add the seven ordinary-water functions of the C library: `MELTING_PRESSURE`, `MELTING_RANGE`, `SUBLIMATION_PRESSURE`, `WATER_VISCOSITY`, `WATER_VISCOSITY_ENHANCED`, `WATER_CONDUCTIVITY` and `WATER_CONDUCTIVITY_ENHANCED`.
 - C#: every function with an uncertainty form in the C header (the ancillary functions, surface tension, the four water transport functions, sublimation and melting pressure) has an overload of the same name that takes `Measured(value, stdDev)` and returns a `MeasuredResult` (value, std_dev, gradient, warnings), and a `...Propagate` method with spans and a correlation matrix. `ErrorKind` has `BadStdDev`, `BadCorrelation` and `Unavailable`. Plain calls do not change.
 - R: replay tests, invalid-input tests and documented gate-checked examples for all 13 term, ancillary-saturation and mixture functions (`power_terms`, `gauss_terms`, `nonanalytic_terms`, `double_exp_terms`, `sinh_cosh_terms`, `ancillary_temperature`, `saturation_p_from_ancillary`, `saturation_t_from_ancillary`, `reducing_gerg`, `reducing_lj`, `mixture_alpha`, `departure`, `mixture_alpha_departure`), plus input-coercion and row-count checks in `r/R/helmholtz.R` and `r/src/helmholtz.c`.
 - Tests: `cargo test` passes on a computer with only Rust. A test that needs another program (`python3`, `bash`, `cc`, `cobc`, `gfortran`, `gprbuild`) prints `SKIP: <program> is not installed` and returns; with `RICEMATH_REPO_TESTS=1` (exported by `tools/gate.sh`) a missing program fails the test.
