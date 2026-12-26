@@ -23,6 +23,15 @@ public enum ErrorKind
 
     /// <summary>An error of unknown kind.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 7,
+
+    /// <summary>A correlation matrix is not symmetric, has no unit diagonal, or is not positive semi-definite.</summary>
+    BadCorrelation = 8,
+
+    /// <summary>The output is unavailable: the step across a formula change is larger than the deviation.</summary>
+    Unavailable = 9,
 }
 
 /// <summary>The error of a call of the library, with the fields of the C error detail.</summary>
@@ -69,10 +78,13 @@ public sealed class HelmholtzException : Exception
     /// <summary>Gets the reason text of the library, or an empty string.</summary>
     public string Reason { get; }
 
+    internal static HelmholtzException Create(ErrorKind kind, int? inputPosition, string field, string reason) =>
+        new(kind, inputPosition, null, null, null, null, null, field, reason);
+
     internal static unsafe HelmholtzException FromRaw(int code, in RawErrorDetail detail)
     {
         var kindNumber = code & 255;
-        var kind = kindNumber is >= 1 and <= 6 ? (ErrorKind)kindNumber : ErrorKind.UnknownError;
+        var kind = kindNumber is >= 1 and <= 9 ? (ErrorKind)kindNumber : ErrorKind.UnknownError;
         var position = (code >> 8) - 1;
         fixed (RawErrorDetail* d = &detail)
         {
