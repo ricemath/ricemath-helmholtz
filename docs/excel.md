@@ -212,6 +212,13 @@ Words that all functions share:
 | [`HELMHOLTZ.SATURATION_T_FROM_ANCILLARY`](#saturation_t_from_ancillary) | fluid, t, liquid, vapor | 0 < t < t_crit |
 | [`HELMHOLTZ.SATURATION_T_FROM_SPINODAL`](#saturation_t_from_spinodal) | fluid, t | 0 < t < t_crit |
 | [`HELMHOLTZ.STATE_DERIVED`](#state_derived) | fluid, t, rho | t, rho > 0 |
+| [`HELMHOLTZ.MELTING_PRESSURE`](#melting_pressure) | ice, t | Ice Ih 251.165 to 273.16 K; III 251.165 to 256.164; V 256.164 to 273.31; VI 273.31 to 355; VII 355 to 715; result in Pa |
+| [`HELMHOLTZ.MELTING_RANGE`](#melting_range) | ice | row lo, hi in K |
+| [`HELMHOLTZ.SUBLIMATION_PRESSURE`](#sublimation_pressure) | t | 50 <= t <= 273.16 K; result in Pa |
+| [`HELMHOLTZ.WATER_VISCOSITY`](#water_viscosity) | t, rho | K, kg/m^3; t > 0, rho >= 0; result in Pa s |
+| [`HELMHOLTZ.WATER_VISCOSITY_ENHANCED`](#water_viscosity_enhanced) | t, rho, drho_dp, drho_dp_ref | K, kg/m^3, kg/(m^3 Pa); result in Pa s |
+| [`HELMHOLTZ.WATER_CONDUCTIVITY`](#water_conductivity) | t, rho | K, kg/m^3; t > 0, rho >= 0; result in W/(m K) |
+| [`HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED`](#water_conductivity_enhanced) | t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref | K, kg/m^3, J/(kg K), Pa s; result in W/(m K) |
 | [`HELMHOLTZ.STATE`](#state) | fluid, t, rho | t, rho > 0; row p, z, u, h, s, a, g, cv, cp, w, dp_drho, dp_dt, ln_phi |
 | [`HELMHOLTZ.VAPORIZATION`](#vaporization) | fluid, t, rho_l0, rho_v0 | 0 < t < t_crit, 0 < rho_v0 < rho_l0 |
 | [`HELMHOLTZ.SATURATION_SLOPES`](#saturation_slopes) | fluid, t, liquid0, vapor0 | 0 < t < t_crit, 0 < vapor0 < liquid0 |
@@ -1002,6 +1009,130 @@ The message is the text that Excel shows when you point at the cell. An exceptio
 
 The add-in calls the same Rust core as the other languages, through WebAssembly. The replay test runs every double-precision line of the Rust test data through the add-in code. It compares the bits of each result or the mapped error. The largest difference is none: all bits are equal. How well a model fits a real substance depends on your coefficients.
 
+### `melting_pressure`
+
+- **In plain words:** Finds the pressure at which ice of a given form melts at a temperature.
+
+- **Call:** type `=HELMHOLTZ.MELTING_PRESSURE(ice, t)` in a cell. Limits and units: Ice Ih 251.165 to 273.16 K; III 251.165 to 256.164; V 256.164 to 273.31; VI 273.31 to 355; VII 355 to 715; result in Pa.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ice` | whole number | - | ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII | 0 to 4, whole |
+| `t` | number or one cell with a number | K | temperature | inside the range of the ice form (see `melting_range`) |
+
+- **Result:** Melting pressure in Pa (IAPWS R14-08).
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.MELTING_PRESSURE(0, 260)` gives 138268113.0022179 (Pa).
+- **Method:** Evaluates Eq. (1) to (5) of IAPWS R14-08(2011) for the ice form.
+
+### `melting_range`
+
+- **In plain words:** Gives the temperature range in which the melting curve of an ice form is valid.
+
+- **Call:** type `=HELMHOLTZ.MELTING_RANGE(ice)` in a cell. Limits and units: row lo, hi in K.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ice` | whole number | - | ice form: 0 Ih, 1 III, 2 V, 3 VI, 4 VII | 0 to 4, whole |
+
+- **Result:** A row: lowest and highest temperature in K.
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.MELTING_RANGE(3)` gives 273.31 and 355 (two cells) (K).
+- **Method:** Reads the range from Section 3 of IAPWS R14-08(2011).
+
+### `sublimation_pressure`
+
+- **In plain words:** Finds the pressure at which ice Ih turns to vapor at a temperature.
+
+- **Call:** type `=HELMHOLTZ.SUBLIMATION_PRESSURE(t)` in a cell. Limits and units: 50 <= t <= 273.16 K; result in Pa.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number or one cell with a number | K | temperature | 50 K to 273.16 K |
+
+- **Result:** Sublimation pressure in Pa (IAPWS R14-08).
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.SUBLIMATION_PRESSURE(250)` gives 76.01266951024644 (Pa).
+- **Method:** Evaluates Eq. (6) of IAPWS R14-08(2011).
+
+### `water_viscosity`
+
+- **In plain words:** Finds the viscosity of water, without the critical enhancement.
+
+- **Call:** type `=HELMHOLTZ.WATER_VISCOSITY(t, rho)` in a cell. Limits and units: K, kg/m^3; t > 0, rho >= 0; result in Pa s.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number or one cell with a number | K | temperature | finite, > 0 |
+| `rho` | number or one cell with a number | kg/m³ | mass density | finite, >= 0 |
+
+- **Result:** Viscosity in Pa s (IAPWS R12-08). The caller checks the validity region.
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.WATER_VISCOSITY(298.15, 998)` gives 0.0008897351001498009 (Pa s).
+- **Method:** Evaluates the IAPWS R12-08 correlation with no critical enhancement.
+
+### `water_viscosity_enhanced`
+
+- **In plain words:** Finds the viscosity of water, with the critical enhancement.
+
+- **Call:** type `=HELMHOLTZ.WATER_VISCOSITY_ENHANCED(t, rho, drho_dp, drho_dp_ref)` in a cell. Limits and units: K, kg/m^3, kg/(m^3 Pa); result in Pa s.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number or one cell with a number | K | temperature | finite, > 0 |
+| `rho` | number or one cell with a number | kg/m³ | mass density | finite, >= 0 |
+| `drho_dp` | number or one cell with a number | kg/(m³ Pa) | derivative of density with pressure at the state | finite, >= 0 |
+| `drho_dp_ref` | number or one cell with a number | kg/(m³ Pa) | same derivative at 970.644 K at the same density | finite, >= 0 |
+
+- **Result:** Viscosity in Pa s (IAPWS R12-08).
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.WATER_VISCOSITY_ENHANCED(298.15, 998, 0, 0)` gives 0.0008897351001498009 (Pa s).
+- **Method:** Adds the critical enhancement factor to the base viscosity.
+
+### `water_conductivity`
+
+- **In plain words:** Finds the thermal conductivity of water, without the critical enhancement.
+
+- **Call:** type `=HELMHOLTZ.WATER_CONDUCTIVITY(t, rho)` in a cell. Limits and units: K, kg/m^3; t > 0, rho >= 0; result in W/(m K).
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number or one cell with a number | K | temperature | finite, > 0 |
+| `rho` | number or one cell with a number | kg/m³ | mass density | finite, >= 0 |
+
+- **Result:** Thermal conductivity in W/(m K) (IAPWS R15-11).
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.WATER_CONDUCTIVITY(298.15, 998)` gives 0.6077128675880679 (W/(m K)).
+- **Method:** Evaluates the IAPWS R15-11 correlation with no critical enhancement.
+
+### `water_conductivity_enhanced`
+
+- **In plain words:** Finds the thermal conductivity of water, with the critical enhancement.
+
+- **Call:** type `=HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED(t, rho, cp, cv, viscosity, drho_dp, drho_dp_ref)` in a cell. Limits and units: K, kg/m^3, J/(kg K), Pa s; result in W/(m K).
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number or one cell with a number | K | temperature | finite, > 0 |
+| `rho` | number or one cell with a number | kg/m³ | mass density | finite, >= 0 |
+| `cp` | number or one cell with a number | J/(kg K) | isobaric heat capacity | finite, > 0 |
+| `cv` | number or one cell with a number | J/(kg K) | isochoric heat capacity | finite, > 0 |
+| `viscosity` | number or one cell with a number | Pa s | viscosity | finite, > 0 |
+| `drho_dp` | number or one cell with a number | kg/(m³ Pa) | derivative of density with pressure at the state | finite, >= 0 |
+| `drho_dp_ref` | number or one cell with a number | kg/(m³ Pa) | same derivative at the reference temperature | finite, >= 0 |
+
+- **Result:** Thermal conductivity in W/(m K) (IAPWS R15-11).
+- **Errors:** invalid input gives `#NUM!`; a bad ice form number gives `#VALUE!`. Point at the cell to read the message.
+- **Example:** `=HELMHOLTZ.WATER_CONDUCTIVITY_ENHANCED(298.15, 998, 4200, 4000, 0.001, 0, 0)` gives 0.6077128675880679 (W/(m K)).
+- **Method:** Adds the critical enhancement to the base conductivity.
+
 ## Uncertainty
 
 This section is optional. Existing formulas do not change: the plain functions keep their names, arguments, errors and results.
@@ -1029,7 +1160,7 @@ The result is a row: value, std_dev, note. The value has the same bits as the pl
 
 The standard deviation arguments after the plain inputs are, in order: `terms_sd`, `t_crit_sd`, the critical-value deviation (`p_crit_sd` or `rho_crit_sd`, absent for the surface tension functions) and `t_sd`.
 
-Functions that are in scope for uncertainty but that Excel does not have today, so they have no `_U` form here: `water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `melting_pressure` and `sublimation_pressure`.
+The seven ordinary-water functions (`water_viscosity`, `water_viscosity_enhanced`, `water_conductivity`, `water_conductivity_enhanced`, `melting_pressure`, `melting_range` and `sublimation_pressure`) have no `_U` form here, because the wasm module has no uncertain form of them.
 
 ## Release notes
 
