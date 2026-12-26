@@ -133,6 +133,10 @@ pub struct Vaporization<T> {
 /// - [`saturation_t`]: the coexistence solver used before evaluating properties.
 /// - [`Vaporization`]: the returned properties and a runnable example.
 /// - [`state`]: the phase enthalpy and entropy calculations.
+/// # References
+///
+/// - Method: `docs/methods/saturation.md#vaporization`.
+/// - Status: complete (derived).
 pub fn vaporization<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
@@ -241,6 +245,10 @@ fn branch_slopes<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T, d: T) -> Result<(
 ///
 /// - [`vaporization`]: supplies the Clapeyron slope.
 /// - [`state`]: the phase derivatives.
+/// # References
+///
+/// - Method: `docs/methods/saturation.md#saturation_slopes`.
+/// - Status: complete (derived).
 pub fn saturation_slopes<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,
@@ -375,6 +383,11 @@ fn equilibrium<T: Float>(
 ///
 /// [`crate::saturation_p()`] solves at fixed pressure.
 /// [`crate::ancillary_liquid_density`] and [`crate::ancillary_vapor_density`] give fitted starts.
+/// # References
+///
+/// - Method: `docs/methods/saturation.md#saturation_t`.
+/// - Status: gap, listed in `docs/missing-citations.txt`.
+/// - Akasaka (2008), role algorithm: not read; the locator is missing.
 pub fn saturation_t<T: Float>(
     fluid: &Fluid<'_, T>,
     t: T,

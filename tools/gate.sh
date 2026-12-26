@@ -315,6 +315,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography register: each public function shows its sources and its method (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "workflow action pins are 40-character shas, none is the known-bad pypi pin (standard-library check)"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
@@ -680,7 +683,7 @@ esac
 wheel_files=$(python3 -m zipfile -l "$wheels")
 for member in pyrmathhelmholtz/_native_pyo3 pyrmathhelmholtz/_lib/libricemath_helmholtz_capi.so \
   pyrmathhelmholtz/_native.py pyrmathhelmholtz/_functions.py pyrmathhelmholtz/_errors.py pyrmathhelmholtz/__init__.py; do
-  printf '%s\n' "$wheel_files" | grep -q "$member" || fail "the wheel holds no $member"
+  case "$wheel_files" in *"$member"*) ;; *) fail "the wheel holds no $member" ;; esac
 done
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheels"

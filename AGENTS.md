@@ -18,6 +18,17 @@
    crate without the owner's approval. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.
+7. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source
+   works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and
+   others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace
+   each formula and number to a source that was read; a number from memory is not a source. A free paper
+   gives us the formula, not the right to copy its text, tables or figures. Write "the formula is published
+   in ..."; do not write that a paper makes a work public domain.
+8. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section
+   in `docs/methods/<module>.md` (a bulk, `_u`, `_into` or typed form is a `same-as` entry). A function
+   that is not complete is in `docs/missing-citations.txt` with a reason. `tools/gate.sh` runs
+   `python3 -I tools/bibliography.py --check`; `--write` makes the generated files. The form is in
+   `docs/bibliography/README.md`.
 
 ## 2. Fixture rule
 

@@ -15,9 +15,11 @@ formula: "n delta^d tau^t [exp(-gamma delta^l)]; n delta^d tau^t exp(-eta (delta
 range_note: "delta finite and >= 0 (delta = 0 gives the limits), tau finite and > 0; term rules in src/fluid.rs; Delta = 0 (delta = tau = 1 exactly) gives NoValue; fixtures: delta 0 to 3.5, tau 0.3 to 3, and delta, tau within 1e-7 of 1 for the non-analytic terms"
 citations:
   - source: "Span, R. and Wagner, W. (2003), Equations of state for technical applications I-III, Int. J. Thermophys.; the term forms as recalled by the seed author; papers not read"
+    work: span2003
     locator: "missing"
     read: none
   - source: "Wagner, W. and Pruss, A. (2002), the IAPWS-95 formulation, J. Phys. Chem. Ref. Data; the non-analytic term form and its derivatives as recalled; paper not read"
+    work: wagner2002
     locator: "missing"
     read: none
   - source: "mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 (oracle environment); reference values only"

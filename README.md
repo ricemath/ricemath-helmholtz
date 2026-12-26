@@ -2672,6 +2672,10 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-helmholt
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-helmholtz/issues).
 Licence: MIT OR Apache-2.0.
 
+<!-- bibliography:start -->
+Sources and methods: 56 of 67 register entries are complete; 11 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

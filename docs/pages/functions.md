@@ -236,6 +236,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Checks constants, then power terms, then Planck-Einstein terms in list order.
 
+**Sources:** method in [docs/methods/fluid.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/fluid.md#idealcheck); complete (definition).
+
 ### Residual::check
 
 **In plain words:** Checks whether your model for molecular interactions has valid numbers. Use this to catch bad coefficients before a calculation.
@@ -251,6 +253,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A field breaks the residual rules; returns `InvalidInput` with its name.
 
 **Method:** Checks power, Gaussian and non-analytic terms in that order.
+
+**Sources:** method in [docs/methods/fluid.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/fluid.md#residualcheck); complete (definition).
 
 ### Fluid::check
 
@@ -268,6 +272,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Checks the eight constants, the density limit, the ideal part and the residual part in that order.
 
+**Sources:** method in [docs/methods/fluid.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/fluid.md#fluidcheck); complete (definition).
+
 ### Derivs::zero
 
 **In plain words:** Makes an empty set of energy contributions. Use it as a starting point when you add model terms.
@@ -283,6 +289,8 @@ The sections below also describe errors from called functions.
 **It fails when:** Never; this method does not return an error.
 
 **Method:** Sets each field to zero.
+
+**Sources:** method in [docs/methods/fluid.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/fluid.md#derivs-accessors); complete (definition).
 
 ### Derivs::plus
 
@@ -300,6 +308,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Adds each pair of corresponding fields.
 
+**Sources:** method in [docs/methods/fluid.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/fluid.md#derivs-accessors); complete (definition).
+
 ### Derivs::to_array
 
 **In plain words:** Puts the six energy values into a fixed list. Use it to pass them to code that reads values in order.
@@ -315,6 +325,8 @@ The sections below also describe errors from called functions.
 **It fails when:** Never; values are copied without checks.
 
 **Method:** Copies fields in the stated order.
+
+**Sources:** method in [docs/methods/fluid.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/fluid.md#derivs-accessors); complete (definition).
 
 ## Energy models
 
@@ -334,6 +346,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Adds the logarithm, power and Planck-Einstein contributions with forms that preserve precision for small values.
 
+**Sources:** method in [docs/methods/ideal.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ideal.md#alpha0); gap: no source that was read supports it yet; Span (2000): not read; the locator is missing.
+
 ### alphar
 
 **In plain words:** Finds the energy change caused by interactions between molecules. Use it with the ideal-gas part to build the full model.
@@ -349,6 +363,8 @@ The sections below also describe errors from called functions.
 **It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`.
 
 **Method:** Adds the power and Gaussian sums, then adds the non-analytic sum.
+
+**Sources:** method in [docs/methods/residual.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/residual.md#alphar); complete (definition).
 
 ### power_terms
 
@@ -366,6 +382,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
+**Sources:** method in [docs/methods/residual.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/residual.md#power_terms); gap: no source that was read supports it yet; Span et al. (2003): not read; the locator is missing.
+
 ### gauss_terms
 
 **In plain words:** Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
@@ -381,6 +399,8 @@ The sections below also describe errors from called functions.
 **It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
 
 **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+**Sources:** method in [docs/methods/residual.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/residual.md#gauss_terms); gap: no source that was read supports it yet; Span et al. (2003): not read; the locator is missing.
 
 ### nonanalytic_terms
 
@@ -398,6 +418,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
+**Sources:** method in [docs/methods/residual.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/residual.md#nonanalytic_terms); gap: no source that was read supports it yet; Wagner et al. (2002): not read; the locator is missing; Span et al. (2003): not read; the locator is missing.
+
 ### double_exp_terms
 
 **In plain words:** Finds the contribution of density- and temperature-damped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
@@ -413,6 +435,8 @@ The sections below also describe errors from called functions.
 **It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
 
 **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+**Sources:** method in [docs/methods/residual.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/residual.md#double_exp_terms); complete (derived).
 
 ### gerg_terms
 
@@ -526,6 +550,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
 
+**Sources:** method in [docs/methods/ideal.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ideal.md#sinh_cosh_terms); complete (derived).
+
 ## Properties at known conditions
 
 ### state
@@ -544,6 +570,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Computes ideal and residual energy derivatives, then applies the thermodynamic property relations.
 
+**Sources:** method in [docs/methods/state.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/state.md#state); gap: no source that was read supports it yet; Span (2000): not read; the locator is missing.
+
 ### state_derived
 
 **In plain words:** Finds how a substance responds to changes in temperature and pressure. Use it to study expansion, compression or cooling during a pressure drop.
@@ -559,6 +587,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`.
 
 **Method:** Calls `state`, then calculates the six response properties from its values.
+
+**Sources:** method in [docs/methods/state.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/state.md#state_derived); complete (derived).
 
 ### State::to_array
 
@@ -576,6 +606,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Copies the fields in the stated order.
 
+**Sources:** method in [docs/methods/state.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/state.md#state-accessors); complete (definition).
+
 ### StateDerived::to_array
 
 **In plain words:** Puts the six response properties into a fixed list. Use it when your output code needs a fixed field order.
@@ -591,6 +623,8 @@ The sections below also describe errors from called functions.
 **It fails when:** Never; values are copied without checks.
 
 **Method:** Copies the fields in the stated order.
+
+**Sources:** method in [docs/methods/state.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/state.md#statederived-accessors); complete (definition).
 
 ### density_pt
 
@@ -608,6 +642,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Uses Newton steps from the ideal-gas density and the density limit, and compares Gibbs energies for the stable choice.
 
+**Sources:** method in [docs/methods/density.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/density.md#density_pt); gap: no source that was read supports it yet.
+
 ### spinodal_densities
 
 **In plain words:** Finds the density limits of the region where a uniform fluid loses mechanical stability. Use it to study liquid and vapor separation.
@@ -624,6 +660,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
 
+**Sources:** method in [docs/methods/density.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/density.md#spinodal_densities); gap: no source that was read supports it yet.
+
 ### flash_pt
 
 **In plain words:** Finds the stable state when you know pressure and temperature. Use it when you need properties and a liquid or vapor label together.
@@ -639,6 +677,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The input, density search or state calculation fails; passes on their `InvalidInput` and `NoValue` errors.
 
 **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
+
+**Sources:** method in [docs/methods/flash.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/flash.md#flash_pt); complete (definition).
 
 ## Boiling and phase balance
 
@@ -706,6 +746,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
 
+**Sources:** method in [docs/methods/saturation.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/saturation.md#saturation_t); gap: no source that was read supports it yet; Akasaka (2008): not read; the locator is missing.
+
 ### saturation_p
 
 **In plain words:** Finds the boiling temperature at a given pressure. Use it when the system pressure is fixed.
@@ -721,6 +763,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
 
 **Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
+
+**Sources:** method in [docs/methods/saturation_p.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/saturation_p.md#saturation_p); gap: no source that was read supports it yet.
 
 ### vaporization
 
@@ -738,6 +782,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
 
+**Sources:** method in [docs/methods/saturation.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/saturation.md#vaporization); complete (derived).
+
 ### saturation_slopes
 
 **In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
@@ -753,6 +799,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`.
 
 **Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
+
+**Sources:** method in [docs/methods/saturation.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/saturation.md#saturation_slopes); complete (derived).
 
 ### flash_ph
 
@@ -770,6 +818,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
+**Sources:** method in [docs/methods/flash.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/flash.md#flash_ph); gap: no source that was read supports it yet.
+
 ### flash_ps
 
 **In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
@@ -785,6 +835,8 @@ The sections below also describe errors from called functions.
 **It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
 
 **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+**Sources:** method in [docs/methods/flash.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/flash.md#flash_ps); gap: no source that was read supports it yet.
 
 ### flash_tq
 
@@ -802,6 +854,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
 
+**Sources:** method in [docs/methods/flash.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/flash.md#flash_tq); complete (derived).
+
 ### flash_pq
 
 **In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
@@ -818,6 +872,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
 
+**Sources:** method in [docs/methods/flash.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/flash.md#flash_pq); complete (derived).
+
 ### flash_trho
 
 **In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
@@ -833,6 +889,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail.
 
 **Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
+
+**Sources:** method in [docs/methods/flash.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/flash.md#flash_trho); complete (derived).
 
 ## Fitted boiling and surface properties
 
@@ -852,6 +910,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Scales the exponential of a power sum by critical pressure.
 
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#ancillary_pressure); complete (definition).
+
 ### ancillary_liquid_density
 
 **In plain words:** Estimates boiling liquid density from your fitted coefficients. Use it for a quick estimate or a starting value for a saturation solver.
@@ -867,6 +927,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
 
 **Method:** Scales one plus a power sum by critical density.
+
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#ancillary_liquid_density); complete (definition).
 
 ### ancillary_vapor_density
 
@@ -884,6 +946,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Scales the exponential of a power sum by critical density.
 
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#ancillary_vapor_density); complete (definition).
+
 ### ancillary_pressure_dt
 
 **In plain words:** Finds how a fitted boiling pressure changes with temperature. Use it when you need the slope of your fit.
@@ -899,6 +963,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite.
 
 **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
+
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#ancillary_pressure_dt); complete (derived).
 
 ### ancillary_liquid_density_dt
 
@@ -916,6 +982,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#ancillary_liquid_density_dt); complete (derived).
+
 ### ancillary_vapor_density_dt
 
 **In plain words:** Finds how a fitted boiling vapor density changes with temperature. Use it when you need the slope of your fit.
@@ -932,6 +1000,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#ancillary_vapor_density_dt); complete (derived).
+
 ### surface_tension
 
 **In plain words:** Estimates the force along a liquid surface from your fitted data. Use it when you need the surface tension at a given temperature.
@@ -947,6 +1017,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`).
 
 **Method:** Adds powers of the reduced distance below the critical temperature in list order.
+
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#surface_tension); complete (definition).
 
 ### ancillary_liquid_density_batch
 
@@ -1012,6 +1084,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Differentiates the power sum with respect to temperature.
 
+**Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#surface_tension_dt); complete (derived).
+
 ### ancillary_pressure_u
 
 **In plain words:** Finds the saturation pressure in Pa when the temperature is a measured number with a standard deviation.
@@ -1029,6 +1103,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_pressure`](#ancillary_pressure).
 
 ### ancillary_pressure_u_f32
 
@@ -1048,6 +1124,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_pressure`](#ancillary_pressure).
+
 ### ancillary_pressure_propagate
 
 **In plain words:** Finds the saturation pressure in Pa and its full gradient from arrays of value and standard deviation of the temperature.
@@ -1065,6 +1143,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_pressure`](#ancillary_pressure).
 
 ### ancillary_pressure_dt_u
 
@@ -1084,6 +1164,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_pressure_dt`](#ancillary_pressure_dt).
+
 ### ancillary_pressure_dt_u_f32
 
 **In plain words:** Finds the slope of the saturation pressure in Pa/K when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
@@ -1101,6 +1183,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_pressure_dt`](#ancillary_pressure_dt).
 
 ### ancillary_pressure_dt_propagate
 
@@ -1120,6 +1204,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_pressure_dt`](#ancillary_pressure_dt).
+
 ### ancillary_liquid_density_u
 
 **In plain words:** Finds the saturated liquid density in mol/m^3 when the temperature is a measured number with a standard deviation.
@@ -1137,6 +1223,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_liquid_density`](#ancillary_liquid_density).
 
 ### ancillary_liquid_density_u_f32
 
@@ -1156,6 +1244,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_liquid_density`](#ancillary_liquid_density).
+
 ### ancillary_liquid_density_propagate
 
 **In plain words:** Finds the saturated liquid density in mol/m^3 and its full gradient from arrays of value and standard deviation of the temperature.
@@ -1173,6 +1263,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_liquid_density`](#ancillary_liquid_density).
 
 ### ancillary_liquid_density_dt_u
 
@@ -1192,6 +1284,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt).
+
 ### ancillary_liquid_density_dt_u_f32
 
 **In plain words:** Finds the slope of the liquid density in mol/(m^3 K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
@@ -1209,6 +1303,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt).
 
 ### ancillary_liquid_density_dt_propagate
 
@@ -1228,6 +1324,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_liquid_density_dt`](#ancillary_liquid_density_dt).
+
 ### ancillary_vapor_density_u
 
 **In plain words:** Finds the saturated vapor density in mol/m^3 when the temperature is a measured number with a standard deviation.
@@ -1245,6 +1343,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_vapor_density`](#ancillary_vapor_density).
 
 ### ancillary_vapor_density_u_f32
 
@@ -1264,6 +1364,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_vapor_density`](#ancillary_vapor_density).
+
 ### ancillary_vapor_density_propagate
 
 **In plain words:** Finds the saturated vapor density in mol/m^3 and its full gradient from arrays of value and standard deviation of the temperature.
@@ -1281,6 +1383,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_vapor_density`](#ancillary_vapor_density).
 
 ### ancillary_vapor_density_dt_u
 
@@ -1300,6 +1404,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt).
+
 ### ancillary_vapor_density_dt_u_f32
 
 **In plain words:** Finds the slope of the vapor density in mol/(m^3 K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
@@ -1317,6 +1423,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt).
 
 ### ancillary_vapor_density_dt_propagate
 
@@ -1336,6 +1444,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`ancillary_vapor_density_dt`](#ancillary_vapor_density_dt).
+
 ### surface_tension_u
 
 **In plain words:** Finds the surface tension in N/m when the temperature is a measured number with a standard deviation.
@@ -1353,6 +1463,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`surface_tension`](#surface_tension).
 
 ### surface_tension_u_f32
 
@@ -1372,6 +1484,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`surface_tension`](#surface_tension).
+
 ### surface_tension_propagate
 
 **In plain words:** Finds the surface tension in N/m and its full gradient from arrays of value and standard deviation of the temperature.
@@ -1389,6 +1503,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`surface_tension`](#surface_tension).
 
 ### surface_tension_dt_u
 
@@ -1408,6 +1524,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`surface_tension_dt`](#surface_tension_dt).
+
 ### surface_tension_dt_u_f32
 
 **In plain words:** Finds the slope of the surface tension in N/(m K) when the temperature is a measured number with a standard deviation. It works in `f32` and rounds once at the end.
@@ -1425,6 +1543,8 @@ The sections below also describe errors from called functions.
 **It fails when:** The plain call fails, the standard deviation is negative, infinite or NaN (`BadStdDev`), the table is not valid (`BadCorrelation`), or the slope is infinite and cannot be used (`Unavailable`).
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
+
+**Sources:** same method as [`surface_tension_dt`](#surface_tension_dt).
 
 ### surface_tension_dt_propagate
 
@@ -1444,6 +1564,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Exact derivative of the power sums, then the propagation sum.
 
+**Sources:** same method as [`surface_tension_dt`](#surface_tension_dt).
+
 ### ancillary_temperature
 
 **In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
@@ -1461,6 +1583,8 @@ The sections below also describe errors from called functions.
 **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
 
 **Also in Ada:** `Ancillary.Ancillary_Temperature (Terms, T_Crit, P_Crit, T_Min, P)` gives the temperature in K (`Res.Result`). `P` is in Pa. A bad `t_min` or `p` gives an invalid-input error with that name; a `P` below the fit at `T_Min` gives a no-value error. Example: with `Terms = [(-4.0, 1.0)]`, `T_Crit = 400.0` and `P_Crit = 1.0e6`, `P = 2.63597138115727E+05` (the fit at 300 K) and `T_Min = 200.0` give `3.00000000000000E+02`; `T_Min = 500.0` gives an invalid-input error named `t_min`.
+
+**Sources:** method in [docs/methods/saturation_p.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/saturation_p.md#ancillary_temperature); complete (definition).
 
 ### saturation_p_from_ancillary
 
@@ -1480,6 +1604,8 @@ The sections below also describe errors from called functions.
 
 **Also in Ada:** `Saturation_P_Auto.Saturation_P_From_Ancillary (Fluid, Pressure, Liquid, Vapor, T_Min, P)` in the generic child package `Ricemath_Helmholtz.Saturation_P_Auto`. It gives the `Saturation_P.Saturation` record (T in K, densities in mol/m^3, iterations), or the error of the first step that fails. The replay of `tests/data/saturation_auto.tsv` checks it.
 
+**Sources:** method in [docs/methods/saturation_p.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/saturation_p.md#saturation_p_from_ancillary); complete (definition).
+
 ## Gas behavior at low density
 
 ### virial_b
@@ -1498,6 +1624,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Evaluates the first residual density derivative at zero density and divides by the reference density.
 
+**Sources:** method in [docs/methods/virial.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/virial.md#virial_b); complete (derived).
+
 ### virial_c
 
 **In plain words:** Finds the next correction to ideal-gas behavior at low density. Use it when the first correction alone is not enough.
@@ -1513,6 +1641,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
 
 **Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
+
+**Sources:** method in [docs/methods/virial.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/virial.md#virial_c); complete (derived).
 
 ### virial_b_dt
 
@@ -1530,6 +1660,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
 
+**Sources:** method in [docs/methods/virial.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/virial.md#virial_b_dt); complete (derived).
+
 ### joule_thomson_zero_density
 
 **In plain words:** Finds whether a very dilute gas cools or warms during a pressure drop at fixed enthalpy. Use it for the limit as gas density approaches zero.
@@ -1545,6 +1677,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through.
 
 **Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
+
+**Sources:** method in [docs/methods/virial.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/virial.md#joule_thomson_zero_density); complete (derived).
 
 ### boyle_temperature
 
@@ -1562,6 +1696,8 @@ The sections below also describe errors from called functions.
 
 **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
+**Sources:** method in [docs/methods/virial.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/virial.md#boyle_temperature); complete (definition).
+
 ### joule_thomson_inversion_zero_density
 
 **In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
@@ -1577,6 +1713,8 @@ The sections below also describe errors from called functions.
 **It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
 
 **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+**Sources:** method in [docs/methods/virial.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/virial.md#joule_thomson_inversion_zero_density); complete (definition).
 
 ## Number operations
 
@@ -1951,6 +2089,7 @@ The caller supplies stable water EOS properties and checks pressure and phase va
 **It fails when:** A `t` that is not finite or is outside the range returns `InvalidInput`; a result that is not finite returns `NoValue`.
 
 **Method:** IAPWS R14-08(2011) Eq. 6.
+
 ## Numbers with an uncertainty (Rust)
 
 These helpers are for callers who want to carry a standard deviation with a number. The plain calls above do not need them. The functions that use them (`_u` forms) are listed here when they exist.
@@ -2411,3 +2550,4 @@ These helpers are for callers who want to carry a standard deviation with a numb
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-helmholtz/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
