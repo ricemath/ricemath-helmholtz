@@ -292,8 +292,8 @@ fn atomic_errors() {
     // SAFETY: the call wrote the detail.
     let detail = unsafe { detail.assume_init() };
     assert_eq!(code, detail.code);
-    assert_eq!(detail.field[0], i8::try_from(b's').unwrap());
-    assert_eq!(detail.field[6], i8::try_from(b'v').unwrap());
+    assert_eq!(detail.field[0].to_ne_bytes()[0], b's');
+    assert_eq!(detail.field[6].to_ne_bytes()[0], b'v');
     // NULL pointers.
     assert_eq!(
         run(ptr::null(), ok.as_ptr(), ptr::null(), &raw mut out).0,

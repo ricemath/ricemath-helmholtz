@@ -135,7 +135,7 @@ fn invalid_std_dev_and_nominal_input() {
     // SAFETY: the call wrote the detail.
     let d = unsafe { detail.assume_init() };
     assert_eq!(code & 255, RM_HELMHOLTZ_INVALID_INPUT);
-    assert_eq!(d.field[0], i8::try_from(b't').unwrap());
+    assert_eq!(d.field[0].to_ne_bytes()[0], b't');
     assert_eq!(out, SENT);
 }
 
