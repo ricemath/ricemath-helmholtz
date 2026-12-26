@@ -551,6 +551,7 @@ SEXP C_mixture(SEXP id, SEXP x, SEXP a, SEXP b, SEXP args) {
   if (kind < 2) {
     size_t m = 0;
     const double *pc = mat(a, 2, &m, "pure");
+    if (m != n) Rf_error("'pure' must have one row per component");
     rm_helmholtz_pure_critical *pure = (rm_helmholtz_pure_critical *)R_alloc(m + 1, sizeof *pure);
     for (size_t i = 0; i < m; i++) { pure[i].t_c = pc[i]; pure[i].rho_c = pc[m + i]; }
     rm_helmholtz_reducing red = {0, 0};

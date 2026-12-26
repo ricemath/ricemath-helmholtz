@@ -241,13 +241,13 @@ rm_ancillary_temperature <- function(terms, t_crit, p_crit, t_min, p) {
 
 #' @export
 rm_saturation_p_from_ancillary <- function(fluid, pressure, liquid, vapor, t_min, p) {
-  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 0L, fluid, rm_pairs(pressure), rm_pairs(liquid),
+  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 0L, rm_fluid(fluid), rm_pairs(pressure), rm_pairs(liquid),
                                   rm_pairs(vapor), rm_nums(t_min, p))), c("t", "rho_l", "rho_v", "iterations"))
 }
 
 #' @export
 rm_saturation_t_from_ancillary <- function(fluid, liquid, vapor, t) {
-  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 1L, fluid, rm_pairs(liquid), rm_pairs(vapor), NULL, rm_nums(t))),
+  stats::setNames(rm_unwrap(.Call(C_sat_ancillary, 1L, rm_fluid(fluid), rm_pairs(liquid), rm_pairs(vapor), NULL, rm_nums(t))),
                   sat_names)
 }
 
@@ -270,6 +270,7 @@ rm_reducing_lj <- function(x, pure, pairs) {
 }
 
 rm_component <- function(comp) {
+  comp$critical <- rm_nums(comp$critical)
   comp$ideal$power <- rm_pairs(comp$ideal$power)
   comp$ideal$planck <- rm_pairs(comp$ideal$planck)
   for (k in c("power", "gauss", "nonanalytic")) comp$residual[k] <- list(rm_pairs(comp$residual[[k]]))

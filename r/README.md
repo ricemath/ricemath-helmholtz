@@ -50,6 +50,8 @@ The part `residual` is a list of the matrices `power` (columns `n`, `d`, `t`, `l
 `gauss` (columns `n`, `d`, `t`, `eta`, `beta`, `gamma`, `epsilon`) and
 `nonanalytic` (columns `n`, `a`, `b`, `beta`, `big_a`, `big_b`, `big_c`, `big_d`).
 Use `NULL` for a part with no rows. Ancillary `terms` is a matrix with columns `n` and `t`.
+Double-exponential `terms` has columns `n`, `d`, `t`, `ld`, `gd`, `lt`, `gt`; sinh/cosh matrices have columns `v`, `theta`; GERG `gerg` matrices have columns `n`, `d`, `t`, `eta`, `epsilon`, `beta`, `gamma`.
+For mixtures, `pure` is a matrix with columns `t_c` and `rho_c`, GERG `pairs` has columns `beta_t`, `gamma_t`, `beta_v`, `gamma_v`, Lemmon-Jacobsen `pairs` has columns `zeta_t`, `zeta_v`, each component is `list(critical = c(t_c, rho_c), ideal = ..., residual = ...)`, and each departure pair is `list(f = ..., power = ..., gerg = ...)`.
 
 ## Errors
 
@@ -416,7 +418,680 @@ Every function name below is the name of the Rust function. In R each name has t
 
 **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
-Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, power_terms, gauss_terms, nonanalytic_terms, double_exp_terms, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, sinh_cosh_terms, State::to_array, StateDerived::to_array, saturation_t_from_ancillary, saturation_t_from_spinodal, vaporization, saturation_slopes, flash_ph, flash_ps, flash_tq, flash_pq, flash_trho, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, ancillary_temperature, saturation_p_from_ancillary, joule_thomson_inversion_zero_density, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite, departure, mixture_alpha_departure
+### power_terms
+
+**R call:** `rm_power_terms(terms, delta, tau)`
+
+**In plain words:** Finds the contribution of power terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a numeric matrix with columns `n`, `d`, `t`, `l`, `gamma` (or `NULL` for no rows); `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A named numeric vector (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`) without units. `NULL` gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Example:**
+
+```r
+terms <- matrix(c(0.5, 1, 0.25, 0, 0), nrow = 1)
+print(signif(rm_power_terms(terms, 0.5, 2)[["a"]], 6))
+```
+
+```
+[1] 0.297302
+```
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### gauss_terms
+
+**R call:** `rm_gauss_terms(terms, delta, tau)`
+
+**In plain words:** Finds the contribution of bell-shaped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a numeric matrix with columns `n`, `d`, `t`, `eta`, `beta`, `gamma`, `epsilon` (or `NULL` for no rows); `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A named numeric vector (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`) without units. `NULL` gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Example:**
+
+```r
+terms <- matrix(c(0.3, 3, 0, 0.5, 0, 1, 2), nrow = 1)
+print(signif(rm_gauss_terms(terms, 0.5, 1)[["a"]], 6))
+```
+
+```
+[1] 0.0121745
+```
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### nonanalytic_terms
+
+**R call:** `rm_nonanalytic_terms(terms, delta, tau)`
+
+**In plain words:** Finds the contribution of critical-region terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a numeric matrix with columns `n`, `a`, `b`, `beta`, `big_a`, `big_b`, `big_c`, `big_d` (or `NULL` for no rows); `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A named numeric vector (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`) without units. `NULL` gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValue`.
+
+**Example:**
+
+```r
+terms <- matrix(c(-0.01, 3.5, 0.9, 0.3, 0.3, 0.2, 30, 600), nrow = 1)
+print(signif(rm_nonanalytic_terms(terms, 0.5, 1.2)[["a"]], 6))
+```
+
+```
+[1] -4.51973e-18
+```
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### double_exp_terms
+
+**R call:** `rm_double_exp_terms(terms, delta, tau)`
+
+**In plain words:** Finds the contribution of density- and temperature-damped terms to energy and its rates of change. Use it when your model needs this term kind on its own.
+
+**Inputs:** `terms`: a numeric matrix with columns `n`, `d`, `t`, `ld`, `gd`, `lt`, `gt` (or `NULL` for no rows); `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A named numeric vector (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`) without units. `NULL` gives six zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Example:**
+
+```r
+terms <- matrix(c(0.75, 1, -0.5, 1, 0.5, 1, 0.25), nrow = 1)
+print(signif(rm_double_exp_terms(terms, 0.5, 1)[["a"]], 6))
+```
+
+```
+[1] 0.227449
+```
+
+**Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
+
+### sinh_cosh_terms
+
+**R call:** `rm_sinh_cosh_terms(sinh, cosh, tau)`
+
+**In plain words:** Finds extra ideal-gas energy terms used by some substance models. Add the result to the usual ideal-gas part when your model calls for these terms.
+
+**Inputs:** `sinh`, `cosh`: numeric matrices with columns `v`, `theta` (or `NULL` for no rows); `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A named numeric vector (`a`, `a_d`, `a_t`, `a_dd`, `a_dt`, `a_tt`) without units. Density derivatives are zero; `NULL` inputs give zeros.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Example:**
+
+```r
+s <- matrix(c(1.5, 0.5), nrow = 1)
+cc <- matrix(c(0.75, 0.5), nrow = 1)
+print(signif(rm_sinh_cosh_terms(s, cc, 1)[["a"]], 6))
+```
+
+```
+[1] -1.06782
+```
+
+**Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
+
+### ancillary_temperature
+
+**R call:** `rm_ancillary_temperature(terms, t_crit, p_crit, t_min, p)`
+
+**In plain words:** Finds a boiling temperature from a fitted pressure curve. Use it to get a starting temperature for a more detailed solve.
+
+**Inputs:** `terms`: ancillary terms under the shared rules; `t_crit`: finite critical temperature > 0 K; `p_crit`: finite critical pressure > 0 Pa; `t_min`: finite lower bracket temperature with `0 < t_min < t_crit`, in K; `p`: finite target pressure with `0 < p < p_crit`, in Pa.
+
+**Result:** Estimated temperature in K within `[t_min, t_crit]`.
+
+**It fails when:** An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NoConvergence`).
+
+**Example:**
+
+```r
+terms <- matrix(c(-4, 1), nrow = 1)
+p <- rm_ancillary_pressure(terms, 400, 1e6, 300)
+print(signif(rm_ancillary_temperature(terms, 400, 1e6, 200, p), 6))
+```
+
+```
+[1] 300
+```
+
+**Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
+
+### saturation_t_from_ancillary
+
+**R call:** `rm_saturation_t_from_ancillary(fluid, liquid, vapor, t)`
+
+**In plain words:** Finds the liquid and vapor that coexist at a temperature, with starts from your fitted curves. Use it when you have density fits.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `liquid`, `vapor`: ancillary fit matrices (`n`, `t`); `t`: temperature in K below the critical temperature.
+
+**Result:** A named numeric vector with `p` in Pa, `rho_l` and `rho_v` in mol/m³, and `iterations`.
+
+**It fails when:** An input is invalid (`InvalidInput`), a value is not finite (`NoValue`), or the steps do not converge (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+liq <- rbind(c(1.8, 0.35), c(0.8, 0.8), c(-0.3, 2))
+vap <- rbind(c(-2.5, 0.38), c(-6, 1.2), c(-15, 3))
+print(signif(rm_saturation_t_from_ancillary(f, liq, vap, 300)[["p"]], 6))
+```
+
+```
+[1] 784101
+```
+
+**Method:** Evaluates both density fits, then runs `saturation_t`.
+
+### saturation_p_from_ancillary
+
+**R call:** `rm_saturation_p_from_ancillary(fluid, pressure, liquid, vapor, t_min, p)`
+
+**In plain words:** Finds a boiling state at a known pressure with fitted curves to supply the starting values. Use it when you do not have starting densities.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `pressure`, `liquid`, `vapor`: ancillary fit matrices (`n`, `t`); `t_min`: finite lower bracket temperature with `0 < t_min < fluid.t_crit`, in K; `p`: finite target pressure with `0 < p < fluid.p_crit`, in Pa.
+
+**Result:** A named numeric vector with `t` in K, `rho_l` and `rho_v` in mol/m³, and `iterations`.
+
+**It fails when:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`.
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+pres <- rbind(c(-6, 1), c(1.5, 1.5), c(-1.2, 2.5), c(-3, 5))
+liq <- rbind(c(1, 0.35), c(0.45, 0.8), c(-0.17, 2))
+vap <- rbind(c(-2.5, 0.38), c(-6, 1.2), c(-15, 3))
+print(signif(rm_saturation_p_from_ancillary(f, pres, liq, vap, 150, 1e6)[["t"]], 6))
+```
+
+```
+[1] 311.082
+```
+
+**Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
+
+### saturation_t_from_spinodal
+
+**R call:** `rm_saturation_t_from_spinodal(fluid, t)`
+
+**In plain words:** Finds the liquid and vapor that coexist at a temperature without any start from you. Use it when you have no fitted curves.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: temperature in K, above 0 and below the critical temperature.
+
+**Result:** A named numeric vector with `p` in Pa, `rho_l` and `rho_v` in mol/m³, and `iterations`.
+
+**It fails when:** An input is invalid (`InvalidInput`), there is no pressure range between the stability limits (`NoValue`), or a solve does not converge (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+print(signif(rm_saturation_t_from_spinodal(f, 300)[["p"]], 6))
+```
+
+```
+[1] 784101
+```
+
+**Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
+
+### vaporization
+
+**R call:** `rm_vaporization(fluid, t, rho_l0, rho_v0)`
+
+**In plain words:** Finds the heat needed to turn liquid into vapor at its boiling point. It also finds how boiling pressure changes with temperature.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `rho_l0`, `rho_v0`: starting liquid and vapor densities in mol/m³ with `0 < rho_v0 < rho_l0`.
+
+**Result:** A named numeric vector with `p`, `rho_l`, `rho_v`, `iterations`, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+s <- rm_saturation_t_from_spinodal(f, 300)
+print(signif(rm_vaporization(f, 300, s[["rho_l"]], s[["rho_v"]])[["dh"]], 6))
+```
+
+```
+[1] 13594.9
+```
+
+**Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
+
+### saturation_slopes
+
+**R call:** `rm_saturation_slopes(fluid, t, liquid0, vapor0)`
+
+**In plain words:** Finds how liquid and vapor properties change as the boiling temperature changes. Use it to follow a substance along its boiling curve.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `liquid0`, `vapor0`: finite starts with `0 < vapor0 < liquid0`, in mol/m³.
+
+**Result:** A named numeric vector with vaporization values, `drho_l_dt`, `drho_v_dt` in mol/(m³ K), and `dh_l_dt`, `dh_v_dt`, `c_sat_l`, `c_sat_v` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+s <- rm_saturation_t_from_spinodal(f, 300)
+print(signif(rm_saturation_slopes(f, 300, s[["rho_l"]], s[["rho_v"]])[["c_sat_l"]], 6))
+```
+
+```
+[1] 71.613
+```
+
+**Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
+
+### flash_ph
+
+**R call:** `rm_flash_ph(fluid, p, h, t_lo, t_hi)`
+
+**In plain words:** Finds temperature and density from pressure and enthalpy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `h`: finite molar enthalpy in J/mol; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+
+**Result:** A named numeric vector with `t` in K, `rho` in mol/m³, and `quality` (`NaN` for a single phase).
+
+**It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+st <- rm_state(f, 450, 100)
+print(signif(rm_flash_ph(f, st[["p"]], st[["h"]], 300, 600)[["t"]], 6))
+```
+
+```
+[1] 450
+```
+
+**Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### flash_ps
+
+**R call:** `rm_flash_ps(fluid, p, s, t_lo, t_hi)`
+
+**In plain words:** Finds temperature and density from pressure and entropy. It can also find how much vapor is present when liquid and vapor coexist.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure > 0 Pa; `s`: finite molar entropy in J/(mol K); `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`.
+
+**Result:** A named numeric vector with `t` in K, `rho` in mol/m³, and `quality` (`NaN` for a single phase).
+
+**It fails when:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`.
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+st <- rm_state(f, 450, 100)
+print(signif(rm_flash_ps(f, st[["p"]], st[["s"]], 300, 600)[["t"]], 6))
+```
+
+```
+[1] 450
+```
+
+**Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
+
+### flash_tq
+
+**R call:** `rm_flash_tq(fluid, t, quality, rho_l0, vapor_start)`
+
+**In plain words:** Finds the properties of a boiling mixture when you know its temperature and vapor amount. Use it for a specified liquid and vapor share.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature with `0 < t < fluid.t_crit`, in K; `quality`: finite vapor mole fraction from 0 to 1; `rho_l0`, `vapor_start`: starting densities in mol/m³ with `0 < vapor_start < rho_l0`.
+
+**Result:** A named numeric vector with `t` in K, `p` in Pa, `rho_l`, `rho_v`, `rho` in mol/m³, `u`, `h` in J/mol, and `s` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+s <- rm_saturation_t_from_spinodal(f, 300)
+print(signif(rm_flash_tq(f, 300, 0.5, s[["rho_l"]], s[["rho_v"]])[["p"]], 6))
+```
+
+```
+[1] 784101
+```
+
+**Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
+
+### flash_pq
+
+**R call:** `rm_flash_pq(fluid, p, quality, t0, rho_l0, vapor_start)`
+
+**In plain words:** Finds the properties of a boiling mixture when you know its pressure and vapor amount. Use it when the mixture pressure is fixed.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `p`: finite pressure with `0 < p < fluid.p_crit`, in Pa; `quality`: finite vapor mole fraction from 0 to 1; `t0`: start temperature in K; `rho_l0`, `vapor_start`: starting densities in mol/m³ with `0 < vapor_start < rho_l0`.
+
+**Result:** A named numeric vector with `t` in K, `p` in Pa, `rho_l`, `rho_v`, `rho` in mol/m³, `u`, `h` in J/mol, and `s` in J/(mol K).
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+s <- rm_saturation_t_from_spinodal(f, 300)
+print(signif(rm_flash_pq(f, s[["p"]], 0.5, 300, s[["rho_l"]], s[["rho_v"]])[["t"]], 6))
+```
+
+```
+[1] 300
+```
+
+**Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
+
+### flash_trho
+
+**R call:** `rm_flash_trho(fluid, t, rho, rho_l0, vapor_start)`
+
+**In plain words:** Finds whether a given amount of fluid in a fixed space splits into liquid and vapor. It returns mixture properties when a split occurs.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t`: finite temperature > 0 K; `rho`: finite bulk molar density > 0 mol/m³; `rho_l0`, `vapor_start`: starting densities in mol/m³ with `0 < vapor_start < rho_l0`.
+
+**Result:** A named list with `phase` (`"single"` or `"two_phase"`), `quality` (`NaN` for single phase), `state_*` fields and `flash_*` fields.
+
+**It fails when:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+s <- rm_saturation_t_from_spinodal(f, 300)
+print(rm_flash_trho(f, 300, 0.5 * (s[["rho_l"]] + s[["rho_v"]]), s[["rho_l"]], s[["rho_v"]])$phase)
+```
+
+```
+[1] "two_phase"
+```
+
+**Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
+
+### joule_thomson_inversion_zero_density
+
+**R call:** `rm_joule_thomson_inversion_zero_density(fluid, t_lo, t_hi)`
+
+**In plain words:** Finds where a very dilute gas changes between cooling and warming during a pressure drop. Use it to locate this change within a temperature interval.
+
+**Inputs:** `fluid`: a model under the shared fluid rules; `t_lo`, `t_hi`: finite bracket temperatures in K with `0 < t_lo < t_hi`; the target must change sign or be zero at an endpoint.
+
+**Result:** A root temperature in K within the bracket.
+
+**It fails when:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`).
+
+**Example:**
+
+```r
+f <- list(t_red = 400, rho_red = 5000, r = 8.314462661743164, molar_mass = 0.05,
+          t_crit = 404.45330810546875, p_crit = 5036424.5, rho_crit = 5178.60400390625, rho_max = 30000,
+          ideal = list(a1 = -3, a2 = 4.5, c = 2.5, power = NULL,
+                       planck = rbind(c(1.2, 1.8), c(0.6, 4.7))),
+          residual = list(power = rbind(c(0.35, 1, 0.25, 0, 0), c(-1.73, 1, 1.5, 0, 0),
+                                        c(0.48, 2, 1, 0, 0), c(-0.0993, 3, 0, 0, 0),
+                                        c(0.001, 8, 0, 0, 0), c(-0.04, 2, 2, 1, 1),
+                                        c(0.015, 3, 3, 2, 1), c(-0.002, 1, 4, 3, 1.3)),
+                          gauss = NULL, nonanalytic = NULL))
+print(signif(rm_joule_thomson_inversion_zero_density(f, 200, 3000), 6))
+```
+
+```
+[1] 2500.78
+```
+
+**Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
+
+### reducing_gerg
+
+**R call:** `rm_reducing_gerg(x, pure, pairs)`
+
+**In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
+
+**Inputs:** `x`: mole fractions >= 0 that sum to 1; `pure`: numeric matrix with columns `t_c` (K) and `rho_c` (mol/m³), one row per component; `pairs`: numeric matrix with columns `beta_t`, `gamma_t`, `beta_v`, `gamma_v`, one row per upper-triangle pair.
+
+**Result:** A list with `t_r` (K), `rho_r` (mol/m³), `dt_dx` and `drho_dx`.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite and positive (`NoValue`).
+
+**Example:**
+
+```r
+pure <- rbind(c(200, 8000), c(300, 5000))
+pairs <- matrix(c(1.25, 0.875, 0.75, 1.125), nrow = 1)
+r <- rm_reducing_gerg(c(0.25, 0.75), pure, pairs)
+print(signif(c(t_r = r$t_r, rho_r = r$rho_r), 6))
+```
+
+```
+     t_r    rho_r 
+ 269.331 5649.610 
+```
+
+**Method:** Adds the pure-component parts and the GERG-2008 pair parts, written from recall and not checked against the paper.
+
+### reducing_lj
+
+**R call:** `rm_reducing_lj(x, pure, pairs)`
+
+**In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
+
+**Inputs:** `x`: mole fractions >= 0 that sum to 1; `pure`: numeric matrix with columns `t_c` (K) and `rho_c` (mol/m³), one row per component; `pairs`: numeric matrix with columns `zeta_t` (K) and `zeta_v` (m³/mol), one row per upper-triangle pair.
+
+**Result:** A list with `t_r` (K), `rho_r` (mol/m³), `dt_dx` and `drho_dx`.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite and positive (`NoValue`).
+
+**Example:**
+
+```r
+pure <- rbind(c(200, 8000), c(300, 5000))
+pairs <- matrix(c(-12.5, 2^-16), nrow = 1)
+r <- rm_reducing_lj(c(0.25, 0.75), pure, pairs)
+print(signif(c(t_r = r$t_r, rho_r = r$rho_r), 6))
+```
+
+```
+     t_r    rho_r 
+ 272.656 5431.510 
+```
+
+**Method:** Adds mole-fraction averages and a product term for each pair, written from recall and not checked against the papers.
+
+### mixture_alpha
+
+**R call:** `rm_mixture_alpha(x, components, reducing, delta, tau)`
+
+**In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
+
+**Inputs:** `x`: mole fractions; `components`: list of components, each `list(critical = c(t_c, rho_c), ideal = ..., residual = ...)`; `reducing`: named vector or list with `t_r` and `rho_r`; `delta`, `tau`: finite positive reduced density and inverse temperature.
+
+**Result:** A list with `ideal`, `residual` (each a named 6-element vector), `ideal_dx` and `residual_dx`.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite (`NoValue`).
+
+**Example:**
+
+```r
+c1 <- list(critical = c(200, 8000),
+           ideal = list(a1 = 0.5, a2 = -0.25, c = 2.5, power = NULL, planck = NULL),
+           residual = list(power = matrix(c(0.5, 1, 0.5, 0, 0), nrow = 1), gauss = NULL, nonanalytic = NULL))
+c2 <- list(critical = c(300, 5000),
+           ideal = list(a1 = -1, a2 = 0.5, c = 3, power = NULL, planck = NULL),
+           residual = list(power = matrix(c(-0.75, 1, 0.5, 0, 0), nrow = 1), gauss = NULL, nonanalytic = NULL))
+m <- rm_mixture_alpha(c(0.25, 0.75), list(c1, c2), c(t_r = 320, rho_r = 5120), 0.5, 1.25)
+print(signif(c(ideal = m$ideal[["a"]], residual = m$residual[["a"]]), 6))
+```
+
+```
+   ideal residual 
+-1.38107 -0.24457 
+```
+
+**Method:** Adds each component's energy weighted by its mole fraction, plus the ideal mixing term.
+
+### departure
+
+**R call:** `rm_departure(x, pairs, delta, tau)`
+
+**In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
+
+**Inputs:** `x`: mole fractions >= 0 that sum to 1; `pairs`: list of departure pairs, each `list(f = ..., power = ..., gerg = ...)`; `delta`: finite reduced density >= 0, without units; `tau`: finite reduced inverse temperature > 0, without units.
+
+**Result:** A list with `departure` (a named 6-element vector) and `dx` (rates of change with each mole fraction).
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`).
+
+**Example:**
+
+```r
+pairs <- list(list(f = 0.75, power = matrix(c(0.5, 1, 0.5, 0, 0), nrow = 1), gerg = NULL))
+d <- rm_departure(c(0.25, 0.75), pairs, 1.25, 0.875)
+print(signif(d$departure[["a"]], 6))
+```
+
+```
+[1] 0.0822142
+```
+
+**Method:** Adds, for each pair, the two mole fractions times the factor times the pair's terms, written from recall and not checked against the paper.
+
+### mixture_alpha_departure
+
+**R call:** `rm_mixture_alpha_departure(x, components, reducing, delta, tau, pairs)`
+
+**In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
+
+**Inputs:** The inputs of `mixture_alpha`, and `pairs` as for `departure`.
+
+**Result:** A list with `ideal`, `residual` (each a named 6-element vector), `ideal_dx` and `residual_dx`.
+
+**It fails when:** An input breaks its stated rules (`InvalidInput`), or a result is not finite (`NoValue`).
+
+**Example:**
+
+```r
+c1 <- list(critical = c(200, 8000),
+           ideal = list(a1 = 0.5, a2 = -0.25, c = 2.5, power = NULL, planck = NULL),
+           residual = list(power = matrix(c(0.5, 1, 0.5, 0, 0), nrow = 1), gauss = NULL, nonanalytic = NULL))
+c2 <- list(critical = c(300, 5000),
+           ideal = list(a1 = -1, a2 = 0.5, c = 3, power = NULL, planck = NULL),
+           residual = list(power = matrix(c(-0.75, 1, 0.5, 0, 0), nrow = 1), gauss = NULL, nonanalytic = NULL))
+pairs <- list(list(f = 0.75, power = matrix(c(0.5, 1, 0.5, 0, 0), nrow = 1), gerg = NULL))
+m <- rm_mixture_alpha_departure(c(0.25, 0.75), list(c1, c2), c(t_r = 320, rho_r = 5120), 0.5, 1.25, pairs)
+print(signif(m$residual[["a"]], 6))
+```
+
+```
+[1] -0.205264
+```
+
+**Method:** Works out `mixture_alpha`, then adds the departure energy to the residual part.
+
+Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero, Derivs::plus, Derivs::to_array, gerg_terms, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, Float::from_f64, Float::to_f64, Float::from_u32, Float::abs, Float::sqrt, Float::exp, Float::exp_m1, Float::ln, Float::ln_1p, Float::powf, Float::powi, Float::mul_add, Float::is_finite
 
 ### water_viscosity
 
@@ -594,8 +1269,6 @@ print(signif(out, 6))
 ```
 
 **Method:** IAPWS R14-08(2011) Eq. 6.
-
-**Not yet offered in R:** these functions of the C library need arrays of terms or mixture records, and the R glue does not marshal them yet: `ancillary_temperature`, `departure`, `double_exp_terms`, `gauss_terms`, `mixture_alpha`, `mixture_alpha_departure`, `nonanalytic_terms`, `power_terms`, `reducing_gerg`, `reducing_lj`, `saturation_p_from_ancillary`, `saturation_t_from_ancillary`, `sinh_cosh_terms`. Use `rm_alphar` for the sums of terms.
 
 ## Numbers with an uncertainty
 
