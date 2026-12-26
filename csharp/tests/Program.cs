@@ -66,7 +66,7 @@ public static class Program
     }
 
     private static MethodInfo? Find(string pascalName, bool single) => typeof(Helmholtz).GetMethods(BindingFlags.Public | BindingFlags.Static)
-        .Where(m => (m.Name == pascalName || m.Name == pascalName + "F32") && m.GetParameters().All(p => !p.ParameterType.IsByRefLike))
+        .Where(m => (m.Name == pascalName || m.Name == pascalName + "F32") && m.ReturnType != typeof(MeasuredResult) && m.GetParameters().All(p => !p.ParameterType.IsByRefLike))
         .FirstOrDefault(m => IsSingle(m) == single);
 
     private static void Coverage()
