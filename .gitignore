@@ -35,3 +35,7 @@ perl/pm_to_blib
 perl/MYMETA.*
 obj/
 octave-workspace
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

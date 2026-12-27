@@ -6,37 +6,7 @@
 
 Java is available. See the [Java page](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md).
 
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction.
-The planned package will let Kotlin users calculate liquid and gas properties from their own fluid models.
-Use the [C language page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) now to build and call the shared library.
-
-<a id="php"></a>
-
-## PHP
-
-Under construction.
-The planned package will let PHP users calculate liquid and gas properties from their own fluid models.
-Use the [C language page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) now to build and call the shared library.
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction.
-The planned package will let Swift users calculate liquid and gas properties from their own fluid models.
-Use the [C language page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) now to build and call the shared library.
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction.
-The planned package will let Visual Basic users calculate liquid and gas properties from their own fluid models.
-Use the [C language page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) now to build and call the shared library.
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
