@@ -5,6 +5,7 @@ that the copyright notice goes with each copy. --write writes NOTICE; --check fa
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -87,8 +88,28 @@ def notice() -> str:
     return "\n".join(line.rstrip() for line in lines) + "\n"
 
 
+def package_gaps() -> list[str]:
+    """Return the packages that do not carry NOTICE with their licence files."""
+    gaps = []
+    build = (ROOT / "wasm" / "build-npm.sh").read_text(encoding="utf-8")
+    if "NOTICE" not in build.split("for file in", 1)[-1].split("done", 1)[0]:
+        gaps.append("wasm/build-npm.sh does not copy NOTICE")
+    package = json.loads((ROOT / "wasm" / "js" / "package.json").read_text(encoding="utf-8"))
+    if "NOTICE" not in package.get("files", []):
+        gaps.append("wasm/js/package.json does not list NOTICE in files")
+    release = (ROOT / ".github" / "workflows" / "c-release.yml").read_text(encoding="utf-8")
+    if not re.search(r"cp .*\bNOTICE\b.*\$package", release):
+        gaps.append(".github/workflows/c-release.yml does not copy NOTICE into the C package")
+    return gaps
+
+
 def main() -> int:
-    """Write or check NOTICE."""
+    """Write or check NOTICE, or check the packages that carry it."""
+    if "--check-packages" in sys.argv:
+        gaps = package_gaps()
+        for gap in gaps:
+            print(f"third_party_notices: {gap}")
+        return 1 if gaps else 0
     path, new = ROOT / "NOTICE", notice()
     if "--write" in sys.argv:
         path.write_text(new, encoding="utf-8")

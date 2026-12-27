@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- Licence: NOTICE holds the licence texts of the crates that compiled packages contain (`tools/third_party_notices.py`, a gate step with `--check`). The wheel carries NOTICE with its licence files; libm is MIT only in NOTICE. The npm package and the C archive carry NOTICE (checked by `--check-packages`).
 - Docs: the install lines of the public pages name no version number; a test (`tests/install_lines_no_version.rs`) in the gate refuses one on a pip or npm install line.
 - Tests: the gate (`tools/gate.sh`) and each platform job of `release-ci.yml` run `cargo test` in the unpacked crate package, as a user gets it; tests of the repository itself (documents, lint, generators, other languages) are not in the package and still run in `tools/gate.sh`.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's computer before merge, so they no longer start a GitHub run.
