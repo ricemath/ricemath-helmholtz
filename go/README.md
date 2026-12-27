@@ -1904,7 +1904,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the Go release history.
 ### 0.1.1
 
 - Before the first Go release, builds used a checkout.
-- The other languages were released: Rust 2026-12-08, Python 2026-12-11, JavaScript 2026-12-12.
+- The other languages are released too: Rust, Python and JavaScript.
 
 ### 0.1.0
 

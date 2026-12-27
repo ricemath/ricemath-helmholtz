@@ -1845,7 +1845,7 @@ To give a measured number a standard deviation, read the guide [Numbers with an 
 
 ### 0.1.1 (JavaScript, 2026-12-12)
 
-- You can install `@ricemath/helmholtz` 0.1.1 from npm. The WebAssembly module works in Node and in web browsers.
+- You can install `@ricemath/helmholtz` from npm. The WebAssembly module works in Node and in web browsers.
 - The package has `f64` and `f32` objects with the same functions.
 - The package contains no fluid data. You supply the coefficients.
 

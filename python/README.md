@@ -2520,7 +2520,7 @@ To give a measured number a standard deviation, read the guide [Numbers with an 
 
 ### 0.1.1 — Python 2026-12-11
 
-- You can install `pyrmathhelmholtz` 0.1.1 from PyPI. It is the first release of the Python package.
+- You can install `pyrmathhelmholtz` from PyPI. It is the first release of the Python package.
 - It offers every function of this page in 64-bit and 32-bit floats.
 - Each result has the same bits as the result of the Rust core.
 
