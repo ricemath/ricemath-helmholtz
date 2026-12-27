@@ -14,15 +14,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
     )
 )
 FOOTER = (
@@ -35,6 +35,7 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
+PREPARATION = "<!-- package: in preparation -->"
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -98,6 +99,8 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     faults.extend(f"{path}: banned text {word}" for word in BANNED
                   if word.casefold() in main[0].casefold())
     if Path(path).name == "under-construction.md":
+        return faults
+    if PREPARATION in text.splitlines():
         return faults
     return faults + check_functions(path, main[0], reference)
 
@@ -183,7 +186,8 @@ def check(root: Path) -> list[str]:
     paths = {root / p for p in
              ("java/README.md", "csharp/README.md", "README.md", "python/README.md",
               "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md",
-              "fortran/README.md")}
+              "fortran/README.md", "kotlin/README.md", "php/README.md",
+              "swift/README.md", "vb/README.md")}
     # A page in this list must carry the marker, so its function check cannot be skipped.
     for required in ("docs/ada.md",):
         page = root / required
@@ -243,6 +247,10 @@ def self_test() -> None:
     wrong = f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)"
     assert check_finished(root, {"example.md": wrong})
     assert not check_finished(root, {"example.md": LANGUAGES})
+    # Given an in-preparation page without function text, it passes; without the line it fails.
+    prep = page.replace(body, f"{PREPARATION}\nThe X package is in preparation.\n\n")
+    assert not check_page("kotlin/README.md", prep, reference)
+    assert check_page("kotlin/README.md", prep.replace(PREPARATION, ""), reference)
     print("check_pages: self-test passed")
 
 

@@ -152,3 +152,7 @@ Each native call owns a confined Arena; only the shared library lookup has globa
 C# rows edit csharp/ and the gate, prerequisite setup and user pages named by their packet.
 Target net10.0 with nullable on and warnings as errors; use `LibraryImport`, no third-party package.
 Build output goes under target/csharp; no obj/ or bin/ file is committed.
+
+## Kotlin, PHP, Swift and Visual Basic (kotlin/, php/, swift/, vb/)
+
+Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in tools/.
