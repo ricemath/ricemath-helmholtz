@@ -25,7 +25,14 @@ fn built_library() -> PathBuf {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let status = Command::new(cargo)
         .current_dir(repo())
-        .args(["build", "--offline", "--locked", "-p", "ricemath-helmholtz-capi", "--lib"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-helmholtz-capi",
+            "--lib",
+        ])
         .status()
         .expect("cargo did not start");
     assert!(status.success(), "building the C library failed");
@@ -53,7 +60,10 @@ fn readelf_names(file: &PathBuf, tag: &str) -> Vec<String> {
 #[test]
 fn given_linux_build_when_linked_then_soname_is_short_library_name() {
     let library = built_library();
-    assert_eq!(readelf_names(&library, "(SONAME)"), vec![LIB_NAME.to_string()]);
+    assert_eq!(
+        readelf_names(&library, "(SONAME)"),
+        vec![LIB_NAME.to_string()]
+    );
 }
 
 #[test]
@@ -83,7 +93,10 @@ fn given_program_linked_with_full_path_when_read_then_needed_is_short_name() {
         ],
     );
     let needed = readelf_names(&program, "(NEEDED)");
-    assert!(needed.iter().any(|name| name == LIB_NAME), "NEEDED is {needed:?}");
+    assert!(
+        needed.iter().any(|name| name == LIB_NAME),
+        "NEEDED is {needed:?}"
+    );
     assert!(
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED has a path: {needed:?}"
