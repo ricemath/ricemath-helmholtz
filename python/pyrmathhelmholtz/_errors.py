@@ -1,6 +1,6 @@
 """Typed C failures with caller-owned detail fields."""
 
-from typing import Protocol
+from typing import Protocol, cast
 
 from ._native import LIB
 
@@ -41,9 +41,16 @@ class HelmholtzError(Exception):
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
-        for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
-            if detail.set & (1 << bit):
-                setattr(self, name, getattr(detail, name))
+        if detail.set & (1 << 0):
+            self.expected = detail.expected
+        if detail.set & (1 << 1):
+            self.found = detail.found
+        if detail.set & (1 << 2):
+            self.index = detail.index
+        if detail.set & (1 << 3):
+            self.expected_value = detail.expected_value
+        if detail.set & (1 << 4):
+            self.found_value = detail.found_value
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
@@ -85,4 +92,6 @@ ERRORS = (
 def check(code: int, detail: object) -> None:
     """Raise the exception corresponding to this call's status."""
     if code:
-        raise ERRORS[code & 255 if 0 < (code & 255) < len(ERRORS) else 6](code, detail)
+        # The dynamic ctypes layout is verified from the C header in `_native`.
+        error_detail = cast(_ErrorDetail, detail)
+        raise ERRORS[code & 255 if 0 < (code & 255) < len(ERRORS) else 6](code, error_detail)
