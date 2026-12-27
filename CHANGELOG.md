@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- README: the ordinary-water example now shows the complete Rust code users can copy and run.
+- README: Rust examples show all code users need to copy and run.
 
 - Wheels: each wheel job of `.github/workflows/wheels.yml` stages LICENSE-MIT, LICENSE-APACHE and NOTICE before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licence_staging.rs` refuses a step that does not. The gate uses the same two scripts.
 - Licence: NOTICE holds the licence texts of the crates that compiled packages contain (`tools/third_party_notices.py`, a gate step with `--check`). The wheel carries NOTICE with its licence files; libm is MIT only in NOTICE. The npm package and the C archive carry NOTICE (checked by `--check-packages`).
