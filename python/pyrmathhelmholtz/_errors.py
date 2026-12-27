@@ -34,11 +34,11 @@ class HelmholtzError(Exception):
     def __init__(self, status: int, detail: _ErrorDetail) -> None:
         """Copy the detail of this call before its storage is released."""
         self.status = status
-        self.kind = status & 255
+        self.kind: int = status & 255
         self.kind_name = LIB.rm_helmholtz_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position: int | None = (status >> 8) - 1 if status >= 256 else None
         if detail.set & (1 << 0):
             self.expected = detail.expected
         if detail.set & (1 << 1):
