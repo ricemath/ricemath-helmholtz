@@ -7,6 +7,11 @@ class HelmholtzError(Exception):
     name: str
     reason: str
     position: int | None
+    expected: int
+    found: int
+    index: int
+    expected_value: float
+    found_value: float
     def __init__(self, status: int, detail: object) -> None: ...
 
 class InvalidInputError(HelmholtzError, ValueError): ...

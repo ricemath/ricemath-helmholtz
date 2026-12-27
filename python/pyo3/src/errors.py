@@ -1,5 +1,7 @@
 """Typed failures of pyrmathhelmholtz._native_pyo3, as the classes of pyrmathhelmholtz._errors."""
 
+from typing import TYPE_CHECKING
+
 KIND_NAMES = (
     "ok",
     "invalid_input",
@@ -20,9 +22,12 @@ def kind_name(status: int) -> str:
 class HelmholtzError(Exception):
     """A C failure, including only the numeric fields marked present."""
 
-    expected: int
-    found: int
-    index: int
+    if TYPE_CHECKING:
+        # Declared only for the type checker: a runtime class annotation would make
+        # __annotations__ differ from the ctypes class of pyrmathhelmholtz._errors.
+        expected: int
+        found: int
+        index: int
 
     def __init__(self, status: int, detail: object) -> None:
         """Copy the detail of this call before its storage is released."""
