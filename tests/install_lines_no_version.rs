@@ -76,7 +76,9 @@ fn docs_install_lines_name_no_version() {
     let mut stack = vec![docs];
     let mut bad = Vec::new();
     while let Some(dir) = stack.pop() {
-        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
         for entry in entries.flatten() {
             let path = entry.path();
             if path.is_dir() {
@@ -94,8 +96,14 @@ fn docs_install_lines_name_no_version() {
 #[test]
 fn version_detector_finds_three_part_numbers_only() {
     // Given install lines with and without numbers, when each is checked, then only the versioned one is found.
-    assert!(has_three_part_version("- Python: `pip install pyrmathhelmholtz` (PyPI, release 0.1.1)."));
-    assert!(!has_three_part_version("pip install ../target/wheels/pyrmathhelmholtz-*.whl"));
+    assert!(has_three_part_version(
+        "- Python: `pip install pyrmathhelmholtz` (PyPI, release 0.1.1)."
+    ));
+    assert!(!has_three_part_version(
+        "pip install ../target/wheels/pyrmathhelmholtz-*.whl"
+    ));
     assert!(!has_three_part_version("npm install @ricemath/helmholtz"));
-    assert!(!has_three_part_version("pip install ricemath-helmholtz==1.2"));
+    assert!(!has_three_part_version(
+        "pip install ricemath-helmholtz==1.2"
+    ));
 }
