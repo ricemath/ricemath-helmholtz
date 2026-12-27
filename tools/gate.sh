@@ -696,6 +696,8 @@ ruff check --config tools/lint/ruff.toml python && ruff format --config tools/li
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/python/fixture_results.tsv
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed"
+PYTHONPATH=python pyright --verifytypes pyrmathhelmholtz --ignoreexternal
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so" RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
