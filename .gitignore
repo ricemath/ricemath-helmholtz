@@ -35,3 +35,5 @@ perl/pm_to_blib
 perl/MYMETA.*
 obj/
 octave-workspace
+*.o
+*.so
