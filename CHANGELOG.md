@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program that links with it finds it where it is installed, not in the build folder. The release archives are checked for this name, and the library is run from a folder with no build folder.
+
 - README: Rust examples show all code users need to copy and run.
 
 - Wheels: each wheel job of `.github/workflows/wheels.yml` stages LICENSE-MIT, LICENSE-APACHE and NOTICE before `maturin build` (`tools/python/stage_licences.sh`) and checks its wheels before the upload (`tools/python/check_wheel_licences.py`); `tests/wheel_licence_staging.rs` refuses a step that does not. The gate uses the same two scripts.

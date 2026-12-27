@@ -94,7 +94,7 @@ A program stops on a processor below the level of its archive. If you are not su
 
 Each archive has one folder with the same name as the archive, without its extension.
 The folder contains `include/ricemath_helmholtz.h`, `lib/`, `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
-Unix archives contain a shared library and a static library.
+Unix archives contain a shared library and a static library. The shared library names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it through an rpath set at link time or through a standard folder such as `/usr/local/lib`.
 Windows archives contain the DLL and its `.dll.lib` import library.
 They also contain the static `.lib` library when the build produces it.
 Use the import library to link to the DLL.
