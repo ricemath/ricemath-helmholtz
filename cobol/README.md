@@ -129,7 +129,7 @@ Plain calls do not change: their signatures, types, errors and results are the s
 
 ## Water
 
-All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`; run by `cobol/tests/run.sh` in the gate.
+All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`.
 
 ### water_viscosity
 
@@ -247,7 +247,10 @@ To give a measured number a standard deviation, read the guide [Numbers with an 
 ## Release notes
 
 This page adds the water viscosity, water conductivity, melting pressure, melting range and sublimation pressure calls.
-The tests of this folder now run in the gate.
+
+## Technical notes
+
+The tests of this folder now run in the gate. The reference data of the tests is run by `cobol/tests/run.sh` in the gate.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

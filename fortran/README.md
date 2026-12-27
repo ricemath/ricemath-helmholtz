@@ -727,6 +727,9 @@ To give a measured number a standard deviation, read the guide [Numbers with an 
 ## Release notes
 
 This page adds the water viscosity, water conductivity, melting pressure, melting range and sublimation pressure calls.
+
+## Technical notes
+
 The tests of this folder now run in the gate.
 
 ---
