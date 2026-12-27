@@ -247,14 +247,15 @@ test('Given the CI workflow, when inspected, then pinned actions prepare and run
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
   assert.equal(workflowCheck(workflow).status, 0);
   const setup = workflow.indexOf('run: bash .github/workflows/gate-setup.sh');
   const prerequisites = workflow.indexOf('run: node --test .github/workflows/gate-prerequisites.mjs');
   const run = workflow.indexOf('run: nice -n 10 tools/gate.sh');
   assert.ok(setup >= 0 && prerequisites > setup && run > prerequisites);
+  assert.match(workflow, /container:\n\s+image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}\n/);
+  assert.match(workflow, /uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(workflow, /run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+  assert.doesNotMatch(workflow, /RUSTUP_TOOLCHAIN|rustup toolchain install|setup-node|setup-go|dtolnay\/rust-toolchain/);
   const syntax = spawnSync('/bin/bash', ['-n', '.github/workflows/gate-setup.sh'], { encoding: 'utf8', timeout: 5000 });
   assert.equal(syntax.status, 0, syntax.stderr);
 });
