@@ -76,7 +76,10 @@ await test("Given the document, when read, then it has no TODO and marks the han
   ]) {
     assert.ok(docLines.includes(`## ${heading}`), `missing section ${heading}`);
   }
-  assert.ok(doc.includes("by hand on your computer"), "the sideload steps must be marked as hand steps");
+  assert.ok(
+    doc.includes("by hand on your computer"),
+    "the sideload steps must be marked as hand steps",
+  );
 });
 
 await test("Given the function sections, when an Example shows a printed cell, then the Quick start output holds it", (): void => {
