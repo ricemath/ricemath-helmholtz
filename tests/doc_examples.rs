@@ -702,9 +702,10 @@ fn readme_rust_blocks_have_no_rustdoc_hidden_lines() {
     for (line_index, line) in include_str!("../README.md").lines().enumerate() {
         let line_number = line_index + 1;
         let trimmed = line.trim_start();
-        if in_rust && (trimmed == "#" || trimmed.starts_with("# ")) {
-            panic!("rustdoc-hidden line at README.md:{line_number}: {line}");
-        }
+        assert!(
+            !(in_rust && (trimmed == "#" || trimmed.starts_with("# "))),
+            "rustdoc-hidden line at README.md:{line_number}: {line}"
+        );
         if in_rust && trimmed.starts_with("```") {
             in_rust = false;
         } else if !in_rust
