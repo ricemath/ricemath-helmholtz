@@ -29,7 +29,10 @@ fn jobs(text: &str) -> Vec<String> {
             && line.starts_with("  ")
             && !line.starts_with("   ")
             && line.trim_end().ends_with(':')
-            && line.trim().chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == ':');
+            && line
+                .trim()
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == ':');
         if is_job {
             out.push(String::new());
         }
@@ -50,7 +53,9 @@ fn unstaged_builds(text: &str) -> Vec<String> {
         };
         match step.find(STAGE) {
             Some(stage) if stage < build => {}
-            _ => problems.push(format!("step {index} runs maturin build without {STAGE} before it")),
+            _ => problems.push(format!(
+                "step {index} runs maturin build without {STAGE} before it"
+            )),
         }
     }
     problems
@@ -67,7 +72,9 @@ fn unchecked_wheel_jobs(text: &str) -> Vec<String> {
         let upload = job.find("upload-artifact").unwrap_or(job.len());
         match job.find(CHECK) {
             Some(check) if check < upload => {}
-            _ => problems.push(format!("job '{name}' builds wheels without {CHECK} before its upload")),
+            _ => problems.push(format!(
+                "job '{name}' builds wheels without {CHECK} before its upload"
+            )),
         }
     }
     problems
@@ -78,8 +85,14 @@ fn every_maturin_build_step_stages_the_licence_files_first() {
     let problems = unstaged_builds(WHEELS);
     assert!(problems.is_empty(), "{problems:?}");
     // Three build steps (Linux container, macOS and Windows, free-threaded) must be found.
-    let builds = steps(WHEELS).iter().filter(|s| s.contains("maturin build")).count();
-    assert_eq!(builds, 3, "the workflow has a different number of maturin build steps");
+    let builds = steps(WHEELS)
+        .iter()
+        .filter(|s| s.contains("maturin build"))
+        .count();
+    assert_eq!(
+        builds, 3,
+        "the workflow has a different number of maturin build steps"
+    );
 }
 
 #[test]
@@ -87,7 +100,9 @@ fn every_wheel_job_checks_its_wheels_before_the_upload() {
     let problems = unchecked_wheel_jobs(WHEELS);
     assert!(problems.is_empty(), "{problems:?}");
     // The source package job builds with `maturin sdist`, so it is not a wheel job.
-    assert!(!jobs(WHEELS).iter().any(|j| j.contains("maturin sdist") && j.contains(CHECK)));
+    assert!(!jobs(WHEELS)
+        .iter()
+        .any(|j| j.contains("maturin sdist") && j.contains(CHECK)));
 }
 
 #[test]
@@ -111,7 +126,11 @@ fn a_wheel_job_that_drops_the_check_is_refused() {
 fn a_stage_call_after_the_build_is_refused() {
     // Moving the call after the build keeps the text but not the order: the build runs first.
     let stage_line = format!("sh {STAGE}\n");
-    let changed = WHEELS.replacen(&stage_line, "", 1).replacen("python -m maturin build --release --locked --out ../wheelhouse\n", &format!("python -m maturin build --release --locked --out ../wheelhouse\n{stage_line}"), 1);
+    let changed = WHEELS.replacen(&stage_line, "", 1).replacen(
+        "python -m maturin build --release --locked --out ../wheelhouse\n",
+        &format!("python -m maturin build --release --locked --out ../wheelhouse\n{stage_line}"),
+        1,
+    );
     assert_ne!(changed, WHEELS, "the mutation must change the text");
     assert_eq!(unstaged_builds(&changed).len(), 1);
 }
