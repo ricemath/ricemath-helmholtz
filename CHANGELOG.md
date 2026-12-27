@@ -6,6 +6,7 @@
 
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page (package in preparation), a link in the Languages line and a gate step.
 
+- R package: link the static C library, so the installed package loads after the build folder is removed; the README example test runs all examples in one environment.
 - C library: the shared library names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program that links with it finds it where it is installed, not in the build folder. The release archives are checked for this name, and the library is run from a folder with no build folder.
 
 - README: Rust examples show all code users need to copy and run.

@@ -39,3 +39,5 @@ swift/.build/
 kotlin/build/
 vb/**/bin/
 vb/**/obj/
+*.o
+*.so
