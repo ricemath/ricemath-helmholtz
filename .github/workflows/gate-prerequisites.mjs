@@ -320,27 +320,25 @@ test('Given the release workflow, when inspected, then only a tag publishes with
   assert.match(publish, /- run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
 });
 
-test('Given a tool that the gate needs, when the setup is read, then it installs the tool or the runner image has it', () => {
+test('Given gate-setup.sh, when read, then it installs no tool and fetches only crates', () => {
   const setup = readFileSync('.github/workflows/gate-setup.sh', 'utf8');
-  const image = new Set('c++ cc g++ gcc cargo rustup node perl prove podchecker python3 go'.split(' '));
-  const installed = {
-    dotnet: 'dotnet-sdk-10.0', java: 'openjdk-25-jdk-headless', javac: 'openjdk-25-jdk-headless', javadoc: 'openjdk-25-jdk-headless', jar: 'openjdk-25-jdk-headless',
-    R: 'r-base', Rscript: 'r-base', gnat: 'gnat', gprbuild: 'gprbuild', gprls: 'gprbuild', gnatformat: 'gnatformat', gnatcheck: 'gnatcheck', gnatprove: 'spark',
-    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt', goimports: 'goimports', 'golangci-lint': 'golangci-lint',
-    mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==', mkoctfile: 'liboctave-dev',
-    octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'staticcheck',
-    tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', 'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
-  };
-  for (const tool of tools) {
-    if (image.has(tool)) continue;
-    assert.ok(installed[tool], `no setup rule for tool ${tool}`);
-    assert.ok(setup.includes(installed[tool]), `the setup does not install tool ${tool}`);
+  for (const forbidden of [/apt-get/, /\bapt\b/, /npm install/, /pip3? install/, /go install/, /rustup (target|toolchain|component) add/, /rustup toolchain install/, /\balr install/, /\bsudo\b/, /dotnet/, /cargo install/]) {
+    assert.doesNotMatch(setup, forbidden);
   }
-  for (const item of ['setuptools==', 'wheel==', 'pytest==', 'libffi-platypus-perl', 'libtest2-suite-perl',
-    'eslint@', 'prettier@', 'typescript-eslint@', '@types/node@', '--manifest-path capi/Cargo.toml',
-    '--manifest-path python/pyo3/Cargo.toml', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu']) {
-    assert.ok(setup.includes(item), `the setup does not install ${item}`);
-  }
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+});
+test('Given the gate job, when inspected, then it uses the shared image by sha256 digest', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+});
+test('Given the gate job checkout, when inspected, then it has fetch-depth 0', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0$/m);
+});
+test('Given the gate job, when inspected, then the safe.directory line is present', () => {
+  const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
 });
 
 
