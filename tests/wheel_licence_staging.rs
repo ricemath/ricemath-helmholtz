@@ -100,10 +100,11 @@ fn a_step_that_drops_the_stage_call_is_refused() {
 
 #[test]
 fn a_wheel_job_that_drops_the_check_is_refused() {
-    let changed = WHEELS.replacen(&format!("python tools/python/{}", "check_wheel_licences.py wheelhouse"), "echo skipped", 1);
+    // Every call of the check is renamed, so each wheel job (the wheels job and the free-threaded job) loses it.
+    let changed = WHEELS.replace(CHECK, "tools/python/renamed_check.py");
     assert_ne!(changed, WHEELS, "the mutation must change the text");
     let problems = unchecked_wheel_jobs(&changed);
-    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert_eq!(problems.len(), 2, "{problems:?}");
 }
 
 #[test]
