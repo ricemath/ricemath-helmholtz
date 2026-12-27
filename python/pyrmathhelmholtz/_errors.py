@@ -1,6 +1,6 @@
 """Typed C failures with caller-owned detail fields."""
 
-from typing import Protocol, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 from ._native import LIB
 
@@ -21,15 +21,18 @@ class _ErrorDetail(Protocol):
 class HelmholtzError(Exception):
     """A C failure, including only the numeric fields marked present."""
 
-    status: int
-    kind_name: str
-    name: str
-    reason: str
-    expected: int
-    found: int
-    index: int
-    expected_value: float
-    found_value: float
+    if TYPE_CHECKING:
+        # Declared only for the type checker: a runtime class annotation would make
+        # __annotations__ differ from the pyo3 class, which has none.
+        status: int
+        kind_name: str
+        name: str
+        reason: str
+        expected: int
+        found: int
+        index: int
+        expected_value: float
+        found_value: float
 
     def __init__(self, status: int, detail: _ErrorDetail) -> None:
         """Copy the detail of this call before its storage is released."""
