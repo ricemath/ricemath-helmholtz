@@ -2435,7 +2435,7 @@ The plain calls omit critical enhancement:
 use ricemath_helmholtz::{water_viscosity, water_conductivity};
 let mu = water_viscosity(298.15_f64, 998.0)?; // Pa s
 let lambda = water_conductivity(298.15_f64, 998.0)?; // W/(m K)
-# Ok::<(), ricemath_helmholtz::Error>(())
+Ok::<(), ricemath_helmholtz::Error>(())
 ```
 
 For enhancement, call `water_viscosity_enhanced` with density-pressure derivatives at the state
