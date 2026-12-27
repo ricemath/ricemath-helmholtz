@@ -61,7 +61,7 @@ await test("Given functions.json, when the document is read, then it names every
   }
 });
 
-await test("Given the document, when read, then it has no TODO and marks the owner steps", (): void => {
+await test("Given the document, when read, then it has no TODO and marks the hand steps", (): void => {
   assert.ok(!doc.includes("TODO"), "docs/excel.md contains TODO");
   for (const heading of [
     "Install",
@@ -76,7 +76,7 @@ await test("Given the document, when read, then it has no TODO and marks the own
   ]) {
     assert.ok(docLines.includes(`## ${heading}`), `missing section ${heading}`);
   }
-  assert.ok(doc.includes("owner steps"), "the sideload steps must be marked as owner steps");
+  assert.ok(doc.includes("by hand on your computer"), "the sideload steps must be marked as hand steps");
 });
 
 await test("Given the function sections, when an Example shows a printed cell, then the Quick start output holds it", (): void => {

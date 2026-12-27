@@ -1,10 +1,33 @@
 # Excel XLL
 
-## Status
+## Install
 
 This native add-in supports **64-bit Excel for Windows only**. It is not signed and
 not published. It ships no real-fluid coefficients: every model is caller data.
-The XLL is never code-signed (owner decision D55).
+
+### Build
+
+Build the XLL from the checkout root. It needs mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target and Wine for the test host. Build the C static library with
+`cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu
+-p ricemath-helmholtz-capi`, obtain native link libraries with `cargo rustc`
+`--print native-static-libs`, and cross-link `excel-xll/src/xll.c` with
+`-static-libgcc -shared`. The output is `target/xll/ricemath_helmholtz.xll`;
+the console host is `target/xll/harness.exe`. No signing step or certificate
+placeholder is part of the build.
+
+### Install and unblock
+
+Do these steps by hand on your computer, in Windows Excel.
+The add-in is never code-signed.
+
+1. Copy the built XLL to a trusted folder that you control.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock**, then choose **Apply** and **OK** before adding it to Excel.
+3. In Excel choose **File > Options > Add-ins**. Select **Excel Add-ins** in the
+   Manage list, choose **Go**, then **Browse**, and select the XLL. Enable its checkbox.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow your
+   organization's policy for loading it; the build supplies no signing certificate.
 
 ## Which route
 
@@ -180,37 +203,6 @@ Wrong range shape, nonnumeric cells, oversized ranges, failed coercion and other
 core failures (including `no_convergence`) give `#VALUE!`. Malformed model vectors
 and noninteger exponents give `#NUM!`. An invalid density phase gives `#VALUE!`.
 
-## Build
-
-From the checkout root, run the project gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
-`x86_64-pc-windows-gnu` target, clang-tidy, cppcheck and Wine, in addition to the
-other project gate prerequisites. The gate builds the C static library with
-`cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu
--p ricemath-helmholtz-capi`, obtains native link libraries with `cargo rustc`
-`--print native-static-libs`, and cross-links `excel-xll/src/xll.c` with
-`-static-libgcc -shared`. The output is `target/xll/ricemath_helmholtz.xll`;
-the console host is `target/xll/harness.exe`. No signing step or certificate
-placeholder is part of the build. A successful gate ends with `GATE GREEN`.
-
-## Install and unblock
-
-These are **owner steps**, performed in Windows Excel, outside the gate.
-The add-in is never signed (D55).
-
-1. Copy the built XLL to a trusted folder that you control.
-2. For a downloaded file, right-click the XLL, select **Properties**, tick
-   **Unblock**, then choose **Apply** and **OK** before adding it to Excel.
-3. In Excel choose **File > Options > Add-ins**. Select **Excel Add-ins** in the
-   Manage list, choose **Go**, then **Browse**, and select the XLL. Enable its checkbox.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow your
-   organization's policy for loading it; the build supplies no signing certificate.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own declarations of interoperability facts
@@ -221,38 +213,6 @@ there is no bundled Microsoft SDK licence. See [provenance](../PROVENANCE.md).
 Compile-time size checks pin 8-byte pointers, the `XLOPER12` type offset of 24,
 and the 32-byte record size. They check layout, not compatibility with unsupported
 Excel versions or platforms.
-
-## Lint and tests
-
-The gate compiles both XLL and harness with these gcc flags:
-
-```text
--std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
--Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
--Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
--Icapi/include -Iexcel-xll/src
-```
-
-It runs clang-tidy with `excel-xll/.clang-tidy` and the mingw system headers,
-and cppcheck with `--platform=win64 --enable=warning,style,performance,portability
---error-exitcode=1 --inline-suppr --std=c11`. Lint exceptions use only
-`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-The Wine host verifies registration, argument conversion, error mapping and all
-f64 fixture results against the native result stream, preserving numerical bits.
-`docs.c` checks each registered name in the function table and compares the example
-below with live exported UDF results, printing the first differing line.
-
-The gate generates `target/xll/fixture_results.tsv` with the wasm crate's native
-`fixture_results` example, then runs:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
-  wine target/xll/harness.exe target/xll/ricemath_helmholtz.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The prefix is isolated in `target/xll/wine`; the DLL overrides disable Mono and
-HTML engine loading. For a focused document check after building, replace the
-result-stream argument and fixture-directory argument with `--docs`.
 
 ## Example
 
@@ -294,3 +254,55 @@ sublimation pressure = 8.94735274019
 melting lower = 251.165
 melting upper = 273.16
 ```
+
+## Technical notes
+
+### Gate build
+
+From the checkout root, run the project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target, clang-tidy, cppcheck and Wine, in addition to the
+other project gate prerequisites. The gate builds the C static library with
+`cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu
+-p ricemath-helmholtz-capi`, obtains native link libraries with `cargo rustc`
+`--print native-static-libs`, and cross-links `excel-xll/src/xll.c` with
+`-static-libgcc -shared`. The output is `target/xll/ricemath_helmholtz.xll`;
+the console host is `target/xll/harness.exe`. No signing step or certificate
+placeholder is part of the build. A successful gate ends with `GATE GREEN`.
+
+### Lint and tests
+
+The gate compiles both XLL and harness with these gcc flags:
+
+```text
+-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion
+-Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
+-Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+-Icapi/include -Iexcel-xll/src
+```
+
+It runs clang-tidy with `excel-xll/.clang-tidy` and the mingw system headers,
+and cppcheck with `--platform=win64 --enable=warning,style,performance,portability
+--error-exitcode=1 --inline-suppr --std=c11`. Lint exceptions use only
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+The Wine host verifies registration, argument conversion, error mapping and all
+f64 fixture results against the native result stream, preserving numerical bits.
+`docs.c` checks each registered name in the function table and compares the example
+below with live exported UDF results, printing the first differing line.
+
+The gate generates `target/xll/fixture_results.tsv` with the wasm crate's native
+`fixture_results` example, then runs:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_helmholtz.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The prefix is isolated in `target/xll/wine`; the DLL overrides disable Mono and
+HTML engine loading. For a focused document check after building, replace the
+result-stream argument and fixture-directory argument with `--docs`.

@@ -12,7 +12,7 @@ Use a model whose range covers your conditions.
 
 ## Install
 
-The MATLAB and Octave binding is in this repository only. It is in no package registry and has no File Exchange upload. Build it from a checkout. It needs Rust (`cargo`) and a C compiler. Octave users need `mkoctfile`. MATLAB users need `mex` with a C compiler. The gate tests Octave only. The library version is 0.1.2.
+The MATLAB and Octave binding is in this repository only. It is in no package registry and has no File Exchange upload. Build it from a checkout. It needs Rust (`cargo`) and a C compiler. Octave users need `mkoctfile`. MATLAB users need `mex` with a C compiler. It is tested with Octave only. The library version is 0.1.2.
 
 For Octave, from the repository root:
 
@@ -51,7 +51,7 @@ pkg load ricemath-helmholtz
 
 - **Build:** Octave uses `mkoctfile --mex`. MATLAB uses `mex`.
 - **Package:** only Octave has the `pkg install` route above. MATLAB uses the path.
-- **Tests:** the gate runs the tests in Octave. The build host has no MATLAB licence, so the gate does not run MATLAB.
+- **Tests:** the tests run in Octave. They do not run in MATLAB.
 - **Calls, errors and results:** the same in both. The error identifiers and the `err` struct do not differ.
 
 ## Quick start
@@ -214,7 +214,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Adds the logarithm, power and Planck-Einstein contributions with forms that preserve precision for small values.
 
 ### `alphar`
@@ -232,7 +232,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Adds the power and Gaussian sums, then adds the non-analytic sum.
 
 ### `power_terms`
@@ -268,7 +268,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
 ### `nonanalytic_terms`
@@ -286,7 +286,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValue`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
 ### `double_exp_terms`
@@ -304,7 +304,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
 ### `sinh_cosh_terms`
@@ -322,7 +322,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
 
 ### `ancillary_pressure`
@@ -379,7 +379,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Scales the exponential of a power sum by critical density.
 
 ### `ancillary_pressure_dt`
@@ -398,7 +398,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Temperature slope in Pa/K.
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
 ### `ancillary_liquid_density_dt`
@@ -417,7 +417,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Temperature slope in mol/(m³ K).
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
 ### `ancillary_vapor_density_dt`
@@ -436,7 +436,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Temperature slope in mol/(m³ K).
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
 ### `ancillary_temperature`
@@ -456,7 +456,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Estimated temperature in K within `[t_min, t_crit]`.
 - **Errors:** An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
 
 ### `surface_tension`
@@ -492,7 +492,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Surface-tension slope in N/(m K).
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Differentiates the power sum with respect to temperature.
 
 ### `state`
@@ -510,7 +510,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `State`: `p` in Pa; `z` without units; `u, h, a, g` in J/mol; `s, cv, cp` in J/(mol K); `w` in m/s; `dp_drho` in Pa m³/mol; `dp_dt` in Pa/K; `ln_phi` without units.
 - **Errors:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Computes ideal and residual energy derivatives, then applies the thermodynamic property relations.
 
 ### `state_derived`
@@ -528,7 +528,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
 - **Errors:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Calls `state`, then calculates the six response properties from its values.
 
 ### `density_pt`
@@ -547,7 +547,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Molar density in mol/m³ within `(0, rho_max]`; an unavailable requested branch can fall back to the other.
 - **Errors:** A fluid field or input is invalid (`InvalidInput`), or neither branch finds an acceptable root (`NoValue`); energy evaluation errors also pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Uses Newton steps from the ideal-gas density and the density limit, and compares Gibbs energies for the stable choice.
 
 ### `flash_pt`
@@ -565,7 +565,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `PtFlash` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
 - **Errors:** The input, density search or state calculation fails; passes on their `InvalidInput` and `NoValue` errors. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
 
 ### `flash_ph`
@@ -585,7 +585,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 - **Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
 ### `flash_ps`
@@ -605,7 +605,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 - **Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
 ### `flash_pq`
@@ -626,7 +626,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
 
 ### `flash_tq`
@@ -646,7 +646,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
 
 ### `flash_trho`
@@ -666,7 +666,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
 
 ### `saturation_p`
@@ -686,7 +686,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
 
 ### `saturation_t`
@@ -705,7 +705,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
 
 ### `saturation_p_from_ancillary`
@@ -726,7 +726,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
 - **Errors:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
 
 ### `saturation_slopes`
@@ -745,7 +745,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
 
 ### `vaporization`
@@ -764,7 +764,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Errors from either endpoint state also pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
 
 ### `critical_point`
@@ -782,7 +782,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: Critical temperature in K, density in mol/m³, pressure in Pa and the step count.
 - **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input`, `ricemath:helmholtz:no_value` or `ricemath:helmholtz:no_convergence`.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
 
 ### `saturation_t_from_ancillary`
@@ -801,7 +801,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: Saturation pressure in Pa, both densities in mol/m³ and the step count.
 - **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input`, `ricemath:helmholtz:no_value` or `ricemath:helmholtz:no_convergence`.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Evaluates both density fits, then runs the saturation solve.
 
 ### `saturation_t_from_spinodal`
@@ -818,7 +818,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: Saturation pressure in Pa, both densities in mol/m³ and the step count.
 - **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). The thrown identifier is `ricemath:helmholtz:invalid_input`, `ricemath:helmholtz:no_value` or `ricemath:helmholtz:no_convergence`.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Bisects the pressure between the stability limits, then polishes the result.
 
 ### `spinodal_densities`
@@ -835,7 +835,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric column vector with the fields in the C order. Meaning: Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), no pressure-slope root is bracketed (`NoValue`), or the search does not converge (`NoConvergence`); energy errors pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
 
 ### `boyle_temperature`
@@ -853,7 +853,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: A root temperature in K within the bracket; the interval can contain more than one root.
 - **Errors:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 ### `joule_thomson_zero_density`
@@ -870,7 +870,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Limiting Joule-Thomson coefficient in K/Pa.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
 
 ### `joule_thomson_inversion_zero_density`
@@ -888,7 +888,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: A root temperature in K within the bracket; the interval can contain more than one root.
 - **Errors:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`). The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 ### `virial_b`
@@ -905,7 +905,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Second virial coefficient in m³/mol; either sign is allowed.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Evaluates the first residual density derivative at zero density and divides by the reference density.
 
 ### `virial_b_dt`
@@ -922,7 +922,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Temperature derivative of the second virial coefficient in m³/(mol K).
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
 
 ### `virial_c`
@@ -939,7 +939,7 @@ All numbers must be finite. A `fluid` is a struct with the fields `t_red`, `rho_
 
 - **Result:** a numeric scalar. Meaning: Third virial coefficient in m⁶/mol²; either sign is allowed.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. The thrown identifier is `ricemath:helmholtz:invalid_input` for `InvalidInput`, `ricemath:helmholtz:no_value` for `NoValue` and `ricemath:helmholtz:no_convergence` for `NoConvergence`. Correct the input that the message names.
-- **Example:** no printed result is shown here, because no program run of this call is checked by the gate. The Quick start shows the call style.
+- **Example:** no printed result is shown here. The Quick start shows the call style.
 - **Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
 
 ### `version`
@@ -1210,7 +1210,7 @@ Invalid inputs raise `ricemath:helmholtz:invalid_input`; nonfinite results raise
 
 The folder `matlab/` calls the C library of the [C API page](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) through one MEX gateway. The maths stays in the Rust core: every result has the bits of the Rust result, and every error has the same status, kind and detail fields. The functions are in the package `ricemath.helmholtz`, in `matlab/generated/+ricemath/+helmholtz/`. There is no File Exchange upload and no package server.
 
-The Octave package holds `matlab/src`, `matlab/generated/+ricemath`, the MEX file, `DESCRIPTION`, an `INDEX` written from the function list, and both licence files. `checkcode` on the MATLAB side is a step for the owner (decision D54).
+The Octave package holds `matlab/src`, `matlab/generated/+ricemath`, the MEX file, `DESCRIPTION`, an `INDEX` written from the function list, and both licence files. `checkcode` on the MATLAB side is a check that you can run.
 
 The gate runs these steps for `matlab/`:
 

@@ -919,7 +919,7 @@ public final class WaterExample {
 }
 ```
 
-Output (checked by the gate):
+Output:
 
 ```text
 viscosity = 0.000889735100150 Pa s
