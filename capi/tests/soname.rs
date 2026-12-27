@@ -50,8 +50,8 @@ fn built_library() -> Result<PathBuf, String> {
     if !status.success() {
         return Err("building the C library failed".to_string());
     }
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| repo().join("target"), PathBuf::from);
+    let target =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| repo().join("target"), PathBuf::from);
     let library = target.join("debug").join(LIB_NAME);
     if !library.is_file() {
         return Err(format!("missing {}", library.display()));
