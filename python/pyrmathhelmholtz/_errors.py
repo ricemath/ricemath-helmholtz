@@ -22,11 +22,9 @@ class HelmholtzError(Exception):
     """A C failure, including only the numeric fields marked present."""
 
     status: int
-    kind: int
     kind_name: str
     name: str
     reason: str
-    position: int | None
     expected: int
     found: int
     index: int
