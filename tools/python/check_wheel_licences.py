@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Checks that each wheel in a folder holds the licence files of the repository root.
 
 Usage: python3 -I tools/python/check_wheel_licences.py FOLDER
