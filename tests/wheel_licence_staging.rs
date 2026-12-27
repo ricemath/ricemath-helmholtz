@@ -100,9 +100,11 @@ fn every_wheel_job_checks_its_wheels_before_the_upload() {
     let problems = unchecked_wheel_jobs(WHEELS);
     assert!(problems.is_empty(), "{problems:?}");
     // The source package job builds with `maturin sdist`, so it is not a wheel job.
-    assert!(!jobs(WHEELS)
-        .iter()
-        .any(|j| j.contains("maturin sdist") && j.contains(CHECK)));
+    assert!(
+        !jobs(WHEELS)
+            .iter()
+            .any(|j| j.contains("maturin sdist") && j.contains(CHECK))
+    );
 }
 
 #[test]
