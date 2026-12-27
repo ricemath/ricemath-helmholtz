@@ -93,5 +93,5 @@ def check(code: int, detail: object) -> None:
     """Raise the exception corresponding to this call's status."""
     if code:
         # The dynamic ctypes layout is verified from the C header in `_native`.
-        error_detail = cast(_ErrorDetail, detail)
+        error_detail = cast("_ErrorDetail", detail)
         raise ERRORS[code & 255 if 0 < (code & 255) < len(ERRORS) else 6](code, error_detail)
