@@ -55,7 +55,7 @@ The checked-in header is generated from `capi/src/lib.rs`:
 python3 -I tools/gen_capi.py
 ```
 
-The gate checks that regeneration produces the same header. Use that header for
+Use that header for
 field layouts and prototypes rather than writing declarations yourself.
 `rm_helmholtz_version()` returns a static NUL-terminated core version string.
 Do not free it or the strings returned by `rm_helmholtz_error_kind_name`.
@@ -2545,7 +2545,7 @@ int main(void) {
 }
 ```
 
-Output (checked by the gate):
+Output:
 
 ```text
 viscosity = 0.00088973510015 Pa s

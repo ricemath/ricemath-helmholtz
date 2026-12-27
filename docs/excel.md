@@ -19,7 +19,7 @@ The Excel binding is in this repository only. It is in no package registry and h
 
 Both routes use library version 0.1.2 and double precision only. The add-in needs an Excel that supports Office.js custom functions.
 
-Install the Office add-in. These are owner steps: the gate does not run them, and they need Excel.
+Install the Office add-in. Do these steps by hand on your computer. They need Excel.
 
 1. Build the module and the add-in files from the checkout root: `node excel/tools/addin.mjs build target/excel/dist`
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a certificate that your machine trusts.
@@ -30,7 +30,7 @@ The URLs in `excel/manifest.xml` are placeholders. Replace them with your own ho
 
 ## Quick start
 
-The program below shows seven cells as an Excel user sees them: five values with 12 significant digits, then two error cells with the hover message. It uses made-up coefficients. Run it from the checkout root with the wasm module that the gate builds as `target/wasm/helmholtz.wasm`:
+The program below shows seven cells as an Excel user sees them: five values with 12 significant digits, then two error cells with the hover message. It uses made-up coefficients. Run it from the checkout root with the wasm module built as `target/wasm/helmholtz.wasm`:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/helmholtz.wasm
@@ -276,7 +276,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Liquid molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Scales one plus a power sum by critical density.
 
 ### `ancillary_vapor_density`
@@ -295,7 +295,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Vapor molar density in mol/m³. This is a fitted estimate, not a phase-balance solve.
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Scales the exponential of a power sum by critical density.
 
 ### `surface_tension`
@@ -313,7 +313,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Surface tension in N/m; zero at the critical temperature.
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Adds powers of the reduced distance below the critical temperature in list order.
 
 ### `surface_tension_dt`
@@ -331,7 +331,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Surface-tension slope in N/(m K).
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Differentiates the power sum with respect to temperature.
 
 ### `ancillary_pressure_dt`
@@ -350,7 +350,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Temperature slope in Pa/K.
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
 ### `ancillary_liquid_density_dt`
@@ -369,7 +369,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Temperature slope in mol/(m³ K).
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
 ### `ancillary_vapor_density_dt`
@@ -388,7 +388,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Temperature slope in mol/(m³ K).
 - **Errors:** A coefficient or input is invalid (`InvalidInput`), or the result is not finite (`NoValue`). At the critical temperature, an exponent below one can make the slope non-finite. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Differentiates the fitted power sum and applies the scale and exponential factors.
 
 ### `alpha0`
@@ -424,7 +424,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. Density derivatives are zero; empty lists give zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Adds hyperbolic sine terms, then negative hyperbolic cosine terms, using decaying exponentials to avoid overflow.
 
 ### `power_terms`
@@ -460,7 +460,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
 ### `nonanalytic_terms`
@@ -478,7 +478,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). A zero internal critical factor, including `delta = tau = 1`, gives `NoValue`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
 ### `alphar`
@@ -496,7 +496,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Non-analytic terms also fail where their internal critical factor is zero, including `delta = tau = 1`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Adds the power and Gaussian sums, then adds the non-analytic sum.
 
 ### `double_exp_terms`
@@ -514,7 +514,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Derivs` with reduced energy and its five plain partial derivatives, all without units. An empty list gives six zeros.
 - **Errors:** An input breaks its stated rules (`InvalidInput`), or a value or derivative is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Evaluates each term and its expanded derivatives, then adds them in list order.
 
 ### `density_pt`
@@ -550,7 +550,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Two densities in mol/m³, least then greatest; searches from `rho_max` times 2 to the power -40 up to `rho_max`.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), no pressure-slope root is bracketed (`NoValue`), or the search does not converge (`NoConvergence`); energy errors pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Scans density on a logarithmic grid, then bisects zeros of the pressure slope.
 
 ### `saturation_p`
@@ -570,7 +570,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `SaturationP` with `t` in K, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Uses Newton steps on temperature and both densities, with step halving to keep valid states.
 
 ### `ancillary_temperature`
@@ -590,7 +590,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Estimated temperature in K within `[t_min, t_crit]`.
 - **Errors:** An input or fit term is invalid (`InvalidInput`), target pressure is below the fitted lower endpoint or an evaluation is non-finite (`NoValue`), or 200 steps do not converge (`NoConvergence`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Bisects temperature using the logarithm of fitted pressure divided by target pressure.
 
 ### `saturation_p_from_ancillary`
@@ -611,7 +611,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `SaturationP` with temperature in K, both densities in mol/m³ and an iteration count.
 - **Errors:** Fit inversion, either density fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Inverts the pressure fit, evaluates both density fits, then calls `saturation_p` with these starts.
 
 ### `critical_point`
@@ -629,7 +629,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Critical temperature in K, density in mol/m³, pressure in Pa and the step count.
 - **Errors:** An input is invalid (`InvalidInput`), a value is not finite or has no solution range (`NoValue`), or a solve does not converge (`NoConvergence`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Uses Newton steps until the first and second density slopes of the pressure are zero.
 
 ### `saturation_t_from_ancillary`
@@ -648,7 +648,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Pressure in Pa, liquid and vapor densities in mol/m³ and an iteration count.
 - **Errors:** A fit, the fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Evaluates both density fits at `t`, then calls `saturation_t` with these starts.
 
 ### `saturation_t_from_spinodal`
@@ -665,7 +665,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Pressure in Pa, liquid and vapor densities in mol/m³ and an iteration count.
 - **Errors:** The fluid check or saturation solving fails; propagates `InvalidInput`, `NoValue` and `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Takes the spinodal densities at `t` as starts, then calls `saturation_t`.
 
 ### `state_derived`
@@ -683,7 +683,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `StateDerived`: `kappa_t, kappa_s` in 1/Pa; `alpha_p` in 1/K; `mu_jt` in K/Pa; `gamma, kappa_isentropic` without units.
 - **Errors:** A fluid field or input is invalid (`InvalidInput`); pressure or its density slope is non-positive, squared sound speed is non-positive, or any required value is not finite (`NoValue`). A non-finite derived property also gives `NoValue`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Calls `state`, then calculates the six response properties from its values.
 
 ### `state`
@@ -720,7 +720,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Vaporization` with saturation values, `dh` in J/mol, `ds` in J/(mol K), and `dp_dt` in Pa/K.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Errors from either endpoint state also pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Solves saturation, evaluates both states, and uses the energy difference and volume difference for the pressure slope.
 
 ### `saturation_slopes`
@@ -739,7 +739,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `SaturationSlopes` with vaporization values, `drho_l_dt, drho_v_dt` in mol/(m³ K), `dh_l_dt, dh_v_dt, c_sat_l, c_sat_v` in J/(mol K).
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state failures and non-finite slopes give `NoValue`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Uses vaporization and state derivatives to calculate rates along the saturation curve.
 
 ### `saturation_t`
@@ -758,7 +758,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `Saturation` with `p` in Pa, `rho_l, rho_v` in mol/m³, and an iteration count from 1 to 100.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Uses Newton steps on liquid and vapor densities to match pressure and Gibbs energy.
 
 ### `flash_pt`
@@ -776,7 +776,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `PtFlash` with density in mol/m³, a phase label and a `State` with the units above; on the saturation line it selects vapor.
 - **Errors:** The input, density search or state calculation fails; passes on their `InvalidInput` and `NoValue` errors. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Calls the stable density solver and `state`, then labels the phase using the model critical values.
 
 ### `flash_ph`
@@ -796,7 +796,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 - **Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
 ### `flash_ps`
@@ -816,7 +816,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `PxFlash` with `t` in K, `rho` in mol/m³ and optional molar vapor `quality` without units; `None` means a single phase.
 - **Errors:** An input is invalid (`InvalidInput`), the bracket does not contain an acceptable target (`NoValue`), or a called state or solver fails; exhausted iterations give `NoConvergence`. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Searches for coexistence and applies phase fractions there, otherwise bisects the stable-state property error in temperature.
 
 ### `flash_tq`
@@ -836,7 +836,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Solves saturation at temperature, then combines the two states by their mole fractions.
 
 ### `flash_pq`
@@ -857,7 +857,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `QualityFlash`: `t` in K; `p` in Pa; `rho_l, rho_v, rho` in mol/m³; `u, h` in J/mol; `s` in J/(mol K).
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). Endpoint state errors also pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Solves saturation at pressure, then combines the two states by their mole fractions.
 
 ### `flash_trho`
@@ -877,7 +877,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A `DensityFlash::Single` with a `State`, or `TwoPhase` with a quality strictly between 0 and 1 and a `QualityFlash`; units are those of `state` and `flash_tq`.
 - **Errors:** A field or input is invalid (`InvalidInput`); a required value is not finite (`NoValue`); or the solver fails to converge to distinct phases (`NoConvergence`). State and quality calculations can also fail. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Below the critical temperature, solves saturation and compares the bulk density with its endpoints; otherwise evaluates a uniform state.
 
 ### `virial_b`
@@ -911,7 +911,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Third virial coefficient in m⁶/mol²; either sign is allowed.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Evaluates the second residual density derivative at zero density and divides by the squared reference density.
 
 ### `boyle_temperature`
@@ -929,7 +929,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A root temperature in K within the bracket; the interval can contain more than one root.
 - **Errors:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 ### `virial_b_dt`
@@ -946,7 +946,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Temperature derivative of the second virial coefficient in m³/(mol K).
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Uses the mixed residual derivative at zero density and changes from reduced to physical temperature.
 
 ### `joule_thomson_zero_density`
@@ -963,7 +963,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: Limiting Joule-Thomson coefficient in K/Pa.
 - **Errors:** A fluid field or temperature is invalid (`InvalidInput`), or a required value is not finite (`NoValue`); energy errors pass through. Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Combines the second virial coefficient and its temperature derivative with the ideal-gas heat capacity.
 
 ### `joule_thomson_inversion_zero_density`
@@ -981,7 +981,7 @@ Words that all functions share:
 
 - **Result:** a row of numbers. One value fills one cell. Several values spill across the cells to the right. Meaning: A root temperature in K within the bracket; the interval can contain more than one root.
 - **Errors:** A field or endpoint is invalid (`InvalidInput`), the endpoint signs agree without a zero, or a required value is not finite (`NoValue`). Excel shows `#NUM!` for invalid input (`InvalidInput`). Excel shows `#VALUE!` for every other failure (`NoValue`, `NoConvergence`). Point at the cell to read the message, then correct the argument that it names.
-- **Example:** no printed result is shown here, because no program run of this formula is checked by the gate. The Quick start shows cells of the same kind.
+- **Example:** no printed result is shown here. The Quick start shows cells of the same kind.
 - **Method:** Bisects until a zero or adjacent stored temperatures are reached, and returns the last midpoint after at most 200 steps.
 
 Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Residual::check, State::to_array, StateDerived::to_array, ancillary_liquid_density_batch, surface_tension_batch, batch_kernel, gerg_terms, reducing_gerg, reducing_lj, mixture_alpha, departure, mixture_alpha_departure
@@ -1180,7 +1180,7 @@ The add-in ships no real-fluid data: a fluid is a range of caller cells, as in t
 ### How it works
 
 - One shared runtime page (`excel/src/functions.html`) loads the wasm module and associates every function.
-- `excel/generated/functions.json` is generated from the JSDoc of `excel/src/functions.ts`; the gate checks it. The JSDoc holds the full text of each argument. Each name is the id in that file.
+- `excel/generated/functions.json` is generated from the JSDoc of `excel/src/functions.ts`; a check keeps it equal. The JSDoc holds the full text of each argument. Each name is the id in that file.
 - The functions in `excel/src/functions.ts` call the f64 API of `wasm/js/helmholtz.js`, which calls the Rust core through the module in `wasm/`. `excel/src/engine.ts` holds the loaded module and the error mapping.
 - Excel arguments are numbers and ranges (arrays of rows).
 - The status of the wasm wrapper decides the error: invalid input gives `#NUM!`, every other failure gives `#VALUE!`.
