@@ -155,15 +155,15 @@ def check_guide(root: Path) -> list[str]:
     return faults
 
 
-def check_finished(root: Path, pages: set[Path]) -> list[str]:
+def check_finished(root: Path, texts: dict[str, str]) -> list[str]:
     """Fail when a page calls a language under construction although its FOLDER/README.md exists."""
     faults = []
     for label, path in re.findall(r"\[([^\]]+)\]\(" + re.escape(BASE) + r"([^)#]+)", LANGUAGES):
         if path.endswith("README.md") and (root / path).is_file():
             name = label.removesuffix(" (under construction)")
-            for page in sorted(pages):
-                if page.is_file() and f"[{name} (under construction)]" in page.read_text(encoding="utf-8"):
-                    faults.append(f"{page.relative_to(root)}: {name} is finished but called under construction")
+            for page, text in sorted(texts.items()):
+                if f"[{name} (under construction)]" in text:
+                    faults.append(f"{page}: {name} is finished but called under construction")
     return faults
 
 
@@ -191,7 +191,9 @@ def check(root: Path) -> list[str]:
                 encoding="utf-8").splitlines():
             faults.append(f"{required}: missing user-page marker")
         paths.add(page)
-    faults.extend(check_finished(root, paths))
+    texts = {str(page.relative_to(root)): page.read_text(encoding="utf-8")
+             for page in sorted(paths) if page.is_file()}
+    faults.extend(check_finished(root, texts))
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
@@ -237,12 +239,10 @@ def self_test() -> None:
     assert not check_page("example.md", page.replace(
         "## Release notes", "Not in this language: `other`\n\n## Release notes", 1), two)
     # Given a page that calls the finished Java language under construction, then it fails.
-    java_root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[1]
     wrong = f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)"
-    assert check_finished(java_root, {java_root / "java/README.md"}) == []
-    assert check_finished(java_root, {java_root / "docs/c-api.md"}) == []
-    wrong_page = java_root / "tests/__wrong_page_probe__.md"
-    assert not check_finished(java_root, {wrong_page})  # missing file: no fault
+    assert check_finished(root, {"example.md": wrong})
+    assert not check_finished(root, {"example.md": LANGUAGES})
     print("check_pages: self-test passed")
 
 
