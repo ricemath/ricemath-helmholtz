@@ -1,16 +1,39 @@
 """Typed C failures with caller-owned detail fields."""
 
+from typing import Protocol
+
 from ._native import LIB
+
+
+class _ErrorDetail(Protocol):
+    """Fields read from a caller-owned C error detail structure."""
+
+    field: bytes
+    reason: bytes
+    set: int
+    expected: int
+    found: int
+    index: int
+    expected_value: float
+    found_value: float
 
 
 class HelmholtzError(Exception):
     """A C failure, including only the numeric fields marked present."""
 
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
     expected: int
     found: int
     index: int
+    expected_value: float
+    found_value: float
 
-    def __init__(self, status: int, detail: object) -> None:
+    def __init__(self, status: int, detail: _ErrorDetail) -> None:
         """Copy the detail of this call before its storage is released."""
         self.status = status
         self.kind = status & 255
