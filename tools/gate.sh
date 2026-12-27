@@ -710,8 +710,8 @@ rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathhelmholtz/
 # The ctypes layer of the wheel loads the C library from pyrmathhelmholtz/_lib/ (git-ignored).
 mkdir -p python/pyrmathhelmholtz/_lib
 cp target/release/libricemath_helmholtz_capi.so python/pyrmathhelmholtz/_lib/
-# NOTICE is copied into python/ for the wheel only; python/.gitignore keeps the copy out of git.
-cp NOTICE python/NOTICE
+# The licence files are copied into python/ for the wheel only (tools/python/stage_licences.sh); NOTICE's copy is git-ignored.
+sh tools/python/stage_licences.sh
 (cd python && maturin build --quiet --release --offline --locked --compatibility linux \
   --interpreter python3 --out ../target/wheels)
 rm -rf python/pyrmathhelmholtz/_lib python/NOTICE
@@ -726,21 +726,7 @@ for member in pyrmathhelmholtz/_native_pyo3 pyrmathhelmholtz/_lib/libricemath_he
   pyrmathhelmholtz/_native.py pyrmathhelmholtz/_functions.py pyrmathhelmholtz/_errors.py pyrmathhelmholtz/__init__.py; do
   case "$wheel_files" in *"$member"*) ;; *) fail "the wheel holds no $member" ;; esac
 done
-python3 -I - "$wheels" <<'PY_LICENCE'
-import sys
-import zipfile
-from pathlib import Path
-
-root = Path(".")
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    for name in ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE"):
-        members = [m for m in wheel.namelist() if m.split("/")[-1] == name and ".dist-info/" in m]
-        if len(members) != 1:
-            raise SystemExit(f"gate: ERROR: the wheel holds {members} for {name}, expected one")
-        if wheel.read(members[0]) != (root / name).read_bytes():
-            raise SystemExit(f"gate: ERROR: the wheel's {name} differs from the root {name}")
-print("wheel licence files: NOTICE, LICENSE-MIT and LICENSE-APACHE equal the root files")
-PY_LICENCE
+python3 -I tools/python/check_wheel_licences.py target/wheels || fail "a wheel lacks its licence files"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$wheels"
 mkdir -p target/wheel-run
