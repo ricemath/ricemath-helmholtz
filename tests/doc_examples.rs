@@ -699,14 +699,19 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_helmholtz::uncer
 fn readme_rust_blocks_have_no_rustdoc_hidden_lines() {
     // Given the README, when Rust fences are scanned, then hidden lines report their source line number.
     let mut in_rust = false;
-    for (line_number, line) in include_str!("../README.md").lines().enumerate() {
+    for (line_index, line) in include_str!("../README.md").lines().enumerate() {
+        let line_number = line_index + 1;
         let trimmed = line.trim_start();
         if in_rust && (trimmed == "#" || trimmed.starts_with("# ")) {
             panic!("rustdoc-hidden line at README.md:{line_number}: {line}");
         }
         if in_rust && trimmed.starts_with("```") {
             in_rust = false;
-        } else if !in_rust && trimmed.strip_prefix("```").is_some_and(|lang| lang == "rust") {
+        } else if !in_rust
+            && trimmed
+                .strip_prefix("```")
+                .is_some_and(|lang| lang == "rust")
+        {
             in_rust = true;
         }
     }
