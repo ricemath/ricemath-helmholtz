@@ -1,0 +1,10 @@
+rm_helmholtz_reducing_gerg	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_reducing_gerg_f32	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_reducing_lj	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_reducing_lj_f32	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_mixture_alpha	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_mixture_alpha_f32	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_departure	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_departure_f32	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_mixture_alpha_departure	arrays of numbers that are not value, std_dev or correlation
+rm_helmholtz_mixture_alpha_departure_f32	arrays of numbers that are not value, std_dev or correlation
