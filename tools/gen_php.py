@@ -44,7 +44,7 @@ def structs_of(text: str) -> list[tuple[str, str]]:
     """Return each struct typedef as (name, body) one time, in order."""
     seen: dict[str, str] = {}
     for match in re.finditer(r"typedef struct\s*\w*\s*\{([^}]*)\}\s*(\w+);", text):
-        seen.setdefault(match[2], " ".join(match[1].split()))
+        seen.setdefault(match[2], " ".join(match[1].split()).rstrip("; "))
     return list(seen.items())
 
 
@@ -73,15 +73,13 @@ def fields_of(body: str) -> list[tuple[str, str, int]]:
     """Return (ctype, name, array length) for each field of a struct body."""
     out = []
     for decl in (d.strip() for d in body.split(";") if d.strip()):
-        head, _, rest = decl.partition(" ")
-        pointer = rest.lstrip().startswith("*") or decl.split(" ")[-2:-1] == ["*"]
-        decl = decl.replace("const ", "")
-        head = decl.split()[0]
-        for name in decl[len(head):].replace("*", " ").split(","):
-            name = name.strip()
+        pointer = "*" in decl
+        words = decl.replace("const ", "").replace("*", " ").split(None, 1)
+        for name in words[1].split(","):
             size = re.search(r"\[(\d+)\]", name)
             clean = re.sub(r"\[\d+\]", "", name).strip()
-            out.append(("ptr:" + head if pointer else head, clean, int(size[1]) if size else 0))
+            out.append(("ptr:" + words[0] if pointer else words[0], clean,
+                        int(size[1]) if size else 0))
     return out
 
 

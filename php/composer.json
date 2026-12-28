@@ -1,0 +1,23 @@
+{
+    "name": "ricemath/helmholtz",
+    "description": "Helmholtz-energy fluid calculations in PHP over the C library, with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": [
+            "src/ErrorKind.php",
+            "src/HelmholtzException.php",
+            "src/Measured.php",
+            "src/Uncertain.php",
+            "src/Library.php",
+            "src/Call.php",
+            "src/Meta.php",
+            "src/Results.php",
+            "src/Helmholtz.php"
+        ]
+    }
+}
