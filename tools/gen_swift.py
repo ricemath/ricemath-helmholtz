@@ -143,7 +143,8 @@ def parse_param(text: str) -> Param:
 def parse_functions(text: str) -> list[tuple[str, list[Param]]]:
     """Return the function names and parameters of the headers."""
     result = []
-    pattern = re.compile(r"^(?:int32_t|const char \*)\s*(rm_helmholtz_\w+)\(([^)]*)\);", re.M)
+    pattern = re.compile(
+        r"^(?:int32_t|const char \*)\s*(rm_helmholtz_\w+)\(([^)]*)\);", re.MULTILINE)
     for name, params in pattern.findall(text):
         items = [] if params.strip() == "void" else [parse_param(p) for p in params.split(",")]
         result.append((name, items))
@@ -632,7 +633,7 @@ def element(arg: Arg) -> str:
     return arg.swift_type[1:-1]
 
 
-def case_lines(w: Wrapper, records: dict[str, Record], width: dict[str, int]) -> list[str]:
+def case_lines(w: Wrapper, width: dict[str, int]) -> list[str]:
     """Return the replay lines that read the inputs, call the wrapper and flatten the result."""
     args = w.args
     lines = []
@@ -670,8 +671,8 @@ def case_lines(w: Wrapper, records: dict[str, Record], width: dict[str, int]) ->
 def result_line(w: Wrapper) -> str:
     """Return the line that flattens the result of a replay call."""
     if w.base == "flash_trho":
-        return "return densityFlashValues(r.phase, Double(r.quality), r.state.flatValues, " \
-               "r.flash.flatValues)"
+        return ("return densityFlashValues(r.phase, Double(r.quality), r.state.flatValues, "
+                "r.flash.flatValues)")
     if w.result == "Double":
         return "return [r]"
     if w.result == "Float":
@@ -769,7 +770,7 @@ def replay_text(text: str) -> str:
             if w is None:
                 continue
             out.append(f"        case {k}:")
-            out += ["            " + line for line in case_lines(w, records, width)]
+            out += ["            " + line for line in case_lines(w, width)]
         out += ["        default: throw ReplayError.unknownFunction(k)", "        }", "    }"]
     out += ["    throw ReplayError.unknownFunction(k)", "}"]
     return "\n".join(out) + "\n"
@@ -793,7 +794,7 @@ def normalize(name: str) -> str:
 def reference_sections() -> list[tuple[str, str, str, str]]:
     """Return name, plain words, inputs line and result line of each shared function."""
     text = FUNCTIONS_PAGE.read_text(encoding="utf-8")
-    found = re.findall(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S)
+    found = re.findall(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL)
     result = []
     for name, body in found:
         plain = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n[ \t]*)?"
@@ -807,10 +808,12 @@ def reference_sections() -> list[tuple[str, str, str, str]]:
 
 def unit_of(inputs: str, name: str) -> str:
     """Find the unit of one input in the shared Inputs line."""
-    for part in re.split(r";\s*(?=`)", inputs):
-        if part.startswith(f"`{name}`"):
+    word = re.compile(rf"(?<![\w`]){re.escape(name)}(?![\w])|`{re.escape(name)}`")
+    for part in re.split(r";\s*", inputs):
+        if word.search(part):
             found = UNIT_RE.search(part)
-            return found[1] if found else "no unit"
+            if found:
+                return found[1]
     return "no unit"
 
 
