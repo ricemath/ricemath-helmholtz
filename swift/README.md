@@ -2,6 +2,120 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-helmholtz/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-helmholtz/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-helmholtz/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-helmholtz/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-helmholtz/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-helmholtz/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-helmholtz/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-helmholtz/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-helmholtz/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-helmholtz/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-helmholtz/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-helmholtz/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-helmholtz/blob/main/vb/README.md)
 
+This package lets a Swift 6 program on Linux calculate the properties of liquids and gases.
+You supply your own fluid model. The package includes no data for real substances.
+It calls the C shared library of this project, `ricemath_helmholtz_capi`, with one Swift function for each C function.
+The module is `RiceMathHelmholtz`. It needs no other package.
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+The package is not on a package index. Use it as a path dependency.
+
+## Install
+
+Build the C library with cargo. Run these steps from the root of the repository:
+
+```text
+cargo build --release -p ricemath-helmholtz-capi
+```
+
+This makes `target/release/libricemath_helmholtz_capi.so`.
+Then add the `swift/` folder as a path dependency in your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(path: "path/to/ricemath-helmholtz/swift"),
+],
+targets: [
+    .executableTarget(
+        name: "MyProgram",
+        dependencies: [.product(name: "RiceMathHelmholtz", package: "swift")]),
+]
+```
+
+The package name in a path dependency is the name of the folder, `swift`.
+Tell the linker where the C library is, for the build and for the run:
+
+```text
+swift build -Xlinker -L -Xlinker /path/to/ricemath-helmholtz/target/release \
+    -Xlinker -rpath -Xlinker /path/to/ricemath-helmholtz/target/release
+```
+
+## Example
+
+This program calls the ordinary-water viscosity three times: with plain numbers, with measured numbers
+that have a standard deviation, and with an input that the library rejects.
+
+```swift
+import RiceMathHelmholtz
+
+do {
+    let viscosity = try Helmholtz.waterViscosity(t: 298.15, rho: 998.0)
+    print("viscosity = \(viscosity) Pa s")
+    let measured = try Helmholtz.waterViscosity(
+        t: Measured(value: 298.15, stdDev: 0.5), rho: Measured(value: 998.0, stdDev: 1.0))
+    print("viscosity = \(measured.value) Pa s, standard deviation \(measured.stdDev) Pa s")
+    print("note: \(measured.note) \"\(measured.noteText)\"")
+    _ = try Helmholtz.waterViscosity(t: -1.0, rho: 998.0)
+} catch let error as HelmholtzError {
+    print("error kind: \(error.kind)")
+    print("field: \(error.field)")
+}
+```
+
+It prints this:
+
+```text
+viscosity = 0.0008897351001498009 Pa s
+viscosity = 0.0008897351001498009 Pa s, standard deviation 1.01528731345617e-05 Pa s
+note: 0 "no note"
+error kind: invalidInput
+field: t
+```
+
+## Measured inputs
+
+A `Measured` value holds a number and its standard deviation.
+Give `Measured` values to a function to get a `MeasuredOut` result: its `value`, its `stdDev` and a `note`.
+`note` is 0 when there is nothing to report. Else `noteText` gives a short text.
+A note is not an error: the call returns a result. Always read the `note` of a result.
+The `value` has the same bits as the plain call. When all inputs have a standard deviation of 0, `stdDev` is 0.
+The `Propagate` forms take arrays of values and standard deviations, and an optional correlation table,
+and also return the gradient of the result by the inputs.
+Read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Errors
+
+A rejected calculation throws a `HelmholtzError`.
+Its `kind` is one of `invalidInput`, `noValue`, `noConvergence`, `nullPointer`, `panic`, `unknownError`,
+`badStdDev`, `badCorrelation` and `unavailable`.
+`field` names the input or model field. `reason` tells why the library rejected it.
+`position` is the zero-based place of the input in the C signature, or `nil`.
+`code` is the raw C status code.
+A call with an array of the wrong length throws `invalidInput` before the C library runs.
+
+## Memory and threads
+
+Each call copies its inputs. A result keeps no native memory.
+The C library has no state, so calls can run on different threads at the same time.
+Do not change an input array while a call reads it.
+The units are molar SI: K, mol/m³, Pa, J/mol, J/(mol K), kg/mol and m/s.
+The ordinary-water functions use mass SI units.
+
+## Functions
+
+The functions are static functions of `Helmholtz`, with lowerCamelCase names and one label for each input.
+Each C function with the suffix `_f32` is the `Float` form of the same Swift function.
+Each C function with the suffix `_u` is the form that takes `Measured` values.
+Each C function with the suffix `_propagate` is the `Propagate` form.
+Results are `Double`, `Float` or Swift structs that have the fields of the C records, in lowerCamelCase.
+A fluid, an ideal part and a residual part are Swift structs with arrays; the package makes the C records for each call.
+Phase codes are `Int32`: 0 is liquid, 1 is vapor and 2 is stable; for a flash, 2 is supercritical.
+`Helmholtz.version()` returns the version of the C library, `Helmholtz.errorKind(code:)` gives the kind of a status code,
+and `Helmholtz.errorKindName(code:)` gives its C name.
+The C library has no bulk or batch call in this release.
+The mixture functions and the functions that take lists of mixture components are not in this package:
+call them through the page [C](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/c-api.md).
+The file `swift/not-in-this-package.tsv` lists each C function with no Swift call, and the reason.
+
 <!-- swift-table:start -->
 | C function | Swift call | Forms | Inputs with units | Result |
 | --- | --- | --- | --- | --- |
@@ -354,7 +468,7 @@ Not in this language: Ideal::check, Residual::check, Fluid::check, Derivs::zero,
 
 ## Release notes
 
-No release yet.
+First release of the Swift package: Swift 6 on Linux, with a Swift call for each C function except the mixture functions.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
