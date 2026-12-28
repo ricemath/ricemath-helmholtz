@@ -3,7 +3,6 @@
 # A missing kotlinc is the only reason for SKIPPED. Every other fault is an error.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 fail() { printf 'kotlin gate: ERROR: %s\n' "$*" >&2; exit 1; }
