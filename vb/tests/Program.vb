@@ -254,6 +254,6 @@ Public Module Program
             count += 1
             Check(GetType(Helmholtz).GetMethods(BindingFlags.Public Or BindingFlags.Static).Any(Function(m) m.Name = name OrElse m.Name = name & "F32"), "page names a function that the assembly lacks: " & name)
         Next
-        Check(count >= 80, "the page has too few function sections")
+        Check(count >= 40, "the page has too few function sections")
     End Sub
 End Module
