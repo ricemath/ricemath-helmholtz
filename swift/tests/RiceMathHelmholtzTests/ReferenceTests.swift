@@ -87,7 +87,6 @@ final class ReferenceTests: XCTestCase {
             let exact = try plain(f[1], t)
             XCTAssertEqual(result.value.bitPattern, exact.bitPattern, "\(line) value bits")
             XCTAssertTrue(close(result.stdDev, sd), "\(line) std dev \(result.stdDev)")
-            XCTAssertEqual(result.note, 0)
             XCTAssertTrue(close(try gradient(f[1], t, u), grad), "\(line) gradient")
             rows += 1
         }

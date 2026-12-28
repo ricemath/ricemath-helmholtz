@@ -79,9 +79,8 @@ final class ReplayTests: XCTestCase {
         XCTAssertEqual(lines.last, "END \(count)", "the stream has no END line")
         XCTAssertTrue(failures.isEmpty, "failed rows: \(failures.prefix(5))")
         for k in replayNames.indices {
-            XCTAssertTrue(seen.contains("23 \(k)") || seen.contains("24 \(k)"), "no row for \(replayNames[k])")
             XCTAssertTrue(seen.contains("24 \(k)"), "no float row for \(replayNames[k])")
-            XCTAssertTrue(seen.contains("23 \(k)"), "no double row for \(replayNames[k])")
+            XCTAssertTrue(seen.contains("53 \(k)"), "no double row for \(replayNames[k])")
         }
         let wrapped = Set(replayNames.map { "rm_helmholtz_" + $0 })
         let listed = try headerFunctionNames().filter { name in
