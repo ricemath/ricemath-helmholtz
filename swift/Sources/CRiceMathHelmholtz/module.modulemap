@@ -1,0 +1,6 @@
+module CRiceMathHelmholtz [system] {
+    header "../../../capi/include/ricemath_helmholtz.h"
+    header "../../../capi/include/ricemath_helmholtz_uncertain.h"
+    link "ricemath_helmholtz_capi"
+    export *
+}
