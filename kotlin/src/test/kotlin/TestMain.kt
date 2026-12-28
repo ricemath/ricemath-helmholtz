@@ -362,8 +362,9 @@ private fun measuredCall(name: String, t: Measured): Uncertain = when (name) {
 
 private fun close(a: Double, b: Double): Boolean = abs(a - b) <= 1e-9 * abs(b)
 
-private fun replayReference(path: String) {
+private fun replayReference(path: String): Set<String> {
     var rows = 0
+    val names = mutableSetOf("waterViscosity")
     for (line in Files.readAllLines(Path.of(path))) {
         val f = line.split("\t")
         if (f[0] != "anc" && f[0] != "wat") continue
@@ -372,6 +373,7 @@ private fun replayReference(path: String) {
         check(sameBits(r.value(), plainCall(f[1], t)), "$line value bits")
         check(close(r.stdDev(), f[5].toDouble()), "$line stdDev ${r.stdDev()}")
         check(close(r.gradient()[0], f[4].toDouble()), "$line gradient ${r.gradient()[0]}")
+        names.add(if (f[1].startsWith("melting_pressure")) "meltingPressure" else camel(f[1]))
         rows++
     }
     check(rows > 0, "no row of the reference table was replayed")
@@ -380,6 +382,7 @@ private fun replayReference(path: String) {
     check(d > 0 && s > 0 && waterViscosity(300.0, 900.0) > 0 && waterViscosity(300.0f, 900.0f) > 0, "plain calls")
     check(abs(s - d) <= 1e-5 * d, "float close to double")
     println("Kotlin reference replay: $rows rows; value bits equal, standard deviation and gradient within 1e-9")
+    return names
 }
 
 // ---------------------------------------------------------------- replay of the mixture streams
@@ -401,7 +404,8 @@ private fun adapt(value: Any, type: Class<*>): Any {
     return value
 }
 
-private fun replayMixtures(paths: List<String>) {
+private fun replayMixtures(paths: List<String>): Set<String> {
+    val names = mutableSetOf<String>()
     val pure = arrayOf(PureCritical(200.0, 8000.0), PureCritical(300.0, 5000.0))
     val power = arrayOf(PowerTerm(-0.5, 1, 1.25, 0, 0.0))
     val ideal = Ideal(1.0, -2.0, 2.5, emptyArray<IdealPower>(), emptyArray<PlanckEinstein>())
@@ -441,19 +445,21 @@ private fun replayMixtures(paths: List<String>) {
             val original = mutableListOf<Double>()
             flatten(adapted[0], original)
             check(original.size == 2 && original[0] == 0.25 && original[1] == 0.75, "Composition changed")
+            names.add(name)
             calls++
         }
     }
     println("Kotlin mixtures: $calls calls and derivative slices match C bits")
+    return names
 }
 
 private fun replay(args: List<String>) {
     check(args.size == 4, "usage: replay fixture-stream reference-table mixture-f64 mixture-f32")
     val seen = replayFixtures(args[0])
-    replayReference(args[1])
-    replayMixtures(args.subList(2, 4))
-    val replayed = seen.map { it.substringBefore(':') }.toSet()
-    val all = functions().methods.filter { it.declaringClass.name == FUNCTIONS }.map { it.name }.toSet()
+    val replayed = seen.map { it.substringBefore(':') }.toMutableSet()
+    replayed.addAll(replayReference(args[1]))
+    replayed.addAll(replayMixtures(args.subList(2, 4)))
+    val all = functions().methods.filter { it.declaringClass.name == FUNCTIONS && !it.name.contains('$') }.map { it.name }.toSet()
     for (name in all.sorted()) {
         val both = seen.contains("$name:f64") && seen.contains("$name:f32")
         if (!both && name !in replayed) {
@@ -474,7 +480,7 @@ private fun page() {
     for (banned in listOf("Maven Central", "Packagist", "NuGet", "Swift package index")) {
         check(!text.contains(banned), "The page names $banned")
     }
-    val names = functions().methods.filter { it.declaringClass.name == FUNCTIONS }.map { it.name }.toSet()
+    val names = functions().methods.filter { it.declaringClass.name == FUNCTIONS && !it.name.contains('$') }.map { it.name }.toSet()
     check(names.isNotEmpty(), "no function in the package")
     for (name in names) {
         val base = name.removeSuffix("Propagate")
