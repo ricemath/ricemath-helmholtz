@@ -12,7 +12,7 @@ cargo build --release --offline --locked -p ricemath-helmholtz-capi
 LIB="$PWD/target/release/libricemath_helmholtz_capi.so"
 [ -f "$LIB" ] || { echo "PHP: $LIB was not built" >&2; exit 1; }
 mkdir -p target/php
-cargo run --offline --locked --release --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/php/fixture_results.tsv
+cargo run --offline --locked -j 2 --quiet -p ricemath-helmholtz-wasm --example fixture_results > target/php/fixture_results.tsv
 
 while IFS= read -r file; do php -l "$file" >/dev/null; done < <(find php/src php/tests -name '*.php' | sort)
 
