@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Shared helpers of the plain test programs. A failed check ends the program with exit code 1.
 error_reporting(E_ALL);
 set_error_handler(static function (int $no, string $text, string $file, int $line): bool {
-    fwrite(STDERR, "FAIL: PHP message: $text ($file:$line)\n");
+    fwrite(STDERR, "\nROW " . substr((string) ($GLOBALS["lastline"] ?? ""), 0, 150) . "\n"); fwrite(STDERR, "FAIL: PHP message: $text ($file:$line)\n");
     exit(1);
 });
 require_once dirname(__DIR__) . '/src/autoload.php';
