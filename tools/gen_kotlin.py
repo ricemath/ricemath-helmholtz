@@ -11,12 +11,19 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 
-def load_sibling(name: str) -> object:
+def load_sibling(name: str) -> ModuleType:
     """Load a module of the folder of this script, also when python3 -I hides that folder."""
     path = Path(__file__).resolve().parent / f"{name}.py"
     spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        message = f"cannot load {path}"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -203,8 +210,7 @@ def kdoc(method: Method) -> str:
                  if name in params)
     if returns:
         lines.append(f" * @return {returns}")
-    lines.append(" * @throws HelmholtzException when the library rejects the call")
-    lines.append(" */")
+    lines.extend((" * @throws HelmholtzException when the library rejects the call", " */"))
     return "\n".join(lines)
 
 
@@ -252,11 +258,11 @@ def types_file(records: list[str], descriptions: dict[str, str]) -> str:
 def reference_sections(root: Path) -> list[tuple[str, str]]:
     """Read the function sections of docs/pages/functions.md that apply to Kotlin."""
     text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
-    result = []
-    for name, body in check_pages.sections(text):
-        if "**Languages:** Rust." not in body.splitlines():
-            result.append((name.strip("`"), body))
-    return result
+    return [
+        (name.strip("`"), body)
+        for name, body in check_pages.sections(text)
+        if "**Languages:** Rust." not in body.splitlines()
+    ]
 
 
 def field(body: str, label: str) -> str:
