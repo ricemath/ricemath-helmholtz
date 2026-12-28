@@ -85,9 +85,12 @@ final class ReplayTests: XCTestCase {
         let wrapped = Set(replayNames.map { "rm_helmholtz_" + $0 })
         let listed = try headerFunctionNames().filter { name in
             !wrapped.contains(name.replacingOccurrences(of: "_f32", with: ""))
+                && !name.hasSuffix("_f32")
         }
         print("no replay data (the fixture stream holds none for these): \(listed.count) functions")
-        for name in listed { print("no replay data: \(name)") }
+        for name in listed {
+            print("no replay data: \(name) (reason: the fixture stream has no row for it)")
+        }
         print("replayed \(count) rows with equal bits")
     }
 
