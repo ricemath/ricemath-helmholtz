@@ -11,7 +11,7 @@ final class HelmholtzException extends \RuntimeException
         public readonly ErrorKind $kind,
         public readonly string $field = '',
         public readonly string $reason = '',
-        public readonly int $code_ = 0,
+        public readonly int $cCode = 0,
         public readonly int $position = -1,
         public readonly int $set = 0,
         public readonly int $expected = 0,
@@ -21,7 +21,7 @@ final class HelmholtzException extends \RuntimeException
         public readonly float $foundValue = 0.0,
     ) {
         parent::__construct($kind->name . ($field === '' ? '' : ' (' . $field . ')')
-            . ($reason === '' ? '' : ': ' . $reason), $code_);
+            . ($reason === '' ? '' : ': ' . $reason), $cCode);
     }
 
     /** Build the exception from a C code and the C error detail. */
