@@ -62,11 +62,13 @@ function model(FFI $ffi, Cursor $c, string $ctype): array
         }
     }
     $counts = [];
-    for ($i = $first ?? count($fields); $i < count($fields); $i++) {
-        $counts[$i] = (int) $c->next();
-    }
     $data = [];
     foreach ($fields as $i => $f) {
+        if ($i === $first) {
+            for ($j = $i; $j < count($fields); $j++) {
+                $counts[$j] = (int) $c->next();
+            }
+        }
         $ft = $type->getStructFieldType($f);
         $kind = $ft->getKind();
         if ($kind === FFI\CType::TYPE_POINTER) {
@@ -186,7 +188,7 @@ function replay_row(FFI $ffi, string $line): void
         check(count($actual) === count($expected->values), "result shape: $line");
         foreach ($actual as $v) {
             $want = $expected->next();
-            check(same_bits($v, $want), "$method got $v, expected $want: " . $row[3]);
+            check(same_bits($v, $want), $method . " got " . var_export($v, true) . ", expected " . var_export($want, true) . ": " . $row[3]);
         }
     } catch (HelmholtzException $e) {
         $field = $e->field === '' ? '-' : $e->field;
