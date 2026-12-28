@@ -405,10 +405,7 @@ public struct Residual: Sendable, Equatable {
         self.gauss = gauss
         self.nonanalytic = nonanalytic
     }
-    public var flatValues: [Double] {
-        var out: [Double] = []
-        return out
-    }
+    public var flatValues: [Double] { [] }
     func withC<R>(_ body: (rm_helmholtz_residual) -> R) -> R {
         let raw_power = power.map { $0.cValue }
         return raw_power.withUnsafeBufferPointer { buf_power in
@@ -432,10 +429,7 @@ public struct ResidualF32: Sendable, Equatable {
         self.gauss = gauss
         self.nonanalytic = nonanalytic
     }
-    public var flatValues: [Double] {
-        var out: [Double] = []
-        return out
-    }
+    public var flatValues: [Double] { [] }
     func withC<R>(_ body: (rm_helmholtz_residual_f32) -> R) -> R {
         let raw_power = power.map { $0.cValue }
         return raw_power.withUnsafeBufferPointer { buf_power in

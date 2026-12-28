@@ -205,6 +205,8 @@ def struct_text(records: dict[str, Record], rec: Record) -> str:
 
 def flat_text(records: dict[str, Record], members: list[tuple[Member, str]]) -> list[str]:
     """Return the lines of the flat list of values of a record."""
+    if all(m.pointer for m, _ in members):
+        return ["    public var flatValues: [Double] { [] }"]
     lines = ["    public var flatValues: [Double] {", "        var out: [Double] = []"]
     for m, _ in members:
         name = lower_camel(m.name)
