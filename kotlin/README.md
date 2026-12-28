@@ -27,11 +27,26 @@ Start the JVM with `--enable-native-access=ALL-UNNAMED`.
 Save this complete program as `Example.kt`. The coefficients describe a made-up model.
 
 ```kotlin
-EXAMPLE
+import com.ricemath.helmholtz.kotlin.HelmholtzException
+import com.ricemath.helmholtz.kotlin.Ideal
+import com.ricemath.helmholtz.kotlin.IdealPower
+import com.ricemath.helmholtz.kotlin.PlanckEinstein
+import com.ricemath.helmholtz.kotlin.alpha0
+
+fun main() {
+    val ideal = Ideal(0.0, 0.0, 1.0, emptyArray<IdealPower>(), emptyArray<PlanckEinstein>())
+    println("reduced energy = ${alpha0(ideal, delta = 1.0, tau = 1.0).a}")
+    try {
+        alpha0(ideal, delta = 0.0, tau = 1.0)
+    } catch (error: HelmholtzException) {
+        println("${error.kind()}: ${error.field()}")
+    }
+}
 ```
 
 ```text
-OUTPUT
+reduced energy = 0.0
+INVALID_INPUT: delta
 ```
 
 ## Errors
@@ -49,11 +64,27 @@ When a result is not available, `value()` throws `HelmholtzException` with the r
 The `...Propagate` forms take arrays of values and standard deviations and an optional correlation matrix (`null` means no correlation).
 
 ```kotlin
-UNCERTAIN_EXAMPLE
+UNCERTAIN_import com.ricemath.helmholtz.kotlin.HelmholtzException
+import com.ricemath.helmholtz.kotlin.Ideal
+import com.ricemath.helmholtz.kotlin.IdealPower
+import com.ricemath.helmholtz.kotlin.PlanckEinstein
+import com.ricemath.helmholtz.kotlin.alpha0
+
+fun main() {
+    val ideal = Ideal(0.0, 0.0, 1.0, emptyArray<IdealPower>(), emptyArray<PlanckEinstein>())
+    println("reduced energy = ${alpha0(ideal, delta = 1.0, tau = 1.0).a}")
+    try {
+        alpha0(ideal, delta = 0.0, tau = 1.0)
+    } catch (error: HelmholtzException) {
+        println("${error.kind()}: ${error.field()}")
+    }
+}
 ```
 
 ```text
-UNCERTAIN_OUTPUT
+plain = 8.94735274019 Pa
+measured = 8.94735274019 Pa +- 0.520128 Pa
+same value = true
 ```
 
 ## Functions
