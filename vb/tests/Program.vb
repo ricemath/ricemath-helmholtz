@@ -60,10 +60,10 @@ Public Module Program
             m.GetParameters().Any(Function(p) IsSingleType(p.ParameterType)) OrElse IsSingleType(m.ReturnType)
     End Function
 
-    Private Function Find(name As String, single As Boolean) As MethodInfo
+    Private Function Find(name As String, wantSingle As Boolean) As MethodInfo
         Return GetType(Helmholtz).GetMethods(BindingFlags.Public Or BindingFlags.Static).
             Where(Function(m) (m.Name = name OrElse m.Name = name & "F32") AndAlso m.ReturnType IsNot GetType(MeasuredResult) AndAlso m.GetParameters().All(Function(p) Not p.ParameterType.IsByRefLike)).
-            FirstOrDefault(Function(m) IsSingle(m) = single)
+            FirstOrDefault(Function(m) IsSingle(m) = wantSingle)
     End Function
 
     ' Reads the hexadecimal doubles of one data row.
@@ -194,12 +194,12 @@ Public Module Program
 
     ' Array form: PowerTerms takes a list of terms.
     Private Sub ReplayArray(rows As String())
-        ReplayRow(FirstRow(rows, Array.IndexOf(Names.Split(" "c), "power_terms"), "25"))
+        ReplayRow(FirstRow(rows, Array.IndexOf(Names.Split(" "c), "power_terms"), "53"))
     End Sub
 
     ' Structure form: State returns a record with many fields.
     Private Sub ReplayStructure(rows As String())
-        ReplayRow(FirstRow(rows, Array.IndexOf(Names.Split(" "c), "state"), "25"))
+        ReplayRow(FirstRow(rows, Array.IndexOf(Names.Split(" "c), "state"), "53"))
     End Sub
 
     ' Single form: the same function with the Single types.
