@@ -651,10 +651,10 @@ def case_lines(w: Wrapper, width: dict[str, int]) -> list[str]:
         lines.append(f"let v_{scalars[0].label} = {read_value(scalars[0])}")
         first, second = arrays
         lines.extend((
-            f"let v_{first.label} = readList(&cur, count: Int(cur.next())) "
-            f"{{ read{element(first)}(&$0) }}",
-            f"let v_{second.label} = readList(&cur, count: cur.remaining / "
-            f"{width[element(second)]}) {{ read{element(second)}(&$0) }}",
+            (f"let v_{first.label} = readList(&cur, count: Int(cur.next())) "
+             f"{{ read{element(first)}(&$0) }}"),
+            (f"let v_{second.label} = readList(&cur, count: cur.remaining / "
+             f"{width[element(second)]}) {{ read{element(second)}(&$0) }}"),
         ))
     elif args[0].kind == "array":
         lines += [f"let v_{a.label} = {read_value(a)}" for a in scalars]
