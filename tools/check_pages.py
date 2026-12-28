@@ -85,12 +85,7 @@ def check_page(path: str, text: str, reference: dict[str, str]) -> list[str]:
     if "<!-- user-page -->" not in text.splitlines():
         return []
     faults = []
-    # Older pages retain their navigation until their own language row updates them.
     navigation = text.splitlines()
-    if path != "java/README.md":
-        navigation = [line.replace(
-            f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)",
-            f"[Java]({BASE}java/README.md)") for line in navigation]
     for label, value in (("Languages line", LANGUAGES), ("footer", FOOTER)):
         if (value not in navigation if label == "Languages line"
                 else not text.rstrip().endswith(value)):
@@ -163,6 +158,18 @@ def check_guide(root: Path) -> list[str]:
     return faults
 
 
+def check_finished(root: Path, texts: dict[str, str]) -> list[str]:
+    """Fail when a page calls a language under construction although its FOLDER/README.md exists."""
+    faults = []
+    for label, path in re.findall(r"\[([^\]]+)\]\(" + re.escape(BASE) + r"([^)#]+)", LANGUAGES):
+        if path.endswith("README.md") and (root / path).is_file():
+            name = label.removesuffix(" (under construction)")
+            for page, text in sorted(texts.items()):
+                if f"[{name} (under construction)]" in text:
+                    faults.append(f"{page}: {name} is finished but called under construction")
+    return faults
+
+
 def check(root: Path) -> list[str]:
     """Check canonical coverage, required fields and all marked pages."""
     path = root / "docs/pages/functions.md"
@@ -188,6 +195,9 @@ def check(root: Path) -> list[str]:
                 encoding="utf-8").splitlines():
             faults.append(f"{required}: missing user-page marker")
         paths.add(page)
+    texts = {str(page.relative_to(root)): page.read_text(encoding="utf-8")
+             for page in sorted(paths) if page.is_file()}
+    faults.extend(check_finished(root, texts))
     paths.update((root / "docs").glob("*.md"))
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
@@ -232,6 +242,11 @@ def self_test() -> None:
     assert any("missing function section other" in e for e in check_page("example.md", page, two))
     assert not check_page("example.md", page.replace(
         "## Release notes", "Not in this language: `other`\n\n## Release notes", 1), two)
+    # Given a page that calls the finished Java language under construction, then it fails.
+    root = Path(__file__).resolve().parents[1]
+    wrong = f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)"
+    assert check_finished(root, {"example.md": wrong})
+    assert not check_finished(root, {"example.md": LANGUAGES})
     # Given an in-preparation page without function text, it passes; without the line it fails.
     prep = page.replace(body, f"{PREPARATION}\nThe X package is in preparation.\n\n")
     assert not check_page("kotlin/README.md", prep, reference)
