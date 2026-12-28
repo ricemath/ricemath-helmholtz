@@ -1,0 +1,43 @@
+rm_helmholtz_ancillary_liquid_density_dt_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_liquid_density_dt_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_ancillary_liquid_density_dt_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_liquid_density_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_liquid_density_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_ancillary_liquid_density_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_pressure_dt_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_pressure_dt_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_ancillary_pressure_dt_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_pressure_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_pressure_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_ancillary_pressure_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_vapor_density_dt_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_vapor_density_dt_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_ancillary_vapor_density_dt_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_vapor_density_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_ancillary_vapor_density_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_ancillary_vapor_density_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_melting_pressure_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_melting_pressure_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_melting_pressure_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_note_text	The Java package has no method for this function.
+rm_helmholtz_sublimation_pressure_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_sublimation_pressure_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_sublimation_pressure_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_surface_tension_dt_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_surface_tension_dt_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_surface_tension_dt_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_surface_tension_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_surface_tension_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_surface_tension_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_conductivity_enhanced_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_conductivity_enhanced_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_water_conductivity_enhanced_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_conductivity_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_conductivity_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_water_conductivity_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_viscosity_enhanced_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_viscosity_enhanced_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_water_viscosity_enhanced_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_viscosity_f32_u	The Java package calls the propagate export; it has no call of the _u form.
+rm_helmholtz_water_viscosity_propagate_f32	The Java package has no single-precision call of the propagate export.
+rm_helmholtz_water_viscosity_u	The Java package calls the propagate export; it has no call of the _u form.
