@@ -82,9 +82,7 @@ final class ReferenceTests: XCTestCase {
             let f = line.split(separator: "\t").map(String.init)
             guard f[0] == "anc" || f[0] == "wat" else { continue }
             let t = try XCTUnwrap(Double(f[2])), u = try XCTUnwrap(Double(f[3]))
-            let want = try XCTUnwrap(Double(f[4])), slope = try XCTUnwrap(Double(f[5]))
-            _ = want
-            let grad = try XCTUnwrap(Double(f[4])), sd = slope
+            let grad = try XCTUnwrap(Double(f[4])), sd = try XCTUnwrap(Double(f[5]))
             let result = try measured(f[1], Measured(value: t, stdDev: u))
             let exact = try plain(f[1], t)
             XCTAssertEqual(result.value.bitPattern, exact.bitPattern, "\(line) value bits")
