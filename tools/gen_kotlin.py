@@ -6,15 +6,24 @@ Run it with no argument to write the files, or with --check to fail on a differe
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import check_pages  # noqa: E402  (needs the folder of this script on the path)
+def load_sibling(name: str) -> object:
+    """Load a module of the folder of this script, also when python3 -I hides that folder."""
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
+
+check_pages = load_sibling("check_pages")
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = "com.ricemath.helmholtz"
 PACKAGE = "com.ricemath.helmholtz.kotlin"
@@ -24,10 +33,11 @@ PAGE = Path("kotlin/README.md")
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 BANNER = "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java sources.\n"
-KEYWORDS = frozenset(
-    "as break class continue do else false for fun if in interface is null object package"
-    " return super this throw true try typealias typeof val var when while".split(),
-)
+KEYWORDS = frozenset((
+     "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in",
+     "interface", "is", "null", "object", "package", "return", "super", "this", "throw",
+     "true", "try", "typealias", "typeof", "val", "var", "when", "while",
+))
 PRIMITIVE = {
     "double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean",
 }
@@ -201,7 +211,7 @@ def kdoc(method: Method) -> str:
 def functions_file(methods: list[Method], records: set[str]) -> str:
     """Write Functions.kt."""
     out = [
-        BANNER + f"@file:JvmName(\"Functions\")\n\npackage {PACKAGE}\n",
+        BANNER + f'@file:JvmName("Functions")\n\npackage {PACKAGE}\n',
         f"import {JAVA}.Helmholtz as JavaHelmholtz\n",
     ]
     for method in methods:
@@ -215,7 +225,7 @@ def functions_file(methods: list[Method], records: set[str]) -> str:
 def types_file(records: list[str], descriptions: dict[str, str]) -> str:
     """Write Types.kt."""
     out = [
-        BANNER + f"@file:JvmName(\"Types\")\n\npackage {PACKAGE}\n",
+        BANNER + f'@file:JvmName("Types")\n\npackage {PACKAGE}\n',
         "/** A measured input: a value with its standard deviation. */",
         f"typealias Measured = {JAVA}.Measured\n",
         "/** One result with a standard deviation: value, gradient and warnings. */",
