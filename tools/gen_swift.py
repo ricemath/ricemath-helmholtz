@@ -26,17 +26,17 @@ SCALARS = {
     "uint32_t": "UInt32", "uint64_t": "UInt64", "size_t": "Int",
 }
 SPECIAL = {"error_kind", "error_kind_name", "version", "note_text"}
-REPLAY = (
-    "alpha0 alphar power_terms gauss_terms nonanalytic_terms ancillary_pressure "
-    "ancillary_liquid_density ancillary_vapor_density state density_pt flash_pt saturation_t "
-    "saturation_p virial_b virial_c boyle_temperature surface_tension surface_tension_dt "
-    "ancillary_pressure_dt ancillary_liquid_density_dt ancillary_vapor_density_dt "
-    "sinh_cosh_terms double_exp_terms spinodal_densities ancillary_temperature "
-    "saturation_p_from_ancillary state_derived vaporization saturation_slopes flash_ph "
-    "flash_ps flash_tq flash_pq flash_trho virial_b_dt joule_thomson_zero_density "
-    "joule_thomson_inversion_zero_density"
-).split()
-UNIT_RE = re.compile(r"(?<![\w/])(mol/m³|J/\(mol K\)|J/mol|kg/mol|m/s|1/Pa|1/K|Pa|K)(?![\w/(])")
+REPLAY = [
+    "alpha0", "alphar", "power_terms", "gauss_terms", "nonanalytic_terms", "ancillary_pressure",
+    "ancillary_liquid_density", "ancillary_vapor_density", "state", "density_pt", "flash_pt",
+    "saturation_t", "saturation_p", "virial_b", "virial_c", "boyle_temperature",
+    "surface_tension", "surface_tension_dt", "ancillary_pressure_dt",
+    "ancillary_liquid_density_dt", "ancillary_vapor_density_dt", "sinh_cosh_terms",
+    "double_exp_terms", "spinodal_densities", "ancillary_temperature",
+    "saturation_p_from_ancillary", "state_derived", "vaporization", "saturation_slopes",
+    "flash_ph", "flash_ps", "flash_tq", "flash_pq", "flash_trho", "virial_b_dt",
+    "joule_thomson_zero_density", "joule_thomson_inversion_zero_density",
+]
 
 
 class UnsupportedError(Exception):
@@ -444,7 +444,9 @@ def build_wrapper(records: dict[str, Record], cname: str, params: list[Param]) -
     if not builder.result:
         message = "no result pointer"
         raise UnsupportedError(message)
-    base = re.sub(r"(_f32)?(_u)?$", "", cname.removeprefix(PREFIX))
+    base = re.sub(r"(_propagate|_f32|_u)+$", "", cname.removeprefix(PREFIX))
+    if builder.gradient:
+        base = cname.removeprefix(PREFIX).removesuffix("_f32").removesuffix("_propagate")
     text = render(name, cname, builder)
     return Wrapper(cname, base, name, single, measured, builder.gradient,
                    builder.args, builder.result, text)
@@ -806,17 +808,6 @@ def reference_sections() -> list[tuple[str, str, str, str]]:
     return result
 
 
-def unit_of(inputs: str, name: str) -> str:
-    """Find the unit of one input in the shared Inputs line."""
-    word = re.compile(rf"(?<![\w`]){re.escape(name)}(?![\w])|`{re.escape(name)}`")
-    for part in re.split(r";\s*", inputs):
-        if word.search(part):
-            found = UNIT_RE.search(part)
-            if found:
-                return found[1]
-    return "no unit"
-
-
 def table_text(wrappers: list[Wrapper], skipped: list[tuple[str, str]]) -> str:
     """Return the function table of the page."""
     reference = {normalize(n): (i, r) for n, _, i, r in reference_sections()}
@@ -833,25 +824,21 @@ def table_text(wrappers: list[Wrapper], skipped: list[tuple[str, str]]) -> str:
         forms += ["Float"] if any(w.single for w in items) else []
         forms += ["Measured"] if any(w.measured for w in items) else []
         forms += ["Propagate"] if any(w.propagate for w in items) else []
-        cells = [unit_of(inputs, _c_name(a.label)) for a in main.args]
-        args = ", ".join(f"`{a.label}` ({u})" for a, u in zip(main.args, cells, strict=True))
+        args = ", ".join(f"`{a.label}`" for a in main.args)
         labels = "".join(f"{a.label}:" for a in main.args)
+        inputs_cell = (inputs or "see the C page").replace("|", "/")
+        result_cell = (result or "see the C page").replace("|", "/")
         rows.append(f"| `{base}` | `Helmholtz.{main.swift_name}({labels})` | {', '.join(forms)} "
-                    f"| {args} | {(result or 'see the C page').replace('|', '/')} |")
+                    f"| {args}: {inputs_cell} | {result_cell} |")
     rows += [f"| `{n.removeprefix(PREFIX)}` | not in this package | - | - | {why} |"
              for n, why in skipped]
     return "\n".join(rows) + "\n"
 
 
-def _c_name(label: str) -> str:
-    """Return the C name of a Swift label."""
-    return re.sub(r"([A-Z])", lambda m: "_" + m[1].lower(), label)
-
-
 def sections_text(wrappers: list[Wrapper]) -> str:
     """Return the function sections of the page, with the shared plain words."""
-    wanted = {normalize(w.base): w for w in wrappers if not w.single and not w.measured}
-    wanted.update({normalize(w.base): w for w in wrappers if normalize(w.base) not in wanted})
+    wanted = {normalize(w.base): w for w in wrappers
+              if not w.single and not w.measured and not w.propagate}
     out = []
     missing = []
     for name, plain, _, _ in reference_sections():
