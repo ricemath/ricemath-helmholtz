@@ -14,7 +14,7 @@ require_once dirname(__DIR__) . '/src/autoload.php';
 function check(bool $ok, string $what): void
 {
     if (!$ok) {
-        fwrite(STDERR, "FAIL: $what\n");
+        fwrite(STDERR, "FAIL: $what\n" . ($GLOBALS["lastline"] ?? ""));
         exit(1);
     }
 }

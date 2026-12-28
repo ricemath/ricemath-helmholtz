@@ -160,11 +160,11 @@ function same_bits(float $a, float $b): bool
 function replay_row(FFI $ffi, string $line): void
 {
     $row = explode("\t", $line);
+    $GLOBALS["lastline"] = substr($line, 0, 200);
     $k = (int) $row[2];
     $f32 = $row[1] === '24';
     $method = NAMES[$k] . ($f32 ? 'F32' : '');
     $cname = 'rm_helmholtz_' . strtolower((string) preg_replace('/([A-Z])/', '_$1', NAMES[$k])) . ($f32 ? '_f32' : '');
-    $cname = str_replace(['_b_dt', 'virial_b_dt'], ['_b_dt', 'virial_b_dt'], $cname);
     $name = array_key_exists($cname, Meta::FUNCTIONS) ? $cname : null;
     check($name !== null, "no C function for $method ($cname)");
     $args = inputs($ffi, $k, $name, new Cursor($row[4]));
