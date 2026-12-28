@@ -67,7 +67,6 @@ class Param:
     ctype: str
     name: str
     pointer: bool
-    const: bool
 
 
 @dataclass
@@ -137,7 +136,7 @@ def parse_param(text: str) -> Param:
     if not found:
         message = f"cannot parse parameter {text!r}"
         raise ValueError(message)
-    return Param(found[2].strip(), found[4], bool(found[3]), bool(found[1]))
+    return Param(found[2].strip(), found[4], bool(found[3]))
 
 
 def parse_functions(text: str) -> list[tuple[str, list[Param]]]:
@@ -251,10 +250,11 @@ def with_c_text(records: dict[str, Record], rec: Record,
             elem = records[m.ctype]
             owner = f"raw_{name}"
             call = f"{name}.map {{ $0.cValue }}"
-            lines.append(f"        let {owner} = {call}")
-            lines.append(f"        return {owner}.withUnsafeBufferPointer {{ buf_{name} in")
-            args.append(f"{m.name}: buf_{name}.baseAddress")
-            args.append(f"{m.name}_len: buf_{name}.count")
+            lines.extend((
+                f"        let {owner} = {call}",
+                f"        return {owner}.withUnsafeBufferPointer {{ buf_{name} in",
+            ))
+            args.extend((f"{m.name}: buf_{name}.baseAddress", f"{m.name}_len: buf_{name}.count"))
             closers += 1
             del elem
         elif m.ctype in records and has_pointer(records, m.ctype):
@@ -311,17 +311,21 @@ class Builder:
             self.args.append(Arg(label, f"[{self.scalar}]?", "series", p.ctype, " = nil"))
             self.layers.append("withOptionalBuffer(correlation) { _pc in")
             self.call.append("_pc")
-            self.pre.append("if let correlation, correlation.count != value.count * value.count {")
-            self.pre.append('    throw HelmholtzError.badLength(field: "correlation")')
-            self.pre.append("}")
+            self.pre.extend((
+                "if let correlation, correlation.count != value.count * value.count {",
+                '    throw HelmholtzError.badLength(field: "correlation")',
+                "}",
+            ))
             return
         self.args.append(Arg(label, f"[{self.scalar}]", "series", p.ctype))
         self.layers.append(f"{label}.withUnsafeBufferPointer {{ _p_{label} in")
         self.call.append(f"_p_{label}.baseAddress")
         if p.name == "std_dev":
-            self.pre.append("if stdDev.count != value.count {")
-            self.pre.append('    throw HelmholtzError.badLength(field: "std_dev")')
-            self.pre.append("}")
+            self.pre.extend((
+                "if stdDev.count != value.count {",
+                '    throw HelmholtzError.badLength(field: "std_dev")',
+                "}",
+            ))
 
     def add_gradient(self) -> None:
         """Handle the gradient output."""
@@ -347,8 +351,10 @@ class Builder:
         label = lower_camel(p.name)
         self.args.append(Arg(label, type_name(p.ctype), "record", p.ctype))
         if has_pointer(self.records, p.ctype):
-            self.layers.append(f"{label}.withC {{ _c{index} in")
-            self.layers.append(f"withUnsafePointer(to: _c{index}) {{ _p{index} in")
+            self.layers.extend((
+                f"{label}.withC {{ _c{index} in",
+                f"withUnsafePointer(to: _c{index}) {{ _p{index} in",
+            ))
         else:
             self.layers.append(f"withUnsafePointer(to: {label}.cValue) {{ _p{index} in")
         self.call.append(f"_p{index}")
@@ -665,8 +671,7 @@ def case_lines(w: Wrapper, width: dict[str, int]) -> list[str]:
         if w.base != "saturation_p_from_ancillary":
             lines += [f"let v_{a.label} = {read_value(a)}" for a in scalars]
     call = ", ".join(f"{a.label}: v_{a.label}" for a in args)
-    lines.append(f"let r = try Helmholtz.{w.swift_name}({call})")
-    lines.append(result_line(w))
+    lines.extend((f"let r = try Helmholtz.{w.swift_name}({call})", result_line(w)))
     return lines
 
 
@@ -705,8 +710,7 @@ def reader_text(records: dict[str, Record], rec: Record) -> str:
         lines.append(f"    let {label} = readList(&cur, count: count_{label}) "
                      f"{{ read{t[1:-1]}(&$0) }}")
     args = ", ".join(f"{lower_camel(m.name)}: {lower_camel(m.name)}" for m, _ in members)
-    lines.append(f"    return {name}({args})")
-    lines.append("}")
+    lines.extend((f"    return {name}({args})", "}"))
     return "\n".join(lines) + "\n"
 
 
@@ -762,11 +766,12 @@ def replay_text(text: str) -> str:
     out = [BANNER, REPLAY_HEAD]
     out += [reader_text(records, r) for r in records.values()]
     names = ", ".join(f'"{n}"' for n in REPLAY)
-    out.append(f"let replayNames: [String] = [{names}]\n")
-    out.append("func replayCall(_ k: Int, single: Bool, _ cur: inout Cursor) throws -> [Double] {")
+    out.extend((
+        f"let replayNames: [String] = [{names}]\n",
+        "func replayCall(_ k: Int, single: Bool, _ cur: inout Cursor) throws -> [Double] {",
+    ))
     for single in (False, True):
-        out.append("    if single {" if single else "    if !single {")
-        out.append("        switch k {")
+        out.extend(("    if single {" if single else "    if !single {", "        switch k {"))
         for k, base in enumerate(REPLAY):
             w = find_wrapper(wrappers, base, single=single)
             if w is None:
