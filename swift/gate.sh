@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Gate of the Swift package: check the generator, build the C library, test, run the example.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here="${BASH_SOURCE[0]%/*}"
+[ "$here" = "${BASH_SOURCE[0]}" ] && here=.
+cd "$here/.."
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 fail() { echo "Swift gate failed: $*" >&2; exit 1; }
 
