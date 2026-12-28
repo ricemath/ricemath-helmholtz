@@ -407,7 +407,7 @@ private fun replayMixtures(paths: List<String>) {
     val ideal = Ideal(1.0, -2.0, 2.5, emptyArray<IdealPower>(), emptyArray<PlanckEinstein>())
     val residual = Residual(power, emptyArray<GaussTerm>(), emptyArray<NonanalyticTerm>())
     val components = arrayOf(Component(pure[0], ideal, residual), Component(pure[1], ideal, residual))
-    val pairs = arrayOf(DeparturePair(0.75, power, arrayOf(GergTerm(0.25, 2.0, 0.5, 1.0, 0.5, 0.5, 0.5))))
+    val pairs = arrayOf(DeparturePair(0.75, power, arrayOf(GergTerm(0.25, 2, 0.5, 1.0, 0.5, 0.5, 0.5))))
     var calls = 0
     for (precision in 0..1) {
         val lines = Files.readAllLines(Path.of(paths[precision]))
