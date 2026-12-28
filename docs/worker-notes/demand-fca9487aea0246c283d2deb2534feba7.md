@@ -5,3 +5,4 @@ done: tools/gen_php.py generates declarations/Results/Meta/Helmholtz; next: runt
 runtime works (alpha0, uncertain, propagate OK); next: ruff, tests, gate.sh, README
 page, gate.sh written; running php/gate.sh, lints
 - 2026-12-28T02:04:24Z launcher: no commit for 62 s; 600 s elapsed. Files changed so far: docs/worker-notes/demand-fca9487aea0246c283d2deb2534feba7.md, php/README.md, php/composer.json, php/gate.sh, php/lib/.gitkeep, php/not-in-this-package.tsv, php/src/Call.php, php/src/ErrorKind.php, php/src/Helmholtz.php, php/src/HelmholtzException.php, php/src/Library.php, php/src/Measured.php.
+final: gate.sh green, check_pages ok, lint ok, ruff ok

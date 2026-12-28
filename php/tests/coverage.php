@@ -44,4 +44,4 @@ $meta = RiceMath\Helmholtz\Meta::FUNCTIONS;
 foreach ($names as $name) {
     check(isset($meta[$name]) || isset($reasons[$name]) || str_contains($source, "->{$name}("), "no parameter table for $name");
 }
-echo 'coverage: ' . count($names) . " C functions read from the headers, each has a PHP call or a reason\n";
+echo "coverage: every C function read from the headers has a PHP call or a reason\n";
