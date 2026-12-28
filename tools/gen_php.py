@@ -1,6 +1,7 @@
 """Generate the PHP declarations, wrapper classes and page table from the C headers."""
 
 import argparse
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -113,21 +114,22 @@ def classify(params: list[Param], index: int) -> str:
     """Return the kind code of the parameter at an index."""
     ctype, name, pointer = params[index]
     follower = params[index + 1][1] if index + 1 < len(params) else ""
-    if name == "detail":
-        return "detail"
-    if ctype == "size_t":
-        return "len"
-    if ctype.startswith("rm_measured") and not pointer:
-        return "measured"
-    if name == "out_grad":
-        return "grad"
-    if pointer and name in {"out", "dt_dx", "drho_dx", "ideal_dx", "residual_dx", "dx"}:
-        return classify_output(ctype, name)
-    if not pointer:
-        return "int" if ctype in INTS else "real"
-    if ctype in REAL:
-        return "nullable" if name == "correlation" else "reals"
-    return "structs" if follower.endswith("_len") or follower == "n" else "struct"
+    special = {"detail": "detail", "out_grad": "grad"}
+    if name in special:
+        kind = special[name]
+    elif ctype == "size_t":
+        kind = "len"
+    elif ctype.startswith("rm_measured") and not pointer:
+        kind = "measured"
+    elif pointer and name in {"out", "dt_dx", "drho_dx", "ideal_dx", "residual_dx", "dx"}:
+        kind = classify_output(ctype, name)
+    elif not pointer:
+        kind = "int" if ctype in INTS else "real"
+    elif ctype in REAL:
+        kind = "nullable" if name == "correlation" else "reals"
+    else:
+        kind = "structs" if follower.endswith("_len") or follower == "n" else "struct"
+    return kind
 
 
 def classify_output(ctype: str, name: str) -> str:
@@ -179,7 +181,8 @@ def wrapper(func: Func) -> str:
     args = ", ".join("$" + camel(n) for _, n, _ in rows)
     doc = f"    /** Call {func[0]}. */\n"
     body = f"        return Call::run('{func[0]}', [{args}]);\n"
-    return f"{doc}    public static function {method_name(func[0])}({decl}): mixed\n    {{\n{body}    }}\n"
+    head = f"    public static function {method_name(func[0])}({decl}): mixed\n    {{\n"
+    return f"{doc}{head}{body}    }}\n"
 
 
 def output_types(funcs: list[Func]) -> list[str]:
@@ -235,7 +238,8 @@ def make_results(structs: list[tuple[str, str]], funcs: list[Func]) -> str:
         wanted.append(name)
         todo.extend(class_of(t) for t, _, s in by_class[name] if t not in REAL | INTS and not s)
     classes = "\n".join(result_class(n, by_class[n], {}) for n in sorted(wanted))
-    return f"<?php\n/* {NOTICE} */\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Helmholtz;\n\n{classes}"
+    head = f"<?php\n/* {NOTICE} */\ndeclare(strict_types=1);\n\nnamespace RiceMath\\Helmholtz;\n\n"
+    return head + classes
 
 
 def make_meta(funcs: list[Func]) -> str:
@@ -323,7 +327,7 @@ def result_unit(base: str) -> str:
 
 def sections_text(funcs: list[Func]) -> str:
     """Return one page section for each function that has shared plain-words text."""
-    import check_pages  # noqa: PLC0415
+    check_pages = importlib.import_module("check_pages")
 
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     reference = {check_pages.normalize(n): (n, check_pages.plain(b))
