@@ -3,7 +3,6 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Example</RootNamespace>
-    <StartupObject>Program</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>

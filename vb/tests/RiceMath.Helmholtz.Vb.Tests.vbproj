@@ -3,7 +3,6 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>VbTests</RootNamespace>
-    <StartupObject>VbTests.Program</StartupObject>
   </PropertyGroup>
 
   <ItemGroup>
