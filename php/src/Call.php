@@ -42,10 +42,11 @@ final class Call
                     $cargs[] = $outs[$pname][1];
                     break;
                 default:
-                    $cargs[] = self::input($ffi, $kind, $args[$next++], $ctype, $keep);
+                    $value = $args[$next++];
                     if ($kind === 'structs' || in_array($kind, self::REAL_ARRAY, true)) {
-                        $counts[$pname] = count(end($keep) ?: []);
+                        $counts[$pname] = is_array($value) ? count($value) : 0;
                     }
+                    $cargs[] = self::input($ffi, $kind, $value, $ctype, $keep);
             }
         }
         $code = $ffi->$name(...$cargs);
@@ -86,10 +87,8 @@ final class Call
         switch ($kind) {
             case 'real':
             case 'int':
-                $keep[] = null;
                 return $value;
             case 'measured':
-                $keep[] = null;
                 $m = $ffi->new($ctype);
                 $m->value = $value->value;
                 $m->std_dev = $value->stdDev;
@@ -98,17 +97,14 @@ final class Call
                 $type = $ffi->type($ctype);
                 $s = $ffi->new($type);
                 self::fill($ffi, $s, $type, $value, $keep);
-                $keep[] = null;
                 $keep[] = $s;
                 return \FFI::addr($s);
             case 'nullable':
                 if ($value === null) {
-                    $keep[] = [];
                     return null;
                 }
                 // Fall through: a table is a list of reals.
             default:
-                $keep[] = $value;
                 return $kind === 'structs'
                     ? self::structArray($ffi, $value, $ctype, $keep)
                     : self::realArray($ffi, $value, $ctype, $keep);
