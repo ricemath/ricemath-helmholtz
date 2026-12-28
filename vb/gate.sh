@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the Visual Basic package: strict build, replay of the C# test data, and the example of the page.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 
