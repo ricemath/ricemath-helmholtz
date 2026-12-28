@@ -64,20 +64,16 @@ When a result is not available, `value()` throws `HelmholtzException` with the r
 The `...Propagate` forms take arrays of values and standard deviations and an optional correlation matrix (`null` means no correlation).
 
 ```kotlin
-UNCERTAIN_import com.ricemath.helmholtz.kotlin.HelmholtzException
-import com.ricemath.helmholtz.kotlin.Ideal
-import com.ricemath.helmholtz.kotlin.IdealPower
-import com.ricemath.helmholtz.kotlin.PlanckEinstein
-import com.ricemath.helmholtz.kotlin.alpha0
+import com.ricemath.helmholtz.kotlin.measured
+import com.ricemath.helmholtz.kotlin.sublimationPressure
+import java.util.Locale
 
 fun main() {
-    val ideal = Ideal(0.0, 0.0, 1.0, emptyArray<IdealPower>(), emptyArray<PlanckEinstein>())
-    println("reduced energy = ${alpha0(ideal, delta = 1.0, tau = 1.0).a}")
-    try {
-        alpha0(ideal, delta = 0.0, tau = 1.0)
-    } catch (error: HelmholtzException) {
-        println("${error.kind()}: ${error.field()}")
-    }
+    val plain = sublimationPressure(t = 230.0)
+    val result = sublimationPressure(t = measured(230.0, stdDev = 0.5))
+    println(String.format(Locale.ROOT, "plain = %.12g Pa", plain))
+    println(String.format(Locale.ROOT, "measured = %.12g Pa +- %.6g Pa", result.value(), result.stdDev()))
+    println("same value = " + (plain.toRawBits() == result.value().toRawBits()))
 }
 ```
 
