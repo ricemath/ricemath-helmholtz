@@ -621,10 +621,10 @@ def find_wrapper(wrappers: list[Wrapper], base: str, *, single: bool) -> Wrapper
 def read_value(arg: Arg) -> str:
     """Return the Swift text that reads one scalar or record of the replay stream."""
     if arg.kind == "record":
-        return f"read{arg.swift_type}(&c)"
+        return f"read{arg.swift_type}(&cur)"
     if arg.swift_type == "Double":
-        return "c.next()"
-    return f"{arg.swift_type}(c.next())"
+        return "cur.next()"
+    return f"{arg.swift_type}(cur.next())"
 
 
 def element(arg: Arg) -> str:
@@ -641,23 +641,23 @@ def case_lines(w: Wrapper, records: dict[str, Record], width: dict[str, int]) ->
     if w.base == "sinh_cosh_terms":
         lines.append(f"let v_{scalars[0].label} = {read_value(scalars[0])}")
         first, second = arrays
-        lines.append(f"let v_{first.label} = readList(&c, count: Int(c.next())) "
+        lines.append(f"let v_{first.label} = readList(&cur, count: Int(cur.next())) "
                      f"{{ read{element(first)}(&$0) }}")
-        lines.append(f"let v_{second.label} = readList(&c, count: c.remaining / "
+        lines.append(f"let v_{second.label} = readList(&cur, count: cur.remaining / "
                      f"{width[element(second)]}) {{ read{element(second)}(&$0) }}")
     elif args[0].kind == "array":
         lines += [f"let v_{a.label} = {read_value(a)}" for a in scalars]
         elem = element(args[0])
-        lines.append(f"let v_{args[0].label} = readList(&c, count: c.remaining / "
+        lines.append(f"let v_{args[0].label} = readList(&cur, count: cur.remaining / "
                      f"{width[elem]}) {{ read{elem}(&$0) }}")
     else:
         lines.append(f"let v_{args[0].label} = {read_value(args[0])}")
         if w.base == "saturation_p_from_ancillary":
             lines += [f"let v_{a.label} = {read_value(a)}" for a in scalars]
         for index, arr in enumerate(arrays):
-            count = "Int(c.next())" if index < len(arrays) - 1 else (
-                f"c.remaining / {width[element(arr)]}")
-            lines.append(f"let v_{arr.label} = readList(&c, count: {count}) "
+            count = "Int(cur.next())" if index < len(arrays) - 1 else (
+                f"cur.remaining / {width[element(arr)]}")
+            lines.append(f"let v_{arr.label} = readList(&cur, count: {count}) "
                          f"{{ read{element(arr)}(&$0) }}")
         if w.base != "saturation_p_from_ancillary":
             lines += [f"let v_{a.label} = {read_value(a)}" for a in scalars]
@@ -683,23 +683,23 @@ def reader_text(records: dict[str, Record], rec: Record) -> str:
     """Return the Swift function that reads one record from the replay stream."""
     name = type_name(rec.cname)
     members = swift_members(records, rec)
-    lines = [f"func read{name}(_ c: inout Cursor) -> {name} {{"]
+    lines = [f"func read{name}(_ cur: inout Cursor) -> {name} {{"]
     for m, t in members:
         if m.pointer:
             continue
         label = lower_camel(m.name)
         if m.ctype in records:
-            lines.append(f"    let {label} = read{t}(&c)")
+            lines.append(f"    let {label} = read{t}(&cur)")
         elif t == "Double":
-            lines.append(f"    let {label} = c.next()")
+            lines.append(f"    let {label} = cur.next()")
         else:
-            lines.append(f"    let {label} = {t}(c.next())")
+            lines.append(f"    let {label} = {t}(cur.next())")
     pointers = [(m, t) for m, t in members if m.pointer]
     for m, _ in pointers:
-        lines.append(f"    let count_{lower_camel(m.name)} = Int(c.next())")
+        lines.append(f"    let count_{lower_camel(m.name)} = Int(cur.next())")
     for m, t in pointers:
         label = lower_camel(m.name)
-        lines.append(f"    let {label} = readList(&c, count: count_{label}) "
+        lines.append(f"    let {label} = readList(&cur, count: count_{label}) "
                      f"{{ read{t[1:-1]}(&$0) }}")
     args = ", ".join(f"{lower_camel(m.name)}: {lower_camel(m.name)}" for m, _ in members)
     lines.append(f"    return {name}({args})")
@@ -732,9 +732,9 @@ struct Cursor {
     }
 }
 
-func readList<T>(_ c: inout Cursor, count: Int, _ item: (inout Cursor) -> T) -> [T] {
+func readList<T>(_ cur: inout Cursor, count: Int, _ item: (inout Cursor) -> T) -> [T] {
     var out: [T] = []
-    for _ in 0..<count { out.append(item(&c)) }
+    for _ in 0..<count { out.append(item(&cur)) }
     return out
 }
 
@@ -760,7 +760,7 @@ def replay_text(text: str) -> str:
     out += [reader_text(records, r) for r in records.values()]
     names = ", ".join(f'"{n}"' for n in REPLAY)
     out.append(f"let replayNames: [String] = [{names}]\n")
-    out.append("func replayCall(_ k: Int, single: Bool, _ c: inout Cursor) throws -> [Double] {")
+    out.append("func replayCall(_ k: Int, single: Bool, _ cur: inout Cursor) throws -> [Double] {")
     for single in (False, True):
         out.append("    if single {" if single else "    if !single {")
         out.append("        switch k {")

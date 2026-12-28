@@ -25,9 +25,9 @@ struct Cursor {
     }
 }
 
-func readList<T>(_ c: inout Cursor, count: Int, _ item: (inout Cursor) -> T) -> [T] {
+func readList<T>(_ cur: inout Cursor, count: Int, _ item: (inout Cursor) -> T) -> [T] {
     var out: [T] = []
-    for _ in 0..<count { out.append(item(&c)) }
+    for _ in 0..<count { out.append(item(&cur)) }
     return out
 }
 
@@ -43,878 +43,878 @@ enum ReplayError: Error {
 }
 
 
-func readIdealPower(_ c: inout Cursor) -> IdealPower {
-    let n = c.next()
-    let t = c.next()
+func readIdealPower(_ cur: inout Cursor) -> IdealPower {
+    let n = cur.next()
+    let t = cur.next()
     return IdealPower(n: n, t: t)
 }
 
-func readIdealPowerF32(_ c: inout Cursor) -> IdealPowerF32 {
-    let n = Float(c.next())
-    let t = Float(c.next())
+func readIdealPowerF32(_ cur: inout Cursor) -> IdealPowerF32 {
+    let n = Float(cur.next())
+    let t = Float(cur.next())
     return IdealPowerF32(n: n, t: t)
 }
 
-func readPlanckEinstein(_ c: inout Cursor) -> PlanckEinstein {
-    let v = c.next()
-    let theta = c.next()
+func readPlanckEinstein(_ cur: inout Cursor) -> PlanckEinstein {
+    let v = cur.next()
+    let theta = cur.next()
     return PlanckEinstein(v: v, theta: theta)
 }
 
-func readPlanckEinsteinF32(_ c: inout Cursor) -> PlanckEinsteinF32 {
-    let v = Float(c.next())
-    let theta = Float(c.next())
+func readPlanckEinsteinF32(_ cur: inout Cursor) -> PlanckEinsteinF32 {
+    let v = Float(cur.next())
+    let theta = Float(cur.next())
     return PlanckEinsteinF32(v: v, theta: theta)
 }
 
-func readPowerTerm(_ c: inout Cursor) -> PowerTerm {
-    let n = c.next()
-    let d = UInt32(c.next())
-    let t = c.next()
-    let l = UInt32(c.next())
-    let gamma = c.next()
+func readPowerTerm(_ cur: inout Cursor) -> PowerTerm {
+    let n = cur.next()
+    let d = UInt32(cur.next())
+    let t = cur.next()
+    let l = UInt32(cur.next())
+    let gamma = cur.next()
     return PowerTerm(n: n, d: d, t: t, l: l, gamma: gamma)
 }
 
-func readPowerTermF32(_ c: inout Cursor) -> PowerTermF32 {
-    let n = Float(c.next())
-    let d = UInt32(c.next())
-    let t = Float(c.next())
-    let l = UInt32(c.next())
-    let gamma = Float(c.next())
+func readPowerTermF32(_ cur: inout Cursor) -> PowerTermF32 {
+    let n = Float(cur.next())
+    let d = UInt32(cur.next())
+    let t = Float(cur.next())
+    let l = UInt32(cur.next())
+    let gamma = Float(cur.next())
     return PowerTermF32(n: n, d: d, t: t, l: l, gamma: gamma)
 }
 
-func readGaussTerm(_ c: inout Cursor) -> GaussTerm {
-    let n = c.next()
-    let d = UInt32(c.next())
-    let t = c.next()
-    let eta = c.next()
-    let beta = c.next()
-    let gamma = c.next()
-    let epsilon = c.next()
+func readGaussTerm(_ cur: inout Cursor) -> GaussTerm {
+    let n = cur.next()
+    let d = UInt32(cur.next())
+    let t = cur.next()
+    let eta = cur.next()
+    let beta = cur.next()
+    let gamma = cur.next()
+    let epsilon = cur.next()
     return GaussTerm(n: n, d: d, t: t, eta: eta, beta: beta, gamma: gamma, epsilon: epsilon)
 }
 
-func readGaussTermF32(_ c: inout Cursor) -> GaussTermF32 {
-    let n = Float(c.next())
-    let d = UInt32(c.next())
-    let t = Float(c.next())
-    let eta = Float(c.next())
-    let beta = Float(c.next())
-    let gamma = Float(c.next())
-    let epsilon = Float(c.next())
+func readGaussTermF32(_ cur: inout Cursor) -> GaussTermF32 {
+    let n = Float(cur.next())
+    let d = UInt32(cur.next())
+    let t = Float(cur.next())
+    let eta = Float(cur.next())
+    let beta = Float(cur.next())
+    let gamma = Float(cur.next())
+    let epsilon = Float(cur.next())
     return GaussTermF32(n: n, d: d, t: t, eta: eta, beta: beta, gamma: gamma, epsilon: epsilon)
 }
 
-func readNonanalyticTerm(_ c: inout Cursor) -> NonanalyticTerm {
-    let n = c.next()
-    let a = c.next()
-    let b = c.next()
-    let beta = c.next()
-    let bigA = c.next()
-    let bigB = c.next()
-    let bigC = c.next()
-    let bigD = c.next()
+func readNonanalyticTerm(_ cur: inout Cursor) -> NonanalyticTerm {
+    let n = cur.next()
+    let a = cur.next()
+    let b = cur.next()
+    let beta = cur.next()
+    let bigA = cur.next()
+    let bigB = cur.next()
+    let bigC = cur.next()
+    let bigD = cur.next()
     return NonanalyticTerm(n: n, a: a, b: b, beta: beta, bigA: bigA, bigB: bigB, bigC: bigC, bigD: bigD)
 }
 
-func readNonanalyticTermF32(_ c: inout Cursor) -> NonanalyticTermF32 {
-    let n = Float(c.next())
-    let a = Float(c.next())
-    let b = Float(c.next())
-    let beta = Float(c.next())
-    let bigA = Float(c.next())
-    let bigB = Float(c.next())
-    let bigC = Float(c.next())
-    let bigD = Float(c.next())
+func readNonanalyticTermF32(_ cur: inout Cursor) -> NonanalyticTermF32 {
+    let n = Float(cur.next())
+    let a = Float(cur.next())
+    let b = Float(cur.next())
+    let beta = Float(cur.next())
+    let bigA = Float(cur.next())
+    let bigB = Float(cur.next())
+    let bigC = Float(cur.next())
+    let bigD = Float(cur.next())
     return NonanalyticTermF32(n: n, a: a, b: b, beta: beta, bigA: bigA, bigB: bigB, bigC: bigC, bigD: bigD)
 }
 
-func readIdeal(_ c: inout Cursor) -> Ideal {
-    let a1 = c.next()
-    let a2 = c.next()
-    let c = c.next()
-    let count_power = Int(c.next())
-    let count_planck = Int(c.next())
-    let power = readList(&c, count: count_power) { readIdealPower(&$0) }
-    let planck = readList(&c, count: count_planck) { readPlanckEinstein(&$0) }
+func readIdeal(_ cur: inout Cursor) -> Ideal {
+    let a1 = cur.next()
+    let a2 = cur.next()
+    let c = cur.next()
+    let count_power = Int(cur.next())
+    let count_planck = Int(cur.next())
+    let power = readList(&cur, count: count_power) { readIdealPower(&$0) }
+    let planck = readList(&cur, count: count_planck) { readPlanckEinstein(&$0) }
     return Ideal(a1: a1, a2: a2, c: c, power: power, planck: planck)
 }
 
-func readIdealF32(_ c: inout Cursor) -> IdealF32 {
-    let a1 = Float(c.next())
-    let a2 = Float(c.next())
-    let c = Float(c.next())
-    let count_power = Int(c.next())
-    let count_planck = Int(c.next())
-    let power = readList(&c, count: count_power) { readIdealPowerF32(&$0) }
-    let planck = readList(&c, count: count_planck) { readPlanckEinsteinF32(&$0) }
+func readIdealF32(_ cur: inout Cursor) -> IdealF32 {
+    let a1 = Float(cur.next())
+    let a2 = Float(cur.next())
+    let c = Float(cur.next())
+    let count_power = Int(cur.next())
+    let count_planck = Int(cur.next())
+    let power = readList(&cur, count: count_power) { readIdealPowerF32(&$0) }
+    let planck = readList(&cur, count: count_planck) { readPlanckEinsteinF32(&$0) }
     return IdealF32(a1: a1, a2: a2, c: c, power: power, planck: planck)
 }
 
-func readResidual(_ c: inout Cursor) -> Residual {
-    let count_power = Int(c.next())
-    let count_gauss = Int(c.next())
-    let count_nonanalytic = Int(c.next())
-    let power = readList(&c, count: count_power) { readPowerTerm(&$0) }
-    let gauss = readList(&c, count: count_gauss) { readGaussTerm(&$0) }
-    let nonanalytic = readList(&c, count: count_nonanalytic) { readNonanalyticTerm(&$0) }
+func readResidual(_ cur: inout Cursor) -> Residual {
+    let count_power = Int(cur.next())
+    let count_gauss = Int(cur.next())
+    let count_nonanalytic = Int(cur.next())
+    let power = readList(&cur, count: count_power) { readPowerTerm(&$0) }
+    let gauss = readList(&cur, count: count_gauss) { readGaussTerm(&$0) }
+    let nonanalytic = readList(&cur, count: count_nonanalytic) { readNonanalyticTerm(&$0) }
     return Residual(power: power, gauss: gauss, nonanalytic: nonanalytic)
 }
 
-func readResidualF32(_ c: inout Cursor) -> ResidualF32 {
-    let count_power = Int(c.next())
-    let count_gauss = Int(c.next())
-    let count_nonanalytic = Int(c.next())
-    let power = readList(&c, count: count_power) { readPowerTermF32(&$0) }
-    let gauss = readList(&c, count: count_gauss) { readGaussTermF32(&$0) }
-    let nonanalytic = readList(&c, count: count_nonanalytic) { readNonanalyticTermF32(&$0) }
+func readResidualF32(_ cur: inout Cursor) -> ResidualF32 {
+    let count_power = Int(cur.next())
+    let count_gauss = Int(cur.next())
+    let count_nonanalytic = Int(cur.next())
+    let power = readList(&cur, count: count_power) { readPowerTermF32(&$0) }
+    let gauss = readList(&cur, count: count_gauss) { readGaussTermF32(&$0) }
+    let nonanalytic = readList(&cur, count: count_nonanalytic) { readNonanalyticTermF32(&$0) }
     return ResidualF32(power: power, gauss: gauss, nonanalytic: nonanalytic)
 }
 
-func readDerivs(_ c: inout Cursor) -> Derivs {
-    let a = c.next()
-    let aD = c.next()
-    let aT = c.next()
-    let aDd = c.next()
-    let aDt = c.next()
-    let aTt = c.next()
+func readDerivs(_ cur: inout Cursor) -> Derivs {
+    let a = cur.next()
+    let aD = cur.next()
+    let aT = cur.next()
+    let aDd = cur.next()
+    let aDt = cur.next()
+    let aTt = cur.next()
     return Derivs(a: a, aD: aD, aT: aT, aDd: aDd, aDt: aDt, aTt: aTt)
 }
 
-func readDerivsF32(_ c: inout Cursor) -> DerivsF32 {
-    let a = Float(c.next())
-    let aD = Float(c.next())
-    let aT = Float(c.next())
-    let aDd = Float(c.next())
-    let aDt = Float(c.next())
-    let aTt = Float(c.next())
+func readDerivsF32(_ cur: inout Cursor) -> DerivsF32 {
+    let a = Float(cur.next())
+    let aD = Float(cur.next())
+    let aT = Float(cur.next())
+    let aDd = Float(cur.next())
+    let aDt = Float(cur.next())
+    let aTt = Float(cur.next())
     return DerivsF32(a: a, aD: aD, aT: aT, aDd: aDd, aDt: aDt, aTt: aTt)
 }
 
-func readAncillaryTerm(_ c: inout Cursor) -> AncillaryTerm {
-    let n = c.next()
-    let t = c.next()
+func readAncillaryTerm(_ cur: inout Cursor) -> AncillaryTerm {
+    let n = cur.next()
+    let t = cur.next()
     return AncillaryTerm(n: n, t: t)
 }
 
-func readAncillaryTermF32(_ c: inout Cursor) -> AncillaryTermF32 {
-    let n = Float(c.next())
-    let t = Float(c.next())
+func readAncillaryTermF32(_ cur: inout Cursor) -> AncillaryTermF32 {
+    let n = Float(cur.next())
+    let t = Float(cur.next())
     return AncillaryTermF32(n: n, t: t)
 }
 
-func readFluid(_ c: inout Cursor) -> Fluid {
-    let tRed = c.next()
-    let rhoRed = c.next()
-    let r = c.next()
-    let molarMass = c.next()
-    let tCrit = c.next()
-    let pCrit = c.next()
-    let rhoCrit = c.next()
-    let rhoMax = c.next()
-    let ideal = readIdeal(&c)
-    let residual = readResidual(&c)
+func readFluid(_ cur: inout Cursor) -> Fluid {
+    let tRed = cur.next()
+    let rhoRed = cur.next()
+    let r = cur.next()
+    let molarMass = cur.next()
+    let tCrit = cur.next()
+    let pCrit = cur.next()
+    let rhoCrit = cur.next()
+    let rhoMax = cur.next()
+    let ideal = readIdeal(&cur)
+    let residual = readResidual(&cur)
     return Fluid(tRed: tRed, rhoRed: rhoRed, r: r, molarMass: molarMass, tCrit: tCrit, pCrit: pCrit, rhoCrit: rhoCrit, rhoMax: rhoMax, ideal: ideal, residual: residual)
 }
 
-func readFluidF32(_ c: inout Cursor) -> FluidF32 {
-    let tRed = Float(c.next())
-    let rhoRed = Float(c.next())
-    let r = Float(c.next())
-    let molarMass = Float(c.next())
-    let tCrit = Float(c.next())
-    let pCrit = Float(c.next())
-    let rhoCrit = Float(c.next())
-    let rhoMax = Float(c.next())
-    let ideal = readIdealF32(&c)
-    let residual = readResidualF32(&c)
+func readFluidF32(_ cur: inout Cursor) -> FluidF32 {
+    let tRed = Float(cur.next())
+    let rhoRed = Float(cur.next())
+    let r = Float(cur.next())
+    let molarMass = Float(cur.next())
+    let tCrit = Float(cur.next())
+    let pCrit = Float(cur.next())
+    let rhoCrit = Float(cur.next())
+    let rhoMax = Float(cur.next())
+    let ideal = readIdealF32(&cur)
+    let residual = readResidualF32(&cur)
     return FluidF32(tRed: tRed, rhoRed: rhoRed, r: r, molarMass: molarMass, tCrit: tCrit, pCrit: pCrit, rhoCrit: rhoCrit, rhoMax: rhoMax, ideal: ideal, residual: residual)
 }
 
-func readStateValues(_ c: inout Cursor) -> StateValues {
-    let p = c.next()
-    let z = c.next()
-    let u = c.next()
-    let h = c.next()
-    let s = c.next()
-    let a = c.next()
-    let g = c.next()
-    let cv = c.next()
-    let cp = c.next()
-    let w = c.next()
-    let dpDrho = c.next()
-    let dpDt = c.next()
-    let lnPhi = c.next()
+func readStateValues(_ cur: inout Cursor) -> StateValues {
+    let p = cur.next()
+    let z = cur.next()
+    let u = cur.next()
+    let h = cur.next()
+    let s = cur.next()
+    let a = cur.next()
+    let g = cur.next()
+    let cv = cur.next()
+    let cp = cur.next()
+    let w = cur.next()
+    let dpDrho = cur.next()
+    let dpDt = cur.next()
+    let lnPhi = cur.next()
     return StateValues(p: p, z: z, u: u, h: h, s: s, a: a, g: g, cv: cv, cp: cp, w: w, dpDrho: dpDrho, dpDt: dpDt, lnPhi: lnPhi)
 }
 
-func readStateValuesF32(_ c: inout Cursor) -> StateValuesF32 {
-    let p = Float(c.next())
-    let z = Float(c.next())
-    let u = Float(c.next())
-    let h = Float(c.next())
-    let s = Float(c.next())
-    let a = Float(c.next())
-    let g = Float(c.next())
-    let cv = Float(c.next())
-    let cp = Float(c.next())
-    let w = Float(c.next())
-    let dpDrho = Float(c.next())
-    let dpDt = Float(c.next())
-    let lnPhi = Float(c.next())
+func readStateValuesF32(_ cur: inout Cursor) -> StateValuesF32 {
+    let p = Float(cur.next())
+    let z = Float(cur.next())
+    let u = Float(cur.next())
+    let h = Float(cur.next())
+    let s = Float(cur.next())
+    let a = Float(cur.next())
+    let g = Float(cur.next())
+    let cv = Float(cur.next())
+    let cp = Float(cur.next())
+    let w = Float(cur.next())
+    let dpDrho = Float(cur.next())
+    let dpDt = Float(cur.next())
+    let lnPhi = Float(cur.next())
     return StateValuesF32(p: p, z: z, u: u, h: h, s: s, a: a, g: g, cv: cv, cp: cp, w: w, dpDrho: dpDrho, dpDt: dpDt, lnPhi: lnPhi)
 }
 
-func readSaturationValues(_ c: inout Cursor) -> SaturationValues {
-    let p = c.next()
-    let rhoL = c.next()
-    let rhoV = c.next()
-    let iterations = UInt32(c.next())
+func readSaturationValues(_ cur: inout Cursor) -> SaturationValues {
+    let p = cur.next()
+    let rhoL = cur.next()
+    let rhoV = cur.next()
+    let iterations = UInt32(cur.next())
     return SaturationValues(p: p, rhoL: rhoL, rhoV: rhoV, iterations: iterations)
 }
 
-func readSaturationValuesF32(_ c: inout Cursor) -> SaturationValuesF32 {
-    let p = Float(c.next())
-    let rhoL = Float(c.next())
-    let rhoV = Float(c.next())
-    let iterations = UInt32(c.next())
+func readSaturationValuesF32(_ cur: inout Cursor) -> SaturationValuesF32 {
+    let p = Float(cur.next())
+    let rhoL = Float(cur.next())
+    let rhoV = Float(cur.next())
+    let iterations = UInt32(cur.next())
     return SaturationValuesF32(p: p, rhoL: rhoL, rhoV: rhoV, iterations: iterations)
 }
 
-func readSaturationPValues(_ c: inout Cursor) -> SaturationPValues {
-    let t = c.next()
-    let rhoL = c.next()
-    let rhoV = c.next()
-    let iterations = UInt32(c.next())
+func readSaturationPValues(_ cur: inout Cursor) -> SaturationPValues {
+    let t = cur.next()
+    let rhoL = cur.next()
+    let rhoV = cur.next()
+    let iterations = UInt32(cur.next())
     return SaturationPValues(t: t, rhoL: rhoL, rhoV: rhoV, iterations: iterations)
 }
 
-func readSaturationPValuesF32(_ c: inout Cursor) -> SaturationPValuesF32 {
-    let t = Float(c.next())
-    let rhoL = Float(c.next())
-    let rhoV = Float(c.next())
-    let iterations = UInt32(c.next())
+func readSaturationPValuesF32(_ cur: inout Cursor) -> SaturationPValuesF32 {
+    let t = Float(cur.next())
+    let rhoL = Float(cur.next())
+    let rhoV = Float(cur.next())
+    let iterations = UInt32(cur.next())
     return SaturationPValuesF32(t: t, rhoL: rhoL, rhoV: rhoV, iterations: iterations)
 }
 
-func readFlashValues(_ c: inout Cursor) -> FlashValues {
-    let phase = Int32(c.next())
-    let rho = c.next()
-    let state = readStateValues(&c)
+func readFlashValues(_ cur: inout Cursor) -> FlashValues {
+    let phase = Int32(cur.next())
+    let rho = cur.next()
+    let state = readStateValues(&cur)
     return FlashValues(phase: phase, rho: rho, state: state)
 }
 
-func readFlashValuesF32(_ c: inout Cursor) -> FlashValuesF32 {
-    let phase = Int32(c.next())
-    let rho = Float(c.next())
-    let state = readStateValuesF32(&c)
+func readFlashValuesF32(_ cur: inout Cursor) -> FlashValuesF32 {
+    let phase = Int32(cur.next())
+    let rho = Float(cur.next())
+    let state = readStateValuesF32(&cur)
     return FlashValuesF32(phase: phase, rho: rho, state: state)
 }
 
-func readStateDerivedValues(_ c: inout Cursor) -> StateDerivedValues {
-    let kappaT = c.next()
-    let alphaP = c.next()
-    let muJt = c.next()
-    let kappaS = c.next()
-    let gamma = c.next()
-    let kappaIsentropic = c.next()
+func readStateDerivedValues(_ cur: inout Cursor) -> StateDerivedValues {
+    let kappaT = cur.next()
+    let alphaP = cur.next()
+    let muJt = cur.next()
+    let kappaS = cur.next()
+    let gamma = cur.next()
+    let kappaIsentropic = cur.next()
     return StateDerivedValues(kappaT: kappaT, alphaP: alphaP, muJt: muJt, kappaS: kappaS, gamma: gamma, kappaIsentropic: kappaIsentropic)
 }
 
-func readStateDerivedValuesF32(_ c: inout Cursor) -> StateDerivedValuesF32 {
-    let kappaT = Float(c.next())
-    let alphaP = Float(c.next())
-    let muJt = Float(c.next())
-    let kappaS = Float(c.next())
-    let gamma = Float(c.next())
-    let kappaIsentropic = Float(c.next())
+func readStateDerivedValuesF32(_ cur: inout Cursor) -> StateDerivedValuesF32 {
+    let kappaT = Float(cur.next())
+    let alphaP = Float(cur.next())
+    let muJt = Float(cur.next())
+    let kappaS = Float(cur.next())
+    let gamma = Float(cur.next())
+    let kappaIsentropic = Float(cur.next())
     return StateDerivedValuesF32(kappaT: kappaT, alphaP: alphaP, muJt: muJt, kappaS: kappaS, gamma: gamma, kappaIsentropic: kappaIsentropic)
 }
 
-func readVaporizationValues(_ c: inout Cursor) -> VaporizationValues {
-    let sat = readSaturationValues(&c)
-    let dh = c.next()
-    let ds = c.next()
-    let dpDt = c.next()
+func readVaporizationValues(_ cur: inout Cursor) -> VaporizationValues {
+    let sat = readSaturationValues(&cur)
+    let dh = cur.next()
+    let ds = cur.next()
+    let dpDt = cur.next()
     return VaporizationValues(sat: sat, dh: dh, ds: ds, dpDt: dpDt)
 }
 
-func readVaporizationValuesF32(_ c: inout Cursor) -> VaporizationValuesF32 {
-    let sat = readSaturationValuesF32(&c)
-    let dh = Float(c.next())
-    let ds = Float(c.next())
-    let dpDt = Float(c.next())
+func readVaporizationValuesF32(_ cur: inout Cursor) -> VaporizationValuesF32 {
+    let sat = readSaturationValuesF32(&cur)
+    let dh = Float(cur.next())
+    let ds = Float(cur.next())
+    let dpDt = Float(cur.next())
     return VaporizationValuesF32(sat: sat, dh: dh, ds: ds, dpDt: dpDt)
 }
 
-func readSaturationSlopesValues(_ c: inout Cursor) -> SaturationSlopesValues {
-    let vap = readVaporizationValues(&c)
-    let drhoLDt = c.next()
-    let drhoVDt = c.next()
-    let dhLDt = c.next()
-    let dhVDt = c.next()
-    let cSatL = c.next()
-    let cSatV = c.next()
+func readSaturationSlopesValues(_ cur: inout Cursor) -> SaturationSlopesValues {
+    let vap = readVaporizationValues(&cur)
+    let drhoLDt = cur.next()
+    let drhoVDt = cur.next()
+    let dhLDt = cur.next()
+    let dhVDt = cur.next()
+    let cSatL = cur.next()
+    let cSatV = cur.next()
     return SaturationSlopesValues(vap: vap, drhoLDt: drhoLDt, drhoVDt: drhoVDt, dhLDt: dhLDt, dhVDt: dhVDt, cSatL: cSatL, cSatV: cSatV)
 }
 
-func readSaturationSlopesValuesF32(_ c: inout Cursor) -> SaturationSlopesValuesF32 {
-    let vap = readVaporizationValuesF32(&c)
-    let drhoLDt = Float(c.next())
-    let drhoVDt = Float(c.next())
-    let dhLDt = Float(c.next())
-    let dhVDt = Float(c.next())
-    let cSatL = Float(c.next())
-    let cSatV = Float(c.next())
+func readSaturationSlopesValuesF32(_ cur: inout Cursor) -> SaturationSlopesValuesF32 {
+    let vap = readVaporizationValuesF32(&cur)
+    let drhoLDt = Float(cur.next())
+    let drhoVDt = Float(cur.next())
+    let dhLDt = Float(cur.next())
+    let dhVDt = Float(cur.next())
+    let cSatL = Float(cur.next())
+    let cSatV = Float(cur.next())
     return SaturationSlopesValuesF32(vap: vap, drhoLDt: drhoLDt, drhoVDt: drhoVDt, dhLDt: dhLDt, dhVDt: dhVDt, cSatL: cSatL, cSatV: cSatV)
 }
 
-func readPxFlash(_ c: inout Cursor) -> PxFlash {
-    let t = c.next()
-    let rho = c.next()
-    let quality = c.next()
+func readPxFlash(_ cur: inout Cursor) -> PxFlash {
+    let t = cur.next()
+    let rho = cur.next()
+    let quality = cur.next()
     return PxFlash(t: t, rho: rho, quality: quality)
 }
 
-func readPxFlashF32(_ c: inout Cursor) -> PxFlashF32 {
-    let t = Float(c.next())
-    let rho = Float(c.next())
-    let quality = Float(c.next())
+func readPxFlashF32(_ cur: inout Cursor) -> PxFlashF32 {
+    let t = Float(cur.next())
+    let rho = Float(cur.next())
+    let quality = Float(cur.next())
     return PxFlashF32(t: t, rho: rho, quality: quality)
 }
 
-func readQualityFlash(_ c: inout Cursor) -> QualityFlash {
-    let t = c.next()
-    let p = c.next()
-    let rhoL = c.next()
-    let rhoV = c.next()
-    let rho = c.next()
-    let u = c.next()
-    let h = c.next()
-    let s = c.next()
+func readQualityFlash(_ cur: inout Cursor) -> QualityFlash {
+    let t = cur.next()
+    let p = cur.next()
+    let rhoL = cur.next()
+    let rhoV = cur.next()
+    let rho = cur.next()
+    let u = cur.next()
+    let h = cur.next()
+    let s = cur.next()
     return QualityFlash(t: t, p: p, rhoL: rhoL, rhoV: rhoV, rho: rho, u: u, h: h, s: s)
 }
 
-func readQualityFlashF32(_ c: inout Cursor) -> QualityFlashF32 {
-    let t = Float(c.next())
-    let p = Float(c.next())
-    let rhoL = Float(c.next())
-    let rhoV = Float(c.next())
-    let rho = Float(c.next())
-    let u = Float(c.next())
-    let h = Float(c.next())
-    let s = Float(c.next())
+func readQualityFlashF32(_ cur: inout Cursor) -> QualityFlashF32 {
+    let t = Float(cur.next())
+    let p = Float(cur.next())
+    let rhoL = Float(cur.next())
+    let rhoV = Float(cur.next())
+    let rho = Float(cur.next())
+    let u = Float(cur.next())
+    let h = Float(cur.next())
+    let s = Float(cur.next())
     return QualityFlashF32(t: t, p: p, rhoL: rhoL, rhoV: rhoV, rho: rho, u: u, h: h, s: s)
 }
 
-func readDensityFlash(_ c: inout Cursor) -> DensityFlash {
-    let phase = Int32(c.next())
-    let quality = c.next()
-    let state = readStateValues(&c)
-    let flash = readQualityFlash(&c)
+func readDensityFlash(_ cur: inout Cursor) -> DensityFlash {
+    let phase = Int32(cur.next())
+    let quality = cur.next()
+    let state = readStateValues(&cur)
+    let flash = readQualityFlash(&cur)
     return DensityFlash(phase: phase, quality: quality, state: state, flash: flash)
 }
 
-func readDensityFlashF32(_ c: inout Cursor) -> DensityFlashF32 {
-    let phase = Int32(c.next())
-    let quality = Float(c.next())
-    let state = readStateValuesF32(&c)
-    let flash = readQualityFlashF32(&c)
+func readDensityFlashF32(_ cur: inout Cursor) -> DensityFlashF32 {
+    let phase = Int32(cur.next())
+    let quality = Float(cur.next())
+    let state = readStateValuesF32(&cur)
+    let flash = readQualityFlashF32(&cur)
     return DensityFlashF32(phase: phase, quality: quality, state: state, flash: flash)
 }
 
-func readDoubleExpTerm(_ c: inout Cursor) -> DoubleExpTerm {
-    let n = c.next()
-    let d = UInt32(c.next())
-    let t = c.next()
-    let ld = UInt32(c.next())
-    let gd = c.next()
-    let lt = UInt32(c.next())
-    let gt = c.next()
+func readDoubleExpTerm(_ cur: inout Cursor) -> DoubleExpTerm {
+    let n = cur.next()
+    let d = UInt32(cur.next())
+    let t = cur.next()
+    let ld = UInt32(cur.next())
+    let gd = cur.next()
+    let lt = UInt32(cur.next())
+    let gt = cur.next()
     return DoubleExpTerm(n: n, d: d, t: t, ld: ld, gd: gd, lt: lt, gt: gt)
 }
 
-func readDoubleExpTermF32(_ c: inout Cursor) -> DoubleExpTermF32 {
-    let n = Float(c.next())
-    let d = UInt32(c.next())
-    let t = Float(c.next())
-    let ld = UInt32(c.next())
-    let gd = Float(c.next())
-    let lt = UInt32(c.next())
-    let gt = Float(c.next())
+func readDoubleExpTermF32(_ cur: inout Cursor) -> DoubleExpTermF32 {
+    let n = Float(cur.next())
+    let d = UInt32(cur.next())
+    let t = Float(cur.next())
+    let ld = UInt32(cur.next())
+    let gd = Float(cur.next())
+    let lt = UInt32(cur.next())
+    let gt = Float(cur.next())
     return DoubleExpTermF32(n: n, d: d, t: t, ld: ld, gd: gd, lt: lt, gt: gt)
 }
 
-func readSpinodal(_ c: inout Cursor) -> Spinodal {
-    let rhoV = c.next()
-    let rhoL = c.next()
+func readSpinodal(_ cur: inout Cursor) -> Spinodal {
+    let rhoV = cur.next()
+    let rhoL = cur.next()
     return Spinodal(rhoV: rhoV, rhoL: rhoL)
 }
 
-func readSpinodalF32(_ c: inout Cursor) -> SpinodalF32 {
-    let rhoV = Float(c.next())
-    let rhoL = Float(c.next())
+func readSpinodalF32(_ cur: inout Cursor) -> SpinodalF32 {
+    let rhoV = Float(cur.next())
+    let rhoL = Float(cur.next())
     return SpinodalF32(rhoV: rhoV, rhoL: rhoL)
 }
 
-func readCriticalPointValues(_ c: inout Cursor) -> CriticalPointValues {
-    let t = c.next()
-    let rho = c.next()
-    let p = c.next()
-    let iterations = UInt32(c.next())
+func readCriticalPointValues(_ cur: inout Cursor) -> CriticalPointValues {
+    let t = cur.next()
+    let rho = cur.next()
+    let p = cur.next()
+    let iterations = UInt32(cur.next())
     return CriticalPointValues(t: t, rho: rho, p: p, iterations: iterations)
 }
 
-func readCriticalPointValuesF32(_ c: inout Cursor) -> CriticalPointValuesF32 {
-    let t = Float(c.next())
-    let rho = Float(c.next())
-    let p = Float(c.next())
-    let iterations = UInt32(c.next())
+func readCriticalPointValuesF32(_ cur: inout Cursor) -> CriticalPointValuesF32 {
+    let t = Float(cur.next())
+    let rho = Float(cur.next())
+    let p = Float(cur.next())
+    let iterations = UInt32(cur.next())
     return CriticalPointValuesF32(t: t, rho: rho, p: p, iterations: iterations)
 }
 
-func readWaterConductivityCritical(_ c: inout Cursor) -> WaterConductivityCritical {
-    let cp = c.next()
-    let cv = c.next()
-    let viscosity = c.next()
-    let drhoDp = c.next()
-    let drhoDpRef = c.next()
+func readWaterConductivityCritical(_ cur: inout Cursor) -> WaterConductivityCritical {
+    let cp = cur.next()
+    let cv = cur.next()
+    let viscosity = cur.next()
+    let drhoDp = cur.next()
+    let drhoDpRef = cur.next()
     return WaterConductivityCritical(cp: cp, cv: cv, viscosity: viscosity, drhoDp: drhoDp, drhoDpRef: drhoDpRef)
 }
 
-func readWaterConductivityCriticalF32(_ c: inout Cursor) -> WaterConductivityCriticalF32 {
-    let cp = Float(c.next())
-    let cv = Float(c.next())
-    let viscosity = Float(c.next())
-    let drhoDp = Float(c.next())
-    let drhoDpRef = Float(c.next())
+func readWaterConductivityCriticalF32(_ cur: inout Cursor) -> WaterConductivityCriticalF32 {
+    let cp = Float(cur.next())
+    let cv = Float(cur.next())
+    let viscosity = Float(cur.next())
+    let drhoDp = Float(cur.next())
+    let drhoDpRef = Float(cur.next())
     return WaterConductivityCriticalF32(cp: cp, cv: cv, viscosity: viscosity, drhoDp: drhoDp, drhoDpRef: drhoDpRef)
 }
 
-func readMeltingRangeValues(_ c: inout Cursor) -> MeltingRangeValues {
-    let lo = c.next()
-    let hi = c.next()
+func readMeltingRangeValues(_ cur: inout Cursor) -> MeltingRangeValues {
+    let lo = cur.next()
+    let hi = cur.next()
     return MeltingRangeValues(lo: lo, hi: hi)
 }
 
-func readMeltingRangeValuesF32(_ c: inout Cursor) -> MeltingRangeValuesF32 {
-    let lo = Float(c.next())
-    let hi = Float(c.next())
+func readMeltingRangeValuesF32(_ cur: inout Cursor) -> MeltingRangeValuesF32 {
+    let lo = Float(cur.next())
+    let hi = Float(cur.next())
     return MeltingRangeValuesF32(lo: lo, hi: hi)
 }
 
-func readGergTerm(_ c: inout Cursor) -> GergTerm {
-    let n = c.next()
-    let d = UInt32(c.next())
-    let t = c.next()
-    let eta = c.next()
-    let epsilon = c.next()
-    let beta = c.next()
-    let gamma = c.next()
+func readGergTerm(_ cur: inout Cursor) -> GergTerm {
+    let n = cur.next()
+    let d = UInt32(cur.next())
+    let t = cur.next()
+    let eta = cur.next()
+    let epsilon = cur.next()
+    let beta = cur.next()
+    let gamma = cur.next()
     return GergTerm(n: n, d: d, t: t, eta: eta, epsilon: epsilon, beta: beta, gamma: gamma)
 }
 
-func readGergTermF32(_ c: inout Cursor) -> GergTermF32 {
-    let n = Float(c.next())
-    let d = UInt32(c.next())
-    let t = Float(c.next())
-    let eta = Float(c.next())
-    let epsilon = Float(c.next())
-    let beta = Float(c.next())
-    let gamma = Float(c.next())
+func readGergTermF32(_ cur: inout Cursor) -> GergTermF32 {
+    let n = Float(cur.next())
+    let d = UInt32(cur.next())
+    let t = Float(cur.next())
+    let eta = Float(cur.next())
+    let epsilon = Float(cur.next())
+    let beta = Float(cur.next())
+    let gamma = Float(cur.next())
     return GergTermF32(n: n, d: d, t: t, eta: eta, epsilon: epsilon, beta: beta, gamma: gamma)
 }
 
-func readPureCritical(_ c: inout Cursor) -> PureCritical {
-    let tC = c.next()
-    let rhoC = c.next()
+func readPureCritical(_ cur: inout Cursor) -> PureCritical {
+    let tC = cur.next()
+    let rhoC = cur.next()
     return PureCritical(tC: tC, rhoC: rhoC)
 }
 
-func readPureCriticalF32(_ c: inout Cursor) -> PureCriticalF32 {
-    let tC = Float(c.next())
-    let rhoC = Float(c.next())
+func readPureCriticalF32(_ cur: inout Cursor) -> PureCriticalF32 {
+    let tC = Float(cur.next())
+    let rhoC = Float(cur.next())
     return PureCriticalF32(tC: tC, rhoC: rhoC)
 }
 
-func readGergPair(_ c: inout Cursor) -> GergPair {
-    let betaT = c.next()
-    let gammaT = c.next()
-    let betaV = c.next()
-    let gammaV = c.next()
+func readGergPair(_ cur: inout Cursor) -> GergPair {
+    let betaT = cur.next()
+    let gammaT = cur.next()
+    let betaV = cur.next()
+    let gammaV = cur.next()
     return GergPair(betaT: betaT, gammaT: gammaT, betaV: betaV, gammaV: gammaV)
 }
 
-func readGergPairF32(_ c: inout Cursor) -> GergPairF32 {
-    let betaT = Float(c.next())
-    let gammaT = Float(c.next())
-    let betaV = Float(c.next())
-    let gammaV = Float(c.next())
+func readGergPairF32(_ cur: inout Cursor) -> GergPairF32 {
+    let betaT = Float(cur.next())
+    let gammaT = Float(cur.next())
+    let betaV = Float(cur.next())
+    let gammaV = Float(cur.next())
     return GergPairF32(betaT: betaT, gammaT: gammaT, betaV: betaV, gammaV: gammaV)
 }
 
-func readLjPair(_ c: inout Cursor) -> LjPair {
-    let zetaT = c.next()
-    let zetaV = c.next()
+func readLjPair(_ cur: inout Cursor) -> LjPair {
+    let zetaT = cur.next()
+    let zetaV = cur.next()
     return LjPair(zetaT: zetaT, zetaV: zetaV)
 }
 
-func readLjPairF32(_ c: inout Cursor) -> LjPairF32 {
-    let zetaT = Float(c.next())
-    let zetaV = Float(c.next())
+func readLjPairF32(_ cur: inout Cursor) -> LjPairF32 {
+    let zetaT = Float(cur.next())
+    let zetaV = Float(cur.next())
     return LjPairF32(zetaT: zetaT, zetaV: zetaV)
 }
 
-func readReducing(_ c: inout Cursor) -> Reducing {
-    let tR = c.next()
-    let rhoR = c.next()
+func readReducing(_ cur: inout Cursor) -> Reducing {
+    let tR = cur.next()
+    let rhoR = cur.next()
     return Reducing(tR: tR, rhoR: rhoR)
 }
 
-func readReducingF32(_ c: inout Cursor) -> ReducingF32 {
-    let tR = Float(c.next())
-    let rhoR = Float(c.next())
+func readReducingF32(_ cur: inout Cursor) -> ReducingF32 {
+    let tR = Float(cur.next())
+    let rhoR = Float(cur.next())
     return ReducingF32(tR: tR, rhoR: rhoR)
 }
 
-func readComponent(_ c: inout Cursor) -> Component {
-    let critical = readPureCritical(&c)
-    let ideal = readIdeal(&c)
-    let residual = readResidual(&c)
+func readComponent(_ cur: inout Cursor) -> Component {
+    let critical = readPureCritical(&cur)
+    let ideal = readIdeal(&cur)
+    let residual = readResidual(&cur)
     return Component(critical: critical, ideal: ideal, residual: residual)
 }
 
-func readComponentF32(_ c: inout Cursor) -> ComponentF32 {
-    let critical = readPureCriticalF32(&c)
-    let ideal = readIdealF32(&c)
-    let residual = readResidualF32(&c)
+func readComponentF32(_ cur: inout Cursor) -> ComponentF32 {
+    let critical = readPureCriticalF32(&cur)
+    let ideal = readIdealF32(&cur)
+    let residual = readResidualF32(&cur)
     return ComponentF32(critical: critical, ideal: ideal, residual: residual)
 }
 
-func readDeparturePair(_ c: inout Cursor) -> DeparturePair {
-    let f = c.next()
-    let count_power = Int(c.next())
-    let count_gerg = Int(c.next())
-    let power = readList(&c, count: count_power) { readPowerTerm(&$0) }
-    let gerg = readList(&c, count: count_gerg) { readGergTerm(&$0) }
+func readDeparturePair(_ cur: inout Cursor) -> DeparturePair {
+    let f = cur.next()
+    let count_power = Int(cur.next())
+    let count_gerg = Int(cur.next())
+    let power = readList(&cur, count: count_power) { readPowerTerm(&$0) }
+    let gerg = readList(&cur, count: count_gerg) { readGergTerm(&$0) }
     return DeparturePair(f: f, power: power, gerg: gerg)
 }
 
-func readDeparturePairF32(_ c: inout Cursor) -> DeparturePairF32 {
-    let f = Float(c.next())
-    let count_power = Int(c.next())
-    let count_gerg = Int(c.next())
-    let power = readList(&c, count: count_power) { readPowerTermF32(&$0) }
-    let gerg = readList(&c, count: count_gerg) { readGergTermF32(&$0) }
+func readDeparturePairF32(_ cur: inout Cursor) -> DeparturePairF32 {
+    let f = Float(cur.next())
+    let count_power = Int(cur.next())
+    let count_gerg = Int(cur.next())
+    let power = readList(&cur, count: count_power) { readPowerTermF32(&$0) }
+    let gerg = readList(&cur, count: count_gerg) { readGergTermF32(&$0) }
     return DeparturePairF32(f: f, power: power, gerg: gerg)
 }
 
-func readMixtureValues(_ c: inout Cursor) -> MixtureValues {
-    let ideal = readDerivs(&c)
-    let residual = readDerivs(&c)
+func readMixtureValues(_ cur: inout Cursor) -> MixtureValues {
+    let ideal = readDerivs(&cur)
+    let residual = readDerivs(&cur)
     return MixtureValues(ideal: ideal, residual: residual)
 }
 
-func readMixtureValuesF32(_ c: inout Cursor) -> MixtureValuesF32 {
-    let ideal = readDerivsF32(&c)
-    let residual = readDerivsF32(&c)
+func readMixtureValuesF32(_ cur: inout Cursor) -> MixtureValuesF32 {
+    let ideal = readDerivsF32(&cur)
+    let residual = readDerivsF32(&cur)
     return MixtureValuesF32(ideal: ideal, residual: residual)
 }
 
-func readMeasured(_ c: inout Cursor) -> Measured {
-    let value = c.next()
-    let stdDev = c.next()
+func readMeasured(_ cur: inout Cursor) -> Measured {
+    let value = cur.next()
+    let stdDev = cur.next()
     return Measured(value: value, stdDev: stdDev)
 }
 
-func readMeasuredOut(_ c: inout Cursor) -> MeasuredOut {
-    let value = c.next()
-    let stdDev = c.next()
-    let note = Int32(c.next())
+func readMeasuredOut(_ cur: inout Cursor) -> MeasuredOut {
+    let value = cur.next()
+    let stdDev = cur.next()
+    let note = Int32(cur.next())
     return MeasuredOut(value: value, stdDev: stdDev, note: note)
 }
 
-func readMeasuredF32(_ c: inout Cursor) -> MeasuredF32 {
-    let value = Float(c.next())
-    let stdDev = Float(c.next())
+func readMeasuredF32(_ cur: inout Cursor) -> MeasuredF32 {
+    let value = Float(cur.next())
+    let stdDev = Float(cur.next())
     return MeasuredF32(value: value, stdDev: stdDev)
 }
 
-func readMeasuredOutF32(_ c: inout Cursor) -> MeasuredOutF32 {
-    let value = Float(c.next())
-    let stdDev = Float(c.next())
-    let note = Int32(c.next())
+func readMeasuredOutF32(_ cur: inout Cursor) -> MeasuredOutF32 {
+    let value = Float(cur.next())
+    let stdDev = Float(cur.next())
+    let note = Int32(cur.next())
     return MeasuredOutF32(value: value, stdDev: stdDev, note: note)
 }
 
-func readWaterConductivityCriticalU(_ c: inout Cursor) -> WaterConductivityCriticalU {
-    let cp = readMeasured(&c)
-    let cv = readMeasured(&c)
-    let viscosity = readMeasured(&c)
-    let drhoDp = readMeasured(&c)
-    let drhoDpRef = readMeasured(&c)
+func readWaterConductivityCriticalU(_ cur: inout Cursor) -> WaterConductivityCriticalU {
+    let cp = readMeasured(&cur)
+    let cv = readMeasured(&cur)
+    let viscosity = readMeasured(&cur)
+    let drhoDp = readMeasured(&cur)
+    let drhoDpRef = readMeasured(&cur)
     return WaterConductivityCriticalU(cp: cp, cv: cv, viscosity: viscosity, drhoDp: drhoDp, drhoDpRef: drhoDpRef)
 }
 
-func readWaterConductivityCriticalF32U(_ c: inout Cursor) -> WaterConductivityCriticalF32U {
-    let cp = readMeasuredF32(&c)
-    let cv = readMeasuredF32(&c)
-    let viscosity = readMeasuredF32(&c)
-    let drhoDp = readMeasuredF32(&c)
-    let drhoDpRef = readMeasuredF32(&c)
+func readWaterConductivityCriticalF32U(_ cur: inout Cursor) -> WaterConductivityCriticalF32U {
+    let cp = readMeasuredF32(&cur)
+    let cv = readMeasuredF32(&cur)
+    let viscosity = readMeasuredF32(&cur)
+    let drhoDp = readMeasuredF32(&cur)
+    let drhoDpRef = readMeasuredF32(&cur)
     return WaterConductivityCriticalF32U(cp: cp, cv: cv, viscosity: viscosity, drhoDp: drhoDp, drhoDpRef: drhoDpRef)
 }
 
 let replayNames: [String] = ["alpha0", "alphar", "power_terms", "gauss_terms", "nonanalytic_terms", "ancillary_pressure", "ancillary_liquid_density", "ancillary_vapor_density", "state", "density_pt", "flash_pt", "saturation_t", "saturation_p", "virial_b", "virial_c", "boyle_temperature", "surface_tension", "surface_tension_dt", "ancillary_pressure_dt", "ancillary_liquid_density_dt", "ancillary_vapor_density_dt", "sinh_cosh_terms", "double_exp_terms", "spinodal_densities", "ancillary_temperature", "saturation_p_from_ancillary", "state_derived", "vaporization", "saturation_slopes", "flash_ph", "flash_ps", "flash_tq", "flash_pq", "flash_trho", "virial_b_dt", "joule_thomson_zero_density", "joule_thomson_inversion_zero_density"]
 
-func replayCall(_ k: Int, single: Bool, _ c: inout Cursor) throws -> [Double] {
+func replayCall(_ k: Int, single: Bool, _ cur: inout Cursor) throws -> [Double] {
     if !single {
         switch k {
         case 0:
-            let v_ideal = readIdeal(&c)
-            let v_delta = c.next()
-            let v_tau = c.next()
+            let v_ideal = readIdeal(&cur)
+            let v_delta = cur.next()
+            let v_tau = cur.next()
             let r = try Helmholtz.alpha0(ideal: v_ideal, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 1:
-            let v_residual = readResidual(&c)
-            let v_delta = c.next()
-            let v_tau = c.next()
+            let v_residual = readResidual(&cur)
+            let v_delta = cur.next()
+            let v_tau = cur.next()
             let r = try Helmholtz.alphar(residual: v_residual, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 2:
-            let v_delta = c.next()
-            let v_tau = c.next()
-            let v_terms = readList(&c, count: c.remaining / 5) { readPowerTerm(&$0) }
+            let v_delta = cur.next()
+            let v_tau = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 5) { readPowerTerm(&$0) }
             let r = try Helmholtz.powerTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 3:
-            let v_delta = c.next()
-            let v_tau = c.next()
-            let v_terms = readList(&c, count: c.remaining / 7) { readGaussTerm(&$0) }
+            let v_delta = cur.next()
+            let v_tau = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 7) { readGaussTerm(&$0) }
             let r = try Helmholtz.gaussTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 4:
-            let v_delta = c.next()
-            let v_tau = c.next()
-            let v_terms = readList(&c, count: c.remaining / 8) { readNonanalyticTerm(&$0) }
+            let v_delta = cur.next()
+            let v_tau = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 8) { readNonanalyticTerm(&$0) }
             let r = try Helmholtz.nonanalyticTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 5:
-            let v_tCrit = c.next()
-            let v_pCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_pCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryPressure(terms: v_terms, tCrit: v_tCrit, pCrit: v_pCrit, t: v_t)
             return [r]
         case 6:
-            let v_tCrit = c.next()
-            let v_rhoCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_rhoCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryLiquidDensity(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [r]
         case 7:
-            let v_tCrit = c.next()
-            let v_rhoCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_rhoCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryVaporDensity(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [r]
         case 8:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_rho = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_rho = cur.next()
             let r = try Helmholtz.state(fluid: v_fluid, t: v_t, rho: v_rho)
             return r.flatValues
         case 9:
-            let v_fluid = readFluid(&c)
-            let v_p = c.next()
-            let v_t = c.next()
-            let v_phase = Int32(c.next())
+            let v_fluid = readFluid(&cur)
+            let v_p = cur.next()
+            let v_t = cur.next()
+            let v_phase = Int32(cur.next())
             let r = try Helmholtz.densityPt(fluid: v_fluid, p: v_p, t: v_t, phase: v_phase)
             return [r]
         case 10:
-            let v_fluid = readFluid(&c)
-            let v_p = c.next()
-            let v_t = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_p = cur.next()
+            let v_t = cur.next()
             let r = try Helmholtz.flashPt(fluid: v_fluid, p: v_p, t: v_t)
             return r.flatValues
         case 11:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_rhoL0 = c.next()
-            let v_vaporStart = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_rhoL0 = cur.next()
+            let v_vaporStart = cur.next()
             let r = try Helmholtz.saturationT(fluid: v_fluid, t: v_t, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 12:
-            let v_fluid = readFluid(&c)
-            let v_p = c.next()
-            let v_t0 = c.next()
-            let v_rhoL0 = c.next()
-            let v_vaporStart = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_p = cur.next()
+            let v_t0 = cur.next()
+            let v_rhoL0 = cur.next()
+            let v_vaporStart = cur.next()
             let r = try Helmholtz.saturationP(fluid: v_fluid, p: v_p, t0: v_t0, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 13:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
             let r = try Helmholtz.virialB(fluid: v_fluid, t: v_t)
             return [r]
         case 14:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
             let r = try Helmholtz.virialC(fluid: v_fluid, t: v_t)
             return [r]
         case 15:
-            let v_fluid = readFluid(&c)
-            let v_tLo = c.next()
-            let v_tHi = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_tLo = cur.next()
+            let v_tHi = cur.next()
             let r = try Helmholtz.boyleTemperature(fluid: v_fluid, tLo: v_tLo, tHi: v_tHi)
             return [r]
         case 16:
-            let v_tCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.surfaceTension(terms: v_terms, tCrit: v_tCrit, t: v_t)
             return [r]
         case 17:
-            let v_tCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.surfaceTensionDt(terms: v_terms, tCrit: v_tCrit, t: v_t)
             return [r]
         case 18:
-            let v_tCrit = c.next()
-            let v_pCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_pCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryPressureDt(terms: v_terms, tCrit: v_tCrit, pCrit: v_pCrit, t: v_t)
             return [r]
         case 19:
-            let v_tCrit = c.next()
-            let v_rhoCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_rhoCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryLiquidDensityDt(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [r]
         case 20:
-            let v_tCrit = c.next()
-            let v_rhoCrit = c.next()
-            let v_t = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_rhoCrit = cur.next()
+            let v_t = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryVaporDensityDt(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [r]
         case 21:
-            let v_tau = c.next()
-            let v_sinh = readList(&c, count: Int(c.next())) { readPlanckEinstein(&$0) }
-            let v_cosh = readList(&c, count: c.remaining / 2) { readPlanckEinstein(&$0) }
+            let v_tau = cur.next()
+            let v_sinh = readList(&cur, count: Int(cur.next())) { readPlanckEinstein(&$0) }
+            let v_cosh = readList(&cur, count: cur.remaining / 2) { readPlanckEinstein(&$0) }
             let r = try Helmholtz.sinhCoshTerms(sinh: v_sinh, cosh: v_cosh, tau: v_tau)
             return r.flatValues
         case 22:
-            let v_delta = c.next()
-            let v_tau = c.next()
-            let v_terms = readList(&c, count: c.remaining / 7) { readDoubleExpTerm(&$0) }
+            let v_delta = cur.next()
+            let v_tau = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 7) { readDoubleExpTerm(&$0) }
             let r = try Helmholtz.doubleExpTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 23:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
             let r = try Helmholtz.spinodalDensities(fluid: v_fluid, t: v_t)
             return r.flatValues
         case 24:
-            let v_tCrit = c.next()
-            let v_pCrit = c.next()
-            let v_tMin = c.next()
-            let v_p = c.next()
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_tCrit = cur.next()
+            let v_pCrit = cur.next()
+            let v_tMin = cur.next()
+            let v_p = cur.next()
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.ancillaryTemperature(terms: v_terms, tCrit: v_tCrit, pCrit: v_pCrit, tMin: v_tMin, p: v_p)
             return [r]
         case 25:
-            let v_fluid = readFluid(&c)
-            let v_tMin = c.next()
-            let v_p = c.next()
-            let v_pressure = readList(&c, count: Int(c.next())) { readAncillaryTerm(&$0) }
-            let v_liquid = readList(&c, count: Int(c.next())) { readAncillaryTerm(&$0) }
-            let v_vapor = readList(&c, count: c.remaining / 2) { readAncillaryTerm(&$0) }
+            let v_fluid = readFluid(&cur)
+            let v_tMin = cur.next()
+            let v_p = cur.next()
+            let v_pressure = readList(&cur, count: Int(cur.next())) { readAncillaryTerm(&$0) }
+            let v_liquid = readList(&cur, count: Int(cur.next())) { readAncillaryTerm(&$0) }
+            let v_vapor = readList(&cur, count: cur.remaining / 2) { readAncillaryTerm(&$0) }
             let r = try Helmholtz.saturationPFromAncillary(fluid: v_fluid, pressure: v_pressure, liquid: v_liquid, vapor: v_vapor, tMin: v_tMin, p: v_p)
             return r.flatValues
         case 26:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_rho = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_rho = cur.next()
             let r = try Helmholtz.stateDerived(fluid: v_fluid, t: v_t, rho: v_rho)
             return r.flatValues
         case 27:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_rhoL0 = c.next()
-            let v_rhoV0 = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_rhoL0 = cur.next()
+            let v_rhoV0 = cur.next()
             let r = try Helmholtz.vaporization(fluid: v_fluid, t: v_t, rhoL0: v_rhoL0, rhoV0: v_rhoV0)
             return r.flatValues
         case 28:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_liquid0 = c.next()
-            let v_vapor0 = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_liquid0 = cur.next()
+            let v_vapor0 = cur.next()
             let r = try Helmholtz.saturationSlopes(fluid: v_fluid, t: v_t, liquid0: v_liquid0, vapor0: v_vapor0)
             return r.flatValues
         case 29:
-            let v_fluid = readFluid(&c)
-            let v_p = c.next()
-            let v_h = c.next()
-            let v_tLo = c.next()
-            let v_tHi = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_p = cur.next()
+            let v_h = cur.next()
+            let v_tLo = cur.next()
+            let v_tHi = cur.next()
             let r = try Helmholtz.flashPh(fluid: v_fluid, p: v_p, h: v_h, tLo: v_tLo, tHi: v_tHi)
             return r.flatValues
         case 30:
-            let v_fluid = readFluid(&c)
-            let v_p = c.next()
-            let v_s = c.next()
-            let v_tLo = c.next()
-            let v_tHi = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_p = cur.next()
+            let v_s = cur.next()
+            let v_tLo = cur.next()
+            let v_tHi = cur.next()
             let r = try Helmholtz.flashPs(fluid: v_fluid, p: v_p, s: v_s, tLo: v_tLo, tHi: v_tHi)
             return r.flatValues
         case 31:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_quality = c.next()
-            let v_rhoL0 = c.next()
-            let v_vaporStart = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_quality = cur.next()
+            let v_rhoL0 = cur.next()
+            let v_vaporStart = cur.next()
             let r = try Helmholtz.flashTq(fluid: v_fluid, t: v_t, quality: v_quality, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 32:
-            let v_fluid = readFluid(&c)
-            let v_p = c.next()
-            let v_quality = c.next()
-            let v_t0 = c.next()
-            let v_rhoL0 = c.next()
-            let v_vaporStart = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_p = cur.next()
+            let v_quality = cur.next()
+            let v_t0 = cur.next()
+            let v_rhoL0 = cur.next()
+            let v_vaporStart = cur.next()
             let r = try Helmholtz.flashPq(fluid: v_fluid, p: v_p, quality: v_quality, t0: v_t0, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 33:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
-            let v_rho = c.next()
-            let v_rhoL0 = c.next()
-            let v_vaporStart = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
+            let v_rho = cur.next()
+            let v_rhoL0 = cur.next()
+            let v_vaporStart = cur.next()
             let r = try Helmholtz.flashTrho(fluid: v_fluid, t: v_t, rho: v_rho, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return densityFlashValues(r.phase, Double(r.quality), r.state.flatValues, r.flash.flatValues)
         case 34:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
             let r = try Helmholtz.virialBDt(fluid: v_fluid, t: v_t)
             return [r]
         case 35:
-            let v_fluid = readFluid(&c)
-            let v_t = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_t = cur.next()
             let r = try Helmholtz.jouleThomsonZeroDensity(fluid: v_fluid, t: v_t)
             return [r]
         case 36:
-            let v_fluid = readFluid(&c)
-            let v_tLo = c.next()
-            let v_tHi = c.next()
+            let v_fluid = readFluid(&cur)
+            let v_tLo = cur.next()
+            let v_tHi = cur.next()
             let r = try Helmholtz.jouleThomsonInversionZeroDensity(fluid: v_fluid, tLo: v_tLo, tHi: v_tHi)
             return [r]
         default: throw ReplayError.unknownFunction(k)
@@ -923,248 +923,248 @@ func replayCall(_ k: Int, single: Bool, _ c: inout Cursor) throws -> [Double] {
     if single {
         switch k {
         case 0:
-            let v_ideal = readIdealF32(&c)
-            let v_delta = Float(c.next())
-            let v_tau = Float(c.next())
+            let v_ideal = readIdealF32(&cur)
+            let v_delta = Float(cur.next())
+            let v_tau = Float(cur.next())
             let r = try Helmholtz.alpha0(ideal: v_ideal, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 1:
-            let v_residual = readResidualF32(&c)
-            let v_delta = Float(c.next())
-            let v_tau = Float(c.next())
+            let v_residual = readResidualF32(&cur)
+            let v_delta = Float(cur.next())
+            let v_tau = Float(cur.next())
             let r = try Helmholtz.alphar(residual: v_residual, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 2:
-            let v_delta = Float(c.next())
-            let v_tau = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 5) { readPowerTermF32(&$0) }
+            let v_delta = Float(cur.next())
+            let v_tau = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 5) { readPowerTermF32(&$0) }
             let r = try Helmholtz.powerTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 3:
-            let v_delta = Float(c.next())
-            let v_tau = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 7) { readGaussTermF32(&$0) }
+            let v_delta = Float(cur.next())
+            let v_tau = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 7) { readGaussTermF32(&$0) }
             let r = try Helmholtz.gaussTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 4:
-            let v_delta = Float(c.next())
-            let v_tau = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 8) { readNonanalyticTermF32(&$0) }
+            let v_delta = Float(cur.next())
+            let v_tau = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 8) { readNonanalyticTermF32(&$0) }
             let r = try Helmholtz.nonanalyticTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 5:
-            let v_tCrit = Float(c.next())
-            let v_pCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_pCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryPressure(terms: v_terms, tCrit: v_tCrit, pCrit: v_pCrit, t: v_t)
             return [Double(r)]
         case 6:
-            let v_tCrit = Float(c.next())
-            let v_rhoCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_rhoCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryLiquidDensity(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [Double(r)]
         case 7:
-            let v_tCrit = Float(c.next())
-            let v_rhoCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_rhoCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryVaporDensity(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [Double(r)]
         case 8:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_rho = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_rho = Float(cur.next())
             let r = try Helmholtz.state(fluid: v_fluid, t: v_t, rho: v_rho)
             return r.flatValues
         case 9:
-            let v_fluid = readFluidF32(&c)
-            let v_p = Float(c.next())
-            let v_t = Float(c.next())
-            let v_phase = Int32(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_p = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_phase = Int32(cur.next())
             let r = try Helmholtz.densityPt(fluid: v_fluid, p: v_p, t: v_t, phase: v_phase)
             return [Double(r)]
         case 10:
-            let v_fluid = readFluidF32(&c)
-            let v_p = Float(c.next())
-            let v_t = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_p = Float(cur.next())
+            let v_t = Float(cur.next())
             let r = try Helmholtz.flashPt(fluid: v_fluid, p: v_p, t: v_t)
             return r.flatValues
         case 11:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_rhoL0 = Float(c.next())
-            let v_vaporStart = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_rhoL0 = Float(cur.next())
+            let v_vaporStart = Float(cur.next())
             let r = try Helmholtz.saturationT(fluid: v_fluid, t: v_t, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 12:
-            let v_fluid = readFluidF32(&c)
-            let v_p = Float(c.next())
-            let v_t0 = Float(c.next())
-            let v_rhoL0 = Float(c.next())
-            let v_vaporStart = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_p = Float(cur.next())
+            let v_t0 = Float(cur.next())
+            let v_rhoL0 = Float(cur.next())
+            let v_vaporStart = Float(cur.next())
             let r = try Helmholtz.saturationP(fluid: v_fluid, p: v_p, t0: v_t0, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 13:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
             let r = try Helmholtz.virialB(fluid: v_fluid, t: v_t)
             return [Double(r)]
         case 14:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
             let r = try Helmholtz.virialC(fluid: v_fluid, t: v_t)
             return [Double(r)]
         case 15:
-            let v_fluid = readFluidF32(&c)
-            let v_tLo = Float(c.next())
-            let v_tHi = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_tLo = Float(cur.next())
+            let v_tHi = Float(cur.next())
             let r = try Helmholtz.boyleTemperature(fluid: v_fluid, tLo: v_tLo, tHi: v_tHi)
             return [Double(r)]
         case 16:
-            let v_tCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.surfaceTension(terms: v_terms, tCrit: v_tCrit, t: v_t)
             return [Double(r)]
         case 17:
-            let v_tCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.surfaceTensionDt(terms: v_terms, tCrit: v_tCrit, t: v_t)
             return [Double(r)]
         case 18:
-            let v_tCrit = Float(c.next())
-            let v_pCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_pCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryPressureDt(terms: v_terms, tCrit: v_tCrit, pCrit: v_pCrit, t: v_t)
             return [Double(r)]
         case 19:
-            let v_tCrit = Float(c.next())
-            let v_rhoCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_rhoCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryLiquidDensityDt(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [Double(r)]
         case 20:
-            let v_tCrit = Float(c.next())
-            let v_rhoCrit = Float(c.next())
-            let v_t = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_rhoCrit = Float(cur.next())
+            let v_t = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryVaporDensityDt(terms: v_terms, tCrit: v_tCrit, rhoCrit: v_rhoCrit, t: v_t)
             return [Double(r)]
         case 21:
-            let v_tau = Float(c.next())
-            let v_sinh = readList(&c, count: Int(c.next())) { readPlanckEinsteinF32(&$0) }
-            let v_cosh = readList(&c, count: c.remaining / 2) { readPlanckEinsteinF32(&$0) }
+            let v_tau = Float(cur.next())
+            let v_sinh = readList(&cur, count: Int(cur.next())) { readPlanckEinsteinF32(&$0) }
+            let v_cosh = readList(&cur, count: cur.remaining / 2) { readPlanckEinsteinF32(&$0) }
             let r = try Helmholtz.sinhCoshTerms(sinh: v_sinh, cosh: v_cosh, tau: v_tau)
             return r.flatValues
         case 22:
-            let v_delta = Float(c.next())
-            let v_tau = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 7) { readDoubleExpTermF32(&$0) }
+            let v_delta = Float(cur.next())
+            let v_tau = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 7) { readDoubleExpTermF32(&$0) }
             let r = try Helmholtz.doubleExpTerms(terms: v_terms, delta: v_delta, tau: v_tau)
             return r.flatValues
         case 23:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
             let r = try Helmholtz.spinodalDensities(fluid: v_fluid, t: v_t)
             return r.flatValues
         case 24:
-            let v_tCrit = Float(c.next())
-            let v_pCrit = Float(c.next())
-            let v_tMin = Float(c.next())
-            let v_p = Float(c.next())
-            let v_terms = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_tCrit = Float(cur.next())
+            let v_pCrit = Float(cur.next())
+            let v_tMin = Float(cur.next())
+            let v_p = Float(cur.next())
+            let v_terms = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.ancillaryTemperature(terms: v_terms, tCrit: v_tCrit, pCrit: v_pCrit, tMin: v_tMin, p: v_p)
             return [Double(r)]
         case 25:
-            let v_fluid = readFluidF32(&c)
-            let v_tMin = Float(c.next())
-            let v_p = Float(c.next())
-            let v_pressure = readList(&c, count: Int(c.next())) { readAncillaryTermF32(&$0) }
-            let v_liquid = readList(&c, count: Int(c.next())) { readAncillaryTermF32(&$0) }
-            let v_vapor = readList(&c, count: c.remaining / 2) { readAncillaryTermF32(&$0) }
+            let v_fluid = readFluidF32(&cur)
+            let v_tMin = Float(cur.next())
+            let v_p = Float(cur.next())
+            let v_pressure = readList(&cur, count: Int(cur.next())) { readAncillaryTermF32(&$0) }
+            let v_liquid = readList(&cur, count: Int(cur.next())) { readAncillaryTermF32(&$0) }
+            let v_vapor = readList(&cur, count: cur.remaining / 2) { readAncillaryTermF32(&$0) }
             let r = try Helmholtz.saturationPFromAncillary(fluid: v_fluid, pressure: v_pressure, liquid: v_liquid, vapor: v_vapor, tMin: v_tMin, p: v_p)
             return r.flatValues
         case 26:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_rho = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_rho = Float(cur.next())
             let r = try Helmholtz.stateDerived(fluid: v_fluid, t: v_t, rho: v_rho)
             return r.flatValues
         case 27:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_rhoL0 = Float(c.next())
-            let v_rhoV0 = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_rhoL0 = Float(cur.next())
+            let v_rhoV0 = Float(cur.next())
             let r = try Helmholtz.vaporization(fluid: v_fluid, t: v_t, rhoL0: v_rhoL0, rhoV0: v_rhoV0)
             return r.flatValues
         case 28:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_liquid0 = Float(c.next())
-            let v_vapor0 = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_liquid0 = Float(cur.next())
+            let v_vapor0 = Float(cur.next())
             let r = try Helmholtz.saturationSlopes(fluid: v_fluid, t: v_t, liquid0: v_liquid0, vapor0: v_vapor0)
             return r.flatValues
         case 29:
-            let v_fluid = readFluidF32(&c)
-            let v_p = Float(c.next())
-            let v_h = Float(c.next())
-            let v_tLo = Float(c.next())
-            let v_tHi = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_p = Float(cur.next())
+            let v_h = Float(cur.next())
+            let v_tLo = Float(cur.next())
+            let v_tHi = Float(cur.next())
             let r = try Helmholtz.flashPh(fluid: v_fluid, p: v_p, h: v_h, tLo: v_tLo, tHi: v_tHi)
             return r.flatValues
         case 30:
-            let v_fluid = readFluidF32(&c)
-            let v_p = Float(c.next())
-            let v_s = Float(c.next())
-            let v_tLo = Float(c.next())
-            let v_tHi = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_p = Float(cur.next())
+            let v_s = Float(cur.next())
+            let v_tLo = Float(cur.next())
+            let v_tHi = Float(cur.next())
             let r = try Helmholtz.flashPs(fluid: v_fluid, p: v_p, s: v_s, tLo: v_tLo, tHi: v_tHi)
             return r.flatValues
         case 31:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_quality = Float(c.next())
-            let v_rhoL0 = Float(c.next())
-            let v_vaporStart = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_quality = Float(cur.next())
+            let v_rhoL0 = Float(cur.next())
+            let v_vaporStart = Float(cur.next())
             let r = try Helmholtz.flashTq(fluid: v_fluid, t: v_t, quality: v_quality, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 32:
-            let v_fluid = readFluidF32(&c)
-            let v_p = Float(c.next())
-            let v_quality = Float(c.next())
-            let v_t0 = Float(c.next())
-            let v_rhoL0 = Float(c.next())
-            let v_vaporStart = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_p = Float(cur.next())
+            let v_quality = Float(cur.next())
+            let v_t0 = Float(cur.next())
+            let v_rhoL0 = Float(cur.next())
+            let v_vaporStart = Float(cur.next())
             let r = try Helmholtz.flashPq(fluid: v_fluid, p: v_p, quality: v_quality, t0: v_t0, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return r.flatValues
         case 33:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
-            let v_rho = Float(c.next())
-            let v_rhoL0 = Float(c.next())
-            let v_vaporStart = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
+            let v_rho = Float(cur.next())
+            let v_rhoL0 = Float(cur.next())
+            let v_vaporStart = Float(cur.next())
             let r = try Helmholtz.flashTrho(fluid: v_fluid, t: v_t, rho: v_rho, rhoL0: v_rhoL0, vaporStart: v_vaporStart)
             return densityFlashValues(r.phase, Double(r.quality), r.state.flatValues, r.flash.flatValues)
         case 34:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
             let r = try Helmholtz.virialBDt(fluid: v_fluid, t: v_t)
             return [Double(r)]
         case 35:
-            let v_fluid = readFluidF32(&c)
-            let v_t = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_t = Float(cur.next())
             let r = try Helmholtz.jouleThomsonZeroDensity(fluid: v_fluid, t: v_t)
             return [Double(r)]
         case 36:
-            let v_fluid = readFluidF32(&c)
-            let v_tLo = Float(c.next())
-            let v_tHi = Float(c.next())
+            let v_fluid = readFluidF32(&cur)
+            let v_tLo = Float(cur.next())
+            let v_tHi = Float(cur.next())
             let r = try Helmholtz.jouleThomsonInversionZeroDensity(fluid: v_fluid, tLo: v_tLo, tHi: v_tHi)
             return [Double(r)]
         default: throw ReplayError.unknownFunction(k)
