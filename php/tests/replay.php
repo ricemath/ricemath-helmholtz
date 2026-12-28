@@ -162,7 +162,6 @@ function same_bits(float $a, float $b): bool
 function replay_row(FFI $ffi, string $line): void
 {
     $row = explode("\t", $line);
-    $GLOBALS["lastline"] = substr($line, 0, 200);
     $k = (int) $row[2];
     $f32 = $row[1] === '24';
     $method = NAMES[$k] . ($f32 ? 'F32' : '');
@@ -278,6 +277,12 @@ function replay_reference(string $path): void
 check(count($argv) === 3, 'usage: replay.php <fixture stream> <uncertain reference table>');
 replay_stream($argv[1]);
 replay_reference($argv[2]);
-echo "No-data functions: the fixture stream has data for every plain function in double and float; "
-    . "mixture functions (reducingGerg, reducingLj, mixtureAlpha, departure, mixtureAlphaDeparture), "
-    . "water and melting calls are checked by the reference table or have no replay data in the Java tests.\n";
+$covered = [];
+foreach (NAMES as $n) {
+    $base = 'rm_helmholtz_' . strtolower((string) preg_replace('/([A-Z])/', '_$1', $n));
+    $covered[$base] = $covered[$base . '_f32'] = true;
+}
+$none = array_values(array_filter(array_keys(Meta::FUNCTIONS), static fn ($f) => !isset($covered[$f])));
+echo count($none) . " functions have no replay data in the fixture stream (reason: the Java tests replay none for them;"
+    . " the uncertain, water, melting and mixture calls are covered by the reference table, the errors test"
+    . " and the coverage test): " . implode(' ', array_map(static fn ($f) => substr($f, 13), $none)) . "\n";
