@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- GitHub check: the gate runs with corrected tool versions.
+
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page (package in preparation), a link in the Languages line and a gate step.
 
 - R package: link the static C library, so the installed package loads after the build folder is removed; the README example test runs all examples in one environment.
