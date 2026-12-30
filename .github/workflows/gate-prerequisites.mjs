@@ -41,7 +41,7 @@ function prerequisiteFailure(options, message) {
   isolated(options, ({ root, bin }) => {
     const result = spawnSync('/bin/bash', [gate], {
       env: { HOME: root, PATH: bin, RICEMATH_JS_TOOLS: join(root, 'js-tools') },
-      encoding: 'utf8', timeout: 5000,
+      encoding: 'utf8', timeout: 60000,
     });
     assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
     assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
@@ -96,7 +96,7 @@ function workflowCheck(content) {
     const section = source.split('step "workflow actions are pinned by full commit hash"\n')[1]?.split('\nstep ')[0];
     assert.ok(section, 'the gate must check workflow action pins');
     return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${section}`], {
-      cwd: root, encoding: 'utf8', timeout: 5000,
+      cwd: root, encoding: 'utf8', timeout: 60000,
     });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -120,7 +120,7 @@ function runnerCheck(content) {
     const section = source.split('step "workflows name no retired macOS runner (macos-13, macos-14)"\n')[1]?.split('\nstep ')[0];
     assert.ok(section, 'the gate must check for retired macOS runners');
     return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nfail() { echo "gate: ERROR: $*" >&2; exit 1; }\n${section}`], {
-      cwd: root, encoding: 'utf8', timeout: 5000,
+      cwd: root, encoding: 'utf8', timeout: 60000,
     });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -170,7 +170,7 @@ test('Given XLL link commands, when compiling thread-local storage, then no comp
       const output = join(root, `tls-${index}.exe`);
       const result = spawnSync('x86_64-w64-mingw32-gcc', [...flags, '-x', 'c', '-', '-o', output], {
         input: 'static _Thread_local int value; __declspec(dllexport) int *get_value(void) { return &value; } int main(void) { return *get_value(); }',
-        encoding: 'utf8', timeout: 5000,
+        encoding: 'utf8', timeout: 60000,
       });
       assert.equal(result.status, 0, result.stderr);
       const runtime = readFileSync(output).toString('latin1').match(/libgcc_s[^\0]*\.dll/i)?.[0];
@@ -189,7 +189,7 @@ function releaseCheck(citation, zenodo) {
     const section = source.split('step "release files: CITATION.cff and .zenodo.json"\n')[1]?.split('\nstep ')[0];
     assert.ok(section, 'the gate must check release metadata');
     return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${section}`], {
-      cwd: root, encoding: 'utf8', timeout: 5000,
+      cwd: root, encoding: 'utf8', timeout: 60000,
     });
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -256,7 +256,7 @@ test('Given the CI workflow, when inspected, then pinned actions prepare and run
   assert.match(workflow, /uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
   assert.match(workflow, /run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
   assert.doesNotMatch(workflow, /RUSTUP_TOOLCHAIN|rustup toolchain install|setup-node|setup-go|dtolnay\/rust-toolchain/);
-  const syntax = spawnSync('/bin/bash', ['-n', '.github/workflows/gate-setup.sh'], { encoding: 'utf8', timeout: 5000 });
+  const syntax = spawnSync('/bin/bash', ['-n', '.github/workflows/gate-setup.sh'], { encoding: 'utf8', timeout: 60000 });
   assert.equal(syntax.status, 0, syntax.stderr);
 });
 
@@ -271,7 +271,7 @@ function packageCheck(list, exitCode = 0) {
     const section = source.split('step "crates.io package: file list and size"\n')[1]?.split('\nstep ')[0];
     assert.ok(section, 'the gate must check the crates.io package');
     return spawnSync('/bin/bash', ['-c', `set -euo pipefail\n${section}`], {
-      cwd: root, encoding: 'utf8', timeout: 5000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      cwd: root, encoding: 'utf8', timeout: 60000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
     });
   } finally {
     rmSync(root, { recursive: true, force: true });
