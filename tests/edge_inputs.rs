@@ -215,7 +215,7 @@ fn saturation_and_flash() {
         flash_pt(p = 1.0e6, t = 500.0) => flash_pt(&fluid(), p, t);
         flash_ph(p = 1.0e7, h = flash_pt(&fluid(), 1.0e7, 500.0).unwrap().state.h, lo = 300.0, hi = 700.0) => flash_ph(&fluid(), p, h, lo, hi);
         flash_ps(p = 1.0e7, s = flash_pt(&fluid(), 1.0e7, 500.0).unwrap().state.s, lo = 300.0, hi = 700.0) => flash_ps(&fluid(), p, s, lo, hi);
-        flash_tq(t = 350.0, q = 0.5, l = 12000.0, v = 1000.0) => flash_tq(&fluid(), t, q, l, v);
+        flash_tq(t = 364.0, q = 0.5, l = 7926.7, v = 1337.25) => flash_tq(&fluid(), t, q, l, v);
         flash_pq(p = 1.0e6, q = 0.5, t = 364.0, l = 7926.7, v = 1337.25)
             => flash_pq(&fluid(), p, q, t, l, v);
         flash_trho(t = 364.0, r = 3000.0, l = 7926.7, v = 1337.25)
