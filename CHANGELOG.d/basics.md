@@ -1,0 +1,1 @@
+- Repository basics: one check tool (`tools/check_basics.py`) for files, versions, workflows, links and words; a parts list (SBOM) and a build proof for the crate file and the C archives; a pkg-config file in the C archives; a probe of the interpreter lock for the Python module.

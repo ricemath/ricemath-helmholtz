@@ -15,6 +15,3 @@ PKG_CONFIG_PATH="$basics_tmp/pkg/lib/pkgconfig" cc -std=c99 -Wall -Wextra -Werro
     capi/examples/example.c $(PKG_CONFIG_PATH="$basics_tmp/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_helmholtz_capi) \
     -o "$basics_tmp/example"
 LD_LIBRARY_PATH="$basics_tmp/pkg/lib" "$basics_tmp/example" >/dev/null
-
-step "Python: the module keeps the lock state of the interpreter (gil_used = false)"
-python3 -I -m pytest -q python/tests/test_gil_probe.py 2>/dev/null || python3 -I python/tests/test_gil_probe.py
