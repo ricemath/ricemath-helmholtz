@@ -178,13 +178,17 @@ fn missing_heading_fails() {
 }
 
 #[test]
-fn written_file_that_differs_fails() {
+fn check_writes_the_files_that_no_task_commits() {
     if tool().is_none() {
         return;
     }
     let root = sample("differs");
     put(&root, "docs/bibliography/works.bib", "edited by hand\n");
-    fails_with(&root, &["works.bib", "--write"]);
+    let (ok, err) = run(&root, "--check");
+    assert!(ok, "{err}");
+    let text = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(!text.contains("edited by hand"));
+    assert!(root.join("docs/pages/bibliography.md").is_file());
 }
 
 #[test]

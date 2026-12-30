@@ -462,11 +462,15 @@ def check(root: Path) -> list[str]:
 
 
 def write_made(reg: Register) -> None:
-    """Write the two files that no task commits."""
-    for path, text in expected_files(reg).items():
-        if path.relative_to(reg.root).as_posix() in MADE:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+    """Write the two files that no task commits; a bad register leaves them as they are."""
+    try:
+        files = {MADE[0]: bib_text(reg), MADE[1]: page_text(reg)}
+    except (KeyError, AttributeError, TypeError):
+        return
+    for name, text in files.items():
+        path = reg.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def write(root: Path) -> int:
