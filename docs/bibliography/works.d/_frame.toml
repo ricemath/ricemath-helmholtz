@@ -38,6 +38,7 @@ doi = "10.1299/jtst.3.442"
 checked = "Crossref register, 2026-12-25"
 
 # Named as background in spec/ideal.yaml and spec/state.yaml. Publication data not checked.
+
 [span2000]
 kind = "book"
 authors = ["Span, R."]
