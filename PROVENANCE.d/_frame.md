@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | thermo (Caleb Bell) | - | MIT | not read | not installed in the oracle environment; not read, not called |
 | iapws (Python) | - | GPL-3 | never | named in the plan as GPL; never read |
 | Span, R. and Wagner, W. (2003), equations of state for technical applications; Wagner, W. and Pruss, A. (2002), IAPWS-95; Span, R., Multiparameter Equations of State (2000); Akasaka, R. (2008) | as published | copyright | not read | the term forms, the derivative formulas and the saturation method as the seed author recalls them (`read: none`) |
+<!-- parts -->
 
 Values: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4) are installed in the oracle environment of
 the owner (`ricemath-oracles`, approved 2026-11-30). The generator calls these packages for values. Their source

@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - GitHub check: the gate runs with corrected tool versions.
 
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page (package in preparation), a link in the Languages line and a gate step.

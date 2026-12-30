@@ -72,6 +72,9 @@ for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "no scratch, build or object file is tracked"
 # Scratch and build leftovers must not enter the repository. In a git checkout the file
 # list is git ls-files; in a copy without git it is the files on disk, without target/.
@@ -926,4 +929,9 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'
