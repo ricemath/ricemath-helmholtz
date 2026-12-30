@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, which checks the shorter review gate
+//! Runs the self-test of `tools/gate_scope.py`, which checks the shorter review gate
 //! against tools/gate.sh. The test passes with a message when python3 or the file is absent,
 //! because the crate package does not ship tools/.
 
@@ -14,7 +14,7 @@ fn gate_scope_self_test_passes() {
         return;
     }
     let python = Command::new("python3").arg("--version").output();
-    if python.map(|out| !out.status.success()).unwrap_or(true) {
+    if python.map_or(true, |out| !out.status.success()) {
         eprintln!("gate_scope self-test skipped: python3 is not installed");
         return;
     }
