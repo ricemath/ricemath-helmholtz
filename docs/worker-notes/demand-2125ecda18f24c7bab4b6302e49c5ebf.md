@@ -1,0 +1,2 @@
+- Plan: fix cargo fmt diff in tests/ada_package_fields.rs, verify ada/alire.toml and go/go.mod fields, run focused test only.
+- fmt fixed, focused test passes; committing.

@@ -18,7 +18,8 @@ fn ada_alire_fields_are_final() {
     }
     let text = fs::read_to_string(ada.join("alire.toml")).expect("ada/alire.toml must exist");
     assert!(
-        text.lines().any(|l| l.trim() == r#"authors = ["Kevin J. Rice"]"#),
+        text.lines()
+            .any(|l| l.trim() == r#"authors = ["Kevin J. Rice"]"#),
         "ada/alire.toml must have authors = [\"Kevin J. Rice\"]"
     );
     assert!(
@@ -37,7 +38,8 @@ fn go_module_name_is_final() {
     }
     let text = fs::read_to_string(go.join("go.mod")).expect("go/go.mod must exist");
     assert!(
-        text.lines().any(|l| l.trim() == "module ricemath.com/helmholtz"),
+        text.lines()
+            .any(|l| l.trim() == "module ricemath.com/helmholtz"),
         "go/go.mod must declare module ricemath.com/helmholtz"
     );
 }
