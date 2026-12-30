@@ -18,7 +18,7 @@ def agree(*, before: bool, after: bool, free_threaded: bool) -> bool:
 
 def probe() -> tuple[bool, bool]:
     """Run the probe in a fresh process and return the two values."""
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), *sys.path[1:]])}
+    env = os.environ | {"PYTHONPATH": os.pathsep.join([str(ROOT / "python"), *sys.path[1:]])}
     done = subprocess.run(
         [sys.executable, "python/tests/gil_probe.py"],
         cwd=ROOT,
