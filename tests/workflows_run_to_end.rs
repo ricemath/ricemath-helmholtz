@@ -58,7 +58,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 }
 
 fn code_lines(job: &str) -> Vec<&str> {
-    job.lines().filter(|l| !l.trim_start().starts_with('#')).collect()
+    job.lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .collect()
 }
 
 fn first_line_with(job: &str, needle: &str) -> Option<usize> {
@@ -90,7 +92,10 @@ fn every_lib_name_that_is_used_is_defined() {
             }
         }
         for word in used {
-            assert!(defined.contains(&word), "{name}: {word} is used but not defined");
+            assert!(
+                defined.contains(&word),
+                "{name}: {word} is used but not defined"
+            );
         }
     }
 }
@@ -107,9 +112,18 @@ fn cpanm_jobs_install_it_with_perl5lib_first() {
             };
             let install = first_line_with(&body, "apt-get install -y cpanminus")
                 .unwrap_or_else(|| panic!("{name}/{job}: cpanm is not installed"));
-            assert!(install < call, "{name}/{job}: cpanm installed after its use");
-            assert!(body.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""), "{name}/{job}: no PERL5LIB");
-            assert!(body.contains("$HOME/perl5/bin\" >> \"$GITHUB_PATH\""), "{name}/{job}: no PATH");
+            assert!(
+                install < call,
+                "{name}/{job}: cpanm installed after its use"
+            );
+            assert!(
+                body.contains("PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\""),
+                "{name}/{job}: no PERL5LIB"
+            );
+            assert!(
+                body.contains("$HOME/perl5/bin\" >> \"$GITHUB_PATH\""),
+                "{name}/{job}: no PATH"
+            );
         }
     }
 }
@@ -119,14 +133,20 @@ fn pytest_jobs_install_it_first() {
     for (name, text) in workflows() {
         for (job, body) in jobs(&text) {
             let lines = code_lines(&body);
-            let Some(call) = lines.iter().position(|l| l.contains("-m pytest") || l.trim_start().starts_with("pytest ")) else {
+            let Some(call) = lines
+                .iter()
+                .position(|l| l.contains("-m pytest") || l.trim_start().starts_with("pytest "))
+            else {
                 continue;
             };
             let install = lines
                 .iter()
                 .position(|l| l.contains("pip install") && l.contains("pytest"))
                 .unwrap_or_else(|| panic!("{name}/{job}: pytest is not installed"));
-            assert!(install <= call, "{name}/{job}: pytest installed after its use");
+            assert!(
+                install <= call,
+                "{name}/{job}: pytest installed after its use"
+            );
         }
     }
 }
@@ -138,14 +158,22 @@ fn java_jobs_have_setup_java_and_no_machine_java_search() {
         for (job, body) in jobs(&text) {
             let lines = code_lines(&body);
             let uses = lines.iter().position(|l| {
-                let t = l.trim_start().trim_start_matches("- ").trim_start().trim_start_matches("run: ");
-                ["javac ", "java ", "mvn ", "bash java/ci.sh replay"].iter().any(|p| t.starts_with(p))
+                let t = l
+                    .trim_start()
+                    .trim_start_matches("- ")
+                    .trim_start()
+                    .trim_start_matches("run: ");
+                ["javac ", "java ", "mvn ", "bash java/ci.sh replay"]
+                    .iter()
+                    .any(|p| t.starts_with(p))
                     || t.contains("java/ci.sh replay")
             });
             let Some(uses) = uses else { continue };
             let setup = lines
                 .iter()
-                .position(|l| l.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961"))
+                .position(|l| {
+                    l.contains("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961")
+                })
                 .unwrap_or_else(|| panic!("{name}/{job}: no setup-java step"));
             assert!(setup < uses, "{name}/{job}: setup-java after first use");
             assert!(body.contains("distribution: temurin") && body.contains("java-version: '25'"));
