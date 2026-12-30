@@ -4,15 +4,15 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_helmholtz::ancillary::{
-    ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt, surface_tension,
-    surface_tension_dt,
+    ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt,
+    surface_tension, surface_tension_dt,
 };
 use ricemath_helmholtz::batch::{ancillary_liquid_density_batch, surface_tension_batch};
 use ricemath_helmholtz::critical::{
     critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal,
 };
 use ricemath_helmholtz::density::spinodal_densities;
-use ricemath_helmholtz::flash::{flash_pq, flash_ps, flash_ph, flash_tq, flash_trho};
+use ricemath_helmholtz::flash::{flash_ph, flash_pq, flash_ps, flash_tq, flash_trho};
 use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
 use ricemath_helmholtz::ideal::sinh_cosh_terms;
 use ricemath_helmholtz::mixture::{
@@ -23,7 +23,9 @@ use ricemath_helmholtz::residual::{DoubleExpTerm, double_exp_terms};
 use ricemath_helmholtz::saturation::{saturation_slopes, vaporization};
 use ricemath_helmholtz::saturation_p::{ancillary_temperature, saturation_p_from_ancillary};
 use ricemath_helmholtz::state::state_derived;
-use ricemath_helmholtz::virial::{joule_thomson_inversion_zero_density, joule_thomson_zero_density, virial_b_dt};
+use ricemath_helmholtz::virial::{
+    joule_thomson_inversion_zero_density, joule_thomson_zero_density, virial_b_dt,
+};
 use ricemath_helmholtz::water_melting::{
     IceForm, melting_pressure, melting_range, sublimation_pressure,
 };
@@ -172,7 +174,7 @@ fn fluid() -> Fluid<'static, f64> {
         molar_mass: 0.05,
         t_crit: 404.453_308_105_468_75,
         p_crit: 5_036_424.5,
-        rho_crit: 5178.604_003_906_25,
+        rho_crit: 5_178.604_003_906_25,
         rho_max: 30_000.0,
         ideal: ideal(),
         residual: residual(false),
@@ -278,7 +280,13 @@ fn ancillary_and_water() {
         melting_pressure(t = 260.0) => melting_pressure(IceForm::Ih, t);
         melting_pressure_vi(t = 300.0) => melting_pressure(IceForm::VI, t);
     }
-    for ice in [IceForm::Ih, IceForm::III, IceForm::V, IceForm::VI, IceForm::VII] {
+    for ice in [
+        IceForm::Ih,
+        IceForm::III,
+        IceForm::V,
+        IceForm::VI,
+        IceForm::VII,
+    ] {
         let (lo, hi) = melting_range::<f64>(ice);
         assert!(lo < hi, "melting_range {ice:?}");
     }
@@ -287,8 +295,14 @@ fn ancillary_and_water() {
 #[test]
 fn mixtures() {
     let pure = [
-        PureCritical { t_c: 300.0, rho_c: 8000.0 },
-        PureCritical { t_c: 400.0, rho_c: 5000.0 },
+        PureCritical {
+            t_c: 300.0,
+            rho_c: 8000.0,
+        },
+        PureCritical {
+            t_c: 400.0,
+            rho_c: 5000.0,
+        },
     ];
     let comps = || {
         [0, 1].map(|i| Component {
@@ -297,9 +311,23 @@ fn mixtures() {
             residual: residual(false),
         })
     };
-    let gp = [GergPair { beta_t: 1.0, gamma_t: 1.0, beta_v: 1.0, gamma_v: 1.0 }];
-    let lj = [LjPair { zeta_t: 0.0, zeta_v: 0.0 }];
-    let dp = || [DeparturePair { f: 1.0, power: &POWER[..2], gerg: &[] }];
+    let gp = [GergPair {
+        beta_t: 1.0,
+        gamma_t: 1.0,
+        beta_v: 1.0,
+        gamma_v: 1.0,
+    }];
+    let lj = [LjPair {
+        zeta_t: 0.0,
+        zeta_v: 0.0,
+    }];
+    let dp = || {
+        [DeparturePair {
+            f: 1.0,
+            power: &POWER[..2],
+            gerg: &[],
+        }]
+    };
     sweeps! {
         reducing_gerg(a = 0.3, b = 0.7) => {
             let (mut dt, mut dr) = ([0.0; 2], [0.0; 2]);
@@ -347,15 +375,46 @@ fn wrong_lengths_and_empty_lists() {
     assert!(!sinh_cosh_terms::<f64>(&[], &[], 1.2).is_ok_and(|d| d.a.is_nan()));
     assert!(!double_exp_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
     assert!(!gerg_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
-    let pure = [PureCritical { t_c: 300.0, rho_c: 8000.0 }; 2];
+    let pure = [PureCritical {
+        t_c: 300.0,
+        rho_c: 8000.0,
+    }; 2];
     let (mut dt, mut dr) = ([0.0; 2], [0.0; 2]);
-    for (x, pairs) in [(&[][..], 0), (&[1.0][..], 0), (&[0.5, 0.5][..], 0), (&[0.5, 0.5][..], 2)] {
-        let gp = vec![GergPair { beta_t: 1.0, gamma_t: 1.0, beta_v: 1.0, gamma_v: 1.0 }; pairs];
-        let r = catch_unwind(AssertUnwindSafe(|| reducing_gerg(x, &pure, &gp, &mut dt, &mut dr)));
-        assert!(r.is_ok_and(|v| v.is_err()), "reducing_gerg length {} {pairs}", x.len());
+    for (x, pairs) in [
+        (&[][..], 0),
+        (&[1.0][..], 0),
+        (&[0.5, 0.5][..], 0),
+        (&[0.5, 0.5][..], 2),
+    ] {
+        let gp = vec![
+            GergPair {
+                beta_t: 1.0,
+                gamma_t: 1.0,
+                beta_v: 1.0,
+                gamma_v: 1.0
+            };
+            pairs
+        ];
+        let r = catch_unwind(AssertUnwindSafe(|| {
+            reducing_gerg(x, &pure, &gp, &mut dt, &mut dr)
+        }));
+        assert!(
+            r.is_ok_and(|v| v.is_err()),
+            "reducing_gerg length {} {pairs}",
+            x.len()
+        );
     }
     let mut short = [0.0; 1];
-    let r = reducing_lj(&[0.5, 0.5], &pure, &[LjPair { zeta_t: 0.0, zeta_v: 0.0 }], &mut short, &mut dr);
+    let r = reducing_lj(
+        &[0.5, 0.5],
+        &pure,
+        &[LjPair {
+            zeta_t: 0.0,
+            zeta_v: 0.0,
+        }],
+        &mut short,
+        &mut dr,
+    );
     assert!(r.is_err());
     let mut dx = [0.0; 1];
     assert!(departure(&[0.5, 0.5], &[], 0.5, 1.2, &mut dx).is_err());

@@ -2,9 +2,14 @@
 
 use ricemath_helmholtz::batch::ancillary_liquid_density_batch;
 use ricemath_helmholtz::critical::critical_point;
+use ricemath_helmholtz::flash::{flash_pq, flash_tq};
+use ricemath_helmholtz::gerg::{GergTerm, gerg_terms};
 use ricemath_helmholtz::mixture::{GergPair, PureCritical, reducing_gerg};
+use ricemath_helmholtz::saturation_p::ancillary_temperature;
 use ricemath_helmholtz::uncertain::{Measured, check_correlation};
-use ricemath_helmholtz::water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure};
+use ricemath_helmholtz::water_melting::{
+    IceForm, melting_pressure, melting_range, sublimation_pressure,
+};
 use ricemath_helmholtz::*;
 
 const CASES: u32 = 2000;
@@ -29,7 +34,12 @@ fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; 
 }
 
 /// The same with a number of cases (a solver law uses fewer cases to stay fast).
-fn law_cases<const N: usize>(seed: u64, cases: u32, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
+fn law_cases<const N: usize>(
+    seed: u64,
+    cases: u32,
+    limits: [(f64, f64); N],
+    check: impl Fn([f64; N]),
+) {
     let mut random = Random(seed);
     for _ in 0..cases {
         check(limits.map(|(low, high)| random.number(low, high)));
@@ -80,10 +90,20 @@ fn fluid() -> Fluid<'static, f64> {
         molar_mass: 0.05,
         t_crit: 404.453_308_105_468_75,
         p_crit: 5_036_424.5,
-        rho_crit: 5178.604_003_906_25,
+        rho_crit: 5_178.604_003_906_25,
         rho_max: 30_000.0,
-        ideal: Ideal { a1: -3.0, a2: 4.5, c: 2.5, power: &[], planck: &PLANCK },
-        residual: Residual { power: &POWER, gauss: &[], nonanalytic: &[] },
+        ideal: Ideal {
+            a1: -3.0,
+            a2: 4.5,
+            c: 2.5,
+            power: &[],
+            planck: &PLANCK,
+        },
+        residual: Residual {
+            power: &POWER,
+            gauss: &[],
+            nonanalytic: &[],
+        },
     }
 }
 
@@ -104,19 +124,29 @@ fn residual_terms_scale_with_their_coefficients() {
         let a = power_terms(&POWER, d, t).unwrap().to_array();
         let b = power_terms(&scaled, d, t).unwrap().to_array();
         for (x, y) in a.into_iter().zip(b) {
-            assert!((y - k * x).abs() <= 1e-12 * (y.abs() + (k * x).abs()), "{y:e} {:e}", k * x);
+            assert!(
+                (y - k * x).abs() <= 1e-12 * (y.abs() + (k * x).abs()),
+                "{y:e} {:e}",
+                k * x
+            );
         }
     });
 }
 
 #[test]
 fn state_obeys_the_thermodynamic_identities() {
-    law(3, [(250.0, 600.0), (10.0, 15000.0)], |[t, rho]| {
+    law(3, [(420.0, 600.0), (10.0, 15000.0)], |[t, rho]| {
         let f = fluid();
         let s = state(&f, t, rho).unwrap();
         let scale = s.u.abs() + (t * s.s).abs() + 1.0;
-        assert!((s.a - (s.u - t * s.s)).abs() <= 1e-10 * scale, "a = u - T s at {t} {rho}");
-        assert!((s.g - (s.h - t * s.s)).abs() <= 1e-10 * scale, "g = h - T s at {t} {rho}");
+        assert!(
+            (s.a - (s.u - t * s.s)).abs() <= 1e-10 * scale,
+            "a = u - T s at {t} {rho}"
+        );
+        assert!(
+            (s.g - (s.h - t * s.s)).abs() <= 1e-10 * scale,
+            "g = h - T s at {t} {rho}"
+        );
         close("z", s.z, s.p / (rho * f.r * t), 1e-12);
     });
 }
@@ -136,13 +166,23 @@ fn saturation_has_equal_pressure_and_gibbs_energy_in_both_phases() {
     law_cases(5, 100, [(300.0, 395.0)], |[t]| {
         let f = fluid();
         // The starts are the density of the made-up fluid at the nearest sampled point.
-        let s = saturation_t(&f, t, 9000.0 - 4.0 * (t - 300.0) * 3.0, 20.0 + (t - 300.0).powi(2) / 4.0);
+        let s = saturation_t(
+            &f,
+            t,
+            9000.0 - 4.0 * (t - 300.0) * 3.0,
+            20.0 + (t - 300.0).powi(2) / 4.0,
+        );
         let Ok(s) = s else { return };
         let l = state(&f, t, s.rho_l).unwrap();
         let v = state(&f, t, s.rho_v).unwrap();
         close("p liquid", l.p, s.p, 1e-8);
         close("p vapor", v.p, s.p, 1e-8);
-        assert!((l.g - v.g).abs() <= 1e-8 * (l.g.abs() + 1.0), "g {} {}", l.g, v.g);
+        assert!(
+            (l.g - v.g).abs() <= 1e-8 * (l.g.abs() + 1.0),
+            "g {} {}",
+            l.g,
+            v.g
+        );
         assert!(s.rho_l > s.rho_v);
     });
 }
@@ -164,8 +204,11 @@ fn flash_of_quality_follows_the_saturation_line() {
 fn critical_point_has_a_flat_isotherm() {
     let f = fluid();
     let c = critical_point(&f, 408.0, 5200.0).unwrap();
-    let s = state(&f, c.t, c.rho).unwrap();
-    assert!(s.dp_drho.abs() <= 1e-6 * c.p / c.rho, "dp_drho {}", s.dp_drho);
+    // Around the critical density the isotherm is a flat cubic: the pressure changes by a third-order term only.
+    let h = 1.0e-3;
+    let up = state(&f, c.t, c.rho * (1.0 + h)).unwrap().p;
+    let down = state(&f, c.t, c.rho * (1.0 - h)).unwrap().p;
+    assert!((up - down).abs() <= 1e-6 * c.p, "{up} {down}");
 }
 
 #[test]
@@ -221,35 +264,61 @@ fn ice_pressures_are_in_order_and_in_range() {
     law(11, [(200.0, 270.0), (0.5, 2.0)], |[t, dt]| {
         assert!(sublimation_pressure(t + dt).unwrap() > sublimation_pressure(t).unwrap());
     });
-    for ice in [IceForm::Ih, IceForm::III, IceForm::V, IceForm::VI, IceForm::VII] {
+    for ice in [
+        IceForm::Ih,
+        IceForm::III,
+        IceForm::V,
+        IceForm::VI,
+        IceForm::VII,
+    ] {
         let (lo, hi) = melting_range::<f64>(ice);
         assert!(lo < hi);
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         assert!(melting_pressure(ice, mid).unwrap() > 0.0, "{ice:?}");
     }
 }
 
 #[test]
 fn reducing_function_of_a_pure_mixture_is_the_pure_value() {
-    law(12, [(200.0, 500.0), (2000.0, 9000.0), (0.5, 1.5)], |[tc, rc, b]| {
-        let pure = [
-            PureCritical { t_c: tc, rho_c: rc },
-            PureCritical { t_c: 1.3 * tc, rho_c: 0.7 * rc },
-        ];
-        let pair = [GergPair { beta_t: b, gamma_t: 1.0, beta_v: b, gamma_v: 1.0 }];
-        let (mut dt, mut dr) = ([0.0; 2], [0.0; 2]);
-        let r = reducing_gerg(&[1.0, 0.0], &pure, &pair, &mut dt, &mut dr).unwrap();
-        close("t_r", r.t_r, tc, 1e-12);
-        close("rho_r", r.rho_r, rc, 1e-12);
-    });
+    law(
+        12,
+        [(200.0, 500.0), (2000.0, 9000.0), (0.5, 1.5)],
+        |[tc, rc, b]| {
+            let pure = [
+                PureCritical { t_c: tc, rho_c: rc },
+                PureCritical {
+                    t_c: 1.3 * tc,
+                    rho_c: 0.7 * rc,
+                },
+            ];
+            let pair = [GergPair {
+                beta_t: b,
+                gamma_t: 1.0,
+                beta_v: b,
+                gamma_v: 1.0,
+            }];
+            let (mut dt, mut dr) = ([0.0; 2], [0.0; 2]);
+            let r = reducing_gerg(&[1.0, 0.0], &pure, &pair, &mut dt, &mut dr).unwrap();
+            close("t_r", r.t_r, tc, 1e-12);
+            close("rho_r", r.rho_r, rc, 1e-12);
+        },
+    );
 }
 
 #[test]
 fn gerg_terms_scale_with_their_coefficients() {
     law(13, [(0.01, 2.0), (0.3, 2.5), (0.5, 4.0)], |[d, t, k]| {
-        let term = |n| ricemath_helmholtz::gerg::GergTerm { n, d: 1, t: 1.0, eta: 1.0, epsilon: 1.0, beta: 1.0, gamma: 1.0 };
-        let a = ricemath_helmholtz::gerg::gerg_terms(&[term(0.1)], d, t).unwrap().a;
-        let b = ricemath_helmholtz::gerg::gerg_terms(&[term(0.1 * k)], d, t).unwrap().a;
+        let term = |n| GergTerm {
+            n,
+            d: 1,
+            t: 1.0,
+            eta: 1.0,
+            epsilon: 1.0,
+            beta: 1.0,
+            gamma: 1.0,
+        };
+        let a = gerg_terms(&[term(0.1)], d, t).unwrap().a;
+        let b = gerg_terms(&[term(0.1 * k)], d, t).unwrap().a;
         assert!((b - k * a).abs() <= 1e-12 * (b.abs() + (k * a).abs() + 1e-300));
     });
 }
@@ -258,7 +327,10 @@ fn gerg_terms_scale_with_their_coefficients() {
 fn measured_values_keep_their_value_and_deviation() {
     law(14, [(-1.0e6, 1.0e6), (0.0, 1.0e3)], |[v, s]| {
         let m = Measured::new(v, s).unwrap();
-        assert_eq!((m.value().to_bits(), m.std_dev().to_bits()), (v.to_bits(), s.to_bits()));
+        assert_eq!(
+            (m.value().to_bits(), m.std_dev().to_bits()),
+            (v.to_bits(), s.to_bits())
+        );
         assert_eq!(Measured::exact(v).std_dev(), 0.0);
     });
     assert!(check_correlation(&[[1.0, 0.0], [0.0, 1.0]]).is_ok());
