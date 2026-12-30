@@ -3,6 +3,10 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
+use ricemath_helmholtz::ancillary::{
+    ancillary_liquid_density_dt, ancillary_pressure_dt, ancillary_vapor_density_dt, surface_tension,
+    surface_tension_dt,
+};
 use ricemath_helmholtz::batch::{ancillary_liquid_density_batch, surface_tension_batch};
 use ricemath_helmholtz::critical::{
     critical_point, saturation_t_from_ancillary, saturation_t_from_spinodal,
@@ -202,19 +206,19 @@ fn state_density_and_virial() {
 #[test]
 fn saturation_and_flash() {
     sweeps! {
-        saturation_t(t = 350.0, l = 12000.0, v = 1000.0) => saturation_t(&fluid(), t, l, v);
-        vaporization(t = 350.0, l = 12000.0, v = 1000.0) => vaporization(&fluid(), t, l, v);
-        saturation_slopes(t = 350.0, l = 12000.0, v = 1000.0)
+        saturation_t(t = 364.0, l = 7926.7, v = 1337.25) => saturation_t(&fluid(), t, l, v);
+        vaporization(t = 364.0, l = 7926.7, v = 1337.25) => vaporization(&fluid(), t, l, v);
+        saturation_slopes(t = 364.0, l = 7926.7, v = 1337.25)
             => saturation_slopes(&fluid(), t, l, v);
-        saturation_p(p = 1.0e6, t = 350.0, l = 12000.0, v = 1000.0)
+        saturation_p(p = 1.0e6, t = 364.0, l = 7926.7, v = 1337.25)
             => saturation_p(&fluid(), p, t, l, v);
         flash_pt(p = 1.0e6, t = 500.0) => flash_pt(&fluid(), p, t);
-        flash_ph(p = 1.0e7, h = 5000.0, lo = 300.0, hi = 700.0) => flash_ph(&fluid(), p, h, lo, hi);
-        flash_ps(p = 1.0e7, s = 10.0, lo = 300.0, hi = 700.0) => flash_ps(&fluid(), p, s, lo, hi);
+        flash_ph(p = 1.0e7, h = flash_pt(&fluid(), 1.0e7, 500.0).unwrap().state.h, lo = 300.0, hi = 700.0) => flash_ph(&fluid(), p, h, lo, hi);
+        flash_ps(p = 1.0e7, s = flash_pt(&fluid(), 1.0e7, 500.0).unwrap().state.s, lo = 300.0, hi = 700.0) => flash_ps(&fluid(), p, s, lo, hi);
         flash_tq(t = 350.0, q = 0.5, l = 12000.0, v = 1000.0) => flash_tq(&fluid(), t, q, l, v);
-        flash_pq(p = 1.0e6, q = 0.5, t = 350.0, l = 12000.0, v = 1000.0)
+        flash_pq(p = 1.0e6, q = 0.5, t = 364.0, l = 7926.7, v = 1337.25)
             => flash_pq(&fluid(), p, q, t, l, v);
-        flash_trho(t = 350.0, r = 3000.0, l = 12000.0, v = 1000.0)
+        flash_trho(t = 364.0, r = 3000.0, l = 7926.7, v = 1337.25)
             => flash_trho(&fluid(), t, r, l, v);
         critical_point(t = 408.0, r = 5200.0) => critical_point(&fluid(), t, r);
         saturation_t_from_ancillary(t = 350.0)
@@ -245,11 +249,13 @@ fn ancillary_and_water() {
             => saturation_p_from_ancillary(&fluid(), &VAPOR, &LIQUID, &VAPOR, lo, p);
         ancillary_liquid_density_batch(c = 250.0, p = 300.0, a = 200.0, b = 210.0) => {
             let mut out = [Ok(0.0); 2];
-            ancillary_liquid_density_batch(&LIQUID, c, p, &[a, b], &mut out).map(|()| out)
+            ancillary_liquid_density_batch(&LIQUID, c, p, &[a, b], &mut out).map_err(|e| format!("{e:?}"))?;
+            out.into_iter().collect::<Result<Vec<f64>, Error>>().map_err(|e| format!("{e:?}"))
         };
         surface_tension_batch(c = 250.0, a = 200.0, b = 210.0) => {
             let mut out = [Ok(0.0); 2];
-            surface_tension_batch(&LIQUID, c, &[a, b], &mut out).map(|()| out)
+            surface_tension_batch(&LIQUID, c, &[a, b], &mut out).map_err(|e| format!("{e:?}"))?;
+            out.into_iter().collect::<Result<Vec<f64>, Error>>().map_err(|e| format!("{e:?}"))
         };
         water_viscosity(t = 300.0, r = 1000.0) => water_viscosity(t, r);
         water_conductivity(t = 300.0, r = 1000.0) => water_conductivity(t, r);
@@ -323,14 +329,14 @@ fn wrong_lengths_and_empty_lists() {
         surface_tension(&[], 250.0, 200.0),
         ancillary_temperature(&[], 404.0, 5.0e6, 150.0, 1.0e5),
     ] {
-        assert!(result.is_ok_and(|v| !v.is_nan()) || result.is_err());
+        assert!(result.is_ok_and(|v: f64| !v.is_nan()) || result.is_err());
     }
-    assert!(!power_terms(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
-    assert!(!gauss_terms(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
-    assert!(!nonanalytic_terms(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
-    assert!(!sinh_cosh_terms(&[], &[], 1.2).is_ok_and(|d| d.a.is_nan()));
-    assert!(!double_exp_terms(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
-    assert!(!gerg_terms(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
+    assert!(!power_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
+    assert!(!gauss_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
+    assert!(!nonanalytic_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
+    assert!(!sinh_cosh_terms::<f64>(&[], &[], 1.2).is_ok_and(|d| d.a.is_nan()));
+    assert!(!double_exp_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
+    assert!(!gerg_terms::<f64>(&[], 0.5, 1.2).is_ok_and(|d| d.a.is_nan()));
     let pure = [PureCritical { t_c: 300.0, rho_c: 8000.0 }; 2];
     let (mut dt, mut dr) = ([0.0; 2], [0.0; 2]);
     for (x, pairs) in [(&[][..], 0), (&[1.0][..], 0), (&[0.5, 0.5][..], 0), (&[0.5, 0.5][..], 2)] {
