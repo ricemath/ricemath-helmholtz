@@ -3,8 +3,9 @@
 Usage: python3 -I tools/bibliography.py --check | --write [--root DIR]
 
 --write makes docs/bibliography/works.bib, docs/pages/bibliography.md, the "# References" part of
-the rustdoc of each covered function and the bibliography block of README.md.
---check fails (exit 1) and says what to write when the register is wrong or a written file differs.
+the rustdoc of each covered function and the Sources lines of docs/pages/functions.md.
+--check writes works.bib and bibliography.md (no task commits them) and fails (exit 1) and says
+what to write when the register is wrong or another written file differs.
 Standard library only. The form of the register is in docs/bibliography/README.md.
 """
 
@@ -32,10 +33,8 @@ BIB_KEYS = (
     ("doi", "doi"),
     ("url", "url"),
 )
-MARK_A = "<!-- bibliography:start -->"
-MARK_B = "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 BASE = "https://github.com/ricemath/ricemath-helmholtz/blob/main/"
-FOOTER_AT = "\n---\n**[justanyone.com]"
 FN_RE = re.compile(r"^(\s*)pub fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:]+(?:<[^>]*>)?\s+for\s+)?(\w+)")
 
@@ -420,27 +419,6 @@ def close_section(reg: Register, out: list[str], current: str | None) -> None:
         out.append("")
 
 
-def readme_text(reg: Register) -> str | None:
-    """Return the text of README.md with the bibliography block, or None without a README."""
-    path = reg.root / "README.md"
-    if not path.exists():
-        return None
-    text = path.read_text(encoding="utf-8")
-    done = sum(1 for n in reg.funcs if reg.complete(n))
-    block = (
-        f"{MARK_A}\nSources and methods: {done} of {len(reg.funcs)} register entries are "
-        f"complete; {len(reg.gaps)} are in the gap list. "
-        f"See [the bibliography](docs/pages/bibliography.md).\n{MARK_B}"
-    )
-    if MARK_A in text and MARK_B in text:
-        return text[: text.index(MARK_A)] + block + text[text.index(MARK_B) + len(MARK_B) :]
-    # The page check wants the footer last: put the block before it.
-    footer = text.rfind(FOOTER_AT)
-    if footer >= 0:
-        return text[:footer].rstrip("\n") + "\n\n" + block + "\n" + text[footer:]
-    return text.rstrip("\n") + "\n\n" + block + "\n"
-
-
 def expected_files(reg: Register) -> dict[Path, str]:
     """Return every file that --write makes, with its text."""
     files = {
@@ -451,9 +429,6 @@ def expected_files(reg: Register) -> dict[Path, str]:
     page = functions_page(reg)
     if page is not None:
         files[reg.root / "docs" / "pages" / "functions.md"] = page
-    readme = readme_text(reg)
-    if readme is not None:
-        files[reg.root / "README.md"] = readme
     return files
 
 
@@ -465,6 +440,8 @@ def file_errors(reg: Register) -> list[str]:
         return [f"cannot build the written files ({exc!r}); fix the entries above first"]
     errs = []
     for path, text in files.items():
+        if path.relative_to(reg.root).as_posix() in MADE:
+            continue
         have = path.read_text(encoding="utf-8") if path.exists() else None
         if have != text:
             rel = path.relative_to(reg.root)
@@ -477,10 +454,19 @@ def file_errors(reg: Register) -> list[str]:
 def check(root: Path) -> list[str]:
     """Return every fault of the register."""
     reg = Register(root)
+    write_made(reg)
     errs = coverage_errors(reg)
     for name in sorted(reg.funcs):
         errs += entry_errors(reg, name)
     return errs + gap_errors(reg) + spec_errors(reg) + file_errors(reg)
+
+
+def write_made(reg: Register) -> None:
+    """Write the two files that no task commits."""
+    for path, text in expected_files(reg).items():
+        if path.relative_to(reg.root).as_posix() in MADE:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
 
 
 def write(root: Path) -> int:
