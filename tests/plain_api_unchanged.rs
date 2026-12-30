@@ -82,3 +82,7 @@ fn libm_version_is_exact() {
     );
     assert!(!line.contains("force-soft-floats"), "{line}");
 }
+
+// not here: error_kind: C function of the header that maps an error to a code; the header test pins its line
+// not here: error_kind_name: C function of the header that gives a text, no number
+// not here: note_text: C function of the header that gives a text, no number

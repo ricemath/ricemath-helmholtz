@@ -1,0 +1,6 @@
+# function	reason (a fact; the validation report has rows only for functions with reference values)
+error_kind	maps an error to a code, no reference value
+error_kind_name	gives a text
+note_text	gives a text
+check	validates a fluid or a part and gives no number
+version	gives a text
