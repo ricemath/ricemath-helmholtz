@@ -316,7 +316,7 @@ test('Given the release workflow, when inspected, then only a tag publishes with
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(workflow, /cargo package --locked/);
   assert.doesNotMatch(before, /tools\/gate\.sh/);
-  assert.equal(workflow.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.equal(workflow.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 3);
   assert.match(publish, /- run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
 });
 

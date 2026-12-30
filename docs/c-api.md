@@ -2707,7 +2707,7 @@ into fixed stack buffers of `RM_HELMHOLTZ_MAX_TERMS` (64) entries per array.
 Caller arrays are read only and are not retained after the call.
 
 with appropriate provenance. The example uses made-up
-with appropriate provenance; see [PLAN.md](../PLAN.md). The example uses made-up
+with appropriate provenance. The example uses made-up
 test data and makes no claim about a real fluid.
 
 The checked-in header is generated from `capi/src/lib.rs`. The gate checks that regeneration gives the same header.
