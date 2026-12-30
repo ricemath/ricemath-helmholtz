@@ -136,6 +136,16 @@ const VAPOR: [AncillaryTerm<f64>; 4] = [
     AncillaryTerm { n: -3.0, t: 5.0 },
 ];
 
+/// Density fits that match the made-up fluid near its critical point.
+const FIT_LIQUID: [AncillaryTerm<f64>; 2] = [
+    AncillaryTerm { n: 0.8, t: 0.35 },
+    AncillaryTerm { n: 0.3, t: 1.0 },
+];
+const FIT_VAPOR: [AncillaryTerm<f64>; 2] = [
+    AncillaryTerm { n: -3.0, t: 0.5 },
+    AncillaryTerm { n: -1.0, t: 1.0 },
+];
+
 fn ideal() -> Ideal<'static, f64> {
     Ideal {
         a1: -3.0,
@@ -221,8 +231,8 @@ fn saturation_and_flash() {
         flash_trho(t = 364.0, r = 3000.0, l = 7926.7, v = 1337.25)
             => flash_trho(&fluid(), t, r, l, v);
         critical_point(t = 408.0, r = 5200.0) => critical_point(&fluid(), t, r);
-        saturation_t_from_ancillary(t = 350.0)
-            => saturation_t_from_ancillary(&fluid(), &LIQUID, &VAPOR, t);
+        saturation_t_from_ancillary(t = 364.0)
+            => saturation_t_from_ancillary(&fluid(), &FIT_LIQUID, &FIT_VAPOR, t);
         saturation_t_from_spinodal(t = 350.0) => saturation_t_from_spinodal(&fluid(), t);
     }
 }
