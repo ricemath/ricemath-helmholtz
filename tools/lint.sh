@@ -216,9 +216,12 @@ case "${1-}" in
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
     *) selected=$* ;;
 esac
+pending=
+jobs=0
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
+    (
     function=$(printf '%s' "$language" | tr '-' '_')
     (set -e; lint_"$function") >"$OUT/$language.txt" 2>&1
     status=$?
@@ -228,5 +231,15 @@ for language in $LANGUAGES; do
         touch "$OUT/red"
     fi
     echo "lint: $language is done"
+    ) &
+    pending="$pending $!"
+    jobs=$((jobs + 1))
+    # At most two language checks run together; keep the full check fast and CPU limited.
+    if [ "$jobs" -eq 2 ]; then
+        for job in $pending; do wait "$job"; done
+        pending=
+        jobs=0
+    fi
 done
+for job in $pending; do wait "$job"; done
 test ! -e "$OUT/red"

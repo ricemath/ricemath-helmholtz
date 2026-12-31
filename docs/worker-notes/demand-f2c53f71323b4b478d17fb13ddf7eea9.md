@@ -14,3 +14,4 @@ Strict all-language lint detected system ESLint shadowing the gate-managed versi
 Excel lint passes after correcting JavaScript tool precedence; all five script tests remain green. The final complete all-language run is in progress; the full project gate remains assigned to the factory.
 Final review: affected Rust tests, empty-HOME test run, no_std mode, package-folder guards, R package suites, lint-standard self-test, rustfmt and shell syntax all pass. Awaiting completion of the all-language lint checks.
 All-language verification continues through the compiler and formatting checks; no new source finding has appeared since the Excel tool-path fix.
+The sequential check of all 17 folders exceeded the requested three-minute budget. Bounded language checks to two concurrent processes to shorten the full run while keeping resource use limited; rerunning behavior tests and the actual gate part.
