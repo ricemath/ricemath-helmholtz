@@ -13,3 +13,4 @@ The C library build and all affected R testthat suites pass. Lint standard v1, i
 Strict all-language lint detected system ESLint shadowing the gate-managed version. Matched gate PATH precedence so the identical Excel commands use the correct tool; R tests and no_std script tests passed.
 Excel lint passes after correcting JavaScript tool precedence; all five script tests remain green. The final complete all-language run is in progress; the full project gate remains assigned to the factory.
 Final review: affected Rust tests, empty-HOME test run, no_std mode, package-folder guards, R package suites, lint-standard self-test, rustfmt and shell syntax all pass. Awaiting completion of the all-language lint checks.
+All-language verification continues through the compiler and formatting checks; no new source finding has appeared since the Excel tool-path fix.
