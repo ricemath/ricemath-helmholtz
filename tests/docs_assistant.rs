@@ -98,3 +98,26 @@ fn installed_wheel_resource_matches_documentation() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn output_names_match_example_record_fields() {
+    python(&[
+        "-c",
+        r#"import json
+from pathlib import Path
+for entry in json.loads(Path('docs/assistant/functions.json').read_text())['functions']:
+    names = [field['name'] for field in entry['outputs']]
+    assert len(names) == len(set(names)), entry['function']
+    pending = [('', entry['example']['result'])]
+    leaves = set()
+    while pending:
+        prefix, value = pending.pop()
+        if isinstance(value, dict):
+            pending.extend((prefix + '.' + key if prefix else key, v) for key, v in value.items())
+        else:
+            leaves.add(prefix or 'result')
+    assert set(names) == leaves, entry['function']
+print('assistant: every output names an example field')
+"#,
+    ]);
+}
