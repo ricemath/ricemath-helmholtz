@@ -1,1 +1,2 @@
 - Restore the explicit Excel ESLint check in tools/gate.sh and test that its configuration remains checked.
+- Test Excel lint exceptions at their tools/lint.sh location, including failure status, while retaining the explicit gate ESLint command.
