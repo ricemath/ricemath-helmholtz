@@ -30,6 +30,8 @@ def manifest(folder: Path) -> dict[str, str]:
             len(digest) != 64
             or any(c not in "0123456789abcdef" for c in digest)
             or path.is_absolute()
+            or "\\" in name
+            or ":" in name
             or ".." in path.parts
             or name != path.as_posix()
             or name in entries
