@@ -9,3 +9,5 @@ The ancillary result is 722390.140 Pa; test compares all Rust examples against t
 I am checking tracked-file status and then will report the verified scope and gate limitation.
 The full doc_examples suite exposed a missing pre-existing docs/pages/bibliography.md link target.
 I will see if the repository parts joiner owns that target, then isolate final checks from unrelated failure.
+The whole doc_examples suite passed after running the gate's documented generators; the full gate remains for factory verification.
+Final state: page, README link and output test are ready; no unrelated source files were changed.
