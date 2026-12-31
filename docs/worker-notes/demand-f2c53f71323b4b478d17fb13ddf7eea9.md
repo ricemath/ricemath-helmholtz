@@ -8,3 +8,4 @@ The isolated tests exposed PATH wrappers for git and grep; use /usr/bin utilitie
 All-language lint found an unused R covariance accessor and an Ada search-path requirement. Removed the unused accessor and mirrored the gate GPR_PROJECT_PATH. COBOL sources are free form, matching their existing build commands.
 Ada, R, Fortran and COBOL focused lint now passes. Added committed-change selection and early-error regression tests; final full language lint is running with strict failure propagation.
 Five new Rust tests pass in 0.58 seconds; existing JavaScript, Ada, version and gate-scope regression tests also pass. Checking the new tests with empty HOME and the crate-package folder guard next.
+The isolated script tests pass with an empty HOME and PATH=/usr/bin:/bin; package-mode tests also pass with tools/ absent. Clippy and shell syntax checks pass. Building the C library solely to run affected R package tests.
