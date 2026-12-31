@@ -280,3 +280,24 @@ with tempfile.TemporaryDirectory() as folder:
         .unwrap();
     assert!(status.success());
 }
+
+#[test]
+fn generated_forms_inherit_docs_but_handwritten_forms_are_checked() {
+    if !Path::new(ROOT).join("tools").is_dir() || !tool_present("python3", "--version") {
+        println!("generated-form reader check skipped outside the repository");
+        return;
+    }
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("generated_form_docs");
+    let generated = root.join("src/generated");
+    fs::create_dir_all(&generated).unwrap();
+    fs::write(generated.join("forms.rs"), "pub fn value_ratio() {}\n").unwrap();
+    let plain = root.join("src/lib.rs");
+    fs::write(&plain, format!("{FULL}pub fn value() {{}}\n")).unwrap();
+    let (ok, output) = check(&root);
+    assert!(ok, "{output}");
+    assert!(output.contains("1 public functions"), "{output}");
+    fs::write(&plain, "pub fn handwritten_f32() {}\n").unwrap();
+    let (ok, output) = check(&root);
+    assert!(!ok, "{output}");
+    assert!(output.contains("handwritten_f32 is missing"), "{output}");
+}
