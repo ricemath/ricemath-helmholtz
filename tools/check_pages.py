@@ -37,6 +37,19 @@ BANNED = (
 )
 PREPARATION = "<!-- package: in preparation -->"
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
+REGISTRY_NEGATIVE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+    re.IGNORECASE,
+)
+
+
+def registry_faults(path: str, text: str) -> list[str]:
+    """Name user pages that claim a registry lacks a package."""
+    if "<!-- user-page -->" not in text.splitlines():
+        return []
+    if REGISTRY_NEGATIVE.search(text):
+        return [f"{path}: package availability must use install-first wording"]
+    return []
 
 
 def normalize(name: str) -> str:
@@ -202,8 +215,10 @@ def check(root: Path) -> list[str]:
     paths.update((root / "docs/pages").glob("*.md"))
     for page in sorted(paths):
         if page.is_file():
+            page_text = page.read_text(encoding="utf-8")
+            faults.extend(registry_faults(str(page.relative_to(root)), page_text))
             faults.extend(check_page(str(page.relative_to(root)),
-                                     page.read_text(encoding="utf-8"),
+                                     page_text,
                                      reference if page in {path, root / "README.md"} else
                                      {key: value for key, value in reference.items()
                                       if key not in rust_only}))
@@ -251,6 +266,12 @@ def self_test() -> None:
     prep = page.replace(body, f"{PREPARATION}\nThe X package is in preparation.\n\n")
     assert not check_page("kotlin/README.md", prep, reference)
     assert check_page("kotlin/README.md", prep.replace(PREPARATION, ""), reference)
+    # Given a user page with a registry availability claim, when checked, then the page is named.
+    bad_registry = "<!-- user-page -->\nThe package is not on NuGet yet."
+    assert registry_faults("sample/README.md", bad_registry) == [
+        "sample/README.md: package availability must use install-first wording"
+    ]
+    assert not registry_faults("sample/README.md", "<!-- user-page -->\ndotnet add package X")
     print("check_pages: self-test passed")
 
 
