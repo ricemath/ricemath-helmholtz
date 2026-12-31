@@ -6,3 +6,5 @@ The full gate is reserved for the factory because it exceeds this session budget
 Focused Rust tests first failed because tools/lint.sh was absent; implemented the shared entry point and moved independent gate checks.
 The isolated tests exposed PATH wrappers for git and grep; use /usr/bin utilities in their private PATH. Hardened lint failure propagation before checking all languages.
 All-language lint found an unused R covariance accessor and an Ada search-path requirement. Removed the unused accessor and mirrored the gate GPR_PROJECT_PATH. COBOL sources are free form, matching their existing build commands.
+Ada, R, Fortran and COBOL focused lint now passes. Added committed-change selection and early-error regression tests; final full language lint is running with strict failure propagation.
+Five new Rust tests pass in 0.58 seconds; existing JavaScript, Ada, version and gate-scope regression tests also pass. Checking the new tests with empty HOME and the crate-package folder guard next.
