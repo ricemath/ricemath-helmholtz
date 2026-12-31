@@ -7,3 +7,5 @@ Next I will add a compact page block reader and runnable examples for the new pa
 The focused worked-example test now passes, along with the page checker and rustfmt.
 The ancillary result is 722390.140 Pa; test compares all Rust examples against their text outputs.
 I am checking tracked-file status and then will report the verified scope and gate limitation.
+The full doc_examples suite exposed a missing pre-existing docs/pages/bibliography.md link target.
+I will see if the repository parts joiner owns that target, then isolate final checks from unrelated failure.
