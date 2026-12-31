@@ -20,13 +20,15 @@ println!("{:.3} Pa", point.p);
 ```
 
 ```python
-from pyrmathhelmholtz import Fluid, Ideal, Residual, state
+import pyrmathhelmholtz as helm
 
-fluid = Fluid(t_red=300.0, rho_red=1000.0, r=8.314, molar_mass=0.028,
-              t_crit=300.0, p_crit=1e6, rho_crit=1000.0, rho_max=5000.0,
-              ideal=Ideal(a1=0.0, a2=0.0, c=2.5, power=[], planck=[]),
-              residual=Residual(power=[], gauss=[], nonanalytic=[]))
-point = state(fluid, 300.0, 1.0)
+fluid = {
+    "t_red": 300.0, "rho_red": 1000.0, "r": 8.314, "molar_mass": 0.028,
+    "t_crit": 300.0, "p_crit": 1e6, "rho_crit": 1000.0, "rho_max": 5000.0,
+    "ideal": {"a1": 0.0, "a2": 0.0, "c": 2.5, "power": [], "planck": []},
+    "residual": {"power": [], "gauss": [], "nonanalytic": []},
+}
+point = helm.state(fluid, 300.0, 1.0)
 print(f"{point.p:.3f} Pa")
 ```
 
@@ -49,15 +51,15 @@ println!("{:.3} Pa", p);
 ```
 
 ```python
-from pyrmathhelmholtz import AncillaryTerm, ancillary_pressure
+import pyrmathhelmholtz as helm
 
-terms = [AncillaryTerm(n=-4.0, t=1.5)]
-p = ancillary_pressure(terms, 300.0, 831400.0, 270.0)
+terms = [{"n": -4.0, "t": 1.5}]
+p = helm.ancillary_pressure(terms, 300.0, 831400.0, 270.0)
 print(f"{p:.3f} Pa")
 ```
 
 ```text
-222421.531 Pa
+722390.140 Pa
 ```
 
 Use this fit as a quick pressure estimate or as a starting value for a saturation calculation.
@@ -84,15 +86,17 @@ println!("{:.3} K", t);
 ```
 
 ```python
-from pyrmathhelmholtz import Fluid, Ideal, PowerTerm, Residual, boyle_temperature
+import pyrmathhelmholtz as helm
 
-power = [PowerTerm(n=-1.0, d=1, t=1.0, l=0, gamma=0.0),
-         PowerTerm(n=0.5, d=1, t=0.0, l=0, gamma=0.0)]
-fluid = Fluid(t_red=100.0, rho_red=8.0, r=1.0, molar_mass=0.125,
-              t_crit=100.0, p_crit=1.0, rho_crit=4.0, rho_max=20.0,
-              ideal=Ideal(a1=0.0, a2=0.0, c=1.5, power=[], planck=[]),
-              residual=Residual(power=power, gauss=[], nonanalytic=[]))
-t = boyle_temperature(fluid, 100.0, 300.0)
+power = [{"n": -1.0, "d": 1, "t": 1.0, "l": 0, "gamma": 0.0},
+         {"n": 0.5, "d": 1, "t": 0.0, "l": 0, "gamma": 0.0}]
+fluid = {
+    "t_red": 100.0, "rho_red": 8.0, "r": 1.0, "molar_mass": 0.125,
+    "t_crit": 100.0, "p_crit": 1.0, "rho_crit": 4.0, "rho_max": 20.0,
+    "ideal": {"a1": 0.0, "a2": 0.0, "c": 1.5, "power": [], "planck": []},
+    "residual": {"power": power, "gauss": [], "nonanalytic": []},
+}
+t = helm.boyle_temperature(fluid, 100.0, 300.0)
 print(f"{t:.3f} K")
 ```
 
