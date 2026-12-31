@@ -11,10 +11,13 @@ JS_TOOLS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}
 PATH="$PATH:$JS_TOOLS/node_modules/.bin"
 export PATH LC_ALL=C.UTF-8
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+if [ -d /usr/share/gpr ]; then
+    export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+fi
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath GOMAXPROCS=2
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-COBOL_FORM=-fixed
+COBOL_FORM=-free
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.

@@ -61,7 +61,7 @@ fn repository(name: &str, script: &Path) -> PathBuf {
         assert!(output.status.success(), "{output:?}");
     }
     for tool in [
-        "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr",
+        "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr", "rm",
     ] {
         let path = Path::new("/usr/bin").join(tool);
         assert!(path.is_file(), "missing test utility: {tool}");

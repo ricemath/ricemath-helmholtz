@@ -5,3 +5,4 @@ The full gate is reserved for the factory because it exceeds this session budget
 - 2026-12-31T07:30:54Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-f2c53f71323b4b478d17fb13ddf7eea9.md, tests/language_lint.rs.
 Focused Rust tests first failed because tools/lint.sh was absent; implemented the shared entry point and moved independent gate checks.
 The isolated tests exposed PATH wrappers for git and grep; use /usr/bin utilities in their private PATH. Hardened lint failure propagation before checking all languages.
+All-language lint found an unused R covariance accessor and an Ada search-path requirement. Removed the unused accessor and mirrored the gate GPR_PROJECT_PATH. COBOL sources are free form, matching their existing build commands.
