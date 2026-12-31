@@ -1,3 +1,4 @@
 - start: plan: check vendor num-core, add dep+patch, add src/number.rs per packet, lib.rs exports, test with cargo test --lib number
 - unit tests in src/number.rs pass (5/5). Next: fix cargo package step in tools/gate.sh (--config patch)
 - gate.sh: added --config patch to cargo package and unpacked cargo test (lines ~333,351)
+- joined parts (baseline.txt, CHANGELOG.md). running check_lints
