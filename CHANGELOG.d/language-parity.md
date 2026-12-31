@@ -1,0 +1,1 @@
+- Language parity check: `tools/check_language_functions.py`, `docs/language-coverage.md` and `tools/language_gaps.txt`; gate step 20.
