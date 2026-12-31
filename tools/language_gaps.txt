@@ -1,0 +1,115 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+alpha0_f32: ada cobol excel excel-xll fortran r wasm
+alphar_f32: ada cobol excel excel-xll fortran r wasm
+ancillary_liquid_density_dt_f32: ada cobol excel excel-xll fortran go r wasm
+ancillary_liquid_density_dt_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_liquid_density_dt_propagate: ada excel excel-xll matlab perl
+ancillary_liquid_density_dt_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_liquid_density_dt_u: ada csharp fortran java matlab perl r wasm
+ancillary_liquid_density_f32: ada cobol excel excel-xll fortran r wasm
+ancillary_liquid_density_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_liquid_density_propagate: ada excel excel-xll matlab perl
+ancillary_liquid_density_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_liquid_density_u: ada csharp fortran java matlab perl r wasm
+ancillary_pressure_dt_f32: ada cobol excel excel-xll fortran go r wasm
+ancillary_pressure_dt_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_pressure_dt_propagate: ada excel excel-xll matlab perl
+ancillary_pressure_dt_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_pressure_dt_u: ada csharp fortran java matlab perl r wasm
+ancillary_pressure_f32: ada cobol excel excel-xll fortran r wasm
+ancillary_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_pressure_propagate: ada excel excel-xll matlab perl
+ancillary_pressure_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_pressure_u: ada csharp fortran java matlab perl r wasm
+ancillary_temperature_f32: ada cobol excel excel-xll fortran go r wasm
+ancillary_vapor_density_dt_f32: ada cobol excel excel-xll fortran go r wasm
+ancillary_vapor_density_dt_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_vapor_density_dt_propagate: ada excel excel-xll matlab perl
+ancillary_vapor_density_dt_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_vapor_density_dt_u: ada csharp fortran java matlab perl r wasm
+ancillary_vapor_density_f32: ada cobol excel excel-xll fortran r wasm
+ancillary_vapor_density_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_vapor_density_propagate: ada excel excel-xll matlab perl
+ancillary_vapor_density_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ancillary_vapor_density_u: ada csharp fortran java matlab perl r wasm
+boyle_temperature_f32: ada cobol excel excel-xll fortran r wasm
+critical_point_f32: ada cobol excel excel-xll fortran go r wasm
+density_pt_f32: ada cobol excel excel-xll fortran r wasm
+departure: perl
+departure_f32: ada cobol excel excel-xll fortran go perl r wasm
+double_exp_terms_f32: ada cobol excel excel-xll fortran go r wasm
+flash_ph_f32: ada cobol excel excel-xll fortran go r wasm
+flash_pq_f32: ada cobol excel excel-xll fortran go r wasm
+flash_ps_f32: ada cobol excel excel-xll fortran go r wasm
+flash_pt_f32: ada cobol excel excel-xll fortran r wasm
+flash_tq_f32: ada cobol excel excel-xll fortran go r wasm
+flash_trho_f32: ada cobol excel excel-xll fortran go r wasm
+gauss_terms_f32: ada cobol excel excel-xll fortran r wasm
+joule_thomson_inversion_zero_density_f32: ada cobol excel excel-xll fortran go r wasm
+joule_thomson_zero_density_f32: ada cobol excel excel-xll fortran go r wasm
+melting_pressure_f32: ada cobol excel excel-xll fortran go r wasm
+melting_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+melting_pressure_propagate: ada excel excel-xll fortran matlab perl
+melting_pressure_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+melting_pressure_u: ada csharp excel fortran java matlab perl r wasm
+melting_range_f32: ada cobol excel excel-xll fortran go r wasm
+mixture_alpha: fortran perl
+mixture_alpha_departure: fortran perl
+mixture_alpha_departure_f32: ada cobol excel excel-xll fortran go perl r wasm
+mixture_alpha_f32: ada cobol excel excel-xll fortran go perl r wasm
+nonanalytic_terms_f32: ada cobol excel excel-xll fortran r wasm
+power_terms_f32: ada cobol excel excel-xll fortran r wasm
+reducing_gerg: perl
+reducing_gerg_f32: ada cobol excel excel-xll fortran go perl r wasm
+reducing_lj: perl
+reducing_lj_f32: ada cobol excel excel-xll fortran go perl r wasm
+saturation_p_f32: ada cobol excel excel-xll fortran go r wasm
+saturation_p_from_ancillary_f32: ada cobol excel excel-xll fortran go r wasm
+saturation_slopes_f32: ada cobol excel excel-xll fortran go r wasm
+saturation_t_f32: ada cobol excel excel-xll fortran r wasm
+saturation_t_from_ancillary_f32: ada cobol excel excel-xll fortran go r wasm
+saturation_t_from_spinodal_f32: ada cobol excel excel-xll fortran go r wasm
+sinh_cosh_terms_f32: ada cobol excel excel-xll fortran go r wasm
+spinodal_densities_f32: ada cobol excel excel-xll fortran go r wasm
+state_derived_f32: ada cobol excel excel-xll fortran go r wasm
+state_f32: ada cobol excel excel-xll fortran go r wasm
+sublimation_pressure_f32: ada cobol excel excel-xll fortran go r wasm
+sublimation_pressure_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sublimation_pressure_propagate: ada excel excel-xll fortran matlab perl
+sublimation_pressure_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sublimation_pressure_u: ada csharp excel fortran java matlab perl r wasm
+surface_tension_dt_f32: ada cobol excel excel-xll fortran go r wasm
+surface_tension_dt_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+surface_tension_dt_propagate: ada excel excel-xll matlab perl
+surface_tension_dt_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+surface_tension_dt_u: ada csharp fortran java matlab perl r wasm
+surface_tension_f32: ada cobol excel excel-xll fortran go r wasm
+surface_tension_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+surface_tension_propagate: ada excel excel-xll matlab perl
+surface_tension_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+surface_tension_u: ada csharp fortran java matlab perl r wasm
+vaporization_f32: ada cobol excel excel-xll fortran go r wasm
+version: cobol excel-xll
+virial_b_dt_f32: ada cobol excel excel-xll fortran go r wasm
+virial_b_f32: ada cobol excel excel-xll fortran r wasm
+virial_c_f32: ada cobol excel excel-xll fortran r wasm
+water_conductivity_enhanced_f32: ada cobol excel excel-xll fortran go r wasm
+water_conductivity_enhanced_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_conductivity_enhanced_propagate: ada excel excel-xll fortran matlab perl
+water_conductivity_enhanced_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_conductivity_enhanced_u: ada csharp excel fortran java matlab perl r wasm
+water_conductivity_f32: ada cobol excel excel-xll fortran go r wasm
+water_conductivity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_conductivity_propagate: ada excel excel-xll fortran matlab perl
+water_conductivity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_conductivity_u: ada csharp excel fortran java matlab perl r wasm
+water_viscosity_enhanced_f32: ada cobol excel excel-xll fortran go r wasm
+water_viscosity_enhanced_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_viscosity_enhanced_propagate: ada excel excel-xll fortran matlab perl
+water_viscosity_enhanced_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_viscosity_enhanced_u: ada csharp excel fortran java matlab perl r wasm
+water_viscosity_f32: ada cobol excel excel-xll fortran go r wasm
+water_viscosity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_viscosity_propagate: ada excel excel-xll fortran matlab perl
+water_viscosity_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+water_viscosity_u: ada csharp excel fortran java matlab perl r wasm
