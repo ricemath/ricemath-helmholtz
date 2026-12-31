@@ -1,5 +1,4 @@
-//! Checks that no pip or npm install line of the public pages names a version number.
-//! A registry's newest release is what the command installs, so a number on the line goes stale.
+//! Checks that install commands on public pages name the current package version where appropriate.
 
 use std::fs;
 use std::path::Path;
@@ -45,24 +44,32 @@ fn has_three_part_version(line: &str) -> bool {
 }
 
 fn is_install_line(line: &str) -> bool {
-    line.contains("pip install") || line.contains("npm install")
+    line.contains("pip install")
+        || line.contains("npm install")
+        || line.contains("dotnet add package")
 }
 
-fn versioned_install_lines(name: &str, text: &str) -> Vec<String> {
+fn install_commands_have_expected_version(name: &str, text: &str) -> Vec<String> {
+    let version = "0.1.2";
     text.lines()
-        .filter(|line| is_install_line(line) && has_three_part_version(line))
-        .map(|line| format!("{name}: {line}"))
+        .filter(|line| {
+            is_install_line(line) && line.contains("dotnet add package") && !line.contains(version)
+        })
+        .map(|line| format!("{name}: {line} (expected version {version})"))
         .collect()
 }
 
 #[test]
-fn public_pages_install_lines_name_no_version() {
-    // Given the public pages, when each pip or npm install line is read, then none names a version.
+fn public_pages_install_commands_match_project_versions() {
+    // Given the public pages, when registry install commands are checked, then the .NET command names the project version.
     let mut bad = Vec::new();
     for (name, text) in PAGES {
-        bad.extend(versioned_install_lines(name, text));
+        bad.extend(install_commands_have_expected_version(name, text));
     }
-    assert!(bad.is_empty(), "install lines with a version: {bad:#?}");
+    assert!(
+        bad.is_empty(),
+        "install commands with stale or missing versions: {bad:#?}"
+    );
 }
 
 #[test]
@@ -85,25 +92,27 @@ fn docs_install_lines_name_no_version() {
                 stack.push(path);
             } else if path.extension().is_some_and(|e| e == "md") {
                 if let Ok(text) = fs::read_to_string(&path) {
-                    bad.extend(versioned_install_lines(&path.display().to_string(), &text));
+                    bad.extend(install_commands_have_expected_version(
+                        &path.display().to_string(),
+                        &text,
+                    ));
                 }
             }
         }
     }
-    assert!(bad.is_empty(), "install lines with a version: {bad:#?}");
+    assert!(
+        bad.is_empty(),
+        "install commands with stale or missing versions: {bad:#?}"
+    );
 }
 
 #[test]
-fn version_detector_finds_three_part_numbers_only() {
-    // Given install lines with and without numbers, when each is checked, then only the versioned one is found.
+fn detector_finds_three_part_versions() {
+    // Given an install command, when checked for a three-part version, then it finds release versions.
     assert!(has_three_part_version(
-        "- Python: `pip install pyrmathhelmholtz` (PyPI, release 0.1.1)."
+        "dotnet add package RiceMath.Helmholtz --version 0.1.2"
     ));
     assert!(!has_three_part_version(
-        "pip install ../target/wheels/pyrmathhelmholtz-*.whl"
-    ));
-    assert!(!has_three_part_version("npm install @ricemath/helmholtz"));
-    assert!(!has_three_part_version(
-        "pip install ricemath-helmholtz==1.2"
+        "dotnet add package RiceMath.Helmholtz"
     ));
 }

@@ -6,18 +6,15 @@ Helmholtz calculates the properties of liquids and gases from Helmholtz-energy m
 
 ## Install
 
-Build it from the source. These steps work today. Run them from the repository root:
+Install the package with `dotnet add package RiceMath.Helmholtz`.
+
+If the registry does not have this version, build it from the source. Run these steps from the repository root:
 
 1. Build the C library: `cargo build --release -p ricemath-helmholtz-capi`
 2. Build the C# project: `dotnet build csharp/src/RiceMath.Helmholtz.csproj -c Release`
 3. In your project, add a reference to it: `dotnet add reference csharp/src/RiceMath.Helmholtz.csproj`
 4. Set the environment variable `RICEMATH_HELMHOLTZ_LIB` to the full path of the C library in `target/release/`.
 
-When the package is on NuGet, this command installs it:
-
-```text
-dotnet add package RiceMath.Helmholtz
-```
 
 The package holds the C library for each platform in `runtimes/<rid>/native/`. You install no other library and set no variable. The package has no dependency.
 

@@ -73,8 +73,8 @@ InvalidInputError: position=2 field=delta
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows with CPython 3.11 or later | wheel (abi3) | on PyPI |
-| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel (cp314t) | built for tagged releases, not on PyPI yet |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | `pip install pyrmathhelmholtz` (then build from source if this version is unavailable) |
+| Free-threaded Python 3.14t on Linux, macOS and Windows | wheel (cp314t) | `pip install pyrmathhelmholtz`; if this version is unavailable, build from source |
 
 ## Functions
 

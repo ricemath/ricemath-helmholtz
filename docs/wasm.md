@@ -68,8 +68,10 @@ console.log(point.a);
 - A panic traps as a `WebAssembly.RuntimeError`; it is not a `HelmholtzError`.
   Documented numerical failures instead return statuses that the wrapper turns
   into `HelmholtzError` with `status`, `code`, `input` and `reason`.
-- The package is private (`publish = false` for the crate and `private: true`
-  for the JavaScript package) and is not published. Use files from the checkout.
+Install the JavaScript package with `npm install @ricemath/helmholtz`.
+
+If the registry does not have this version, build it from the source with
+`wasm/build-npm.sh` from the repository root.
 
 ## Module ABI
 
