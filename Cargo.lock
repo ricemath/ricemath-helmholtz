@@ -29,3 +29,7 @@ dependencies = [
  "ricemath-helmholtz",
  "ricemath-helmholtz-capi",
 ]
+
+[[patch.unused]]
+name = "ricemath-core"
+version = "0.1.3"
