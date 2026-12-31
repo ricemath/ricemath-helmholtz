@@ -194,3 +194,8 @@ pub fn surface_tension_batch<T: Float>(
     kernel::run(t, out, lane);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+ancillary_liquid_density_batch	yes	native	-	rounded	yes		?	?
+surface_tension_batch	yes	native	-	rounded	yes		?	?
