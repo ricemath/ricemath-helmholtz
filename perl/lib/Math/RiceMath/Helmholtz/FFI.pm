@@ -155,9 +155,16 @@ sub mixture_call {
         mixture_alpha_departure => 5
     );
     croak "$name expects $arity{$name} arguments after x" if @args != $arity{$name};
-    my $reducing = $name =~ /\Areducing_/xms;
-    my $mixture  = $name =~ /\Amixture_/xms;
-    my $kind     = $reducing ? 'reducing' : $mixture ? 'mixture_values' : 'derivs';
+    my $reducing    = $name =~ /\Areducing_/xms;
+    my $mixture     = $name =~ /\Amixture_/xms;
+    my %result_kind = (
+        reducing_gerg           => 'reducing',
+        reducing_lj             => 'reducing',
+        mixture_alpha           => 'mixture_values',
+        mixture_alpha_departure => 'mixture_values',
+        departure               => 'derivs'
+    );
+    my $kind = $result_kind{$name};
 
     if ( $reducing || $mixture ) {
         my $data = shift @args;

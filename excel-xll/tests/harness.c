@@ -96,7 +96,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
     check(same_text(args[6], "ricemath helmholtz"));
     for (size_t i = 0; i < UDF_COUNT; ++i) {
         const ExpectedRegistration *r = &expected_registry[i]; if (!same_text(args[3], r->name)) { continue; }
-        ++seen[i]; check(same_text(args[1], r->procedure)); check(same_text(args[2], r->types)); check(same_text(args[9], r->help));
+        ++seen[i]; if (strcmp(r->procedure, "xll_version") == 0) { check(same_text(args[4], "")); } check(same_text(args[1], r->procedure)); check(same_text(args[2], r->types)); check(same_text(args[9], r->help));
     }
     result->xltype = fail_register ? xltypeErr : xltypeNum;
     result->val.num = 1;

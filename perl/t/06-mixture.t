@@ -152,5 +152,19 @@ for my $run (
 {
     isa_ok( dies { $run->() }, ['Math::RiceMath::Helmholtz::Error::InvalidInput'] );
 }
+
+# Given a single component and no pairs, when called, then empty pair storage is safe.
+is( reducing_gerg( [1], [ $pure->[0] ], [] )->{t_r}, 200, 'single component reducing temperature' );
+is( reducing_lj( [1], [ $pure->[0] ], [] )->{rho_r}, 8000, 'single component reducing density' );
+is( departure( [1], [], 0, 1 )->{a},                 0,    'empty departure at zero density' );
+
+# Given a missing pair, bad reduced state or wrong arity, then the call is refused.
+isa_ok(
+    dies { departure( [ .25, .75 ], [], 1, 1 ) },
+    ['Math::RiceMath::Helmholtz::Error::InvalidInput']
+);
+isa_ok( dies { mixture_alpha( [1], [ $components[0] ], { t_r => 320, rho_r => 5120 }, -1, 1 ) },
+    ['Math::RiceMath::Helmholtz::Error::InvalidInput'] );
+like( dies { departure( [1], [], 1 ) }, qr/expects/xms, 'wrong arity is refused' );
 done_testing;
 1;
