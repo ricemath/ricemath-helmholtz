@@ -6,3 +6,4 @@ The regression test failed on the missing gate call as expected; restored the ex
 All seven focused Rust tests pass, including under empty HOME and PATH=/usr/bin:/bin; focused clippy and syntax/format checks pass. Packaged-crate validation and standalone language lint remain in progress.
 Packaged-crate tests pass with the required missing-tools guard; the restored ESLint command passes. Removed the unused patch entry that cargo package generated in Cargo.lock. All-language lint has passed capi, wasm, go and ada so far.
 Gate-scope regression and all three JavaScript gate tests pass. Kept the restored ESLint invocation at its original position between the Excel functions.json and manifest checks; standalone lint continues without findings.
+Standalone lint passed MATLAB and Excel as well; remaining language folders are still running. The full gate is intentionally not run in this session, per the factory-only validation instruction.
