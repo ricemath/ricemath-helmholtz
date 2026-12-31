@@ -109,7 +109,7 @@ sub make_record {
         my ( $name, $type ) = @{$field};
         my $value = $data;
 
-        # Only fluid embeds another input struct; term names may contain underscores.
+        # Fluid and component records embed inputs; term names may contain underscores.
         my @path = ( $kind eq 'fluid' || $kind eq 'component' )
             && $name =~ /\A(critical|ideal|residual)_(.*)\z/xms ? ( $1, $2 ) : ($name);
         $value = $value->{$_} for @path;
