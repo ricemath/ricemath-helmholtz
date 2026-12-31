@@ -3,7 +3,7 @@
 //!
 //! Status: implemented. Source: IAPWS R14-08(2011), "Revised Release on the Pressure along the
 //! Melting and Sublimation Curves of Ordinary Water Substance"
-//! (`docs/sources/iapws-r14-08-melting.pdf`). Temperatures `t` are in K (ITS-90); pressures
+//! (IAPWS R14-08; link and SHA-256 in `PROVENANCE.md`). Temperatures `t` are in K (ITS-90); pressures
 //! are in Pa. The equations are Eq. (1) to (6) of the release, read directly. The ice form is
 //! an input, because a temperature at the end of a range belongs to two forms (251.165 K,
 //! 256.164 K, 273.31 K and 355 K).
