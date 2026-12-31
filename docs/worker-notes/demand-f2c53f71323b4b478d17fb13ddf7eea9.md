@@ -10,3 +10,4 @@ Ada, R, Fortran and COBOL focused lint now passes. Added committed-change select
 Five new Rust tests pass in 0.58 seconds; existing JavaScript, Ada, version and gate-scope regression tests also pass. Checking the new tests with empty HOME and the crate-package folder guard next.
 The isolated script tests pass with an empty HOME and PATH=/usr/bin:/bin; package-mode tests also pass with tools/ absent. Clippy and shell syntax checks pass. Building the C library solely to run affected R package tests.
 The C library build and all affected R testthat suites pass. Lint standard v1, its mutation self-test, and rustfmt pass without new exceptions; final language lint has reached MATLAB with no findings so far.
+Strict all-language lint detected system ESLint shadowing the gate-managed version. Matched gate PATH precedence so the identical Excel commands use the correct tool; R tests and no_std script tests passed.
