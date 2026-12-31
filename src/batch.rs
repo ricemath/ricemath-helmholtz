@@ -194,4 +194,3 @@ pub fn surface_tension_batch<T: Float>(
     kernel::run(t, out, lane);
     Ok(())
 }
-
