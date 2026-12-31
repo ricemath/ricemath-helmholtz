@@ -2622,18 +2622,9 @@ Transcendental operations use `libm`.
 
 ## Numbers with an uncertainty
 
-In release 0.2.0, Rust uses the measured types shared by the ricemath libraries
-through `ricemath-core` (dependency alias `num_core`). The existing
-`uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` paths
-re-export those types; `Fraction` is available at the crate root and in `uncertain`.
-A shared `Measured` goes directly into any `_u` function.
-`Measured::from_fraction` rounds a fraction once and sets `std_dev` to zero;
-zero means no measurement uncertainty, not exact floating-point representation.
-
-Rust API change for 0.2.0: `Measured::new` returns
-`num_core::measured::UncertainError`. The `_u` and `_propagate` signatures keep
-Helmholtz's `uncertain::UncertainError`; `?` converts the shared error with the
-same input name, reason and text. `Propagated` and `Budget` remain library types.
+Release 0.2.0 Rust API: `uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` re-exports the types shared by the ricemath libraries through `ricemath-core` (`num_core`), so shared inputs need no conversion.
+`Measured::new` returns `num_core::measured::UncertainError`; `?` converts it to Helmholtz's unchanged error for `_u` and `_propagate` calls. `Propagated` and `Budget` stay local.
+`Fraction` is exported at the root and in `uncertain`; `Measured::from_fraction` rounds once with zero measurement uncertainty.
 
 You do not need this section to use the library. Use it when you measured an input and want the standard deviation of the result. The plain call stays as it is.
 

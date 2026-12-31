@@ -64,6 +64,9 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
+# Check imported source before Cargo runs.
+source tools/gate.d/00-shared-measured.sh
+
 for tool in R Rscript c++ cargo dotnet java javac javadoc jar cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
@@ -86,8 +89,6 @@ done
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
-# Check imported source before any Cargo build.
-source tools/gate.d/00-shared-measured.sh
 step "no scratch, build or object file is tracked"
 # Scratch and build leftovers must not enter the repository. In a git checkout the file
 # list is git ls-files; in a copy without git it is the files on disk, without target/.
@@ -848,7 +849,7 @@ if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.
 
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
-  [ "$part" = "tools/gate.d/00-shared-measured.sh" ] && continue
+    [ "$part" = "tools/gate.d/00-shared-measured.sh" ] && continue
     [ -f "$part" ] || continue
     (. "./$part")
 done
