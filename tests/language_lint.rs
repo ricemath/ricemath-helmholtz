@@ -61,7 +61,7 @@ fn repository(name: &str, script: &Path) -> PathBuf {
         assert!(output.status.success(), "{output:?}");
     }
     for tool in [
-        "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr", "rm",
+        "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr", "rm", "find",
     ] {
         let path = ["/usr/bin", "/bin"]
             .into_iter()
@@ -182,4 +182,27 @@ fn early_check_failure_is_not_hidden_by_a_later_success() {
         String::from_utf8_lossy(&output.stdout).contains("type-error"),
         "{output:?}"
     );
+}
+
+#[test]
+fn all_languages_preserves_a_failure_while_another_check_succeeds() {
+    let Some(script) = script() else { return };
+    let root = repository("parallel-failure", &script);
+    for (tool, body) in [
+        ("node", "#!/bin/sh\nexit 0\n"),
+        ("gcc", "#!/bin/sh\necho compiler-finding\nexit 9\n"),
+    ] {
+        fs::write(root.join("bin").join(tool), body).unwrap();
+        fs::set_permissions(
+            root.join("bin").join(tool),
+            fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+    }
+    let output = lint(&root, &["--all"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("compiler-finding"), "{output:?}");
+    assert!(text.contains("lint: capi has findings"), "{output:?}");
+    assert!(text.contains("lint: wasm is done"), "{output:?}");
 }

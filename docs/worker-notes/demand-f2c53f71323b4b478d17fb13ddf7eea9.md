@@ -16,3 +16,4 @@ Final review: affected Rust tests, empty-HOME test run, no_std mode, package-fol
 All-language verification continues through the compiler and formatting checks; no new source finding has appeared since the Excel tool-path fix.
 The sequential check of all 17 folders exceeded the requested three-minute budget. Bounded language checks to two concurrent processes to shorten the full run while keeping resource use limited; rerunning behavior tests and the actual gate part.
 The complete sequential lint run passed all 17 language folders. The two-worker gate-part run is being timed; behavior tests also pass again under the requested empty HOME and minimal PATH.
+Added concurrent-failure coverage: --all must preserve a C compiler finding while the WebAssembly check succeeds. All 17 language checks previously passed; timing the bounded gate step continues.
