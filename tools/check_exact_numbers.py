@@ -1,7 +1,193 @@
 # Exact numbers use integer fractions; cited marks data, exact-ok marks limits or constant tables.
 """Check scoped Rust decimal literals using exact rational arithmetic, without dependencies."""
 
+import re
 import sys
+from dataclasses import dataclass, field
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DIGITS = r"[0-9][0-9_]*"
+NUMBER = re.compile(
+    rf"(?:0[xob][0-9a-fA-F_]+(?:[iu](?:8|16|32|64|128|size))?"
+    rf"|{DIGITS}(?:\.(?![.a-zA-Z_])(?:{DIGITS})?)?"
+    rf"(?:[eE][+-]?{DIGITS})?(?:_?(?:f(?:32|64)|[iu](?:8|16|32|64|128|size)))?)"
+)
+ATOM = re.compile(
+    r'(?P<raw>(?:br|cr|r)(?P<hash>\#*)".*?"(?P=hash))'
+    r"|(?P<string>(?:b|c)?\"(?:\\.|[^\"\\])*\")"
+    r"|(?P<char>b?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])')"
+    r"|(?P<word>(?:r\#)?[a-zA-Z_][a-zA-Z_0-9]*|'[a-zA-Z_][a-zA-Z_0-9]*)",
+    re.DOTALL,
+)
+MARK = re.compile(r"^(cited|exact-ok)(-begin)?:(.*)$")
+
+
+def blank(text: str) -> str:
+    """Hide non-code characters while retaining line boundaries and offsets."""
+    return re.sub(r"[^\n]", " ", text)
+
+
+def block_end(text: str, start: int) -> int:
+    """Find the end of a possibly nested Rust block comment."""
+    depth = 1
+    pos = start + 2
+    while pos < len(text) and depth:
+        if text.startswith("/*", pos):
+            depth += 1
+            pos += 2
+        elif text.startswith("*/", pos):
+            depth -= 1
+            pos += 2
+        else:
+            pos += 1
+    return pos
+
+
+def hidden_span(text: str, pos: int) -> int:
+    """Return the end of a block comment, quoted token, or identifier."""
+    if text.startswith("/*", pos):
+        return block_end(text, pos)
+    match = ATOM.match(text, pos)
+    return match.end() if match else pos
+
+
+def lex(text: str) -> tuple[str, dict[int, str]]:
+    """Mask comments and nonnumeric tokens, preserving punctuation and decimal text."""
+    pieces: list[str] = []
+    comments: dict[int, str] = {}
+    pos = 0
+    line = 1
+    while pos < len(text):
+        if text.startswith("//", pos):
+            end = text.find("\n", pos)
+            end = len(text) if end < 0 else end
+            comments[line] = text[pos + 2 : end].strip()
+        else:
+            end = hidden_span(text, pos)
+        if end > pos:
+            token = text[pos:end]
+            pieces.append(blank(token))
+        else:
+            match = NUMBER.match(text, pos)
+            end = match.end() if match else pos + 1
+            token = text[pos:end]
+            pieces.append(token)
+        line += token.count("\n")
+        pos = end
+    return "".join(pieces), comments
+
+
+def is_decimal(literal: str) -> bool:
+    """Distinguish decimal floats from integer and nondecimal tokens."""
+    return not literal.startswith(("0x", "0o", "0b")) and (
+        any(char in literal for char in ".eE") or literal.endswith(("f32", "f64"))
+    )
+
+
+def is_exact(literal: str) -> bool:
+    """Test whether the decimal's reduced denominator is a power of two."""
+    value = re.sub(r"f(?:32|64)$", "", literal).replace("_", "")
+    denominator = Fraction(value).denominator
+    return denominator & (denominator - 1) == 0
+
+
+@dataclass
+class Marks:
+    """Track independent citation and constant-table regions and invalid marks."""
+
+    regions: set[str] = field(default_factory=set)
+    errors: list[str] = field(default_factory=list)
+
+    def accept(self, comment: str, where: str) -> bool:
+        """Apply a line's mark and report whether its numbers are exempt."""
+        if comment in {"cited-end", "exact-ok-end"}:
+            self.regions.discard(comment.removesuffix("-end"))
+        match = MARK.fullmatch(comment)
+        if match:
+            kind, begin, reason = match.groups()
+            if not reason.strip():
+                self.errors.append(f"{where}: {kind}{begin or ''}: requires text")
+            elif begin:
+                self.regions.add(kind)
+            else:
+                return True
+        return bool(self.regions)
+
+
+def literals(code: str) -> list[str]:
+    """Find decimal tokens, excluding tuple fields, ranges and integer methods."""
+    found: list[str] = []
+    previous = ""
+    pos = 0
+    while pos < len(code):
+        match = NUMBER.match(code, pos)
+        if match:
+            literal = match.group()
+            if previous != "." and is_decimal(literal):
+                found.append(literal)
+            previous = literal
+            pos = match.end()
+        else:
+            if not code[pos].isspace():
+                previous = code[pos]
+            pos += 1
+    return found
+
+
+def check_text(text: str, path: str) -> list[str]:
+    """Return diagnostics for unmarked inexact literals before the test module."""
+    code, comments = lex(text)
+    marks = Marks()
+    original = text.splitlines()
+    for line, source in enumerate(code.splitlines(), 1):
+        if original[line - 1].strip() == "#[cfg(test)]" and source.strip() == "#[   (    )]":
+            break
+        where = f"{path}:{line}"
+        if marks.accept(comments.get(line, ""), where):
+            continue
+        marks.errors.extend(
+            f"{where}: literal {literal} is not exact; use a fraction or mark"
+            for literal in literals(source)
+            if not is_exact(literal)
+        )
+    return marks.errors
+
+
+def check_scope(root: Path) -> list[str]:
+    """Read every listed source, failing on missing files as well as bad literals."""
+    errors: list[str] = []
+    scope = root / "tools/exact_scope.txt"
+    for path in scope.read_text(encoding="utf-8").splitlines():
+        if not path.strip():
+            continue
+        source = root / path
+        if not source.is_file():
+            errors.append(f"{path}: not a file")
+            continue
+        errors.extend(check_text(source.read_text(encoding="utf-8"), path))
+    return errors
+
+
+def main() -> int:
+    """Run in-memory regression tests or check the repository-relative scope."""
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        return 0
+    if sys.argv[1:]:
+        print("usage: check_exact_numbers.py [--self-test]")
+        return 1
+    try:
+        errors = check_scope(ROOT)
+    except (OSError, UnicodeError) as error:
+        print(f"check_exact_numbers: {error}")
+        return 1
+    if errors:
+        print("\n".join(errors))
+        return 1
+    print("check_exact_numbers: ok")
+    return 0
 
 
 PASS_CASES = (
@@ -48,4 +234,4 @@ def self_test() -> None:
 
 
 if __name__ == "__main__":
-    self_test()
+    sys.exit(main())
