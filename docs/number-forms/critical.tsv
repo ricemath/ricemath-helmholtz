@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+critical_point	yes	native	-	rounded	yes		?	?
+saturation_t_from_ancillary	yes	native	-	rounded	yes		?	?
+saturation_t_from_spinodal	yes	native	-	rounded	yes		?	?

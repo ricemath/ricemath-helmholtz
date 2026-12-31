@@ -273,6 +273,11 @@ pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2]
     Ok([spinodal(fluid, t, true)?, spinodal(fluid, t, false)?])
 }
 
+#[rustfmt::skip]
+#[path = "generated/density.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::{branch, grid, press, spinodal};

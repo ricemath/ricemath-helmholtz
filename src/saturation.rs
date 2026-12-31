@@ -452,3 +452,8 @@ pub fn saturation_t<T: Float>(
         reason: "saturation iteration exceeded 100 steps",
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/saturation.rs"]
+mod forms;
+pub use forms::*;

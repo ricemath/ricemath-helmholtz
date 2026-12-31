@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+melting_range	yes	native	-	-	-			no real parameter
+melting_pressure	yes	native	yes	rounded	yes		?	
+sublimation_pressure	yes	native	yes	rounded	yes		?	

@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+reducing_gerg	yes	native	-	rounded	yes		?	?
+reducing_lj	yes	native	-	rounded	yes		?	?
+mixture_alpha	yes	native	-	rounded	yes		?	?
+departure	yes	native	-	rounded	yes		?	?
+mixture_alpha_departure	yes	native	-	rounded	yes		?	?

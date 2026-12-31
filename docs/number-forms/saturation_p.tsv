@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+saturation_p	yes	native	-	rounded	yes		?	?
+ancillary_temperature	yes	native	-	rounded	yes		?	?
+saturation_p_from_ancillary	yes	native	-	rounded	yes		?	?

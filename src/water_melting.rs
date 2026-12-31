@@ -545,3 +545,8 @@ pub fn sublimation_pressure_propagate(
     let (output, gradient) = sublimation_pressure_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }
+
+#[rustfmt::skip]
+#[path = "generated/water_melting.rs"]
+mod forms;
+pub use forms::*;

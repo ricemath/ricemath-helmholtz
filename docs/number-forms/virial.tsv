@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+virial_b	yes	native	-	rounded	yes		?	?
+virial_c	yes	native	-	rounded	yes		?	?
+boyle_temperature	yes	native	-	rounded	yes		?	?
+virial_b_dt	yes	native	-	rounded	yes		?	?
+joule_thomson_zero_density	yes	native	-	rounded	yes		?	?
+joule_thomson_inversion_zero_density	yes	native	-	rounded	yes		?	?

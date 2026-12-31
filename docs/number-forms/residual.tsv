@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+power_terms	yes	native	-	rounded	yes		?	?
+gauss_terms	yes	native	-	rounded	yes		?	?
+nonanalytic_terms	yes	native	-	rounded	yes		?	?
+alphar	yes	native	-	rounded	yes		?	?
+double_exp_terms	yes	native	-	rounded	yes		&[term], 0.0, 1.0	?

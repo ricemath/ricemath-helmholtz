@@ -307,3 +307,8 @@ pub fn saturation_t_from_spinodal<T: Float>(
     }
     saturation_t(fluid, t, start.0, start.1)
 }
+
+#[rustfmt::skip]
+#[path = "generated/critical.rs"]
+mod forms;
+pub use forms::*;

@@ -629,6 +629,11 @@ pub fn flash_trho<T: Float>(
     Ok(DensityFlash::TwoPhase { quality, flash })
 }
 
+#[rustfmt::skip]
+#[path = "generated/flash.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutants_1_tests {
     use super::{coexistence, mixture};

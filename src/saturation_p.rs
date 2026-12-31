@@ -379,6 +379,11 @@ pub fn saturation_p_from_ancillary<T: Float>(
     saturation_p(fluid, p, t0, rho_l0, vapor_start)
 }
 
+#[rustfmt::skip]
+#[path = "generated/saturation_p.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{det3, halve_step, parts};
