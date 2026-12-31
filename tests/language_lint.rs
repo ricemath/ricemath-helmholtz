@@ -63,13 +63,9 @@ fn repository(name: &str, script: &Path) -> PathBuf {
     for tool in [
         "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr",
     ] {
-        let output = Command::new("sh")
-            .args(["-c", &format!("command -v {tool}")])
-            .output()
-            .unwrap();
-        assert!(output.status.success(), "{output:?}");
-        let path = String::from_utf8(output.stdout).unwrap();
-        std::os::unix::fs::symlink(path.trim(), root.join("bin").join(tool)).unwrap();
+        let path = Path::new("/usr/bin").join(tool);
+        assert!(path.is_file(), "missing test utility: {tool}");
+        std::os::unix::fs::symlink(path, root.join("bin").join(tool)).unwrap();
     }
     root
 }

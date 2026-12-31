@@ -41,6 +41,8 @@ else
 fi
 }
 
+step() { printf '%s\n' "$*"; }
+
 type_check() { # each TypeScript project below the folder
     for p in $(files "$1" 'tsconfig*.json' '*/tsconfig*.json'); do tsc --noEmit -p "$p" || return 1; done
 }
@@ -215,7 +217,13 @@ for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
     function=$(printf '%s' "$language" | tr '-' '_')
-    (set -e; lint_"$function") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+    (set -e; lint_"$function") >"$OUT/$language.txt" 2>&1
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        cat "$OUT/$language.txt"
+        echo "lint: $language has findings"
+        touch "$OUT/red"
+    fi
     echo "lint: $language is done"
 done
 test ! -e "$OUT/red"
