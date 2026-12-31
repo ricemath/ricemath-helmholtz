@@ -206,3 +206,15 @@ fn all_languages_preserves_a_failure_while_another_check_succeeds() {
     assert!(text.contains("lint: capi has findings"), "{output:?}");
     assert!(text.contains("lint: wasm is done"), "{output:?}");
 }
+
+#[test]
+fn gate_retains_excel_eslint_config_check() {
+    let Some(script) = script() else { return };
+    let root = script.parent().unwrap().parent().unwrap();
+    assert!(root.join("excel/eslint.config.mjs").is_file());
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
+    // Given the Excel config, when the gate runs, then its ESLint check remains explicit.
+    assert!(gate.lines().any(|line| {
+        line == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+    }));
+}

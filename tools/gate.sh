@@ -790,6 +790,9 @@ printf 'MATLAB build and tests: %s seconds\n' "$((SECONDS - matlab_start))"
 
 excel_start=$SECONDS
 
+step "Excel: eslint (typescript-eslint strict)"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check

@@ -1,0 +1,1 @@
+- Restore the explicit Excel ESLint check in tools/gate.sh and test that its configuration remains checked.
