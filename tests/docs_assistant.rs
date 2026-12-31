@@ -103,7 +103,7 @@ fn installed_wheel_resource_matches_documentation() {
 fn output_names_match_example_record_fields() {
     python(&[
         "-c",
-        r#"import json
+        r"import json
 from pathlib import Path
 for entry in json.loads(Path('docs/assistant/functions.json').read_text())['functions']:
     names = [field['name'] for field in entry['outputs']]
@@ -118,6 +118,6 @@ for entry in json.loads(Path('docs/assistant/functions.json').read_text())['func
             leaves.add(prefix or 'result')
     assert set(names) == leaves, entry['function']
 print('assistant: every output names an example field')
-"#,
+",
     ]);
 }
