@@ -330,7 +330,7 @@ python3 -I tools/check_package_files.py < target/package-list.txt
 step "crates.io package: the unpacked package passes its own tests with no python3, node or git"
 pt_repo="$PWD"
 pt_scratch="$(mktemp -d "${TMPDIR:-/tmp}/helmholtz-package-test-XXXXXX")"
-cargo package --no-verify --allow-dirty --offline || { rm -rf "$pt_scratch"; fail "cargo package failed"; }
+cargo package --no-verify --allow-dirty --offline --config "patch.crates-io.ricemath-core.path='$pt_repo/vendor/generated/num-core'" || { rm -rf "$pt_scratch"; fail "cargo package failed"; }
 pt_crates=(target/package/ricemath-helmholtz-*.crate)
 if [ "${#pt_crates[@]}" -ne 1 ] || [ ! -f "${pt_crates[0]}" ]; then rm -rf "$pt_scratch"; fail "expected exactly one .crate file"; fi
 mkdir -p "$pt_scratch/unpacked" "$pt_scratch/bin"
@@ -348,7 +348,7 @@ done
 pt_cargo="$(command -v cargo)"
 pt_home="${HOME:-$pt_scratch}"
 pt_status=0
-(cd "$pt_scratch"/unpacked/ricemath-helmholtz-* && HOME="$pt_home" PATH="$pt_scratch/bin" CARGO_TARGET_DIR="$pt_repo/target/package-test" "$pt_cargo" test --offline) > "$pt_scratch/out.txt" 2>&1 || pt_status=$?
+(cd "$pt_scratch"/unpacked/ricemath-helmholtz-* && HOME="$pt_home" PATH="$pt_scratch/bin" CARGO_TARGET_DIR="$pt_repo/target/package-test" "$pt_cargo" test --offline --config "patch.crates-io.ricemath-core.path='$pt_repo/vendor/generated/num-core'") > "$pt_scratch/out.txt" 2>&1 || pt_status=$?
 if [ "$pt_status" -ne 0 ]; then cat "$pt_scratch/out.txt"; rm -rf "$pt_scratch"; fail "cargo test failed in the unpacked package (exit $pt_status)"; fi
 pt_total=0
 while IFS= read -r pt_line; do
