@@ -9,7 +9,23 @@ It needs JDK 22 or newer and no third-party package.
 
 ## Install
 
-Until then, build it from the source. Run these steps from the repository root (the package is not on Maven Central yet):
+Install from Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-helmholtz</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-helmholtz:0.1.2'
+```
+
+If the registry does not have this version, build it from the source. Run these steps from the repository root:
 
 ```sh
 cargo build --release -p ricemath-helmholtz-capi
@@ -21,22 +37,6 @@ jar --create --file target/ricemath-helmholtz.jar -C target/java .
 Add `target/ricemath-helmholtz.jar` to your class path. Start Java with
 `-Dricemath.helmholtz.lib=/absolute/path/to/target/release/<C library file>`
 and `--enable-native-access=ALL-UNNAMED`.
-
-When the package is on Maven Central, this command installs it:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-helmholtz</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Or to Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-helmholtz:0.1.2'
-```
 
 The jar includes C libraries for Linux (x86_64 and aarch64, glibc),
 macOS (x86_64 and aarch64), and Windows (x86_64).
