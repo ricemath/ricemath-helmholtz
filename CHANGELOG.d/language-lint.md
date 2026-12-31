@@ -1,0 +1,1 @@
+- Add tools/lint.sh to select changed languages and run standalone language lint in the gate; missing tools and findings fail.
