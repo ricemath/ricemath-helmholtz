@@ -217,6 +217,36 @@ fn readme_function_examples_print_the_documented_results() -> Result<(), std::io
 }
 
 #[test]
+fn worked_examples_print_the_documented_results() -> Result<(), std::io::Error> {
+    // Given the worked examples, when each Rust block runs, then it matches the printed result.
+    let page = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/pages/examples.md"
+    ))?;
+    let blocks: Vec<&str> = page.split("```rust\n").skip(1).collect();
+    assert!(blocks.len() >= 3, "need at least three worked Rust examples");
+    let mut programs = Vec::new();
+    let mut expected = Vec::new();
+    for (at, block) in blocks.iter().enumerate() {
+        let (source, after) = block.split_once("```").unwrap_or_default();
+        let (_, after_python) = after.split_once("```python\n").unwrap_or_default();
+        let (_, after_python) = after_python.split_once("```").unwrap_or_default();
+        let (output, _) = after_python
+            .split_once("```text\n")
+            .unwrap_or_default();
+        let (output, _) = output.split_once("```").unwrap_or_default();
+        assert!(!source.is_empty(), "empty Rust example {at}");
+        assert!(!output.trim().is_empty(), "missing result for example {at}");
+        programs.push((format!("worked{at}"), format!("fn main() {{\n{source}\n}}\n")));
+        expected.push(output.trim().to_string());
+    }
+    for (at, (output, want)) in run_programs("worked", &programs)?.iter().zip(&expected).enumerate() {
+        assert_eq!(output.trim(), want, "worked example {at}");
+    }
+    Ok(())
+}
+
+#[test]
 fn package_metadata_is_search_ready() -> Result<(), Box<dyn core::error::Error>> {
     // Given package and repository metadata, when inspected, then search fields meet their limits.
     assert!(env!("CARGO_PKG_DESCRIPTION").len() <= 200);
