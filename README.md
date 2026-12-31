@@ -24,6 +24,8 @@ You supply the fluid coefficients. The crate contains no data for water, CO2, re
 
 ## Install
 
+Worked calculations: [Worked examples](docs/pages/examples.md).
+
 Run this command in your project:
 
 ```sh
