@@ -86,11 +86,11 @@ pub mod water_viscosity;
 
 pub use error::Error;
 pub use float::Float;
-pub use number::{ExactNumber, Fraction};
 pub use fluid::{
     AncillaryTerm, Derivs, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, Phase,
     PlanckEinstein, PowerTerm, Residual,
 };
+pub use number::{ExactNumber, Fraction};
 pub use water_conductivity::{
     WaterConductivityCritical, water_conductivity, water_conductivity_enhanced,
 };

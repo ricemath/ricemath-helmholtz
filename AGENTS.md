@@ -14,7 +14,8 @@
    licence row in `PROVENANCE.md` first, by an owner decision. Fluid data are caller inputs; the test
    coefficient sets in `tests/fixtures/cases.tsv` are made up.
 4. Write the Rust code new from the formulas in the spec and the stub doc.
-5. Dependencies of the library: `libm` only. No other dependency, no dev-dependency and no other ricemath
+5. Dependencies of the library: `libm`, and the shared number crate (alias `num_core`, the checked copy in
+   `vendor/generated/num-core/`, patched in at the root). No other dependency, no dev-dependency and no other ricemath
    crate without the owner's approval. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.

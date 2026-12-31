@@ -1,0 +1,1 @@
+- The input types of the `_ratio` forms are the exact numbers: integers of 32 and 64 bits, `Fraction` and the pair `(i64, i64)`; an integer that `f64` cannot hold is refused, not rounded.
