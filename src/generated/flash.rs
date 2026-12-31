@@ -107,8 +107,8 @@ mod tests {
 
     #[test]
     fn flash_ps_forms() {
-        assert_eq!(flash_ps_ratio(&Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, (3, 10), 0_i64, 2_i64, 4_i64), super::super::flash_ps(&Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 0.3, 0.0, 2.0, 4.0));
-        let big = flash_ps_ratio(&Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, 0_i64, 2_i64, 4_i64);
+        assert_eq!(flash_ps_ratio(&Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, (3, 10), 5_i64, 2_i64, 4_i64), super::super::flash_ps(&Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 0.3, 5.0, 2.0, 4.0));
+        let big = flash_ps_ratio(&Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, 5_i64, 2_i64, 4_i64);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
 

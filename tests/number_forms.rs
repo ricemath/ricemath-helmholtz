@@ -107,7 +107,7 @@ fn caller_fluid_2() -> crate_api::Fluid<'static, f64> {
 }
 
 #[test]
-fn every_list_example_succeeds() {
+fn list_examples_0_succeed() {
     assert!(
         crate_api::ancillary::ancillary_pressure(
             &[crate_api::AncillaryTerm { n: -1.0, t: 1.0 }],
@@ -166,6 +166,10 @@ fn every_list_example_succeeds() {
         .is_ok(),
         "ancillary_pressure_dt"
     );
+}
+
+#[test]
+fn list_examples_1_succeed() {
     assert!(
         crate_api::ancillary::ancillary_liquid_density_dt(
             &[crate_api::AncillaryTerm { n: -1.0, t: 1.0 }],
@@ -222,13 +226,17 @@ fn every_list_example_succeeds() {
         "flash_ph"
     );
     assert!(
-        crate_api::flash::flash_ps(&caller_fluid_1(), 0.3, 0.0, 2.0, 4.0).is_ok(),
+        crate_api::flash::flash_ps(&caller_fluid_1(), 0.3, 5.0, 2.0, 4.0).is_ok(),
         "flash_ps"
     );
     assert!(
         crate_api::flash::flash_tq(&caller_fluid_0(), 0.8, 0.5, 2.5, 0.1).is_ok(),
         "flash_tq"
     );
+}
+
+#[test]
+fn list_examples_2_succeed() {
     assert!(
         crate_api::flash::flash_pq(&caller_fluid_0(), 0.1, 0.5, 0.8, 2.5, 0.1).is_ok(),
         "flash_pq"
@@ -293,6 +301,10 @@ fn every_list_example_succeeds() {
         .is_ok(),
         "reducing_lj"
     );
+}
+
+#[test]
+fn list_examples_3_succeed() {
     assert!(
         crate_api::mixture::mixture_alpha(
             &[1.0],
@@ -330,6 +342,10 @@ fn every_list_example_succeeds() {
         crate_api::mixture::departure(&[1.0], &[], 0.5, 1.0, &mut [0.0; 1]).is_ok(),
         "departure"
     );
+}
+
+#[test]
+fn list_examples_4_succeed() {
     assert!(
         crate_api::mixture::mixture_alpha_departure(
             &[1.0],
@@ -392,6 +408,10 @@ fn every_list_example_succeeds() {
         crate_api::residual::gauss_terms(&[], 0.5, 1.0).is_ok(),
         "gauss_terms"
     );
+}
+
+#[test]
+fn list_examples_5_succeed() {
     assert!(
         crate_api::residual::nonanalytic_terms(&[], 0.5, 1.0).is_ok(),
         "nonanalytic_terms"
@@ -456,6 +476,10 @@ fn every_list_example_succeeds() {
         crate_api::state::state_derived(&caller_fluid_1(), 3.0, 0.1).is_ok(),
         "state_derived"
     );
+}
+
+#[test]
+fn list_examples_6_succeed() {
     assert!(
         crate_api::state::state(&caller_fluid_1(), 3.0, 0.1).is_ok(),
         "state"
@@ -517,6 +541,10 @@ fn every_list_example_succeeds() {
         crate_api::water_viscosity::water_viscosity(298.15_f64, 998.0).is_ok(),
         "water_viscosity"
     );
+}
+
+#[test]
+fn list_examples_7_succeed() {
     assert!(
         crate_api::water_viscosity::water_viscosity_enhanced(647.35_f64, 322.0, 0.001, 0.00001)
             .is_ok(),
