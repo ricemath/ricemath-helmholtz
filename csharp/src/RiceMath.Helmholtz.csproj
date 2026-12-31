@@ -11,7 +11,7 @@
     <Version>0.1.2</Version>
     <Description>C# binding of the RiceMath Helmholtz C library.</Description>
     <PackageId>RiceMath.Helmholtz</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/ricemath/ricemath-helmholtz</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
