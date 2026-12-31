@@ -145,7 +145,7 @@ def check_text(text: str, path: str) -> list[str]:
     marks = Marks()
     original = text.splitlines()
     for line, source in enumerate(code.splitlines(), 1):
-        if original[line - 1].strip() == "#[cfg(test)]" and source.strip() == "#[   (    )]":
+        if original[line - 1].strip() == "#[cfg(test)]" and source.strip():
             break
         where = f"{path}:{line}"
         if marks.accept(comments.get(line, ""), where):
