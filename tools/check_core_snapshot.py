@@ -97,7 +97,8 @@ def self_test() -> None:
             try:
                 check(folder)
             except ValueError as error:
-                assert path.relative_to(folder).as_posix() in str(error), str(error)
+                if path.relative_to(folder).as_posix() not in str(error):
+                    raise AssertionError(str(error)) from error
                 print(f"self-test {case}: {error}")
             else:
                 msg = f"self-test accepted {case} file"

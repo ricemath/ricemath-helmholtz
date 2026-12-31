@@ -8,7 +8,11 @@ fn snapshot_checker_rejects_changed_missing_extra_and_linked_files() {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(text.contains("self-test changed: src/measured.rs: changed file"));
     assert!(text.contains("self-test missing:"));

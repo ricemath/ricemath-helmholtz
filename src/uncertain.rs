@@ -4,19 +4,23 @@
 //! [`Measured`] number (value, standard deviation) in the place of one plain number. The
 //! result is an [`Uncertain`] number: the value has the bits of the plain result, and the
 //! standard deviation follows from the full gradient (see [`propagate`]).
+//!
+//! The measured types and [`Fraction`] are shared by the ricemath libraries through
+//! `ricemath-core`. Release 0.2.0 changes `Measured::new` to return the shared error.
+//! The `_u` and `_propagate` forms still return this library's [`UncertainError`];
+//! `?` converts the shared error while preserving input names, reasons and text.
 
 use core::fmt;
 
 use crate::error::Error;
-use crate::float::Float;
 
+pub use num_core::Fraction;
 /// Shared number types used by the ricemath libraries.
 ///
 /// Release 0.2.0 re-exports these types from `ricemath-core`. In particular,
 /// `Measured::new` returns the shared error; `?` converts it to [`UncertainError`].
 /// [`Measured::from_fraction`] rounds a [`Fraction`] once with no measurement uncertainty.
 pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
-pub use num_core::Fraction;
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

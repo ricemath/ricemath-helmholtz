@@ -18,6 +18,9 @@
 //! EOS units: SI, molar. `T` in K, `rho` in mol/m^3, `p` in Pa, energies in J/mol, entropy and
 //! heat capacities in J/(mol K), the speed of sound in m/s (the molar mass in kg/mol).
 //!
+//! Measured inputs and outputs in [`uncertain`] use the types shared by the ricemath
+//! libraries through `ricemath-core`; see [`uncertain`] for the release 0.2.0 API change.
+//!
 //! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: the

@@ -10,16 +10,17 @@ fn shared_input_needs_no_conversion() {
     let t = Measured::new(400.0_f64, 0.5).unwrap();
     let rho = Measured::new(900.0_f64, 2.0).unwrap();
     let result: num_core::measured::Uncertain<f64> = water_viscosity_u(t, rho).unwrap();
-    assert_eq!(result.value.to_bits(), water_viscosity(400.0, 900.0).unwrap().to_bits());
+    assert_eq!(
+        result.value.to_bits(),
+        water_viscosity(400.0_f64, 900.0).unwrap().to_bits()
+    );
     assert!(result.std_dev > 0.0);
     assert!(result.warning.is_none());
 }
 
 #[test]
 fn fraction_has_no_measurement_uncertainty() {
-    let t = ricemath_helmholtz::uncertain::Measured::<f64>::from_fraction(
-        Fraction::new(1200, 3).unwrap(),
-    ).unwrap();
+    let t = Measured::<f64>::from_fraction(Fraction::new(1200, 3).unwrap()).unwrap();
     let rho = Measured::<f64>::from_fraction(Fraction::from_int(900)).unwrap();
     assert_eq!(t.value(), 400.0);
     assert_eq!(t.std_dev(), 0.0);
@@ -41,7 +42,10 @@ fn constructor_error_converts_with_original_text() {
         assert_eq!(error, UncertainError::BadStdDev { input: "" });
         assert_eq!(error.to_string(), "std_dev is negative, infinite or NaN");
     }
-    assert_eq!(checked_input(-0.0).unwrap().std_dev().to_bits(), (-0.0_f64).to_bits());
+    assert_eq!(
+        checked_input(-0.0).unwrap().std_dev().to_bits(),
+        (-0.0_f64).to_bits()
+    );
 }
 
 #[test]
@@ -49,7 +53,9 @@ fn shared_errors_keep_names_reasons_and_text() {
     use num_core::measured::UncertainError as Shared;
     let errors = [
         Shared::BadStdDev { input: "t" },
-        Shared::BadCorrelation { reason: "is not symmetric" },
+        Shared::BadCorrelation {
+            reason: "is not symmetric",
+        },
         Shared::Unavailable(num_core::measured::Unavailable { reason: "jump" }),
     ];
     for shared in errors {
