@@ -86,6 +86,8 @@ done
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
+# Check imported source before any Cargo build.
+source tools/gate.d/00-shared-measured.sh
 step "no scratch, build or object file is tracked"
 # Scratch and build leftovers must not enter the repository. In a git checkout the file
 # list is git ls-files; in a copy without git it is the files on disk, without target/.
@@ -846,6 +848,7 @@ if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.
 
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
+  [ "$part" = "tools/gate.d/00-shared-measured.sh" ] && continue
     [ -f "$part" ] || continue
     (. "./$part")
 done
