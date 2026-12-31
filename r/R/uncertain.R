@@ -97,7 +97,6 @@ rm_water_uncertain <- function(id, item, rest, ice, env) {
   }
   nominal_f <- rm_accessor("nominal", env)
   std_f <- rm_accessor("std_dev", env)
-  cov_f <- rm_accessor("covariance", env, required = FALSE)
   nominal <- as.double(nominal_f(item))
   sigma <- as.double(std_f(item))
   if (length(nominal) != 1L || length(sigma) != 1L) {

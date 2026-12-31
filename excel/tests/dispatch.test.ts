@@ -141,14 +141,18 @@ ${gate.slice(start, end)}`,
   assert.deepEqual(after, before);
 });
 
-await test("Excel gate rejects lint exceptions without a rule or reason", async (): Promise<void> => {
-  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-  const start = gate.indexOf("bad_excel=$(");
-  const end = gate.indexOf("eslint --config excel/eslint.config.mjs", start);
+await test("Excel lint rejects exceptions without a rule or reason", async (): Promise<void> => {
+  const lint = await readFile(new URL("../../tools/lint.sh", import.meta.url), "utf8");
+  const start = lint.indexOf("bad_excel=$(");
+  const end = lint.indexOf("eslint --config excel/eslint.config.mjs", start);
   assert.ok(start > 0 && end > start);
   const directory = await mkdtemp(join(tmpdir(), "helmholtz-excel-"));
   const source = join(directory, "invalid.ts");
-  const script = gate.slice(start, end).replace(" excel --include", ` '${directory}' --include`);
+  const check = lint.slice(start, end).replace(" excel --include", ` '${directory}' --include`);
+  const script = `check_excel() {
+${check}
+}
+check_excel`;
   const directive = ["eslint", "disable"].join("-");
   for (const comment of [
     `// ${directive}`,
@@ -160,6 +164,8 @@ await test("Excel gate rejects lint exceptions without a rule or reason", async 
       (): Buffer => execFileSync("bash", ["-c", script], { stdio: "pipe" }),
       (error: unknown): boolean =>
         error instanceof Error &&
+        "status" in error &&
+        error.status === 1 &&
         "stdout" in error &&
         String(error.stdout).includes(`${source}:1:`),
     );
