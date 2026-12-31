@@ -41,4 +41,17 @@ pub fn surface_tension_batch_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn ancillary_liquid_density_batch_forms() {
+        assert_eq!(ancillary_liquid_density_batch_ratio(&[AncillaryTerm { n: 1.0, t: 1.0 }], 250_i64, 800_i64, &[125_i64], &mut [Err(Error::NoValue { reason: "unset" }); 1], &mut [0.0; 64]), super::super::ancillary_liquid_density_batch(&[AncillaryTerm { n: 1.0, t: 1.0 }], 250.0, 800.0, &[125.0], &mut [Err(Error::NoValue { reason: "unset" }); 1]));
+        let big = ancillary_liquid_density_batch_ratio(&[AncillaryTerm { n: 1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 800_i64, &[125_i64], &mut [Err(Error::NoValue { reason: "unset" }); 1], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn surface_tension_batch_forms() {
+        assert_eq!(surface_tension_batch_ratio(&[AncillaryTerm { n: 1.0, t: 1.0 }], 250_i64, &[125_i64], &mut [Err(Error::NoValue { reason: "unset" }); 1], &mut [0.0; 64]), super::super::surface_tension_batch(&[AncillaryTerm { n: 1.0, t: 1.0 }], 250.0, &[125.0], &mut [Err(Error::NoValue { reason: "unset" }); 1]));
+        let big = surface_tension_batch_ratio(&[AncillaryTerm { n: 1.0, t: 1.0 }], 9_007_199_254_740_993_i64, &[125_i64], &mut [Err(Error::NoValue { reason: "unset" }); 1], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
 }
