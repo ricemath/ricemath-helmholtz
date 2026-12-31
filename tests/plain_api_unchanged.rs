@@ -68,3 +68,21 @@ fn data_has_all_three_kinds() {
     }
     assert!(pinned.contains(" f32 ") && pinned.contains(" f64 "));
 }
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest = std::fs::read_to_string("Cargo.toml").expect("Cargo.toml");
+    let line = manifest
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .expect("libm line");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "the version of libm must be exactly =0.2.16: {line}"
+    );
+    assert!(!line.contains("force-soft-floats"), "{line}");
+}
+
+// not here: error_kind: C function of the header that maps an error to a code; the header test pins its line
+// not here: error_kind_name: C function of the header that gives a text, no number
+// not here: note_text: C function of the header that gives a text, no number

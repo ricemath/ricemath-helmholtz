@@ -1,0 +1,1 @@
+- Exact libm version `=0.2.16`, with a test; new tests for edge inputs (NaN, infinity, -0.0, subnormal and largest numbers, wrong lengths), laws with a fixed seed, and the names of the plain functions. The edge test found no fault: no function changed its behaviour.
