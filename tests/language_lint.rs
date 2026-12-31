@@ -10,7 +10,10 @@ use std::process::{Command, Output};
 fn script() -> Option<PathBuf> {
     let tools = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
     if !tools.is_dir() {
-        let _ = writeln!(std::io::stderr(), "SKIP: tools/ is absent from the crate package");
+        let _ = writeln!(
+            std::io::stderr(),
+            "SKIP: tools/ is absent from the crate package"
+        );
         return None;
     }
     let path = tools.join("lint.sh");
@@ -43,14 +46,27 @@ fn repository(name: &str, script: &Path) -> PathBuf {
     for args in [
         vec!["init", "-q"],
         vec!["add", "."],
-        vec!["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "seed"],
+        vec![
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "seed",
+        ],
         vec!["update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         let output = run(&root, "git", &args);
         assert!(output.status.success(), "{output:?}");
     }
-    for tool in ["dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch"] {
-        let output = Command::new("sh").args(["-c", &format!("command -v {tool}")]).output().unwrap();
+    for tool in [
+        "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr",
+    ] {
+        let output = Command::new("sh")
+            .args(["-c", &format!("command -v {tool}")])
+            .output()
+            .unwrap();
         assert!(output.status.success(), "{output:?}");
         let path = String::from_utf8(output.stdout).unwrap();
         std::os::unix::fs::symlink(path.trim(), root.join("bin").join(tool)).unwrap();
@@ -77,12 +93,12 @@ fn clean_branch_selects_nothing_and_untracked_file_selects_only_its_language() {
     assert!(clean.status.success(), "{clean:?}");
     assert!(clean.stdout.is_empty(), "{clean:?}");
     fs::write(root.join("wasm/new.js"), "// untracked\n").unwrap();
-    fs::write(root.join("bin/node"), "#!/bin/sh\necho checked-node\n").unwrap();
+    fs::write(root.join("bin/node"), "#!/bin/sh\ntouch checked-node\n").unwrap();
     fs::set_permissions(root.join("bin/node"), fs::Permissions::from_mode(0o755)).unwrap();
     let output = lint(&root, &[]);
     assert!(output.status.success(), "{output:?}");
     let text = String::from_utf8_lossy(&output.stdout);
-    assert!(text.contains("checked-node"), "{output:?}");
+    assert!(root.join("checked-node").is_file(), "{output:?}");
     assert!(text.contains("lint: wasm is done"), "{output:?}");
     assert!(!text.contains("lint: capi"), "{output:?}");
 }
@@ -91,7 +107,11 @@ fn clean_branch_selects_nothing_and_untracked_file_selects_only_its_language() {
 fn finding_exits_one_and_names_the_language() {
     let Some(script) = script() else { return };
     let root = repository("finding", &script);
-    fs::write(root.join("bin/node"), "#!/bin/sh\necho bad-syntax\nexit 7\n").unwrap();
+    fs::write(
+        root.join("bin/node"),
+        "#!/bin/sh\necho bad-syntax\nexit 7\n",
+    )
+    .unwrap();
     fs::set_permissions(root.join("bin/node"), fs::Permissions::from_mode(0o755)).unwrap();
     let output = lint(&root, &["wasm"]);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
@@ -106,5 +126,8 @@ fn missing_required_tool_fails() {
     let root = repository("missing", &script);
     let output = lint(&root, &["wasm"]);
     assert_eq!(output.status.code(), Some(1), "{output:?}");
-    assert!(String::from_utf8_lossy(&output.stdout).contains("lint: wasm has findings"), "{output:?}");
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("lint: wasm has findings"),
+        "{output:?}"
+    );
 }
