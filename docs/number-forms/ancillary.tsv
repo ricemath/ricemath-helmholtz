@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-ancillary_pressure	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
-ancillary_liquid_density	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
-ancillary_vapor_density	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
-surface_tension	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 0.8	
-surface_tension_dt	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 0.8	
-ancillary_pressure_dt	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
-ancillary_liquid_density_dt	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
-ancillary_vapor_density_dt	yes	native	yes	rounded	yes		&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
+ancillary_pressure	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
+ancillary_liquid_density	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
+ancillary_vapor_density	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
+surface_tension	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 0.8	
+surface_tension_dt	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 0.8	
+ancillary_pressure_dt	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
+ancillary_liquid_density_dt	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	
+ancillary_vapor_density_dt	yes	native	yes	rounded	yes		&[AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8	

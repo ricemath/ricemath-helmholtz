@@ -26,8 +26,8 @@ mod tests {
 
     #[test]
     fn melting_pressure_forms() {
-        assert_eq!(melting_pressure_ratio(crate::IceForm::Ih, 260_i64), super::super::melting_pressure(crate::IceForm::Ih, 260.0));
-        let big = melting_pressure_ratio(crate::IceForm::Ih, 9_007_199_254_740_993_i64);
+        assert_eq!(melting_pressure_ratio(IceForm::Ih, 260_i64), super::super::melting_pressure(IceForm::Ih, 260.0));
+        let big = melting_pressure_ratio(IceForm::Ih, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 

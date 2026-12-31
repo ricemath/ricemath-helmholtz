@@ -70,8 +70,8 @@ mod tests {
 
     #[test]
     fn power_terms_forms() {
-        assert_eq!(power_terms_ratio(&[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], (1, 2), 1_i64), super::super::power_terms(&[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 0.5, 1.0));
-        let big = power_terms_ratio(&[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(power_terms_ratio(&[PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], (1, 2), 1_i64), super::super::power_terms(&[PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 0.5, 1.0));
+        let big = power_terms_ratio(&[PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("delta")));
     }
 
@@ -91,8 +91,8 @@ mod tests {
 
     #[test]
     fn alphar_forms() {
-        assert_eq!(alphar_ratio(&crate::Residual { power: &[], gauss: &[], nonanalytic: &[] }, (1, 2), 1_i64), super::super::alphar(&crate::Residual { power: &[], gauss: &[], nonanalytic: &[] }, 0.5, 1.0));
-        let big = alphar_ratio(&crate::Residual { power: &[], gauss: &[], nonanalytic: &[] }, 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(alphar_ratio(&Residual { power: &[], gauss: &[], nonanalytic: &[] }, (1, 2), 1_i64), super::super::alphar(&Residual { power: &[], gauss: &[], nonanalytic: &[] }, 0.5, 1.0));
+        let big = alphar_ratio(&Residual { power: &[], gauss: &[], nonanalytic: &[] }, 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("delta")));
     }
 

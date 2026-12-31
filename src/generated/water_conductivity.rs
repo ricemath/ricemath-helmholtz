@@ -37,8 +37,8 @@ mod tests {
 
     #[test]
     fn water_conductivity_enhanced_forms() {
-        assert_eq!(water_conductivity_enhanced_ratio((5_963, 20), 998_i64, &crate::water_conductivity::WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 }), super::super::water_conductivity_enhanced(298.15, 998.0, &crate::water_conductivity::WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 }));
-        let big = water_conductivity_enhanced_ratio(9_007_199_254_740_993_i64, 998_i64, &crate::water_conductivity::WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 });
+        assert_eq!(water_conductivity_enhanced_ratio((5_963, 20), 998_i64, &WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 }), super::super::water_conductivity_enhanced(298.15, 998.0, &WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 }));
+        let big = water_conductivity_enhanced_ratio(9_007_199_254_740_993_i64, 998_i64, &WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 });
         assert_eq!(big.err(), Some(number::refused("t")));
     }
 }
