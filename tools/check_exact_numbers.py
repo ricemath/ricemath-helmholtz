@@ -129,14 +129,13 @@ def literals(code: str) -> list[str]:
                 found.append(literal)
             previous = literal
             pos = match.end()
+        elif code.startswith("..", pos):
+            previous = ".."
+            pos += 2
         else:
-            if code.startswith("..", pos):
-                previous = ".."
-                pos += 2
-            else:
-                if not code[pos].isspace():
-                    previous = code[pos]
-                pos += 1
+            if not code[pos].isspace():
+                previous = code[pos]
+            pos += 1
     return found
 
 
@@ -211,10 +210,10 @@ PASS_CASES = (
     "1.; 2_f64; 0e-18; 1.25e2; 0.0625_f32",
     "// exact-ok-begin: generator\n0.1\n// exact-ok-end\n0.5",
     "// cited-begin: source\n0.1\n// cited-end\n0.5",
-    r"'0'; '.'; '\\'; '\''; '\x30'; '\u{30}'; b'0'; b\"0.1\"; c\"0.1\"",
+    r''''0'; '.'; '\\'; '\''; '\x30'; '\u{30}'; b'0'; b"0.1"; c"0.1"''',
     'r###"0.1 "# /* 0.1 */ "###; br##"0.1"##; cr"0.1"',
     '"// cited:"; /* // exact-ok: */ 0.5',
-    '/*\n#[cfg(test)]\n*/ 0.5',
+    "/*\n#[cfg(test)]\n*/ 0.5",
     'r#"\n#[cfg(test)]\n0.1"#; 0.5',
     "/* level one /* level two /* level three */ */ */ 0.5",
     "#[cfg(test)]\n// cited:",
@@ -240,7 +239,7 @@ FAIL_CASES = (
     "// exact-ok-begin: source\n0.1\n// exact-ok-end\n0.1",
     '"// cited: source"; 0.1',
     "/* // cited: source */ 0.1",
-    '/*\n#[cfg(test)]\n*/ 0.1',
+    "/*\n#[cfg(test)]\n*/ 0.1",
     'r#"\n#[cfg(test)]\n"#; 0.1',
     "fn f<'a>(x: &'a f64) { 0.1 }",
     "// cited-begin: source\n0.1; // exact-ok:",
