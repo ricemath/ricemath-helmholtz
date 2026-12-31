@@ -110,8 +110,7 @@ sub make_record {
         my $value = $data;
 
         # Only fluid embeds another input struct; term names may contain underscores.
-        my @path
-            = ( $kind eq 'fluid' || $kind eq 'component' )
+        my @path = ( $kind eq 'fluid' || $kind eq 'component' )
             && $name =~ /\A(critical|ideal|residual)_(.*)\z/xms ? ( $1, $2 ) : ($name);
         $value = $value->{$_} for @path;
         if ( $type =~ /\A(.*)\[\]\z/xms ) {
@@ -148,19 +147,21 @@ sub mixture_call {
     $fractions = "\0" if !length $fractions;
     push @types,  'opaque';
     push @values, buffer_pointer( \$fractions );
+    my %arity = (
+        reducing_gerg           => 2,
+        reducing_lj             => 2,
+        mixture_alpha           => 4,
+        departure               => 3,
+        mixture_alpha_departure => 5
+    );
+    croak "$name expects $arity{$name} arguments after x" if @args != $arity{$name};
     my $reducing = $name =~ /\Areducing_/xms;
     my $mixture  = $name =~ /\Amixture_/xms;
     my $kind     = $reducing ? 'reducing' : $mixture ? 'mixture_values' : 'derivs';
 
     if ( $reducing || $mixture ) {
         my $data = shift @args;
-        if ( @{$data} != $n ) {
-            Math::RiceMath::Helmholtz::Error::InvalidInput->throw(
-                kind_name => 'invalid_input',
-                field     => $reducing ? 'pure' : 'components',
-                reason    => 'needs one entry per component'
-            );
-        }
+        check_component_count( $data, $n, $reducing ? 'pure' : 'components' );
         push @types,  'opaque';
         push @values, record_array( $reducing ? 'pure_critical' : 'component', $data, \@keep );
     }
@@ -202,6 +203,17 @@ sub mixture_call {
     my $status   = $function->call( @values, pointer($detail) );
     throw_status( $status, $detail ) if $status;
     return mixture_result( $out, $kind, $n, \@slopes );
+}
+
+sub check_component_count {
+    my ( $data, $n, $field ) = @_;
+    return if @{$data} == $n;
+    Math::RiceMath::Helmholtz::Error::InvalidInput->throw(
+        kind_name => 'invalid_input',
+        field     => $field,
+        reason    => 'needs one entry per component'
+    );
+    return;
 }
 
 sub mixture_result {
