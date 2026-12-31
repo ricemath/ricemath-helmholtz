@@ -605,7 +605,3 @@ pub fn mixture_alpha_departure<T: Float>(
     Ok(m)
 }
 
-#[rustfmt::skip]
-#[path = "generated/mixture.rs"]
-mod forms;
-pub use forms::*;
