@@ -35,7 +35,6 @@ ancillary_vapor_density_u: ada csharp fortran java matlab perl r wasm
 boyle_temperature_f32: ada cobol excel excel-xll fortran r wasm
 critical_point_f32: ada cobol excel excel-xll fortran go r wasm
 density_pt_f32: ada cobol excel excel-xll fortran r wasm
-departure: perl
 departure_f32: ada cobol excel excel-xll fortran go perl r wasm
 double_exp_terms_f32: ada cobol excel excel-xll fortran go r wasm
 flash_ph_f32: ada cobol excel excel-xll fortran go r wasm
@@ -53,15 +52,11 @@ melting_pressure_propagate: ada excel excel-xll fortran matlab perl
 melting_pressure_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 melting_pressure_u: ada csharp excel fortran java matlab perl r wasm
 melting_range_f32: ada cobol excel excel-xll fortran go r wasm
-mixture_alpha: fortran perl
-mixture_alpha_departure: fortran perl
 mixture_alpha_departure_f32: ada cobol excel excel-xll fortran go perl r wasm
 mixture_alpha_f32: ada cobol excel excel-xll fortran go perl r wasm
 nonanalytic_terms_f32: ada cobol excel excel-xll fortran r wasm
 power_terms_f32: ada cobol excel excel-xll fortran r wasm
-reducing_gerg: perl
 reducing_gerg_f32: ada cobol excel excel-xll fortran go perl r wasm
-reducing_lj: perl
 reducing_lj_f32: ada cobol excel excel-xll fortran go perl r wasm
 saturation_p_f32: ada cobol excel excel-xll fortran go r wasm
 saturation_p_from_ancillary_f32: ada cobol excel excel-xll fortran go r wasm
@@ -89,7 +84,6 @@ surface_tension_propagate: ada excel excel-xll matlab perl
 surface_tension_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 surface_tension_u: ada csharp fortran java matlab perl r wasm
 vaporization_f32: ada cobol excel excel-xll fortran go r wasm
-version: cobol excel-xll
 virial_b_dt_f32: ada cobol excel excel-xll fortran go r wasm
 virial_b_f32: ada cobol excel excel-xll fortran r wasm
 virial_c_f32: ada cobol excel excel-xll fortran r wasm

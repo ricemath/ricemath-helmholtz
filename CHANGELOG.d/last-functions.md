@@ -1,0 +1,1 @@
+- Add Perl mixture and departure interfaces with reference replay tests, document the COBOL version call, expose XLL version text, and record the Fortran nested-component boundary.
