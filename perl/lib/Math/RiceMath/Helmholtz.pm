@@ -139,6 +139,13 @@ for my $row (@table) {
         *{$name} = sub { return Math::RiceMath::Helmholtz::FFI::call( $row, $precision, @_ ); };
     }
 }
+push @EXPORT_OK, qw(reducing_gerg reducing_lj mixture_alpha departure mixture_alpha_departure);
+sub reducing_gerg { return Math::RiceMath::Helmholtz::FFI::mixture_call('reducing_gerg', @_); }
+sub reducing_lj { return Math::RiceMath::Helmholtz::FFI::mixture_call('reducing_lj', @_); }
+sub mixture_alpha { return Math::RiceMath::Helmholtz::FFI::mixture_call('mixture_alpha', @_); }
+sub departure { return Math::RiceMath::Helmholtz::FFI::mixture_call('departure', @_); }
+sub mixture_alpha_departure { return Math::RiceMath::Helmholtz::FFI::mixture_call('mixture_alpha_departure', @_); }
+
 1;
 __END__
 =head1 NAME

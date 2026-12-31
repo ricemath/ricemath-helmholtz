@@ -6,6 +6,14 @@ use Scalar::Util                     qw(blessed reftype looks_like_number);
 use Math::RiceMath::Helmholtz::Error ();
 my ( $ffi, %classes, %functions );
 my %layouts = (
+    pure_critical => 't_c rho_c',
+    gerg_pair => 'beta_t gamma_t beta_v gamma_v',
+    lj_pair => 'zeta_t zeta_v',
+    gerg => 'n d:uint32 t eta epsilon beta gamma',
+    reducing => 't_r rho_r',
+    component => 'critical:pure_critical ideal:ideal residual:residual',
+    departure_pair => 'f power:power[] gerg:gerg[]',
+    mixture_values => 'ideal:derivs residual:derivs',
     ancillary   => 'n t',
     planck      => 'v theta',
     ideal_power => 'n t',
@@ -103,7 +111,7 @@ sub make_record {
 
         # Only fluid embeds another input struct; term names may contain underscores.
         my @path
-            = $kind eq 'fluid' && $name =~ /\A(ideal|residual)_(.*)\z/xms ? ( $1, $2 ) : ($name);
+            = ($kind eq 'fluid' || $kind eq 'component') && $name =~ /\A(critical|ideal|residual)_(.*)\z/xms ? ( $1, $2 ) : ($name);
         $value = $value->{$_} for @path;
         if ( $type =~ /\A(.*)\[\]\z/xms ) {
             my $array_kind = $1;
@@ -119,6 +127,86 @@ sub make_record {
     }
     push @{$keep}, $item;
     return $item;
+}
+
+# Retain each record and its nested slices until the native call returns.
+sub record_array {
+    my ($kind, $data, $keep) = @_;
+    my $bytes = join q{}, map { ${make_record($kind, 'double', $_, $keep)} } @{$data};
+    $bytes = "\0" if !length $bytes;
+    push @{$keep}, \$bytes;
+    return buffer_pointer(\$bytes);
+}
+
+sub mixture_call {
+    my ($name, $x, @args) = @_;
+    init();
+    my $n = @{$x};
+    my (@types, @values, @keep);
+    my $fractions = pack 'd*', @{$x};
+    $fractions = "\0" if !length $fractions;
+    push @types, 'opaque';
+    push @values, buffer_pointer(\$fractions);
+    my $reducing = $name =~ /\Areducing_/xms;
+    my $mixture = $name =~ /\Amixture_/xms;
+    my $kind = $reducing ? 'reducing' : $mixture ? 'mixture_values' : 'derivs';
+    if ($reducing || $mixture) {
+        my $data = shift @args;
+        if (@{$data} != $n) {
+            Math::RiceMath::Helmholtz::Error::InvalidInput->throw(
+                kind_name => 'invalid_input', field => $reducing ? 'pure' : 'components',
+                reason => 'needs one entry per component');
+        }
+        push @types, 'opaque';
+        push @values, record_array($reducing ? 'pure_critical' : 'component', $data, \@keep);
+    }
+    push @types, 'size_t';
+    push @values, $n;
+    if ($reducing || !$mixture) {
+        my $pairs = shift @args;
+        my $pair_kind = $reducing ? ($name eq 'reducing_gerg' ? 'gerg_pair' : 'lj_pair') : 'departure_pair';
+        push @types, 'opaque', 'size_t';
+        push @values, record_array($pair_kind, $pairs, \@keep), scalar @{$pairs};
+    }
+    if ($mixture) {
+        my $r = shift @args;
+        push @types, 'opaque';
+        push @values, pointer(make_record('reducing', 'double', $r, \@keep));
+    }
+    if (!$reducing) {
+        push @types, 'double', 'double';
+        push @values, shift @args, shift @args;
+    }
+    my @slopes = map { pack 'd*', (0) x ($n || 1) } 1..($name eq 'departure' ? 1 : 2);
+    for my $slope (@slopes) {
+        push @types, 'opaque';
+        push @values, buffer_pointer(\$slope);
+    }
+    my $out = $classes{"$kind/double"}->new;
+    my $detail = $classes{'detail/double'}->new;
+    push @types, 'opaque';
+    push @values, pointer($out);
+    if ($name eq 'mixture_alpha_departure') {
+        my $pairs = shift @args;
+        push @types, 'opaque', 'size_t';
+        push @values, record_array('departure_pair', $pairs, \@keep), scalar @{$pairs};
+    }
+    croak "$name has extra arguments" if @args;
+    my $cname = 'rm_helmholtz_' . $name;
+    my $function = $functions{$cname} //= $ffi->function($cname, [@types, 'opaque'], 'sint32');
+    my $status = $function->call(@values, pointer($detail));
+    throw_status($status, $detail) if $status;
+    my %result;
+    for my $field (layout($kind)) {
+        my $key = $field->[0];
+        if ($mixture) {
+            my ($part, $member) = split /_/xms, $key, 2;
+            $result{$part}{$member} = $out->$key;
+        } else { $result{$key} = $out->$key; }
+    }
+    my @keys = $reducing ? qw(dt_dx drho_dx) : $mixture ? qw(ideal_dx residual_dx) : ('dx');
+    for my $i (0..$#keys) { $result{$keys[$i]} = [ (unpack 'd*', $slopes[$i])[0..$n-1] ]; }
+    return \%result;
 }
 
 sub c_text { my ($text) = @_; $text =~ s/\0.*\z//xms; return $text; }
