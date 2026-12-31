@@ -2620,6 +2620,8 @@ For an `f64` function `name`, the plain form takes `f64`; `name_f32` takes `f32`
 
 For example, with `terms = [AncillaryTerm { n: 1.0, t: 1.0 }]`, `ancillary_liquid_density(&terms, 250.0, 800.0, 125.0)` returns `Ok(1200.0)`; passing `125.0_f32` to the same generic call returns `Ok(1200.0_f32)`. With exact measurements, `ancillary_liquid_density_u` returns a value of `1200.0` and standard deviation `0.0`. The `_ratio` form with `250`, `800`, and `125` also returns `Ok(1200.0)`.
 
+The library borrows coefficient slices and allocates nothing. Transcendental operations use `libm`.
+
 ## Numbers with an uncertainty
 
 You do not need this section to use the library. Use it when you measured an input and want the standard deviation of the result. The plain call stays as it is.

@@ -553,6 +553,31 @@ fn list_examples_7_succeed() {
 }
 
 #[test]
+fn documented_number_form_examples_return_the_listed_values() {
+    use crate_api::ancillary::ancillary_liquid_density_u;
+    use crate_api::uncertain::Measured;
+    use crate_api::{AncillaryTerm, ancillary_liquid_density, ancillary_liquid_density_ratio};
+
+    let terms = [AncillaryTerm { n: 1.0_f64, t: 1.0 }];
+    assert_eq!(
+        ancillary_liquid_density(&terms, 250.0, 800.0, 125.0),
+        Ok(1200.0)
+    );
+    let terms_f32 = [AncillaryTerm { n: 1.0_f32, t: 1.0 }];
+    assert_eq!(
+        ancillary_liquid_density(&terms_f32, 250.0, 800.0, 125.0),
+        Ok(1200.0_f32)
+    );
+    let uncertain =
+        ancillary_liquid_density_u(&terms, 250.0, 800.0, Measured::exact(125.0)).unwrap();
+    assert_eq!((uncertain.value, uncertain.std_dev), (1200.0, 0.0));
+    assert_eq!(
+        ancillary_liquid_density_ratio(&terms, 250, 800, 125),
+        Ok(1200.0)
+    );
+}
+
+#[test]
 fn exact_integer_inputs_are_refused_when_f64_would_round_them() {
     use crate_api::{ExactNumber, Fraction};
 
