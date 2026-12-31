@@ -1,5 +1,7 @@
 name = "ricemath_helmholtz"
 description = "Generic multiparameter Helmholtz equation-of-state engine for pure fluids"
 version = "0.1.2"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
 licenses = "MIT OR Apache-2.0"
 project-files = ["ricemath_helmholtz.gpr"]

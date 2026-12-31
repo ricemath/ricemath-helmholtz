@@ -1,0 +1,1 @@
+- Ada package authors and maintainers fixed in ada/alire.toml; a test checks them and the Go module name (tests/ada_package_fields.rs). maintainers-logins left unchanged (absent, so empty).
