@@ -224,23 +224,31 @@ fn worked_examples_print_the_documented_results() -> Result<(), std::io::Error> 
         "/docs/pages/examples.md"
     ))?;
     let blocks: Vec<&str> = page.split("```rust\n").skip(1).collect();
-    assert!(blocks.len() >= 3, "need at least three worked Rust examples");
+    assert!(
+        blocks.len() >= 3,
+        "need at least three worked Rust examples"
+    );
     let mut programs = Vec::new();
     let mut expected = Vec::new();
     for (at, block) in blocks.iter().enumerate() {
         let (source, after) = block.split_once("```").unwrap_or_default();
         let (_, after_python) = after.split_once("```python\n").unwrap_or_default();
         let (_, after_python) = after_python.split_once("```").unwrap_or_default();
-        let (_, output) = after_python
-            .split_once("```text\n")
-            .unwrap_or_default();
+        let (_, output) = after_python.split_once("```text\n").unwrap_or_default();
         let (output, _) = output.split_once("```").unwrap_or_default();
         assert!(!source.is_empty(), "empty Rust example {at}");
         assert!(!output.trim().is_empty(), "missing result for example {at}");
-        programs.push((format!("worked{at}"), format!("fn main() {{\n{source}\n}}\n")));
+        programs.push((
+            format!("worked{at}"),
+            format!("fn main() {{\n{source}\n}}\n"),
+        ));
         expected.push(output.trim().to_string());
     }
-    for (at, (output, want)) in run_programs("worked", &programs)?.iter().zip(&expected).enumerate() {
+    for (at, (output, want)) in run_programs("worked", &programs)?
+        .iter()
+        .zip(&expected)
+        .enumerate()
+    {
         assert_eq!(output.trim(), want, "worked example {at}");
     }
     Ok(())

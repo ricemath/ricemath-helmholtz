@@ -4,3 +4,6 @@ Examples will use synthetic caller data and existing public APIs from different 
 I will run the focused Rust example test and page checks, not the long full gate.
 Checked the existing test: README Rust blocks run against the local crate and compare text output.
 Next I will add a compact page block reader and runnable examples for the new page.
+The focused worked-example test now passes, along with the page checker and rustfmt.
+The ancillary result is 722390.140 Pa; test compares all Rust examples against their text outputs.
+I am checking tracked-file status and then will report the verified scope and gate limitation.
