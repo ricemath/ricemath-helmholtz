@@ -2616,9 +2616,9 @@ Input rules:
 
 ## Number types
 
-For a function `name`, the plain form takes `f64`; `name_f32` takes `f32` and rounds its result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. A ratio result is exact only when the list marks its formula `exact`; otherwise each ratio is rounded once to `f64` before the plain calculation. A 64-bit integer that `f64` cannot hold exactly is an error, not a rounded input. The full list is in [docs/number-forms.tsv](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/number-forms.tsv).
+For an `f64` function `name`, the plain form takes `f64`; `name_f32` takes `f32` and rounds its result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. Functions generic over `Float` accept `f32` directly through `name`. A ratio result is exact only when the list marks its formula `exact`; otherwise each ratio is rounded once to `f64` before the plain calculation. A 64-bit integer that `f64` cannot hold exactly is an error, not a rounded input. The full list is in [docs/number-forms.tsv](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/number-forms.tsv).
 
-For example, with `terms = [AncillaryTerm { n: 1.0, t: 1.0 }]`, `ancillary_liquid_density(&terms, 250.0, 800.0, 125.0)` returns `Ok(1200.0)`; the `_f32` form returns `Ok(1200.0_f32)`. With exact measurements, `ancillary_liquid_density_u` returns a value of `1200.0` and standard deviation `0.0`. The `_ratio` form with `250`, `800`, and `125` also returns `Ok(1200.0)`.
+For example, with `terms = [AncillaryTerm { n: 1.0, t: 1.0 }]`, `ancillary_liquid_density(&terms, 250.0, 800.0, 125.0)` returns `Ok(1200.0)`; passing `125.0_f32` to the same generic call returns `Ok(1200.0_f32)`. With exact measurements, `ancillary_liquid_density_u` returns a value of `1200.0` and standard deviation `0.0`. The `_ratio` form with `250`, `800`, and `125` also returns `Ok(1200.0)`.
 
 ## Numbers with an uncertainty
 
