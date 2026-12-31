@@ -63,8 +63,11 @@ fn repository(name: &str, script: &Path) -> PathBuf {
     for tool in [
         "dirname", "mktemp", "git", "cut", "sort", "grep", "cat", "touch", "tr", "rm",
     ] {
-        let path = Path::new("/usr/bin").join(tool);
-        assert!(path.is_file(), "missing test utility: {tool}");
+        let path = ["/usr/bin", "/bin"]
+            .into_iter()
+            .map(|folder| Path::new(folder).join(tool))
+            .find(|path| path.is_file())
+            .unwrap();
         std::os::unix::fs::symlink(path, root.join("bin").join(tool)).unwrap();
     }
     root
@@ -124,6 +127,59 @@ fn missing_required_tool_fails() {
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     assert!(
         String::from_utf8_lossy(&output.stdout).contains("lint: wasm has findings"),
+        "{output:?}"
+    );
+}
+
+#[test]
+fn committed_change_selects_only_its_language() {
+    let Some(script) = script() else { return };
+    let root = repository("committed", &script);
+    fs::write(root.join("wasm/seed.js"), "// changed\n").unwrap();
+    for args in [
+        vec!["add", "wasm/seed.js"],
+        vec![
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "change",
+        ],
+    ] {
+        let output = run(&root, "git", &args);
+        assert!(output.status.success(), "{output:?}");
+    }
+    fs::write(root.join("bin/node"), "#!/bin/sh\nexit 0\n").unwrap();
+    fs::set_permissions(root.join("bin/node"), fs::Permissions::from_mode(0o755)).unwrap();
+    let output = lint(&root, &[]);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "lint: wasm is done\n"
+    );
+}
+
+#[test]
+fn early_check_failure_is_not_hidden_by_a_later_success() {
+    let Some(script) = script() else { return };
+    let root = repository("early-failure", &script);
+    fs::create_dir_all(root.join("tools/lint")).unwrap();
+    fs::write(root.join("tools/lint/tsconfig.lint.json"), "{}\n").unwrap();
+    fs::write(root.join("bin/node"), "#!/bin/sh\nexit 0\n").unwrap();
+    fs::write(root.join("bin/tsc"), "#!/bin/sh\necho type-error\nexit 2\n").unwrap();
+    for tool in ["node", "tsc"] {
+        fs::set_permissions(
+            root.join("bin").join(tool),
+            fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+    }
+    let output = lint(&root, &["wasm"]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("type-error"),
         "{output:?}"
     );
 }
