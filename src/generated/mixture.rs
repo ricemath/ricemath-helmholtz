@@ -99,4 +99,47 @@ pub fn mixture_alpha_departure_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn reducing_gerg_forms() {
+        let (mut dt_dx_f64, mut dt_dx_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut drho_dx_f64, mut drho_dx_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(reducing_gerg_ratio(&[1_i64], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut dt_dx_f64, &mut drho_dx_f64, &mut [0.0; 64]), super::super::reducing_gerg(&[1.0], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut dt_dx_f64, &mut drho_dx_f64));
+        let big = reducing_gerg_ratio(&[9_007_199_254_740_993_i64], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut dt_dx_f64, &mut drho_dx_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn reducing_lj_forms() {
+        let (mut dt_dx_f64, mut dt_dx_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut drho_dx_f64, mut drho_dx_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(reducing_lj_ratio(&[1_i64], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut dt_dx_f64, &mut drho_dx_f64, &mut [0.0; 64]), super::super::reducing_lj(&[1.0], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut dt_dx_f64, &mut drho_dx_f64));
+        let big = reducing_lj_ratio(&[9_007_199_254_740_993_i64], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut dt_dx_f64, &mut drho_dx_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mixture_alpha_forms() {
+        let (mut ideal_dx_f64, mut ideal_dx_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut residual_dx_f64, mut residual_dx_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(mixture_alpha_ratio(&[1_i64], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, (1, 2), 1_i64, &mut ideal_dx_f64, &mut residual_dx_f64, &mut [0.0; 64]), super::super::mixture_alpha(&[1.0], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, 0.5, 1.0, &mut ideal_dx_f64, &mut residual_dx_f64));
+        let big = mixture_alpha_ratio(&[9_007_199_254_740_993_i64], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, (1, 2), 1_i64, &mut ideal_dx_f64, &mut residual_dx_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn departure_forms() {
+        let (mut dx_f64, mut dx_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(departure_ratio(&[1_i64], &[], (1, 2), 1_i64, &mut dx_f64, &mut [0.0; 64]), super::super::departure(&[1.0], &[], 0.5, 1.0, &mut dx_f64));
+        let big = departure_ratio(&[9_007_199_254_740_993_i64], &[], (1, 2), 1_i64, &mut dx_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn mixture_alpha_departure_forms() {
+        let (mut ideal_dx_f64, mut ideal_dx_f32) = ([0.0; 1], [0.0; 1]);
+        let (mut residual_dx_f64, mut residual_dx_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(mixture_alpha_departure_ratio(&[1_i64], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, &[], (1, 2), 1_i64, &mut ideal_dx_f64, &mut residual_dx_f64, &mut [0.0; 64]), super::super::mixture_alpha_departure(&[1.0], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, &[], 0.5, 1.0, &mut ideal_dx_f64, &mut residual_dx_f64));
+        let big = mixture_alpha_departure_ratio(&[9_007_199_254_740_993_i64], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, &[], (1, 2), 1_i64, &mut ideal_dx_f64, &mut residual_dx_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }

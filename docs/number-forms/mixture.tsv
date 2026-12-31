@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-reducing_gerg	yes	native	-	rounded	yes		?	?
-reducing_lj	yes	native	-	rounded	yes		?	?
-mixture_alpha	yes	native	-	rounded	yes		?	?
-departure	yes	native	-	rounded	yes		?	?
-mixture_alpha_departure	yes	native	-	rounded	yes		?	?
+reducing_gerg	yes	native	-	rounded	yes		&[1.0], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do
+reducing_lj	yes	native	-	rounded	yes		&[1.0], &[crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }], &[], &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do
+mixture_alpha	yes	native	-	rounded	yes		&[1.0], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, 0.5, 1.0, &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do
+departure	yes	native	-	rounded	yes		&[1.0], &[], 0.5, 1.0, &mut [0.0; 1]	uncertain: to do
+mixture_alpha_departure	yes	native	-	rounded	yes		&[1.0], &[crate::mixture::Component { critical: crate::mixture::PureCritical { t_c: 1.0, rho_c: 1.0 }, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }], crate::mixture::Reducing { t_r: 1.0, rho_r: 1.0 }, &[], 0.5, 1.0, &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do

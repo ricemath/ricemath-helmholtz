@@ -91,21 +91,19 @@ pub use fluid::{
     PlanckEinstein, PowerTerm, Residual,
 };
 pub use number::{ExactNumber, Fraction};
-pub use water_conductivity::{
-    WaterConductivityCritical, water_conductivity, water_conductivity_enhanced,
-};
-pub use water_viscosity::{water_viscosity, water_viscosity_enhanced};
+pub use water_conductivity::{WaterConductivityCritical, water_conductivity, water_conductivity_enhanced, water_conductivity_ratio, water_conductivity_enhanced_ratio};
+pub use water_viscosity::{water_viscosity, water_viscosity_enhanced, water_viscosity_ratio, water_viscosity_enhanced_ratio};
 
-pub use ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density};
-pub use density::density_pt;
-pub use flash::{FlashPhase, PtFlash, flash_pt};
-pub use ideal::alpha0;
-pub use residual::{alphar, gauss_terms, nonanalytic_terms, power_terms};
-pub use saturation::{Saturation, saturation_t};
-pub use saturation_p::{SaturationP, saturation_p};
-pub use state::{State, state};
-pub use virial::{boyle_temperature, virial_b, virial_c};
-pub use water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure};
+pub use ancillary::{ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density, ancillary_liquid_density_ratio, ancillary_pressure_ratio, ancillary_vapor_density_ratio};
+pub use density::{density_pt, density_pt_ratio};
+pub use flash::{FlashPhase, PtFlash, flash_pt, flash_pt_ratio};
+pub use ideal::{alpha0, alpha0_ratio};
+pub use residual::{alphar, gauss_terms, nonanalytic_terms, power_terms, alphar_ratio, gauss_terms_ratio, nonanalytic_terms_ratio, power_terms_ratio};
+pub use saturation::{Saturation, saturation_t, saturation_t_ratio};
+pub use saturation_p::{SaturationP, saturation_p, saturation_p_ratio};
+pub use state::{State, state, state_ratio};
+pub use virial::{boyle_temperature, virial_b, virial_c, boyle_temperature_ratio, virial_b_ratio, virial_c_ratio};
+pub use water_melting::{IceForm, melting_pressure, melting_range, sublimation_pressure, melting_pressure_ratio, sublimation_pressure_ratio};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

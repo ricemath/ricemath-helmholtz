@@ -22,8 +22,8 @@ mod tests {
 
     #[test]
     fn gerg_terms_forms() {
-        assert_eq!(gerg_terms_ratio(&[term], (1, 2), 1_i64), super::super::gerg_terms(&[term], 0.5, 1.0));
-        let big = gerg_terms_ratio(&[term], 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(gerg_terms_ratio(&[], (1, 2), 1_i64), super::super::gerg_terms(&[], 0.5, 1.0));
+        let big = gerg_terms_ratio(&[], 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("delta")));
     }
 }

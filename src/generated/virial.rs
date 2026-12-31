@@ -67,4 +67,45 @@ pub fn joule_thomson_inversion_zero_density_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn virial_b_forms() {
+        assert_eq!(virial_b_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3_i64), super::super::virial_b(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3.0));
+        let big = virial_b_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn virial_c_forms() {
+        assert_eq!(virial_c_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3_i64), super::super::virial_c(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3.0));
+        let big = virial_c_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn boyle_temperature_forms() {
+        assert_eq!(boyle_temperature_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, (1, 2), (3, 2)), super::super::boyle_temperature(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 0.5, 1.5));
+        let big = boyle_temperature_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (3, 2));
+        assert_eq!(big.err(), Some(number::refused("t_lo")));
+    }
+
+    #[test]
+    fn virial_b_dt_forms() {
+        assert_eq!(virial_b_dt_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3_i64), super::super::virial_b_dt(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3.0));
+        let big = virial_b_dt_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn joule_thomson_zero_density_forms() {
+        assert_eq!(joule_thomson_zero_density_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3_i64), super::super::joule_thomson_zero_density(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 3.0));
+        let big = joule_thomson_zero_density_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn joule_thomson_inversion_zero_density_forms() {
+        assert_eq!(joule_thomson_inversion_zero_density_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, (3, 2), (5, 2)), super::super::joule_thomson_inversion_zero_density(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 1.5, 2.5));
+        let big = joule_thomson_inversion_zero_density_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: 1.0, d: 1, t: 0.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (5, 2));
+        assert_eq!(big.err(), Some(number::refused("t_lo")));
+    }
 }

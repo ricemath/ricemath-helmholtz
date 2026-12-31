@@ -110,4 +110,59 @@ pub fn ancillary_vapor_density_dt_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn ancillary_pressure_forms() {
+        assert_eq!(ancillary_pressure_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, 1_i64, (4, 5)), super::super::ancillary_pressure(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8));
+        let big = ancillary_pressure_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 1_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn ancillary_liquid_density_forms() {
+        assert_eq!(ancillary_liquid_density_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, 1_i64, (4, 5)), super::super::ancillary_liquid_density(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8));
+        let big = ancillary_liquid_density_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 1_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn ancillary_vapor_density_forms() {
+        assert_eq!(ancillary_vapor_density_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, 1_i64, (4, 5)), super::super::ancillary_vapor_density(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8));
+        let big = ancillary_vapor_density_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 1_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn surface_tension_forms() {
+        assert_eq!(surface_tension_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, (4, 5)), super::super::surface_tension(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 0.8));
+        let big = surface_tension_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn surface_tension_dt_forms() {
+        assert_eq!(surface_tension_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, (4, 5)), super::super::surface_tension_dt(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 0.8));
+        let big = surface_tension_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn ancillary_pressure_dt_forms() {
+        assert_eq!(ancillary_pressure_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, 1_i64, (4, 5)), super::super::ancillary_pressure_dt(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8));
+        let big = ancillary_pressure_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 1_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn ancillary_liquid_density_dt_forms() {
+        assert_eq!(ancillary_liquid_density_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, 1_i64, (4, 5)), super::super::ancillary_liquid_density_dt(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8));
+        let big = ancillary_liquid_density_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 1_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
+
+    #[test]
+    fn ancillary_vapor_density_dt_forms() {
+        assert_eq!(ancillary_vapor_density_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1_i64, 1_i64, (4, 5)), super::super::ancillary_vapor_density_dt(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 1.0, 1.0, 0.8));
+        let big = ancillary_vapor_density_dt_ratio(&[crate::AncillaryTerm { n: -1.0, t: 1.0 }], 9_007_199_254_740_993_i64, 1_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("t_crit")));
+    }
 }

@@ -32,4 +32,17 @@ pub fn state_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn state_derived_forms() {
+        assert_eq!(state_derived_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 3_i64, (1, 10)), super::super::state_derived(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 3.0, 0.1));
+        let big = state_derived_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (1, 10));
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn state_forms() {
+        assert_eq!(state_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 3_i64, (1, 10)), super::super::state(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 3.0, 0.1));
+        let big = state_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (1, 10));
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

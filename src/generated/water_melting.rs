@@ -24,4 +24,17 @@ pub fn sublimation_pressure_ratio(t: impl ExactNumber) -> Result<f64, Error> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn melting_pressure_forms() {
+        assert_eq!(melting_pressure_ratio(crate::IceForm::Ih, 260_i64), super::super::melting_pressure(crate::IceForm::Ih, 260.0));
+        let big = melting_pressure_ratio(crate::IceForm::Ih, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn sublimation_pressure_forms() {
+        assert_eq!(sublimation_pressure_ratio(260_i64), super::super::sublimation_pressure(260.0));
+        let big = sublimation_pressure_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

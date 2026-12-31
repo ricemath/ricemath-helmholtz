@@ -32,4 +32,17 @@ pub fn sinh_cosh_terms_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn alpha0_forms() {
+        assert_eq!(alpha0_ratio(&crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, (1, 2), 1_i64), super::super::alpha0(&crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, 0.5, 1.0));
+        let big = alpha0_ratio(&crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("delta")));
+    }
+
+    #[test]
+    fn sinh_cosh_terms_forms() {
+        assert_eq!(sinh_cosh_terms_ratio(&[crate::PlanckEinstein { n: 1.0, theta: 1.0 }], &[crate::PlanckEinstein { n: 0.5, theta: 2.0 }], 1_i64), super::super::sinh_cosh_terms(&[crate::PlanckEinstein { n: 1.0, theta: 1.0 }], &[crate::PlanckEinstein { n: 0.5, theta: 2.0 }], 1.0));
+        let big = sinh_cosh_terms_ratio(&[crate::PlanckEinstein { n: 1.0, theta: 1.0 }], &[crate::PlanckEinstein { n: 0.5, theta: 2.0 }], 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("tau")));
+    }
 }

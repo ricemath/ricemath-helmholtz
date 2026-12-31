@@ -91,4 +91,45 @@ pub fn flash_trho_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn flash_pt_forms() {
+        assert_eq!(flash_pt_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, (3, 10), 3_i64), super::super::flash_pt(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 0.3, 3.0));
+        let big = flash_pt_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, 3_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn flash_ph_forms() {
+        assert_eq!(flash_ph_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, (3, 10), (15, 2), 2_i64, 4_i64), super::super::flash_ph(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 0.3, 7.5, 2.0, 4.0));
+        let big = flash_ph_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (15, 2), 2_i64, 4_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn flash_ps_forms() {
+        assert_eq!(flash_ps_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, (3, 10), 0_i64, 2_i64, 4_i64), super::super::flash_ps(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 0.3, 0.0, 2.0, 4.0));
+        let big = flash_ps_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, 0_i64, 2_i64, 4_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn flash_tq_forms() {
+        assert_eq!(flash_tq_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, (4, 5), (1, 2), (5, 2), (1, 10)), super::super::flash_tq(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 0.8, 0.5, 2.5, 0.1));
+        let big = flash_tq_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (1, 2), (5, 2), (1, 10));
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
+
+    #[test]
+    fn flash_pq_forms() {
+        assert_eq!(flash_pq_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, (1, 10), (1, 2), (4, 5), (5, 2), (1, 10)), super::super::flash_pq(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 0.1, 0.5, 0.8, 2.5, 0.1));
+        let big = flash_pq_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (1, 2), (4, 5), (5, 2), (1, 10));
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn flash_trho_forms() {
+        assert_eq!(flash_trho_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, (4, 5), (1, 2), (5, 2), (1, 10)), super::super::flash_trho(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 0.8, 0.5, 2.5, 0.1));
+        let big = flash_trho_ratio(&crate::Fluid { t_red: 1.0, rho_red: 1.0, r: 1.0, molar_mass: 1.0, t_crit: 1.0, p_crit: 1.0 / 3.0, rho_crit: 1.0, rho_max: 4.0, ideal: crate::Ideal { a1: 0.0, a2: 0.0, c: 1.5, power: &[], planck: &[] }, residual: crate::Residual { power: &[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], gauss: &[], nonanalytic: &[] } }, 9_007_199_254_740_993_i64, (1, 2), (5, 2), (1, 10));
+        assert_eq!(big.err(), Some(number::refused("t")));
+    }
 }

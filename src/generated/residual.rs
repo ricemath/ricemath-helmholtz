@@ -69,9 +69,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn power_terms_forms() {
+        assert_eq!(power_terms_ratio(&[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], (1, 2), 1_i64), super::super::power_terms(&[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 0.5, 1.0));
+        let big = power_terms_ratio(&[crate::PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, crate::PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("delta")));
+    }
+
+    #[test]
+    fn gauss_terms_forms() {
+        assert_eq!(gauss_terms_ratio(&[], (1, 2), 1_i64), super::super::gauss_terms(&[], 0.5, 1.0));
+        let big = gauss_terms_ratio(&[], 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("delta")));
+    }
+
+    #[test]
+    fn nonanalytic_terms_forms() {
+        assert_eq!(nonanalytic_terms_ratio(&[], (1, 2), 1_i64), super::super::nonanalytic_terms(&[], 0.5, 1.0));
+        let big = nonanalytic_terms_ratio(&[], 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("delta")));
+    }
+
+    #[test]
+    fn alphar_forms() {
+        assert_eq!(alphar_ratio(&crate::Residual { power: &[], gauss: &[], nonanalytic: &[] }, (1, 2), 1_i64), super::super::alphar(&crate::Residual { power: &[], gauss: &[], nonanalytic: &[] }, 0.5, 1.0));
+        let big = alphar_ratio(&crate::Residual { power: &[], gauss: &[], nonanalytic: &[] }, 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("delta")));
+    }
+
+    #[test]
     fn double_exp_terms_forms() {
-        assert_eq!(double_exp_terms_ratio(&[term], 0_i64, 1_i64), super::super::double_exp_terms(&[term], 0.0, 1.0));
-        let big = double_exp_terms_ratio(&[term], 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(double_exp_terms_ratio(&[], (1, 2), 1_i64), super::super::double_exp_terms(&[], 0.5, 1.0));
+        let big = double_exp_terms_ratio(&[], 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("delta")));
     }
 }
