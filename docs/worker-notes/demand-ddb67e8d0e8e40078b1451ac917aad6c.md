@@ -2,3 +2,5 @@
 - unit tests in src/number.rs pass (5/5). Next: fix cargo package step in tools/gate.sh (--config patch)
 - gate.sh: added --config patch to cargo package and unpacked cargo test (lines ~333,351)
 - joined parts (baseline.txt, CHANGELOG.md). running check_lints
+- lib number tests + doctest checked; clippy+fmt+check_lints+cargo package(with patch) ok
+- final: gate.sh cargo package/unpacked test now pass --config patch; number.rs tests pass; stopping.
