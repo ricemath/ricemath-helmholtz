@@ -18,6 +18,8 @@
 //! EOS units: SI, molar. `T` in K, `rho` in mol/m^3, `p` in Pa, energies in J/mol, entropy and
 //! heat capacities in J/(mol K), the speed of sound in m/s (the molar mass in kg/mol).
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: the
 //! coefficients are borrowed slices. All transcendental math goes through `libm`, so results
 //! are the same bits on every platform.
@@ -52,6 +54,7 @@
 mod dual;
 mod error;
 mod float;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -83,6 +86,7 @@ pub mod water_viscosity;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use fluid::{
     AncillaryTerm, Derivs, Fluid, GaussTerm, Ideal, IdealPower, NonAnalyticTerm, Phase,
     PlanckEinstein, PowerTerm, Residual,

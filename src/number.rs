@@ -15,7 +15,7 @@ mod sealed {
 /// # Examples
 /// ```
 /// use ricemath_helmholtz::{ExactNumber, Fraction};
-/// assert_eq!((4, 6).to_fraction(), Some(Fraction::new(2, 3).unwrap()));
+/// assert_eq!((4, 6).to_fraction(), Fraction::new(2, 3));
 /// assert_eq!(9_007_199_254_740_992_i64.to_f64(), Some(9_007_199_254_740_992.0));
 /// assert_eq!(9_007_199_254_740_993_i64.to_f64(), None); // f64 has no such number: refused, not rounded
 /// ```
