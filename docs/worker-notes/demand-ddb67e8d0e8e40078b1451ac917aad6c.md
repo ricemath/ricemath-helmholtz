@@ -1,0 +1,1 @@
+- start: plan: check vendor num-core, add dep+patch, add src/number.rs per packet, lib.rs exports, test with cargo test --lib number
