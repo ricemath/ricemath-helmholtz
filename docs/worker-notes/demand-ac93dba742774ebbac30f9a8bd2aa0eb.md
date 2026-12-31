@@ -3,3 +3,5 @@ I will restore the required gate command without weakening other checks.
 I will run focused lint and regression tests; the full gate is reserved for factory validation.
 Confirmed that Excel ESLint runs in tools/lint.sh but its explicit gate command is absent; added a regression test before restoring that command.
 The regression test failed on the missing gate call as expected; restored the exact ESLint invocation and started all-language lint. mw-test cannot collect Rust tests (--collect-only is rejected by cargo), so focused validation uses cargo directly.
+All seven focused Rust tests pass, including under empty HOME and PATH=/usr/bin:/bin; focused clippy and syntax/format checks pass. Packaged-crate validation and standalone language lint remain in progress.
+Packaged-crate tests pass with the required missing-tools guard; the restored ESLint command passes. Removed the unused patch entry that cargo package generated in Cargo.lock. All-language lint has passed capi, wasm, go and ada so far.
