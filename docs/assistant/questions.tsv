@@ -1,0 +1,47 @@
+How do I find pressure and heat capacity in a closed tank?	state
+How much substance fits per unit volume at this pressure and temperature?	density_pt
+Is the stable fluid liquid or gas at this pressure and temperature?	flash_pt
+How much does the fluid expand as temperature rises?	state_derived
+Where does a uniform fluid lose mechanical stability?	spinodal_densities
+Where do liquid and vapor become indistinguishable?	critical_point
+At this temperature what pressure makes the liquid boil?	saturation_t
+At this pressure what temperature makes the liquid boil?	saturation_p
+Can I find boiling pressure without guesses for the starting densities?	saturation_t_from_spinodal
+Can I find boiling densities using fitted starting densities?	saturation_t_from_ancillary
+What is the latent heat needed to turn liquid into vapor?	vaporization
+How does saturated liquid density change along the boiling line?	saturation_slopes
+What is the heater outlet temperature for a known pressure and enthalpy?	flash_ph
+What is the isentropic outlet temperature at a known pressure and entropy?	flash_ps
+What are wet vapor properties at a known temperature and vapor mole fraction?	flash_tq
+What are wet mixture properties at a known pressure and vapor mole fraction?	flash_pq
+Does a closed vessel split into two phases at this temperature and bulk density?	flash_trho
+What boiling pressure does my fitted temperature curve predict?	ancillary_pressure
+What saturated liquid density does my fitted curve predict?	ancillary_liquid_density
+What saturated gas density does my fitted curve predict?	ancillary_vapor_density
+How fast does fitted vapor pressure change with temperature?	ancillary_pressure_dt
+What is the surface force per length of this liquid?	surface_tension
+How fast does surface tension change with temperature?	surface_tension_dt
+What temperature follows from my fitted vapor pressure curve?	ancillary_temperature
+What is the first correction to ideal gas behavior at low density?	virial_b
+What is the quadratic gas density correction?	virial_c
+Where does the second virial coefficient vanish?	boyle_temperature
+Does a very dilute gas cool during throttling?	joule_thomson_zero_density
+At what temperature does dilute gas throttling change from cooling to warming?	joule_thomson_inversion_zero_density
+What is the ideal gas energy contribution and its slopes?	alpha0
+What energy comes from interactions between molecules?	alphar
+What is the bell shaped residual energy contribution?	gauss_terms
+What energy terms describe sharp changes near the critical point?	nonanalytic_terms
+What energy contribution is damped in both density and temperature?	double_exp_terms
+What extra ideal energy comes from hyperbolic sine and cosine terms?	sinh_cosh_terms
+What mixture reference scales use Lemmon Jacobsen pair parameters?	reducing_lj
+What mixture scales use GERG pair parameters?	reducing_gerg
+What is the component mixture energy without pair departure terms?	mixture_alpha
+What is the full mixture energy including pair departure terms?	mixture_alpha_departure
+What extra energy comes from interactions between component pairs?	departure
+How strongly does ordinary water resist flow without critical enhancement?	water_viscosity
+How well does ordinary water conduct heat without critical enhancement?	water_conductivity
+How much does the critical effect increase water flow resistance?	water_viscosity_enhanced
+What is water heat transport including the critical enhancement?	water_conductivity_enhanced
+What pressure makes this form of ice melt?	melting_pressure
+What are the allowed temperature limits for this ice melting curve?	melting_range
+What is the vapor pressure where ice turns directly into gas?	sublimation_pressure

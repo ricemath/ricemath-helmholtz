@@ -1,0 +1,24 @@
+# Publication facts already recorded in PROVENANCE.md and the water specs.
+# These records add no claim that the author of this catalog read a release.
+[iapws2008viscosity]
+kind = "report"
+authors = ["International Association for the Properties of Water and Steam"]
+title = "Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance"
+year = 2008
+url = "https://iapws.org/documents/release/viscosity.download"
+checked = "Repository PROVENANCE.md and spec/water_viscosity.yaml"
+
+[iapws2011conductivity]
+kind = "report"
+authors = ["International Association for the Properties of Water and Steam"]
+title = "Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance"
+year = 2011
+url = "https://iapws.org/documents/release/ThCond.download"
+checked = "Repository PROVENANCE.md and spec/water_conductivity.yaml"
+
+[iapws2011melting]
+kind = "report"
+authors = ["International Association for the Properties of Water and Steam"]
+title = "Revised Release on the Pressure along the Melting and Sublimation Curves of Ordinary Water Substance"
+year = 2011
+checked = "Repository spec/water_melting.yaml, R14-08(2011)"
