@@ -531,6 +531,11 @@ pub fn joule_thomson_inversion_zero_density<T: Float>(
     Ok(mid)
 }
 
+#[rustfmt::skip]
+#[path = "generated/virial.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::finite_value;

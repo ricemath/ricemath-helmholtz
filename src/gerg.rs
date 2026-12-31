@@ -121,3 +121,8 @@ pub fn gerg_terms<T: Float>(terms: &[GergTerm<T>], delta: T, tau: T) -> Result<D
         .fold(Derivs::zero(), |s, term| s.plus(gerg_one(term, delta, tau)))
         .finite()
 }
+
+#[rustfmt::skip]
+#[path = "generated/gerg.rs"]
+mod forms;
+pub use forms::*;

@@ -555,3 +555,8 @@ pub fn double_exp_terms<T: Float>(
     }
     sum.finite()
 }
+
+#[rustfmt::skip]
+#[path = "generated/residual.rs"]
+mod forms;
+pub use forms::*;

@@ -199,6 +199,11 @@ pub fn sinh_cosh_terms<T: Float>(
     .finite()
 }
 
+#[rustfmt::skip]
+#[path = "generated/ideal.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::alpha0;

@@ -425,3 +425,8 @@ pub fn state<T: Float>(fluid: &Fluid<'_, T>, t: T, rho: T) -> Result<State<T>, E
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/state.rs"]
+mod forms;
+pub use forms::*;

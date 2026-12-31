@@ -671,3 +671,8 @@ pub fn water_conductivity_enhanced_propagate(
     let (output, gradient) = water_conductivity_enhanced_core(x, std_dev, corr, true)?;
     Ok(Propagated { output, gradient })
 }
+
+#[rustfmt::skip]
+#[path = "generated/water_conductivity.rs"]
+mod forms;
+pub use forms::*;

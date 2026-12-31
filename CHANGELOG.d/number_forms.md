@@ -1,0 +1,1 @@
+- Add ratio and integer forms for the thermodynamic and water property modules, with self-contained examples and generated regression tests; record unsupported mixture forms with reasons.

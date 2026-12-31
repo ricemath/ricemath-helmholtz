@@ -30,12 +30,24 @@ fn readme_function_sections_match_the_functions() {
     // Given the public root functions, when the README is read, then each has an index link and a section.
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    // Generated number forms inherit their plain function's README section.
+    let generated: String =
+        std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
+            .collect();
+    let forms: std::collections::BTreeSet<&str> = generated
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn "))
+        .filter_map(|line| line.split('(').next())
+        .collect();
     let mut seen = 0;
     for export in root.split("\npub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let (_, names) = statement.split_once("::").unwrap_or_default();
         for name in names.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase) && !forms.contains(name) {
                 seen += 1;
                 assert!(
                     readme.contains(&format!("\n### `{name}`\n")),

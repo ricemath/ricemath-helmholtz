@@ -75,6 +75,9 @@ def check(root: Path) -> tuple[list[str], int]:
     faults = []
     count = 0
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms inherit the plain function documentation.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         lines = path.read_text(encoding="utf-8").splitlines()
         for number, name, doc in public_functions(lines):
             count += 1

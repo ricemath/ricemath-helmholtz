@@ -113,6 +113,9 @@ def names() -> list[str]:
     """Return the sorted public function names of src/, outside test modules."""
     out = set()
     for path in sorted(Path("src").rglob("*.rs")):
+        # Generated number forms inherit the plain function scope.
+        if "generated" in path.parts:
+            continue
         in_tests = False
         for line in path.read_text().splitlines():
             text = line.strip()

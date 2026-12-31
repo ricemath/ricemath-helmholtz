@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+water_conductivity	yes	native	yes	rounded	yes		298.15_f64, 998.0	
+water_conductivity_enhanced	yes	native	yes	rounded	yes		298.15, 998.0, &WaterConductivityCritical { cp: 4200.0, cv: 4100.0, viscosity: 0.001, drho_dp: 0.0, drho_dp_ref: 0.0 }	

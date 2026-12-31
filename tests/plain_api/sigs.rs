@@ -9,6 +9,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = read.filter_map(|e| e.ok().map(|e| e.path())).collect();
     entries.sort();
     for p in entries {
+        // Generated number forms inherit the plain function checks.
+        if p.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if p.is_dir() {
             rust_files(&p, out);
         } else if p.extension().is_some_and(|e| e == "rs") && !p.ends_with("uncertain.rs") {
