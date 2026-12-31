@@ -231,7 +231,7 @@ fn worked_examples_print_the_documented_results() -> Result<(), std::io::Error> 
         let (source, after) = block.split_once("```").unwrap_or_default();
         let (_, after_python) = after.split_once("```python\n").unwrap_or_default();
         let (_, after_python) = after_python.split_once("```").unwrap_or_default();
-        let (output, _) = after_python
+        let (_, output) = after_python
             .split_once("```text\n")
             .unwrap_or_default();
         let (output, _) = output.split_once("```").unwrap_or_default();
