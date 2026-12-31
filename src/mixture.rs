@@ -604,4 +604,3 @@ pub fn mixture_alpha_departure<T: Float>(
     m.residual = m.residual.plus(sum).finite()?;
     Ok(m)
 }
-

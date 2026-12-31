@@ -31,11 +31,12 @@ fn readme_function_sections_match_the_functions() {
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
     // Generated number forms inherit their plain function's README section.
-    let generated: String = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
-        .into_iter()
-        .flatten()
-        .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
-        .collect();
+    let generated: String =
+        std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src/generated"))
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
+            .collect();
     let forms: std::collections::BTreeSet<&str> = generated
         .lines()
         .filter_map(|line| line.strip_prefix("pub fn "))
