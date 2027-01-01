@@ -1,3 +1,4 @@
+// @generated regions: tools/gen_wasm_number_forms.py; edit plain bindings outside marked regions.
 /** Plain Wasm bindings. Records and term lists use the slot layout in docs/wasm.md. */
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
   NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
@@ -278,8 +279,82 @@ export async function load(source) {
         };
       }
     }
-    return Object.freeze(api);
+    return api;
   };
   const version = text(invoke('version'));
-  return Object.freeze({ version, exports, functionNames, f64: functions('call'), f32: functions('call_f32') });
+  const f64 = functions('call'), f32 = functions('call_f32');
+  installNumberForms(f64, f32);
+  installNumberForms(f32, f32);
+  return Object.freeze({ version, exports, functionNames, f64: Object.freeze(f64), f32: Object.freeze(f32) });
+}
+
+/** Check the signed 64-bit input range. @param {unknown} value @returns {bigint} */
+function integer64(value) {
+  if (typeof value !== 'bigint' || value < -(1n << 63n) || value >= (1n << 63n))
+    return badCall('expected a signed 64-bit bigint');
+  return value;
+}
+
+/** Round a rational once, to nearest binary64 with ties to even.
+ * @param {bigint} numerator @param {bigint} denominator @returns {number}
+ */
+function nearestRatio(numerator, denominator) {
+  const negative = (numerator < 0n) !== (denominator < 0n);
+  const n = numerator < 0n ? -numerator : numerator;
+  const d = denominator < 0n ? -denominator : denominator;
+  if (n === 0n) return 0;
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+  const shift = 52 - exponent;
+  const top = shift >= 0 ? n << BigInt(shift) : n;
+  const bottom = shift >= 0 ? d : d << BigInt(-shift);
+  let q = top / bottom;
+  const twice = (top % bottom) * 2n;
+  if (twice > bottom || (twice === bottom && q % 2n !== 0n)) q++;
+  const value = Number(q) * 2 ** (exponent - 52);
+  return negative ? -value : value;
+}
+
+/** Convert exact inputs, refusing integers whose value binary64 cannot carry.
+ * @param {unknown} input @param {boolean} whole @returns {number}
+ */
+function exactInput(input, whole) {
+  if (typeof input === 'bigint') {
+    const value = Number(integer64(input));
+    if (BigInt(value) !== input) return badCall('integer is not exactly representable as a number');
+    return value;
+  }
+  if (whole || typeof input !== 'object' || input === null || !('num' in input) || !('den' in input))
+    return badCall('expected bigint or { num, den } with bigint parts');
+  const num = integer64(input.num), den = integer64(input.den);
+  if (den === 0n) return badCall('ratio denominator must not be zero');
+  if (num % den === 0n) return exactInput(num / den, true);
+  return nearestRatio(num, den);
+}
+
+/** Round scalar and slot inputs before calling the single-precision module.
+ * @param {any} value @returns {any}
+ */
+function singleInput(value) {
+  if (typeof value === 'number') {
+    const rounded = Math.fround(value);
+    if (Number.isFinite(value) && !Number.isFinite(rounded)) return badCall('input exceeds the f32 range');
+    return rounded;
+  }
+  if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<any>} */ (value), singleInput);
+  return badCall('F32 inputs must be numbers or number slots');
+}
+
+/** Install generated form names using the existing slot ABI.
+ * @param {{[name: string]: Function}} api @param {{[name: string]: Function}} single
+ */
+function installNumberForms(api, single) {
+  for (const [member, positions, endings] of numberForms) {
+    for (const ending of endings) {
+      api[member + ending] = (...args) => {
+        if (ending === 'F32') return single[member](...args.map(singleInput));
+        return api[member](...args.map((arg, i) => positions.includes(i) ? exactInput(arg, ending === 'I64') : arg));
+      };
+    }
+  }
 }

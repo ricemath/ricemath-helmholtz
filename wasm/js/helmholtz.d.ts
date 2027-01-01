@@ -1,3 +1,4 @@
+// @generated regions: tools/gen_wasm_number_forms.py; edit plain declarations outside marked regions.
 /** Flat record or term list, in the documented Wasm slot order. */
 export type Slots = ReadonlyArray<number> | Float64Array | Float32Array;
 export type Derivs = Readonly<{ a: number; a_d: number; a_t: number; a_dd: number; a_dt: number; a_tt: number }>;

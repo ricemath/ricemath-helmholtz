@@ -10,3 +10,6 @@ number_types_output=$(target/capi-number-types)
 [ "$number_types_output" = 'f32: 195.801 Pa
 ratio: 195.802 Pa
 i64: 195.802 Pa' ] || fail "C number type example output differs"
+
+step "WASM number forms: generated bindings and declarations"
+python3 -I tools/gen_wasm_number_forms.py --check
