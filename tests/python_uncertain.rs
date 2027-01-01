@@ -118,12 +118,13 @@ fn python_limit_warning() {
     run_python("python_limit_warning");
 }
 
-// Given the stubs and both pages, then each plain signature precedes its uncertain overload,
-// the first example has no uncertainty, and a later section has both calls side by side.
+// Given the stubs and both pages, then the number forms include floats, each plain signature
+// precedes its uncertain overload, and a later section has both calls side by side.
 #[test]
 fn python_signatures_and_user_pages() {
     let root = root();
     let stubs = fs::read_to_string(root.join("python/pyrmathhelmholtz/__init__.pyi")).unwrap();
+    assert!(stubs.contains("_Real: TypeAlias = float | int | Fraction | _Float32"));
     let names = [
         "ancillary_pressure",
         "ancillary_pressure_dt",
@@ -143,10 +144,14 @@ fn python_signatures_and_user_pages() {
             let second = stubs[first + 1..].find(&head).unwrap() + first + 1;
             let plain = &stubs[first..second];
             assert!(
-                plain.contains("t: float") && plain.contains("-> object"),
+                plain.contains("t: _Real") && plain.contains("-> object"),
                 "{name}"
             );
-            assert!(stubs[second..].contains("t: _U"), "{name}");
+            let uncertain = stubs[second..].split("...").next().unwrap();
+            assert!(
+                uncertain.contains("t: _U") && uncertain.contains("-> _U"),
+                "{name}"
+            );
         }
     }
     for page in ["docs/python.md", "python/README.md"] {
