@@ -44,8 +44,7 @@ def test_zero_denominator_is_refused() -> None:
 
 def test_float32_dispatch_and_overflow() -> None:
     """Given imported numpy, when all reals are float32, then the f32 call is selected."""
-    numpy = pytest.importorskip("numpy")
-    value = numpy.float32(260)
+    value = pytest.importorskip("numpy").float32(260)
     assert helm.sublimation_pressure(value) == helm.sublimation_pressure_f32(value)
     with pytest.raises(OverflowError):
         helm.water_viscosity_f32(1e40, 998.0)
