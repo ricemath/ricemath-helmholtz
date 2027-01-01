@@ -345,7 +345,7 @@ fn report_covers_statements_and_open_followups() {
     }
     let report = std::fs::read_to_string(path).unwrap();
     let dod = std::fs::read_to_string(root.join("docs/sverif/dod.md")).unwrap();
-    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md"))).unwrap();
+    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
     for line in dod.lines().filter(|line| line.starts_with("| D")) {
         let id = line.split('|').nth(1).unwrap().trim();
         let prefix = format!("| {id} |");
