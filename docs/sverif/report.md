@@ -2,6 +2,10 @@
 
 Base commit d1a08ea0 (the head of the row's base), date 2026-12-06. Checked against docs/sverif/dod.md.
 
+Follow-up: `docs/sverif/followups.md` records repairs and precise limitations for each
+historical skipped statement. The results below describe the original check; they are
+not claims about the repaired head. The next independent check assigns its own result.
+
 ## Method and tools
 
 - Fresh points: tests/sverif/generated/fresh_points.tsv (580 lines) was made by tools/sverif/fresh_points.py

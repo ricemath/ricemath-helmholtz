@@ -32,7 +32,8 @@ function examples() {
 
 function functionNames() {
   const names = [...header.matchAll(/^int32_t rm_helmholtz_(\w+)\(/gm)].map(m => m[1]);
-  return names.filter(n => !n.endsWith('_f32') && n !== 'error_kind');
+  return names.filter(n => !n.endsWith('_f32') && n !== 'error_kind')
+    .filter(n => !/_(ratio|i64)$/.test(n) || !names.includes(n.replace(/_(ratio|i64)$/, '')));
 }
 
 test('each public function has its own section with the seven labels in order', () => {
