@@ -1,9 +1,17 @@
 """Given real argument types, the same public name chooses the indexed number form."""
 
+import csv
+import struct
+import subprocess
+import sys
+from dataclasses import astuple, is_dataclass
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathhelmholtz as helm
 import pytest
+from number_forms_examples import EXAMPLES
+from pyrmathhelmholtz._number_forms_data import SIGNATURES
 
 
 def test_ratio_and_integer_dispatch() -> None:
@@ -24,7 +32,7 @@ def test_large_integer_is_refused() -> None:
 def test_bool_is_refused() -> None:
     """Given a boolean real input, when called, then it is refused."""
     with pytest.raises(TypeError):
-        helm.sublimation_pressure(True)
+        helm.sublimation_pressure(t=True)
 
 
 def test_zero_denominator_is_refused() -> None:
@@ -44,22 +52,26 @@ def test_float32_dispatch_and_overflow() -> None:
 
 def test_no_numpy_import() -> None:
     """Given no numpy import, when plain functions run, then numpy stays unloaded."""
-    import subprocess
-    import sys
-
     subprocess.run(
-        [sys.executable, "-c", "import sys; import pyrmathhelmholtz as h; "
-         "h.sublimation_pressure(260.0); assert 'numpy' not in sys.modules"],
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys; import pyrmathhelmholtz as h; "
+                "h.sublimation_pressure(260.0); assert 'numpy' not in sys.modules"
+            ),
+        ],
         check=True,
     )
 
 
-from dataclasses import astuple, is_dataclass
-from pathlib import Path
-import csv
-
-from number_forms_examples import EXAMPLES
-from pyrmathhelmholtz._number_forms_data import SIGNATURES
+def _bits(value: object) -> object:
+    """Compare IEEE bits, including the NaN markers in flash results."""
+    if isinstance(value, float):
+        return struct.pack("!d", value)
+    if isinstance(value, tuple):
+        return tuple(_bits(item) for item in value)
+    return value
 
 
 def _outcome(function: object, args: list) -> object:
@@ -68,15 +80,16 @@ def _outcome(function: object, args: list) -> object:
         value = function(*args)
     except helm.HelmholtzError as error:
         return type(error), str(error)
-    return astuple(value) if is_dataclass(value) else value
+    return _bits(astuple(value) if is_dataclass(value) else value)
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
 def test_indexed_examples(name: str) -> None:
     """Given each index example, when each supported form runs, then plain results agree."""
     args = EXAMPLES[name]
-    parameters = [(field, kind) for field, kind in SIGNATURES[name][:-2]
-                  if not field.endswith("_len")]
+    parameters = [
+        (field, kind) for field, kind in SIGNATURES[name][:-2] if not field.endswith("_len")
+    ]
     positions = [i for i, (_, kind) in enumerate(parameters) if kind == "rm_ratio"]
     exact = [Fraction(str(value)) if i in positions else value for i, value in enumerate(args)]
     plain = [float(value) if i in positions else value for i, value in enumerate(args)]
@@ -94,7 +107,12 @@ def test_index_coverage() -> None:
     """Given the shared index, when checked, then each form has dispatch or a page reason."""
     root = Path(__file__).resolve().parents[2]
     rows = csv.DictReader((root / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
-    page = (root / "python/README.md").read_text().split("## Number types\n")[1].split("## Accuracy")[0]
+    page = (
+        (root / "python/README.md")
+        .read_text()
+        .split("## Number types\n")[1]
+        .split("## Accuracy")[0]
+    )
     for row in rows:
         name = row["function"]
         if row["ratio"] != "-":

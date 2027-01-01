@@ -55,9 +55,13 @@ def _wrap(name: str, plain: Callable[..., Any], single: Callable[..., Any]) -> C
         for field, kind in args[:-2]
         if not field.endswith("_len")
     ]
-    real_names = [field for field, kind in parameters if kind == "rm_ratio"]
     ratio_call: Any = _functions.factory(name + "_ratio", parameters, args)
     call_signature = signature(plain)
+    real_names = [
+        public
+        for (_, kind), public in zip(parameters, call_signature.parameters, strict=True)
+        if kind == "rm_ratio"
+    ]
 
     @wraps(plain)
     def call(*values: object, **keywords: object) -> object:
@@ -74,7 +78,7 @@ def _wrap(name: str, plain: Callable[..., Any], single: Callable[..., Any]) -> C
         if all(exact):
             for field in real_names:
                 bound.arguments[field] = _ratio(bound.arguments[field])
-            return ratio_call(*bound.args, **bound.kwargs)
+            return ratio_call(*bound.arguments.values())
         for field, is_exact in zip(real_names, exact, strict=True):
             if is_exact:
                 bound.arguments[field] = _rounded(bound.arguments[field])

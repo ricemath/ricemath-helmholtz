@@ -52,10 +52,14 @@ def render() -> dict[Path, str]:
     return {
         ROOT / "python/pyrmathhelmholtz/_number_forms_data.py": NOTICE
         + '"""Indexed C ratio signatures; the existing f32 names remain available."""\n\n'
-        + "SIGNATURES = " + pprint.pformat(metadata, width=96, sort_dicts=True) + "\n",
+        + "# fmt: off\nSIGNATURES = "
+        + pprint.pformat(metadata, width=90, sort_dicts=True).replace("'", '"')
+        + "\n",
         ROOT / "python/tests/number_forms_examples.py": NOTICE
         + '"""Calls translated from the shared number form index."""\n\n'
-        + "EXAMPLES = " + pprint.pformat(examples, width=96, sort_dicts=True) + "\n",
+        + "# fmt: off\nEXAMPLES = "
+        + pprint.pformat(examples, width=90, sort_dicts=True).replace("'", '"')
+        + "\n",
     }
 
 
