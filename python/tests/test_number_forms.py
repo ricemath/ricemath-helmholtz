@@ -4,6 +4,7 @@ import csv
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import astuple, is_dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -74,13 +75,13 @@ def _bits(value: object) -> object:
     return value
 
 
-def _outcome(function: object, args: list) -> object:
+def _outcome(function: Callable[..., object], args: list) -> object:
     """Record either the numerical values or the native error of an indexed example."""
     try:
         value = function(*args)
     except helm.HelmholtzError as error:
         return type(error), str(error)
-    return _bits(astuple(value) if is_dataclass(value) else value)
+    return _bits(astuple(value) if is_dataclass(value) and not isinstance(value, type) else value)
 
 
 @pytest.mark.parametrize("name", EXAMPLES)
