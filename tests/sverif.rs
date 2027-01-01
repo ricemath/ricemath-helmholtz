@@ -349,12 +349,18 @@ fn report_covers_statements_and_open_followups() {
     for line in dod.lines().filter(|line| line.starts_with("| D")) {
         let id = line.split('|').nth(1).unwrap().trim();
         let prefix = format!("| {id} |");
-        let row = report.lines().find(|line| line.starts_with(&prefix)).unwrap();
+        let row = report
+            .lines()
+            .find(|line| line.starts_with(&prefix))
+            .unwrap();
         let cells: Vec<_> = row.split('|').map(str::trim).collect();
         assert!(matches!(cells[2], "yes" | "no" | "SKIPPED"));
         assert!(cells[3].len() > 35, "{id}: evidence or reason required");
         if cells[2] != "yes" {
-            assert!(followups.lines().any(|line| line.starts_with(&prefix)), "{id}: open follow-up required");
+            assert!(
+                followups.lines().any(|line| line.starts_with(&prefix)),
+                "{id}: open follow-up required"
+            );
         }
     }
 }

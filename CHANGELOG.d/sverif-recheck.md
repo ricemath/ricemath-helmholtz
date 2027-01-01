@@ -1,0 +1,1 @@
+- Independently recheck SVERIF numerical, binding and documentation evidence; retain grade B with explicit original-statement gaps and source limits, and test report grade and follow-up consistency.
