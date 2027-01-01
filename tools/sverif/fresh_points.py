@@ -28,6 +28,7 @@ ORACLE = ROOT / "tools" / "oracle"
 sys.path.insert(0, str(ORACLE))  # python -I does not put the oracle folder on the path
 
 importlib.import_module("mirror")
+G = importlib.import_module("gen_fixtures")
 F = importlib.import_module("formulas")
 
 mp = F.mp
@@ -87,6 +88,79 @@ def collect(add: Callable[..., None]) -> None:
             add("virial_c", [code, t], o[1], sc[1])
 
 
+def derivatives(add: Callable[..., None]) -> None:
+    """Check O against independent value differentiation before emitting term rows."""
+    grid = [("0", "0.537"), ("0.0137", "0.731"), ("0.731", "1.37"),
+            ("1.3701", "0.537"), ("3.49", "2.731"),
+            ("1.00000011920928955078125", "1.00010001659393310546875")]
+    for kind, sets, get in [("power", F.POWER, F.power_set),
+                            ("gauss", F.GAUSS, F.gauss_set),
+                            ("nonanalytic", F.NONANALYTIC, F.nonanalytic_set)]:
+        for code in sets:
+            terms = get(code)
+            for ds, ts in grid:
+                d, t = F.f32(ds), F.f32(ts)
+                o, sc = F.terms_o(kind, terms, d, t)
+                check = F.terms_s(kind, terms, d, t)
+                for j in range(6):
+                    G.s_check(kind, o[j], check[j], sc[j])
+                    add(kind + "_terms", [code, d, t, j], o[j], sc[j])
+
+
+def fluid_points(add: Callable[..., None]) -> None:
+    """Emit residual, state and solver values from independent equations."""
+    for code, fl in G.fluids().items():
+        for ds, ts in [("0", "0.537"), ("0.0137", "0.731"),
+                       ("0.731", "1.37"), ("1.3701", "0.537"), ("2.49", "2.731")]:
+            d, t = F.f32(ds), F.f32(ts)
+            o, sc = F.alphar_o(fl, d, t)
+            check = F.alphar_s(fl, d, t)
+            for j in range(6):
+                G.s_check("alphar", o[j], check[j], sc[j])
+                add("alphar", [code, d, t, j], o[j], sc[j])
+        for tr in ("0.537", "0.873", "1.373", "2.731"):
+            t = F.f32(fl["t_crit"] * mp.mpf(tr))
+            for dr in ("0.000137", "0.0317", "2.37"):
+                rho = F.f32(fl["rho_crit"] * mp.mpf(dr))
+                o = F.state_o(fl, t, rho)
+                if o == "NoValue":
+                    continue
+                sc = G.state_scales(fl, t, rho, o)
+                check = F.state_s(fl, t, rho)
+                for j in range(13):
+                    G.s_check("state", o[j], check[j], sc[j])
+                    add("state", [code, t, rho, j], o[j], sc[j])
+        for tr in ("0.637", "0.873", "0.9937"):
+            t = F.f32(fl["t_crit"] * mp.mpf(tr))
+            sat, sc = F.saturation_o(fl, t)
+            residual = F.saturation_s_residual(fl, t, sat[1], sat[2])
+            for r in residual:
+                G.s_check("saturation residual", r, 0, mp.mpf(1))
+            gap = sat[1] - sat[2]
+            rl, rv = F.f32(sat[1] + gap / 50), F.f32(sat[2] - gap / 50)
+            if rv <= 0:
+                rv = F.f32(sat[2] * mp.mpf("0.98"))
+            for j in range(3):
+                add("saturation_t", [code, t, rl, rv, j], sat[j], sc[j])
+            p = F.f32(sat[0])
+            t0 = F.f32(t * mp.mpf("1.001"))
+            o, sc = F.saturation_p_o(fl, p, t0, (rl, rv))
+            for j in range(3):
+                add("saturation_p", [code, p, t0, rl, rv, j], o[j], sc[j])
+        for tr, pr in [("0.873", "0.0317"), ("0.873", "1.731"), ("1.373", "2.731")]:
+            t, p = F.f32(fl["t_crit"] * mp.mpf(tr)), F.f32(fl["p_crit"] * mp.mpf(pr))
+            for phase in range(3):
+                rho, noise, _ = F.density_o(fl, p, t, phase)
+                G.s_check("density residual", F.density_s_residual(fl, p, t, rho), 0, mp.mpf(1))
+                add("density_pt", [code, p, t, phase], rho, abs(rho) + noise)
+                if phase == 2:
+                    add("flash_pt", [code, p, t, 0], rho, abs(rho) + noise)
+        o = F.boyle_o(fl, F.f32("317.5"), F.f32("3217.5"))
+        if isinstance(o, str):
+            raise ValueError("fresh Boyle bracket must contain a root")
+        add("boyle_temperature", [code, F.f32("317.5"), F.f32("3217.5")], *o)
+
+
 def main() -> int:
     """Write the file."""
     ap = argparse.ArgumentParser()
@@ -100,17 +174,19 @@ def main() -> int:
         key = (name, tuple(float(a) for a in args))
         if key in used:
             return
-        pad = ["-"] * (4 - len(args))
+        pad = ["-"] * (7 - len(args))
         rows.append("\t".join([name, *[num(a) for a in args], *pad, num(o), num(sc), "-"]))
 
     with mp.workdps(F.DPS_O):
         collect(add)
+        derivatives(add)
+        fluid_points(add)
     up ="none" if ns.upstream_src is None else "not-imported"
     head = (
         f"# generator: tools/sverif/fresh_points.py {ns.date} "
         f"mpmath {mp.__version__} upstream {up}"
     )
-    cols = "# function\ta1\ta2\ta3\ta4\toracle\tscale\tupstream"
+    cols = "# function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\toracle\tscale\tupstream"
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join([head, cols, *rows]) + "\n")
