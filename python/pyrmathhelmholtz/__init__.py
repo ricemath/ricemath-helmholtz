@@ -3,7 +3,7 @@
 import importlib
 from types import ModuleType
 
-from . import _errors, _functions, _mixture, _uncertain
+from . import _errors, _functions, _mixture, _number_forms, _uncertain
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 from ._uncertain import NearLimitWarning as NearLimitWarning
@@ -49,3 +49,5 @@ for _name in _mixture.MIXTURE_FUNCTIONS:
     globals()[_name] = getattr(_source, _name)
 Phase = _functions.Phase
 __version__ = LIB.rm_helmholtz_version().decode()
+
+_number_forms._install(globals())

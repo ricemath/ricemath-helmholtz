@@ -232,7 +232,7 @@ def factory(name: str, parameters: list, args: Sequence[Sequence[str]]) -> objec
                 else:
                     inputs.append(ct.POINTER(member)(build(member, value)))
             else:
-                inputs.append(value)
+                inputs.append(build(ctype(kind), value))
         out, detail = output(), TYPES["error_detail"]()
         check(native(*inputs, ct.byref(out), ct.byref(detail)), detail)
         return result_of(out) if issubclass(output, ct.Structure) else out.value
