@@ -6,3 +6,4 @@ Generated 92 C exports. Index example replay found NaN sentinel comparisons in t
 The 46 bound indexed example tests now exercise ratio and integer calls. Cross-language generation exposed the new signed 64-bit record in Swift and COBOL; their generators now handle or omit it explicitly.
 All 138 generated example tests and four coverage/edge tests pass; CAPI clippy is clean. The C example prints f32 195.801 Pa and ratio/i64 195.802 Pa. Finishing documentation and focused language checks.
 Java and PHP header coverage passed. Workspace clippy, fixture integrity, bibliography, function docs and basics passed. Added pre-conversion model and coefficient validation to retain C error ordering.
+C# strict build, formatting and all tests passed, including header coverage and 12056 fixture rows. Pre-conversion model validation now has an edge test for error precedence.

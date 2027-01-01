@@ -104,17 +104,24 @@ fn numeric_forms_check_required_nulls_before_numeric_conversion() {
 fn ratio_forms_validate_model_fields_before_converting_scalars() {
     use ricemath_helmholtz_capi::{RmHelmholtzDerivs, RmHelmholtzIdeal, rm_helmholtz_alpha0_ratio};
     let ideal = RmHelmholtzIdeal {
-        a1: 0.0, a2: 0.0, c: f64::NAN,
-        power: core::ptr::null(), power_len: 0,
-        planck: core::ptr::null(), planck_len: 0,
+        a1: 0.0,
+        a2: 0.0,
+        c: f64::NAN,
+        power: core::ptr::null(),
+        power_len: 0,
+        planck: core::ptr::null(),
+        planck_len: 0,
     };
     let mut out = core::mem::MaybeUninit::<RmHelmholtzDerivs<f64>>::uninit();
     let mut detail = core::mem::MaybeUninit::<RmHelmholtzErrorDetail>::uninit();
     // SAFETY: input model is live and outputs are disjoint and writable.
     let code = unsafe {
         rm_helmholtz_alpha0_ratio(
-            &raw const ideal, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 },
-            out.as_mut_ptr(), detail.as_mut_ptr(),
+            &raw const ideal,
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            out.as_mut_ptr(),
+            detail.as_mut_ptr(),
         )
     };
     assert_eq!(code, 256 + RM_HELMHOLTZ_INVALID_INPUT);
