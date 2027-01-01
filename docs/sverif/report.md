@@ -80,6 +80,18 @@ passes all 11 tests and measures 41.16% line coverage (782 of 1,900 instrumented
 library lines). This focused measurement is not full-suite coverage or correctness
 evidence. No external source or unapproved upstream code was read.
 
+Fresh-point bounds remain `k * eps * scale`: k=16 normally, 32/64 for
+Gaussian derivatives and 128/256 for nonanalytic derivatives and states
+(f64/f32). Scales include term magnitudes or propagated solver noise. For
+Gaussian tails, `tools/sverif/fresh_points.py` additionally propagates exponent
+rounding with the sum of absolute derivative contributions times
+`eta*(delta-epsilon)^2 + beta*(tau-gamma)^2`. This is a conditioning allowance,
+not an increase to k. f32 rows with scale below 1e-30 are excluded, so replay
+success does not claim relative accuracy for underflowed tails. The generator
+uses 60-digit formula values and independent 110-digit differentiation/residual
+checks for added terms, states and roots; the upstream column remains `-`.
+The freshness test compares all seven supplied input columns with release rows.
+
 ## Findings
 
 | Id | Grade | State | Evidence or remaining work |
@@ -120,7 +132,7 @@ Totals: 72 yes, 36 SKIPPED, 3 no; the three no entries are documentation mismatc
 | D2.1 | yes | R1 PASS. sverif::fresh_points_f64 and fresh_points_f32 pass all generated alpha0 values; six deltas times five taus give 30 points per ideal set, plus Planck extremes. |
 | D2.2 | yes | R1 PASS. tests/sverif.rs fresh alpha0 replay now includes theta*tau about 1e-12 through 2000, checked by independent differentiation; tests/ideal.rs::planck_einstein_limits adds asymptotic limits. Sampled checks do not establish a uniform relative bound over all real inputs. |
 | D2.3 | yes | R1 PASS. tests/sverif.rs::fresh_points_f64 and fresh_points_f32 replay new power-term derivatives, including delta zero; the generator checks route O against value-only route S differentiation. |
-| D2.4 | yes | R1 PASS. tests/sverif.rs::fresh_points_f64 and fresh_points_f32 replay new Gaussian derivatives. See the conditioning bound below: k is unchanged; the new-point scale includes exponential argument error. |
+| D2.4 | yes | R1 PASS. tests/sverif.rs::fresh_points_f64 and fresh_points_f32 replay new Gaussian derivatives. The generator includes exponential-argument rounding sensitivity in the new-point scale; the per-function k is unchanged. |
 | D2.5 | SKIPPED | Fresh replays pass at delta=1.00000011920928955078125. This is more than 1e-7 from one; the requested closer f64 grid is not supplied by this f32-exact grid. |
 | D2.6 | yes | R1 PASS. tests/sverif.rs fresh replay checks the independent residual values; tests/residual.rs::alphar_is_the_sum_of_the_kinds checks the fixed sum order. |
 | D2.7 | SKIPPED | double_exp replay_f64 and replay_f32 pass on existing generated data; a newly drawn independent grid required by the original statement was not added. |
