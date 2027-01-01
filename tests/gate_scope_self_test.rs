@@ -41,7 +41,10 @@ fn review_scope_classifies_known_paths() {
         return;
     }
     let out = Command::new("python3")
-        .args(["-I", "-c", r#"
+        .args([
+            "-I",
+            "-c",
+            r"
 import runpy
 scope = runpy.run_path('tools/gate_scope.py')
 kept = scope['kept']
@@ -59,9 +62,14 @@ for path, want in (
     ('unknown.file', None),
 ):
     assert kept([path]) == want, path
-"#])
+",
+        ])
         .current_dir(root)
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }

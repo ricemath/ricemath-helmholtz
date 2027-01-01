@@ -56,11 +56,23 @@ CORE = re.compile(
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
+PARTS = ("tools/gate.d/", "tools/language_gaps", "tools/lint/")
 TEXT_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md"}
 REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
+
+
+def _stem_owner(name: str) -> str | None:
+    """Return the language whose stem names a file of the language-neutral tool folders."""
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            part = rf"(?:^|[/_.-]){re.escape(stem)}(?:$|[/_.-])"
+            if re.fullmatch(own, name) or (name.startswith(PARTS) and re.search(part, name)):
+                return lang
+    return None
 
 
 def owner(name: str) -> str | None:
@@ -69,20 +81,13 @@ def owner(name: str) -> str | None:
         return ""
     if name.startswith("tests/"):
         return "rust"
-    for lang, (_, folders, stems) in LANGUAGES.items():
+    for lang, (_, folders, _) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
-        for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
-            if re.fullmatch(own, name):
-                return lang
-            if name.startswith(("tools/gate.d/", "tools/language_gaps", "tools/lint/")) and re.search(
-                rf"(?:^|[/_.-]){re.escape(stem)}(?:$|[/_.-])", name
-            ):
-                return lang
-    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
+    found = _stem_owner(name)
+    if found is None and name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
         return ""
-    return None
+    return found
 
 
 def kept(changed: list[str]) -> set[str] | None:
