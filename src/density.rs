@@ -278,7 +278,6 @@ pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2]
 mod forms;
 pub use forms::*;
 
-
 use num_core::measured::{Measured, Uncertain, UncertainError};
 
 /// Density with independent pressure and temperature standard deviations.
@@ -330,7 +329,6 @@ pub fn density_pt_u(
     )
 }
 
-
 #[cfg(test)]
 mod mutant_tests {
     use super::{branch, grid, press, spinodal};
@@ -359,5 +357,167 @@ mod mutant_tests {
                 nonanalytic: &[],
             },
         }
-  
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5532 bytes)
+    }
+
+    #[test]
+    fn pressure_rejects_partial_overflow() {
+        let f = fluid(&[]);
+        assert!(press(&f, 1.0, f64::MAX, 1.0, 2.0).is_none());
+        assert!(press(&f, 1.0, f64::INFINITY, 1.0, 2.0).is_none());
+    }
+
+    #[test]
+    fn branch_rejects_nonpositive_and_outside_newton_steps() {
+        let f = fluid(&[]);
+        assert!(branch(&f, 0.0, 1.0, 1.0, 1.0).is_none());
+        assert!(branch(&f, 8.0, 1.0, 1.0, 1.0).is_none());
+        assert_eq!(branch(&f, 4.0, 1.0, 1.0, 1.0), Some(4.0));
+    }
+
+    #[test]
+    fn logarithmic_grid_has_exact_endpoints() {
+        let f = fluid(&[]);
+        assert_eq!(grid(&f, 0).to_bits(), 4.0_f64.to_bits());
+        assert!((grid(&f, 512) - libm::ldexp(4.0, -40)).abs() <= f64::EPSILON * 4.0);
+        assert!((grid(&f, 256) - libm::ldexp(4.0, -20)).abs() <= f64::EPSILON * 4.0);
+    }
+
+    #[test]
+    fn spinodal_bisection_finds_an_exact_linear_stiffness_zero() {
+        // alphar = -delta/3 gives stiffness 1 - 2 delta/3, with root 3/2.
+        let power = [PowerTerm {
+            n: -1.0 / 3.0,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let f = fluid(&power);
+        for vapor in [false, true] {
+            assert!((spinodal(&f, 1.0, vapor).unwrap() - 1.5).abs() <= 8.0 * f64::EPSILON);
+        }
+    }
+
+    #[test]
+    fn stable_density_uses_vapor_on_an_exact_gibbs_tie() {
+        // Equal-pressure roots at 1 and 2 can also have equal Gibbs energy;
+        // search adjacent coefficients to account for rounding of ln(2).
+        let cubic = 6.0 * libm::log(2.0) - 4.0;
+        let linear = (-1.0 - 7.0 * cubic) / 3.0;
+        let mut found = false;
+        for offset in -100_i64..=100 {
+            let n = f64::from_bits(linear.to_bits().checked_add_signed(offset).unwrap());
+            let power = [
+                PowerTerm {
+                    n,
+                    d: 1,
+                    t: 0.0,
+                    l: 0,
+                    gamma: 0.0,
+                },
+                PowerTerm {
+                    n: cubic / 2.0,
+                    d: 2,
+                    t: 0.0,
+                    l: 0,
+                    gamma: 0.0,
+                },
+            ];
+            let mut f = fluid(&power);
+            f.rho_max = 2.0;
+            let p = 2.0 * (1.0 + 2.0 * n + 4.0 * cubic);
+            let Some(l) = branch(&f, p, 1.0, 1.0, 2.0) else {
+                continue;
+            };
+            let Some(v) = branch(&f, p, 1.0, 1.0, p) else {
+                continue;
+            };
+            let kl = press(&f, p, 1.0, 1.0, l).unwrap().2;
+            let kv = press(&f, p, 1.0, 1.0, v).unwrap().2;
+            if (l - v).abs() > 0.5 && kl.to_bits() == kv.to_bits() {
+                found = true;
+                assert_eq!(
+                    super::density_pt(&f, p, 1.0, crate::Phase::Stable)
+                        .unwrap()
+                        .to_bits(),
+                    v.to_bits()
+                );
+            }
+        }
+        assert!(found);
+    }
+
+    #[test]
+    fn spinodal_scan_includes_the_upper_endpoint_from_both_directions() {
+        // Given stiffness 1 - rho/4, when scanning either way, then rho_max
+        // itself is included even though no interior grid point changes sign.
+        let power = [PowerTerm {
+            n: -0.125,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let f = fluid(&power);
+        for vapor in [false, true] {
+            assert_eq!(
+                spinodal(&f, 1.0, vapor).unwrap().to_bits(),
+                4.0_f64.to_bits()
+            );
+        }
+    }
+
+    #[test]
+    fn close_density_roots_keep_the_vapor_bits() {
+        // Given two rounded versions of a unique large root, when their Gibbs
+        // ordering differs by rounding, then Stable still returns the vapor bits.
+        let mut found = false;
+        for n in [0.01, 0.1, 1.0, 4.0] {
+            let power = [PowerTerm {
+                n,
+                d: 1,
+                t: 0.0,
+                l: 0,
+                gamma: 0.0,
+            }];
+            let mut f = fluid(&power);
+            f.rho_max = 1e9;
+            for index in 1..=100 {
+                let p = 1e6 * f64::from(index);
+                let l = branch(&f, p, 1.0, 1.0, f.rho_max).unwrap();
+                let v = branch(&f, p, 1.0, 1.0, p).unwrap();
+                if l.to_bits() != v.to_bits()
+                    && press(&f, p, 1.0, 1.0, l).unwrap().2 < press(&f, p, 1.0, 1.0, v).unwrap().2
+                {
+                    found = true;
+                    assert_eq!(
+                        super::density_pt(&f, p, 1.0, crate::Phase::Stable)
+                            .unwrap()
+                            .to_bits(),
+                        v.to_bits()
+                    );
+                }
+            }
+        }
+        assert!(found);
+    }
+
+    #[test]
+    fn decreasing_noise_step_is_not_premature_convergence() {
+        // Given p = rho + rho^2/8 with exact root 1/4, when the start is
+        // nine ulps above it, then a decreasing noise-size step must be refined.
+        let power = [PowerTerm {
+            n: 0.125,
+            d: 1,
+            t: 0.0,
+            l: 0,
+            gamma: 0.0,
+        }];
+        let f = fluid(&power);
+        let start = f64::from_bits(0.25_f64.to_bits() + 9);
+        assert_eq!(
+            branch(&f, 33.0 / 128.0, 1.0, 1.0, start).unwrap().to_bits(),
+            0.25_f64.to_bits()
+        );
+    }
+}

@@ -8,3 +8,4 @@ Analytic-model tests pass for all five scalar forms. Added Rust-only function do
 Focused checks exposed documentation paragraph formatting and an inherited missing citation for density; corrected both. Using the existing exact virial_b_dt derivative for virial_b_u; regenerating PHP/Swift pages.
 All 76 focused regression and documentation tests passed, as did Go API coverage and no_std slope tests. Added explicit zero-spread, near-domain-warning, and invalid-input cases; recording the inherited density citation gap without inventing a source.
 Final checks cover the five measured forms and 31 reasons, plain result/signature regressions, 127 doctests, Go omissions, generators, bibliography, and no_std. Kept changes within 30 files; the factory must run the full gate.
+A final cleanup hit truncated git-show output in the environment; recovered the exact density base with git cat-file and retained the new form. Repeating compilation and focused tests after recovery.
