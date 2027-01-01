@@ -40,7 +40,11 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert native.__name__ == "pyrmathhelmholtz._native_pyo3"
     assert native.__file__ is not None
     assert Path(native.__file__).suffix in (".so", ".pyd")
-    used = [name for name in helm.__all__ if getattr(helm, name) is getattr(native, name, None)]
+    used = [
+        name
+        for name in helm.__all__
+        if inspect.unwrap(getattr(helm, name)) is getattr(native, name, None)
+    ]
     assert "alpha0" in used
     assert "alphar_f32" in used
     assert "reducing_gerg" in used
@@ -58,7 +62,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
         with patch.dict(sys.modules, {"pyrmathhelmholtz._native_pyo3": None}):
             fallback = importlib.reload(helm)
             assert all(
-                getattr(getattr(fallback, name), "__wrapped__", getattr(fallback, name))
+                inspect.unwrap(getattr(fallback, name))
                 is getattr(_mixture if name in _mixture.MIXTURE_FUNCTIONS else _functions, name)
                 for name in helm.__all__
             )
