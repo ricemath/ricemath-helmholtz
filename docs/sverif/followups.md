@@ -69,7 +69,7 @@ the table; where the text corrects a claim, it states exactly what remains unpro
 | D3.1 | repaired | tests/edge_inputs.rs sweeps f64 special arguments. This is sampled no-panic coverage; a Debug check for NaN is not a proof of every finite field. Single-phase PxFlash quality is intentionally NaN by the ABI. |
 | D3.2 | repaired | tests/float.rs, tests/residual.rs::replay_f32 and the other module f32 replays exercise f32 limits. The existing edge_inputs sweep is f64 only; no exhaustive f32 sweep of every public API is claimed. |
 | D3.3 | repaired | Input-order tests in tests/ideal.rs, tests/residual.rs, tests/state.rs, tests/saturation.rs and tests/saturation_p.rs check paired invalid inputs and fluid-before-scalar validation. |
-| D3.4 | repaired | tests/fluid.rs and tests/residual.rs::input_checks_and_the_critical_point_of_a_term exercise coefficient and fluid boundaries. These are mathematical-domain checks, not real-fluid validity checks. |
+| D3.4 | repaired | tests/sverif.rs::coefficient_and_fluid_boundaries and tests/residual.rs::input_checks_and_the_critical_point_of_a_term exercise coefficient and fluid boundaries. These are mathematical-domain checks, not real-fluid validity checks. |
 | D3.5 | repaired | tests/residual.rs::limits_and_differences and input_checks_and_the_critical_point_of_a_term cover residual zero-density limits and rejected negative density or nonpositive tau. |
 | D3.6 | repaired | tests/residual.rs::input_checks_and_the_critical_point_of_a_term checks the exact singular point; the fresh nonanalytic replay supplies finite nearby values in both precisions. |
 | D3.7 | repaired | tests/ideal.rs::input_checks rejects delta zero and invalid tau with the first argument named; alpha0 has a logarithmic density term. |

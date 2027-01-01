@@ -280,3 +280,42 @@ fn every_skipped_statement_has_a_followup() {
         assert!(cells[3].len() > 35, "{id}: missing proof or reason");
     }
 }
+
+/// Given invalid caller data, validation must name the coefficient or fluid field.
+#[test]
+fn coefficient_and_fluid_boundaries() {
+    let data = fluid_data::<f64>(1.0);
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut f = data.fluid();
+        f.r = bad;
+        assert!(matches!(
+            f.check(),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+    }
+    let mut f = data.fluid();
+    f.rho_max = f.rho_crit;
+    assert!(matches!(
+        f.check(),
+        Err(Error::InvalidInput {
+            name: "rho_max",
+            ..
+        })
+    ));
+    for bad in [0, 65] {
+        let mut terms = power_set::<f64>(1.0);
+        terms[0].d = bad;
+        assert!(matches!(
+            power_terms(&terms, 0.731, 1.37),
+            Err(Error::InvalidInput { name: "d", .. })
+        ));
+    }
+    for bad in [0.0, 0.500_001, f64::NAN] {
+        let mut terms = nonanalytic_set::<f64>(1.0);
+        terms[0].beta = bad;
+        assert!(matches!(
+            nonanalytic_terms(&terms, 0.731, 1.37),
+            Err(Error::InvalidInput { name: "beta", .. })
+        ));
+    }
+}
