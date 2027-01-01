@@ -29,10 +29,3 @@ temperature `T`. Steps: check the fluid and `T`. Scan 512 logarithmic intervals 
 `4 eps rho` (at most 200 steps). The cost is at most 1426 residual evaluations. Errors: `NoValue` when no
 root is bracketed or a value is not finite; `NoConvergence` when bisection takes more than 200 steps.
 Source: bisection (textbook numerics). No source was read.
-
-## Scalar forms with uncertainty
-
-### density_pt_u
-
-The value is obtained directly from `density_pt`, retaining its bits. The fluid or fit coefficients and search settings are exact caller inputs. The measured scalar arguments are independent; their variances combine as `s² = sum (df/dx_i s_i)²`. Central differences check left and right slopes and two widths before accepting a finite derivative, and use one side at a domain boundary. A failed plain call or unresolved slope returns `Unavailable`. A two-standard-deviation probe outside the domain adds `NearLimit`. This propagates measurement uncertainty in the stated inputs, not model-parameter covariance. Precision: f64.
-

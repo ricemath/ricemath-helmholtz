@@ -247,15 +247,19 @@ fn spinodal<T: Float>(fluid: &Fluid<'_, T>, t: T, vapor: bool) -> Result<T, Erro
 /// reading: [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # Usage
+///
 /// Use at a subcritical temperature to bound the unstable density interval.
 /// # See also
+///
 /// [`crate::saturation_t`] locates coexisting stable vapor and liquid densities.
 /// # Errors
+///
 /// [`Error::InvalidInput`] follows `fluid.check()` then finite positive `t`.
 /// [`Error::NoValue`] means a root was not bracketed or an evaluation was not finite.
 /// [`Error::NoConvergence`] means bisection exceeded 200 steps.
 ///
 /// # Examples
+///
 /// ```no_run
 /// # fn example(fluid: &ricemath_helmholtz::Fluid<'_, f64>) -> Result<(), ricemath_helmholtz::Error> {
 /// let [vapor, liquid] = ricemath_helmholtz::density::spinodal_densities(fluid, 300.0)?;
@@ -287,9 +291,11 @@ use num_core::measured::{Measured, Uncertain, UncertainError};
 /// Precision: f64; the value has exactly the bits of [`density_pt`].
 ///
 /// # Errors
+///
 /// Returns `Unavailable` if the plain call fails or no single finite slope exists.
 ///
 /// # Examples
+///
 /// ```
 /// # use ricemath_helmholtz::{Fluid, Phase};
 /// # use num_core::measured::Measured;
@@ -300,12 +306,15 @@ use num_core::measured::{Measured, Uncertain, UncertainError};
 /// # }
 /// ```
 /// # Usage
+///
 /// Pass measured inputs in the same SI units as [`density_pt`].
 ///
 /// # See also
+///
 /// [`density_pt`] evaluates exact input values.
 ///
 /// # How it fits
+///
 /// It wraps [`density_pt`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # References

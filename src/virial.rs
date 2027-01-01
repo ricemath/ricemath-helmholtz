@@ -545,9 +545,11 @@ use num_core::measured::{Measured, Uncertain, UncertainError};
 /// The standard deviation uses the independent first-order rule.
 ///
 /// # Errors
+///
 /// Returns `Unavailable` if the plain call fails or no single finite slope exists.
 ///
 /// # Examples
+///
 /// ```
 /// # use ricemath_helmholtz::Fluid;
 /// # use num_core::measured::Measured;
@@ -557,12 +559,15 @@ use num_core::measured::{Measured, Uncertain, UncertainError};
 /// # }
 /// ```
 /// # Usage
+///
 /// Pass measured inputs in the same SI units as [`virial_b`].
 ///
 /// # See also
+///
 /// [`virial_b`] evaluates exact input values.
 ///
 /// # How it fits
+///
 /// It wraps [`virial_b`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # References
@@ -572,7 +577,32 @@ pub fn virial_b_u(
     fluid: &Fluid<'_, f64>,
     t: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
-    crate::numeric_slope::scalar(|&[t]| virial_b(fluid, t), &["t"], &[t])
+    use num_core::measured::{Unavailable, Warning, WarningKind};
+    let unavailable = |_| {
+        UncertainError::Unavailable(Unavailable {
+            reason: "plain function or analytic slope is unavailable",
+        })
+    };
+    let value = virial_b(fluid, t.value()).map_err(unavailable)?;
+    let std_dev = if t.std_dev() == 0.0 {
+        0.0
+    } else {
+        (virial_b_dt(fluid, t.value()).map_err(unavailable)? * t.std_dev()).abs()
+    };
+    if !std_dev.is_finite() {
+        return Err(unavailable(Error::NoValue {
+            reason: "uncertainty overflow",
+        }));
+    }
+    let warning = (t.std_dev() > 0.0 && t.value() <= 2.0 * t.std_dev()).then_some(Warning {
+        kind: WarningKind::NearLimit,
+        input: "t",
+    });
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// [`virial_c`] with a measured temperature and fixed fluid coefficients.
@@ -582,9 +612,11 @@ pub fn virial_b_u(
 /// The standard deviation uses the independent first-order rule.
 ///
 /// # Errors
+///
 /// Returns `Unavailable` if the plain call fails or no single finite slope exists.
 ///
 /// # Examples
+///
 /// ```
 /// # use ricemath_helmholtz::Fluid;
 /// # use num_core::measured::Measured;
@@ -594,12 +626,15 @@ pub fn virial_b_u(
 /// # }
 /// ```
 /// # Usage
+///
 /// Pass measured inputs in the same SI units as [`virial_c`].
 ///
 /// # See also
+///
 /// [`virial_c`] evaluates exact input values.
 ///
 /// # How it fits
+///
 /// It wraps [`virial_c`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # References
@@ -619,9 +654,11 @@ pub fn virial_c_u(
 /// The standard deviation uses the independent first-order rule.
 ///
 /// # Errors
+///
 /// Returns `Unavailable` if the plain call fails or no single finite slope exists.
 ///
 /// # Examples
+///
 /// ```
 /// # use ricemath_helmholtz::Fluid;
 /// # use num_core::measured::Measured;
@@ -631,12 +668,15 @@ pub fn virial_c_u(
 /// # }
 /// ```
 /// # Usage
+///
 /// Pass measured inputs in the same SI units as [`joule_thomson_zero_density`].
 ///
 /// # See also
+///
 /// [`joule_thomson_zero_density`] evaluates exact input values.
 ///
 /// # How it fits
+///
 /// It wraps [`joule_thomson_zero_density`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # References

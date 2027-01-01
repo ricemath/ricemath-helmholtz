@@ -2595,56 +2595,91 @@ no water EOS or pressure/phase validation is included.
 
 ### `density_pt_u`
 
+
 - **In plain words:** Finds `density_pt` with its standard deviation in mol/m³ from independent measured inputs.
+
 - **Call:** `density::density_pt_u`; see the [function guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/functions.md#density_pt_u).
+
 - **Inputs:** Number-core measured inputs; fixed model coefficients and solver settings.
+
 - **Result:** Value in mol/m³, its standard deviation and an optional warning.
+
 - **Errors:** `Unavailable` for a failed plain call or an unresolved finite slope.
+
 - **Example:** The Rust API documentation includes an executable example.
+
 - **Method:** Independent first-order propagation; f64 precision.
 
 
 ### `virial_b_u`
 
+
 - **In plain words:** Finds `virial_b` with its standard deviation in m³/mol from independent measured inputs.
+
 - **Call:** `virial::virial_b_u`; see the [function guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/functions.md#virial_b_u).
+
 - **Inputs:** Number-core measured inputs; fixed model coefficients and solver settings.
+
 - **Result:** Value in m³/mol, its standard deviation and an optional warning.
+
 - **Errors:** `Unavailable` for a failed plain call or an unresolved finite slope.
+
 - **Example:** The Rust API documentation includes an executable example.
+
 - **Method:** Independent first-order propagation; f64 precision.
 
 
 ### `virial_c_u`
 
+
 - **In plain words:** Finds `virial_c` with its standard deviation in m⁶/mol² from independent measured inputs.
+
 - **Call:** `virial::virial_c_u`; see the [function guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/functions.md#virial_c_u).
+
 - **Inputs:** Number-core measured inputs; fixed model coefficients and solver settings.
+
 - **Result:** Value in m⁶/mol², its standard deviation and an optional warning.
+
 - **Errors:** `Unavailable` for a failed plain call or an unresolved finite slope.
+
 - **Example:** The Rust API documentation includes an executable example.
+
 - **Method:** Independent first-order propagation; f64 precision.
 
 
 ### `joule_thomson_zero_density_u`
 
+
 - **In plain words:** Finds `joule_thomson_zero_density` with its standard deviation in K/Pa from independent measured inputs.
+
 - **Call:** `virial::joule_thomson_zero_density_u`; see the [function guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/functions.md#joule_thomson_zero_density_u).
+
 - **Inputs:** Number-core measured inputs; fixed model coefficients and solver settings.
+
 - **Result:** Value in K/Pa, its standard deviation and an optional warning.
+
 - **Errors:** `Unavailable` for a failed plain call or an unresolved finite slope.
+
 - **Example:** The Rust API documentation includes an executable example.
+
 - **Method:** Independent first-order propagation; f64 precision.
 
 
 ### `ancillary_temperature_u`
 
+
 - **In plain words:** Finds `ancillary_temperature` with its standard deviation in K from independent measured inputs.
+
 - **Call:** `saturation_p::ancillary_temperature_u`; see the [function guide](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/pages/functions.md#ancillary_temperature_u).
+
 - **Inputs:** Number-core measured inputs; fixed model coefficients and solver settings.
+
 - **Result:** Value in K, its standard deviation and an optional warning.
+
 - **Errors:** `Unavailable` for a failed plain call or an unresolved finite slope.
+
 - **Example:** The Rust API documentation includes an executable example.
+
 - **Method:** Independent first-order propagation; f64 precision.
 
 

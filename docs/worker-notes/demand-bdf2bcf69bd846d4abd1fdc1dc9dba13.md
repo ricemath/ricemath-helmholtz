@@ -5,3 +5,4 @@ I will use focused Rust tests and relevant generator checks; the factory owns th
 Added failing scalar propagation tests and the shared slope engine; implementing five measured-input forms and auditing permitted reasons.
 mw-test is incompatible with Cargo (--collect-only); running focused Cargo targets directly. Five scalar forms and 31 specific exemption reasons are written; checking integration readers.
 Analytic-model tests pass for all five scalar forms. Added Rust-only function documentation, method sections, and a validated Go omission table; proceeding to no_std, lints, and regression tests.
+Focused checks exposed documentation paragraph formatting and an inherited missing citation for density; corrected both. Using the existing exact virial_b_dt derivative for virial_b_u; regenerating PHP/Swift pages.

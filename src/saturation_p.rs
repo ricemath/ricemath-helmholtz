@@ -393,9 +393,11 @@ use num_core::measured::{Measured, Uncertain, UncertainError};
 /// Precision: f64; the value retains the bits of [`ancillary_temperature`].
 ///
 /// # Errors
+///
 /// Returns `Unavailable` if the plain call fails or no single finite slope exists.
 ///
 /// # Examples
+///
 /// ```
 /// use num_core::measured::Measured;
 /// use ricemath_helmholtz::{AncillaryTerm, saturation_p::ancillary_temperature_u};
@@ -405,12 +407,15 @@ use num_core::measured::{Measured, Uncertain, UncertainError};
 /// assert!(result.std_dev > 0.0);
 /// ```
 /// # Usage
+///
 /// Pass measured inputs in the same SI units as [`ancillary_temperature`].
 ///
 /// # See also
+///
 /// [`ancillary_temperature`] evaluates exact input values.
 ///
 /// # How it fits
+///
 /// It wraps [`ancillary_temperature`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # References
