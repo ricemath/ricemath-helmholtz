@@ -3,3 +3,4 @@ Read repository rules, preserve existing ABI and fixture data, and generate nume
 Use focused Rust/C tests and generator/lint checks; the full gate is reserved for the factory.
 Confirmed 47 rounded ratio entries; existing native f32 exports remain the implementation. Added a coverage test before the generator.
 Generated 92 C exports. Index example replay found NaN sentinel comparisons in two flash results; adjusting the comparison while preserving numeric values. Updated header consumers and deferred-language explanations.
+The 46 bound indexed example tests now exercise ratio and integer calls. Cross-language generation exposed the new signed 64-bit record in Swift and COBOL; their generators now handle or omit it explicitly.
