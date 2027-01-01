@@ -4,3 +4,4 @@ Use focused Rust/C tests and generator/lint checks; the full gate is reserved fo
 Confirmed 47 rounded ratio entries; existing native f32 exports remain the implementation. Added a coverage test before the generator.
 Generated 92 C exports. Index example replay found NaN sentinel comparisons in two flash results; adjusting the comparison while preserving numeric values. Updated header consumers and deferred-language explanations.
 The 46 bound indexed example tests now exercise ratio and integer calls. Cross-language generation exposed the new signed 64-bit record in Swift and COBOL; their generators now handle or omit it explicitly.
+All 138 generated example tests and four coverage/edge tests pass; CAPI clippy is clean. The C example prints f32 195.801 Pa and ratio/i64 195.802 Pa. Finishing documentation and focused language checks.
