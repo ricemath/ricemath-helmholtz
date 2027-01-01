@@ -31,6 +31,7 @@ static int same_text(const XLOPER12 *value, const char *text) {
     return 1;
 }
 static void check(int condition) { if (!condition) { ++failures; } }
+#define VERSION_EXPECT "Q$"
 #define ANC_U_EXPECT "QQBBBQBBB$"
 #define SURF_U_EXPECT "QQBBQBB$"
 #define WATER1_U_EXPECT "QBB$"
@@ -95,7 +96,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
     check(same_text(args[6], "ricemath helmholtz"));
     for (size_t i = 0; i < UDF_COUNT; ++i) {
         const ExpectedRegistration *r = &expected_registry[i]; if (!same_text(args[3], r->name)) { continue; }
-        ++seen[i]; check(same_text(args[1], r->procedure)); check(same_text(args[2], r->types)); check(same_text(args[9], r->help));
+        ++seen[i]; if (strcmp(r->procedure, "xll_version") == 0) { check(same_text(args[4], "")); } check(same_text(args[1], r->procedure)); check(same_text(args[2], r->types)); check(same_text(args[9], r->help));
     }
     result->xltype = fail_register ? xltypeErr : xltypeNum;
     result->val.num = 1;
@@ -650,6 +651,14 @@ int main(int argc, char **argv) {
     check(same_text(manager(&action), "ricemath helmholtz"));
     action.val.num = 0; error(manager(&action), xlerrValue);
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath helmholtz"));
+    /* Given the linked library, when VERSION runs twice, then its text matches the C version. */
+    typedef XLOPER12 *(WINAPI *Version)(void);
+    Version version; LOAD_PROC(version, dll, "xll_version");
+    check(version != NULL);
+    if (version != NULL) {
+        check(same_text(version(), rm_helmholtz_version()));
+        check(same_text(version(), rm_helmholtz_version()));
+    }
     test_ancillary_pressure(dll); test_ancillary_liquid_density(dll); test_ancillary_vapor_density(dll); test_surface_tension(dll); test_critical_shapes(dll); test_mixture(dll);
     failures += check_exports();
     water_tests(dll);

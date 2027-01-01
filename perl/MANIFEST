@@ -21,3 +21,4 @@ README.md
 t/01-smoke.t
 t/22-pod.t
 t/30-uncertain.t
+t/06-mixture.t
