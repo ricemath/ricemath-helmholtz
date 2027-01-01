@@ -47,4 +47,7 @@ bindings = "pyo3"
 module-name = "pyrmathhelmholtz._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-include = [{ path = "pyrmathhelmholtz/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathhelmholtz/_lib/*", format = "wheel" },
+    { path = "pyrmathhelmholtz/assistant.json", format = "wheel" },
+]

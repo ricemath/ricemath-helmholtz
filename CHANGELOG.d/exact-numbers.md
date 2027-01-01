@@ -1,0 +1,2 @@
+- Add the standard-library exact-number checker, in-memory self-tests, and gate step for 20 existing hand-written Rust sources; retain all current library numbers unchanged.
+- Document exact arithmetic, citation and exception marks, and the seven source files excluded from the initial scope.

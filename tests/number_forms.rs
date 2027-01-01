@@ -553,6 +553,109 @@ fn list_examples_7_succeed() {
 }
 
 #[test]
+fn documented_number_form_examples_return_the_listed_values() {
+    use crate_api::ancillary::ancillary_liquid_density_u;
+    use crate_api::uncertain::Measured;
+    use crate_api::{AncillaryTerm, ancillary_liquid_density, ancillary_liquid_density_ratio};
+
+    let terms = [AncillaryTerm { n: 1.0_f64, t: 1.0 }];
+    assert_eq!(
+        ancillary_liquid_density(&terms, 250.0, 800.0, 125.0),
+        Ok(1200.0)
+    );
+    let terms_f32 = [AncillaryTerm { n: 1.0_f32, t: 1.0 }];
+    assert_eq!(
+        ancillary_liquid_density(&terms_f32, 250.0, 800.0, 125.0),
+        Ok(1200.0_f32)
+    );
+    let uncertain =
+        ancillary_liquid_density_u(&terms, 250.0, 800.0, Measured::exact(125.0)).unwrap();
+    assert_eq!((uncertain.value, uncertain.std_dev), (1200.0, 0.0));
+    assert_eq!(
+        ancillary_liquid_density_ratio(&terms, 250, 800, 125),
+        Ok(1200.0)
+    );
+}
+
+#[test]
+fn exact_integer_inputs_are_refused_when_f64_would_round_them() {
+    use crate_api::{ExactNumber, Fraction};
+
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+#[test]
+fn the_check_rejects_a_new_function_and_an_open_cell() {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    fn tool(root: &Path, args: &[&str]) -> (bool, String) {
+        let output = Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/gen_number_forms.py"))
+            .args(args)
+            .output()
+            .unwrap();
+        let text = [output.stdout, output.stderr].concat();
+        (output.status.success(), String::from_utf8(text).unwrap())
+    }
+
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        println!("number-form generation check skipped outside the repository");
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms-check");
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("tools")).unwrap();
+    fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    let source = root.join("src/a.rs");
+    fs::write(
+        &source,
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n",
+    )
+    .unwrap();
+    assert!(tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(tool(&root, &["--write", "a"]).0);
+    let (ok, message) = tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
+}
+
+#[test]
 fn assigned_lists_are_complete_and_current() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("tools").is_dir() || !root.join("docs/number-forms").is_dir() {
@@ -560,7 +663,7 @@ fn assigned_lists_are_complete_and_current() {
         return;
     }
     let output = std::process::Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check"])
+        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
         .current_dir(root)
         .output()
         .expect("number-form checker starts");
