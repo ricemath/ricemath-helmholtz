@@ -45,6 +45,52 @@ def declarations() -> dict[str, list[tuple[str, str]]]:
     return found
 
 
+def validations() -> str:
+    """Render fixed-stack validators that run before scalar conversions."""
+    text = ""
+    for model in ("fluid", "ideal", "residual"):
+        cname = "RmHelmholtz" + model.title()
+        text += f"""
+unsafe fn validate_{model}(pointer: *const {cname}<f64>) -> Result<(), super::Fault> {{
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies readable aligned model storage.
+    let input = unsafe {{ &*pointer }};
+    // SAFETY: nested arrays have the lengths and validity the caller promises.
+    let model = unsafe {{ super::build_{model}(input, &mut storage) }}?;
+    model.check().map_err(|e| super::fault_of(&e, &[]))
+}}
+"""
+    arrays = [
+        ("AncillaryTerm", "ancillary", "ancillary_pressure", "1.0, 1.0, 0.5"),
+        ("PowerTerm", "power", "power_terms", "0.5, 1.0"),
+        ("GaussTerm", "gauss", "gauss_terms", "0.5, 1.0"),
+        ("NonAnalyticTerm", "nonanalytic", "nonanalytic_terms", "0.5, 1.0"),
+        ("PlanckEinstein", "planck", "ideal::sinh_cosh_terms", "&[], 1.0"),
+        ("DoubleExpTerm", "", "residual::double_exp_terms", "0.5, 1.0"),
+    ]
+    for cname, field, function, scalars in arrays:
+        if field:
+            storage = "let mut storage = super::RmHelmholtzTerms::new();"
+            buffer = f"&mut storage.{field}"
+        else:
+            storage = (
+                "let mut storage = [ricemath_helmholtz::residual::DoubleExpTerm { "
+                "n: 0.0, d: 1, t: 0.0, ld: 1, gd: 1.0, lt: 1, gt: 1.0 }; "
+                "super::RM_HELMHOLTZ_MAX_TERMS];"
+            )
+            buffer = "&mut storage"
+        text += f"""
+unsafe fn validate_{cname.lower()}(pointer: *const RmHelmholtz{cname}<f64>, count: usize)
+    -> Result<(), super::Fault> {{
+    {storage}
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe {{ super::copy_terms(pointer, count, {buffer}, "terms") }}?;
+    super::check_fields(&ricemath_helmholtz::{function}(terms, {scalars}), 0)
+}}
+"""
+    return text
+
+
 def wrapper(name: str, params: list[tuple[str, str]], form: str) -> str:
     """Render one full export so downstream header readers see its name."""
     params = [("vapor_start" if n == "rho_v0" else n, t) for n, t in params]
@@ -60,6 +106,22 @@ def wrapper(name: str, params: list[tuple[str, str]], form: str) -> str:
                 "        return unsafe { finish(error, detail) };",
                 "    }",
             ]
+    for position, (field, rust) in enumerate(params[:-2]):
+        match = re.fullmatch(r"\*const RmHelmholtz(\w+)<f64>", rust)
+        if not match or match[1] == "WaterConductivityCritical":
+            continue
+        model = match[1].lower()
+        call = f"validate_{model}({field}"
+        if match[1] not in {"Fluid", "Ideal", "Residual"}:
+            call += f", {field}_len"
+        call += ")"
+        body += [
+            "    // SAFETY: input pointers and nested arrays follow the caller contract.",
+            f"    if let Err(error) = unsafe {{ {call} }} {{",
+            "        // SAFETY: detail follows the caller contract.",
+            f"        return unsafe {{ finish(Err(error.at({position})), detail) }};",
+            "    }",
+        ]
     for pos, (n, t) in enumerate(params):
         if t != "f64":
             continue
@@ -111,8 +173,11 @@ def render() -> str:
         text += wrapper(name, params, "ratio")
         if row["integer"] != "-":
             text += wrapper(name, params, "i64")
+    text += validations()
     imports = {"RmRatio", "null", "finish", "ratio_real", "i64_real"}
-    imports |= set(re.findall(r"\bRmHelmholtz\w+\b|\brm_helmholtz_\w+(?=\()", text))
+    imports |= set(
+        re.findall(r"(?<!::)\bRmHelmholtz\w+\b|\brm_helmholtz_\w+(?=\()", text)
+    )
     imports -= set(re.findall(r"fn (rm_helmholtz_\w+)", text))
     text = text.replace(
         "use super::*;", "use super::{" + ", ".join(sorted(imports)) + "};"

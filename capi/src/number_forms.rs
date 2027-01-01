@@ -53,6 +53,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -101,6 +106,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -148,6 +158,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -199,6 +214,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -248,6 +268,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -299,6 +324,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -348,6 +378,11 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -387,6 +422,11 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_i64(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -428,6 +468,11 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_dt_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -467,6 +512,11 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_dt_i64(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -508,6 +558,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_dt_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -557,6 +612,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_dt_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -604,6 +664,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_dt_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -655,6 +720,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_dt_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -704,6 +774,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_dt_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -755,6 +830,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_dt_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -803,6 +883,11 @@ pub unsafe extern "C" fn rm_helmholtz_critical_point_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t0 = match ratio_real(t0, "t0", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -841,6 +926,11 @@ pub unsafe extern "C" fn rm_helmholtz_critical_point_i64(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t0 = match i64_real(t0, "t0", 1) {
         Ok(value) => value,
@@ -894,6 +984,21 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_ancillary_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(liquid, liquid_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(1)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(vapor, vapor_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(3)), detail) };
+    }
     let t = match ratio_real(t, "t", 5) {
         Ok(value) => value,
         Err(error) => {
@@ -943,6 +1048,21 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_ancillary_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(liquid, liquid_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(1)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(vapor, vapor_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(3)), detail) };
+    }
     let t = match i64_real(t, "t", 5) {
         Ok(value) => value,
         Err(error) => {
@@ -978,6 +1098,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_spinodal_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1008,6 +1133,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_spinodal_i64(
         let error = Err(null("out", 2));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -1041,6 +1171,11 @@ pub unsafe extern "C" fn rm_helmholtz_density_pt_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match ratio_real(p, "p", 1) {
         Ok(value) => value,
@@ -1082,6 +1217,11 @@ pub unsafe extern "C" fn rm_helmholtz_density_pt_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let p = match i64_real(p, "p", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1120,6 +1260,11 @@ pub unsafe extern "C" fn rm_helmholtz_spinodal_densities_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1150,6 +1295,11 @@ pub unsafe extern "C" fn rm_helmholtz_spinodal_densities_i64(
         let error = Err(null("out", 2));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -1182,6 +1332,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pt_ratio(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match ratio_real(p, "p", 1) {
         Ok(value) => value,
@@ -1221,6 +1376,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pt_i64(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match i64_real(p, "p", 1) {
         Ok(value) => value,
@@ -1262,6 +1422,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ph_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match ratio_real(p, "p", 1) {
         Ok(value) => value,
@@ -1318,6 +1483,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ph_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let p = match i64_real(p, "p", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1372,6 +1542,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ps_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match ratio_real(p, "p", 1) {
         Ok(value) => value,
@@ -1428,6 +1603,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ps_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let p = match i64_real(p, "p", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1482,6 +1662,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_tq_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
@@ -1538,6 +1723,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_tq_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1593,6 +1783,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pq_ratio(
         let error = Err(null("out", 6));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match ratio_real(p, "p", 1) {
         Ok(value) => value,
@@ -1657,6 +1852,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pq_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let p = match i64_real(p, "p", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1719,6 +1919,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_trho_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1774,6 +1979,11 @@ pub unsafe extern "C" fn rm_helmholtz_flash_trho_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1827,6 +2037,11 @@ pub unsafe extern "C" fn rm_helmholtz_alpha0_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ideal(ideal) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match ratio_real(delta, "delta", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -1865,6 +2080,11 @@ pub unsafe extern "C" fn rm_helmholtz_alpha0_i64(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ideal(ideal) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let delta = match i64_real(delta, "delta", 1) {
         Ok(value) => value,
@@ -1912,6 +2132,16 @@ pub unsafe extern "C" fn rm_helmholtz_sinh_cosh_terms_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_planckeinstein(sinh, sinh_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_planckeinstein(cosh, cosh_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(2)), detail) };
+    }
     let tau = match ratio_real(tau, "tau", 4) {
         Ok(value) => value,
         Err(error) => {
@@ -1951,6 +2181,16 @@ pub unsafe extern "C" fn rm_helmholtz_sinh_cosh_terms_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_planckeinstein(sinh, sinh_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_planckeinstein(cosh, cosh_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(2)), detail) };
+    }
     let tau = match i64_real(tau, "tau", 4) {
         Ok(value) => value,
         Err(error) => {
@@ -1983,6 +2223,11 @@ pub unsafe extern "C" fn rm_helmholtz_power_terms_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_powerterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let delta = match ratio_real(delta, "delta", 2) {
         Ok(value) => value,
@@ -2024,6 +2269,11 @@ pub unsafe extern "C" fn rm_helmholtz_power_terms_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_powerterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match i64_real(delta, "delta", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -2063,6 +2313,11 @@ pub unsafe extern "C" fn rm_helmholtz_gauss_terms_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_gaussterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let delta = match ratio_real(delta, "delta", 2) {
         Ok(value) => value,
@@ -2104,6 +2359,11 @@ pub unsafe extern "C" fn rm_helmholtz_gauss_terms_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_gaussterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match i64_real(delta, "delta", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -2143,6 +2403,11 @@ pub unsafe extern "C" fn rm_helmholtz_nonanalytic_terms_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_nonanalyticterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let delta = match ratio_real(delta, "delta", 2) {
         Ok(value) => value,
@@ -2184,6 +2449,11 @@ pub unsafe extern "C" fn rm_helmholtz_nonanalytic_terms_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_nonanalyticterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match i64_real(delta, "delta", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -2223,6 +2493,11 @@ pub unsafe extern "C" fn rm_helmholtz_alphar_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_residual(residual) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match ratio_real(delta, "delta", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -2261,6 +2536,11 @@ pub unsafe extern "C" fn rm_helmholtz_alphar_i64(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_residual(residual) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let delta = match i64_real(delta, "delta", 1) {
         Ok(value) => value,
@@ -2302,6 +2582,11 @@ pub unsafe extern "C" fn rm_helmholtz_double_exp_terms_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_doubleexpterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match ratio_real(delta, "delta", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -2342,6 +2627,11 @@ pub unsafe extern "C" fn rm_helmholtz_double_exp_terms_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_doubleexpterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let delta = match i64_real(delta, "delta", 2) {
         Ok(value) => value,
         Err(error) => {
@@ -2381,6 +2671,11 @@ pub unsafe extern "C" fn rm_helmholtz_vaporization_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
@@ -2429,6 +2724,11 @@ pub unsafe extern "C" fn rm_helmholtz_vaporization_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -2475,6 +2775,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_slopes_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
@@ -2523,6 +2828,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_slopes_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -2569,6 +2879,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_ratio(
         let error = Err(null("out", 4));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
@@ -2617,6 +2932,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -2664,6 +2984,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_ratio(
         let error = Err(null("out", 5));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let p = match ratio_real(p, "p", 1) {
         Ok(value) => value,
@@ -2720,6 +3045,11 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let p = match i64_real(p, "p", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -2775,6 +3105,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_temperature_ratio(
         let error = Err(null("out", 6));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match ratio_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -2833,6 +3168,11 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_temperature_i64(
         let error = Err(null("out", 6));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(terms, terms_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_crit = match i64_real(t_crit, "t_crit", 2) {
         Ok(value) => value,
@@ -2910,6 +3250,26 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_from_ancillary_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(pressure, pressure_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(1)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(liquid, liquid_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(3)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(vapor, vapor_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(5)), detail) };
+    }
     let t_min = match ratio_real(t_min, "t_min", 7) {
         Ok(value) => value,
         Err(error) => {
@@ -2984,6 +3344,26 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_from_ancillary_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(pressure, pressure_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(1)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(liquid, liquid_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(3)), detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_ancillaryterm(vapor, vapor_len) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(5)), detail) };
+    }
     let t_min = match i64_real(t_min, "t_min", 7) {
         Ok(value) => value,
         Err(error) => {
@@ -3037,6 +3417,11 @@ pub unsafe extern "C" fn rm_helmholtz_state_derived_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3075,6 +3460,11 @@ pub unsafe extern "C" fn rm_helmholtz_state_derived_i64(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -3115,6 +3505,11 @@ pub unsafe extern "C" fn rm_helmholtz_state_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3154,6 +3549,11 @@ pub unsafe extern "C" fn rm_helmholtz_state_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3192,6 +3592,11 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3222,6 +3627,11 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_i64(
         let error = Err(null("out", 2));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -3254,6 +3664,11 @@ pub unsafe extern "C" fn rm_helmholtz_virial_c_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3284,6 +3699,11 @@ pub unsafe extern "C" fn rm_helmholtz_virial_c_i64(
         let error = Err(null("out", 2));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -3316,6 +3736,11 @@ pub unsafe extern "C" fn rm_helmholtz_boyle_temperature_ratio(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_lo = match ratio_real(t_lo, "t_lo", 1) {
         Ok(value) => value,
@@ -3356,6 +3781,11 @@ pub unsafe extern "C" fn rm_helmholtz_boyle_temperature_i64(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t_lo = match i64_real(t_lo, "t_lo", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3394,6 +3824,11 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_dt_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3424,6 +3859,11 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_dt_i64(
         let error = Err(null("out", 2));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -3456,6 +3896,11 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_zero_density_ratio(
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
     }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
+    }
     let t = match ratio_real(t, "t", 1) {
         Ok(value) => value,
         Err(error) => {
@@ -3486,6 +3931,11 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_zero_density_i64(
         let error = Err(null("out", 2));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t = match i64_real(t, "t", 1) {
         Ok(value) => value,
@@ -3518,6 +3968,11 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_inversion_zero_density_ratio
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_lo = match ratio_real(t_lo, "t_lo", 1) {
         Ok(value) => value,
@@ -3557,6 +4012,11 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_inversion_zero_density_i64(
         let error = Err(null("out", 3));
         // SAFETY: detail follows the caller contract.
         return unsafe { finish(error, detail) };
+    }
+    // SAFETY: input pointers and nested arrays follow the caller contract.
+    if let Err(error) = unsafe { validate_fluid(fluid) } {
+        // SAFETY: detail follows the caller contract.
+        return unsafe { finish(Err(error.at(0)), detail) };
     }
     let t_lo = match i64_real(t_lo, "t_lo", 1) {
         Ok(value) => value,
@@ -3984,4 +4444,108 @@ pub unsafe extern "C" fn rm_helmholtz_water_viscosity_enhanced_i64(
     };
     // SAFETY: pointers and lengths retain the plain function's caller contract.
     unsafe { rm_helmholtz_water_viscosity_enhanced(t, rho, drho_dp, drho_dp_ref, out, detail) }
+}
+
+unsafe fn validate_fluid(pointer: *const RmHelmholtzFluid<f64>) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies readable aligned model storage.
+    let input = unsafe { &*pointer };
+    // SAFETY: nested arrays have the lengths and validity the caller promises.
+    let model = unsafe { super::build_fluid(input, &mut storage) }?;
+    model.check().map_err(|e| super::fault_of(&e, &[]))
+}
+
+unsafe fn validate_ideal(pointer: *const RmHelmholtzIdeal<f64>) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies readable aligned model storage.
+    let input = unsafe { &*pointer };
+    // SAFETY: nested arrays have the lengths and validity the caller promises.
+    let model = unsafe { super::build_ideal(input, &mut storage) }?;
+    model.check().map_err(|e| super::fault_of(&e, &[]))
+}
+
+unsafe fn validate_residual(pointer: *const RmHelmholtzResidual<f64>) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies readable aligned model storage.
+    let input = unsafe { &*pointer };
+    // SAFETY: nested arrays have the lengths and validity the caller promises.
+    let model = unsafe { super::build_residual(input, &mut storage) }?;
+    model.check().map_err(|e| super::fault_of(&e, &[]))
+}
+
+unsafe fn validate_ancillaryterm(
+    pointer: *const RmHelmholtzAncillaryTerm<f64>,
+    count: usize,
+) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe { super::copy_terms(pointer, count, &mut storage.ancillary, "terms") }?;
+    super::check_fields(
+        &ricemath_helmholtz::ancillary_pressure(terms, 1.0, 1.0, 0.5),
+        0,
+    )
+}
+
+unsafe fn validate_powerterm(
+    pointer: *const RmHelmholtzPowerTerm<f64>,
+    count: usize,
+) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe { super::copy_terms(pointer, count, &mut storage.power, "terms") }?;
+    super::check_fields(&ricemath_helmholtz::power_terms(terms, 0.5, 1.0), 0)
+}
+
+unsafe fn validate_gaussterm(
+    pointer: *const RmHelmholtzGaussTerm<f64>,
+    count: usize,
+) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe { super::copy_terms(pointer, count, &mut storage.gauss, "terms") }?;
+    super::check_fields(&ricemath_helmholtz::gauss_terms(terms, 0.5, 1.0), 0)
+}
+
+unsafe fn validate_nonanalyticterm(
+    pointer: *const RmHelmholtzNonAnalyticTerm<f64>,
+    count: usize,
+) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe { super::copy_terms(pointer, count, &mut storage.nonanalytic, "terms") }?;
+    super::check_fields(&ricemath_helmholtz::nonanalytic_terms(terms, 0.5, 1.0), 0)
+}
+
+unsafe fn validate_planckeinstein(
+    pointer: *const RmHelmholtzPlanckEinstein<f64>,
+    count: usize,
+) -> Result<(), super::Fault> {
+    let mut storage = super::RmHelmholtzTerms::new();
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe { super::copy_terms(pointer, count, &mut storage.planck, "terms") }?;
+    super::check_fields(
+        &ricemath_helmholtz::ideal::sinh_cosh_terms(terms, &[], 1.0),
+        0,
+    )
+}
+
+unsafe fn validate_doubleexpterm(
+    pointer: *const RmHelmholtzDoubleExpTerm<f64>,
+    count: usize,
+) -> Result<(), super::Fault> {
+    let mut storage = [ricemath_helmholtz::residual::DoubleExpTerm {
+        n: 0.0,
+        d: 1,
+        t: 0.0,
+        ld: 1,
+        gd: 1.0,
+        lt: 1,
+        gt: 1.0,
+    }; super::RM_HELMHOLTZ_MAX_TERMS];
+    // SAFETY: the caller supplies a readable aligned array of count entries.
+    let terms = unsafe { super::copy_terms(pointer, count, &mut storage, "terms") }?;
+    super::check_fields(
+        &ricemath_helmholtz::residual::double_exp_terms(terms, 0.5, 1.0),
+        0,
+    )
 }
