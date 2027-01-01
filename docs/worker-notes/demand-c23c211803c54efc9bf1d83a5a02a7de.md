@@ -2,3 +2,5 @@ I will verify the existing C number forms and reproduce the retained review fail
 I will preserve the packet scope, existing API behavior, generated-file rules, and fixtures.
 I will correct the failing check and name concrete evidence for each acceptance criterion.
 The full gate is reserved for the factory; this run uses the relevant focused gate steps.
+The retained MATLAB documentation assertions pass; the review tail does not identify the failing test. Started focused C coverage/example/replay tests and will build the MATLAB gateway to reproduce its complete focused test output.
+The initial mw-test invocation failed in the worker wrapper (--collect-only was passed to Cargo); retried with --full and an explicit C package. Header generation and the shared 13-language coverage check pass. Investigating MATLAB test_part1's empty-skipped assertion against the newly excluded ratio/integer names.
