@@ -34,6 +34,8 @@ def declarations() -> dict[str, list[tuple[str, str]]]:
         params = []
         for param in match[2].split(","):
             field = re.fullmatch(r"\s*(.*?)\s+(\w+)", param)
+            if field is None:
+                raise ValueError(f"invalid C parameter: {param}")
             ctype, name = field.groups()
             pointer = "*" in ctype
             base = ctype.replace("const ", "").replace("*", "").strip()
@@ -217,6 +219,8 @@ def example_value(expr: str, rust: str, statements: list[str]) -> str:
     match = re.search(
         r"(?:term|c_struct)!\(" + struct + r"(?:; \w+| from \w+)? \{([^}]+)\}", source
     )
+    if match is None:
+        raise ValueError(f"C structure layout not found: {struct}")
     layout = dict(part.strip().split(": ", 1) for part in forms.split_top(match[1]))
     for field in forms.split_top(body):
         key, value = field.split(":", 1)
@@ -266,9 +270,9 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
     out = params[-2][1].removeprefix("*mut ")
     name = row["function"]
     text = ""
-    for form, inputs in [("ratio", exact), ("i64", integers), ("f32", args)]:
+    for form, inputs in (("ratio", exact), ("i64", integers), ("f32", args)):
         body = "\n".join(statements)
-        plain = list(args)
+        plain = args.copy()
         if form == "i64":
             plain = [
                 f"{x}.0" if t == "f64" else x
