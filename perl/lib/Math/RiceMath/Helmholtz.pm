@@ -139,6 +139,33 @@ for my $row (@table) {
         *{$name} = sub { return Math::RiceMath::Helmholtz::FFI::call( $row, $precision, @_ ); };
     }
 }
+push @EXPORT_OK, qw(reducing_gerg reducing_lj mixture_alpha departure mixture_alpha_departure);
+
+sub reducing_gerg {
+    my @args = @_;
+    return Math::RiceMath::Helmholtz::FFI::mixture_call( 'reducing_gerg', @args );
+}
+
+sub reducing_lj {
+    my @args = @_;
+    return Math::RiceMath::Helmholtz::FFI::mixture_call( 'reducing_lj', @args );
+}
+
+sub mixture_alpha {
+    my @args = @_;
+    return Math::RiceMath::Helmholtz::FFI::mixture_call( 'mixture_alpha', @args );
+}
+
+sub departure {
+    my @args = @_;
+    return Math::RiceMath::Helmholtz::FFI::mixture_call( 'departure', @args );
+}
+
+sub mixture_alpha_departure {
+    my @args = @_;
+    return Math::RiceMath::Helmholtz::FFI::mixture_call( 'mixture_alpha_departure', @args );
+}
+
 1;
 __END__
 =head1 NAME
@@ -558,6 +585,51 @@ C<joule_thomson_inversion_zero_density>: Zero-density Joule-Thomson inversion te
 =head2 joule_thomson_inversion_zero_density_f32
 
 C<joule_thomson_inversion_zero_density_f32> uses f32 with the inputs, result shape, domains and errors of L</joule_thomson_inversion_zero_density>. Example: C<$result = joule_thomson_inversion_zero_density_f32($fluid, $t_lo, $t_hi);>
+
+=head2 reducing_gerg
+
+C<reducing_gerg> calls the matching C mixture function in double precision. Call:
+C<reducing_gerg($x, $pure, $pairs)>. Returns a hashref with t_r, rho_r, dt_dx and drho_dx.
+Mole fractions must sum to one; component arrays have one entry per fraction,
+and pair arrays have n(n-1)/2 entries in (0,1), (0,2), (1,2) order.
+See the mixture section of the README for the input records and units.
+Invalid inputs throw C<Math::RiceMath::Helmholtz::Error::InvalidInput>.
+
+=head2 reducing_lj
+
+C<reducing_lj> calls the matching C mixture function in double precision. Call:
+C<reducing_lj($x, $pure, $pairs)>. Returns a hashref with t_r, rho_r, dt_dx and drho_dx.
+Mole fractions must sum to one; component arrays have one entry per fraction,
+and pair arrays have n(n-1)/2 entries in (0,1), (0,2), (1,2) order.
+See the mixture section of the README for the input records and units.
+Invalid inputs throw C<Math::RiceMath::Helmholtz::Error::InvalidInput>.
+
+=head2 mixture_alpha
+
+C<mixture_alpha> calls the matching C mixture function in double precision. Call:
+C<mixture_alpha($x, $components, $reducing, $delta, $tau)>. Returns a hashref with ideal and residual derivative hashes, ideal_dx and residual_dx.
+Mole fractions must sum to one; component arrays have one entry per fraction,
+and pair arrays have n(n-1)/2 entries in (0,1), (0,2), (1,2) order.
+See the mixture section of the README for the input records and units.
+Invalid inputs throw C<Math::RiceMath::Helmholtz::Error::InvalidInput>.
+
+=head2 departure
+
+C<departure> calls the matching C mixture function in double precision. Call:
+C<departure($x, $pairs, $delta, $tau)>. Returns a hashref with a, a_d, a_t, a_dd, a_dt, a_tt and dx.
+Mole fractions must sum to one; component arrays have one entry per fraction,
+and pair arrays have n(n-1)/2 entries in (0,1), (0,2), (1,2) order.
+See the mixture section of the README for the input records and units.
+Invalid inputs throw C<Math::RiceMath::Helmholtz::Error::InvalidInput>.
+
+=head2 mixture_alpha_departure
+
+C<mixture_alpha_departure> calls the matching C mixture function in double precision. Call:
+C<mixture_alpha_departure($x, $components, $reducing, $delta, $tau, $pairs)>. Returns a hashref with ideal and residual derivative hashes, ideal_dx and residual_dx.
+Mole fractions must sum to one; component arrays have one entry per fraction,
+and pair arrays have n(n-1)/2 entries in (0,1), (0,2), (1,2) order.
+See the mixture section of the README for the input records and units.
+Invalid inputs throw C<Math::RiceMath::Helmholtz::Error::InvalidInput>.
 
 =head1 ERRORS
 

@@ -7,3 +7,5 @@ function is not there, the reason is in the table below, or the function is in t
 
 | language | function | reason |
 | --- | --- | --- |
+| fortran | mixture_alpha | The Fortran model layer does not marshal nested component lists; call the C library for these records, as described in fortran/README.md. |
+| fortran | mixture_alpha_departure | The Fortran model layer does not marshal nested component lists; call the C library for these records, as described in fortran/README.md. |

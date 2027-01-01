@@ -433,6 +433,13 @@ static int read_departure_pairs(XLOPER12 *input, PairTerms storage[28], rm_helmh
         uint32_t form = 0; if (!integer(ice, &form) || form > 4) { return error_result(xlerrNum); } \
         int bad = valid_sd(sd_t) ? exact_sd(sd_ice) : xlerrNum; if (bad != 0) { return error_result(bad); } \
         rm_measured_out out = {0}; int32_t code = rm_helmholtz_##name((int32_t)form, (rm_measured){t, sd_t}, &out, NULL); return pack_measured(code, &out); }
+static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii);
+#define VERSION_TYPE "Q$"
+#define MAKE_VERSION(name) \
+    EXPORT XLOPER12 *WINAPI xll_##name(void); \
+    EXPORT XLOPER12 *WINAPI xll_##name(void) { \
+        static _Thread_local XCHAR buffer[256]; \
+        text(&result, buffer, rm_helmholtz_##name()); return &result; }
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -444,8 +451,9 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *ascii) {
     out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *types, const char *name, const char *help) {
-    char argument_names[] = "input,a,b,c,d,e,f,g,h,i,j,k"; size_t commas = strlen(types) - 3;
+    char argument_names[] = "input,a,b,c,d,e,f,g,h,i,j,k"; size_t commas = strlen(types) > 2 ? strlen(types) - 3 : 0;
     for (char *c = argument_names; *c != '\0'; ++c) { if (*c == ',' && commas-- == 0) { *c = '\0'; break; } }
+    if (strlen(types) == 2) { argument_names[0] = '\0'; }
     const char *strings[] = {procedure, types, name, argument_names, "1", "ricemath helmholtz", "", "", help};
     XCHAR buffers[9][256]; XLOPER12 values[9]; XLOPER12 registered = {0}; XLOPER12 *args[10];
     args[0] = module;

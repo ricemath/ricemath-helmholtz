@@ -130,6 +130,11 @@ A result with fields is a hashref. A flat hashref holds the fields of a nested r
 
 | Function | What it does |
 | --- | --- |
+| [`reducing_gerg`](#reducing_gerg) | Mixture energy or reducing values with composition derivatives. |
+| [`reducing_lj`](#reducing_lj) | Mixture energy or reducing values with composition derivatives. |
+| [`mixture_alpha`](#mixture_alpha) | Mixture energy or reducing values with composition derivatives. |
+| [`departure`](#departure) | Mixture energy or reducing values with composition derivatives. |
+| [`mixture_alpha_departure`](#mixture_alpha_departure) | Mixture energy or reducing values with composition derivatives. |
 | [`alpha0`](#alpha0) | Finds the ideal-gas part of a substance model and how it changes. |
 | [`alpha0_f32`](#alpha0_f32) | Finds the ideal-gas part of a substance model and how it changes. |
 | [`alphar`](#alphar) | Finds the energy change caused by interactions between molecules. |
@@ -3887,6 +3892,164 @@ leaves no output: the call raises an error that starts with `unavailable`.
   ```
 
 - **Method:** Bisects the pressure between the stability limits until both phases have equal Gibbs energy, then runs `saturation_t`.
+
+### `reducing_gerg`
+
+- **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
+
+- **Call:** `Math::RiceMath::Helmholtz::reducing_gerg` takes `x, pure, pairs` and returns a hashref in double precision.
+
+- **Inputs:** Record layouts and pair order are described in the [mixture input guide](../perl/README.md#mixtures).
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | arrayref | none | Mole fractions. | nonnegative, sum to one |
+  | model records | arrayref or hashref | K, mol/m³ for critical and reducing values | Components or binary pairs as named in the call. | one component per fraction; n(n-1)/2 pairs |
+
+- **Result:** `t_r` (K), `rho_r` (mol/m³), `dt_dx` (K), `drho_dx` (mol/m³).
+
+- **Errors:** Invalid coefficients, fractions or array sizes throw `Math::RiceMath::Helmholtz::Error::InvalidInput`. Nonfinite results throw `Math::RiceMath::Helmholtz::Error::NoValue`. See [shared errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::reducing_gerg([1], [{t_c=>200, rho_c=>8000}], []);
+  printf "t_r=%.6g rho_r=%.6g\n", $out->{t_r}, $out->{rho_r};
+  ```
+
+  ```text
+  t_r=200 rho_r=8000
+  ```
+
+- **Method:** Marshals call-owned native records and invokes `rm_helmholtz_reducing_gerg`; no equation is evaluated in Perl.
+
+### `reducing_lj`
+
+- **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
+
+- **Call:** `Math::RiceMath::Helmholtz::reducing_lj` takes `x, pure, pairs` and returns a hashref in double precision.
+
+- **Inputs:** Record layouts and pair order are described in the [mixture input guide](../perl/README.md#mixtures).
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | arrayref | none | Mole fractions. | nonnegative, sum to one |
+  | model records | arrayref or hashref | K, mol/m³ for critical and reducing values | Components or binary pairs as named in the call. | one component per fraction; n(n-1)/2 pairs |
+
+- **Result:** `t_r` (K), `rho_r` (mol/m³), `dt_dx` (K), `drho_dx` (mol/m³).
+
+- **Errors:** Invalid coefficients, fractions or array sizes throw `Math::RiceMath::Helmholtz::Error::InvalidInput`. Nonfinite results throw `Math::RiceMath::Helmholtz::Error::NoValue`. See [shared errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::reducing_lj([1], [{t_c=>200, rho_c=>8000}], []);
+  printf "t_r=%.6g rho_r=%.6g\n", $out->{t_r}, $out->{rho_r};
+  ```
+
+  ```text
+  t_r=200 rho_r=8000
+  ```
+
+- **Method:** Marshals call-owned native records and invokes `rm_helmholtz_reducing_lj`; no equation is evaluated in Perl.
+
+### `mixture_alpha`
+
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
+
+- **Call:** `Math::RiceMath::Helmholtz::mixture_alpha` takes `x, components, reducing, delta, tau` and returns a hashref in double precision.
+
+- **Inputs:** Record layouts and pair order are described in the [mixture input guide](../perl/README.md#mixtures).
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | arrayref | none | Mole fractions. | nonnegative, sum to one |
+  | model records | arrayref or hashref | K, mol/m³ for critical and reducing values | Components or binary pairs as named in the call. | one component per fraction; n(n-1)/2 pairs |
+
+- **Result:** `ideal, residual` derivative hashes and `ideal_dx, residual_dx` arrays, all dimensionless.
+
+- **Errors:** Invalid coefficients, fractions or array sizes throw `Math::RiceMath::Helmholtz::Error::InvalidInput`. Nonfinite results throw `Math::RiceMath::Helmholtz::Error::NoValue`. See [shared errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $component = {critical=>{t_c=>200,rho_c=>8000},
+      ideal=>{a1=>0,a2=>0,c=>1,power=>[],planck=>[]},
+      residual=>{power=>[],gauss=>[],nonanalytic=>[]}};
+  my $out = Math::RiceMath::Helmholtz::mixture_alpha([1], [$component],
+      {t_r=>200,rho_r=>8000}, 0.5, 1.25);
+  printf "residual=%.6g\n", $out->{residual}{a};
+  ```
+
+  ```text
+  residual=0
+  ```
+
+- **Method:** Marshals call-owned native records and invokes `rm_helmholtz_mixture_alpha`; no equation is evaluated in Perl.
+
+### `departure`
+
+- **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
+
+- **Call:** `Math::RiceMath::Helmholtz::departure` takes `x, pairs, delta, tau` and returns a hashref in double precision.
+
+- **Inputs:** Record layouts and pair order are described in the [mixture input guide](../perl/README.md#mixtures).
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | arrayref | none | Mole fractions. | nonnegative, sum to one |
+  | model records | arrayref or hashref | K, mol/m³ for critical and reducing values | Components or binary pairs as named in the call. | one component per fraction; n(n-1)/2 pairs |
+
+- **Result:** `a, a_d, a_t, a_dd, a_dt, a_tt` and arrayref `dx`, all dimensionless.
+
+- **Errors:** Invalid coefficients, fractions or array sizes throw `Math::RiceMath::Helmholtz::Error::InvalidInput`. Nonfinite results throw `Math::RiceMath::Helmholtz::Error::NoValue`. See [shared errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $out = Math::RiceMath::Helmholtz::departure([1], [], 0.5, 1.25);
+  printf "a=%.6g\n", $out->{a};
+  ```
+
+  ```text
+  a=0
+  ```
+
+- **Method:** Marshals call-owned native records and invokes `rm_helmholtz_departure`; no equation is evaluated in Perl.
+
+### `mixture_alpha_departure`
+
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
+
+- **Call:** `Math::RiceMath::Helmholtz::mixture_alpha_departure` takes `x, components, reducing, delta, tau` and `pairs` and returns a hashref in double precision.
+
+- **Inputs:** Record layouts and pair order are described in the [mixture input guide](../perl/README.md#mixtures).
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | arrayref | none | Mole fractions. | nonnegative, sum to one |
+  | model records | arrayref or hashref | K, mol/m³ for critical and reducing values | Components or binary pairs as named in the call. | one component per fraction; n(n-1)/2 pairs |
+
+- **Result:** `ideal, residual` derivative hashes and `ideal_dx, residual_dx` arrays, all dimensionless.
+
+- **Errors:** Invalid coefficients, fractions or array sizes throw `Math::RiceMath::Helmholtz::Error::InvalidInput`. Nonfinite results throw `Math::RiceMath::Helmholtz::Error::NoValue`. See [shared errors](#errors).
+
+- **Example:**
+
+  ```perl
+  my $component = {critical=>{t_c=>200,rho_c=>8000},
+      ideal=>{a1=>0,a2=>0,c=>1,power=>[],planck=>[]},
+      residual=>{power=>[],gauss=>[],nonanalytic=>[]}};
+  my $out = Math::RiceMath::Helmholtz::mixture_alpha_departure([1], [$component],
+      {t_r=>200,rho_r=>8000}, 0.5, 1.25, []);
+  printf "residual=%.6g\n", $out->{residual}{a};
+  ```
+
+  ```text
+  residual=0
+  ```
+
+- **Method:** Marshals call-owned native records and invokes `rm_helmholtz_mixture_alpha_departure`; no equation is evaluated in Perl.
 
 ## Errors
 
