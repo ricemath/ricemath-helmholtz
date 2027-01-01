@@ -172,8 +172,7 @@ def example_value(expr: str, rust: str, statements: list[str]) -> str:
 def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
     """Compare each generated form with a plain call and test conversion failures."""
     statements = []
-    args, exact, integers = [], [], []
-    examples = iter(forms.split_top(row["example"]))
+    args, exact, integers, examples = [], [], [], iter(forms.split_top(row["example"]))
     for name, rust in params[:-2]:
         if name.endswith("_len"):
             args.append(args[-1].removeprefix("&").removesuffix(".as_ptr()") + ".len()")
@@ -206,9 +205,8 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
                 f"{x}.0" if t == "f64" else x
                 for x, (_, t) in zip(inputs, params, strict=False)
             ]
-        actual_type = out.replace("f64", "f32") if form == "f32" else out
         body += f"\nlet mut expected = core::mem::MaybeUninit::<{out}>::uninit();\n"
-        body += f"let mut actual = core::mem::MaybeUninit::<{actual_type}>::uninit();\n"
+        body += f"let mut actual = core::mem::MaybeUninit::<{out.replace('f64', 'f32') if form == 'f32' else out}>::uninit();\n"
         body += "// SAFETY: backing arrays and outputs are live and disjoint.\n"
         body += f"let a = unsafe {{ rm_helmholtz_{name}({', '.join(plain)}, "
         body += "expected.as_mut_ptr(), core::ptr::null_mut()) };\n"

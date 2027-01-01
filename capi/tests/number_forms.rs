@@ -24,3 +24,78 @@ fn every_indexed_c_form_exists_or_has_a_documented_reason() {
         }
     }
 }
+
+use ricemath_helmholtz_capi::{
+    RM_HELMHOLTZ_INVALID_INPUT, RM_HELMHOLTZ_NULL_POINTER, RmHelmholtzErrorDetail, RmRatio,
+    rm_helmholtz_water_viscosity_f32, rm_helmholtz_water_viscosity_i64,
+    rm_helmholtz_water_viscosity_ratio,
+};
+
+#[test]
+fn rounded_forms_refuse_lost_integers_and_zero_denominators_without_writing_output() {
+    let mut out = -7.0;
+    let mut detail = core::mem::MaybeUninit::<RmHelmholtzErrorDetail>::uninit();
+    for numerator in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
+        // SAFETY: out and detail are live, writable and disjoint.
+        let code = unsafe {
+            rm_helmholtz_water_viscosity_i64(numerator, 998, &mut out, detail.as_mut_ptr())
+        };
+        assert_eq!(code, 256 + RM_HELMHOLTZ_INVALID_INPUT);
+        assert_eq!(out, -7.0);
+        // SAFETY: the call wrote detail on failure.
+        let report = unsafe { detail.assume_init() };
+        assert_eq!(report.code, code);
+        assert_eq!(report.field[0], 116); // t
+        for (num, den) in [(numerator, 1), (numerator, -1)] {
+            // SAFETY: out is live and writable; null detail is permitted.
+            let code = unsafe {
+                rm_helmholtz_water_viscosity_ratio(
+                    RmRatio { num, den },
+                    RmRatio { num: 998, den: 1 },
+                    &mut out,
+                    core::ptr::null_mut(),
+                )
+            };
+            assert_eq!(code, 256 + RM_HELMHOLTZ_INVALID_INPUT);
+            assert_eq!(out, -7.0);
+        }
+    }
+    // SAFETY: output is live; null detail is permitted.
+    let code = unsafe {
+        rm_helmholtz_water_viscosity_ratio(
+            RmRatio { num: 5963, den: 20 },
+            RmRatio { num: 998, den: 0 },
+            &mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 512 + RM_HELMHOLTZ_INVALID_INPUT);
+    assert_eq!(out, -7.0);
+}
+
+#[test]
+fn f32_overflow_is_an_error_and_leaves_output_unchanged() {
+    let above_range = "3.5e38".parse::<f32>().unwrap();
+    assert!(above_range.is_infinite());
+    let mut out = -7.0;
+    // SAFETY: output is live and disjoint; null detail is permitted.
+    let code = unsafe {
+        rm_helmholtz_water_viscosity_f32(above_range, 998.0, &mut out, core::ptr::null_mut())
+    };
+    assert_eq!(code, 256 + RM_HELMHOLTZ_INVALID_INPUT);
+    assert_eq!(out, -7.0);
+}
+
+#[test]
+fn numeric_forms_check_required_nulls_before_numeric_conversion() {
+    // SAFETY: null required output is rejected before dereferencing; null detail is permitted.
+    let code = unsafe {
+        rm_helmholtz_water_viscosity_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 998, den: 1 },
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 768 + RM_HELMHOLTZ_NULL_POINTER);
+}
