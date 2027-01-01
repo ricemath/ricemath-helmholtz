@@ -22,7 +22,7 @@ def value(text: str) -> object:
         return [value(x) for x in forms.split_top(text[1:-1])]
     if "{" in text:
         kind, body = text.split("{", 1)
-        result = {"kind": kind.strip().split("::")[-1]}
+        result: dict[str, object] = {"kind": kind.strip().split("::")[-1]}
         for field in forms.split_top(body.rsplit("}", 1)[0]):
             key, item = field.split(":", 1)
             result[key.strip()] = value(item)
@@ -66,10 +66,12 @@ def arguments(row: dict[str, str], names: str) -> list[object]:
         for p, expr in zip(function.params, expressions, strict=True)
         if p.kind != "out"
     }
-    if "critical" in inputs:
-        inputs.update({k: v for k, v in inputs["critical"].items() if k != "kind"})
-    if "reducing" in inputs:
-        inputs.update({k: v for k, v in inputs["reducing"].items() if k != "kind"})
+    for record_name in ("critical", "reducing"):
+        if record_name in inputs:
+            record = inputs[record_name]
+            if not isinstance(record, dict):
+                raise TypeError(record)
+            inputs.update({k: v for k, v in record.items() if k != "kind"})
     aliases = {
         "vapor_start": "rho_v0",
         "rho_v0": "vapor_start",
@@ -82,6 +84,8 @@ def arguments(row: dict[str, str], names: str) -> list[object]:
             raise ValueError((row["function"], name, tuple(inputs)))
         item = inputs[name] if name in inputs else inputs[aliases[name]]
         if name in ("components", "departurePairs"):
+            if not isinstance(item, list):
+                raise TypeError(item)
             result.append([slots(x) for x in item])
         elif isinstance(item, (dict, list)):
             result.append(slots(item))
