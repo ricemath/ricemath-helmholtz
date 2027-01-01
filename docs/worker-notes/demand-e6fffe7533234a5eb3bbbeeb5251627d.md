@@ -8,3 +8,4 @@ All 138 generated example tests and four coverage/edge tests pass; CAPI clippy i
 Java and PHP header coverage passed. Workspace clippy, fixture integrity, bibliography, function docs and basics passed. Added pre-conversion model and coefficient validation to retain C error ordering.
 C# strict build, formatting and all tests passed, including header coverage and 12056 fixture rows. Pre-conversion model validation now has an edge test for error precedence.
 Kotlin header coverage passed. Added the executable C Number types example to the number-form gate part. Running Swift, R and wasm coverage with local build artifacts.
+Swift, Kotlin, R and wasm focused header coverage passed. Shared coverage self-test accepts 253 functions across 13 languages; MATLAB and COBOL generators remain current. Shellcheck is absent; shell syntax check is used locally.
