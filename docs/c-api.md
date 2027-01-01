@@ -24,6 +24,10 @@ An `int32_t` fits in `_i64` without loss. C silently converts an `int64_t` to
 if it loses an integer. `_ratio` also refuses an integer ratio that `double`
 cannot represent, even if the numerator and denominator have a common factor.
 A zero denominator is an error. Negative denominators are accepted.
+The `_f32` functions compute in 32 bits. The error detail record stays the same.
+Density and damping exponents remain `uint32_t`; status codes remain `int32_t`.
+Units remain temperature in K, pressure in Pa, molar density in mol/m³ and
+molar energy in J/mol, except the water transport calls, which use mass units.
 
 The [shared number-form list](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/number-forms.tsv) marks all current ratio results
 as rounded: these forms return the plain `double` result or output record.
@@ -2528,13 +2532,6 @@ is allowed and is never an error. A nonnull pointer must be aligned and
 writable for the whole struct, exclusive to this call and overlap no other
 argument. Use one struct for each call in progress; no global or thread-local
 error record is used.
-
-## Number types
-
-The functions without a suffix use `double`. The functions with the suffix `_f32` use `float`, including all coefficient and result structs.
-The `_f32` functions compute in 32 bits. The error detail struct is the same for both.
-Integer density and damping exponents are `uint32_t`. Status codes are `int32_t`.
-Units: temperature in K, pressure in Pa, molar density in mol/m³, molar energy in J/mol.
 
 ## Accuracy
 

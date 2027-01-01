@@ -12,6 +12,8 @@ An `int32_t` fits in `_i64` without loss. C silently converts an `int64_t` to
 if it loses an integer. `_ratio` also refuses an integer ratio that `double`
 cannot represent, even if the numerator and denominator have a common factor.
 A zero denominator is an error. Negative denominators are accepted.
+The `_f32` functions compute in 32 bits. The error detail record stays the same.
+Density and damping exponents remain `uint32_t`; status codes remain `int32_t`.
 
 The [shared number-form list](../docs/number-forms.tsv) marks all current ratio results
 as rounded: these forms return the plain `double` result or output record.
