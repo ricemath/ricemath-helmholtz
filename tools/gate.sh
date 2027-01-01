@@ -64,9 +64,6 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-# Check imported source before Cargo runs.
-source tools/gate.d/00-shared-measured.sh
-
 for tool in R Rscript c++ cargo dotnet java javac javadoc jar cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style maturin mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc qemu-aarch64 aarch64-linux-gnu-gcc gnat gprbuild gnatformat gnatcheck gnatprove gprls; do
   require_tool "$tool"
 done
@@ -85,6 +82,9 @@ for tool in eslint prettier; do require_tool "$tool"; done
 for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
+
+# Prerequisites must pass before the snapshot checker uses Python; check imported source before builds.
+source tools/gate.d/00-shared-measured.sh
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
