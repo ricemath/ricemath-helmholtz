@@ -25,7 +25,7 @@ if it loses an integer. `_ratio` also refuses an integer ratio that `double`
 cannot represent, even if the numerator and denominator have a common factor.
 A zero denominator is an error. Negative denominators are accepted.
 
-The [shared number-form list](number-forms.tsv) marks all current ratio results
+The [shared number-form list](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/number-forms.tsv) marks all current ratio results
 as rounded: these forms return the plain `double` result or output record.
 They round each noninteger input ratio once to `double`. The current list has
 no exact-result formula. No exact-result export is declared. Coefficient arrays
@@ -37,7 +37,7 @@ finite `_f32` input: infinity is rejected by the input checks.
 
 For example, the three calls below compute sublimation pressure at 260 K.
 All three return code 0. The executable example is
-[`number_types.c`](../capi/examples/number_types.c).
+[`number_types.c`](https://github.com/ricemath/ricemath-helmholtz/blob/main/capi/examples/number_types.c).
 
 ```c
 float single = 0;
