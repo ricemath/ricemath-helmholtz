@@ -1096,6 +1096,10 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 
 **In plain words:** Finds `density_pt` with its standard deviation in mol/m³ from independent measured inputs.
 
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`density_pt`](#density_pt) is the plain call, with no change.
+
 **Languages:** Rust.
 
 **Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
@@ -1111,6 +1115,10 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 ### virial_b_u
 
 **In plain words:** Finds `virial_b` with its standard deviation in m³/mol from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`virial_b`](#virial_b) is the plain call, with no change.
 
 **Languages:** Rust.
 
@@ -1128,6 +1136,10 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 
 **In plain words:** Finds `virial_c` with its standard deviation in m⁶/mol² from independent measured inputs.
 
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`virial_c`](#virial_c) is the plain call, with no change.
+
 **Languages:** Rust.
 
 **Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
@@ -1144,6 +1156,10 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 
 **In plain words:** Finds `joule_thomson_zero_density` with its standard deviation in K/Pa from independent measured inputs.
 
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`joule_thomson_zero_density`](#joule_thomson_zero_density) is the plain call, with no change.
+
 **Languages:** Rust.
 
 **Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
@@ -1159,6 +1175,10 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 ### ancillary_temperature_u
 
 **In plain words:** Finds `ancillary_temperature` with its standard deviation in K from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`ancillary_temperature`](#ancillary_temperature) is the plain call, with no change.
 
 **Languages:** Rust.
 
