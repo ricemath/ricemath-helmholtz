@@ -1,7 +1,7 @@
 """Fresh oracle points for SVERIF-2: inputs that are not in tests/fixtures/.
 
 Imports the oracle modules of tools/oracle/ (read only) and writes
-tests/sverif/generated/fresh_points.tsv. Columns: function, a1..a4, oracle value (17 digits),
+tests/sverif/generated/fresh_points.tsv. Columns: function, a1..a7, oracle value (17 digits),
 scale, upstream value or `-`. Inputs are float32-exact, so one file serves f64 and f32.
 Route X (the upstream code of PROVENANCE.md) is used only with `--upstream-src PATH`; the
 code of that path is not imported here (CoolProp and thermo are not read), so the column stays `-`.
@@ -90,12 +90,19 @@ def collect(add: Callable[..., None]) -> None:
 
 def derivatives(add: Callable[..., None]) -> None:
     """Check O against independent value differentiation before emitting term rows."""
-    grid = [("0", "0.537"), ("0.0137", "0.731"), ("0.731", "1.37"),
-            ("1.3701", "0.537"), ("3.49", "2.731"),
-            ("1.00000011920928955078125", "1.00010001659393310546875")]
-    for kind, sets, get in [("power", F.POWER, F.power_set),
-                            ("gauss", F.GAUSS, F.gauss_set),
-                            ("nonanalytic", F.NONANALYTIC, F.nonanalytic_set)]:
+    grid = [
+        ("0", "0.537"),
+        ("0.0137", "0.731"),
+        ("0.731", "1.37"),
+        ("1.3701", "0.537"),
+        ("3.49", "2.731"),
+        ("1.00000011920928955078125", "1.00010001659393310546875"),
+    ]
+    for kind, sets, get in [
+        ("power", F.POWER, F.power_set),
+        ("gauss", F.GAUSS, F.gauss_set),
+        ("nonanalytic", F.NONANALYTIC, F.nonanalytic_set),
+    ]:
         for code in sets:
             terms = get(code)
             for ds, ts in grid:
@@ -104,60 +111,96 @@ def derivatives(add: Callable[..., None]) -> None:
                 check = F.terms_s(kind, terms, d, t)
                 for j in range(6):
                     G.s_check(kind, o[j], check[j], sc[j])
-                    add(kind + "_terms", [code, d, t, j], o[j], sc[j])
+                    scale = sc[j]
+                    if kind == "gauss":
+                        # exp propagates absolute argument error as relative output error.
+                        # Include the argument magnitudes; a fixed relative bound alone
+                        # is not uniform in the tails of a Gaussian.
+                        scale += sum(
+                            abs(F.gauss_term_o(term, d, t)[j])
+                            * (term[3] * (d - term[6]) ** 2 + term[4] * (t - term[5]) ** 2)
+                            for term in terms
+                        )
+                    add(kind + "_terms", [code, d, t, j], o[j], scale)
+
+
+def residual_points(add: Callable[..., None], code: int, fl: dict) -> None:
+    """Residual derivatives checked by value differentiation."""
+    for ds, ts in [
+        ("0", "0.537"),
+        ("0.0137", "0.731"),
+        ("0.731", "1.37"),
+        ("1.3701", "0.537"),
+        ("2.49", "2.731"),
+    ]:
+        d, t = F.f32(ds), F.f32(ts)
+        o, sc = F.alphar_o(fl, d, t)
+        check = F.alphar_s(fl, d, t)
+        for j in range(6):
+            G.s_check("alphar", o[j], check[j], sc[j])
+            add("alphar", [code, d, t, j], o[j], sc[j])
+
+
+def state_points(add: Callable[..., None], code: int, fl: dict) -> None:
+    """State properties checked by dimensional energy differentiation."""
+    for tr in ("0.537", "0.873", "1.373", "2.731"):
+        t = F.f32(fl["t_crit"] * mp.mpf(tr))
+        for dr in ("0.000137", "0.0317", "2.37"):
+            rho = F.f32(fl["rho_crit"] * mp.mpf(dr))
+            o = F.state_o(fl, t, rho)
+            if o == "NoValue":
+                continue
+            sc = G.state_scales(fl, t, rho, o)
+            check = F.state_s(fl, t, rho)
+            for j in range(13):
+                G.s_check("state", o[j], check[j], sc[j])
+                add("state", [code, t, rho, j], o[j], sc[j])
+
+
+def saturation_points(add: Callable[..., None], code: int, fl: dict) -> None:
+    """Coexistence checked by independent pressure and Gibbs residuals."""
+    for tr in ("0.637", "0.873", "0.9937"):
+        t = F.f32(fl["t_crit"] * mp.mpf(tr))
+        sat, sc = F.saturation_o(fl, t)
+        residual = F.saturation_s_residual(fl, t, sat[1], sat[2])
+        for r in residual:
+            G.s_check("saturation residual", r, 0, mp.mpf(1))
+        gap = sat[1] - sat[2]
+        rl, rv = F.f32(sat[1] + gap / 50), F.f32(sat[2] - gap / 50)
+        if rv <= 0:
+            rv = F.f32(sat[2] * mp.mpf("0.98"))
+        for j in range(3):
+            add("saturation_t", [code, t, rl, rv, j], sat[j], sc[j])
+        p = F.f32(sat[0])
+        t0 = F.f32(t * mp.mpf("1.001"))
+        o, sc = F.saturation_p_o(fl, p, t0, (rl, rv))
+        for j in range(3):
+            add("saturation_p", [code, p, t0, rl, rv, j], o[j], sc[j])
+
+
+def density_points(add: Callable[..., None], code: int, fl: dict) -> None:
+    """Roots checked by independent pressure residuals."""
+    for tr, pr in [("0.873", "0.0317"), ("0.873", "1.731"), ("1.373", "2.731")]:
+        t, p = F.f32(fl["t_crit"] * mp.mpf(tr)), F.f32(fl["p_crit"] * mp.mpf(pr))
+        for phase in range(3):
+            rho, noise, _ = F.density_o(fl, p, t, phase)
+            G.s_check("density residual", F.density_s_residual(fl, p, t, rho), 0, mp.mpf(1))
+            add("density_pt", [code, p, t, phase], rho, abs(rho) + noise)
+            if phase == 2:
+                add("flash_pt", [code, p, t, 0], rho, abs(rho) + noise)
 
 
 def fluid_points(add: Callable[..., None]) -> None:
     """Emit residual, state and solver values from independent equations."""
     for code, fl in G.fluids().items():
-        for ds, ts in [("0", "0.537"), ("0.0137", "0.731"),
-                       ("0.731", "1.37"), ("1.3701", "0.537"), ("2.49", "2.731")]:
-            d, t = F.f32(ds), F.f32(ts)
-            o, sc = F.alphar_o(fl, d, t)
-            check = F.alphar_s(fl, d, t)
-            for j in range(6):
-                G.s_check("alphar", o[j], check[j], sc[j])
-                add("alphar", [code, d, t, j], o[j], sc[j])
-        for tr in ("0.537", "0.873", "1.373", "2.731"):
-            t = F.f32(fl["t_crit"] * mp.mpf(tr))
-            for dr in ("0.000137", "0.0317", "2.37"):
-                rho = F.f32(fl["rho_crit"] * mp.mpf(dr))
-                o = F.state_o(fl, t, rho)
-                if o == "NoValue":
-                    continue
-                sc = G.state_scales(fl, t, rho, o)
-                check = F.state_s(fl, t, rho)
-                for j in range(13):
-                    G.s_check("state", o[j], check[j], sc[j])
-                    add("state", [code, t, rho, j], o[j], sc[j])
-        for tr in ("0.637", "0.873", "0.9937"):
-            t = F.f32(fl["t_crit"] * mp.mpf(tr))
-            sat, sc = F.saturation_o(fl, t)
-            residual = F.saturation_s_residual(fl, t, sat[1], sat[2])
-            for r in residual:
-                G.s_check("saturation residual", r, 0, mp.mpf(1))
-            gap = sat[1] - sat[2]
-            rl, rv = F.f32(sat[1] + gap / 50), F.f32(sat[2] - gap / 50)
-            if rv <= 0:
-                rv = F.f32(sat[2] * mp.mpf("0.98"))
-            for j in range(3):
-                add("saturation_t", [code, t, rl, rv, j], sat[j], sc[j])
-            p = F.f32(sat[0])
-            t0 = F.f32(t * mp.mpf("1.001"))
-            o, sc = F.saturation_p_o(fl, p, t0, (rl, rv))
-            for j in range(3):
-                add("saturation_p", [code, p, t0, rl, rv, j], o[j], sc[j])
-        for tr, pr in [("0.873", "0.0317"), ("0.873", "1.731"), ("1.373", "2.731")]:
-            t, p = F.f32(fl["t_crit"] * mp.mpf(tr)), F.f32(fl["p_crit"] * mp.mpf(pr))
-            for phase in range(3):
-                rho, noise, _ = F.density_o(fl, p, t, phase)
-                G.s_check("density residual", F.density_s_residual(fl, p, t, rho), 0, mp.mpf(1))
-                add("density_pt", [code, p, t, phase], rho, abs(rho) + noise)
-                if phase == 2:
-                    add("flash_pt", [code, p, t, 0], rho, abs(rho) + noise)
+        residual_points(add, code, fl)
+        state_points(add, code, fl)
+        saturation_points(add, code, fl)
+        density_points(add, code, fl)
         o = F.boyle_o(fl, F.f32("317.5"), F.f32("3217.5"))
         if isinstance(o, str):
-            raise ValueError("fresh Boyle bracket must contain a root")
+            msg = "fresh Boyle bracket must contain a root"
+            raise TypeError(msg)
         add("boyle_temperature", [code, F.f32("317.5"), F.f32("3217.5")], *o)
 
 
@@ -181,10 +224,9 @@ def main() -> int:
         collect(add)
         derivatives(add)
         fluid_points(add)
-    up ="none" if ns.upstream_src is None else "not-imported"
+    up = "none" if ns.upstream_src is None else "not-imported"
     head = (
-        f"# generator: tools/sverif/fresh_points.py {ns.date} "
-        f"mpmath {mp.__version__} upstream {up}"
+        f"# generator: tools/sverif/fresh_points.py {ns.date} mpmath {mp.__version__} upstream {up}"
     )
     cols = "# function\ta1\ta2\ta3\ta4\ta5\ta6\ta7\toracle\tscale\tupstream"
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
