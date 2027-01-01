@@ -35,7 +35,8 @@ def declarations() -> dict[str, list[tuple[str, str]]]:
         for param in match[2].split(","):
             field = re.fullmatch(r"\s*(.*?)\s+(\w+)", param)
             if field is None:
-                raise ValueError(f"invalid C parameter: {param}")
+                message = f"invalid C parameter: {param}"
+                raise ValueError(message)
             ctype, name = field.groups()
             pointer = "*" in ctype
             base = ctype.replace("const ", "").replace("*", "").strip()
@@ -220,7 +221,8 @@ def example_value(expr: str, rust: str, statements: list[str]) -> str:
         r"(?:term|c_struct)!\(" + struct + r"(?:; \w+| from \w+)? \{([^}]+)\}", source
     )
     if match is None:
-        raise ValueError(f"C structure layout not found: {struct}")
+        message = f"C structure layout not found: {struct}"
+        raise ValueError(message)
     layout = dict(part.strip().split(": ", 1) for part in forms.split_top(match[1]))
     for field in forms.split_top(body):
         key, value = field.split(":", 1)
