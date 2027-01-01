@@ -1,0 +1,2 @@
+- Generate JavaScript F32, Ratio and I64 forms and TypeScript declarations from the number-form registry, with checked signed bigint inputs and one rounding of noninteger ratios.
+- Check every enabled WASM form against its registry example, preserve plain fixture bits, and document numeric forms and slot-layout limits in the package page.
