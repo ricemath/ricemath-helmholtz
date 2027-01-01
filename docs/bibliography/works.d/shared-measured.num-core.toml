@@ -1,0 +1,6 @@
+[numcore]
+kind = "code"
+authors = ["Kevin J. Rice"]
+title = "ricemath-core measured number types"
+year = 2026
+checked = "vendor/generated/num-core/SNAPSHOT and LICENSE-MIT, read 2026-12-31; version 0.1.3, commit b29f007cb6dd083260d47af4a9162f57cc2255d9"

@@ -2624,6 +2624,10 @@ The library borrows coefficient slices and allocates nothing. Transcendental ope
 
 ## Numbers with an uncertainty
 
+Release 0.2.0 Rust API: `uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` re-exports the types shared by the ricemath libraries through `ricemath-core` (`num_core`), so shared inputs need no conversion.
+`Measured::new` returns `num_core::measured::UncertainError`; `?` converts it to Helmholtz's unchanged error for `_u` and `_propagate` calls. `Propagated` and `Budget` stay local.
+`Fraction` is exported at the root and in `uncertain`; `Measured::from_fraction` rounds once with zero measurement uncertainty.
+
 You do not need this section to use the library. Use it when you measured an input and want the standard deviation of the result. The plain call stays as it is.
 
 | Plain call | Uncertain call |
