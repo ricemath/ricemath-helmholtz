@@ -21,7 +21,7 @@ include = [
     "!/tests/doc_examples.rs", "!/tests/docs_*.rs", "!/tests/readme_*.rs",
     "!/tests/uncertainty_docs.rs", "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/version_gate.rs", "!/tests/release_workflow.rs", "!/tests/lint_baseline.rs",
-    "!/tests/wheel_licence_staging.rs",
+    "!/tests/wheel_licence_staging.rs", "!/tests/core_snapshot.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/mixture_record.rs", "!/tests/bibliography/**",
     "!/tests/tool_present/**", "!/tests/install_lines_no_version.rs",
 ]
@@ -43,7 +43,7 @@ std = []
 # AVX2 kernels of the batch functions, with a run-time check of the processor.
 simd = []
 
-# The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
+# Transcendental dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.
 [dependencies]
 libm = "=0.2.16"

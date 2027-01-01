@@ -1,4 +1,5 @@
 /* C name, Excel id, argument shape, function help and output units. */
+UDF(version, VERSION, VERSION, "version text of the linked C library.")
 UDF(ancillary_pressure, ANCILLARY_PRESSURE, ANC, "ancillary pressure. Output: Pa.")
 UDF(ancillary_liquid_density, ANCILLARY_LIQUID_DENSITY, ANC, "ancillary liquid density. Output: mol/m^3.")
 UDF(ancillary_vapor_density, ANCILLARY_VAPOR_DENSITY, ANC, "ancillary vapor density. Output: mol/m^3.")

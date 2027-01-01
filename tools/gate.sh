@@ -83,6 +83,9 @@ for module in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$module" ] || fail "required JavaScript module $module is missing"
 done
 
+# Prerequisites must pass before the snapshot checker uses Python; check imported source before builds.
+source tools/gate.d/00-shared-measured.sh
+
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
@@ -846,6 +849,7 @@ if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.
 
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ "$part" = "tools/gate.d/00-shared-measured.sh" ] && continue
     [ -f "$part" ] || continue
     (. "./$part")
 done
