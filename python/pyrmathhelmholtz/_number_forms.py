@@ -11,7 +11,6 @@ from typing import Any
 
 from . import _functions
 from ._native import TYPES
-from ._number_forms_data import SIGNATURES
 
 
 class _Ratio(ct.Structure):
@@ -47,9 +46,10 @@ def _ratio(value: int | Fraction) -> dict[str, int]:
     return {"num": value.numerator, "den": value.denominator}
 
 
-def _wrap(name: str, plain: Callable[..., Any], single: Callable[..., Any]) -> Callable[..., Any]:
+def _wrap(
+    name: str, plain: Callable[..., Any], single: Callable[..., Any], args: list
+) -> Callable[..., Any]:
     """Generate the same-name scalar dispatcher from its indexed C declaration."""
-    args = SIGNATURES[name]
     parameters = [
         ("res" if field == "residual" else field, kind)
         for field, kind in args[:-2]
@@ -106,11 +106,3 @@ def _single(plain: Callable[..., Any]) -> Callable[..., Any]:
         return plain(*values, **keywords)
 
     return call
-
-
-def _install(namespace: dict[str, Any]) -> None:
-    """Install generated forms without adding public suffix names."""
-    for name in SIGNATURES:
-        single = _single(namespace[name + "_f32"])
-        namespace[name + "_f32"] = single
-        namespace[name] = _wrap(name, namespace[name], single)

@@ -52,9 +52,14 @@ def render() -> dict[Path, str]:
     return {
         ROOT / "python/pyrmathhelmholtz/_number_forms_data.py": NOTICE
         + '"""Indexed C ratio signatures; the existing f32 names remain available."""\n\n'
-        + "# fmt: off\nSIGNATURES = "
+        + "from ._number_forms import _single, _wrap\n\n# fmt: off\nSIGNATURES = "
         + pprint.pformat(metadata, width=90, sort_dicts=True).replace("'", '"')
-        + "\n",
+        + "\n\n\ndef _install(namespace: dict) -> None:\n"
+        + '    """Install indexed same-name dispatch without new public exports."""\n'
+        + "    for name, args in SIGNATURES.items():\n"
+        + '        single = _single(namespace[name + "_f32"])\n'
+        + '        namespace[name + "_f32"] = single\n'
+        + "        namespace[name] = _wrap(name, namespace[name], single, args)\n",
         ROOT / "python/tests/number_forms_examples.py": NOTICE
         + '"""Calls translated from the shared number form index."""\n\n'
         + "# fmt: off\nEXAMPLES = "

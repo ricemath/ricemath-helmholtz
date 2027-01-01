@@ -2431,11 +2431,51 @@ reason: must be finite and at least 0
 
 ## Number types
 
-- A function without a suffix calculates in 64-bit floats (`f64`).
-- A function with the suffix `_f32` calculates in 32-bit floats. It is faster to store but gives fewer digits.
-- You pass Python numbers. A result is a Python `float` or a frozen dataclass of floats.
-- Counts, such as `iterations` and `phase`, are Python `int`.
-- For `density_pt`, the argument `phase` is `helm.Phase.LIQUID`, `helm.Phase.VAPOR` or `helm.Phase.STABLE`.
+The same function name chooses a form from its scalar real arguments. Python `float`
+arguments use the original 64-bit calculation. Integers and `fractions.Fraction` inputs
+use the C ratio form when all scalar real arguments are exact. If a float is beside an
+exact input, the call uses 64-bit floats after checking every integer component.
+An integer component that a float cannot hold exactly, including `2**53 + 1`, raises
+`ValueError` or `OverflowError`. C ratio components must also fit signed 64-bit integers.
+A fraction with denominator zero raises `ZeroDivisionError` when constructed.
+Boolean real inputs raise `TypeError`.
+
+```python
+print(f"float: {helm.sublimation_pressure(260.0):.3f}")
+print(f"integer: {helm.sublimation_pressure(260):.3f}")
+from fractions import Fraction
+
+print(f"ratio: {helm.sublimation_pressure(Fraction(260, 1)):.3f}")
+print(f"f32: {helm.sublimation_pressure_f32(260.0):.3f}")
+```
+
+```text
+float: 195.802
+integer: 195.802
+ratio: 195.802
+f32: 195.801
+```
+
+When every scalar real argument is `numpy.float32`, the same name selects the 32-bit
+calculation. For example, after `import numpy as np`,
+`helm.sublimation_pressure(np.float32(260))` returns `195.80105590820312`.
+The package never imports NumPy; it recognizes it only after the caller imports it.
+The existing `_f32` names remain available and refuse finite scalar values above the
+32-bit range with `OverflowError`.
+
+The current index has rounded ratio results only: results remain Python floats or frozen
+dataclasses of floats, including when inputs are fractions. It has no exact-result form;
+an exact-result form would return `fractions.Fraction`. Counts and phases remain integers.
+Model mappings, coefficient lists and composition arrays retain their existing layouts;
+ratio dispatch changes only scalar real inputs, and the C library allocates no storage.
+
+The indexed `ancillary_liquid_density_batch` and `surface_tension_batch` functions have no
+Python forms: the binding has no caller-owned batch output buffer; call the scalar function
+for each input. The indexed `gerg_terms` has no standalone Python form because the C binding
+carries these terms through `departure` and its pair records. Composition-based `reducing_gerg`,
+`reducing_lj`, `mixture_alpha`, `mixture_alpha_departure` and `departure` keep their existing
+plain and `_f32` forms: the index has no ratio or integer layout for composition arrays.
+Uncertainty operations retain their existing measured forms and covariance layout.
 
 ## Accuracy
 
