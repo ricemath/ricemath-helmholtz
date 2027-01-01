@@ -166,3 +166,17 @@ fn ancillary_at_critical_is_critical_value() {
         Some(4.0e6)
     );
 }
+
+/// Given every function in the original scope, independent fresh values must be replayed.
+#[test]
+fn fresh_points_cover_the_scope() {
+    let all = points();
+    for name in [
+        "alpha0", "power_terms", "gauss_terms", "nonanalytic_terms", "alphar", "state",
+        "density_pt", "saturation_t", "saturation_p", "ancillary_pressure",
+        "ancillary_liquid_density", "ancillary_vapor_density", "virial_b", "virial_c",
+        "boyle_temperature", "flash_pt",
+    ] {
+        assert!(all.iter().any(|p| p.function == name), "missing fresh points for {name}");
+    }
+}
