@@ -3,3 +3,10 @@ python3 -I tools/gen_number_forms.py --check --complete
 
 step "C number forms: generated exports and examples"
 python3 -I tools/gen_capi_number_forms.py --check
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include \
+    capi/examples/number_types.c target/release/libricemath_helmholtz_capi.a \
+    -ldl -lpthread -lm -o target/capi-number-types
+number_types_output=$(target/capi-number-types)
+[ "$number_types_output" = 'f32: 195.801 Pa
+ratio: 195.802 Pa
+i64: 195.802 Pa' ] || fail "C number type example output differs"
