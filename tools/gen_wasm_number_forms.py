@@ -27,7 +27,7 @@ def outputs() -> dict[Path, str]:
     rows = {r["function"]: r for r in csv.DictReader(
         (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
     )}
-    members = re.findall(r"\['(\w+)', '(\w+)', '[^']*',", source)
+    members = re.findall(r"\['(\w+)', '(\w+)', '[^']*',", source.split("const members = [", 1)[1].split("\n];", 1)[0])
     metadata, signatures = [], []
     for member, name in members:
         row = rows.get(name)
