@@ -328,7 +328,11 @@ function exactInput(input, whole) {
     return badCall('expected bigint or { num, den } with bigint parts');
   const num = integer64(input.num), den = integer64(input.den);
   if (den === 0n) return badCall('ratio denominator must not be zero');
-  if (num % den === 0n) return exactInput(num / den, true);
+  if (num % den === 0n) {
+    const integer = num / den, value = Number(integer);
+    if (BigInt(value) !== integer) return badCall('integer is not exactly representable as a number');
+    return value;
+  }
   return nearestRatio(num, den);
 }
 

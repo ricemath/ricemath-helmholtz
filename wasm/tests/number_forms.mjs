@@ -85,7 +85,7 @@ for (const row of rows) {
 
 test('ratio rounding handles signed limits, cancellation, and ties to even', () => {
   const terms = [-1, 1];
-  // surface tension with t_crit=1 and t=0.5 gives n * 0.5, so the ratio input is observable.
+  // Empty ancillary terms give the critical density unchanged, exposing the conversion.
   const calculate = ratio => m.f64.ancillaryLiquidDensityRatio(2n, ratio, 1n, []);
   for (const [input, expected] of [
     [{ num: (1n << 63n) - 1n, den: (1n << 63n) - 1n }, 1],
@@ -93,6 +93,7 @@ test('ratio rounding handles signed limits, cancellation, and ties to even', () 
     [{ num: 9007199254740995n, den: 9007199254740992n }, 1 + 2 ** -51],
     [{ num: -3n, den: -2n }, 1.5],
     [1n << 62n, 2 ** 62],
+    [{ num: -(1n << 63n), den: -1n }, 2 ** 63],
   ]) assert.equal(calculate(input), expected);
   assert.throws(() => m.f64.surfaceTensionI64(1.5, 1n, terms), HelmholtzError);
 });
