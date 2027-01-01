@@ -7,3 +7,4 @@ The 46 bound indexed example tests now exercise ratio and integer calls. Cross-l
 All 138 generated example tests and four coverage/edge tests pass; CAPI clippy is clean. The C example prints f32 195.801 Pa and ratio/i64 195.802 Pa. Finishing documentation and focused language checks.
 Java and PHP header coverage passed. Workspace clippy, fixture integrity, bibliography, function docs and basics passed. Added pre-conversion model and coefficient validation to retain C error ordering.
 C# strict build, formatting and all tests passed, including header coverage and 12056 fixture rows. Pre-conversion model validation now has an edge test for error precedence.
+Kotlin header coverage passed. Added the executable C Number types example to the number-form gate part. Running Swift, R and wasm coverage with local build artifacts.
