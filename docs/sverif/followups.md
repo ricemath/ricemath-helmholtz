@@ -156,3 +156,33 @@ the table; where the text corrects a claim, it states exactly what remains unpro
   spec and documentation checks; no lint exception or weaker existing check is added.
 - Full gate: reserved for the factory by the session rules. Only its actual exit status
   and final `GATE GREEN` can establish acceptance criterion 3. No local green is claimed.
+
+## Focused execution results
+
+- `mw-test --full tests/sverif.rs`: 10 passed, 0 ignored; final fresh replay and follow-up/boundary checks pass.
+  All 1,379 oracle rows replay in f64 and f32 subject to the stated underflow rule.
+- Red/green evidence: the follow-up test first failed with `missing follow-up for D1.4`;
+  the repaired document passes. The scope test rejects a six-family input with
+  `missing fresh points for power_terms`, then passes with the full generated file.
+- Generator rerun with the same date: 1,379 rows, byte-identical output. Release fixture
+  MANIFEST check: seven files match; no release fixture or oracle source was changed.
+- Focused Rust module replays, property checks, API inventory and report-coverage checks:
+  `mw-test` exits 0. The module test set covers the original functions and implemented
+  extension modules named in the statement table.
+- C: replay (4), null/argument checks (3) and thread tests (2) pass. Compiled `smoke.c`
+  reports `235 checks`; generated C header check passes.
+- Wasm: declaration checker passes; `mw-test --full wasm/tests/replay.mjs` replays
+  12,056 fixture rows with equal native bits, no skipped replay.
+- Go: `CGO_ENABLED=1 GOMAXPROCS=2 go test -p 2 -tags ricemath_capi ./...` passes the
+  pure and cgo packages; the internal fixture package has no tests.
+- Python: the declared binding command on test_replay.py, test_part1.py, test_part2.py
+  and test_threads.py reports `242 passed, 2 skipped`. This is evidence for the executed
+  ctypes tests only; skipped paths are not counted as passing.
+- `cargo build --offline --locked -j 2 --no-default-features` passes; rustdoc with
+  missing-doc warnings denied passes; `cargo test --offline --locked -j 2 --doc` reports
+  `122 passed`, no ignored doctests.
+- Rust formatting, focused clippy, SVERIF ruff checks, parts consistency, fixture hashes,
+  spec checks, bibliography checks, public-function docs, page checks and language
+  inventory checks pass. No new lint exception is used.
+- The complete gate remains for the factory, as required by this session. These results
+  do not substitute for its exit status or final line.
