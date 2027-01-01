@@ -2,3 +2,4 @@ Implement HELM-NUMBER-FORMS-C from the existing number-form index and C binding 
 Read repository rules, preserve existing ABI and fixture data, and generate numeric wrappers.
 Use focused Rust/C tests and generator/lint checks; the full gate is reserved for the factory.
 Confirmed 47 rounded ratio entries; existing native f32 exports remain the implementation. Added a coverage test before the generator.
+Generated 92 C exports. Index example replay found NaN sentinel comparisons in two flash results; adjusting the comparison while preserving numeric values. Updated header consumers and deferred-language explanations.

@@ -28,7 +28,10 @@ fn ancillary_pressure_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -56,7 +59,10 @@ fn ancillary_pressure_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -87,7 +93,10 @@ fn ancillary_liquid_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -115,7 +124,10 @@ fn ancillary_liquid_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -146,7 +158,10 @@ fn ancillary_vapor_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -174,7 +189,10 @@ fn ancillary_vapor_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -203,7 +221,10 @@ fn surface_tension_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -229,7 +250,10 @@ fn surface_tension_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -258,7 +282,10 @@ fn surface_tension_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -284,7 +311,10 @@ fn surface_tension_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -315,7 +345,10 @@ fn ancillary_pressure_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -343,7 +376,10 @@ fn ancillary_pressure_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -374,7 +410,10 @@ fn ancillary_liquid_density_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -402,7 +441,10 @@ fn ancillary_liquid_density_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -433,7 +475,10 @@ fn ancillary_vapor_density_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -461,7 +506,10 @@ fn ancillary_vapor_density_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -534,7 +582,10 @@ fn critical_point_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -558,7 +609,10 @@ fn critical_point_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -639,7 +693,10 @@ fn saturation_t_from_ancillary_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -669,7 +726,10 @@ fn saturation_t_from_ancillary_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -740,7 +800,10 @@ fn saturation_t_from_spinodal_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -762,7 +825,10 @@ fn saturation_t_from_spinodal_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -822,7 +888,10 @@ fn density_pt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -848,7 +917,10 @@ fn density_pt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -919,7 +991,10 @@ fn spinodal_densities_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -941,7 +1016,10 @@ fn spinodal_densities_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -999,7 +1077,10 @@ fn flash_pt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1018,7 +1099,10 @@ fn flash_pt_indexed_example() {
             rm_helmholtz_flash_pt_i64(&input_5, 0, 3, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1080,7 +1164,10 @@ fn flash_ph_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1108,7 +1195,10 @@ fn flash_ph_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1170,7 +1260,10 @@ fn flash_ps_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1198,7 +1291,10 @@ fn flash_ps_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1275,7 +1371,10 @@ fn flash_tq_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1303,7 +1402,10 @@ fn flash_tq_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1382,7 +1484,10 @@ fn flash_pq_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1412,7 +1517,10 @@ fn flash_pq_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1489,7 +1597,10 @@ fn flash_trho_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1517,7 +1628,10 @@ fn flash_trho_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1554,7 +1668,10 @@ fn alpha0_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1572,7 +1689,10 @@ fn alpha0_indexed_example() {
         let b = rm_helmholtz_alpha0_i64(&input_2, 0, 1, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1604,7 +1724,10 @@ fn sinh_cosh_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1632,7 +1755,10 @@ fn sinh_cosh_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1676,7 +1802,10 @@ fn power_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1702,7 +1831,10 @@ fn power_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1731,7 +1863,10 @@ fn gauss_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1757,7 +1892,10 @@ fn gauss_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1786,7 +1924,10 @@ fn nonanalytic_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1812,7 +1953,10 @@ fn nonanalytic_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1849,7 +1993,10 @@ fn alphar_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1867,7 +2014,10 @@ fn alphar_indexed_example() {
         let b = rm_helmholtz_alphar_i64(&input_3, 0, 1, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1896,7 +2046,10 @@ fn double_exp_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -1922,7 +2075,10 @@ fn double_exp_terms_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -1997,7 +2153,10 @@ fn vaporization_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2023,7 +2182,10 @@ fn vaporization_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2098,7 +2260,10 @@ fn saturation_slopes_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2124,7 +2289,10 @@ fn saturation_slopes_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2199,7 +2367,10 @@ fn saturation_t_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2225,7 +2396,10 @@ fn saturation_t_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2302,7 +2476,10 @@ fn saturation_p_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2330,7 +2507,10 @@ fn saturation_p_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2363,7 +2543,10 @@ fn ancillary_temperature_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2393,7 +2576,10 @@ fn ancillary_temperature_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2481,7 +2667,10 @@ fn saturation_p_from_ancillary_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2517,7 +2706,10 @@ fn saturation_p_from_ancillary_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2575,7 +2767,10 @@ fn state_derived_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2599,7 +2794,10 @@ fn state_derived_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2657,7 +2855,10 @@ fn state_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2675,7 +2876,10 @@ fn state_indexed_example() {
         let b = rm_helmholtz_state_i64(&input_5, 3, 0, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2741,7 +2945,10 @@ fn virial_b_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2753,7 +2960,10 @@ fn virial_b_indexed_example() {
         let b = rm_helmholtz_virial_b_i64(&input_5, 3, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2819,7 +3029,10 @@ fn virial_c_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2831,7 +3044,10 @@ fn virial_c_indexed_example() {
         let b = rm_helmholtz_virial_c_i64(&input_5, 3, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2904,7 +3120,10 @@ fn boyle_temperature_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -2928,7 +3147,10 @@ fn boyle_temperature_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -2995,7 +3217,10 @@ fn virial_b_dt_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3009,7 +3234,10 @@ fn virial_b_dt_indexed_example() {
             rm_helmholtz_virial_b_dt_i64(&input_5, 3, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3080,7 +3308,10 @@ fn joule_thomson_zero_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3102,7 +3333,10 @@ fn joule_thomson_zero_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3175,7 +3409,10 @@ fn joule_thomson_inversion_zero_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3199,7 +3436,10 @@ fn joule_thomson_inversion_zero_density_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3223,7 +3463,10 @@ fn water_conductivity_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3245,7 +3488,10 @@ fn water_conductivity_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3278,7 +3524,10 @@ fn water_conductivity_enhanced_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3302,7 +3551,10 @@ fn water_conductivity_enhanced_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3322,7 +3574,10 @@ fn melting_pressure_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3336,7 +3591,10 @@ fn melting_pressure_indexed_example() {
             rm_helmholtz_melting_pressure_i64(0, 260, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3355,7 +3613,10 @@ fn sublimation_pressure_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3369,7 +3630,10 @@ fn sublimation_pressure_indexed_example() {
             rm_helmholtz_sublimation_pressure_i64(260, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3393,7 +3657,10 @@ fn water_viscosity_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3411,7 +3678,10 @@ fn water_viscosity_indexed_example() {
             rm_helmholtz_water_viscosity_i64(298, 998, actual.as_mut_ptr(), core::ptr::null_mut());
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }
@@ -3445,7 +3715,10 @@ fn water_viscosity_enhanced_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 
@@ -3471,7 +3744,10 @@ fn water_viscosity_enhanced_indexed_example() {
         );
         assert_eq!(a, b);
         if a == 0 {
-            assert_eq!(expected.assume_init(), actual.assume_init());
+            assert_eq!(
+                format!("{:?}", expected.assume_init()),
+                format!("{:?}", actual.assume_init())
+            );
         }
     }
 }

@@ -158,7 +158,7 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
         body += "// SAFETY: backing arrays and outputs live through these disjoint calls.\nunsafe {\n"
         body += f"let a = rm_helmholtz_{name}({', '.join(plain)}, expected.as_mut_ptr(), core::ptr::null_mut());\n"
         body += f"let b = rm_helmholtz_{name}_{form}({', '.join(inputs)}, actual.as_mut_ptr(), core::ptr::null_mut());\n"
-        body += "assert_eq!(a, b); if a == 0 { assert_eq!(expected.assume_init(), actual.assume_init()); }\n}\n"
+        body += 'assert_eq!(a, b); if a == 0 { assert_eq!(format!("{:?}", expected.assume_init()), format!("{:?}", actual.assume_init())); }\n}\n'
     return f"#[test]\nfn {name}_indexed_example() {{\n{body}}}\n"
 
 

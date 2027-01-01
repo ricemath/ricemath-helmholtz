@@ -54,8 +54,8 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-pub mod uncertain;
 mod number_forms;
+pub mod uncertain;
 pub use number_forms::*;
 
 /// Exact C input ratio; a zero denominator is invalid.
@@ -69,22 +69,41 @@ pub struct RmRatio {
 }
 
 fn i64_real(value: i64, field: &'static str, position: usize) -> Result<f64, Fault> {
-    ricemath_helmholtz::ExactNumber::to_f64(value).ok_or_else(||
-        Fault::new(RM_HELMHOLTZ_INVALID_INPUT, field, "integer cannot be represented exactly in double").at(position))
+    ricemath_helmholtz::ExactNumber::to_f64(value).ok_or_else(|| {
+        Fault::new(
+            RM_HELMHOLTZ_INVALID_INPUT,
+            field,
+            "integer cannot be represented exactly in double",
+        )
+        .at(position)
+    })
 }
 
 fn ratio_real(value: RmRatio, field: &'static str, position: usize) -> Result<f64, Fault> {
     use ricemath_helmholtz::ExactNumber;
-    let fraction = (value.num, value.den).to_fraction().ok_or_else(||
-        Fault::new(RM_HELMHOLTZ_INVALID_INPUT, field, "ratio denominator must be nonzero").at(position))?;
+    let fraction = (value.num, value.den).to_fraction().ok_or_else(|| {
+        Fault::new(
+            RM_HELMHOLTZ_INVALID_INPUT,
+            field,
+            "ratio denominator must be nonzero",
+        )
+        .at(position)
+    })?;
     let integer = fraction.numer();
     if fraction.denom() == 1 {
         let magnitude = integer.unsigned_abs();
         if 128 - magnitude.leading_zeros() > 53 + magnitude.trailing_zeros() {
-            return Err(Fault::new(RM_HELMHOLTZ_INVALID_INPUT, field, "integer cannot be represented exactly in double").at(position));
+            return Err(Fault::new(
+                RM_HELMHOLTZ_INVALID_INPUT,
+                field,
+                "integer cannot be represented exactly in double",
+            )
+            .at(position));
         }
     }
-    fraction.to_f64().ok_or_else(|| Fault::new(RM_HELMHOLTZ_NO_VALUE, field, "ratio conversion failed").at(position))
+    fraction.to_f64().ok_or_else(|| {
+        Fault::new(RM_HELMHOLTZ_NO_VALUE, field, "ratio conversion failed").at(position)
+    })
 }
 
 macro_rules! codes {

@@ -12,9 +12,15 @@ fn every_indexed_c_form_exists_or_has_a_documented_reason() {
         let name = cells[1];
         let base = format!("rm_helmholtz_{name}(");
         for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
-            if cells[column] == "-" { continue; }
+            if cells[column] == "-" {
+                continue;
+            }
             let form = format!("rm_helmholtz_{name}_{suffix}(");
-            assert!(header.contains(&form) || (!header.contains(&base) && page.contains(&format!("`{name}`"))), "missing {form}");
+            assert!(
+                header.contains(&form)
+                    || (!header.contains(&base) && page.contains(&format!("`{name}`"))),
+                "missing {form}"
+            );
         }
     }
 }
