@@ -72,15 +72,7 @@ def collect(add: Callable[..., None]) -> None:
                 v, s = F.alpha0_o(ideal, dl, tau)
                 for j in range(6):
                     add("alpha0", [code, dl, tau, j], v[j], s[j])
-    # Set 3 has theta=40 exactly: these probe theta*tau from about 1e-12 to 2000.
-    ideal = F.ideal_set(3)
-    for ts in ("2.5e-14", "2.5e-8", "0.0003125", "0.025", "0.5", "20", "50"):
-        d, t = F.f32("0.731"), F.f32(ts)
-        o, sc = F.alpha0_o(ideal, d, t)
-        check = F.alpha0_s(ideal, d, t)
-        for j in range(6):
-            G.s_check("Planck-Einstein limit", o[j], check[j], sc[j])
-            add("alpha0", [3, d, t, j], o[j], sc[j])
+    planck_points(add)
     for name, kind, code, xc in ANC:
         terms = F.ancillary_set(code)
         tc, xcr = F.f32("400"), F.f32(xc)
@@ -95,6 +87,19 @@ def collect(add: Callable[..., None]) -> None:
             o, sc = F.virial_o(fl, t)
             add("virial_b", [code, t], o[0], sc[0])
             add("virial_c", [code, t], o[1], sc[1])
+
+
+def planck_points(add: Callable[..., None]) -> None:
+    """Check the small and large Planck-Einstein arguments independently."""
+    # Set 3 has theta=40 exactly: these probe theta*tau from about 1e-12 to 2000.
+    ideal = F.ideal_set(3)
+    for ts in ("2.5e-14", "2.5e-8", "0.0003125", "0.025", "0.5", "20", "50"):
+        d, t = F.f32("0.731"), F.f32(ts)
+        o, sc = F.alpha0_o(ideal, d, t)
+        check = F.alpha0_s(ideal, d, t)
+        for j in range(6):
+            G.s_check("Planck-Einstein limit", o[j], check[j], sc[j])
+            add("alpha0", [3, d, t, j], o[j], sc[j])
 
 
 def derivatives(add: Callable[..., None]) -> None:
@@ -201,7 +206,7 @@ def density_points(add: Callable[..., None], code: int, fl: dict) -> None:
                 ph = 2 if t > fl["t_crit"] and p > fl["p_crit"] else int(rho <= fl["rho_crit"])
                 outputs = [(rho, abs(rho) + noise), (mp.mpf(ph), mp.mpf(1))]
                 for j, value in enumerate(st):
-                    slope = mp.diff(lambda r, j=j: F.state_o(fl, t, r)[j], rho)
+                    slope = mp.diff(lambda r, j=j, t=t: F.state_o(fl, t, r)[j], rho)
                     outputs.append((value, scales[j] + abs(slope) * noise))
                 for j, (value, scale) in enumerate(outputs):
                     add("flash_pt", [code, p, t, j], value, scale)

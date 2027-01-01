@@ -8,14 +8,15 @@ are preserved so that differences remain visible.
 
 ## F1: independent fresh points and comparison bounds
 
-`python3 -I tools/sverif/fresh_points.py --date 2026-12-31` produces 1,253 rows
+`python3 -I tools/sverif/fresh_points.py --date 2026-12-31` produces 1,379 rows
 for all 16 functions in the original PLAN scope. The original six families remain; new
 families are power_terms, gauss_terms, nonanalytic_terms, alphar, state, density_pt,
 saturation_t, saturation_p, boyle_temperature and flash_pt. Inputs are f32-exact;
 `tests/sverif.rs::fresh_points_are_not_fixture_rows` compares all seven input columns.
 The generator uses the repository oracle at 60 digits and independently differentiated
 values at 110 digits for the added terms and states. Solver reference roots satisfy
-independent pressure or coexistence residuals. No crate code makes reference values.
+independent pressure or coexistence residuals. Flash reference rows include density,
+phase and all 13 state fields; the field scale propagates root noise through its slope. No crate code makes reference values.
 
 The per-function k remains 16, 32/64 for Gaussian terms, and 128/256 for nonanalytic
 terms and states (f64/f32). Scales use term magnitudes, state formula magnitudes, or
@@ -42,7 +43,7 @@ the table; where the text corrects a claim, it states exactly what remains unpro
 | D1.6 | repaired | Documentation correction: the PLAN.md scope table describes the seed. Implemented extensions have their own spec and tests (flash_ph, flash_quality, flash_trho, saturation_auto, critical, double_exp, sinh_cosh, ancillary_slopes, state_derived, vaporization, saturation_slopes, virial_dt). |
 | D1.7 | repaired | Documentation correction: the current src/lib.rs exports mixtures, water transport and water melting. The historical scope cuts are not a current absence claim; real-fluid EOS coefficient sets remain caller inputs. |
 | D1.11 | repaired | tools/check_fixtures.py checks the generated made-up cases and their oracle source hashes. Water transport and ice correlations are not fluid EOS coefficient sets; see PROVENANCE.md for their separately recorded sources. |
-| D2.2 | repaired | tests/ideal.rs::planck_einstein_limits checks the small and large exponent forms. Its sampled limit checks do not establish a uniform relative bound over all real inputs. |
+| D2.2 | repaired | tests/sverif.rs fresh alpha0 replay now includes theta*tau about 1e-12 through 2000, checked by independent differentiation; tests/ideal.rs::planck_einstein_limits adds asymptotic limits. Sampled checks do not establish a uniform relative bound over all real inputs. |
 | D2.3 | repaired | tests/sverif.rs::fresh_points_f64 and fresh_points_f32 replay new power-term derivatives, including delta zero; the generator checks route O against value-only route S differentiation. |
 | D2.4 | repaired | tests/sverif.rs::fresh_points_f64 and fresh_points_f32 replay new Gaussian derivatives. See the conditioning bound below: k is unchanged; the new-point scale includes exponential argument error. |
 | D2.5 | repaired | tests/sverif.rs fresh replay includes the nearest selected f32-exact neighbour above delta=1 and tau approximately 1.0001; route S checks all six derivatives. A decimal offset below one f32 ulp cannot be represented in f32. |
@@ -58,7 +59,7 @@ the table; where the text corrects a claim, it states exactly what remains unpro
 | D2.15 | repaired | tests/sverif.rs replays fresh values for the three ancillaries; tests/ancillary_slopes.rs::oracle_and_route_x_f64_and_f32 checks the slope and tension references. No new slope grid is claimed. |
 | D2.16 | repaired | tests/saturation_auto.rs::replay_f64, replay_f32 and inversion_input_checks_and_lower_endpoint check inversion and automatic starts against generated references. |
 | D2.18 | repaired | tests/sverif.rs replays fresh Boyle brackets; tests/virial_dt.rs::oracle_replay_f64_and_f32 and derivative_matches_central_difference_and_inversion_zeroes_mu check independently generated derivative and inversion references. |
-| D2.19 | repaired | tests/sverif.rs fresh flash replay checks stable density on liquid, vapor and supercritical inputs; tests/flash.rs checks phase labels and state-pressure closure. Fresh flash state fields are not separately compared. |
+| D2.19 | repaired | tests/sverif.rs fresh flash replay checks stable density on liquid, vapor and supercritical inputs; tests/flash.rs checks phase labels and state-pressure closure. All 13 fresh flash state fields and the phase label are separately compared; state scales propagate density-root noise through the local output slope. |
 | D2.20 | repaired | tests/flash_quality.rs::reference_rows and thermodynamic_round_trips check generated references and the mixture conservation laws in both precisions. |
 | D2.21 | repaired | tests/flash_ph.rs::reference_rows, single_phase_round_trip and coexistence_endpoints_and_interior check caloric closure and endpoint clamping; existing reference rows are independent oracle values. |
 | D2.22 | repaired | tests/flash_trho.rs::reference_rows and thermodynamic_properties check independent references, single-phase selection and quality through the volume rule. |
@@ -144,8 +145,10 @@ the table; where the text corrects a claim, it states exactly what remains unpro
 - Public API tool: repaired by the current function register, generated number-form check,
   API inventory tests and language inventory checker. `cargo public-api` is absent;
   these checks do not pretend to be that tool's output.
-- Coverage: focused coverage can measure the SVERIF target; it is not a full-library
-  coverage result or correctness proof. No full-gate or full-coverage campaign is run here.
+- Coverage: repaired with `cargo llvm-cov --offline --locked -j 2 --test sverif
+  --summary-only`: 9 tests pass, 40.97% line coverage of instrumented library sources
+  on the 1,253-row grid before the final flash and Planck expansion. This deliberately
+  focused measurement is not a full-library coverage result or correctness proof.
 - Ignored tests: the API-data writer remains ignored because it mutates pinned data;
   the HTTPS article checker remains ignored because this run is offline. Neither is a
   disabled numerical failure that now passes. No numerical ignore was found to remove.
