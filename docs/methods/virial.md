@@ -46,3 +46,18 @@ The result is a root in the bracket; a bracket with several roots gives one of t
 The inversion temperature of the zero-density limit is by definition where `mu0 = 0`, that is (as
 `cp0 > 0`) where `T dB/dT - B = 0`. Input rules and bisection as `boyle_temperature`, applied to
 `T dB/dT - B` over `(t_lo, t_hi]`. A bracket without a sign change is `NoValue`.
+
+## Scalar forms with uncertainty
+
+### virial_b_u
+
+The value is obtained directly from `virial_b`, retaining its bits. The fluid or fit coefficients and search settings are exact caller inputs. The measured scalar arguments are independent; their variances combine as `s² = sum (df/dx_i s_i)²`. Central differences check left and right slopes and two widths before accepting a finite derivative, and use one side at a domain boundary. A failed plain call or unresolved slope returns `Unavailable`. A two-standard-deviation probe outside the domain adds `NearLimit`. This propagates measurement uncertainty in the stated inputs, not model-parameter covariance. Precision: f64.
+
+### virial_c_u
+
+The value is obtained directly from `virial_c`, retaining its bits. The fluid or fit coefficients and search settings are exact caller inputs. The measured scalar arguments are independent; their variances combine as `s² = sum (df/dx_i s_i)²`. Central differences check left and right slopes and two widths before accepting a finite derivative, and use one side at a domain boundary. A failed plain call or unresolved slope returns `Unavailable`. A two-standard-deviation probe outside the domain adds `NearLimit`. This propagates measurement uncertainty in the stated inputs, not model-parameter covariance. Precision: f64.
+
+### joule_thomson_zero_density_u
+
+The value is obtained directly from `joule_thomson_zero_density`, retaining its bits. The fluid or fit coefficients and search settings are exact caller inputs. The measured scalar arguments are independent; their variances combine as `s² = sum (df/dx_i s_i)²`. Central differences check left and right slopes and two widths before accepting a finite derivative, and use one side at a domain boundary. A failed plain call or unresolved slope returns `Unavailable`. A two-standard-deviation probe outside the domain adds `NearLimit`. This propagates measurement uncertainty in the stated inputs, not model-parameter covariance. Precision: f64.
+

@@ -29,3 +29,10 @@ or the width is `<= 4 eps mid`; at most 200 halvings, then `NoConvergence`. The 
 A composition. Steps: `T0 = ancillary_temperature(...)` with the pressure fit; `rho_l0` and `rho_v0` from
 the liquid and vapor density fits at `T0`; then `saturation_p(fluid, p, T0, rho_l0, rho_v0)`. Errors of
 these steps pass on, in this order. Definition of the composition; the numerics are in the sections above.
+
+## Scalar forms with uncertainty
+
+### ancillary_temperature_u
+
+The value is obtained directly from `ancillary_temperature`, retaining its bits. The fluid or fit coefficients and search settings are exact caller inputs. The measured scalar arguments are independent; their variances combine as `s² = sum (df/dx_i s_i)²`. Central differences check left and right slopes and two widths before accepting a finite derivative, and use one side at a domain boundary. A failed plain call or unresolved slope returns `Unavailable`. A two-standard-deviation probe outside the domain adds `NearLimit`. This propagates measurement uncertainty in the stated inputs, not model-parameter covariance. Precision: f64.
+
