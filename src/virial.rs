@@ -538,7 +538,7 @@ pub use forms::*;
 
 use num_core::measured::{Measured, Uncertain, UncertainError};
 
-/// [`virial_b`] with a measured temperature and fixed fluid coefficients.
+/// Finds [`virial_b`] and its standard deviation from a measured temperature with fixed fluid coefficients.
 /// Use it to propagate independent measurement standard deviations through this calculation.
 ///
 /// Precision: f64; the value retains the bits of the plain call.

@@ -127,3 +127,44 @@ fn given_exponential_fit_when_inverted_then_implicit_slopes_and_bits_match() {
             .hypot(tc.value() * p.std_dev() / (d * d * p.value())),
     );
 }
+
+#[test]
+fn given_exact_or_outside_inputs_when_called_then_zero_spread_warnings_and_errors_are_explicit() {
+    let f = fluid();
+    let t = Measured::exact(3.0);
+    for result in [
+        virial_b_u(&f, t),
+        virial_c_u(&f, t),
+        joule_thomson_zero_density_u(&f, t),
+    ] {
+        let result = result.unwrap();
+        assert_eq!(result.std_dev, 0.0);
+        assert!(result.warning.is_none());
+    }
+    let bad = Measured::exact(-1.0);
+    assert!(virial_c_u(&f, bad).is_err());
+    assert!(joule_thomson_zero_density_u(&f, bad).is_err());
+    let near_edge = density_pt_u(&f, Measured::new(0.3, 0.2).unwrap(), t, Phase::Vapor).unwrap();
+    assert_eq!(near_edge.warning.unwrap().input, "p");
+    let terms = [ricemath_helmholtz::AncillaryTerm { n: -1.0, t: 1.0 }];
+    let y = ancillary_temperature_u(
+        &terms,
+        Measured::exact(10.0),
+        Measured::exact(2.0),
+        1.0,
+        Measured::exact(1.0),
+    )
+    .unwrap();
+    assert_eq!(y.std_dev, 0.0);
+    assert!(y.warning.is_none());
+    assert!(
+        ancillary_temperature_u(
+            &terms,
+            Measured::exact(10.0),
+            Measured::exact(2.0),
+            1.0,
+            bad
+        )
+        .is_err()
+    );
+}

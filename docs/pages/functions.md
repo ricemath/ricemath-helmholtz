@@ -1120,7 +1120,7 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 
 **It fails when:** The plain call fails, or a finite slope cannot be resolved at a corner, jump or infinite derivative (`Unavailable`). Call the plain function for its detailed domain error.
 
-**Method:** Independent first-order propagation. Central differences check both sides and two step widths, with one-sided estimates at domain edges. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
+**Method:** Independent first-order propagation using the analytic temperature derivative `virial_b_dt`. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
 
 **Sources:** same method as [`virial_b`](#virial_b).
 
