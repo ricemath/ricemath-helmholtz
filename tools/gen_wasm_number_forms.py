@@ -2,12 +2,16 @@
 
 import argparse
 import csv
+import importlib
+import sys
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "wasm/js/helmholtz.js"
 DTS = ROOT / "wasm/js/helmholtz.d.ts"
+sys.path.insert(0, str(ROOT / "tools"))
+examples = importlib.import_module("wasm_number_examples")
 START = "// BEGIN GENERATED NUMBER FORMS\n"
 END = "// END GENERATED NUMBER FORMS\n"
 
@@ -66,7 +70,11 @@ def outputs() -> dict[Path, str]:
     js_body += "".join(metadata) + "];\n"
     types = "export type ExactInput = bigint | Readonly<{ num: bigint; den: bigint }>;\n"
     types += "export interface Functions {\n" + "".join(signatures) + "}\n"
-    return {JS: replace(source, js_body), DTS: replace(declarations, types)}
+    triples = re.findall(r"\['(\w+)', '(\w+)', '([^']*)',", binding_table)
+    return {
+        JS: replace(source, js_body), DTS: replace(declarations, types),
+        ROOT / "wasm/tests/generated_number_examples.mjs": examples.render(rows, triples),
+    }
 
 
 def main() -> None:
