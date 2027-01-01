@@ -300,3 +300,61 @@ fn coefficient_and_fluid_boundaries() {
         ));
     }
 }
+
+/// Given the recheck report, its final grade must match the lowest open finding.
+#[test]
+fn report_grade_matches_open_findings() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let path = root.join("docs/sverif/report.md");
+    // The published crate omits repository verification documents.
+    if !path.exists() {
+        return;
+    }
+    let report = std::fs::read_to_string(path).unwrap();
+    let ranks = ["A", "B", "C", "D", "F"];
+    let mut worst = 0;
+    let mut findings = 0;
+    for line in report.lines().filter(|line| line.starts_with("| F")) {
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        let rank = ranks.iter().position(|grade| *grade == cells[2]).unwrap();
+        assert!(matches!(cells[3], "open" | "closed" | "limit"));
+        assert!(cells[4].len() > 35, "finding needs reproducible evidence");
+        if cells[3] != "closed" {
+            worst = worst.max(rank);
+        }
+        findings += 1;
+    }
+    assert!(findings > 0, "report must assess findings explicitly");
+    let last = report.lines().last().unwrap();
+    let fields: Vec<_> = last.split_whitespace().collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "SVERIF:");
+    assert_eq!(fields[1], ranks[worst]);
+    assert_eq!(fields[2].len(), 10);
+    assert_eq!(fields[3].len(), 40);
+    assert!(fields[3].bytes().all(|byte| byte.is_ascii_hexdigit()));
+}
+
+/// Given every original statement, the recheck records an outcome and evidence.
+#[test]
+fn report_covers_statements_and_open_followups() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let path = root.join("docs/sverif/report.md");
+    if !path.exists() {
+        return;
+    }
+    let report = std::fs::read_to_string(path).unwrap();
+    let dod = std::fs::read_to_string(root.join("docs/sverif/dod.md")).unwrap();
+    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md"))).unwrap();
+    for line in dod.lines().filter(|line| line.starts_with("| D")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        let prefix = format!("| {id} |");
+        let row = report.lines().find(|line| line.starts_with(&prefix)).unwrap();
+        let cells: Vec<_> = row.split('|').map(str::trim).collect();
+        assert!(matches!(cells[2], "yes" | "no" | "SKIPPED"));
+        assert!(cells[3].len() > 35, "{id}: evidence or reason required");
+        if cells[2] != "yes" {
+            assert!(followups.lines().any(|line| line.starts_with(&prefix)), "{id}: open follow-up required");
+        }
+    }
+}
