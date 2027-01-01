@@ -9,6 +9,7 @@ use common::{
 use ricemath_helmholtz::ancillary::{
     ancillary_liquid_density, ancillary_pressure, ancillary_vapor_density,
 };
+use ricemath_helmholtz::flash::FlashPhase;
 use ricemath_helmholtz::residual::{alphar, gauss_terms, nonanalytic_terms, power_terms};
 use ricemath_helmholtz::virial::{boyle_temperature, virial_b, virial_c};
 use ricemath_helmholtz::{Error, Float, alpha0};
@@ -89,7 +90,20 @@ fn eval<T: Float>(p: &Point) -> Result<T, Error> {
         "alphar" => Ok(alphar(&fl.residual, a[1], a[2])?.to_array()[index(p.a[3])]),
         "state" => Ok(state(&fl, a[1], a[2])?.to_array()[index(p.a[3])]),
         "density_pt" => density_pt(&fl, a[1], a[2], phase(p.a[3])),
-        "flash_pt" => Ok(flash_pt(&fl, a[1], a[2])?.rho),
+        "flash_pt" => {
+            let f = flash_pt(&fl, a[1], a[2])?;
+            let label = match f.phase {
+                FlashPhase::Liquid => T::ZERO,
+                FlashPhase::Vapor => T::ONE,
+                FlashPhase::Supercritical => T::TWO,
+                _ => panic!("unexpected phase"),
+            };
+            Ok([f.rho, label]
+                .into_iter()
+                .chain(f.state.to_array())
+                .nth(index(p.a[3]))
+                .unwrap())
+        }
         "saturation_t" => {
             let s = saturation_t(&fl, a[1], a[2], a[3])?;
             Ok([s.p, s.rho_l, s.rho_v][index(p.a[4])])
@@ -120,6 +134,7 @@ fn replay_fresh<T: Float>() -> usize {
         if T::MANTISSA_DIGITS == 24 && p.scale < 1e-30 {
             continue;
         }
+        assert!(p.oracle.is_finite() && p.scale.is_finite() && p.scale >= 0.0);
         let bound = tolerance::<T>(&p.function) * eps * p.scale;
         match eval::<T>(p) {
             Ok(y) => {
