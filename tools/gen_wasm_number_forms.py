@@ -24,10 +24,14 @@ def outputs() -> dict[Path, str]:
     """Read binding signatures and generate only the forms enabled in the index."""
     source, declarations = JS.read_text(), DTS.read_text()
     plain = declarations.split(START)[0]
-    rows = {r["function"]: r for r in csv.DictReader(
-        (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
-    )}
-    members = re.findall(r"\['(\w+)', '(\w+)', '[^']*',", source.split("const members = [", 1)[1].split("\n];", 1)[0])
+    rows = {
+        r["function"]: r
+        for r in csv.DictReader(
+            (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+        )
+    }
+    binding_table = source.split("const members = [", 1)[1].split("\n];", 1)[0]
+    members = re.findall(r"\['(\w+)', '(\w+)', '[^']*',", binding_table)
     metadata, signatures = [], []
     for member, name in members:
         row = rows.get(name)
@@ -37,8 +41,11 @@ def outputs() -> dict[Path, str]:
         if match is None:
             raise ValueError(member)
         params, result = match.groups()
-        mask = [i for i, p in enumerate(params.split(", ")) if p.endswith(": number")
-                and not p.startswith(("ice:", "phase:"))]
+        mask = [
+            i
+            for i, p in enumerate(params.split(", "))
+            if p.endswith(": number") and not p.startswith(("ice:", "phase:"))
+        ]
         endings = []
         for column, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64")):
             if row[column] == "-":
@@ -50,10 +57,12 @@ def outputs() -> dict[Path, str]:
             args = params.split(", ")
             if suffix != "F32":
                 for i in mask:
-                    args[i] = args[i].replace(": number", ": ExactInput" if suffix == "Ratio" else ": bigint")
+                    kind = ": ExactInput" if suffix == "Ratio" else ": bigint"
+                    args[i] = args[i].replace(": number", kind)
             signatures.append(f"  {member}{suffix}({', '.join(args)}): {result};\n")
         metadata.append(f"  ['{member}', {mask}, {endings}],\n")
-    js_body = "/** @type {ReadonlyArray<readonly [string, number[], string[]]>} */\nconst numberForms = [\n"
+    js_body = "/** @type {ReadonlyArray<readonly [string, number[], string[]]>} */\n"
+    js_body += "const numberForms = [\n"
     js_body += "".join(metadata) + "];\n"
     types = "export type ExactInput = bigint | Readonly<{ num: bigint; den: bigint }>;\n"
     types += "export interface Functions {\n" + "".join(signatures) + "}\n"
