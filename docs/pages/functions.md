@@ -41,6 +41,8 @@ Call `state` with `t` = 300 K and `rho` = 1000 mol/m³.
 The pressure `p` is `rho * r * t`, which is 2 494 338.7854 Pa, or about 2.494 MPa, and `z` is 1.
 A test in `tests/docs_overview.rs` runs this call and checks both values.
 
+For an `f64` function `name`, the plain form takes `f64`; `name_f32` takes `f32` and rounds its result once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. Functions generic over `Float` accept `f32` directly through `name`. A ratio result is exact only when its formula is marked `exact` in `docs/number-forms.tsv`; otherwise each ratio is rounded once to `f64` before the plain calculation. A 64-bit integer that `f64` cannot hold exactly is an error. For example, `ancillary_liquid_density(&terms, 250.0, 800.0, 125.0)` gives `1200.0`, passing `125.0_f32` through the same generic function returns `1200.0_f32`; its `_u` form with an exact measurement returns value `1200.0` and standard deviation `0.0`, and its `_ratio` form with `250`, `800`, and `125` returns `1200.0`.
+
 Use a model whose range covers your conditions.
 Words such as <abbr title="Density: the amount of substance per unit of space, in mol/m³ here.">density</abbr>, <abbr title="Pressure: force per unit of area, in pascals (Pa) here.">pressure</abbr> and <abbr title="Flash: a calculation that finds the state and, where supported, the liquid and vapor amounts.">flash</abbr> are explained in the next section.
 

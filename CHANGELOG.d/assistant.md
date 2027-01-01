@@ -1,0 +1,1 @@
+- Describe the plain Python functions in a packaged assistant catalog, with executable examples, plain-language search questions and checks of installed wheel resources.
