@@ -129,3 +129,53 @@ fn ratio_forms_validate_model_fields_before_converting_scalars() {
     let report = unsafe { detail.assume_init() };
     assert_eq!(report.field[0], 99); // c
 }
+
+#[test]
+fn ratios_with_signed_denominators_and_representable_large_integers_match_plain_calls() {
+    use ricemath_helmholtz_capi::rm_helmholtz_water_viscosity;
+    for temperature in [
+        2_147_483_647_i64,
+        9_007_199_254_740_992,
+        9_007_199_254_740_994,
+        i64::MIN,
+    ] {
+        let real = temperature.to_string().parse::<f64>().unwrap();
+        let mut expected = -7.0;
+        let mut actual = -7.0;
+        // SAFETY: both outputs are separate, live and writable; null detail is allowed.
+        let plain = unsafe {
+            rm_helmholtz_water_viscosity(real, 998.0, &raw mut expected, core::ptr::null_mut())
+        };
+        // SAFETY: output is live and writable; null detail is allowed.
+        let exact = unsafe {
+            rm_helmholtz_water_viscosity_i64(
+                temperature,
+                998,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(plain, exact);
+        assert_eq!(expected.to_bits(), actual.to_bits());
+    }
+    let mut expected = -7.0;
+    let mut actual = -7.0;
+    // SAFETY: output is live and writable; null detail is allowed.
+    let plain = unsafe {
+        rm_helmholtz_water_viscosity(298.15, 998.0, &raw mut expected, core::ptr::null_mut())
+    };
+    // SAFETY: output is live and writable; null detail is allowed.
+    let ratio = unsafe {
+        rm_helmholtz_water_viscosity_ratio(
+            RmRatio {
+                num: -11_926,
+                den: -40,
+            },
+            RmRatio { num: 1996, den: 2 },
+            &raw mut actual,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(plain, ratio);
+    assert_eq!(expected.to_bits(), actual.to_bits());
+}

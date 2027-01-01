@@ -55,4 +55,3 @@ binding: the uncertainty interface supplies propagation through its existing
 functions. `batch_kernel` and `force_scalar_kernel` are Rust dispatch helpers,
 with no real inputs and no C entry point. These absent bindings have no C
 number forms. A dash in the shared list never adds a C export.
-
