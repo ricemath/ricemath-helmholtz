@@ -320,6 +320,7 @@ pub fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), Uncert
                 if s < -1e-12 {
                     return bad("is not positive semidefinite");
                 }
+                // No NaN can reach `max`: every entry was checked above and is within -1 to 1.
                 libm::sqrt(s.max(0.0))
             } else if pivot > 1e-9 {
                 s / pivot
@@ -386,15 +387,69 @@ pub fn propagate<const N: usize>(
     let mut var = 0.0_f64;
     for (i, (gi, ui)) in gradient.iter().zip(std_dev.iter()).enumerate() {
         for (j, (gj, uj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
-            let rij = match corr {
-                Some(r) => at(r, i, j),
-                None if i == j => 1.0,
-                None => 0.0,
-            };
+            let rij = pair_correlation(corr, i, j);
+            if *ui == 0.0 || rij == 0.0 {
+                continue;
+            }
             var += gi * ui * gj * uj * rij;
         }
     }
-    Ok(libm::sqrt(var.max(0.0)))
+    if var.is_finite() {
+        return Ok(libm::sqrt(var.max(0.0)));
+    }
+    scaled_variance_sqrt(gradient, std_dev, corr)
+}
+
+/// The correlation of inputs `i` and `j`: the table entry, or the identity when `None`.
+fn pair_correlation<const N: usize>(corr: Option<&[[f64; N]; N]>, i: usize, j: usize) -> f64 {
+    match corr {
+        Some(r) => at(r, i, j),
+        None if i == j => 1.0,
+        None => 0.0,
+    }
+}
+
+/// The square root of the sum when the plain sum overflows. With `m` the largest
+/// `|gradient * std_dev|`, the result is `m * sqrt(sum of (g_i s_i / m)(g_j s_j / m) r_ij)`.
+/// A NaN or an infinite value in that path is an error, never a zero.
+fn scaled_variance_sqrt<const N: usize>(
+    gradient: &[f64; N],
+    std_dev: &[f64; N],
+    corr: Option<&[[f64; N]; N]>,
+) -> Result<f64, UncertainError> {
+    let unavailable = || {
+        Err(UncertainError::Unavailable(Unavailable {
+            reason: "the combined standard deviation overflows",
+        }))
+    };
+    let mut m = 0.0_f64;
+    for (gi, ui) in gradient.iter().zip(std_dev.iter()) {
+        if *ui == 0.0 {
+            continue;
+        }
+        let a = (gi * ui).abs();
+        if !a.is_finite() {
+            return unavailable();
+        }
+        if a > m {
+            m = a;
+        }
+    }
+    let mut scaled = 0.0_f64;
+    for (i, (gi, ui)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+        for (j, (gj, uj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+            let rij = pair_correlation(corr, i, j);
+            if *ui == 0.0 || rij == 0.0 {
+                continue;
+            }
+            scaled += (gi * ui / m) * (gj * uj / m) * rij;
+        }
+    }
+    if m.is_finite() && scaled.is_finite() {
+        Ok(m * libm::sqrt(scaled.max(0.0)))
+    } else {
+        unavailable()
+    }
 }
 
 #[cfg(test)]
