@@ -165,17 +165,63 @@ func Propagate(gradient, stdDev []float64, corr [][]float64) (float64, error) {
 	var v float64
 	for i := 0; i < n; i++ {
 		for j := 0; j < n; j++ {
-			r := 0.0
-			switch {
-			case corr != nil:
-				r = corr[i][j]
-			case i == j:
-				r = 1
+			r := pairCorrelation(corr, i, j)
+			if stdDev[i] == 0 || r == 0 {
+				continue
 			}
 			v += gradient[i] * stdDev[i] * gradient[j] * stdDev[j] * r
 		}
 	}
-	return math.Sqrt(math.Max(v, 0)), nil
+	if !math.IsInf(v, 0) && !math.IsNaN(v) {
+		return math.Sqrt(math.Max(v, 0)), nil
+	}
+	return scaledSqrt(gradient, stdDev, corr)
+}
+
+// pairCorrelation returns entry (i, j) of corr, or the identity when corr is nil.
+func pairCorrelation(corr [][]float64, i, j int) float64 {
+	switch {
+	case corr != nil:
+		return corr[i][j]
+	case i == j:
+		return 1
+	}
+	return 0
+}
+
+// scaledSqrt is used when the plain sum overflows. With m the largest |gradient * stdDev|,
+// the result is m * sqrt(sum of (g_i s_i / m)(g_j s_j / m) r_ij). A NaN or infinite value
+// is an error, never a zero.
+func scaledSqrt(gradient, stdDev []float64, corr [][]float64) (float64, error) {
+	n := len(gradient)
+	unavailable := &UnavailableError{Reason: "the combined standard deviation overflows"}
+	m := 0.0
+	for i := 0; i < n; i++ {
+		if stdDev[i] == 0 {
+			continue
+		}
+		a := math.Abs(gradient[i] * stdDev[i])
+		if math.IsInf(a, 0) || math.IsNaN(a) {
+			return 0, unavailable
+		}
+		if a > m {
+			m = a
+		}
+	}
+	scaled := 0.0
+	for i := 0; i < n; i++ {
+		for j := 0; j < n; j++ {
+			r := pairCorrelation(corr, i, j)
+			if stdDev[i] == 0 || r == 0 {
+				continue
+			}
+			scaled += (gradient[i] * stdDev[i] / m) * (gradient[j] * stdDev[j] / m) * r
+		}
+	}
+	if math.IsInf(m, 0) || math.IsNaN(scaled) || math.IsInf(scaled, 0) {
+		return 0, unavailable
+	}
+	return m * math.Sqrt(math.Max(scaled, 0)), nil
 }
 
 // PropagateMeasured combines a value, the full gradient and the measured inputs into a
