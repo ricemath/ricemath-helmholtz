@@ -3,8 +3,8 @@
 import argparse
 import csv
 import importlib
-import sys
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,7 +72,8 @@ def outputs() -> dict[Path, str]:
     types += "export interface Functions {\n" + "".join(signatures) + "}\n"
     triples = re.findall(r"\['(\w+)', '(\w+)', '([^']*)',", binding_table)
     return {
-        JS: replace(source, js_body), DTS: replace(declarations, types),
+        JS: replace(source, js_body),
+        DTS: replace(declarations, types),
         ROOT / "wasm/tests/generated_number_examples.mjs": examples.render(rows, triples),
     }
 

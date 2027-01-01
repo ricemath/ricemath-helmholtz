@@ -1786,8 +1786,50 @@ The frozen `STATUS` object holds the kind numbers: `OK`, `INVALID_INPUT`, `NO_VA
 
 ## Number types
 
-All inputs and results are JavaScript numbers. The `f64` object computes in 64-bit floats.
-The `f32` object rounds inputs to 32-bit floats, computes in 32 bits and widens the results.
+Plain calls use JavaScript numbers. The `f64` object computes in 64-bit floats.
+The `f32` object computes in 32-bit floats and widens the results to JavaScript numbers.
+You can also add `F32`, `Ratio`, or `I64` to a function name on either object:
+
+- `F32` takes numbers, rounds them and their slots with `Math.fround`, and calls the single precision module.
+  Its numeric results are single precision values. A finite input above that range throws `HelmholtzError`.
+- `Ratio` takes a `bigint` or `{ num, den }` with bigint parts for each real scalar input.
+  You can mix the two in one call. These functions return numbers or their usual result records.
+  No function in the current registry has an exact ratio result.
+- `I64` takes a `bigint` for each real scalar input. It gives the same result type as the plain call.
+
+Each bigint part must fit in a signed 64-bit integer. A zero denominator is an error.
+An integer that cannot be represented exactly as a JavaScript number, such as `9007199254740993n`,
+is an error. A noninteger ratio is rounded once to the nearest number, with ties to even.
+The `f32` object then converts that number to its working precision.
+Enum inputs such as the ice form or phase remain ordinary numbers.
+
+```js
+import { load } from '@ricemath/helmholtz';
+const m = await load();
+console.log(m.f64.ancillaryLiquidDensityF32(2, 3, 1, []));
+console.log(m.f64.ancillaryLiquidDensityRatio(2n, { num: 3n, den: 2n }, 1n, []));
+console.log(m.f64.ancillaryLiquidDensityI64(2n, 3n, 1n, []));
+```
+
+```text
+3
+1.5
+3
+```
+
+Lists and model records keep their existing `Slots` layout of numbers for all forms.
+The binding carries those inputs as floating point slots; it has no bigint coefficient or nested ratio layout.
+The library needs no new coefficient storage for these forms.
+`reducingGerg`, `reducingLj`, `mixtureAlpha`, `departure` and `mixtureAlphaDeparture` have `F32` only:
+the registry has no ratio or integer form for their nested models and derivative output buffers.
+`meltingRange` has `F32` only because its input is an enum, with no real parameter.
+
+These registry functions have no matching slot call in this binding, so none of their numeric forms are exposed:
+`ancillary_liquid_density_batch`, `surface_tension_batch` (caller-owned batch result buffers),
+`gerg_terms` (no standalone term-list call in this ABI), `check_correlation` and `propagate`
+(covariance matrices and measured result buffers).
+`batch_kernel` and `force_scalar_kernel` are dispatch controls with no real-number form.
+
 Units: temperature in K, pressure in Pa, molar density in mol/m³, molar energy in J/mol.
 The TypeScript type `Slots` is `ReadonlyArray<number> | Float64Array | Float32Array`.
 Result objects are frozen. They stay valid after later calls.

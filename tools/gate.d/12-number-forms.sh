@@ -13,3 +13,9 @@ i64: 195.802 Pa' ] || fail "C number type example output differs"
 
 step "WASM number forms: generated bindings and declarations"
 python3 -I tools/gen_wasm_number_forms.py --check
+
+step "WASM number forms: registry examples, coverage and edge cases"
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-helmholtz-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_helmholtz_wasm.wasm target/wasm/helmholtz.wasm
+node --test wasm/tests/number_forms.mjs
