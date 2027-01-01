@@ -196,3 +196,25 @@ change and exits 0 after it. Focused Ruff lint and format checks also pass.
 `mw-test --full tests/sverif.rs` passes all 10 tests with no ignored tests.
 Regenerating with `python3 -I tools/sverif/fresh_points.py --date 2026-12-31`
 produces 1,379 rows with a byte-identical SHA-256 digest to the retained output.
+
+## Author post-check: package test boundary
+
+The retained unpacked-package compilation failure is repaired. The unchanged
+`every_skipped_statement_has_a_followup` test now lives in `tests/doc_examples.rs`,
+an existing repository-only target excluded from the crate package. It still checks
+every historical SKIPPED row for a disposition and proof or a specific reason.
+`tests/sverif.rs` retains all nine numerical, freshness, scope and input-boundary tests;
+it no longer embeds reports that are absent from the package.
+
+Before this move, `cargo test --offline --locked -j 2 --test sverif --no-run`
+on an unpacked archive failed because both `docs/sverif/report.md` and
+`docs/sverif/followups.md` were missing. After the move, an unpacked archive without
+these reports or `tests/doc_examples.rs` passes all nine SVERIF tests with python3,
+node and git disabled, using the gate's local number-crate patch.
+`mw-test --full tests/sverif.rs tests/doc_examples.rs` passes 9 and 20 tests,
+respectively, with no ignored tests, after the gate's parts and bibliography
+preparation commands. `tools/check_package_files.py` also passes on the package list.
+The historical execution counts above describe earlier runs; the follow-up check's
+current test id is `doc_examples::every_skipped_statement_has_a_followup`.
+The complete gate remains reserved for factory merge tests; no full-gate result is
+claimed here.
