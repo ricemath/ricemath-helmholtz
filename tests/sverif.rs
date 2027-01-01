@@ -307,7 +307,7 @@ fn report_grade_matches_open_findings() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let path = root.join("docs/sverif/report.md");
     // The published crate omits repository verification documents.
-    if !path.exists() {
+    if !root.join("docs/sverif/dod.md").exists() {
         return;
     }
     let report = std::fs::read_to_string(path).unwrap();
@@ -340,7 +340,7 @@ fn report_grade_matches_open_findings() {
 fn report_covers_statements_and_open_followups() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let path = root.join("docs/sverif/report.md");
-    if !path.exists() {
+    if !root.join("docs/sverif/dod.md").exists() {
         return;
     }
     let report = std::fs::read_to_string(path).unwrap();

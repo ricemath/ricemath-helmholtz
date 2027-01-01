@@ -51,3 +51,4 @@ change to the claim, rather than treating a narrower sentence as proof.
 | D7.6 | cannot close here | docs/mutants/1-flash.md and 4-saturation-p-flash.md each explicitly retain three unresolved coexistence survivors and incomplete sweeps. These records cannot certify nonvacuity of every route-P property. Grade B evidence gap. |
 | D7.8 | cannot close here | The named module tests pass endpoint and error cases; a complete function-by-function matrix proving every error variant and every range endpoint was not established. |
 | D7.9 | cannot close here | The full gate is reserved for factory merge tests by the session rule. No current exit status or GATE GREEN line is claimed; focused checks cannot substitute for it. |
+| D6.6 | cannot close here | This recheck introduces no machine, development-branch or home-folder names; a complete audit of existing document and source content remains unperformed. Original path-pattern examples are not a clean-tree proof. |

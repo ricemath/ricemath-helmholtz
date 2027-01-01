@@ -68,8 +68,10 @@ resolution and two jobs; builds run at nice level 10.
 
 `cargo public-api --version` reports the command is unavailable. Signature pins,
 number forms and inventory checks were used instead; their results are not
-represented as public-api output. Coverage is a separate optional measurement,
-not correctness evidence. No external source or unapproved upstream code was read.
+represented as public-api output. `cargo llvm-cov --offline --locked -j 2 --test sverif --summary-only`
+passes all 11 tests and measures 41.16% line coverage (782 of 1,900 instrumented
+library lines). This focused measurement is not full-suite coverage or correctness
+evidence. No external source or unapproved upstream code was read.
 
 ## Findings
 
@@ -194,7 +196,7 @@ not the word `repaired` in the prior follow-up. R1-R5 above name the actual chec
 | D6.3 | SKIPPED | Function-doc and number-form checks pass; they do not establish that every generated public function has the literal per-function f32 policy sentence required by the original statement. |
 | D6.4 | SKIPPED | cargo test --offline --locked -j 2 --doc passes 117 examples. This is not a demonstration that every public function, including generated wrappers, owns an executed example. |
 | D6.5 | SKIPPED | bibliography --check passes the register and explicit missing-citation entries. This cannot certify locators against unavailable papers; no unapproved source was read. Grade B source limit. |
-| D6.6 | yes | This recheck introduces no machine, development-branch or home-folder names. The original definition includes search-pattern examples; it is not itself a portable-path absence test. |
+| D6.6 | SKIPPED | This recheck introduces no machine, development-branch or home-folder names; a complete content audit of existing docs and sources was not performed. The original definition itself includes path-pattern examples. |
 | D6.7 | SKIPPED | Language inventory and page checks pass and binding tests pass; complete per-function documentation and error-mapping text was not independently audited across every binding. |
 | D6.8 | no | PLAN retains seed-era scope cuts while implemented specs include later functions. This documentation difference remains a grade B finding; this recheck does not edit PLAN or README. |
 | D7.1 | yes | R4/R5 PASS. tools/check_fixtures.py validates every MANIFEST entry, including generator source hashes. The new SVERIF points are a separate generator-owned TSV, not edits to the release fixtures. |
