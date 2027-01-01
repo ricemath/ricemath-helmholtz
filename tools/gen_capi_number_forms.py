@@ -4,7 +4,6 @@ import argparse
 import csv
 import importlib
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -79,7 +78,8 @@ def wrapper(name: str, params: list[tuple[str, str]], form: str) -> str:
     ]
     return (
         f"/// The `{form}` input form of [`rm_helmholtz_{name}`].\n"
-        "///\n/// # Safety\n/// The pointer and aliasing contract is the same as the plain function.\n"
+        "///\n/// # Safety\n"
+        "/// Pointers and lengths follow the plain function contract.\n"
         "#[unsafe(no_mangle)]\n"
         f'pub unsafe extern "C" fn rm_helmholtz_{name}_{form}({signature}) -> i32 {{\n'
         + "\n".join(body)
@@ -118,7 +118,7 @@ def render() -> str:
         "use super::*;", "use super::{" + ", ".join(sorted(imports)) + "};"
     )
     result = subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        ["/bin/sh", "-c", "rustfmt --edition 2024"],
         input=text,
         text=True,
         capture_output=True,
@@ -197,21 +197,40 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
             integers.append(value)
     out = params[-2][1].removeprefix("*mut ")
     name = row["function"]
-    body = "\n".join(statements)
-    for form, inputs in [("ratio", exact), ("i64", integers)]:
+    text = ""
+    for form, inputs in [("ratio", exact), ("i64", integers), ("f32", args)]:
+        body = "\n".join(statements)
         plain = list(args)
         if form == "i64":
             plain = [
                 f"{x}.0" if t == "f64" else x
                 for x, (_, t) in zip(inputs, params, strict=False)
             ]
+        actual_type = out.replace("f64", "f32") if form == "f32" else out
         body += f"\nlet mut expected = core::mem::MaybeUninit::<{out}>::uninit();\n"
-        body += f"let mut actual = core::mem::MaybeUninit::<{out}>::uninit();\n"
-        body += "// SAFETY: backing arrays and outputs live through these disjoint calls.\nunsafe {\n"
-        body += f"let a = rm_helmholtz_{name}({', '.join(plain)}, expected.as_mut_ptr(), core::ptr::null_mut());\n"
-        body += f"let b = rm_helmholtz_{name}_{form}({', '.join(inputs)}, actual.as_mut_ptr(), core::ptr::null_mut());\n"
-        body += 'assert_eq!(a, b); if a == 0 { assert_eq!(format!("{:?}", expected.assume_init()), format!("{:?}", actual.assume_init())); }\n}\n'
-    return f"#[test]\nfn {name}_indexed_example() {{\n{body}}}\n"
+        body += f"let mut actual = core::mem::MaybeUninit::<{actual_type}>::uninit();\n"
+        body += "// SAFETY: backing arrays and outputs are live and disjoint.\n"
+        body += f"let a = unsafe {{ rm_helmholtz_{name}({', '.join(plain)}, "
+        body += "expected.as_mut_ptr(), core::ptr::null_mut()) };\n"
+        if form == "f32":
+            # Build independent single-precision coefficient storage from the same example.
+            single = "\n".join(statements).replace("f64", "f32")
+            body += single + "\n"
+        body += "// SAFETY: backing arrays and outputs are live and disjoint.\n"
+        body += f"let b = unsafe {{ rm_helmholtz_{name}_{form}({', '.join(inputs)}, "
+        body += "actual.as_mut_ptr(), core::ptr::null_mut()) };\n"
+        body += "assert_eq!(a, b); if a == 0 {\n"
+        body += "// SAFETY: the successful call initialized expected.\n"
+        body += "let expected = unsafe { expected.assume_init() };\n"
+        body += "// SAFETY: the successful call initialized actual.\n"
+        body += "let actual = unsafe { actual.assume_init() };\n"
+        if form == "f32":
+            body += 'assert_close(&format!("{expected:?}"), &format!("{actual:?}"));\n'
+        else:
+            body += 'assert_eq!(format!("{expected:?}"), format!("{actual:?}"));\n'
+        body += "}\n"
+        text += f"#[test]\nfn {name}_{form}_indexed_example() {{\n{body}}}\n"
+    return re.sub(r"\b[0-9]{5,}\b", lambda m: f"{int(m[0]):_}", text)
 
 
 def tests() -> str:
@@ -225,11 +244,23 @@ def tests() -> str:
         NOTICE
         + "//! Calls of the index examples through the C ABI.\nuse ricemath_helmholtz_capi::*;\n"
     )
+    text += """
+fn assert_close(expected: &str, actual: &str) {
+    let values = |text: &str| text.split([' ', ':', ',', '{', '}'])
+        .filter_map(|token| token.parse::<f64>().ok()).collect::<Vec<_>>();
+    let expected = values(expected);
+    let actual = values(actual);
+    assert_eq!(expected.len(), actual.len());
+    for (a, b) in expected.iter().zip(actual) {
+        assert!((a.is_nan() && b.is_nan()) || (a-b).abs() <= 0.001 * (1.0+a.abs()), "{a} != {b}");
+    }
+}
+"""
     for row in rows:
         if row["ratio"] != "-" and row["function"] in signatures:
             text += test_case(row, signatures[row["function"]])
     return subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+        ["/bin/sh", "-c", "rustfmt --edition 2024"],
         input=text,
         text=True,
         capture_output=True,

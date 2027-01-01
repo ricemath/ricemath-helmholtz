@@ -32,7 +32,7 @@ use super::{
 /// The `ratio` input form of [`rm_helmholtz_ancillary_pressure`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -80,7 +80,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_pressure`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -128,7 +128,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_i64(
 /// The `ratio` input form of [`rm_helmholtz_ancillary_liquid_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -178,7 +178,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_liquid_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -228,7 +228,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_i64(
 /// The `ratio` input form of [`rm_helmholtz_ancillary_vapor_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -278,7 +278,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_vapor_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -328,7 +328,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_i64(
 /// The `ratio` input form of [`rm_helmholtz_surface_tension`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_surface_tension_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -368,7 +368,7 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_ratio(
 /// The `i64` input form of [`rm_helmholtz_surface_tension`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_surface_tension_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -408,7 +408,7 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_i64(
 /// The `ratio` input form of [`rm_helmholtz_surface_tension_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_surface_tension_dt_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -448,7 +448,7 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_dt_ratio(
 /// The `i64` input form of [`rm_helmholtz_surface_tension_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_surface_tension_dt_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -488,7 +488,7 @@ pub unsafe extern "C" fn rm_helmholtz_surface_tension_dt_i64(
 /// The `ratio` input form of [`rm_helmholtz_ancillary_pressure_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_dt_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -536,7 +536,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_dt_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_pressure_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_dt_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -584,7 +584,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_pressure_dt_i64(
 /// The `ratio` input form of [`rm_helmholtz_ancillary_liquid_density_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_dt_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -634,7 +634,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_dt_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_liquid_density_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_dt_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -684,7 +684,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_liquid_density_dt_i64(
 /// The `ratio` input form of [`rm_helmholtz_ancillary_vapor_density_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_dt_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -734,7 +734,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_dt_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_vapor_density_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_dt_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -784,7 +784,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_vapor_density_dt_i64(
 /// The `ratio` input form of [`rm_helmholtz_critical_point`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_critical_point_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -823,7 +823,7 @@ pub unsafe extern "C" fn rm_helmholtz_critical_point_ratio(
 /// The `i64` input form of [`rm_helmholtz_critical_point`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_critical_point_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -862,7 +862,7 @@ pub unsafe extern "C" fn rm_helmholtz_critical_point_i64(
 /// The `ratio` input form of [`rm_helmholtz_saturation_t_from_ancillary`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_ancillary_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -911,7 +911,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_ancillary_ratio(
 /// The `i64` input form of [`rm_helmholtz_saturation_t_from_ancillary`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_ancillary_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -960,7 +960,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_ancillary_i64(
 /// The `ratio` input form of [`rm_helmholtz_saturation_t_from_spinodal`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_spinodal_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -991,7 +991,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_spinodal_ratio(
 /// The `i64` input form of [`rm_helmholtz_saturation_t_from_spinodal`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_spinodal_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1022,7 +1022,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_from_spinodal_i64(
 /// The `ratio` input form of [`rm_helmholtz_density_pt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_density_pt_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1062,7 +1062,7 @@ pub unsafe extern "C" fn rm_helmholtz_density_pt_ratio(
 /// The `i64` input form of [`rm_helmholtz_density_pt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_density_pt_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1102,7 +1102,7 @@ pub unsafe extern "C" fn rm_helmholtz_density_pt_i64(
 /// The `ratio` input form of [`rm_helmholtz_spinodal_densities`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_spinodal_densities_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1133,7 +1133,7 @@ pub unsafe extern "C" fn rm_helmholtz_spinodal_densities_ratio(
 /// The `i64` input form of [`rm_helmholtz_spinodal_densities`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_spinodal_densities_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1164,7 +1164,7 @@ pub unsafe extern "C" fn rm_helmholtz_spinodal_densities_i64(
 /// The `ratio` input form of [`rm_helmholtz_flash_pt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_pt_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1203,7 +1203,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pt_ratio(
 /// The `i64` input form of [`rm_helmholtz_flash_pt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_pt_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1242,7 +1242,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pt_i64(
 /// The `ratio` input form of [`rm_helmholtz_flash_ph`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_ph_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1297,7 +1297,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ph_ratio(
 /// The `i64` input form of [`rm_helmholtz_flash_ph`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_ph_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1352,7 +1352,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ph_i64(
 /// The `ratio` input form of [`rm_helmholtz_flash_ps`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_ps_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1407,7 +1407,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ps_ratio(
 /// The `i64` input form of [`rm_helmholtz_flash_ps`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_ps_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1462,7 +1462,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_ps_i64(
 /// The `ratio` input form of [`rm_helmholtz_flash_tq`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_tq_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1517,7 +1517,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_tq_ratio(
 /// The `i64` input form of [`rm_helmholtz_flash_tq`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_tq_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1572,7 +1572,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_tq_i64(
 /// The `ratio` input form of [`rm_helmholtz_flash_pq`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_pq_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1635,7 +1635,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pq_ratio(
 /// The `i64` input form of [`rm_helmholtz_flash_pq`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_pq_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1698,7 +1698,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_pq_i64(
 /// The `ratio` input form of [`rm_helmholtz_flash_trho`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_trho_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1753,7 +1753,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_trho_ratio(
 /// The `i64` input form of [`rm_helmholtz_flash_trho`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_flash_trho_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -1808,7 +1808,7 @@ pub unsafe extern "C" fn rm_helmholtz_flash_trho_i64(
 /// The `ratio` input form of [`rm_helmholtz_alpha0`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_alpha0_ratio(
     ideal: *const RmHelmholtzIdeal<f64>,
@@ -1847,7 +1847,7 @@ pub unsafe extern "C" fn rm_helmholtz_alpha0_ratio(
 /// The `i64` input form of [`rm_helmholtz_alpha0`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_alpha0_i64(
     ideal: *const RmHelmholtzIdeal<f64>,
@@ -1886,7 +1886,7 @@ pub unsafe extern "C" fn rm_helmholtz_alpha0_i64(
 /// The `ratio` input form of [`rm_helmholtz_sinh_cosh_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_sinh_cosh_terms_ratio(
     sinh: *const RmHelmholtzPlanckEinstein<f64>,
@@ -1925,7 +1925,7 @@ pub unsafe extern "C" fn rm_helmholtz_sinh_cosh_terms_ratio(
 /// The `i64` input form of [`rm_helmholtz_sinh_cosh_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_sinh_cosh_terms_i64(
     sinh: *const RmHelmholtzPlanckEinstein<f64>,
@@ -1964,7 +1964,7 @@ pub unsafe extern "C" fn rm_helmholtz_sinh_cosh_terms_i64(
 /// The `ratio` input form of [`rm_helmholtz_power_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_power_terms_ratio(
     terms: *const RmHelmholtzPowerTerm<f64>,
@@ -2004,7 +2004,7 @@ pub unsafe extern "C" fn rm_helmholtz_power_terms_ratio(
 /// The `i64` input form of [`rm_helmholtz_power_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_power_terms_i64(
     terms: *const RmHelmholtzPowerTerm<f64>,
@@ -2044,7 +2044,7 @@ pub unsafe extern "C" fn rm_helmholtz_power_terms_i64(
 /// The `ratio` input form of [`rm_helmholtz_gauss_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_gauss_terms_ratio(
     terms: *const RmHelmholtzGaussTerm<f64>,
@@ -2084,7 +2084,7 @@ pub unsafe extern "C" fn rm_helmholtz_gauss_terms_ratio(
 /// The `i64` input form of [`rm_helmholtz_gauss_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_gauss_terms_i64(
     terms: *const RmHelmholtzGaussTerm<f64>,
@@ -2124,7 +2124,7 @@ pub unsafe extern "C" fn rm_helmholtz_gauss_terms_i64(
 /// The `ratio` input form of [`rm_helmholtz_nonanalytic_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_nonanalytic_terms_ratio(
     terms: *const RmHelmholtzNonAnalyticTerm<f64>,
@@ -2164,7 +2164,7 @@ pub unsafe extern "C" fn rm_helmholtz_nonanalytic_terms_ratio(
 /// The `i64` input form of [`rm_helmholtz_nonanalytic_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_nonanalytic_terms_i64(
     terms: *const RmHelmholtzNonAnalyticTerm<f64>,
@@ -2204,7 +2204,7 @@ pub unsafe extern "C" fn rm_helmholtz_nonanalytic_terms_i64(
 /// The `ratio` input form of [`rm_helmholtz_alphar`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_alphar_ratio(
     residual: *const RmHelmholtzResidual<f64>,
@@ -2243,7 +2243,7 @@ pub unsafe extern "C" fn rm_helmholtz_alphar_ratio(
 /// The `i64` input form of [`rm_helmholtz_alphar`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_alphar_i64(
     residual: *const RmHelmholtzResidual<f64>,
@@ -2282,7 +2282,7 @@ pub unsafe extern "C" fn rm_helmholtz_alphar_i64(
 /// The `ratio` input form of [`rm_helmholtz_double_exp_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_double_exp_terms_ratio(
     terms: *const RmHelmholtzDoubleExpTerm<f64>,
@@ -2322,7 +2322,7 @@ pub unsafe extern "C" fn rm_helmholtz_double_exp_terms_ratio(
 /// The `i64` input form of [`rm_helmholtz_double_exp_terms`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_double_exp_terms_i64(
     terms: *const RmHelmholtzDoubleExpTerm<f64>,
@@ -2362,7 +2362,7 @@ pub unsafe extern "C" fn rm_helmholtz_double_exp_terms_i64(
 /// The `ratio` input form of [`rm_helmholtz_vaporization`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_vaporization_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2409,7 +2409,7 @@ pub unsafe extern "C" fn rm_helmholtz_vaporization_ratio(
 /// The `i64` input form of [`rm_helmholtz_vaporization`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_vaporization_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2456,7 +2456,7 @@ pub unsafe extern "C" fn rm_helmholtz_vaporization_i64(
 /// The `ratio` input form of [`rm_helmholtz_saturation_slopes`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_slopes_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2503,7 +2503,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_slopes_ratio(
 /// The `i64` input form of [`rm_helmholtz_saturation_slopes`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_slopes_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2550,7 +2550,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_slopes_i64(
 /// The `ratio` input form of [`rm_helmholtz_saturation_t`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_t_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2597,7 +2597,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_ratio(
 /// The `i64` input form of [`rm_helmholtz_saturation_t`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_t_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2644,7 +2644,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_t_i64(
 /// The `ratio` input form of [`rm_helmholtz_saturation_p`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_p_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2699,7 +2699,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_ratio(
 /// The `i64` input form of [`rm_helmholtz_saturation_p`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_p_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2754,7 +2754,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_i64(
 /// The `ratio` input form of [`rm_helmholtz_ancillary_temperature`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_temperature_ratio(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -2812,7 +2812,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_temperature_ratio(
 /// The `i64` input form of [`rm_helmholtz_ancillary_temperature`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_ancillary_temperature_i64(
     terms: *const RmHelmholtzAncillaryTerm<f64>,
@@ -2870,7 +2870,7 @@ pub unsafe extern "C" fn rm_helmholtz_ancillary_temperature_i64(
 /// The `ratio` input form of [`rm_helmholtz_saturation_p_from_ancillary`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_p_from_ancillary_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -2944,7 +2944,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_from_ancillary_ratio(
 /// The `i64` input form of [`rm_helmholtz_saturation_p_from_ancillary`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_saturation_p_from_ancillary_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3018,7 +3018,7 @@ pub unsafe extern "C" fn rm_helmholtz_saturation_p_from_ancillary_i64(
 /// The `ratio` input form of [`rm_helmholtz_state_derived`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_state_derived_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3057,7 +3057,7 @@ pub unsafe extern "C" fn rm_helmholtz_state_derived_ratio(
 /// The `i64` input form of [`rm_helmholtz_state_derived`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_state_derived_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3096,7 +3096,7 @@ pub unsafe extern "C" fn rm_helmholtz_state_derived_i64(
 /// The `ratio` input form of [`rm_helmholtz_state`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_state_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3135,7 +3135,7 @@ pub unsafe extern "C" fn rm_helmholtz_state_ratio(
 /// The `i64` input form of [`rm_helmholtz_state`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_state_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3174,7 +3174,7 @@ pub unsafe extern "C" fn rm_helmholtz_state_i64(
 /// The `ratio` input form of [`rm_helmholtz_virial_b`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_virial_b_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3205,7 +3205,7 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_ratio(
 /// The `i64` input form of [`rm_helmholtz_virial_b`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_virial_b_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3236,7 +3236,7 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_i64(
 /// The `ratio` input form of [`rm_helmholtz_virial_c`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_virial_c_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3267,7 +3267,7 @@ pub unsafe extern "C" fn rm_helmholtz_virial_c_ratio(
 /// The `i64` input form of [`rm_helmholtz_virial_c`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_virial_c_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3298,7 +3298,7 @@ pub unsafe extern "C" fn rm_helmholtz_virial_c_i64(
 /// The `ratio` input form of [`rm_helmholtz_boyle_temperature`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_boyle_temperature_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3337,7 +3337,7 @@ pub unsafe extern "C" fn rm_helmholtz_boyle_temperature_ratio(
 /// The `i64` input form of [`rm_helmholtz_boyle_temperature`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_boyle_temperature_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3376,7 +3376,7 @@ pub unsafe extern "C" fn rm_helmholtz_boyle_temperature_i64(
 /// The `ratio` input form of [`rm_helmholtz_virial_b_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_virial_b_dt_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3407,7 +3407,7 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_dt_ratio(
 /// The `i64` input form of [`rm_helmholtz_virial_b_dt`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_virial_b_dt_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3438,7 +3438,7 @@ pub unsafe extern "C" fn rm_helmholtz_virial_b_dt_i64(
 /// The `ratio` input form of [`rm_helmholtz_joule_thomson_zero_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_joule_thomson_zero_density_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3469,7 +3469,7 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_zero_density_ratio(
 /// The `i64` input form of [`rm_helmholtz_joule_thomson_zero_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_joule_thomson_zero_density_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3500,7 +3500,7 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_zero_density_i64(
 /// The `ratio` input form of [`rm_helmholtz_joule_thomson_inversion_zero_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_joule_thomson_inversion_zero_density_ratio(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3539,7 +3539,7 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_inversion_zero_density_ratio
 /// The `i64` input form of [`rm_helmholtz_joule_thomson_inversion_zero_density`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_joule_thomson_inversion_zero_density_i64(
     fluid: *const RmHelmholtzFluid<f64>,
@@ -3578,7 +3578,7 @@ pub unsafe extern "C" fn rm_helmholtz_joule_thomson_inversion_zero_density_i64(
 /// The `ratio` input form of [`rm_helmholtz_water_conductivity`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_conductivity_ratio(
     t: RmRatio,
@@ -3611,7 +3611,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_conductivity_ratio(
 /// The `i64` input form of [`rm_helmholtz_water_conductivity`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_conductivity_i64(
     t: i64,
@@ -3644,7 +3644,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_conductivity_i64(
 /// The `ratio` input form of [`rm_helmholtz_water_conductivity_enhanced`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_conductivity_enhanced_ratio(
     t: RmRatio,
@@ -3683,7 +3683,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_conductivity_enhanced_ratio(
 /// The `i64` input form of [`rm_helmholtz_water_conductivity_enhanced`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_conductivity_enhanced_i64(
     t: i64,
@@ -3722,7 +3722,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_conductivity_enhanced_i64(
 /// The `ratio` input form of [`rm_helmholtz_melting_pressure`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_melting_pressure_ratio(
     ice: i32,
@@ -3748,7 +3748,7 @@ pub unsafe extern "C" fn rm_helmholtz_melting_pressure_ratio(
 /// The `i64` input form of [`rm_helmholtz_melting_pressure`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_melting_pressure_i64(
     ice: i32,
@@ -3774,7 +3774,7 @@ pub unsafe extern "C" fn rm_helmholtz_melting_pressure_i64(
 /// The `ratio` input form of [`rm_helmholtz_sublimation_pressure`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_sublimation_pressure_ratio(
     t: RmRatio,
@@ -3799,7 +3799,7 @@ pub unsafe extern "C" fn rm_helmholtz_sublimation_pressure_ratio(
 /// The `i64` input form of [`rm_helmholtz_sublimation_pressure`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_sublimation_pressure_i64(
     t: i64,
@@ -3824,7 +3824,7 @@ pub unsafe extern "C" fn rm_helmholtz_sublimation_pressure_i64(
 /// The `ratio` input form of [`rm_helmholtz_water_viscosity`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_viscosity_ratio(
     t: RmRatio,
@@ -3857,7 +3857,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_viscosity_ratio(
 /// The `i64` input form of [`rm_helmholtz_water_viscosity`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_viscosity_i64(
     t: i64,
@@ -3890,7 +3890,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_viscosity_i64(
 /// The `ratio` input form of [`rm_helmholtz_water_viscosity_enhanced`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_viscosity_enhanced_ratio(
     t: RmRatio,
@@ -3939,7 +3939,7 @@ pub unsafe extern "C" fn rm_helmholtz_water_viscosity_enhanced_ratio(
 /// The `i64` input form of [`rm_helmholtz_water_viscosity_enhanced`].
 ///
 /// # Safety
-/// The pointer and aliasing contract is the same as the plain function.
+/// Pointers and lengths follow the plain function contract.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_helmholtz_water_viscosity_enhanced_i64(
     t: i64,
