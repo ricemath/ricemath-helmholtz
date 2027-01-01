@@ -224,7 +224,12 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["unknown/file.xyz"], None),
+            (["tests/a.rs"], {"rust"}),
+            (["src/a.rs", "tests/a.rs"], None),
+            (["capi/a.c"], None),
+            (["tools/gate.d/nogate.sh"], None),
+            (["AGENTS.md", "README.md", "docs/x.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
