@@ -1,2 +1,3 @@
 - Expanded independent SVERIF replay from six to sixteen function families, including all flash state fields and extreme Planck-Einstein arguments; documented conditioning of new Gaussian tail bounds without changing release fixtures or library results.
 - Added regressions for fresh-function coverage and individual follow-up evidence; replaced the historical catch-all follow-up with statement-specific proof and explicit limits.
+- Replaced three constant iteration lists in the SVERIF fresh-point generator with tuples, closing the FURB109 post-check findings; all ten SVERIF tests pass.

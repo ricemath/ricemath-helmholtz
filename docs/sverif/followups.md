@@ -186,3 +186,11 @@ the table; where the text corrects a claim, it states exactly what remains unpro
   inventory checks pass. No new lint exception is used.
 - The complete gate remains for the factory, as required by this session. These results
   do not substitute for its exit status or final line.
+
+## Author post-check: constant iteration containers
+
+The three FURB109 findings in `tools/sverif/fresh_points.py` are repaired: the
+term-family, residual-grid and density-grid loops now iterate over tuple literals.
+`refurb tools/sverif/fresh_points.py` failed with all three findings before this
+change and exits 0 after it. Focused Ruff lint and format checks also pass.
+`mw-test --full tests/sverif.rs` passes all 10 tests with no ignored tests.
