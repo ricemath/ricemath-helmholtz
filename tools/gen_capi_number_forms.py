@@ -94,6 +94,7 @@ unsafe fn validate_{cname.lower()}(pointer: *const RmHelmholtz{cname}<f64>, coun
 def wrapper(name: str, params: list[tuple[str, str]], form: str) -> str:
     """Render one full export so downstream header readers see its name."""
     params = [("vapor_start" if n == "rho_v0" else n, t) for n, t in params]
+    fields = {"vapor_start": "rho_v0", "liquid0": "rho_l0"}
     kind = "RmRatio" if form == "ratio" else "i64"
     signature = ", ".join(f"{n}: {kind if t == 'f64' else t}" for n, t in params)
     body = []
@@ -126,7 +127,7 @@ def wrapper(name: str, params: list[tuple[str, str]], form: str) -> str:
         if t != "f64":
             continue
         body += [
-            f'    let {n} = match {form}_real({n}, "{n}", {pos}) {{',
+            f'    let {n} = match {form}_real({n}, "{fields.get(n, n)}", {pos}) {{',
             "        Ok(value) => value,",
             "        Err(error) => {",
             "            // SAFETY: detail follows the caller contract.",
