@@ -113,10 +113,33 @@ def test_index_coverage() -> None:
         .split("## Number types\n")[1]
         .split("## Accuracy")[0]
     )
+    unsupported = {"ancillary_liquid_density_batch", "surface_tension_batch", "gerg_terms"}
     for row in rows:
         name = row["function"]
         if row["ratio"] != "-":
-            assert name in SIGNATURES or f"`{name}`" in page, name
+            assert name in SIGNATURES or (name in unsupported and f"`{name}`" in page), name
         if row["f32"] != "-":
-            assert hasattr(helm, name + "_f32") or f"`{name}`" in page, name
+            assert hasattr(helm, name + "_f32") or (name in unsupported and f"`{name}`" in page), (
+                name
+            )
     assert set(EXAMPLES) == set(SIGNATURES)
+
+
+def test_coverage_detects_missing_form(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a removed dispatch entry, when checked, then coverage fails by name."""
+    monkeypatch.delitem(SIGNATURES, "sublimation_pressure")
+    with pytest.raises(AssertionError, match="sublimation_pressure"):
+        test_index_coverage()
+
+
+@pytest.mark.parametrize("name", EXAMPLES)
+def test_indexed_large_integer_rejected(name: str) -> None:
+    """Given each rounded form, when an integer is inexact, then conversion fails."""
+    args = list(EXAMPLES[name])
+    parameters = [
+        (field, kind) for field, kind in SIGNATURES[name][:-2] if not field.endswith("_len")
+    ]
+    position = next(i for i, (_, kind) in enumerate(parameters) if kind == "rm_ratio")
+    args[position] = 2**53 + 1
+    with pytest.raises((ValueError, OverflowError)):
+        getattr(helm, name)(*args)

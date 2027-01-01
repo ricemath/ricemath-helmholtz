@@ -42,6 +42,9 @@ def render() -> dict[Path, str]:
         name = row["function"]
         if row["ratio"] == "-" or name + "_ratio" not in signatures:
             continue
+        if row["ratio"] != "rounded":
+            message = f"{name}: C ratio output layout required for an exact result"
+            raise ValueError(message)
         params = []
         for param in signatures[name + "_ratio"].split(","):
             kind, field = param.strip().rsplit(" ", 1)
