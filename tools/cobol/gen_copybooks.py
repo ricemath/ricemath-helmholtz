@@ -14,6 +14,7 @@ OUT = ROOT / "cobol/copybooks"
 # C type: (size and alignment in bytes, COBOL usage)
 SCALARS = {
     "double": (8, "COMP-2"),
+    "int64_t": (8, "BINARY-DOUBLE"),
     "float": (4, "COMP-1"),
     "int32_t": (4, "BINARY-LONG"),
     "uint32_t": (4, "BINARY-LONG UNSIGNED"),

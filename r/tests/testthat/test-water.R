@@ -130,7 +130,9 @@ test_that("coverage: every function of the C header is exported by the R package
   header <- readLines(file.path(data_dir, "..", "..", "capi", "include", "ricemath_helmholtz.h"))
   hits <- regmatches(header, regexpr("rm_helmholtz_[a-z0-9_]+\\(", header))
   names <- sub("\\($", "", sub("^rm_helmholtz_", "", hits))
-  names <- unique(names[!endsWith(names, "_f32")])
+  # The forms of this language come with its own task.
+  deferred <- grepl("_(ratio|i64)$", names) & sub("_(ratio|i64)$", "", names) %in% names
+  names <- unique(names[!endsWith(names, "_f32") & !deferred])
   # error_kind and error_kind_name: errors are R conditions with a class; version: rm_version.
   names[names == "version"] <- "version"
   skip <- c("error_kind", "error_kind_name")

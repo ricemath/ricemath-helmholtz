@@ -1,0 +1,2 @@
+- Add generated C ratio and signed integer input forms, checked integer conversion, and numeric-form examples and coverage tests.
+- Check the deliberately deferred C number forms in MATLAB's coverage test and report failing MATLAB test files in the final test summary.

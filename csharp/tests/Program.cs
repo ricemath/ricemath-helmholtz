@@ -78,6 +78,9 @@ public static class Program
         var count = 0;
         foreach (var name in Regex.Matches(header, @"\b(rm_helmholtz_\w+)\(").Select(m => m.Groups[1].Value).Distinct())
         {
+            // The forms of this language come with its own task.
+            if (Regex.IsMatch(name, @"_(ratio|i64)$")
+                && header.Contains(Regex.Replace(name, @"_(ratio|i64)$", string.Empty) + "(", StringComparison.Ordinal)) continue;
             count++;
             if (CodeOnly.Contains(name))
             {

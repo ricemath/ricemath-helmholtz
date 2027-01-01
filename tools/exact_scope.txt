@@ -18,3 +18,4 @@ src/simd/mod.rs
 src/simd/x86_64.rs
 src/state.rs
 src/virial.rs
+capi/src/number_forms.rs

@@ -56,7 +56,26 @@ end
 %!test
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! assert(isempty(strtrim(skipped)));
+%! % Given the new C number forms, only forms of supported plain calls may be skipped.
+%! [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! supported = strsplit(strtrim(listed));
+%! omitted = strsplit(strtrim(skipped));
+%! root = fileparts(fileparts(fileparts(which('test_part1'))));
+%! header = fileread(fullfile(root, 'capi', 'include', 'ricemath_helmholtz.h'));
+%! forms = regexp(header, 'rm_helmholtz_(\w+_(?:ratio|i64))\(', 'tokens');
+%! expected = cellfun(@(name) name{1}, forms, 'UniformOutput', false);
+%! assert(sort(omitted(:)), sort(expected(:)));
+%! for idx = 1:numel(omitted)
+%!     plain = regexprep(omitted{idx}, '_(ratio|i64)$', '');
+%!     assert(any(strcmp(supported, plain)), omitted{idx});
+%! end
+%! page = fileread(fullfile(root, 'docs', 'language-coverage.md'));
+%! for suffix = {'ratio', 'i64'}
+%!     reason = ['| matlab | *_', suffix{1}, ...
+%!               ' | the forms of this language come with its own task |'];
+%!     assert(~isempty(strfind(page, reason)), reason);
+%! end
 %! assert(system('python3 -I tools/matlab/gen_mex.py --check'), 0);
 %! assert(~isempty(strfind(help('ricemath.helmholtz.error_kind'), 'int32 array')));
 %! assert(~isempty(strfind(help('ricemath.helmholtz.error_kind_name'), 'cell array')));

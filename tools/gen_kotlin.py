@@ -164,7 +164,9 @@ def unmatched(names: list[str], methods: list[Method]) -> list[tuple[str, str]]:
     for name in names:
         short = name.removeprefix("rm_helmholtz_")
         stem = short.replace("_f32", "")
-        if stem.endswith("_u"):
+        if short.endswith(("_ratio", "_i64")):
+            reason = "the forms of this language come with its own task"
+        elif stem.endswith("_u"):
             reason = "The Java package calls the propagate export; it has no call of the _u form."
         elif (camel(stem), "_f32" in short) in have:
             continue

@@ -70,7 +70,9 @@ test('coverage: every function of the C header is a member of the JavaScript API
   const exceptions = new Set(['error_kind', 'error_kind_name', 'version']);
   const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
   const names = [...header.matchAll(/^[A-Za-z_0-9 *]+?\brm_helmholtz_([a-z0-9_]+)\(/gm)]
-    .map(x => x[1]).filter(n => !n.endsWith('_f32') && !exceptions.has(n));
+    .map(x => x[1]).filter(n => !n.endsWith('_f32') && !exceptions.has(n))
+    // The forms of this language come with its own task.
+    .filter(n => !/_(ratio|i64)$/.test(n) || !header.includes(`rm_helmholtz_${n.replace(/_(ratio|i64)$/, '')}(`));
   assert.ok(names.length > 40);
   const missing = names.filter(n => typeof m.f64[camel(n)] !== 'function');
   assert.deepEqual(missing, [], `missing from the JavaScript API: ${missing.join(', ')}`);

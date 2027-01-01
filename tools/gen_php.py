@@ -351,9 +351,13 @@ def make_page_block(funcs: list[Func]) -> str:
 def make_all() -> dict[Path, str]:
     """Return every generated file as path and text."""
     text = read_headers()
-    structs, funcs = structs_of(text), funcs_of(text)
+    structs, all_funcs = structs_of(text), funcs_of(text)
+    funcs = [f for f in all_funcs if not f[0].endswith(("_ratio", "_i64"))]
+    skipped = [f"{f[0]}\tthe forms of this language come with its own task" for f in all_funcs
+               if f[0].endswith(("_ratio", "_i64"))]
     files = {
-        OUT / "declarations.h": make_declarations(text, structs, funcs),
+        ROOT / "php/not-in-this-package.tsv": "\n".join(skipped) + "\n",
+        OUT / "declarations.h": make_declarations(text, structs, all_funcs),
         OUT / "Results.php": make_results(structs, funcs),
         OUT / "Meta.php": make_meta(funcs),
         OUT / "Helmholtz.php": make_helmholtz(funcs),

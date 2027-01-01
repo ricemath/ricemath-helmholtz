@@ -466,9 +466,13 @@ def is_header_special(cname: str) -> bool:
 def build_all(text: str) -> tuple[dict[str, Record], list[Wrapper], list[tuple[str, str]]]:
     """Return the records, the wrappers and the functions that are not wrapped."""
     records = parse_records(text)
+    records.pop("rm_ratio", None)
     wrappers = []
     skipped = []
     for cname, params in parse_functions(text):
+        if cname.endswith(("_ratio", "_i64")):
+            skipped.append((cname, "the forms of this language come with its own task"))
+            continue
         if is_header_special(cname):
             continue
         try:
