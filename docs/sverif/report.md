@@ -47,7 +47,14 @@ resolution and two jobs; builds run at nice level 10.
   From go/, `CGO_ENABLED=1 GOMAXPROCS=2 go test -p 2 -tags ricemath_capi ./...`:
   pure and cgo packages pass, internal fixture package has no tests.
   A first wasm replay without build artifacts failed with ENOENT; building them
-  resolves the setup failure. Python replay is recorded separately below.
+  resolves the setup failure.
+  `PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1
+  RICEMATH_HELMHOLTZ_LIB="$PWD/target/release/libricemath_helmholtz_capi.so"
+  RICEMATH_HELMHOLTZ_RESULTS="$PWD/target/wasm/fixture_results.tsv"
+  python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+  python/tests/test_part1.py python/tests/test_part2.py python/tests/test_threads.py`:
+  242 passed, 2 skipped. Skipped paths are not counted as passing; this is the
+  existing Python binding test command, not a new Python test for this task.
 - R4: `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0.
   `python3 -I tools/sverif/fresh_points.py --date 2026-12-31`: 1,379 rows;
   SHA-256 before and after is
@@ -84,6 +91,7 @@ evidence. No external source or unapproved upstream code was read.
 | F5 | B | open | D7.9 and task criterion 3 require the factory full gate exit status and final GATE GREEN. Session instructions prohibit executing the whole gate here; focused passing checks do not establish it. |
 | F6 | B | closed | Original six-family fresh-point limitation: R4 regenerates 1,379 rows byte-identically, while R1 fresh_points_cover_the_scope, fresh_points_are_not_fixture_rows and f64/f32 replays pass for all 16 original families. |
 | F7 | B | closed | Original C binding execution omission: R2 reruns the C replay (4), null/argument checks (3), thread checks (2) and C99 smoke program (235 checks), all passing. |
+| F8 | B | closed | Original wasm, Go and Python execution omissions: R3 reruns 12,056 wasm comparisons, Go pure and cgo packages, and Python ctypes checks (242 passed, 2 skipped). Closure covers executed checks; D5.15 fresh cross-binding parity remains open. |
 
 All open findings and source limits have grade B, so the minimum grade is B.
 The existing mutation reports also describe a possible nearly trivial coexistence
@@ -94,6 +102,7 @@ numerical finding or as fixture values. The unresolved evidence remains F3.
 
 The original 111 IDs are retained. Each result assesses the original wording,
 not the word `repaired` in the prior follow-up. R1-R5 above name the actual checks.
+Totals: 72 yes, 36 SKIPPED, 3 no; the three no entries are documentation mismatches.
 
 | Id | Result | Evidence |
 |---|---|---|
