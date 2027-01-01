@@ -1,6 +1,7 @@
 """Helmholtz-energy equations of state: the pyo3 module, else the ctypes layer over C."""
 
 import importlib
+from itertools import chain
 from types import ModuleType
 
 from . import _errors, _functions, _mixture, _uncertain
@@ -34,7 +35,7 @@ def _load_native() -> ModuleType | None:
 
 _NATIVE = _load_native()
 _CORE_NAMES = [name for name, _, _ in _functions.FUNCTIONS]
-__all__ = [name for group in (_CORE_NAMES, _mixture.MIXTURE_FUNCTIONS) for name in group]
+__all__ = list(chain.from_iterable((_CORE_NAMES, _mixture.MIXTURE_FUNCTIONS)))
 # Each function comes from the pyo3 module when it has the name, else from the ctypes layer.
 _SOURCES = {
     name: _NATIVE if _NATIVE is not None and hasattr(_NATIVE, name) else _functions

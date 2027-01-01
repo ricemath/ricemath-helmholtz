@@ -115,39 +115,37 @@ for _suffix, _float in (("", "double"), ("_f32", "float")):
     _term = "ancillary_term" + _suffix
     _tail = [["detail", "error_detail*"]]
     _saturation = [["out", "saturation_values" + _suffix + "*"], *_tail]
-    PROTOTYPES.append(
+    PROTOTYPES.extend(
         (
-            "critical_point" + _suffix,
-            "int32_t",
-            [
-                _fluid,
-                ["t0", _float],
-                ["rho0", _float],
-                ["out", "critical_point_values" + _suffix + "*"],
-                *_tail,
-            ],
-        )
-    )
-    PROTOTYPES.append(
-        (
-            "saturation_t_from_spinodal" + _suffix,
-            "int32_t",
-            [_fluid, ["t", _float], *_saturation],
-        )
-    )
-    PROTOTYPES.append(
-        (
-            "saturation_t_from_ancillary" + _suffix,
-            "int32_t",
-            [
-                _fluid,
-                ["liquid", _term + "*"],
-                ["liquid_len", "size_t"],
-                ["vapor", _term + "*"],
-                ["vapor_len", "size_t"],
-                ["t", _float],
-                *_saturation,
-            ],
+            (
+                "critical_point" + _suffix,
+                "int32_t",
+                [
+                    _fluid,
+                    ["t0", _float],
+                    ["rho0", _float],
+                    ["out", "critical_point_values" + _suffix + "*"],
+                    *_tail,
+                ],
+            ),
+            (
+                "saturation_t_from_spinodal" + _suffix,
+                "int32_t",
+                [_fluid, ["t", _float], *_saturation],
+            ),
+            (
+                "saturation_t_from_ancillary" + _suffix,
+                "int32_t",
+                [
+                    _fluid,
+                    ["liquid", _term + "*"],
+                    ["liquid_len", "size_t"],
+                    ["vapor", _term + "*"],
+                    ["vapor_len", "size_t"],
+                    ["t", _float],
+                    *_saturation,
+                ],
+            ),
         )
     )
 
@@ -232,7 +230,7 @@ def factory(name: str, parameters: list, args: Sequence[Sequence[str]]) -> objec
                 else:
                     inputs.append(ct.POINTER(member)(build(member, value)))
             else:
-                inputs.append(build(ctype(kind), value))
+                inputs.append(value)
         out, detail = output(), TYPES["error_detail"]()
         check(native(*inputs, ct.byref(out), ct.byref(detail)), detail)
         return result_of(out) if issubclass(output, ct.Structure) else out.value
