@@ -37,9 +37,17 @@ resolution and two jobs; builds run at nice level 10.
   then `cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include
   capi/tests/smoke.c target/release/libricemath_helmholtz_capi.a -ldl -lpthread
   -lm -o target/capi/smoke` and `target/capi/smoke`: 235 checks pass.
-- R3: binding replay results are recorded below after building the required
-  wasm module and native fixture stream. A first replay without those artifacts
-  fails with ENOENT; this setup failure is not a numerical failure.
+- R3: `cargo build --offline --locked -j 2 --release --target
+  wasm32-unknown-unknown -p ricemath-helmholtz-wasm`, copy its output to
+  target/wasm/helmholtz.wasm, and `cargo run --offline --locked -j 2 --quiet
+  -p ricemath-helmholtz-wasm --example fixture_results` redirected to
+  target/wasm/fixture_results.tsv prepare replay inputs.
+  `mw-test --full wasm/tests/replay.mjs`: 12,056 rows have equal native bits.
+  `node wasm/tests/check-types.mjs`: 3 value exports, 53 Functions members.
+  From go/, `CGO_ENABLED=1 GOMAXPROCS=2 go test -p 2 -tags ricemath_capi ./...`:
+  pure and cgo packages pass, internal fixture package has no tests.
+  A first wasm replay without build artifacts failed with ENOENT; building them
+  resolves the setup failure. Python replay is recorded separately below.
 - R4: `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0.
   `python3 -I tools/sverif/fresh_points.py --date 2026-12-31`: 1,379 rows;
   SHA-256 before and after is
@@ -65,7 +73,7 @@ not correctness evidence. No external source or unapproved upstream code was rea
 
 ## Findings
 
-| Finding | Grade | State | Evidence or remaining work |
+| Id | Grade | State | Evidence or remaining work |
 |---|---|---|---|
 | F1 | B | open | Historical catch-all partly closed by R1-R5; every remaining original-statement gap is enumerated below and in followups.md. Narrower repair text cannot close an unexecuted original check. |
 | F2 | B | limit | D2.25: no authorized upstream source or real-fluid EOS coefficient input is supplied, and offline/provenance restrictions prevent comparison. Route S is independent mathematics, not upstream parity. |
