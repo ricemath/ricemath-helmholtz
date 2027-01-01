@@ -1888,6 +1888,17 @@ The full table is in the [validation report](https://github.com/ricemath/ricemat
 
 To give a measured number a standard deviation, read the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/guide/numbers-with-an-uncertainty.md). It shows the plain call and the uncertain call side by side. The plain call does not change.
 
+## Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `density_pt_u` | Not in this language: the measured-input form has a separate binding task. |
+| `virial_b_u` | Not in this language: the measured-input form has a separate binding task. |
+| `virial_c_u` | Not in this language: the measured-input form has a separate binding task. |
+| `joule_thomson_zero_density_u` | Not in this language: the measured-input form has a separate binding task. |
+| `ancillary_temperature_u` | Not in this language: the measured-input form has a separate binding task. |
+
+
 ## Release notes
 
 Newest first. Only changes that a Go user can see are listed.

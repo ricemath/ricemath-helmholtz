@@ -1105,6 +1105,106 @@ The functions that have a `_u` form take measured numbers (a value and a standar
 
 **Sources:** method in [docs/methods/ancillary.md](https://github.com/ricemath/ricemath-helmholtz/blob/main/docs/methods/ancillary.md#surface_tension_dt); complete (derived).
 
+### density_pt_u
+
+**In plain words:** Finds `density_pt` with its standard deviation in mol/m³ from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`density_pt`](#density_pt) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
+
+**Result:** `num_core::measured::Uncertain<f64>` with the plain result's exact bits, its standard deviation, and an optional `near_limit` warning if an input at two standard deviations leaves the domain.
+
+**It fails when:** The plain call fails, or a finite slope cannot be resolved at a corner, jump or infinite derivative (`Unavailable`). Call the plain function for its detailed domain error.
+
+**Method:** Independent first-order propagation. Central differences check both sides and two step widths, with one-sided estimates at domain edges. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
+
+**Sources:** same method as [`density_pt`](#density_pt).
+
+### virial_b_u
+
+**In plain words:** Finds `virial_b` with its standard deviation in m³/mol from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`virial_b`](#virial_b) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
+
+**Result:** `num_core::measured::Uncertain<f64>` with the plain result's exact bits, its standard deviation, and an optional `near_limit` warning if an input at two standard deviations leaves the domain.
+
+**It fails when:** The plain call fails, or a finite slope cannot be resolved at a corner, jump or infinite derivative (`Unavailable`). Call the plain function for its detailed domain error.
+
+**Method:** Independent first-order propagation using the analytic temperature derivative `virial_b_dt`. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
+
+**Sources:** same method as [`virial_b`](#virial_b).
+
+### virial_c_u
+
+**In plain words:** Finds `virial_c` with its standard deviation in m⁶/mol² from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`virial_c`](#virial_c) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
+
+**Result:** `num_core::measured::Uncertain<f64>` with the plain result's exact bits, its standard deviation, and an optional `near_limit` warning if an input at two standard deviations leaves the domain.
+
+**It fails when:** The plain call fails, or a finite slope cannot be resolved at a corner, jump or infinite derivative (`Unavailable`). Call the plain function for its detailed domain error.
+
+**Method:** Independent first-order propagation. Central differences check both sides and two step widths, with one-sided estimates at domain edges. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
+
+**Sources:** same method as [`virial_c`](#virial_c).
+
+### joule_thomson_zero_density_u
+
+**In plain words:** Finds `joule_thomson_zero_density` with its standard deviation in K/Pa from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`joule_thomson_zero_density`](#joule_thomson_zero_density) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
+
+**Result:** `num_core::measured::Uncertain<f64>` with the plain result's exact bits, its standard deviation, and an optional `near_limit` warning if an input at two standard deviations leaves the domain.
+
+**It fails when:** The plain call fails, or a finite slope cannot be resolved at a corner, jump or infinite derivative (`Unavailable`). Call the plain function for its detailed domain error.
+
+**Method:** Independent first-order propagation. Central differences check both sides and two step widths, with one-sided estimates at domain edges. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
+
+**Sources:** same method as [`joule_thomson_zero_density`](#joule_thomson_zero_density).
+
+### ancillary_temperature_u
+
+**In plain words:** Finds `ancillary_temperature` with its standard deviation in K from independent measured inputs.
+
+**More detail:** The value has the same bits as the plain result. The standard deviation follows the [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): each slope times the standard deviation of its input, combined as a root of summed squares.
+
+**How it fits:** [`ancillary_temperature`](#ancillary_temperature) is the plain call, with no change.
+
+**Languages:** Rust.
+
+**Inputs:** Shared number-core `num_core::measured::Measured<f64>` values in the plain function's SI units. Fluid or fit coefficients and solver settings are fixed. `density_pt_u` measures pressure and temperature; the virial forms measure temperature; `ancillary_temperature_u` measures critical temperature, critical pressure and pressure, with an exact lower search bound.
+
+**Result:** `num_core::measured::Uncertain<f64>` with the plain result's exact bits, its standard deviation, and an optional `near_limit` warning if an input at two standard deviations leaves the domain.
+
+**It fails when:** The plain call fails, or a finite slope cannot be resolved at a corner, jump or infinite derivative (`Unavailable`). Call the plain function for its detailed domain error.
+
+**Method:** Independent first-order propagation. Central differences check both sides and two step widths, with one-sided estimates at domain edges. Precision: f64; derivative estimates are numerical and do not represent a covariance matrix for fitted coefficients.
+
+**Sources:** same method as [`ancillary_temperature`](#ancillary_temperature).
+
 ### ancillary_pressure_u
 
 **In plain words:** Finds the saturation pressure in Pa when the temperature is a measured number with a standard deviation.

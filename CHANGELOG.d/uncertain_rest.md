@@ -1,0 +1,5 @@
+- Add `density_pt_u` for independent measured inputs with the bits of `density_pt`.
+- Add `virial_b_u` for independent measured inputs with the bits of `virial_b`.
+- Add `virial_c_u` for independent measured inputs with the bits of `virial_c`.
+- Add `joule_thomson_zero_density_u` for independent measured inputs with the bits of `joule_thomson_zero_density`.
+- Add `ancillary_temperature_u` for independent measured inputs with the bits of `ancillary_temperature`.
