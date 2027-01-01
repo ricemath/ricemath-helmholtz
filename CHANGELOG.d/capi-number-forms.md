@@ -1,0 +1,1 @@
+- Add generated C ratio and signed integer input forms, checked integer conversion, and numeric-form examples and coverage tests.
