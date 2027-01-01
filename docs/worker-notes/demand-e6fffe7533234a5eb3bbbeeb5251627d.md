@@ -9,3 +9,4 @@ Java and PHP header coverage passed. Workspace clippy, fixture integrity, biblio
 C# strict build, formatting and all tests passed, including header coverage and 12056 fixture rows. Pre-conversion model validation now has an edge test for error precedence.
 Kotlin header coverage passed. Added the executable C Number types example to the number-form gate part. Running Swift, R and wasm coverage with local build artifacts.
 Swift, Kotlin, R and wasm focused header coverage passed. Shared coverage self-test accepts 253 functions across 13 languages; MATLAB and COBOL generators remain current. Shellcheck is absent; shell syntax check is used locally.
+Final source checks are clean: generated files, no_std forms, ABI pins, C static exports, JavaScript syntax and lint baselines. The full gate remains assigned to the factory as required by the session budget.
