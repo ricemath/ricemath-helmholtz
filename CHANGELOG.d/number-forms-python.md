@@ -1,0 +1,1 @@
+- Python dispatches scalar integer, Fraction and imported NumPy float32 inputs through the indexed number forms, with checked conversions and generated coverage examples.
