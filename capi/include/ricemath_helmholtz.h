@@ -282,8 +282,8 @@ int32_t rm_helmholtz_alphar_ratio(const rm_helmholtz_residual * residual, rm_rat
 int32_t rm_helmholtz_alphar_i64(const rm_helmholtz_residual * residual, int64_t delta, int64_t tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_double_exp_terms_ratio(const rm_helmholtz_double_exp_term * terms, size_t terms_len, rm_ratio delta, rm_ratio tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_double_exp_terms_i64(const rm_helmholtz_double_exp_term * terms, size_t terms_len, int64_t delta, int64_t tau, rm_helmholtz_derivs * out, rm_helmholtz_error_detail * detail);
-int32_t rm_helmholtz_vaporization_ratio(const rm_helmholtz_fluid * fluid, rm_ratio t, rm_ratio rho_l0, rm_ratio rho_v0, rm_helmholtz_vaporization_values * out, rm_helmholtz_error_detail * detail);
-int32_t rm_helmholtz_vaporization_i64(const rm_helmholtz_fluid * fluid, int64_t t, int64_t rho_l0, int64_t rho_v0, rm_helmholtz_vaporization_values * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_vaporization_ratio(const rm_helmholtz_fluid * fluid, rm_ratio t, rm_ratio rho_l0, rm_ratio vapor_start, rm_helmholtz_vaporization_values * out, rm_helmholtz_error_detail * detail);
+int32_t rm_helmholtz_vaporization_i64(const rm_helmholtz_fluid * fluid, int64_t t, int64_t rho_l0, int64_t vapor_start, rm_helmholtz_vaporization_values * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_saturation_slopes_ratio(const rm_helmholtz_fluid * fluid, rm_ratio t, rm_ratio liquid0, rm_ratio vapor0, rm_helmholtz_saturation_slopes_values * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_saturation_slopes_i64(const rm_helmholtz_fluid * fluid, int64_t t, int64_t liquid0, int64_t vapor0, rm_helmholtz_saturation_slopes_values * out, rm_helmholtz_error_detail * detail);
 int32_t rm_helmholtz_saturation_t_ratio(const rm_helmholtz_fluid * fluid, rm_ratio t, rm_ratio rho_l0, rm_ratio vapor_start, rm_helmholtz_saturation_values * out, rm_helmholtz_error_detail * detail);

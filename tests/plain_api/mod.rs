@@ -33,7 +33,14 @@ pub(crate) fn capi() -> Vec<String> {
             if decl.trim_end().ends_with(';') && !head.contains("typedef") {
                 if let Some(name) = head.split_whitespace().last() {
                     let name = name.trim_start_matches('*');
-                    out.push(format!("capi {name} {}", collapse(decl)));
+                    // New numeric forms have their own generated example and coverage tests.
+                    let second = ["_ratio", "_i64"].iter().any(|suffix| {
+                        name.strip_suffix(suffix)
+                            .is_some_and(|base| text.contains(&format!(" {base}(")))
+                    });
+                    if !second {
+                        out.push(format!("capi {name} {}", collapse(decl)));
+                    }
                 }
             }
         }
