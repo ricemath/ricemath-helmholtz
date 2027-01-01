@@ -11,6 +11,9 @@ number_types_output=$(target/capi-number-types)
 ratio: 195.802 Pa
 i64: 195.802 Pa' ] || fail "C number type example output differs"
 
+step "Python number forms: generated dispatch and indexed examples"
+python3 -I tools/gen_python_number_forms.py --check
+
 step "WASM number forms: generated bindings and declarations"
 python3 -I tools/gen_wasm_number_forms.py --check
 

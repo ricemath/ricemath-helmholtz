@@ -1,11 +1,13 @@
 """Helmholtz-energy equations of state: the pyo3 module, else the ctypes layer over C."""
 
 import importlib
+from itertools import chain
 from types import ModuleType
 
 from . import _errors, _functions, _mixture, _uncertain
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._number_forms_data import _install as _install_number_forms
 from ._uncertain import NearLimitWarning as NearLimitWarning
 
 _ERROR_NAMES = (
@@ -33,7 +35,7 @@ def _load_native() -> ModuleType | None:
 
 _NATIVE = _load_native()
 _CORE_NAMES = [name for name, _, _ in _functions.FUNCTIONS]
-__all__ = [name for group in (_CORE_NAMES, _mixture.MIXTURE_FUNCTIONS) for name in group]
+__all__ = list(chain.from_iterable((_CORE_NAMES, _mixture.MIXTURE_FUNCTIONS)))
 # Each function comes from the pyo3 module when it has the name, else from the ctypes layer.
 _SOURCES = {
     name: _NATIVE if _NATIVE is not None and hasattr(_NATIVE, name) else _functions
@@ -49,3 +51,5 @@ for _name in _mixture.MIXTURE_FUNCTIONS:
     globals()[_name] = getattr(_source, _name)
 Phase = _functions.Phase
 __version__ = LIB.rm_helmholtz_version().decode()
+
+_install_number_forms(globals())
