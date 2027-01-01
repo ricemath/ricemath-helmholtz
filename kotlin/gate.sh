@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Kotlin package gate: strict build, generator check, header coverage, replay, page and example.
-# A missing kotlinc is the only reason for SKIPPED. Every other fault is an error.
+# A missing kotlinc fails this gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 fail() { printf 'kotlin gate: ERROR: %s\n' "$*" >&2; exit 1; }
 command -v javac >/dev/null 2>&1 || fail "javac is not installed"
 command -v java >/dev/null 2>&1 || fail "java is not installed"
