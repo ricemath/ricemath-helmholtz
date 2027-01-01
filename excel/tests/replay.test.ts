@@ -170,7 +170,9 @@ const notForCells: readonly string[] = [
 function coveredMembers(): string[] {
   return Object.keys(loaded.f64).filter(
     (member): boolean =>
-      member !== "call" && !(member in notInExcel) && !notForCells.includes(member) &&
+      member !== "call" &&
+      !(member in notInExcel) &&
+      !notForCells.includes(member) &&
       // Cells carry binary64 numbers; bigint ratios and selectable precision use the JS API.
       !/(?:F32|Ratio|I64)$/.test(member),
   );
