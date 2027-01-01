@@ -1,0 +1,1 @@
+- Uncertainty: an overflow in the combined standard deviation now gives the true value (scaled sum) or an error, never 0. The Rust `propagate` and the Go `Propagate` changed; a test in tests/uncertain_overflow.rs and go/uncertain_overflow_test.go pins it. Ada has no copy of this sum.

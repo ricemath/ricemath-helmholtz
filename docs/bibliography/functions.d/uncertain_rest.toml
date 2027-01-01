@@ -1,0 +1,19 @@
+["density_pt_u"]
+kind = "same-as"
+of = "density_pt"
+
+["virial_b_u"]
+kind = "same-as"
+of = "virial_b"
+
+["virial_c_u"]
+kind = "same-as"
+of = "virial_c"
+
+["joule_thomson_zero_density_u"]
+kind = "same-as"
+of = "joule_thomson_zero_density"
+
+["ancillary_temperature_u"]
+kind = "same-as"
+of = "ancillary_temperature"

@@ -278,6 +278,57 @@ pub fn spinodal_densities<T: Float>(fluid: &Fluid<'_, T>, t: T) -> Result<[T; 2]
 mod forms;
 pub use forms::*;
 
+use num_core::measured::{Measured, Uncertain, UncertainError};
+
+/// Density with independent pressure and temperature standard deviations.
+/// Use it to propagate independent measurement standard deviations through this calculation.
+///
+/// Fluid coefficients and the phase selection are fixed caller settings.
+/// Precision: f64; the value has exactly the bits of [`density_pt`].
+///
+/// # Errors
+///
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+///
+/// ```
+/// # use ricemath_helmholtz::{Fluid, Phase};
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::density::density_pt_u(
+///     fluid, Measured::new(1000.0, 1.0).unwrap(),
+///     Measured::new(300.0, 0.1).unwrap(), Phase::Vapor);
+/// # }
+/// ```
+/// # Usage
+///
+/// Pass measured inputs in the same SI units as [`density_pt`].
+///
+/// # See also
+///
+/// [`density_pt`] evaluates exact input values.
+///
+/// # How it fits
+///
+/// It wraps [`density_pt`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// Same method as `density_pt`; its entry holds the sources.
+pub fn density_pt_u(
+    fluid: &Fluid<'_, f64>,
+    p: Measured<f64>,
+    t: Measured<f64>,
+    phase: Phase,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(
+        |&[p, t]| density_pt(fluid, p, t, phase),
+        &["p", "t"],
+        &[p, t],
+    )
+}
+
 #[cfg(test)]
 mod mutant_tests {
     use super::{branch, grid, press, spinodal};

@@ -536,6 +536,159 @@ pub fn joule_thomson_inversion_zero_density<T: Float>(
 mod forms;
 pub use forms::*;
 
+use num_core::measured::{Measured, Uncertain, UncertainError};
+
+/// Finds [`virial_b`] and its standard deviation from a measured temperature with fixed fluid coefficients.
+/// Use it to propagate independent measurement standard deviations through this calculation.
+///
+/// Precision: f64; the value retains the bits of the plain call.
+/// The standard deviation uses the independent first-order rule.
+///
+/// # Errors
+///
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+///
+/// ```
+/// # use ricemath_helmholtz::Fluid;
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::virial::virial_b_u(
+///     fluid, Measured::new(300.0, 0.1).unwrap());
+/// # }
+/// ```
+/// # Usage
+///
+/// Pass measured inputs in the same SI units as [`virial_b`].
+///
+/// # See also
+///
+/// [`virial_b`] evaluates exact input values.
+///
+/// # How it fits
+///
+/// It wraps [`virial_b`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// Same method as `virial_b`; its entry holds the sources.
+pub fn virial_b_u(
+    fluid: &Fluid<'_, f64>,
+    t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    use num_core::measured::{Unavailable, Warning, WarningKind};
+    let unavailable = |_| {
+        UncertainError::Unavailable(Unavailable {
+            reason: "plain function or analytic slope is unavailable",
+        })
+    };
+    let value = virial_b(fluid, t.value()).map_err(unavailable)?;
+    let std_dev = if t.std_dev() == 0.0 {
+        0.0
+    } else {
+        (virial_b_dt(fluid, t.value()).map_err(unavailable)? * t.std_dev()).abs()
+    };
+    if !std_dev.is_finite() {
+        return Err(unavailable(Error::NoValue {
+            reason: "uncertainty overflow",
+        }));
+    }
+    let warning = (t.std_dev() > 0.0 && t.value() <= 2.0 * t.std_dev()).then_some(Warning {
+        kind: WarningKind::NearLimit,
+        input: "t",
+    });
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
+
+/// [`virial_c`] with a measured temperature and fixed fluid coefficients.
+/// Use it to propagate independent measurement standard deviations through this calculation.
+///
+/// Precision: f64; the value retains the bits of the plain call.
+/// The standard deviation uses the independent first-order rule.
+///
+/// # Errors
+///
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+///
+/// ```
+/// # use ricemath_helmholtz::Fluid;
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::virial::virial_c_u(
+///     fluid, Measured::new(300.0, 0.1).unwrap());
+/// # }
+/// ```
+/// # Usage
+///
+/// Pass measured inputs in the same SI units as [`virial_c`].
+///
+/// # See also
+///
+/// [`virial_c`] evaluates exact input values.
+///
+/// # How it fits
+///
+/// It wraps [`virial_c`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// Same method as `virial_c`; its entry holds the sources.
+pub fn virial_c_u(
+    fluid: &Fluid<'_, f64>,
+    t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(|&[t]| virial_c(fluid, t), &["t"], &[t])
+}
+
+/// [`joule_thomson_zero_density`] with a measured temperature and fixed fluid coefficients.
+/// Use it to propagate independent measurement standard deviations through this calculation.
+///
+/// Precision: f64; the value retains the bits of the plain call.
+/// The standard deviation uses the independent first-order rule.
+///
+/// # Errors
+///
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+///
+/// ```
+/// # use ricemath_helmholtz::Fluid;
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::virial::joule_thomson_zero_density_u(
+///     fluid, Measured::new(300.0, 0.1).unwrap());
+/// # }
+/// ```
+/// # Usage
+///
+/// Pass measured inputs in the same SI units as [`joule_thomson_zero_density`].
+///
+/// # See also
+///
+/// [`joule_thomson_zero_density`] evaluates exact input values.
+///
+/// # How it fits
+///
+/// It wraps [`joule_thomson_zero_density`] using [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
+/// # References
+///
+/// Same method as `joule_thomson_zero_density`; its entry holds the sources.
+pub fn joule_thomson_zero_density_u(
+    fluid: &Fluid<'_, f64>,
+    t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(|&[t]| joule_thomson_zero_density(fluid, t), &["t"], &[t])
+}
+
 #[cfg(test)]
 mod tests {
     use super::finite_value;

@@ -51,6 +51,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	} {
 		pendingGo[name] = true
 	}
+	page := string(must(fs.ReadFile(repoDir(t, "go"), "README.md")))
+	_, table, found := strings.Cut(page, "## Forms with uncertainty that are not in this language yet\n")
+	requireFluid(t, found)
+	table, _, _ = strings.Cut(table, "\n## ")
+	for _, match := range regexp.MustCompile("(?m)^\\| `([a-z0-9_]+)` ").FindAllStringSubmatch(table, -1) {
+		name := match[1]
+		base := strings.TrimSuffix(strings.TrimSuffix(name, "_u"), "_propagate")
+		requireFluid(t, base != name && ports[base] != nil && ports[name] == nil && !pendingGo[name])
+		pendingGo[name] = true
+	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	seenPending := map[string]bool{}
 	for _, m := range []string{"ancillary", "density", "flash", "ideal", "residual", "saturation", "saturation_p", "state", "virial"} {

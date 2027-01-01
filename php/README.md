@@ -185,7 +185,7 @@ This library has no `bulk` and no `batch` call now; a call of this kind would ha
 <!-- php-functions:end -->
 
 <!-- php-sections:begin -->
-Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Measured::exact, Measured::new, Measured::std_dev, Measured::value, Residual::check, State::to_array, StateDerived::to_array, WaterConductivityCriticalU::new_u, ancillary_liquid_density_batch, batch_kernel, check_correlation, gerg_terms, propagate, surface_tension_batch
+Not in this language: Derivs::plus, Derivs::to_array, Derivs::zero, Float::abs, Float::exp, Float::exp_m1, Float::from_f64, Float::from_u32, Float::is_finite, Float::ln, Float::ln_1p, Float::mul_add, Float::powf, Float::powi, Float::sqrt, Float::to_f64, Fluid::check, Ideal::check, Measured::exact, Measured::new, Measured::std_dev, Measured::value, Residual::check, State::to_array, StateDerived::to_array, WaterConductivityCriticalU::new_u, ancillary_liquid_density_batch, ancillary_temperature_u, batch_kernel, check_correlation, density_pt_u, gerg_terms, joule_thomson_zero_density_u, propagate, surface_tension_batch, virial_b_u, virial_c_u
 
 ### alpha0
 
