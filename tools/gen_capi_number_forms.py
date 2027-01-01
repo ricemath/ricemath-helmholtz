@@ -133,7 +133,7 @@ def example_value(expr: str, rust: str, statements: list[str]) -> str:
         value = example_value(expr.removeprefix("&"), rust[7:], statements)
         name = f"input_{len(statements)}"
         statements.append(f"let {name} = {value};")
-        return f"&{name}"
+        return f"&raw const {name}"
     if expr.startswith("["):
         items = forms.split_top(expr[1:-1])
         return "[" + ", ".join(example_value(x, rust, statements) for x in items) + "]"
@@ -175,7 +175,10 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
     args, exact, integers, examples = [], [], [], iter(forms.split_top(row["example"]))
     for name, rust in params[:-2]:
         if name.endswith("_len"):
-            args.append(args[-1].removeprefix("&").removesuffix(".as_ptr()") + ".len()")
+            args.append(
+                args[-1].removeprefix("&raw const ").removesuffix(".as_ptr()")
+                + ".len()"
+            )
             exact.append(args[-1])
             integers.append(args[-1])
             continue
@@ -184,13 +187,13 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
             fraction = forms.number(expr)
             args.append(expr.removesuffix("_f64"))
             exact.append(
-                f"RmRatio {{ num: {fraction.numerator}, den: {fraction.denominator} }}"
+                f"RmRatio {{ num: {fraction.numerator:_}, den: {fraction.denominator:_} }}"
             )
             integers.append(str(int(fraction)))
         else:
             value = example_value(expr, rust, statements)
             if expr.startswith("&["):
-                value = value.removeprefix("&") + ".as_ptr()"
+                value = value.removeprefix("&raw const ") + ".as_ptr()"
             args.append(value)
             exact.append(value)
             integers.append(value)
@@ -206,7 +209,11 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
                 for x, (_, t) in zip(inputs, params, strict=False)
             ]
         body += f"\nlet mut expected = core::mem::MaybeUninit::<{out}>::uninit();\n"
-        body += f"let mut actual = core::mem::MaybeUninit::<{out.replace('f64', 'f32') if form == 'f32' else out}>::uninit();\n"
+        body += (
+            "let mut actual = core::mem::MaybeUninit::<"
+            + (out.replace("f64", "f32") if form == "f32" else out)
+            + ">::uninit();\n"
+        )
         body += "// SAFETY: backing arrays and outputs are live and disjoint.\n"
         body += f"let a = unsafe {{ rm_helmholtz_{name}({', '.join(plain)}, "
         body += "expected.as_mut_ptr(), core::ptr::null_mut()) };\n"
@@ -227,8 +234,8 @@ def test_case(row: dict[str, str], params: list[tuple[str, str]]) -> str:
         else:
             body += 'assert_eq!(format!("{expected:?}"), format!("{actual:?}"));\n'
         body += "}\n"
-        text += f"#[test]\nfn {name}_{form}_indexed_example() {{\n{body}}}\n"
-    return re.sub(r"\b[0-9]{5,}\b", lambda m: f"{int(m[0]):_}", text)
+        text += f"#[test]\n#[rustfmt::skip]\nfn {name}_{form}_indexed_example() {{\n{body}}}\n"
+    return text
 
 
 def tests() -> str:
@@ -244,8 +251,14 @@ def tests() -> str:
     )
     text += """
 fn assert_close(expected: &str, actual: &str) {
-    let values = |text: &str| text.split([' ', ':', ',', '{', '}'])
-        .filter_map(|token| token.parse::<f64>().ok()).collect::<Vec<_>>();
+    let values = |text: &str| {
+        let mut previous = "";
+        text.split([' ', ':', ',', '{', '}']).filter(|s| !s.is_empty()).filter_map(|token| {
+            let value = if previous == "iterations" { None } else { token.parse::<f64>().ok() };
+            previous = token;
+            value
+        }).collect::<Vec<_>>()
+    };
     let expected = values(expected);
     let actual = values(actual);
     assert_eq!(expected.len(), actual.len());

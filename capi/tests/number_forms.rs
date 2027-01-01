@@ -38,7 +38,7 @@ fn rounded_forms_refuse_lost_integers_and_zero_denominators_without_writing_outp
     for numerator in [9_007_199_254_740_993_i64, -9_007_199_254_740_993_i64] {
         // SAFETY: out and detail are live, writable and disjoint.
         let code = unsafe {
-            rm_helmholtz_water_viscosity_i64(numerator, 998, &mut out, detail.as_mut_ptr())
+            rm_helmholtz_water_viscosity_i64(numerator, 998, &raw mut out, detail.as_mut_ptr())
         };
         assert_eq!(code, 256 + RM_HELMHOLTZ_INVALID_INPUT);
         assert_eq!(out, -7.0);
@@ -52,7 +52,7 @@ fn rounded_forms_refuse_lost_integers_and_zero_denominators_without_writing_outp
                 rm_helmholtz_water_viscosity_ratio(
                     RmRatio { num, den },
                     RmRatio { num: 998, den: 1 },
-                    &mut out,
+                    &raw mut out,
                     core::ptr::null_mut(),
                 )
             };
@@ -65,7 +65,7 @@ fn rounded_forms_refuse_lost_integers_and_zero_denominators_without_writing_outp
         rm_helmholtz_water_viscosity_ratio(
             RmRatio { num: 5963, den: 20 },
             RmRatio { num: 998, den: 0 },
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
         )
     };
@@ -80,7 +80,7 @@ fn f32_overflow_is_an_error_and_leaves_output_unchanged() {
     let mut out = -7.0;
     // SAFETY: output is live and disjoint; null detail is permitted.
     let code = unsafe {
-        rm_helmholtz_water_viscosity_f32(above_range, 998.0, &mut out, core::ptr::null_mut())
+        rm_helmholtz_water_viscosity_f32(above_range, 998.0, &raw mut out, core::ptr::null_mut())
     };
     assert_eq!(code, 256 + RM_HELMHOLTZ_INVALID_INPUT);
     assert_eq!(out, -7.0);
