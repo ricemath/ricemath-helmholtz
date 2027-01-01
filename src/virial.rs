@@ -558,3 +558,74 @@ mod tests {
         assert!(Float::abs(zero) <= Float::ZERO);
     }
 }
+
+use num_core::measured::{Measured, Uncertain, UncertainError};
+
+/// [`virial_b`] with a measured temperature and fixed fluid coefficients.
+///
+/// Precision: f64; the value retains the bits of the plain call.
+/// The standard deviation uses the independent first-order rule.
+///
+/// # Errors
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+/// ```
+/// # use ricemath_helmholtz::Fluid;
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::virial::virial_b_u(
+///     fluid, Measured::new(300.0, 0.1).unwrap());
+/// # }
+/// ```
+pub fn virial_b_u(
+    fluid: &Fluid<'_, f64>, t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(|&[t]| virial_b(fluid, t), &["t"], &[t])
+}
+
+/// [`virial_c`] with a measured temperature and fixed fluid coefficients.
+///
+/// Precision: f64; the value retains the bits of the plain call.
+/// The standard deviation uses the independent first-order rule.
+///
+/// # Errors
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+/// ```
+/// # use ricemath_helmholtz::Fluid;
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::virial::virial_c_u(
+///     fluid, Measured::new(300.0, 0.1).unwrap());
+/// # }
+/// ```
+pub fn virial_c_u(
+    fluid: &Fluid<'_, f64>, t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(|&[t]| virial_c(fluid, t), &["t"], &[t])
+}
+
+/// [`joule_thomson_zero_density`] with a measured temperature and fixed fluid coefficients.
+///
+/// Precision: f64; the value retains the bits of the plain call.
+/// The standard deviation uses the independent first-order rule.
+///
+/// # Errors
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+/// ```
+/// # use ricemath_helmholtz::Fluid;
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::virial::joule_thomson_zero_density_u(
+///     fluid, Measured::new(300.0, 0.1).unwrap());
+/// # }
+/// ```
+pub fn joule_thomson_zero_density_u(
+    fluid: &Fluid<'_, f64>, t: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(|&[t]| joule_thomson_zero_density(fluid, t), &["t"], &[t])
+}

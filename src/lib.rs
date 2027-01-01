@@ -132,3 +132,5 @@ mod tests {
         assert_ne!(super::VERSION, "");
     }
 }
+
+mod numeric_slope;

@@ -475,3 +475,32 @@ mod tests {
         );
     }
 }
+
+use num_core::measured::{Measured, Uncertain, UncertainError};
+
+/// Inverse ancillary temperature with independent measured critical values and pressure.
+///
+/// The fit coefficients and lower search bound `t_min` are fixed settings.
+/// Precision: f64; the value retains the bits of [`ancillary_temperature`].
+///
+/// # Errors
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+/// ```
+/// use num_core::measured::Measured;
+/// use ricemath_helmholtz::{AncillaryTerm, saturation_p::ancillary_temperature_u};
+/// let fit = [AncillaryTerm { n: -1.0, t: 1.0 }];
+/// let result = ancillary_temperature_u(&fit, Measured::exact(10.0),
+///     Measured::exact(2.0), 1.0, Measured::new(1.0, 0.001).unwrap()).unwrap();
+/// assert!(result.std_dev > 0.0);
+/// ```
+pub fn ancillary_temperature_u(
+    terms: &[AncillaryTerm<f64>], t_crit: Measured<f64>, p_crit: Measured<f64>,
+    t_min: f64, p: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(
+        |&[tc, pc, p]| ancillary_temperature(terms, tc, pc, t_min, p),
+        &["t_crit", "p_crit", "p"], &[t_crit, p_crit, p],
+    )
+}

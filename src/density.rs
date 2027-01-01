@@ -470,3 +470,29 @@ mod mutant_tests {
         );
     }
 }
+
+use num_core::measured::{Measured, Uncertain, UncertainError};
+
+/// Density with independent pressure and temperature standard deviations.
+///
+/// Fluid coefficients and the phase selection are fixed caller settings.
+/// Precision: f64; the value has exactly the bits of [`density_pt`].
+///
+/// # Errors
+/// Returns `Unavailable` if the plain call fails or no single finite slope exists.
+///
+/// # Examples
+/// ```
+/// # use ricemath_helmholtz::{Fluid, Phase};
+/// # use num_core::measured::Measured;
+/// # fn example(fluid: &Fluid<'_, f64>) {
+/// let result = ricemath_helmholtz::density::density_pt_u(
+///     fluid, Measured::new(1000.0, 1.0).unwrap(),
+///     Measured::new(300.0, 0.1).unwrap(), Phase::Vapor);
+/// # }
+/// ```
+pub fn density_pt_u(
+    fluid: &Fluid<'_, f64>, p: Measured<f64>, t: Measured<f64>, phase: Phase,
+) -> Result<Uncertain<f64>, UncertainError> {
+    crate::numeric_slope::scalar(|&[p, t]| density_pt(fluid, p, t, phase), &["p", "t"], &[p, t])
+}
