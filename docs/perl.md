@@ -3895,7 +3895,7 @@ leaves no output: the call raises an error that starts with `unavailable`.
 
 ### `reducing_gerg`
 
-- **In plain words:** Calculates mixture reducing values and composition derivatives from caller coefficients.
+- **In plain words:** Finds the scaling temperature and density of a mixture with the GERG-2008 rules. Use it before you work out the energy of a mixture.
 
 - **Call:** `Math::RiceMath::Helmholtz::reducing_gerg` takes `x, pure, pairs` and returns a hashref in double precision.
 
@@ -3925,7 +3925,7 @@ leaves no output: the call raises an error that starts with `unavailable`.
 
 ### `reducing_lj`
 
-- **In plain words:** Calculates mixture reducing values and composition derivatives from caller coefficients.
+- **In plain words:** Finds the scaling temperature and density of a mixture with the Lemmon-Jacobsen rules. Use it when your pair parameters are of this kind.
 
 - **Call:** `Math::RiceMath::Helmholtz::reducing_lj` takes `x, pure, pairs` and returns a hashref in double precision.
 
@@ -3955,7 +3955,7 @@ leaves no output: the call raises an error that starts with `unavailable`.
 
 ### `mixture_alpha`
 
-- **In plain words:** Calculates mixture Helmholtz energy and composition derivatives from caller coefficients.
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, without a departure term. Use it when you have an equation for each component.
 
 - **Call:** `Math::RiceMath::Helmholtz::mixture_alpha` takes `x, components, reducing, delta, tau` and returns a hashref in double precision.
 
@@ -3989,7 +3989,7 @@ leaves no output: the call raises an error that starts with `unavailable`.
 
 ### `departure`
 
-- **In plain words:** Calculates mixture Helmholtz energy and composition derivatives from caller coefficients.
+- **In plain words:** Finds the extra energy that comes from the way pairs of components interact in a mixture. Use it when your mixture model has departure terms.
 
 - **Call:** `Math::RiceMath::Helmholtz::departure` takes `x, pairs, delta, tau` and returns a hashref in double precision.
 
@@ -4019,7 +4019,7 @@ leaves no output: the call raises an error that starts with `unavailable`.
 
 ### `mixture_alpha_departure`
 
-- **In plain words:** Calculates mixture Helmholtz energy and composition derivatives from caller coefficients.
+- **In plain words:** Finds the reduced energy of a mixture and its rates of change, with a departure term. Use it when your mixture model has departure terms.
 
 - **Call:** `Math::RiceMath::Helmholtz::mixture_alpha_departure` takes `x, components, reducing, delta, tau` and `pairs` and returns a hashref in double precision.
 
