@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-power_terms	yes	native	-	rounded	yes		&[PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 0.5, 1.0	uncertain: to do
-gauss_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: to do
-nonanalytic_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: to do
-alphar	yes	native	-	rounded	yes		&Residual { power: &[], gauss: &[], nonanalytic: &[] }, 0.5, 1.0	uncertain: to do
-double_exp_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: to do
+power_terms	yes	native	-	rounded	yes		&[PowerTerm { n: -1.0, d: 1, t: 1.0, l: 0, gamma: 0.0 }, PowerTerm { n: 1.0 / 6.0, d: 2, t: 1.0, l: 0, gamma: 0.0 }], 0.5, 1.0	uncertain: correlated Helmholtz value and derivative bundle; element standard deviations without the correlations are misleading
+gauss_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: correlated Helmholtz value and derivative bundle; element standard deviations without the correlations are misleading
+nonanalytic_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: correlated Helmholtz value and derivative bundle; element standard deviations without the correlations are misleading
+alphar	yes	native	-	rounded	yes		&Residual { power: &[], gauss: &[], nonanalytic: &[] }, 0.5, 1.0	uncertain: correlated Helmholtz value and derivative bundle; element standard deviations without the correlations are misleading
+double_exp_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: correlated Helmholtz value and derivative bundle; element standard deviations without the correlations are misleading

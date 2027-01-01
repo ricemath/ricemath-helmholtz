@@ -3,3 +3,4 @@ I will preserve plain results and add missing forms or the task's permitted writ
 I will use focused Rust tests and relevant generator checks; the factory owns the full gate.
 - 2027-01-01T04:56:23Z launcher: no commit for 60 s; 95 s elapsed. Files changed so far: docs/worker-notes/demand-bdf2bcf69bd846d4abd1fdc1dc9dba13.md.
 Added failing scalar propagation tests and the shared slope engine; implementing five measured-input forms and auditing permitted reasons.
+mw-test is incompatible with Cargo (--collect-only); running focused Cargo targets directly. Five scalar forms and 31 specific exemption reasons are written; checking integration readers.

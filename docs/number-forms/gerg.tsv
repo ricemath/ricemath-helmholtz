@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gerg_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: to do
+gerg_terms	yes	native	-	rounded	yes		&[], 0.5, 1.0	uncertain: correlated Helmholtz value and derivative bundle; element standard deviations without the correlations are misleading
