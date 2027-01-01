@@ -68,6 +68,7 @@ units above. See [the C API](c-api.md) for coefficient rules.
 
 | Excel name | Arguments and units | C function |
 |---|---|---|
+| `HELMHOLTZ.VERSION` | no inputs; returns library version text | `rm_helmholtz_version` |
 | `HELMHOLTZ.ANCILLARY_PRESSURE` | `terms, t_crit, p_crit, t`; K, Pa; 0 < t <= t_crit | `rm_helmholtz_ancillary_pressure` |
 | `HELMHOLTZ.ANCILLARY_LIQUID_DENSITY` | `terms, t_crit, rho_crit, t`; K, mol/m^3; 0 < t <= t_crit | `rm_helmholtz_ancillary_liquid_density` |
 | `HELMHOLTZ.ANCILLARY_VAPOR_DENSITY` | `terms, t_crit, rho_crit, t`; K, mol/m^3; 0 < t <= t_crit | `rm_helmholtz_ancillary_vapor_density` |

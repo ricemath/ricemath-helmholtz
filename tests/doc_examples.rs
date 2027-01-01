@@ -135,8 +135,9 @@ fn run_programs(name: &str, programs: &[(String, String)]) -> Result<Vec<String>
     let dir = std::env::temp_dir().join(format!("ricemath-readme-{name}-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("src/bin"))?;
     let manifest = format!(
-        "[package]\nname = \"readme_check\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-helmholtz = {{ path = {:?} }}\n",
-        env!("CARGO_MANIFEST_DIR")
+        "[package]\nname = \"readme_check\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[dependencies]\nricemath-helmholtz = {{ path = {:?} }}\n\n[patch.crates-io]\nricemath-core = {{ path = {:?} }}\n",
+        env!("CARGO_MANIFEST_DIR"),
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/generated/num-core")
     );
     std::fs::write(dir.join("Cargo.toml"), manifest)?;
     std::fs::write(dir.join("src/main.rs"), "fn main() {}\n")?;

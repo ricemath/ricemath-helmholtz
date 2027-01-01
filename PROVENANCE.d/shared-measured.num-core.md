@@ -1,0 +1,1 @@
+| ricemath-core checked snapshot | 0.1.3, b29f007cb6dd083260d47af4a9162f57cc2255d9 | MIT OR Apache-2.0 (LICENSE-MIT read) | measured type definitions and snapshot metadata | re-export shared types; no numerical formula port |

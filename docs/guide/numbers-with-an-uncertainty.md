@@ -4,6 +4,19 @@ Use this page when you measured an input and want the standard deviation of the 
 
 ## What you get
 
+In release 0.2.0, Rust uses the measured types shared by the ricemath libraries
+through `ricemath-core` (dependency alias `num_core`). The existing
+`uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` paths
+re-export those types; `Fraction` is available at the crate root and in `uncertain`.
+A shared `Measured` goes directly into any `_u` function.
+`Measured::from_fraction` rounds a fraction once and sets `std_dev` to zero;
+zero means no measurement uncertainty, not exact floating-point representation.
+
+Rust API change for 0.2.0: `Measured::new` returns
+`num_core::measured::UncertainError`. The `_u` and `_propagate` signatures keep
+Helmholtz's `uncertain::UncertainError`; `?` converts the shared error with the
+same input name, reason and text. `Propagated` and `Budget` remain library types.
+
 A measured number is a value and a standard deviation, `std_dev`. The standard deviation is in the unit of the input. For a temperature it is a difference in kelvin. The result has its own `std_dev`. The value of the result has the same bits as the plain result.
 
 ## Without uncertainty nothing changes

@@ -127,6 +127,22 @@ gives the status for `unavailable`.
 
 Plain calls do not change: their signatures, types, errors and results are the same.
 
+## Library version
+
+### version
+
+**In plain words:** Gives the version text of the linked C library.
+
+**Call:** `CALL "rm_helmholtz_version" RETURNING VERSION-PTR`, with
+`VERSION-PTR USAGE POINTER`. Set the address of a `BASED PIC X` field to
+that pointer and read through the first low-value byte (the C string terminator).
+The pointer refers to library-owned storage; do not free or change it.
+
+**Inputs:** None. There is no error-detail argument.
+
+**Result:** A pointer to the zero-terminated version text. This function returns
+no status code. See `cobol/tests/replay.cob`, paragraph `CHECK-VERSION`.
+
 ## Water
 
 All numbers are `COMP-2`. Reference data of the tests: `tests/data/water_*.tsv`.

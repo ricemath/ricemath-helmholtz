@@ -23,7 +23,7 @@ You give it a <abbr title="Model: numbers and rules that describe a substance.">
 - Process engineers size heaters and coolers, so they need energy and <abbr title="Phase: a form of matter, such as liquid or vapor.">phase</abbr> results.
 - Refrigeration designers pick working fluids, so they need boiling pressures at set temperatures.
 - <abbr title="Thermodynamics: the study of heat, work and the properties of matter.">Thermodynamics</abbr> students test a model against a textbook, so they need <abbr title="Derivative: the rate at which a value changes as an input changes.">derivatives</abbr> and clear error kinds.
-- Software developers embed these calculations in tools, so they need one small library with no dependency except `libm`.
+- Software developers embed these calculations in tools, so they need one small library with dependencies on `libm` and the shared number crate.
 
 **Main topics:**
 
@@ -221,6 +221,19 @@ Fallible functions return a Rust `Result`.
 The sections below also describe errors from called functions.
 
 ## Numbers with an uncertainty
+
+In release 0.2.0, Rust uses the measured types shared by the ricemath libraries
+through `ricemath-core` (dependency alias `num_core`). The existing
+`uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable, Field}` paths
+re-export those types; `Fraction` is available at the crate root and in `uncertain`.
+A shared `Measured` goes directly into any `_u` function.
+`Measured::from_fraction` rounds a fraction once and sets `std_dev` to zero;
+zero means no measurement uncertainty, not exact floating-point representation.
+
+Rust API change for 0.2.0: `Measured::new` returns
+`num_core::measured::UncertainError`. The `_u` and `_propagate` signatures keep
+Helmholtz's `uncertain::UncertainError`; `?` converts the shared error with the
+same input name, reason and text. `Propagated` and `Budget` remain library types.
 
 The functions that have a `_u` form take measured numbers (a value and a standard deviation) and give the result with its standard deviation. Each `_u` section below names the warning `near_limit`, the corners and the jumps of its function. The [guide](../guide/numbers-with-an-uncertainty.md) explains them with an example. The functions that take a fluid record or arrays of terms take plain numbers only.
 
