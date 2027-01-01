@@ -112,11 +112,11 @@ def derivatives(add: Callable[..., None]) -> None:
         ("3.49", "2.731"),
         ("1.00000011920928955078125", "1.00010001659393310546875"),
     ]
-    for kind, sets, get in [
+    for kind, sets, get in (
         ("power", F.POWER, F.power_set),
         ("gauss", F.GAUSS, F.gauss_set),
         ("nonanalytic", F.NONANALYTIC, F.nonanalytic_set),
-    ]:
+    ):
         for code in sets:
             terms = get(code)
             for ds, ts in grid:
@@ -140,13 +140,13 @@ def derivatives(add: Callable[..., None]) -> None:
 
 def residual_points(add: Callable[..., None], code: int, fl: dict) -> None:
     """Residual derivatives checked by value differentiation."""
-    for ds, ts in [
+    for ds, ts in (
         ("0", "0.537"),
         ("0.0137", "0.731"),
         ("0.731", "1.37"),
         ("1.3701", "0.537"),
         ("2.49", "2.731"),
-    ]:
+    ):
         d, t = F.f32(ds), F.f32(ts)
         o, sc = F.alphar_o(fl, d, t)
         check = F.alphar_s(fl, d, t)
@@ -194,7 +194,7 @@ def saturation_points(add: Callable[..., None], code: int, fl: dict) -> None:
 
 def density_points(add: Callable[..., None], code: int, fl: dict) -> None:
     """Roots checked by independent pressure residuals."""
-    for tr, pr in [("0.873", "0.0317"), ("0.873", "1.731"), ("1.373", "2.731")]:
+    for tr, pr in (("0.873", "0.0317"), ("0.873", "1.731"), ("1.373", "2.731")):
         t, p = F.f32(fl["t_crit"] * mp.mpf(tr)), F.f32(fl["p_crit"] * mp.mpf(pr))
         for phase in range(3):
             rho, noise, _ = F.density_o(fl, p, t, phase)
