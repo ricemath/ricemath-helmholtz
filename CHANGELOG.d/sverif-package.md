@@ -1,0 +1,1 @@
+- Move the SVERIF follow-up document check into the repository-only documentation test target so the packaged numerical SVERIF tests compile without unpublished reports; preserve every disposition assertion.
