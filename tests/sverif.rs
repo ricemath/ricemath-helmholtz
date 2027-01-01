@@ -246,3 +246,22 @@ fn fresh_points_cover_the_scope() {
         );
     }
 }
+
+/// Given a skipped statement, its follow-up must give evidence or a specific limitation.
+#[test]
+fn every_skipped_statement_has_a_followup() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    for line in report.lines().filter(|l| l.contains("| SKIPPED |")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        let prefix = format!("| {id} |");
+        let row = followups.lines().find(|l| l.starts_with(&prefix));
+        assert!(row.is_some(), "missing follow-up for {id}");
+        let cells: Vec<_> = row.unwrap().split('|').map(str::trim).collect();
+        assert!(
+            matches!(cells[2], "repaired" | "cannot close here"),
+            "{id}: missing disposition"
+        );
+        assert!(cells[3].len() > 35, "{id}: missing proof or reason");
+    }
+}
