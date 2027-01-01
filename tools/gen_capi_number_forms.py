@@ -25,7 +25,7 @@ def declarations() -> dict[str, list[tuple[str, str]]]:
     found = {}
     for line in api.exports(source):
         match = re.match(r"int32_t rm_helmholtz_(\w+)\((.*)\);", line)
-        if not match:
+        if not match or match[1].endswith("_f32"):
             continue
         params = []
         for param in match[2].split(","):
